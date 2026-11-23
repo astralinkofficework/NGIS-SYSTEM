@@ -32,11 +32,11 @@
 
   var C = window.HERO_CONFIG || {};
 
-  /* Ensure Inter is loaded */
-  if (!document.querySelector('link[href*="family=Inter"]')) {
+  /* Ensure Master Google Fonts are loaded */
+  if (!document.querySelector('link[href*="family=Plus+Jakarta+Sans"]')) {
     var fLink = document.createElement("link");
     fLink.rel = "stylesheet";
-    fLink.href = "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap";
+    fLink.href = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap";
     document.head.appendChild(fLink);
   }
 
@@ -349,7 +349,7 @@
   if (placeholder && placeholder.className && placeholder.className.indexOf('no-print') !== -1) heroExtraClass += ' no-print';
   if (hasMobileAppbar) heroExtraClass += ' has-mobile-appbar';
   if (hasLgMobileHeader) heroExtraClass += ' has-lg-mobile-appbar';
-  var heroClass = (isMainPage ? 'hero hero-main' : 'hero hero-subpage hero-transparent') + heroExtraClass;
+  var heroClass = ((isMainPage || (activeRole === 'student' && C.showHeroBody !== false)) ? 'hero hero-main' : (activeRole === 'student' ? 'hero hero-main hero-subpage-strip' : 'hero hero-subpage hero-transparent')) + heroExtraClass;
 
   var logoSrc = C.logoSrc || (rootPrefix + 'assets/images/logo.png');
 
@@ -436,14 +436,14 @@
 
       '<div class="htb-dd-backdrop" id="htbBackdrop"></div>' +
 
-      ((C.showHeroBody !== false && (C.showHeroBody === true || C.isDashboard === true || isMainPage === true)) ?
+      ((C.showHeroBody === true || isMainPage || (activeRole === 'student' && C.showHeroBody !== false)) ?
       '<div class="hero-body">' +
         '<div class="hero-text">' +
           '<div class="hero-date">' + dateStr + '</div>' +
           '<h1 class="hero-title">' + (C.title || 'Welcome to your dashboard') + '</h1>' +
           '<p class="hero-greeting">' + (C.greeting || 'Hello, ' + firstName + '! Ready for today?') + '</p>' +
         '</div>' +
-      '</div>' : '') +
+      '</div>' : (activeRole === 'student' ? '<div class="hero-strip" aria-hidden="true"></div>' : '')) +
 
     '</header>';
 

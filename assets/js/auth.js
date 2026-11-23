@@ -206,6 +206,7 @@
 
     /** Clear session (logout) */
     clearSession() {
+      try { sessionStorage.removeItem('ngis_global_search_recent'); } catch (_) {}
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem(USER_KEY);
       localStorage.removeItem("ngis_active_portal");

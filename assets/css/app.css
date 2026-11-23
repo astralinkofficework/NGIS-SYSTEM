@@ -1,7 +1,8 @@
+@import url('navbar.css');
 @import url('design-system.css');
 @import url('ui-cleanup.css');
 @import url('smart-disclosure.css');
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+/* Google Fonts loaded via unified layout & preconnect */
 
 /* ============================================================
    NGIS Design System — New Gateway International School
@@ -12,9 +13,9 @@
 
 /* ── Tokens ─────────────────────────────────────────────────── */
 :root {
-  --font-heading: 'Inter', sans-serif;
-  --font-body:    'Inter', sans-serif;
-  --font-sans:    'Inter', sans-serif;
+  --font-heading: var(--font-primary, 'Plus Jakarta Sans', sans-serif);
+  --font-body:    var(--font-primary, 'Plus Jakarta Sans', sans-serif);
+  --font-sans:    var(--font-primary, 'Plus Jakarta Sans', sans-serif);
 
   --font-size-h1: 28px;
   --font-size-h2: 22px;
@@ -133,7 +134,7 @@
   --ease:   cubic-bezier(.4,0,.2,1);
 
   /* Typography */
-  --sans: "Inter", system-ui, -apple-system, sans-serif;
+  --sans: "Plus Jakarta Sans", "Inter", "Kantumruy Pro", system-ui, -apple-system, sans-serif;
   --font-sans: var(--sans);
   --font-ui: var(--sans);
   --font-head: var(--sans);
@@ -254,7 +255,7 @@ body.student-dashboard,
 body[data-page^="student"] {
   background-color: var(--color-background);
   color: var(--color-text-primary);
-  font-family: 'Inter', -apple-system, sans-serif !important;
+  font-family: var(--font-primary) !important;
 }
 button { cursor:pointer; }
 img { display:block; max-width:100%; }
@@ -338,7 +339,7 @@ body.ngis-layout-ready { max-width: 100%; overflow-x: clip; }
 }
 .side-brand-name {
   font-size: 18px; font-weight: 500; color: #FFFFFF !important; letter-spacing: -0.01em;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-primary);
 }
 .side-brand-school {
   font-size: 10px; font-weight: 400; color: var(--color-mint, #E8F3ED) !important;
@@ -826,7 +827,7 @@ body.ngis-layout-ready { max-width: 100%; overflow-x: clip; }
   background: transparent !important; box-shadow: none !important;
   transition: background 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
   position: relative; min-height: 40px; text-decoration: none;
-  font-family: 'Inter', -apple-system, sans-serif;
+  font-family: var(--font-primary);
 }
 .nav-link-icon {
   font-size: 21px !important;
@@ -1048,9 +1049,9 @@ html[data-theme="dark"] .nav-link.active span {
 /* ── Collapsed sidebar: Mini Icon Rail (Desktop ≥1025px) ── */
 @media (min-width: 1025px) {
   :root {
-  --font-heading: 'Inter', sans-serif;
-  --font-body:    'Inter', sans-serif;
-  --font-sans:    'Inter', sans-serif;
+  --font-heading: var(--font-primary, 'Plus Jakarta Sans', sans-serif);
+  --font-body:    var(--font-primary, 'Plus Jakarta Sans', sans-serif);
+  --font-sans:    var(--font-primary, 'Plus Jakarta Sans', sans-serif);
 
   --font-size-h1: 28px;
   --font-size-h2: 22px;
@@ -3142,19 +3143,42 @@ html, body,
 .pill, .badge, p, h1, h2, h3, h4, h5, h6, th, td, a,
 span:not(.material-symbols-outlined):not([class*="material-symbols"]):not(.mi):not(.material-icons):not(.ph):not([class*="ph-"]):not(.nav-link-icon):not(.nav-group-icon):not(.nav-link-chevron):not(.ngl-chevron),
 div:not(.material-symbols-outlined):not([class*="material-symbols"]):not(.mi):not(.material-icons):not(.ph):not([class*="ph-"]):not(.nav-link-icon):not(.nav-group-icon):not(.nav-link-chevron):not(.ngl-chevron) {
-  font-family: 'Inter', -apple-system, sans-serif !important;
+  font-family: var(--font-primary);
   font-weight: 400;
 }
 
-/* Institutional Crest & Brand Headings with Inter */
+/* Institutional Crest & Brand Headings */
 #sidebar .side-brand-name,
 .sidebar .side-brand-name,
 .side-brand-name,
 .brand-title,
 .brand-heading {
-  font-family: 'Inter', sans-serif !important;
+  font-family: var(--font-primary) !important;
   font-weight: 500 !important;
   letter-spacing: 0.02em !important;
+}
+
+/* Dense data interfaces, numbers, and stats: Inter */
+html body .font-data, html body .stat-val, html body .kpi-value, html body .stat-number,
+html body .metric-value, html body .tabular-nums, html body .table-dense, html body .tbl-data,
+html body .tbl td.num, html body .grade-val, html body .gpa-val, html body [data-font="data"],
+html body td.num, html body .num-cell, html body .stat-digit {
+  font-family: var(--font-data) !important;
+  font-feature-settings: "tnum" 1, "cv05" 1;
+}
+
+/* Khmer language compatibility: Kantumruy Pro */
+html body :lang(km), html body [lang="km"], html body [data-lang="km"],
+html body .font-khmer, html body .khmer-text {
+  font-family: var(--font-khmer) !important;
+  line-height: 1.65 !important;
+}
+
+/* Formal institutional branding: Cinzel */
+html body .font-institutional, html body .brand-formal, html body .diploma-title,
+html body .school-motto, html body .formal-heading {
+  font-family: var(--font-institutional) !important;
+  letter-spacing: 0.03em;
 }
 
 /* ── Crucial: Protect and Restore Material Symbols & Phosphor Icons Everywhere ── */
@@ -3364,7 +3388,7 @@ html body #sidebar.sidebar {
   height: 100dvh !important;
   max-height: 100vh !important;
   overflow: hidden !important;
-  font-family: 'Inter', sans-serif !important;
+  font-family: var(--font-primary) !important;
   font-size: 13px !important;
   transition: width .2s ease, transform .2s ease !important;
   z-index: 60 !important;

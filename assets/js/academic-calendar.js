@@ -1,6 +1,7 @@
 /**
- * NGIS Academic Calendar Engine
- * Shared across Admin, Principal, and Shared Portals.
+ * NGIS Academic Calendar Engine — 2026 Master Redesign
+ * Inspired by modern enterprise school scheduling architectures.
+ * Shared across Student, Admin, Principal, and Shared Portals.
  * Fully compatible with layout.js, hero.js, and action-icons.js.
  */
 (function (root, factory) {
@@ -22,9 +23,22 @@
       date: '2026-11-21',
       startTime: '08:00',
       endTime: '11:30',
+      campus: 'Central Campus',
       location: 'Academic Hall B / Room 302',
-      audience: 'Grade 12 & Student Leaders',
-      organizer: 'Academic Directorate',
+      department: 'Senior High School Directorate',
+      classCohort: 'Grade 12 & Student Leaders',
+      organizer: 'Dr. Pichdara Pen',
+      organizerRole: 'Senior Academic Coordinator',
+      organizerAvatar: 'PP',
+      participants: [
+        { name: 'Nrinphouneta Hok', initials: 'NH' },
+        { name: 'Seila Chea', initials: 'SC' },
+        { name: 'Dara Pich', initials: 'DP' }
+      ],
+      totalParticipants: 24,
+      attachments: [
+        { name: 'Mathematics_Review_Term1.pdf', size: '1.4 MB' }
+      ],
       description: 'Extended academic tutorial on Senior Mathematics and weekly student government agenda planning.'
     },
     {
@@ -34,9 +48,21 @@
       date: '2026-11-24',
       startTime: '16:00',
       endTime: '17:00',
+      campus: 'Central Campus',
       location: 'Online Portal / Library Desk',
-      audience: 'Senior High School Students',
-      organizer: 'Humanities Department',
+      department: 'Humanities & Social Sciences',
+      classCohort: 'Grade 12A & 12B',
+      organizer: 'Dr. Pichdara Pen',
+      organizerRole: 'Jurisprudence Faculty',
+      organizerAvatar: 'PP',
+      participants: [
+        { name: 'James Miller', initials: 'JM' },
+        { name: 'Sreynich Chhem', initials: 'SC' }
+      ],
+      totalParticipants: 32,
+      attachments: [
+        { name: 'Law_Submission_Guidelines.pdf', size: '820 KB' }
+      ],
       description: 'Final submission deadline for Term 1 research papers and case study portfolios.'
     },
     {
@@ -46,9 +72,21 @@
       date: '2026-11-26',
       startTime: '07:30',
       endTime: '15:00',
-      location: 'All Main Examination Halls',
-      audience: 'Grades 7–12',
+      campus: 'All Campuses',
+      location: 'Main Examination Halls 1–4',
+      department: 'Office of the Principal',
+      classCohort: 'Grades 7–12',
       organizer: 'Examination Board',
+      organizerRole: 'Chief Invigilator',
+      organizerAvatar: 'EB',
+      participants: [
+        { name: 'Dr. Sarah Jenkins', initials: 'SJ' },
+        { name: 'David Wilson', initials: 'DW' }
+      ],
+      totalParticipants: 450,
+      attachments: [
+        { name: 'Midterm_Exam_Room_Allocations.pdf', size: '2.1 MB' }
+      ],
       description: 'Formal school-wide midterm testing block. Morning and afternoon sessions apply.'
     },
     {
@@ -58,9 +96,15 @@
       date: '2026-11-28',
       startTime: '00:00',
       endTime: '23:59',
+      campus: 'All Campuses',
       location: 'National Observance',
-      audience: 'All Campus Community',
+      department: 'General Administration',
+      classCohort: 'All Campus Community',
       organizer: 'Ministry of Education',
+      organizerRole: 'National Holiday',
+      organizerAvatar: 'MO',
+      participants: [],
+      totalParticipants: 0,
       description: 'Campus closed in observance of the Cambodian Water Festival. Digital e-learning portal remains active.'
     },
     {
@@ -70,9 +114,15 @@
       date: '2026-11-29',
       startTime: '00:00',
       endTime: '23:59',
+      campus: 'All Campuses',
       location: 'National Observance',
-      audience: 'All Campus Community',
+      department: 'General Administration',
+      classCohort: 'All Campus Community',
       organizer: 'Ministry of Education',
+      organizerRole: 'National Holiday',
+      organizerAvatar: 'MO',
+      participants: [],
+      totalParticipants: 0,
       description: 'Official national holiday. Campus grounds and administration offices closed.'
     },
     {
@@ -82,9 +132,15 @@
       date: '2026-11-30',
       startTime: '00:00',
       endTime: '23:59',
+      campus: 'All Campuses',
       location: 'National Observance',
-      audience: 'All Campus Community',
+      department: 'General Administration',
+      classCohort: 'All Campus Community',
       organizer: 'Ministry of Education',
+      organizerRole: 'National Holiday',
+      organizerAvatar: 'MO',
+      participants: [],
+      totalParticipants: 0,
       description: 'Final day of official national water festival break. Classes resume on Tuesday, Dec 1.'
     },
     {
@@ -94,9 +150,22 @@
       date: '2026-12-04',
       startTime: '08:30',
       endTime: '16:00',
+      campus: 'Central Campus',
       location: 'Central Gymnasium & STEM Courtyard',
-      audience: 'All Students, Teachers & Parents',
-      organizer: 'Science Department',
+      department: 'Science & STEM Department',
+      classCohort: 'All Students & Faculty',
+      organizer: 'Dr. Sarah Jenkins',
+      organizerRole: 'Head of STEM',
+      organizerAvatar: 'SJ',
+      participants: [
+        { name: 'David Wilson', initials: 'DW' },
+        { name: 'Bunleap Sin', initials: 'BS' },
+        { name: 'Li Wei', initials: 'LW' }
+      ],
+      totalParticipants: 180,
+      attachments: [
+        { name: 'Science_Fair_Rubric.pdf', size: '1.1 MB' }
+      ],
       description: 'Student exhibits covering autonomous robotics, environmental sensors, AI models, and bio-science.'
     },
     {
@@ -106,9 +175,18 @@
       date: '2026-12-08',
       startTime: '13:30',
       endTime: '16:30',
+      campus: 'Sen Sok Campus',
       location: 'Conference Center West',
-      audience: 'All Teaching Faculty',
-      organizer: 'Office of the Principal',
+      department: 'Office of the Principal',
+      classCohort: 'All Teaching Faculty',
+      organizer: 'Mr. Heng Samnang',
+      organizerRole: 'Principal Administrator',
+      organizerAvatar: 'HS',
+      participants: [
+        { name: 'Pichdara Pen', initials: 'PP' },
+        { name: 'Sarah Jenkins', initials: 'SJ' }
+      ],
+      totalParticipants: 64,
       description: 'Curriculum harmonization, formative rubrics, and modern digital classroom assessment methods.'
     },
     {
@@ -118,9 +196,17 @@
       date: '2026-12-12',
       startTime: '08:00',
       endTime: '17:00',
+      campus: 'All Campuses',
       location: 'Campus Classrooms & Main Auditorium',
-      audience: 'Parents & Guardians',
-      organizer: 'Student Affairs',
+      department: 'Student Affairs',
+      classCohort: 'Parents & Guardians',
+      organizer: 'Mrs. Kolap Seng',
+      organizerRole: 'Student Affairs Dean',
+      organizerAvatar: 'KS',
+      participants: [
+        { name: 'Chhem Sokha', initials: 'CS' }
+      ],
+      totalParticipants: 320,
       description: 'Individual progress review meetings between parents and subject teachers.'
     },
     {
@@ -130,9 +216,15 @@
       date: '2026-12-15',
       startTime: '07:30',
       endTime: '15:30',
+      campus: 'All Campuses',
       location: 'Examination Halls 1–4',
-      audience: 'Grades 9–12',
-      organizer: 'Examination Office',
+      department: 'Examination Office',
+      classCohort: 'Grades 9–12',
+      organizer: 'Examination Board',
+      organizerRole: 'Academic Testing Board',
+      organizerAvatar: 'EB',
+      participants: [],
+      totalParticipants: 280,
       description: 'Mathematics, Khmer Literature, and Natural Sciences assessment papers.'
     },
     {
@@ -142,9 +234,15 @@
       date: '2026-12-16',
       startTime: '07:30',
       endTime: '15:30',
+      campus: 'All Campuses',
       location: 'Examination Halls 1–4',
-      audience: 'Grades 9–12',
-      organizer: 'Examination Office',
+      department: 'Examination Office',
+      classCohort: 'Grades 9–12',
+      organizer: 'Examination Board',
+      organizerRole: 'Academic Testing Board',
+      organizerAvatar: 'EB',
+      participants: [],
+      totalParticipants: 280,
       description: 'English Language Arts, Social Studies, and Foreign Language papers.'
     },
     {
@@ -154,9 +252,15 @@
       date: '2026-12-22',
       startTime: '09:00',
       endTime: '13:00',
+      campus: 'Central Campus',
       location: 'Executive Boardroom',
-      audience: 'Board & School Leadership',
+      department: 'School Leadership',
+      classCohort: 'Board & School Executives',
       organizer: 'Director General',
+      organizerRole: 'Board of Directors',
+      organizerAvatar: 'DG',
+      participants: [],
+      totalParticipants: 12,
       description: 'Review of institutional capital developments, annual audit results, and 2027 strategic initiatives.'
     },
     {
@@ -166,9 +270,15 @@
       date: '2026-12-24',
       startTime: '00:00',
       endTime: '23:59',
+      campus: 'All Campuses',
       location: 'School-wide',
-      audience: 'All Campus Community',
+      department: 'General Administration',
+      classCohort: 'All Campus Community',
       organizer: 'Administration',
+      organizerRole: 'Recess Notice',
+      organizerAvatar: 'AD',
+      participants: [],
+      totalParticipants: 0,
       description: 'Official winter recess. School administrative offices open on modified holiday schedule.'
     },
     {
@@ -178,9 +288,15 @@
       date: '2027-01-04',
       startTime: '07:00',
       endTime: '16:00',
+      campus: 'All Campuses',
       location: 'All Campuses',
-      audience: 'All Students & Teachers',
+      department: 'Academic Affairs',
+      classCohort: 'All Students & Teachers',
       organizer: 'Academic Affairs',
+      organizerRole: 'Curriculum Office',
+      organizerAvatar: 'AA',
+      participants: [],
+      totalParticipants: 0,
       description: 'First instructional day of Academic Term 2 for all grades.'
     },
     {
@@ -190,21 +306,27 @@
       date: '2027-01-07',
       startTime: '00:00',
       endTime: '23:59',
+      campus: 'All Campuses',
       location: 'National Observance',
-      audience: 'All Campus Community',
+      department: 'General Administration',
+      classCohort: 'All Campus Community',
       organizer: 'National Holiday',
+      organizerRole: 'National Observance',
+      organizerAvatar: 'NH',
+      participants: [],
+      totalParticipants: 0,
       description: 'Campus closed in honor of Victory Over Genocide Day.'
     }
   ];
 
   var CATEGORIES = [
     { id: 'all', label: 'All Events', color: '#176B45' },
-    { id: 'academic', label: 'Academic', color: '#2563EB' },
-    { id: 'exam', label: 'Examinations', color: '#DC2626' },
-    { id: 'holiday', label: 'Holidays & Recesses', color: '#D97706' },
-    { id: 'faculty', label: 'Faculty & PD', color: '#7C3AED' },
-    { id: 'event', label: 'School Events', color: '#0D9488' },
-    { id: 'board', label: 'Board & Governance', color: '#475569' }
+    { id: 'academic', label: 'Academic', color: '#1D4ED8' },
+    { id: 'exam', label: 'Examinations', color: '#B91C1C' },
+    { id: 'holiday', label: 'Holidays', color: '#B45309' },
+    { id: 'event', label: 'School Events', color: '#0F766E' },
+    { id: 'faculty', label: 'Faculty & PD', color: '#6D28D9' },
+    { id: 'board', label: 'Governance', color: '#334155' }
   ];
 
   var MONTH_NAMES = [
@@ -212,7 +334,8 @@
     'July', 'August', 'September', 'October', 'November', 'December'
   ];
 
-  var DAY_NAMES_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  // Reference image starts on Sunday (Sun Mon Tue Wed Thu Fri Sat)
+  var DAY_NAMES_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
   function pad(n) {
     return (n < 10 ? '0' : '') + n;
@@ -222,26 +345,39 @@
     return y + '-' + pad(m + 1) + '-' + pad(d);
   }
 
+  function formatTimeDisplay(timeStr) {
+    if (!timeStr || timeStr === '00:00') return 'All Day';
+    var parts = timeStr.split(':');
+    var h = parseInt(parts[0], 10);
+    var m = parts[1] || '00';
+    var ampm = h >= 12 ? 'PM' : 'AM';
+    var h12 = h % 12 || 12;
+    return (h12 < 10 ? '0' : '') + h12 + ':' + m + ' ' + ampm;
+  }
+
   function Calendar(config) {
     config = config || {};
     this.container = typeof config.container === 'string'
       ? document.querySelector(config.container)
       : (config.container || document.getElementById('academicCalendarApp'));
 
-    this.role = config.role || 'admin';
-    this.canManage = config.canManage !== undefined
-      ? config.canManage
-      : ['admin', 'superadmin', 'principal'].indexOf(this.role) !== -1;
+    this.role = config.role || 'student';
+    this.canManage = config.canManage !== undefined ? config.canManage : true;
 
-    // Fixed default date: Nov 21, 2026 (or today if configured)
+    // Default anchor: Nov 21, 2026
     this.currentDate = config.initialDate ? new Date(config.initialDate) : new Date(2026, 10, 21);
     this.view = config.initialView || 'month';
     this.category = 'all';
     this.searchQuery = '';
-    this.hideFilterChips = config.hideFilterChips !== undefined ? config.hideFilterChips : (this.role === 'student');
+    this.hideFilterChips = false; // Always enabled for interactive filtering
 
     this.events = this.loadEvents();
-    this.selectedEvent = null;
+
+    // Default selected event: Nov 21 Saturday Review (EVT-2026-101) or first event
+    this.selectedEventId = 'EVT-2026-101';
+    this.isDetailsDrawerOpen = false; // For tablet/mobile drawer
+    this.isDetailsPanelClosed = false; // For desktop toggle
+    this.editingEventId = null; // For edit modal
 
     if (this.container) {
       this.init();
@@ -276,18 +412,18 @@
 
   Calendar.prototype.bindGlobalEvents = function () {
     var self = this;
-
-    // Keyboard navigation
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         self.closeModals();
+        self.closeDetailsDrawer();
       }
     });
   };
 
   Calendar.prototype.setView = function (mode) {
-    if (['month', 'week', 'agenda'].indexOf(mode) === -1) return;
+    if (['month', 'week', 'day'].indexOf(mode) === -1) return;
     this.view = mode;
+    this.isDetailsDrawerOpen = false;
     this.render();
   };
 
@@ -296,8 +432,8 @@
       this.currentDate.setMonth(this.currentDate.getMonth() - 1);
     } else if (this.view === 'week') {
       this.currentDate.setDate(this.currentDate.getDate() - 7);
-    } else {
-      this.currentDate.setMonth(this.currentDate.getMonth() - 1);
+    } else if (this.view === 'day') {
+      this.currentDate.setDate(this.currentDate.getDate() - 1);
     }
     this.render();
   };
@@ -307,8 +443,8 @@
       this.currentDate.setMonth(this.currentDate.getMonth() + 1);
     } else if (this.view === 'week') {
       this.currentDate.setDate(this.currentDate.getDate() + 7);
-    } else {
-      this.currentDate.setMonth(this.currentDate.getMonth() + 1);
+    } else if (this.view === 'day') {
+      this.currentDate.setDate(this.currentDate.getDate() + 1);
     }
     this.render();
   };
@@ -328,6 +464,25 @@
     this.render();
   };
 
+  Calendar.prototype.selectEvent = function (eventId) {
+    this.selectedEventId = eventId;
+    this.isDetailsDrawerOpen = true;
+    this.isDetailsPanelClosed = false;
+    this.render();
+  };
+
+  Calendar.prototype.closeDetailsDrawer = function () {
+    this.isDetailsDrawerOpen = false;
+    this.isDetailsPanelClosed = true;
+    var panel = this.container ? this.container.querySelector('#calDetailsPanel') : null;
+    var backdrop = this.container ? this.container.querySelector('#calDetailsBackdrop') : null;
+    if (panel) {
+      panel.classList.remove('is-open');
+      panel.classList.add('is-closed');
+    }
+    if (backdrop) backdrop.classList.remove('is-open');
+  };
+
   Calendar.prototype.getFilteredEvents = function () {
     var self = this;
     return this.events.filter(function (evt) {
@@ -336,18 +491,52 @@
         var matchTitle = evt.title.toLowerCase().indexOf(self.searchQuery) !== -1;
         var matchLoc = (evt.location || '').toLowerCase().indexOf(self.searchQuery) !== -1;
         var matchDesc = (evt.description || '').toLowerCase().indexOf(self.searchQuery) !== -1;
-        if (!matchTitle && !matchLoc && !matchDesc) return false;
+        var matchOrg = (evt.organizer || '').toLowerCase().indexOf(self.searchQuery) !== -1;
+        if (!matchTitle && !matchLoc && !matchDesc && !matchOrg) return false;
       }
       return true;
     });
+  };
+
+  Calendar.prototype.calculateKPICounts = function () {
+    var year = this.currentDate.getFullYear();
+    var month = this.currentDate.getMonth();
+    var prefix = year + '-' + pad(month + 1);
+
+    var monthEvents = this.events.filter(function (e) {
+      return e.date.indexOf(prefix) === 0;
+    });
+
+    var counts = {
+      total: monthEvents.length,
+      academic: 0,
+      exam: 0,
+      holiday: 0
+    };
+
+    monthEvents.forEach(function (e) {
+      if (e.category === 'academic') counts.academic++;
+      else if (e.category === 'exam') counts.exam++;
+      else if (e.category === 'holiday') counts.holiday++;
+    });
+
+    return counts;
   };
 
   Calendar.prototype.render = function () {
     if (!this.container) return;
     var filtered = this.getFilteredEvents();
 
-    var html = '';
-    html += '<div class="cal-card">';
+    var html = '<div class="cal-app-container">';
+
+    // 1. Top Summary KPI Cards (Reference Image Inspired)
+    html += this.renderKPICards();
+
+    // 2. Two-Column Workspace Layout (Calendar Grid + Right Event Details Panel)
+    html += '<div class="cal-workspace-layout">';
+
+    // Left Column: Main Calendar Card
+    html += '<div class="cal-main-col">';
     html += this.renderToolbar();
     html += this.renderFilterBar();
 
@@ -356,19 +545,75 @@
     } else if (this.view === 'week') {
       html += this.renderWeekView(filtered);
     } else {
-      html += this.renderAgendaView(filtered);
+      html += this.renderDayView(filtered);
     }
+    html += '</div>'; // /.cal-main-col
 
-    html += '</div>';
+    // Right Column: Event Details Panel (Desktop sticky + Tablet/Mobile slide drawer)
+    html += this.renderDetailsPanel();
 
-    // Render Modals inside container or root
-    html += this.renderDetailModal();
+    html += '</div>'; // /.cal-workspace-layout
+
+    // Drawer Backdrop for Tablet & Mobile
+    html += '<div class="cal-details-backdrop ' + (this.isDetailsDrawerOpen ? 'is-open' : '') + '" id="calDetailsBackdrop"></div>';
+
+    // Modals (Add / Edit Event)
     if (this.canManage) {
-      html += this.renderAddModal();
+      html += this.renderAddEditModal();
     }
+
+    html += '</div>'; // /.cal-app-container
 
     this.container.innerHTML = html;
     this.attachEventListeners();
+  };
+
+  Calendar.prototype.renderKPICards = function () {
+    var counts = this.calculateKPICounts();
+    var html = '<div class="cal-kpi-grid">';
+
+    html += (
+      '<div class="cal-kpi-card">' +
+        '<div class="cal-kpi-info">' +
+          '<span class="cal-kpi-label">Total Events</span>' +
+          '<span class="cal-kpi-value">' + counts.total + '</span>' +
+        '</div>' +
+        '<span class="cal-kpi-badge brand">' + counts.total + '</span>' +
+      '</div>'
+    );
+
+    html += (
+      '<div class="cal-kpi-card">' +
+        '<div class="cal-kpi-info">' +
+          '<span class="cal-kpi-label">Academic Milestones</span>' +
+          '<span class="cal-kpi-value">' + counts.academic + '</span>' +
+        '</div>' +
+        '<span class="cal-kpi-badge">' + counts.academic + '</span>' +
+      '</div>'
+    );
+
+    html += (
+      '<div class="cal-kpi-card">' +
+        '<div class="cal-kpi-info">' +
+          '<span class="cal-kpi-label">Examinations & Tests</span>' +
+          '<span class="cal-kpi-value">' + counts.exam + '</span>' +
+        '</div>' +
+        '<span class="cal-kpi-badge">' + counts.exam + '</span>' +
+      '</div>'
+    );
+
+    html += (
+      '<div class="cal-kpi-card">' +
+        '<div class="cal-kpi-info">' +
+          '<span class="cal-kpi-label">Holidays & Recesses</span>' +
+          '<span class="cal-kpi-value">' + counts.holiday + '</span>' +
+        '</div>' +
+        '<span class="cal-kpi-badge">' + counts.holiday + '</span>' +
+      '</div>'
+    );
+
+    html += '</div>';
+    return html;
   };
 
   Calendar.prototype.renderToolbar = function () {
@@ -377,31 +622,34 @@
     var heading = MONTH_NAMES[month] + ' ' + year;
 
     var html = '<div class="cal-toolbar">';
-    
-    // Left: Nav & Period Heading
+
+    // Left: Nav buttons, Period heading, Today button
     html += '<div class="cal-nav-group">';
-    html += '  <h2 class="cal-period-heading">' + heading + '</h2>';
     html += '  <div class="cal-nav-btns">';
-    html += '    <button type="button" class="cal-nav-btn" data-action="prev" title="Previous" aria-label="Previous"><span data-ngis-icon="chevronLeft"></span></button>';
-    html += '    <button type="button" class="cal-today-btn" data-action="today">Today</button>';
-    html += '    <button type="button" class="cal-nav-btn" data-action="next" title="Next" aria-label="Next"><span data-ngis-icon="chevronRight"></span></button>';
+    html += '    <button type="button" class="cal-nav-btn" data-action="prev" title="Previous period" aria-label="Previous"><span data-ngis-icon="chevronLeft"></span></button>';
+    html += '    <button type="button" class="cal-nav-btn" data-action="next" title="Next period" aria-label="Next"><span data-ngis-icon="chevronRight"></span></button>';
     html += '  </div>';
+    html += '  <h2 class="cal-period-heading">' + heading + '</h2>';
+    html += '  <button type="button" class="cal-today-btn" data-action="today">Today</button>';
     html += '</div>';
 
-    // Center: Segmented View Selector
-    html += '<div class="cal-view-pills" role="tablist">';
-    html += '  <button type="button" role="tab" class="cal-view-pill ' + (this.view === 'month' ? 'active' : '') + '" data-view="month" aria-selected="' + (this.view === 'month') + '">Month</button>';
-    html += '  <button type="button" role="tab" class="cal-view-pill ' + (this.view === 'week' ? 'active' : '') + '" data-view="week" aria-selected="' + (this.view === 'week') + '">Week</button>';
-    html += '  <button type="button" role="tab" class="cal-view-pill ' + (this.view === 'agenda' ? 'active' : '') + '" data-view="agenda" aria-selected="' + (this.view === 'agenda') + '">Agenda</button>';
-    html += '</div>';
+    // Center/Right: View Switcher (Day / Week / Month) & Actions
+    html += '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">';
+    html += '  <div class="cal-view-pills" role="tablist">';
+    html += '    <button type="button" role="tab" class="cal-view-pill ' + (this.view === 'day' ? 'active' : '') + '" data-view="day" aria-selected="' + (this.view === 'day') + '">Day</button>';
+    html += '    <button type="button" role="tab" class="cal-view-pill ' + (this.view === 'week' ? 'active' : '') + '" data-view="week" aria-selected="' + (this.view === 'week') + '">Week</button>';
+    html += '    <button type="button" role="tab" class="cal-view-pill ' + (this.view === 'month' ? 'active' : '') + '" data-view="month" aria-selected="' + (this.view === 'month') + '">Month</button>';
+    html += '  </div>';
 
-    // Right: Actions
-    html += '<div class="cal-actions">';
-    html += '  <button type="button" class="cal-btn-action" data-action="export" title="Download iCalendar file"><span data-ngis-icon="download"></span><span>Export (.ICS)</span></button>';
-    html += '  <button type="button" class="cal-btn-action" onclick="window.print()" title="Print Calendar"><span data-ngis-icon="print"></span><span>Print</span></button>';
+    html += '  <div class="cal-actions">';
+    html += '    <button type="button" class="cal-btn-action" data-action="export" title="Download iCalendar file (.ICS)"><span data-ngis-icon="download"></span><span>Export</span></button>';
     if (this.canManage) {
       html += '  <button type="button" class="cal-btn-action primary" data-action="add-event"><span data-ngis-icon="add"></span><span>Add Event</span></button>';
     }
+    if (this.isDetailsPanelClosed) {
+      html += '  <button type="button" class="cal-btn-action" data-action="toggle-details" title="Show Event Details Panel"><span data-ngis-icon="view"></span><span>Details</span></button>';
+    }
+    html += '  </div>';
     html += '</div>';
 
     html += '</div>';
@@ -412,25 +660,23 @@
     var self = this;
     var html = '<div class="cal-filter-bar">';
 
-    // Chips
-    if (!this.hideFilterChips) {
-      html += '<div class="cal-filter-chips">';
-      CATEGORIES.forEach(function (cat) {
-        var isActive = self.category === cat.id;
-        html += '<button type="button" class="cal-chip ' + (isActive ? 'active' : '') + '" data-category="' + cat.id + '">';
-        if (cat.id !== 'all') {
-          html += '<span class="cal-chip-dot" style="background-color:' + cat.color + '"></span>';
-        }
-        html += cat.label;
-        html += '</button>';
-      });
-      html += '</div>';
-    }
+    // Category pills with checkmark matching reference image
+    html += '<div class="cal-filter-chips">';
+    CATEGORIES.forEach(function (cat) {
+      var isActive = (self.category === cat.id);
+      html += (
+        '<button type="button" class="cal-filter-pill ' + (isActive ? 'active' : '') + '" data-category="' + cat.id + '">' +
+          (isActive ? '<span class="cal-filter-check"><span data-ngis-icon="check"></span></span>' : '') +
+          '<span>' + cat.label + '</span>' +
+        '</button>'
+      );
+    });
+    html += '</div>';
 
     // Search input
     html += '<div class="cal-search-wrap">';
     html += '  <span class="cal-search-icon" data-ngis-icon="search"></span>';
-    html += '  <input type="text" id="calSearchInput" placeholder="Filter events…" value="' + (this.searchQuery || '') + '" aria-label="Filter calendar events">';
+    html += '  <input type="text" id="calSearchInput" placeholder="Search events, locations..." value="' + (this.searchQuery || '') + '" aria-label="Search calendar events">';
     html += '</div>';
 
     html += '</div>';
@@ -444,21 +690,19 @@
     var firstDayOfMonth = new Date(year, month, 1);
     var lastDayOfMonth = new Date(year, month + 1, 0);
 
-    // Days in week: Mon=0 ... Sun=6 (Standard ISO academic calendar)
-    var startDay = (firstDayOfMonth.getDay() + 6) % 7;
+    // Days in week: Sunday=0, Monday=1 ... Saturday=6 (Matching reference image)
+    var startDay = firstDayOfMonth.getDay();
     var totalDays = lastDayOfMonth.getDate();
-
-    // Days from previous month
     var prevMonthLastDay = new Date(year, month, 0).getDate();
 
-    var html = '<div class="cal-month-grid">';
+    var html = '<div class="cal-month-container"><div class="cal-month-grid">';
 
-    // 7-column header
+    // 7-column header: Sun Mon Tue Wed Thu Fri Sat
     DAY_NAMES_SHORT.forEach(function (name) {
       html += '<div class="cal-month-head">' + name + '</div>';
     });
 
-    // Helper map of events by YYYY-MM-DD
+    // Event lookup map by YYYY-MM-DD
     var eventMap = {};
     events.forEach(function (evt) {
       if (!eventMap[evt.date]) eventMap[evt.date] = [];
@@ -488,33 +732,55 @@
       html += this.renderDayCell(n, nextDateStr, true, eventMap[nextDateStr] || []);
     }
 
-    html += '</div>';
+    html += '</div></div>';
     return html;
   };
 
   Calendar.prototype.renderDayCell = function (dayNum, dateStr, isOutOfMonth, dayEvents, isToday) {
+    var self = this;
     var cellClass = 'cal-day-cell';
     if (isOutOfMonth) cellClass += ' out-of-month';
     if (isToday) cellClass += ' is-today';
 
-    var html = '<div class="' + cellClass + '" data-date="' + dateStr + '">';
+    var html = '<div class="' + cellClass + '" data-date="' + dateStr + '" role="button" tabindex="0" title="Click to add event on ' + dateStr + '">';
     html += '<div class="cal-day-header">';
+    html += '<button type="button" class="cal-day-quick-add" data-action="quick-add-date" data-date="' + dateStr + '" title="Add event on ' + dateStr + '" aria-label="Add event on ' + dateStr + '">';
+    html += '<span data-ngis-icon="add"></span>';
+    html += '</button>';
     html += '<span class="cal-day-num">' + dayNum + '</span>';
     html += '</div>';
 
     html += '<div class="cal-events-list">';
-    var maxVisible = 3;
+    var maxVisible = 2; // Keep cell spacious and readable
     var visibleEvents = dayEvents.slice(0, maxVisible);
     var remaining = dayEvents.length - maxVisible;
 
     visibleEvents.forEach(function (evt) {
+      var isSelected = (self.selectedEventId === evt.id);
       var catClass = 'cat-' + evt.category;
-      html += '<div class="cal-event-chip ' + catClass + '" data-event-id="' + evt.id + '" title="' + evt.title + '">';
-      if (evt.startTime && evt.startTime !== '00:00') {
-        html += '<span style="font-size:10px;opacity:0.8;margin-right:3px;">' + evt.startTime + '</span>';
+      var timeDisplay = formatTimeDisplay(evt.startTime);
+
+      // Overlapping participant avatars (Reference Image Style)
+      var participantsHtml = '';
+      if (evt.participants && evt.participants.length > 0) {
+        participantsHtml += '<div class="cal-chip-participants"><div class="cal-chip-avatars">';
+        evt.participants.slice(0, 2).forEach(function (p) {
+          participantsHtml += '<span class="cal-chip-avatar" title="' + p.name + '">' + p.initials + '</span>';
+        });
+        participantsHtml += '</div>';
+        if (evt.totalParticipants && evt.totalParticipants > 2) {
+          participantsHtml += '<span class="cal-chip-others">+' + (evt.totalParticipants - 2) + ' others</span>';
+        }
+        participantsHtml += '</div>';
       }
-      html += evt.title;
-      html += '</div>';
+
+      html += (
+        '<div class="cal-event-chip ' + catClass + (isSelected ? ' is-selected' : '') + '" data-event-id="' + evt.id + '" title="' + evt.title + '">' +
+          '<div class="cal-chip-title">' + evt.title + '</div>' +
+          '<div class="cal-chip-time">' + timeDisplay + '</div>' +
+          participantsHtml +
+        '</div>'
+      );
     });
 
     if (remaining > 0) {
@@ -529,14 +795,14 @@
   Calendar.prototype.renderWeekView = function (events) {
     var self = this;
     var curr = new Date(this.currentDate);
-    var dayOfWeek = (curr.getDay() + 6) % 7;
-    var monday = new Date(curr);
-    monday.setDate(curr.getDate() - dayOfWeek);
+    var dayOfWeek = curr.getDay(); // Sunday=0
+    var sunday = new Date(curr);
+    sunday.setDate(curr.getDate() - dayOfWeek);
 
     var weekDates = [];
     for (var i = 0; i < 7; i++) {
-      var d = new Date(monday);
-      d.setDate(monday.getDate() + i);
+      var d = new Date(sunday);
+      d.setDate(sunday.getDate() + i);
       weekDates.push(d);
     }
 
@@ -564,18 +830,21 @@
         var dStr = formatDateStr(dObj.getFullYear(), dObj.getMonth(), dObj.getDate());
         var isToday = (dStr === '2026-11-21');
 
-        // Events that fall in this hour slot
         var slotEvents = events.filter(function (e) {
           if (e.date !== dStr) return false;
           var evtHour = parseInt(e.startTime.split(':')[0], 10);
           return evtHour === h;
         });
 
-        html += '<div class="cal-hour-cell ' + (isToday ? 'is-today' : '') + '" data-date="' + dStr + '" data-hour="' + h + '">';
+        html += '<div class="cal-hour-cell ' + (isToday ? 'is-today' : '') + '" data-date="' + dStr + '" data-hour="' + h + '" role="button" tabindex="0" title="Click to add event at ' + timeLabel + ' on ' + dStr + '">';
         slotEvents.forEach(function (evt) {
-          html += '<div class="cal-event-chip cat-' + evt.category + '" data-event-id="' + evt.id + '">';
-          html += '<span style="font-weight:500">' + evt.startTime + '</span> ' + evt.title;
-          html += '</div>';
+          var isSelected = (self.selectedEventId === evt.id);
+          html += (
+            '<div class="cal-event-chip cat-' + evt.category + (isSelected ? ' is-selected' : '') + '" data-event-id="' + evt.id + '">' +
+              '<div class="cal-chip-title">' + evt.title + '</div>' +
+              '<div class="cal-chip-time">' + evt.startTime + ' – ' + evt.endTime + '</div>' +
+            '</div>'
+          );
         });
         html += '</div>';
       });
@@ -586,144 +855,327 @@
     return html;
   };
 
-  Calendar.prototype.renderAgendaView = function (events) {
-    if (events.length === 0) {
-      return (
-        '<div class="cal-empty-state">' +
-        '  <div class="cal-empty-icon"><span data-ngis-icon="calendar"></span></div>' +
-        '  <div class="cal-empty-title">No Academic Events Found</div>' +
-        '  <div class="cal-empty-sub">No schedule records match your selected filter criteria.</div>' +
-        '</div>'
-      );
-    }
+  Calendar.prototype.renderDayView = function (events) {
+    var self = this;
+    var year = this.currentDate.getFullYear();
+    var month = this.currentDate.getMonth();
+    var day = this.currentDate.getDate();
+    var dateStr = formatDateStr(year, month, day);
 
-    // Group events by date
-    var grouped = {};
-    events.slice().sort(function (a, b) {
-      return a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime);
-    }).forEach(function (evt) {
-      if (!grouped[evt.date]) grouped[evt.date] = [];
-      grouped[evt.date].push(evt);
-    });
+    var dayEvents = events.filter(function (e) { return e.date === dateStr; });
+    var dObj = new Date(year, month, day);
+    var dayName = DAY_NAMES_SHORT[dObj.getDay()];
+    var fullDateDisplay = dayName + ', ' + MONTH_NAMES[month] + ' ' + day + ', ' + year;
 
-    var html = '<div class="cal-agenda-view">';
-    Object.keys(grouped).forEach(function (dateStr) {
-      var dateEvents = grouped[dateStr];
-      var d = new Date(dateStr + 'T00:00:00');
-      var dayName = DAY_NAMES_SHORT[(d.getDay() + 6) % 7];
-      var monthName = MONTH_NAMES[d.getMonth()];
-      var dateDisplay = dayName + ', ' + monthName + ' ' + d.getDate() + ', ' + d.getFullYear();
+    var html = '<div class="cal-day-view-container">';
+    html += (
+      '<div class="cal-day-view-header">' +
+        '<div class="cal-day-view-date">' + fullDateDisplay + '</div>' +
+        '<div style="font-size:12.5px;color:var(--cal-text-muted);">' + dayEvents.length + ' scheduled events</div>' +
+      '</div>'
+    );
 
-      html += '<div class="cal-agenda-group">';
-      html += '  <div class="cal-agenda-date-header">';
-      html += '    <span>' + dateDisplay + '</span>';
-      html += '    <span style="font-size:12px;color:var(--cal-text-muted)">' + dateEvents.length + ' event' + (dateEvents.length > 1 ? 's' : '') + '</span>';
-      html += '  </div>';
-
-      html += '  <div class="cal-agenda-events">';
-      dateEvents.forEach(function (evt) {
-        var catObj = CATEGORIES.filter(function (c) { return c.id === evt.category; })[0] || { label: evt.category, color: '#176B45' };
-        var timeStr = (evt.startTime && evt.startTime !== '00:00') ? (evt.startTime + ' – ' + evt.endTime) : 'All Day';
-
-        html += '<div class="cal-agenda-row" data-event-id="' + evt.id + '">';
-        html += '  <div class="cal-agenda-time">' + timeStr + '</div>';
-        html += '  <div class="cal-agenda-details">';
-        html += '    <div class="cal-agenda-title">' + evt.title + '</div>';
-        html += '    <div class="cal-agenda-meta">';
-        html += '      <span class="cal-agenda-pill" style="background-color:rgba(23,107,69,0.08);color:var(--cal-text)">' + catObj.label + '</span>';
-        if (evt.location) {
-          html += '    <span><span data-ngis-icon="pin" style="margin-right:2px"></span>' + evt.location + '</span>';
-        }
-        if (evt.audience) {
-          html += '    <span><span data-ngis-icon="users" style="margin-right:2px"></span>' + evt.audience + '</span>';
-        }
-        html += '    </div>';
-        html += '  </div>';
-        html += '</div>';
+    html += '<div class="cal-day-view-timeline">';
+    var hours = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
+    hours.forEach(function (h) {
+      var timeLabel = pad(h) + ':00';
+      var hourEvents = dayEvents.filter(function (e) {
+        var evtH = parseInt(e.startTime.split(':')[0], 10);
+        return evtH === h;
       });
 
-      html += '  </div>';
+      html += '<div class="cal-day-timeline-row" data-date="' + dateStr + '" data-hour="' + h + '">';
+      html += '<div class="cal-day-timeline-time">' + timeLabel + '</div>';
+      html += '<div class="cal-day-timeline-events" data-date="' + dateStr + '" data-hour="' + h + '">';
+
+      if (hourEvents.length === 0) {
+        html += (
+          '<div class="cal-day-empty-slot" data-date="' + dateStr + '" data-hour="' + h + '" role="button" tabindex="0" title="Click to add event at ' + timeLabel + '">' +
+            '<span class="cal-day-empty-add-icon"><span data-ngis-icon="add"></span></span>' +
+            '<span>No events scheduled — Click to add entry</span>' +
+          '</div>'
+        );
+      } else {
+        hourEvents.forEach(function (evt) {
+          var isSelected = (self.selectedEventId === evt.id);
+          var catClass = 'cat-' + evt.category;
+          html += (
+            '<div class="cal-day-event-card ' + (isSelected ? 'is-selected' : '') + '" data-event-id="' + evt.id + '">' +
+              '<div style="display:flex;flex-direction:column;gap:2px;">' +
+                '<div style="font-size:13px;font-weight:500;color:var(--cal-text);">' + evt.title + '</div>' +
+                '<div style="font-size:11.5px;color:var(--cal-text-muted);">' + evt.startTime + ' – ' + evt.endTime + ' · ' + (evt.location || 'Campus') + '</div>' +
+              '</div>' +
+              '<span class="cal-details-cat-tag ' + evt.category + '">' + evt.category + '</span>' +
+            '</div>'
+          );
+        });
+      }
+
+      html += '</div>';
       html += '</div>';
     });
 
     html += '</div>';
+    html += '</div>';
     return html;
   };
 
-  Calendar.prototype.renderDetailModal = function () {
-    return (
-      '<div class="cal-modal-backdrop" id="calDetailModal">' +
-      '  <div class="cal-modal-card" role="dialog" aria-modal="true" aria-labelledby="calDetailTitle">' +
-      '    <div class="cal-modal-header">' +
-      '      <h3 class="cal-modal-title" id="calDetailTitle">Event Details</h3>' +
-      '      <button type="button" class="cal-modal-close" data-action="close-modal" aria-label="Close modal"><span data-ngis-icon="close"></span></button>' +
-      '    </div>' +
-      '    <div class="cal-modal-body" id="calDetailBody"></div>' +
-      '    <div class="cal-modal-footer" id="calDetailFooter">' +
-      '      <button type="button" class="cal-btn-action" data-action="close-modal">Close</button>' +
-      '    </div>' +
-      '  </div>' +
+  /* ── Right-Side Event Details Panel (Reference Image Master Piece) ── */
+  Calendar.prototype.renderDetailsPanel = function () {
+    var self = this;
+    var evt = null;
+    if (this.selectedEventId) {
+      evt = this.events.find(function (e) { return e.id === self.selectedEventId; });
+    }
+    if (!evt && this.events.length > 0) {
+      evt = this.events[0];
+      this.selectedEventId = evt.id;
+    }
+
+    var isClosedClass = this.isDetailsPanelClosed ? ' is-closed' : '';
+    var isOpenClass = this.isDetailsDrawerOpen ? ' is-open' : '';
+
+    var html = '<aside class="cal-details-panel' + isClosedClass + isOpenClass + '" id="calDetailsPanel" aria-label="Event Details">';
+
+    // Panel Header
+    html += (
+      '<div class="cal-details-header">' +
+        '<h3 class="cal-details-head-title">Schedule Details</h3>' +
+        '<button type="button" class="cal-details-close-btn" data-action="close-details" aria-label="Close details">' +
+          '<span data-ngis-icon="close"></span>' +
+        '</button>' +
       '</div>'
     );
+
+    if (!evt) {
+      html += (
+        '<div class="cal-details-empty">' +
+          '<div class="cal-details-empty-icon"><span data-ngis-icon="calendar"></span></div>' +
+          '<div style="font-size:14px;font-weight:500;">No Event Selected</div>' +
+          '<div style="font-size:12px;">Click any schedule entry in the calendar to view full academic details.</div>' +
+        '</div>'
+      );
+      html += '</aside>';
+      return html;
+    }
+
+    var catObj = CATEGORIES.find(function (c) { return c.id === evt.category; }) || { label: evt.category };
+    var timeFormatted = (evt.startTime && evt.startTime !== '00:00')
+      ? (formatTimeDisplay(evt.startTime) + ' – ' + formatTimeDisplay(evt.endTime))
+      : 'All Day';
+
+    html += '<div class="cal-details-body">';
+
+    // Category Tag
+    html += '<span class="cal-details-cat-tag ' + evt.category + '">' + catObj.label + '</span>';
+
+    // Event Title
+    html += '<h4 class="cal-details-event-title">' + evt.title + '</h4>';
+
+    // Key Metadata Items (Date, Time, Location/Campus, Cohort)
+    html += '<div class="cal-details-meta-list">';
+    html += (
+      '<div class="cal-details-meta-item">' +
+        '<span data-ngis-icon="calendar"></span>' +
+        '<span class="cal-details-meta-text">' + evt.date + '</span>' +
+      '</div>'
+    );
+    html += (
+      '<div class="cal-details-meta-item">' +
+        '<span data-ngis-icon="clock"></span>' +
+        '<span class="cal-details-meta-text">' + timeFormatted + '</span>' +
+      '</div>'
+    );
+    if (evt.location) {
+      html += (
+        '<div class="cal-details-meta-item">' +
+          '<span data-ngis-icon="pin"></span>' +
+          '<span class="cal-details-meta-text">' + evt.location + (evt.campus ? ' · ' + evt.campus : '') + '</span>' +
+        '</div>'
+      );
+    }
+    if (evt.classCohort || evt.department) {
+      html += (
+        '<div class="cal-details-meta-item">' +
+          '<span data-ngis-icon="book"></span>' +
+          '<span class="cal-details-meta-text">' + (evt.classCohort || evt.department) + '</span>' +
+        '</div>'
+      );
+    }
+    html += '</div>'; // /.cal-details-meta-list
+
+    // Description Section
+    if (evt.description) {
+      html += (
+        '<div class="cal-details-section">' +
+          '<span class="cal-details-section-label">Description</span>' +
+          '<p class="cal-details-desc">' + evt.description + '</p>' +
+        '</div>'
+      );
+    }
+
+    // Person in Charge / Organizer Section
+    if (evt.organizer) {
+      var orgAvatar = evt.organizerAvatar || evt.organizer.split(' ').map(function (w) { return w[0]; }).slice(-2).join('').toUpperCase();
+      html += (
+        '<div class="cal-details-section">' +
+          '<span class="cal-details-section-label">Person in Charge</span>' +
+          '<div class="cal-details-organizer-card">' +
+            '<div class="cal-details-organizer-avatar">' + orgAvatar + '</div>' +
+            '<div style="display:flex;flex-direction:column;gap:1px;">' +
+              '<span class="cal-details-organizer-name">' + evt.organizer + '</span>' +
+              '<span class="cal-details-organizer-role">' + (evt.organizerRole || 'Assigned Lead') + '</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    // Team & Participants Section
+    if (evt.participants && evt.participants.length > 0) {
+      html += (
+        '<div class="cal-details-section">' +
+          '<span class="cal-details-section-label">Participants (' + (evt.totalParticipants || evt.participants.length) + ')</span>' +
+          '<div class="cal-details-participants-wrap">' +
+            '<div class="cal-details-avatar-row">'
+      );
+      evt.participants.forEach(function (p) {
+        html += '<span class="cal-details-avatar-circle" title="' + p.name + '">' + p.initials + '</span>';
+      });
+      html += '</div>';
+      if (evt.totalParticipants && evt.totalParticipants > evt.participants.length) {
+        html += '<span class="cal-details-attendee-count">+' + (evt.totalParticipants - evt.participants.length) + ' more attendees</span>';
+      }
+      html += '</div></div>';
+    }
+
+    // Attachments Section
+    if (evt.attachments && evt.attachments.length > 0) {
+      html += (
+        '<div class="cal-details-section">' +
+          '<span class="cal-details-section-label">Resources & Attachments</span>' +
+          '<div style="display:flex;flex-direction:column;gap:6px;">'
+      );
+      evt.attachments.forEach(function (att) {
+        html += (
+          '<a href="#" class="cal-details-attachment-pill" onclick="event.preventDefault();alert(\'Downloading ' + att.name + '\');">' +
+            '<span data-ngis-icon="download"></span>' +
+            '<span>' + att.name + ' (' + att.size + ')</span>' +
+          '</a>'
+        );
+      });
+      html += '</div></div>';
+    }
+
+    html += '</div>'; // /.cal-details-body
+
+    // Panel Footer Actions
+    html += '<div class="cal-details-footer">';
+    if (this.canManage) {
+      html += '<button type="button" class="cal-btn-action" data-action="edit-event" data-event-id="' + evt.id + '"><span data-ngis-icon="edit"></span><span>Edit</span></button>';
+      html += '<button type="button" class="cal-btn-action" data-action="delete-event" data-event-id="' + evt.id + '" style="color:#DC2626;border-color:#FECACA;"><span data-ngis-icon="delete"></span><span>Delete</span></button>';
+    } else {
+      html += '<button type="button" class="cal-btn-action" data-action="single-export" data-event-id="' + evt.id + '"><span data-ngis-icon="download"></span><span>Add to Calendar</span></button>';
+    }
+    html += '</div>'; // /.cal-details-footer
+
+    html += '</aside>';
+    return html;
   };
 
-  Calendar.prototype.renderAddModal = function () {
+  Calendar.prototype.renderAddEditModal = function () {
+    var isEdit = !!this.editingEventId;
+    var evt = null;
+    if (isEdit) {
+      var self = this;
+      evt = this.events.find(function (e) { return e.id === self.editingEventId; });
+    }
+
+    var title = isEdit ? 'Edit Academic Event' : 'Add New Academic Event';
+    var defaultDate = evt ? evt.date : '2026-11-21';
+    var defaultTitle = evt ? evt.title : '';
+    var defaultCat = evt ? evt.category : 'academic';
+    var defaultStart = evt ? evt.startTime : '08:00';
+    var defaultEnd = evt ? evt.endTime : '10:00';
+    var defaultLoc = evt ? evt.location : '';
+    var defaultCampus = evt ? (evt.campus || 'Central Campus') : 'Central Campus';
+    var defaultCohort = evt ? (evt.classCohort || '') : '';
+    var defaultOrg = evt ? (evt.organizer || '') : '';
+    var defaultDesc = evt ? (evt.description || '') : '';
+
     return (
-      '<div class="cal-modal-backdrop" id="calAddModal">' +
-      '  <div class="cal-modal-card" role="dialog" aria-modal="true" aria-labelledby="calAddTitle">' +
+      '<div class="cal-modal-backdrop" id="calAddEditModal">' +
+      '  <div class="cal-modal-card" role="dialog" aria-modal="true" aria-labelledby="calAddEditTitle">' +
       '    <div class="cal-modal-header">' +
-      '      <h3 class="cal-modal-title" id="calAddTitle">Add Academic Event</h3>' +
-      '      <button type="button" class="cal-modal-close" data-action="close-modal" aria-label="Close modal"><span data-ngis-icon="close"></span></button>' +
+      '      <h3 class="cal-modal-title" id="calAddEditTitle">' + title + '</h3>' +
+      '      <button type="button" class="cal-modal-close" data-action="close-modal" aria-label="Close dialog"><span data-ngis-icon="close"></span></button>' +
       '    </div>' +
-      '    <form id="calAddForm">' +
+      '    <form id="calAddEditForm">' +
       '      <div class="cal-modal-body">' +
       '        <div class="cal-form-group">' +
-      '          <label class="cal-form-label" for="addEvtTitle">Event Title *</label>' +
-      '          <input type="text" class="cal-form-input" id="addEvtTitle" required placeholder="e.g. Science Olympiad Briefing">' +
+      '          <label class="cal-form-label" for="evtFormTitle">Event Title *</label>' +
+      '          <input type="text" class="cal-form-input" id="evtFormTitle" required value="' + defaultTitle + '" placeholder="e.g. Science Olympiad Briefing">' +
       '        </div>' +
       '        <div class="cal-form-row">' +
       '          <div class="cal-form-group">' +
-      '            <label class="cal-form-label" for="addEvtCat">Category *</label>' +
-      '            <select class="cal-form-select" id="addEvtCat">' +
-      '              <option value="academic">Academic Milestone</option>' +
-      '              <option value="exam">Examination</option>' +
-      '              <option value="holiday">Holiday / Recess</option>' +
-      '              <option value="faculty">Faculty / PD</option>' +
-      '              <option value="event">School Event</option>' +
-      '              <option value="board">Board & Governance</option>' +
+      '            <label class="cal-form-label" for="evtFormCat">Category *</label>' +
+      '            <select class="cal-form-select" id="evtFormCat">' +
+      '              <option value="academic"' + (defaultCat === 'academic' ? ' selected' : '') + '>Academic Milestone</option>' +
+      '              <option value="exam"' + (defaultCat === 'exam' ? ' selected' : '') + '>Examination & Assessment</option>' +
+      '              <option value="holiday"' + (defaultCat === 'holiday' ? ' selected' : '') + '>Holiday / Recess</option>' +
+      '              <option value="event"' + (defaultCat === 'event' ? ' selected' : '') + '>School Event</option>' +
+      '              <option value="faculty"' + (defaultCat === 'faculty' ? ' selected' : '') + '>Faculty / PD</option>' +
+      '              <option value="board"' + (defaultCat === 'board' ? ' selected' : '') + '>Board & Governance</option>' +
       '            </select>' +
       '          </div>' +
       '          <div class="cal-form-group">' +
-      '            <label class="cal-form-label" for="addEvtDate">Date *</label>' +
-      '            <input type="date" class="cal-form-input" id="addEvtDate" value="2026-11-21" required>' +
+      '            <label class="cal-form-label" for="evtFormDate">Date *</label>' +
+      '            <input type="date" class="cal-form-input" id="evtFormDate" required value="' + defaultDate + '">' +
       '          </div>' +
       '        </div>' +
       '        <div class="cal-form-row">' +
       '          <div class="cal-form-group">' +
-      '            <label class="cal-form-label" for="addEvtStart">Start Time</label>' +
-      '            <input type="time" class="cal-form-input" id="addEvtStart" value="08:00">' +
+      '            <label class="cal-form-label" for="evtFormStart">Start Time</label>' +
+      '            <input type="time" class="cal-form-input" id="evtFormStart" value="' + defaultStart + '">' +
       '          </div>' +
       '          <div class="cal-form-group">' +
-      '            <label class="cal-form-label" for="addEvtEnd">End Time</label>' +
-      '            <input type="time" class="cal-form-input" id="addEvtEnd" value="10:00">' +
+      '            <label class="cal-form-label" for="evtFormEnd">End Time</label>' +
+      '            <input type="time" class="cal-form-input" id="evtFormEnd" value="' + defaultEnd + '">' +
+      '          </div>' +
+      '        </div>' +
+      '        <div class="cal-form-row">' +
+      '          <div class="cal-form-group">' +
+      '            <label class="cal-form-label" for="evtFormCampus">Campus</label>' +
+      '            <select class="cal-form-select" id="evtFormCampus">' +
+      '              <option value="Central Campus"' + (defaultCampus === 'Central Campus' ? ' selected' : '') + '>Central Campus</option>' +
+      '              <option value="Sen Sok Campus"' + (defaultCampus === 'Sen Sok Campus' ? ' selected' : '') + '>Sen Sok Campus</option>' +
+      '              <option value="Tuol Kork Campus"' + (defaultCampus === 'Tuol Kork Campus' ? ' selected' : '') + '>Tuol Kork Campus</option>' +
+      '              <option value="All Campuses"' + (defaultCampus === 'All Campuses' ? ' selected' : '') + '>All Campuses</option>' +
+      '            </select>' +
+      '          </div>' +
+      '          <div class="cal-form-group">' +
+      '            <label class="cal-form-label" for="evtFormLocation">Room / Location</label>' +
+      '            <input type="text" class="cal-form-input" id="evtFormLocation" value="' + defaultLoc + '" placeholder="e.g. Academic Hall B / Room 302">' +
+      '          </div>' +
+      '        </div>' +
+      '        <div class="cal-form-row">' +
+      '          <div class="cal-form-group">' +
+      '            <label class="cal-form-label" for="evtFormCohort">Department / Class Cohort</label>' +
+      '            <input type="text" class="cal-form-input" id="evtFormCohort" value="' + defaultCohort + '" placeholder="e.g. Grade 12 & Student Leaders">' +
+      '          </div>' +
+      '          <div class="cal-form-group">' +
+      '            <label class="cal-form-label" for="evtFormOrganizer">Responsible Organizer</label>' +
+      '            <input type="text" class="cal-form-input" id="evtFormOrganizer" value="' + defaultOrg + '" placeholder="e.g. Dr. Pichdara Pen">' +
       '          </div>' +
       '        </div>' +
       '        <div class="cal-form-group">' +
-      '          <label class="cal-form-label" for="addEvtLoc">Location / Venue</label>' +
-      '          <input type="text" class="cal-form-input" id="addEvtLoc" placeholder="e.g. Main Auditorium / Room 302">' +
-      '        </div>' +
-      '        <div class="cal-form-group">' +
-      '          <label class="cal-form-label" for="addEvtAudience">Target Audience</label>' +
-      '          <input type="text" class="cal-form-input" id="addEvtAudience" placeholder="e.g. All Students, Faculty">' +
-      '        </div>' +
-      '        <div class="cal-form-group">' +
-      '          <label class="cal-form-label" for="addEvtDesc">Description</label>' +
-      '          <textarea class="cal-form-textarea" id="addEvtDesc" rows="3" placeholder="Provide schedule details, room numbers, or links..."></textarea>' +
+      '          <label class="cal-form-label" for="evtFormDesc">Event Description</label>' +
+      '          <textarea class="cal-form-textarea" id="evtFormDesc" rows="3" placeholder="Provide event schedule details, instructions, or links...">' + defaultDesc + '</textarea>' +
       '        </div>' +
       '      </div>' +
       '      <div class="cal-modal-footer">' +
       '        <button type="button" class="cal-btn-action" data-action="close-modal">Cancel</button>' +
-      '        <button type="submit" class="cal-btn-action primary">Publish Event</button>' +
+      '        <button type="submit" class="cal-btn-action primary">' + (isEdit ? 'Save Changes' : 'Publish Schedule') + '</button>' +
       '      </div>' +
       '    </form>' +
       '  </div>' +
@@ -744,7 +1196,7 @@
     var todayBtn = this.container.querySelector('[data-action="today"]');
     if (todayBtn) todayBtn.addEventListener('click', function () { self.today(); });
 
-    // View Pills
+    // View Pills (Day / Week / Month)
     var pills = this.container.querySelectorAll('.cal-view-pill');
     pills.forEach(function (pill) {
       pill.addEventListener('click', function () {
@@ -752,11 +1204,11 @@
       });
     });
 
-    // Category Chips
-    var chips = this.container.querySelectorAll('.cal-chip');
-    chips.forEach(function (chip) {
-      chip.addEventListener('click', function () {
-        self.filterCategory(chip.getAttribute('data-category'));
+    // Category Filter Pills
+    var filterPills = this.container.querySelectorAll('.cal-filter-pill');
+    filterPills.forEach(function (pill) {
+      pill.addEventListener('click', function () {
+        self.filterCategory(pill.getAttribute('data-category'));
       });
     });
 
@@ -769,15 +1221,24 @@
         var val = e.target.value;
         searchTimeout = setTimeout(function () {
           self.search(val);
-        }, 220);
+        }, 180);
       });
     }
 
-    // Export button
+    // Export button (all filtered events)
     var exportBtn = this.container.querySelector('[data-action="export"]');
     if (exportBtn) {
       exportBtn.addEventListener('click', function () {
         self.exportICS();
+      });
+    }
+
+    // Single export button from details panel
+    var singleExportBtn = this.container.querySelector('[data-action="single-export"]');
+    if (singleExportBtn) {
+      singleExportBtn.addEventListener('click', function () {
+        var id = singleExportBtn.getAttribute('data-event-id');
+        self.exportSingleICS(id);
       });
     }
 
@@ -789,109 +1250,179 @@
       });
     }
 
-    // Event chips & Agenda rows
+    // Edit Event button
+    var editBtn = this.container.querySelector('[data-action="edit-event"]');
+    if (editBtn) {
+      editBtn.addEventListener('click', function () {
+        var id = editBtn.getAttribute('data-event-id');
+        self.openEditModal(id);
+      });
+    }
+
+    // Delete Event button
+    var delBtn = this.container.querySelector('[data-action="delete-event"]');
+    if (delBtn) {
+      delBtn.addEventListener('click', function () {
+        var id = delBtn.getAttribute('data-event-id');
+        if (confirm('Are you sure you want to remove this academic event from the official calendar?')) {
+          self.deleteEvent(id);
+        }
+      });
+    }
+
+    // Toggle Details Button
+    var toggleDetailsBtn = this.container.querySelector('[data-action="toggle-details"]');
+    if (toggleDetailsBtn) {
+      toggleDetailsBtn.addEventListener('click', function () {
+        self.isDetailsPanelClosed = !self.isDetailsPanelClosed;
+        self.isDetailsDrawerOpen = !self.isDetailsPanelClosed;
+        self.render();
+      });
+    }
+
+    // Click on empty/free day cell in month view
+    var dayCells = this.container.querySelectorAll('.cal-day-cell');
+    dayCells.forEach(function (cell) {
+      cell.addEventListener('click', function (e) {
+        if (e.target.closest('[data-event-id]') || e.target.closest('.cal-event-chip')) return;
+        var dateStr = cell.getAttribute('data-date');
+        if (dateStr) {
+          self.openAddModal(dateStr, '09:00');
+        }
+      });
+      cell.addEventListener('keydown', function (e) {
+        if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('[data-event-id]')) {
+          e.preventDefault();
+          var dateStr = cell.getAttribute('data-date');
+          if (dateStr) self.openAddModal(dateStr, '09:00');
+        }
+      });
+    });
+
+    // Quick add button in month cell header
+    var quickAddBtns = this.container.querySelectorAll('[data-action="quick-add-date"]');
+    quickAddBtns.forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var dateStr = btn.getAttribute('data-date');
+        if (dateStr) self.openAddModal(dateStr, '09:00');
+      });
+    });
+
+    // Click on empty/free hour cell in week view
+    var hourCells = this.container.querySelectorAll('.cal-hour-cell');
+    hourCells.forEach(function (cell) {
+      cell.addEventListener('click', function (e) {
+        if (e.target.closest('[data-event-id]') || e.target.closest('.cal-event-chip')) return;
+        var dateStr = cell.getAttribute('data-date');
+        var hour = parseInt(cell.getAttribute('data-hour'), 10);
+        var timeStr = (!isNaN(hour) ? pad(hour) : '09') + ':00';
+        if (dateStr) {
+          self.openAddModal(dateStr, timeStr);
+        }
+      });
+    });
+
+    // Click on empty/free row in day view
+    var dayRows = this.container.querySelectorAll('.cal-day-timeline-row, .cal-day-empty-slot');
+    dayRows.forEach(function (slot) {
+      slot.addEventListener('click', function (e) {
+        if (e.target.closest('[data-event-id]') || e.target.closest('.cal-day-event-card')) return;
+        var dateStr = slot.getAttribute('data-date');
+        var hour = parseInt(slot.getAttribute('data-hour'), 10);
+        var timeStr = (!isNaN(hour) ? pad(hour) : '09') + ':00';
+        if (dateStr) {
+          self.openAddModal(dateStr, timeStr);
+        }
+      });
+    });
+
+    // Event chips inside calendar grid & day rows
     var eventItems = this.container.querySelectorAll('[data-event-id]');
     eventItems.forEach(function (item) {
       item.addEventListener('click', function (e) {
         e.stopPropagation();
         var id = item.getAttribute('data-event-id');
-        self.openEventModal(id);
+        self.selectEvent(id);
       });
     });
 
-    // Modals close triggers
-    var closeBtns = this.container.querySelectorAll('[data-action="close-modal"]');
-    closeBtns.forEach(function (btn) {
+    // Close Details Panel Button
+    var closeDetailsBtn = this.container.querySelector('[data-action="close-details"]');
+    if (closeDetailsBtn) {
+      closeDetailsBtn.addEventListener('click', function () {
+        self.closeDetailsDrawer();
+      });
+    }
+
+    // Backdrop click closes drawer
+    var backdrop = this.container.querySelector('#calDetailsBackdrop');
+    if (backdrop) {
+      backdrop.addEventListener('click', function () {
+        self.closeDetailsDrawer();
+      });
+    }
+
+    // Modal Close Buttons
+    var modalCloseBtns = this.container.querySelectorAll('[data-action="close-modal"]');
+    modalCloseBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
         self.closeModals();
       });
     });
 
-    // Form submit
-    var form = this.container.querySelector('#calAddForm');
+    // Form Submit (Add / Edit)
+    var form = this.container.querySelector('#calAddEditForm');
     if (form) {
       form.addEventListener('submit', function (e) {
         e.preventDefault();
-        self.handleCreateEvent();
+        self.handleSaveEvent();
       });
     }
 
     // Hydrate action icons
-    if (window.NGIS && window.NGIS.renderIcons) {
-      window.NGIS.renderIcons(this.container);
+    if (window.NGIS && typeof window.NGIS.hydrateIcons === 'function') {
+      window.NGIS.hydrateIcons(this.container);
     }
   };
 
-  Calendar.prototype.openEventModal = function (eventId) {
-    var evt = this.events.filter(function (e) { return e.id === eventId; })[0];
-    if (!evt) return;
-
-    var modal = this.container.querySelector('#calDetailModal');
-    var body = this.container.querySelector('#calDetailBody');
-    var footer = this.container.querySelector('#calDetailFooter');
-    if (!modal || !body) return;
-
-    var catObj = CATEGORIES.filter(function (c) { return c.id === evt.category; })[0] || { label: evt.category };
-
-    var html = '';
-    html += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">';
-    html += '  <span class="cal-agenda-pill" style="background-color:rgba(23,107,69,0.08);color:var(--cal-text);font-size:11px;">' + catObj.label + '</span>';
-    html += '  <span style="font-size:12px;color:var(--cal-text-muted)">ID: ' + evt.id + '</span>';
-    html += '</div>';
-
-    html += '<h4 style="font-size:17px;font-weight:500;margin:0 0 12px;color:var(--cal-text);line-height:1.35;">' + evt.title + '</h4>';
-
-    html += '<div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--cal-text-muted);border-top:1px solid var(--cal-border);border-bottom:1px solid var(--cal-border);padding:12px 0;">';
-    html += '  <div style="display:flex;align-items:center;gap:8px;"><span data-ngis-icon="calendar"></span><span>' + evt.date + ' (' + (evt.startTime ? evt.startTime + ' – ' + evt.endTime : 'All Day') + ')</span></div>';
-    if (evt.location) {
-      html += '  <div style="display:flex;align-items:center;gap:8px;"><span data-ngis-icon="pin"></span><span>' + evt.location + '</span></div>';
+  Calendar.prototype.openAddModal = function (presetDate, presetTime) {
+    this.editingEventId = null;
+    var modal = this.container ? this.container.querySelector('#calAddEditModal') : null;
+    if (!modal) {
+      this.canManage = true;
+      this.render();
+      modal = this.container ? this.container.querySelector('#calAddEditModal') : null;
     }
-    if (evt.audience) {
-      html += '  <div style="display:flex;align-items:center;gap:8px;"><span data-ngis-icon="users"></span><span>' + evt.audience + '</span></div>';
-    }
-    if (evt.organizer) {
-      html += '  <div style="display:flex;align-items:center;gap:8px;"><span data-ngis-icon="badge"></span><span>Organized by: ' + evt.organizer + '</span></div>';
-    }
-    html += '</div>';
+    if (modal) {
+      var titleInput = modal.querySelector('#evtFormTitle');
+      var dateInput = modal.querySelector('#evtFormDate');
+      var startInput = modal.querySelector('#evtFormStart');
+      var endInput = modal.querySelector('#evtFormEnd');
+      var modalTitle = modal.querySelector('.cal-modal-title');
 
-    if (evt.description) {
-      html += '<div style="font-size:13px;color:var(--cal-text);line-height:1.5;margin-top:4px;">' + evt.description + '</div>';
-    }
-
-    body.innerHTML = html;
-
-    // Footer actions
-    var self = this;
-    var footerHtml = '<button type="button" class="cal-btn-action" data-action="close-modal">Close</button>';
-    if (this.canManage) {
-      footerHtml = '<button type="button" class="cal-btn-action" id="btnDeleteCalEvt" style="color:#DC2626;border-color:#FCA5A5;">Delete</button>' + footerHtml;
-    }
-    footer.innerHTML = footerHtml;
-
-    var delBtn = footer.querySelector('#btnDeleteCalEvt');
-    if (delBtn) {
-      delBtn.addEventListener('click', function () {
-        if (confirm('Are you sure you want to delete this event from the academic schedule?')) {
-          self.deleteEvent(evt.id);
+      if (modalTitle) modalTitle.textContent = 'Add Schedule Entry';
+      if (titleInput) titleInput.value = '';
+      if (presetDate && dateInput) dateInput.value = presetDate;
+      if (presetTime && startInput) {
+        startInput.value = presetTime;
+        if (endInput) {
+          var h = parseInt(presetTime.split(':')[0], 10);
+          var nextH = pad((h + 1) % 24) + ':00';
+          endInput.value = nextH;
         }
-      });
-    }
-
-    var closeBtn = footer.querySelector('[data-action="close-modal"]');
-    if (closeBtn) {
-      closeBtn.addEventListener('click', function () {
-        self.closeModals();
-      });
-    }
-
-    modal.classList.add('is-open');
-    if (window.NGIS && window.NGIS.renderIcons) {
-      window.NGIS.renderIcons(body);
+      }
+      modal.classList.add('is-open');
+      if (titleInput) {
+        setTimeout(function () { titleInput.focus(); }, 120);
+      }
     }
   };
 
-  Calendar.prototype.openAddModal = function () {
-    var modal = this.container.querySelector('#calAddModal');
+  Calendar.prototype.openEditModal = function (eventId) {
+    this.editingEventId = eventId;
+    this.render(); // Re-render to populate form fields
+    var modal = this.container.querySelector('#calAddEditModal');
     if (modal) modal.classList.add('is-open');
   };
 
@@ -900,46 +1431,78 @@
     modals.forEach(function (m) {
       m.classList.remove('is-open');
     });
+    this.editingEventId = null;
   };
 
-  Calendar.prototype.handleCreateEvent = function () {
-    var title = this.container.querySelector('#addEvtTitle').value.trim();
-    var category = this.container.querySelector('#addEvtCat').value;
-    var date = this.container.querySelector('#addEvtDate').value;
-    var startTime = this.container.querySelector('#addEvtStart').value || '08:00';
-    var endTime = this.container.querySelector('#addEvtEnd').value || '10:00';
-    var location = this.container.querySelector('#addEvtLoc').value.trim();
-    var audience = this.container.querySelector('#addEvtAudience').value.trim();
-    var description = this.container.querySelector('#addEvtDesc').value.trim();
+  Calendar.prototype.handleSaveEvent = function () {
+    var title = this.container.querySelector('#evtFormTitle').value.trim();
+    var category = this.container.querySelector('#evtFormCat').value;
+    var date = this.container.querySelector('#evtFormDate').value;
+    var startTime = this.container.querySelector('#evtFormStart').value || '08:00';
+    var endTime = this.container.querySelector('#evtFormEnd').value || '10:00';
+    var campus = this.container.querySelector('#evtFormCampus').value;
+    var location = this.container.querySelector('#evtFormLocation').value.trim();
+    var cohort = this.container.querySelector('#evtFormCohort').value.trim();
+    var organizer = this.container.querySelector('#evtFormOrganizer').value.trim();
+    var desc = this.container.querySelector('#evtFormDesc').value.trim();
 
     if (!title || !date) return;
 
-    var newId = 'EVT-' + Date.now().toString(36).toUpperCase();
-    var newEvt = {
-      id: newId,
-      title: title,
-      category: category,
-      date: date,
-      startTime: startTime,
-      endTime: endTime,
-      location: location || 'Campus Main',
-      audience: audience || 'School Community',
-      organizer: this.role.toUpperCase() + ' Administration',
-      description: description
-    };
+    if (this.editingEventId) {
+      // Update existing
+      var existing = this.events.find(function (e) { return e.id === self.editingEventId; });
+      if (existing) {
+        existing.title = title;
+        existing.category = category;
+        existing.date = date;
+        existing.startTime = startTime;
+        existing.endTime = endTime;
+        existing.campus = campus;
+        existing.location = location || 'Campus Main';
+        existing.classCohort = cohort;
+        existing.organizer = organizer || 'Academic Directorate';
+        existing.description = desc;
+      }
+    } else {
+      // Create new
+      var newId = 'EVT-' + Date.now().toString(36).toUpperCase();
+      var orgInitials = (organizer || 'AD').split(' ').map(function(w){ return w[0]; }).slice(-2).join('').toUpperCase();
+      var newEvt = {
+        id: newId,
+        title: title,
+        category: category,
+        date: date,
+        startTime: startTime,
+        endTime: endTime,
+        campus: campus,
+        location: location || 'Campus Main',
+        classCohort: cohort || 'All Students & Faculty',
+        department: 'Academic Directorate',
+        organizer: organizer || (this.role.toUpperCase() + ' Administration'),
+        organizerRole: 'Event Coordinator',
+        organizerAvatar: orgInitials,
+        participants: [],
+        totalParticipants: 0,
+        description: desc
+      };
+      this.events.unshift(newEvt);
+      this.selectedEventId = newId;
+    }
 
-    this.events.unshift(newEvt);
     this.saveEvents();
     this.closeModals();
     this.render();
 
     if (window.toast) {
-      window.toast('Academic event published successfully', 'success');
+      window.toast(this.editingEventId ? 'Event updated successfully' : 'Academic event published successfully', 'success');
     }
   };
 
   Calendar.prototype.deleteEvent = function (id) {
     this.events = this.events.filter(function (e) { return e.id !== id; });
+    if (this.selectedEventId === id) {
+      this.selectedEventId = this.events.length > 0 ? this.events[0].id : null;
+    }
     this.saveEvents();
     this.closeModals();
     this.render();
@@ -949,8 +1512,18 @@
     }
   };
 
+  Calendar.prototype.exportSingleICS = function (eventId) {
+    var evt = this.events.find(function (e) { return e.id === eventId; });
+    if (!evt) return;
+    this.downloadICS([evt], 'NGIS_Event_' + evt.id + '.ics');
+  };
+
   Calendar.prototype.exportICS = function () {
     var events = this.getFilteredEvents();
+    this.downloadICS(events, 'NGIS_Academic_Calendar_2026-2027.ics');
+  };
+
+  Calendar.prototype.downloadICS = function (events, filename) {
     var lines = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
@@ -983,7 +1556,7 @@
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
-    a.download = 'NGIS_Academic_Calendar_2026-2027.ics';
+    a.download = filename || 'NGIS_Academic_Calendar.ics';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

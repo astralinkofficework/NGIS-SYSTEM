@@ -48,10 +48,9 @@
    the header MUST have a transparent background with no background color.
    Never override this on individual pages.
    ══════════════════════════════════════════════════════════════ */
-.hero,
-.hero:not(.hero-main):not(:has(.hero-body)),
-.hero.hero-subpage,
-.hero.hero-transparent {
+.hero:not(.hero-main):not(:has(.hero-body)):not(:has(.hero-strip)):not(.hero-subpage-strip),
+.hero.hero-subpage:not(:has(.hero-strip)):not(.hero-subpage-strip),
+.hero.hero-transparent:not(:has(.hero-body)):not(:has(.hero-strip)):not(.hero-subpage-strip) {
   background: transparent !important;
   background-color: transparent !important;
   background-image: none !important;
@@ -71,13 +70,13 @@
   border-bottom: none !important;
 }
 
-/* Ambient decorative circles: ONLY on the main page */
-.hero:not(.hero-main):not(:has(.hero-body))::before,
-.hero:not(.hero-main):not(:has(.hero-body))::after,
-.hero.hero-subpage::before,
-.hero.hero-subpage::after,
-.hero.hero-transparent::before,
-.hero.hero-transparent::after {
+/* Ambient decorative circles: ONLY on the main page & hero strip */
+.hero:not(.hero-main):not(:has(.hero-body)):not(:has(.hero-strip)):not(.hero-subpage-strip)::before,
+.hero:not(.hero-main):not(:has(.hero-body)):not(:has(.hero-strip)):not(.hero-subpage-strip)::after,
+.hero.hero-subpage:not(:has(.hero-strip)):not(.hero-subpage-strip)::before,
+.hero.hero-subpage:not(:has(.hero-strip)):not(.hero-subpage-strip)::after,
+.hero.hero-transparent:not(:has(.hero-body)):not(:has(.hero-strip)):not(.hero-subpage-strip)::before,
+.hero.hero-transparent:not(:has(.hero-body)):not(:has(.hero-strip)):not(.hero-subpage-strip)::after {
   content: none !important;
   display: none !important;
 }
@@ -87,7 +86,9 @@
    Applied ONLY to .hero-main or when hero contains .hero-body
    ══════════════════════════════════════════════════════════════ */
 .hero.hero-main,
-.hero:has(.hero-body) {
+.hero:has(.hero-body),
+.hero:has(.hero-strip),
+.hero.hero-subpage-strip {
   background: #176B45 !important;
   border-bottom: none !important;
   color: #ffffff !important;
@@ -96,9 +97,19 @@
   overflow: hidden !important;
 }
 
-/* Ambient glow ONLY for main page */
+.hero:has(.hero-strip),
+.hero.hero-subpage-strip {
+  height: 110px !important;
+  min-height: 110px !important;
+  max-height: 110px !important;
+  display: block !important;
+}
+
+/* Ambient glow ONLY for main page & hero strip */
 .hero.hero-main::before,
-.hero:has(.hero-body)::before {
+.hero:has(.hero-body)::before,
+.hero:has(.hero-strip)::before,
+.hero.hero-subpage-strip::before {
   content: '' !important;
   position: absolute !important;
   top: -120px !important;
@@ -112,7 +123,9 @@
 }
 
 .hero.hero-main::after,
-.hero:has(.hero-body)::after {
+.hero:has(.hero-body)::after,
+.hero:has(.hero-strip)::after,
+.hero.hero-subpage-strip::after {
   content: '' !important;
   position: absolute !important;
   top: 15px !important;
@@ -123,6 +136,12 @@
   border-radius: 50% !important;
   pointer-events: none !important;
   display: block !important;
+}
+
+.hero-strip {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -1417,7 +1436,8 @@
     max-width: 165px !important;
   }
   .hero-body {
-    padding: 20px 16px 60px !important;
+    padding: 20px 16px 68px !important;
+    min-height: 140px;
   }
   .hero-title {
     font-size: 24px !important;

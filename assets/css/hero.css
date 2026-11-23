@@ -13,7 +13,7 @@
 
 
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+/* Fonts loaded via unified layout.js */
 
 
 
@@ -73,7 +73,7 @@
 
   pointer-events: auto;
 
-  font-family: 'Inter', 'Noto Sans Khmer', 'Kantumruy Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: var(--font-primary);
 
   color: var(--ngis-search-text, #29352E);
 
@@ -99,24 +99,14 @@
 
    ══════════════════════════════════════════════════════════════ */
 
-.hero,
-
-.hero:not(.hero-main):not(:has(.hero-body)),
-
-.hero.hero-subpage,
-
-.hero.hero-transparent {
-
+.hero:not(.hero-main):not(:has(.hero-body)):not(:has(.hero-strip)):not(.hero-subpage-strip),
+.hero.hero-subpage:not(:has(.hero-strip)):not(.hero-subpage-strip),
+.hero.hero-transparent:not(:has(.hero-body)):not(:has(.hero-strip)):not(.hero-subpage-strip) {
   background: transparent !important;
-
   background-color: transparent !important;
-
   background-image: none !important;
-
   box-shadow: none !important;
-
   border-bottom: none !important;
-
 }
 
 
@@ -175,10 +165,9 @@
 
    ══════════════════════════════════════════════════════════════ */
 
-.hero,
-.hero:not(.hero-main):not(:has(.hero-body)),
-.hero.hero-subpage,
-.hero.hero-transparent {
+.hero:not(.hero-main):not(:has(.hero-body)):not(:has(.hero-strip)):not(.hero-subpage-strip),
+.hero.hero-subpage:not(:has(.hero-strip)):not(.hero-subpage-strip),
+.hero.hero-transparent:not(:has(.hero-body)):not(:has(.hero-strip)):not(.hero-subpage-strip) {
   background: transparent !important;
   background-color: transparent !important;
   background-image: none !important;
@@ -187,36 +176,39 @@
 }
 
 .hero.hero-main,
-.hero:has(.hero-body) {
+.hero:has(.hero-body),
+.hero:has(.hero-strip),
+.hero.hero-subpage-strip {
   background: #176B45 !important;
   border-bottom: none !important;
   color: #ffffff !important;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08) !important;
 }
 
-
-
-/* Ambient circles ONLY for main page */
-
-.hero::before,
-
-.hero::after {
-
-  content: none;
-
-  display: none !important;
-
+.hero:has(.hero-strip),
+.hero.hero-subpage-strip {
+  height: 110px !important;
+  min-height: 110px !important;
+  max-height: 110px !important;
+  display: block !important;
 }
 
+/* Ambient circles ONLY for main page & hero strip */
 
+.hero::before,
+.hero::after {
+  content: none;
+  display: none !important;
+}
 
 .hero.hero-main::before,
-
 .hero.hero-main::after,
-
 .hero:has(.hero-body)::before,
-
-.hero:has(.hero-body)::after {
+.hero:has(.hero-body)::after,
+.hero:has(.hero-strip)::before,
+.hero:has(.hero-strip)::after,
+.hero.hero-subpage-strip::before,
+.hero.hero-subpage-strip::after {
 
   content: '';
 
@@ -1355,17 +1347,15 @@ body[data-page="group-chat"] .hero-topbar {
 
 /* ── Chat & Messaging Headers: Transparent background with no solid color ── */
 
-body[data-page="chat"] .hero,
+body[data-page="chat"] .hero:not(:has(.hero-body)),
 
-body[data-page="group-chat"] .hero,
+body[data-page="group-chat"] .hero:not(:has(.hero-body)),
 
-body[data-page="messaging"] .hero,
+body[data-page="messaging"] .hero:not(:has(.hero-body)),
 
-body[data-page="announcements"] .hero,
+.hero.hero-subpage:not(:has(.hero-body)),
 
-.hero.hero-subpage,
-
-.hero.hero-transparent {
+.hero.hero-transparent:not(:has(.hero-body)) {
 
   background: transparent !important;
 
@@ -1659,7 +1649,7 @@ body[data-page="announcements"] #htbHamburger {
 
   flex: 1;
 
-  font-family: 'Inter', 'Noto Sans Khmer', 'Kantumruy Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: var(--font-primary);
 
   font-weight: 400;
 
@@ -1669,7 +1659,7 @@ body[data-page="announcements"] #htbHamburger {
 
 .hero-date {
 
-  font-family: 'Inter', 'Noto Sans Khmer', 'Kantumruy Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: var(--font-primary);
 
   font-size: 13px;
 
@@ -1688,7 +1678,7 @@ body[data-page="announcements"] #htbHamburger {
 
 
 .hero-title {
-  font-family: 'Inter', sans-serif !important;
+  font-family: var(--font-primary) !important;
   font-size: 28px !important;
   font-weight: 500 !important;
   line-height: 1.25 !important;
@@ -1701,7 +1691,7 @@ body[data-page="announcements"] #htbHamburger {
 
 .hero-greeting {
 
-  font-family: 'Inter', 'Noto Sans Khmer', 'Kantumruy Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: var(--font-primary);
 
   font-size: 14.5px;
 
@@ -3641,7 +3631,7 @@ body[data-page="announcements"] #htbHamburger {
 
 .hero-date { margin-bottom: 4px; font-size: 12px; color: #ffffff !important; }
 
-.hero-title { font-family: 'Inter', sans-serif !important; font-size: 28px !important; font-weight: 500 !important; line-height: 1.25 !important; color: #ffffff !important; }
+.hero-title { font-family: var(--font-primary) !important; font-size: 28px !important; font-weight: 500 !important; line-height: 1.25 !important; color: #ffffff !important; }
 
 .hero-greeting { font-size: 14px; line-height: 1.45; color: #ffffff !important; }
 
@@ -3649,11 +3639,11 @@ body[data-page="announcements"] #htbHamburger {
 
 @media (max-width: 768px) {
 
-  .hero-body { padding: 14px 16px 22px !important; }
+  .hero-body { padding: 14px 16px 72px !important; min-height: 140px; }
 
   .hero-title { font-size: clamp(21px, 5.6vw, 24px) !important; }
 
-  .hero-greeting { font-size: 13px; }
+  .hero-greeting { font-size: 13px; line-height: 1.4; }
 
 }
 
@@ -3663,7 +3653,7 @@ body[data-page="announcements"] #htbHamburger {
 
   .hero-topbar { min-height: 50px !important; padding-top: 6px !important; padding-bottom: 6px !important; }
 
-  .hero-body { padding: 10px 20px 14px !important; }
+  .hero-body { padding: 10px 20px 56px !important; }
 
   .hero-title { font-size: 22px !important; }
 
@@ -3679,7 +3669,7 @@ body[data-page="announcements"] #htbHamburger {
 
 @media (min-width: 361px) and (max-width: 768px) {
 
-  .hero-body { padding: 12px 16px 16px !important; }
+  .hero-body { padding: 14px 16px 72px !important; min-height: 140px; }
 
 }
 

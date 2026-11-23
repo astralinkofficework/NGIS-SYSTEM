@@ -6,14 +6,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <title>NGIS — Announcements</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <script src="https://unpkg.com/@phosphor-icons/web"></script>
 <link rel="stylesheet" href="../../assets/css/app.css">
 <link rel="stylesheet" href="../../assets/css/hero.css">
+<link rel="stylesheet" href="../../assets/css/navbar.css?v=2.0">
 <link rel="stylesheet" href="../../assets/css/announcements.css">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet">
 <script>try{document.documentElement.setAttribute('data-theme','light');localStorage.setItem('ngis-theme','light');}catch(e){}</script>
 <link rel="stylesheet" href="../../assets/css/interactions.css">
 <link rel="stylesheet" href="../../assets/css/design-system.css">
@@ -34,115 +35,139 @@
 
     <!-- ════════════ PORTAL ════════════ -->
     <div id="annPortal">
+      <!-- Editorial Breaking / Latest Ticker Bar -->
+      <div class="ann-ticker-bar bg-emerald-950 text-white border-t border-b border-emerald-900/60 text-xs py-2 px-4 sm:px-6 mb-6 rounded-xl flex items-center shadow-xs">
+        <div class="flex items-center space-x-2 mr-4 shrink-0">
+          <span class="flex h-2 w-2 relative">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          <span class="text-[11px] font-medium uppercase tracking-wider text-emerald-400 bg-emerald-900/80 px-2 py-0.5 rounded border border-emerald-700/50">LATEST</span>
+        </div>
+        <div class="overflow-hidden whitespace-nowrap relative flex-1" id="annTickerTrackWrap">
+          <div class="inline-block ann-ticker-track" id="annTickerTrack">
+            <span class="ann-ticker-item">Loading latest campus dispatches...</span>
+          </div>
+        </div>
+      </div>
 
-      <!-- Search -->
-      <div class="ann-search-bar">
-        <div class="ann-search-input-wrap">
-          <span class="mi">search</span>
-          <input type="text" id="annSearch" placeholder="Search announcements…" autocomplete="off" aria-label="Search">
-          <button class="ann-search-filter-btn" id="annFilterToggle" aria-expanded="false">
+      <!-- Category Navigation Rail -->
+      <nav class="ann-cat-rail flex items-center space-x-2 overflow-x-auto no-scrollbar pb-3 mb-6 border-b border-slate-200" id="annCatNav" aria-label="News categories">
+        <button class="ann-cat-pill active" data-action="filter-cat" data-cat="all">All Dispatches</button>
+        <button class="ann-cat-pill" data-action="filter-cat" data-cat="school-news">School News</button>
+        <button class="ann-cat-pill" data-action="filter-cat" data-cat="academic">Academics</button>
+        <button class="ann-cat-pill" data-action="filter-cat" data-cat="events">Events</button>
+        <button class="ann-cat-pill" data-action="filter-cat" data-cat="sports">Sports</button>
+        <button class="ann-cat-pill" data-action="filter-cat" data-cat="achievements">Honors &amp; Awards</button>
+        <button class="ann-cat-pill" data-action="filter-cat" data-cat="clubs">Clubs</button>
+        <button class="ann-cat-pill" data-action="filter-cat" data-cat="holidays">Holidays</button>
+        <button class="ann-cat-pill" data-action="filter-cat" data-cat="exams">Exams</button>
+      </nav>
+
+      <!-- Editorial Controls Bar (Search, Summary, Sort, Manage) -->
+      <div class="ann-controls-bar flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-xl border border-slate-200 shadow-xs mb-8">
+        <div class="relative flex-1 max-w-lg">
+          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <span data-ngis-icon="search"></span>
+          </span>
+          <input type="text" id="annSearch" class="w-full pl-10 pr-12 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white transition-all font-normal" placeholder="Search dispatches, circulars, or keywords..." autocomplete="off" aria-label="Search">
+          <span class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[11px] font-medium text-slate-400">⌘K</span>
+        </div>
+        <div class="flex items-center gap-3 self-end md:self-auto shrink-0">
+          <div class="hidden sm:flex items-center text-xs text-slate-500 font-normal px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg" id="annFilterSummary">
+            <span>All Campuses</span>
+            <span class="mx-2 text-slate-300">•</span>
+            <span>Term 2 · 2026</span>
+            <span class="mx-2 text-slate-300">•</span>
+            <span id="annDispatchCount" class="text-emerald-800 font-medium">Active Newsroom</span>
+          </div>
+          <select id="annSort" class="text-xs text-slate-700 bg-white border border-slate-200 rounded-lg px-3 py-2 font-normal focus:outline-none focus:ring-2 focus:ring-emerald-700 cursor-pointer" aria-label="Sort order">
+            <option value="latest">Latest Dispatches</option>
+            <option value="oldest">Oldest Dispatches</option>
+            <option value="popular">Most Read</option>
+            <option value="pinned">Pinned First</option>
+          </select>
+          <button class="ann-filter-toggle-btn text-xs text-slate-700 bg-white border border-slate-200 rounded-lg px-3 py-2 hover:bg-slate-50 transition-colors flex items-center gap-1.5 font-normal" id="annFilterToggle" aria-expanded="false">
             <span data-ngis-icon="filter"></span>Filters
           </button>
+          <a class="text-xs text-white bg-[#176B45] hover:bg-[#0F5132] px-3.5 py-2 rounded-lg transition-colors flex items-center gap-1.5 font-normal shadow-xs" id="annManageBtn" href="../admin/admin-news.html" hidden>
+            <span data-ngis-icon="edit"></span>Manage
+          </a>
         </div>
-        <select class="ann-sort-sel" id="annSort" aria-label="Sort order">
-          <option value="latest">Latest</option>
-          <option value="oldest">Oldest</option>
-          <option value="popular">Most Viewed</option>
-          <option value="pinned">Pinned First</option>
-        </select>
-        <a class="ann-manage-btn" id="annManageBtn" href="../admin/admin-news.html" hidden>
-          <span class="mi">edit_note</span>Manage
-        </a>
       </div>
 
       <!-- Filter drawer -->
-      <div class="ann-filter-drawer" id="annFilterDrawer">
-        <select id="fCat"><option value="">All Categories</option><option value="school-news">School News</option><option value="academic">Academic</option><option value="events">Events</option><option value="sports">Sports</option><option value="achievements">Achievements</option><option value="clubs">Clubs</option><option value="holidays">Holidays</option><option value="exams">Exams</option></select>
-        <select id="fDept"><option value="">All Departments</option><option>Administration</option><option>English</option><option>Mathematics</option><option>Science</option><option>Khmer</option><option>Chinese</option><option>Physical Education</option></select>
-        <select id="fGrade"><option value="">All Grades</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option></select>
-        <select id="fImp"><option value="">All Importance</option><option value="urgent">Urgent</option><option value="important">Important</option><option value="info">Info</option></select>
+      <div class="ann-filter-drawer bg-white border border-slate-200 rounded-xl p-4 mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 shadow-xs" id="annFilterDrawer" style="display:none">
+        <select id="fCat" class="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-normal"><option value="">All Categories</option><option value="school-news">School News</option><option value="academic">Academic</option><option value="events">Events</option><option value="sports">Sports</option><option value="achievements">Achievements</option><option value="clubs">Clubs</option><option value="holidays">Holidays</option><option value="exams">Exams</option></select>
+        <select id="fDept" class="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-normal"><option value="">All Departments</option><option>Administration</option><option>English</option><option>Mathematics</option><option>Science</option><option>Khmer</option><option>Chinese</option><option>Physical Education</option></select>
+        <select id="fGrade" class="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-normal"><option value="">All Grades</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option></select>
+        <select id="fImp" class="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-normal"><option value="">All Importance</option><option value="urgent">Urgent</option><option value="important">Important</option><option value="info">Info</option></select>
       </div>
 
-      <!-- Ticker -->
-      <div class="ann-ticker">
-        <div class="ann-ticker-label"><span class="mi">bolt</span>Latest</div>
-        <div class="ann-ticker-track-wrap">
-          <div class="ann-ticker-track" id="annTickerTrack">
-            <span class="ann-ticker-item">Loading announcements…</span>
+      <!-- Front Page Lead Grid (7 Cols Feature + 5 Cols Secondary Stack) -->
+      <section class="mb-12" id="annHeroWrap" data-purpose="front-page-lead"></section>
+
+      <!-- Two-column news architecture: Dispatch Newsfeed (8 Cols) vs. Right Intelligence Rail (4 Cols) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 ann-content-grid">
+        <!-- Primary Story Feed (8 Cols) -->
+        <div class="lg:col-span-8 space-y-6">
+          <div class="flex items-center justify-between border-b-2 border-emerald-900 pb-3">
+            <div class="flex items-center space-x-2">
+              <span class="w-3 h-3 bg-emerald-900 rounded-xs"></span>
+              <h2 class="text-sm font-medium text-slate-900 uppercase tracking-wide">Campus Dispatch &amp; Articles</h2>
+            </div>
+            <span class="text-xs font-normal text-slate-500" id="annCount">Chronological Stream</span>
           </div>
-        </div>
-      </div>
 
-      <!-- Category nav -->
-      <nav class="ann-cat-nav" id="annCatNav" aria-label="News categories">
-        <button class="ann-cat-pill active" data-action="filter-cat" data-cat="all"><span class="mi">apps</span>All</button>
-        <button class="ann-cat-pill" data-action="filter-cat" data-cat="school-news"><span class="mi">school</span>School News</button>
-        <button class="ann-cat-pill" data-action="filter-cat" data-cat="academic"><span class="mi">menu_book</span>Academic</button>
-        <button class="ann-cat-pill" data-action="filter-cat" data-cat="events"><span class="mi">event</span>Events</button>
-        <button class="ann-cat-pill" data-action="filter-cat" data-cat="sports"><span class="mi">sports_soccer</span>Sports</button>
-        <button class="ann-cat-pill" data-action="filter-cat" data-cat="achievements"><span class="mi">emoji_events</span>Achievements</button>
-        <button class="ann-cat-pill" data-action="filter-cat" data-cat="clubs"><span class="mi">groups</span>Clubs</button>
-        <button class="ann-cat-pill" data-action="filter-cat" data-cat="holidays"><span class="mi">celebration</span>Holidays</button>
-        <button class="ann-cat-pill" data-action="filter-cat" data-cat="exams"><span class="mi">assignment</span>Exams</button>
-      </nav>
-
-      <!-- Hero -->
-      <div id="annHeroWrap"></div>
-
-      <!-- Main layout -->
-      <div class="ann-main-layout">
-        <main>
-          <div class="ann-feed-label">
-            <div class="ann-feed-title">Latest Announcements</div>
-            <span class="ann-feed-count" id="annCount">loading…</span>
-          </div>
           <div id="annMagGrid"></div>
-          <div class="ann-load-more-wrap">
-            <button class="ann-load-more" id="annLoadMore" style="display:none">
-              <span data-ngis-icon="chevronDown"></span>Load older announcements
+
+          <div class="pt-4 text-center">
+            <button id="annLoadMore" class="inline-flex items-center gap-2 px-6 py-2.5 bg-white border border-slate-200 hover:border-slate-300 text-slate-700 rounded-lg text-xs font-medium shadow-xs hover:bg-slate-50 transition-colors">
+              <span data-ngis-icon="chevronDown"></span>Load More Dispatches
             </button>
           </div>
-        </main>
+        </div>
 
-        <!-- Sidebar — 3 widgets only -->
-        <aside class="ann-sidebar" aria-label="Sidebar">
-
-          <div class="ann-widget">
-            <div class="ann-widget-hd">
-              <div class="ann-widget-icon"><span class="mi">priority_high</span></div>
-              <span class="ann-widget-title">Important Notices</span>
-              <span class="ann-widget-see">See all</span>
+        <!-- Right Intelligence Rail (4 Cols) -->
+        <aside class="lg:col-span-4 space-y-8" aria-label="Intelligence Rail">
+          <!-- Widget 1: Critical Directives & Notices -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+            <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+              <div class="flex items-center space-x-2">
+                <span class="w-2.5 h-2.5 bg-red-600 rounded-full animate-pulse"></span>
+                <h3 class="text-xs font-medium text-slate-900 uppercase tracking-wider">Critical Directives</h3>
+              </div>
+              <span class="text-[10px] font-medium text-red-600 bg-red-50 border border-red-200 px-2 py-0.5 rounded">Action Required</span>
             </div>
-            <div class="ann-widget-bd" id="annNoticesBd">
-              <div class="ann-widget-empty">Loading…</div>
+            <div class="space-y-4" id="annNoticesBd">
+              <div class="text-xs text-slate-400 py-2">Loading notices...</div>
             </div>
           </div>
 
-          <div class="ann-widget">
-            <div class="ann-widget-hd">
-              <div class="ann-widget-icon"><span class="mi">event</span></div>
-              <span class="ann-widget-title">Upcoming Events</span>
-              <a class="ann-widget-see" href="#">Calendar</a>
+          <!-- Widget 2: Most Read Across Campus -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+            <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+              <h3 class="text-xs font-medium text-slate-900 uppercase tracking-wider">Most Read Across Campus</h3>
+              <span class="text-[10px] text-slate-400">Past 7 Days</span>
             </div>
-            <div class="ann-widget-bd" id="annEventsBd">
-              <div class="ann-widget-empty">Loading…</div>
-            </div>
-          </div>
-
-          <div class="ann-widget">
-            <div class="ann-widget-hd">
-              <div class="ann-widget-icon"><span class="mi">trending_up</span></div>
-              <span class="ann-widget-title">Trending</span>
-            </div>
-            <div class="ann-widget-bd" id="annTrendingBd">
-              <div class="ann-widget-empty">Loading…</div>
+            <div class="space-y-4" id="annMostReadBd">
+              <div class="text-xs text-slate-400 py-2">Loading popular dispatches...</div>
             </div>
           </div>
 
+          <!-- Widget 3: Upcoming Agenda & Dates -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+            <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+              <h3 class="text-xs font-medium text-slate-900 uppercase tracking-wider">Upcoming Agenda &amp; Dates</h3>
+              <a href="../student/student-calendar.html" class="text-[11px] text-emerald-800 hover:underline">Full Calendar →</a>
+            </div>
+            <div class="space-y-4" id="annEventsBd">
+              <div class="text-xs text-slate-400 py-2">Loading agenda...</div>
+            </div>
+          </div>
         </aside>
       </div>
-
-    </div><!-- /#annPortal -->
+</div><!-- /#annPortal -->
 
     <!-- ════════════ ARTICLE VIEW ════════════ -->
     <div id="annArticle">
@@ -558,113 +583,176 @@ function getFiltered() {
   return list;
 }
 
-/* ── Hero render ───────────────────────────────────────────── */
+/* ── Hero render (7 cols Lead Feature + 5 cols Stacked Secondary) ── */
 function renderHero(feat, sec1, sec2) {
   var wrap = document.getElementById('annHeroWrap');
+  if (!wrap) return;
   if (!feat) { wrap.innerHTML = ''; return; }
   var cfg = CATS[feat.category] || {};
-  var bm = S.bm[feat.id] ? 'bm-on' : '';
-  wrap.innerHTML =
-    '<div class="ann-hero-section ann-hero-anim">' +
-    '<div class="ann-hero-main" onclick="openArticle('+feat.id+')">' +
-      '<img class="ann-hero-main-img" src="'+feat.img+'" alt="'+esc(feat.title)+'" loading="eager">' +
-      '<div class="ann-hero-main-overlay"></div>' +
-      (feat.isNew ? '<div class="ann-hero-new-badge">New</div>' : '') +
-      '<div class="ann-hero-main-content">' +
-        '<div class="ann-hero-cat-tag">'+esc(cfg.label||feat.category)+'</div>' +
-        '<div class="ann-hero-main-stats">' +
-          '<span class="ann-hero-stat"><span class="mi">schedule</span>'+esc(feat.readTime)+'</span>' +
-          '<span class="ann-hero-stat"><span class="mi">calendar_today</span>'+esc(feat.date)+'</span>' +
-          '<span class="ann-hero-stat"><span class="mi">visibility</span>'+fmtV(feat.views)+' views</span>' +
-        '</div>' +
-        '<h2 class="ann-hero-main-title">'+esc(feat.title)+'</h2>' +
-        '<p class="ann-hero-main-desc">'+esc(feat.desc)+'</p>' +
-        '<div class="ann-hero-main-footer">' +
-          '<div class="ann-hero-author">' +
-            '<div class="ann-hero-ava">'+esc(feat.authorInit)+'</div>' +
-            '<div><div class="ann-hero-author-name">'+esc(feat.author)+'</div><div class="ann-hero-author-role">'+esc(feat.authorRole)+'</div></div>' +
+  var bm = S.bm[feat.id] ? 'bm-on text-emerald-700' : 'text-slate-400 hover:text-emerald-700';
+
+  var leadHtml =
+    '<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">' +
+      '<!-- Big Lead Headline Feature (7 Cols) -->' +
+      '<article class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition-shadow group flex flex-col justify-between cursor-pointer" onclick="openArticle('+feat.id+')">' +
+        '<!-- Featured Image Container with Badge Overlay -->' +
+        '<div class="relative w-full aspect-[16/9] overflow-hidden bg-slate-950">' +
+          '<img alt="'+esc(feat.title)+'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out" src="'+feat.img+'" loading="eager">' +
+          '<div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>' +
+          '<div class="absolute top-4 left-4 flex space-x-2">' +
+            '<span class="bg-emerald-900/90 text-white text-xs font-medium uppercase tracking-wider px-3 py-1 rounded-full border border-emerald-700/50 backdrop-blur-xs">' +
+              esc(cfg.label || feat.category) +
+            '</span>' +
           '</div>' +
-          '<div class="ann-hero-acts">' +
-            '<button class="ann-read-story-btn" onclick="event.stopPropagation();openArticle('+feat.id+')"><span class="mi">article</span>Read Story</button>' +
-            '<button class="ann-hero-ic-btn '+bm+'" onclick="event.stopPropagation();toggleBmHero(this,'+feat.id+')" aria-label="Bookmark"><span class="mi">bookmark</span></button>' +
-            '<button class="ann-hero-ic-btn" onclick="event.stopPropagation();shareArt('+feat.id+')" aria-label="Share"><span data-ngis-icon="share"></span></button>' +
+          '<!-- Overlaid Read Counter -->' +
+          '<div class="absolute bottom-4 left-4 right-4 text-white flex items-center justify-between text-xs font-normal text-slate-200">' +
+            '<div class="flex items-center space-x-3">' +
+              '<span class="flex items-center">' +
+                '<span class="mr-1.5 text-emerald-400" data-ngis-icon="time"></span>' +
+                esc(feat.date) + ' · ' + esc(feat.readTime) +
+              '</span>' +
+              '<span>•</span>' +
+              '<span>' + fmtV(feat.views) + ' Campus Views</span>' +
+            '</div>' +
           '</div>' +
         '</div>' +
+        '<!-- Lead Editorial Text Body -->' +
+        '<div class="p-6 md:p-8 flex-1 flex flex-col justify-between">' +
+          '<div>' +
+            '<div class="flex items-center space-x-2 text-xs font-medium text-emerald-800 uppercase tracking-wider mb-2">' +
+              '<span>' + esc(feat.authorRole || 'Campus Operations') + '</span>' +
+              '<span>•</span>' +
+              '<span>' + esc(cfg.label || 'All Departments') + '</span>' +
+            '</div>' +
+            '<h1 class="headline-serif text-2xl md:text-3xl font-medium text-slate-900 group-hover:text-emerald-900 transition-colors leading-tight mb-3">' +
+              esc(feat.title) +
+            '</h1>' +
+            '<p class="text-slate-600 text-sm md:text-base leading-relaxed mb-6 font-normal">' +
+              esc(feat.desc) +
+            '</p>' +
+          '</div>' +
+          '<!-- Editorial Signature -->' +
+          '<div class="pt-6 border-t border-slate-100 flex items-center justify-between">' +
+            '<div class="flex items-center space-x-3">' +
+              '<div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-900 flex items-center justify-center font-medium text-xs border border-emerald-200 shrink-0">' +
+                esc(feat.authorInit) +
+              '</div>' +
+              '<div>' +
+                '<p class="text-xs font-medium text-slate-900">' + esc(feat.author) + '</p>' +
+                '<p class="text-[11px] text-slate-500 font-normal">Official Notice Dispatch</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex items-center space-x-2">' +
+              '<button type="button" class="p-2 ' + bm + ' transition-colors" onclick="event.stopPropagation();toggleBmHero(this,'+feat.id+')" aria-label="Bookmark dispatch">' +
+                '<span data-ngis-icon="bookmark"></span>' +
+              '</button>' +
+              '<button type="button" class="p-2 text-slate-400 hover:text-emerald-700 transition-colors" onclick="event.stopPropagation();shareArt('+feat.id+')" aria-label="Share dispatch">' +
+                '<span data-ngis-icon="share"></span>' +
+              '</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</article>' +
+
+      '<!-- Stacked Top Secondary News (5 Cols) -->' +
+      '<div class="lg:col-span-5 flex flex-col justify-between space-y-6 lg:space-y-0">' +
+        (sec1 ? renderHeroSec(sec1) : '') +
+        (sec2 ? renderHeroSec(sec2) : '') +
       '</div>' +
-    '</div>' +
-    '<div class="ann-hero-stack">' +
-    (sec1 ? renderHeroSec(sec1) : '') +
-    (sec2 ? renderHeroSec(sec2) : '') +
-    '</div>' +
     '</div>';
-}
-function renderHeroSec(a) {
-  var cfg = CATS[a.category] || {};
-  return '<div class="ann-hero-sec" onclick="openArticle('+a.id+')">' +
-    '<img class="ann-hero-sec-img" src="'+a.img+'" alt="'+esc(a.title)+'" loading="eager">' +
-    '<div class="ann-hero-sec-content">' +
-      '<span class="ann-hero-sec-cat">'+esc(cfg.label||a.category)+'</span>' +
-      '<div class="ann-hero-sec-title">'+esc(a.title)+'</div>' +
-      '<div class="ann-hero-sec-meta">' +
-        '<span><span class="mi">calendar_today</span>'+esc(a.date)+'</span>' +
-        '<span><span class="mi">schedule</span>'+esc(a.readTime)+'</span>' +
-      '</div>' +
-    '</div>' +
-  '</div>';
+
+  wrap.innerHTML = leadHtml;
+  if (window.NGIS && typeof NGIS.initIcons === 'function') NGIS.initIcons(wrap);
 }
 
-/* ── Card grid ─────────────────────────────────────────────── */
+function renderHeroSec(a) {
+  if (!a) return '';
+  var cfg = CATS[a.category] || {};
+  return '<article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition-shadow group cursor-pointer flex flex-col sm:flex-row h-[calc(50%-12px)]" onclick="openArticle('+a.id+')">' +
+    '<div class="w-full sm:w-48 aspect-video sm:aspect-square overflow-hidden bg-slate-900 shrink-0 relative">' +
+      '<img alt="'+esc(a.title)+'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" src="'+a.img+'" loading="eager">' +
+      '<div class="absolute top-3 left-3">' +
+        '<span class="bg-slate-900/80 text-white text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded backdrop-blur-xs">' +
+          esc(cfg.label || a.category) +
+        '</span>' +
+      '</div>' +
+    '</div>' +
+    '<div class="p-5 flex-1 flex flex-col justify-between">' +
+      '<div>' +
+        '<span class="text-[11px] text-slate-400 font-normal">' + esc(a.date) + ' · ' + esc(a.readTime) + '</span>' +
+        '<h3 class="headline-serif text-base md:text-lg font-medium text-slate-900 group-hover:text-emerald-900 transition-colors leading-snug line-clamp-2 mt-1 mb-2">' +
+          esc(a.title) +
+        '</h3>' +
+        '<p class="text-xs text-slate-600 line-clamp-2 leading-relaxed mb-3 font-normal">' +
+          esc(a.desc) +
+        '</p>' +
+      '</div>' +
+      '<div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">' +
+        '<span class="text-slate-500 font-normal">' + esc(a.authorRole || 'NGIS Campus') + '</span>' +
+        '<span class="text-emerald-800 font-medium group-hover:underline">Read Circular →</span>' +
+      '</div>' +
+    '</div>' +
+  '</article>';
+}
+
+/* ── Card grid (2-column layout in Primary Story Feed) ──────── */
 function renderMagazine(list) {
-  var grid    = document.getElementById('annMagGrid');
-  var count   = document.getElementById('annCount');
+  var grid = document.getElementById('annMagGrid');
+  var count = document.getElementById('annCount');
   var loadBtn = document.getElementById('annLoadMore');
 
-  if (!list.length) {
-    grid.innerHTML = '<div class="ann-card-grid"><div class="ann-empty"><span class="mi">search_off</span><h3>No announcements found</h3><p>Try a different category or search term.</p></div></div>';
-    loadBtn.style.display = 'none';
-    count.textContent = '0 announcements';
+  if (!list || !list.length) {
+    if (grid) grid.innerHTML = '<div class="col-span-2 p-12 text-center bg-white rounded-xl border border-slate-200"><span class="text-slate-400 text-3xl mb-2" data-ngis-icon="search"></span><h3 class="text-base font-medium text-slate-800 mt-2">No matching dispatches</h3><p class="text-xs text-slate-500 mt-1">Try selecting a different category or clearing search terms.</p></div>';
+    if (loadBtn) loadBtn.style.display = 'none';
+    if (count) count.textContent = '0 dispatches';
     return;
   }
 
-  count.textContent = list.length + ' announcement' + (list.length !== 1 ? 's' : '');
+  if (count) count.textContent = list.length + ' dispatch' + (list.length !== 1 ? 'es' : '');
   var vis = list.slice(0, S.perPage);
-  var html = '<div class="ann-card-grid">';
+  var html = '<div class="grid grid-cols-1 md:grid-cols-2 gap-6">';
   for (var i = 0; i < vis.length; i++) {
     html += renderCard(vis[i], i);
   }
   html += '</div>';
-  grid.innerHTML = html;
-  loadBtn.style.display = list.length > S.perPage ? 'inline-flex' : 'none';
+  if (grid) {
+    grid.innerHTML = html;
+    if (window.NGIS && typeof NGIS.initIcons === 'function') NGIS.initIcons(grid);
+  }
+  if (loadBtn) loadBtn.style.display = list.length > S.perPage ? 'inline-flex' : 'none';
 }
 
 function renderCard(a, idx) {
   if (!a) return '';
   var cfg = CATS[a.category] || {};
-  var bm  = S.bm[a.id] ? 'bm-on' : '';
-  var uCls = a.isUnread ? ' unread-card' : '';
-  return '<div class="ann-card'+uCls+' ann-up-'+Math.min(idx,7)+'" onclick="openArticle('+a.id+')">' +
-    '<div class="ann-card-img-wrap">' +
-      '<img src="'+a.thumb+'" alt="'+esc(a.title)+'" loading="lazy">' +
-    '</div>' +
-    '<div class="ann-card-body">' +
-      '<div class="ann-card-cat">'+esc(cfg.label||a.category)+'</div>' +
-      '<h3 class="ann-card-title">'+esc(a.title)+'</h3>' +
-      '<p class="ann-card-desc">'+esc(a.desc)+'</p>' +
-      '<div class="ann-card-footer">' +
-        '<div class="ann-card-meta-row">' +
-          '<span class="ann-card-stat"><span class="mi">calendar_today</span>'+esc(a.date)+'</span>' +
-          '<span class="ann-card-stat"><span class="mi">schedule</span>'+esc(a.readTime)+'</span>' +
-        '</div>' +
-        '<div class="ann-card-acts">' +
-          '<button class="ann-ic-btn '+bm+'" onclick="event.stopPropagation();toggleBmCard(this,'+a.id+')" aria-label="Bookmark"><span class="mi">bookmark</span></button>' +
-          '<button class="ann-ic-btn" onclick="event.stopPropagation();shareArt('+a.id+')" aria-label="Share"><span data-ngis-icon="share"></span></button>' +
-        '</div>' +
+  return '<article class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition-shadow group flex flex-col justify-between cursor-pointer" onclick="openArticle('+a.id+')">' +
+    '<div class="relative h-44 bg-slate-900 overflow-hidden">' +
+      '<img alt="'+esc(a.title)+'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" src="'+a.thumb+'" loading="lazy">' +
+      '<div class="absolute top-3 left-3">' +
+        '<span class="bg-slate-900/90 text-white text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded border border-slate-700/50">' +
+          esc(cfg.label || a.category) +
+        '</span>' +
       '</div>' +
     '</div>' +
-  '</div>';
+    '<div class="p-5 flex-1 flex flex-col justify-between">' +
+      '<div>' +
+        '<span class="text-[11px] text-slate-400 font-normal">' + esc(a.date) + ' · ' + esc(a.readTime) + '</span>' +
+        '<h3 class="headline-serif text-base font-medium text-slate-900 group-hover:text-emerald-900 transition-colors mt-1 mb-2 leading-snug line-clamp-2">' +
+          esc(a.title) +
+        '</h3>' +
+        '<p class="text-xs text-slate-600 line-clamp-3 leading-relaxed mb-4 font-normal">' +
+          esc(a.desc) +
+        '</p>' +
+      '</div>' +
+      '<div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">' +
+        '<span class="text-slate-500 font-normal">' + esc(a.authorRole || 'Department') + '</span>' +
+        '<span class="text-emerald-800 font-medium group-hover:underline">Read Circular →</span>' +
+      '</div>' +
+    '</div>' +
+  '</article>';
 }
 
-/* ── Ticker (latest / pinned headlines) ────────────────────── */
+/* ── Ticker (latest / pinned marquee headlines) ────────────── */
 function renderTicker() {
   var track = document.getElementById('annTickerTrack');
   if (!track) return;
@@ -672,56 +760,98 @@ function renderTicker() {
     return (b.isPinned?1:0)-(a.isPinned?1:0) || (b.importance==='urgent'?1:0)-(a.importance==='urgent'?1:0) || b.dateTs-a.dateTs;
   }).slice(0, 6);
   if (!picks.length) {
-    track.innerHTML = '<span class="ann-ticker-item">No announcements published yet.</span>';
+    track.innerHTML = '<span class="ann-ticker-item">No dispatches published yet.</span>';
     return;
   }
   var html = picks.map(function(a){
-    return '<span class="ann-ticker-item" onclick="openArticle('+a.id+')">'+esc(a.title)+'</span>';
+    return '<span class="ann-ticker-item" onclick="openArticle('+a.id+')"><span class="text-emerald-400 mr-2">•</span>' + esc(a.title) + '</span>';
   }).join('');
-  /* duplicate once for a seamless -50% marquee loop */
   track.innerHTML = html + html;
 }
 
 /* ── Sidebar widgets ───────────────────────────────────────── */
-function widgetEmpty(msg) {
-  return '<div class="ann-widget-empty">'+esc(msg)+'</div>';
-}
 function renderWidgets() {
-  /* Important Notices — pinned / urgent / important items */
+  /* 1. Critical Notices / Directives */
   var notices = ARTICLES.filter(function(a){
     return a.isPinned || a.importance === 'urgent' || a.importance === 'important';
-  }).sort(function(a,b){ return (b.isPinned?1:0)-(a.isPinned?1:0) || b.dateTs-a.dateTs; }).slice(0, 4);
+  }).sort(function(a,b){ return (b.isPinned?1:0)-(a.isPinned?1:0) || b.dateTs-a.dateTs; }).slice(0, 3);
+
   var nEl = document.getElementById('annNoticesBd');
-  if (nEl) nEl.innerHTML = notices.length ? notices.map(function(a){
-    return '<div class="ann-notice-item" onclick="openArticle('+a.id+')">' +
-      '<div class="ann-notice-mark"></div>' +
-      '<div><div class="ann-notice-t">'+esc(a.title)+'</div>' +
-      '<div class="ann-notice-s">'+esc(a.date)+'</div></div></div>';
-  }).join('') : widgetEmpty('No urgent notices.');
+  if (nEl) {
+    if (notices.length) {
+      nEl.innerHTML = notices.map(function(a, idx){
+        var isUrgent = a.importance === 'urgent';
+        var bdr = isUrgent ? 'border-l-4 border-red-600 bg-red-50/30' : 'border-l-4 border-amber-600 bg-amber-50/30';
+        var tag = isUrgent ? '<span class="text-[9px] font-medium text-red-700 bg-red-100 px-1.5 py-0.5 rounded">URGENT</span>' : '<span class="text-[9px] font-medium text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">ADVISORY</span>';
+        return '<div class="p-3.5 rounded-r-xl border border-slate-100 shadow-2xs ' + bdr + ' cursor-pointer hover:bg-slate-50 transition-colors" onclick="openArticle('+a.id+')">' +
+          '<div class="flex items-center justify-between mb-1">' +
+            tag +
+            '<span class="text-[10px] text-slate-400 font-normal">' + esc(a.date) + '</span>' +
+          '</div>' +
+          '<h4 class="text-xs font-medium text-slate-900 hover:text-emerald-900 transition-colors line-clamp-2 leading-snug mb-1">' +
+            esc(a.title) +
+          '</h4>' +
+          '<p class="text-[11px] text-slate-500 line-clamp-1 font-normal">' + esc(a.desc) + '</p>' +
+        '</div>';
+      }).join('');
+    } else {
+      nEl.innerHTML = '<div class="text-xs text-slate-400 py-3 text-center font-normal">No active critical directives.</div>';
+    }
+  }
 
-  /* Upcoming Events — events category */
-  var events = ARTICLES.filter(function(a){ return a.category === 'events'; })
-    .sort(function(a,b){ return b.dateTs-a.dateTs; }).slice(0, 4);
+  /* 2. Most Read Ranked 1–5 */
+  var mostRead = ARTICLES.slice().sort(function(a,b){ return b.views - a.views; }).slice(0, 5);
+  var mEl = document.getElementById('annMostReadBd');
+  if (mEl) {
+    if (mostRead.length) {
+      mEl.innerHTML = mostRead.map(function(a, idx){
+        var rank = String(idx + 1).padStart(2, '0');
+        return '<div class="flex items-start space-x-3 pb-3 border-b border-slate-100 last:border-0 last:pb-0 cursor-pointer group" onclick="openArticle('+a.id+')">' +
+          '<span class="font-serif text-2xl font-medium text-emerald-900/35 shrink-0 leading-none group-hover:text-emerald-800 transition-colors">' +
+            rank +
+          '</span>' +
+          '<div class="flex-1">' +
+            '<h4 class="text-xs font-medium text-slate-900 group-hover:text-emerald-900 transition-colors line-clamp-2 leading-snug mb-1">' +
+              esc(a.title) +
+            '</h4>' +
+            '<div class="flex items-center space-x-2 text-[10px] text-slate-400 font-normal">' +
+              '<span>' + fmtV(a.views) + ' reads</span>' +
+              '<span>•</span>' +
+              '<span>' + esc(a.date) + '</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    } else {
+      mEl.innerHTML = '<div class="text-xs text-slate-400 py-3 text-center font-normal">No reading statistics yet.</div>';
+    }
+  }
+
+  /* 3. Upcoming Agenda & Dates */
+  var agenda = [
+    { date: 'JUL 25', title: 'National Holiday — All Campuses Closed', loc: 'Sen Sok & Tuol Kork', time: 'All Day' },
+    { date: 'AUG 01', title: 'Mid-Term Examinations Begin', loc: 'Secondary Exam Hall', time: '08:00 AM' },
+    { date: 'AUG 15', title: 'STEM & Robotics Exhibition', loc: 'Innovation Wing', time: '09:30 AM' }
+  ];
   var eEl = document.getElementById('annEventsBd');
-  if (eEl) eEl.innerHTML = events.length ? events.map(function(a){
-    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(a.dateTs));
-    var day = m ? m[3] : '--';
-    var mon = m ? MONTHS[parseInt(m[2],10)-1] : '';
-    return '<div class="ann-ev-item" onclick="openArticle('+a.id+')">' +
-      '<div class="ann-ev-date"><span class="ann-ev-day">'+day+'</span><span class="ann-ev-mon">'+mon+'</span></div>' +
-      '<div><div class="ann-ev-t">'+esc(a.title)+'</div>' +
-      '<div class="ann-ev-s">'+esc(a.date)+'</div></div></div>';
-  }).join('') : widgetEmpty('No upcoming events.');
-
-  /* Trending — most viewed */
-  var trending = ARTICLES.slice().sort(function(a,b){ return b.views-a.views; }).slice(0, 4);
-  var tEl = document.getElementById('annTrendingBd');
-  if (tEl) tEl.innerHTML = trending.length ? trending.map(function(a, i){
-    return '<div class="ann-pop-item" onclick="openArticle('+a.id+')">' +
-      '<div class="ann-pop-num">'+(i+1)+'</div>' +
-      '<div><div class="ann-pop-t">'+esc(a.title)+'</div>' +
-      '<div class="ann-pop-s">'+fmtV(a.views)+' views</div></div></div>';
-  }).join('') : widgetEmpty('Nothing trending yet.');
+  if (eEl) {
+    eEl.innerHTML = agenda.map(function(ev){
+      return '<div class="flex items-center space-x-3 pb-3 border-b border-slate-100 last:border-0 last:pb-0">' +
+        '<div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-800 flex flex-col items-center justify-center font-medium border border-slate-200 shrink-0 text-center leading-tight">' +
+          '<span class="text-[9px] uppercase tracking-wider text-emerald-800 font-medium">' + ev.date.split(' ')[0] + '</span>' +
+          '<span class="text-sm font-medium text-slate-900">' + ev.date.split(' ')[1] + '</span>' +
+        '</div>' +
+        '<div class="flex-1">' +
+          '<h4 class="text-xs font-medium text-slate-900 leading-snug mb-0.5">' + esc(ev.title) + '</h4>' +
+          '<div class="flex items-center space-x-2 text-[10px] text-slate-400 font-normal">' +
+            '<span>' + esc(ev.loc) + '</span>' +
+            '<span>•</span>' +
+            '<span>' + esc(ev.time) + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
 }
 
 /* ── Portal render ─────────────────────────────────────────── */

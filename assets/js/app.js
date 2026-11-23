@@ -22,10 +22,10 @@
 
   /* ── inject dynamic CSS once ── */
   function injectCSS() {
-    if (!document.querySelector('link[href*="family=Inter"]')) {
+    if (!document.querySelector('link[href*="family=Plus+Jakarta+Sans"]')) {
       const fLink = document.createElement("link");
       fLink.rel = "stylesheet";
-      fLink.href = "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap";
+      fLink.href = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap";
       document.head.appendChild(fLink);
     }
     if (document.getElementById("ngis-app-css")) return;

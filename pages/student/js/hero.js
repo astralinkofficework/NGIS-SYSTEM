@@ -118,8 +118,9 @@
   var heroDate = C.date || dateStr;
 
   /* ── Build HTML ── */
+  var shouldShowHeroBody = C.showHeroBody !== false;
   var html =
-    '<div class="hero hero-main' + (dashboardHeader ? ' student-dashboard-hero' : '') + '">' +
+    '<div id="heroBanner" class="hero hero-main' + (shouldShowHeroBody ? '' : ' hero-subpage-strip') + (dashboardHeader ? ' student-dashboard-hero' : '') + '">' +
 
       '<!-- ── Tier 1: Main Header Bar ── -->' +
       '<div class="hero-topbar">' +
@@ -176,13 +177,15 @@
 
       '<div class="htb-dd-backdrop" id="htbBackdrop"></div>' +
 
+      (shouldShowHeroBody ?
       '<div class="hero-body">' +
         '<div class="hero-text">' +
           '<div class="hero-date">' + heroDate + '</div>' +
           '<h1 class="hero-title">' + heroTitle + '</h1>' +
           '<p class="hero-greeting">' + heroGreeting + '</p>' +
         '</div>' +
-      '</div>' +
+      '</div>' :
+      '<div class="hero-strip" aria-hidden="true"></div>') +
 
     '</div>';
 

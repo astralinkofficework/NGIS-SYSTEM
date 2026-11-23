@@ -2,6 +2,8 @@
  * ============================================================================
  * NGIS ERP — Master Global Responsive Navigation Controller v2.0
  * New Gateway International School — Centralized Responsive Enterprise Navbar
+ * Transparent Background & Unified Master Topbar System Across All Portals
+ * Conforms to Reference Design (media_1795361187575_616ce27b.jpg) & AGENTS.md
  * ============================================================================
  */
 (function (window, document) {
@@ -23,61 +25,74 @@
     superadmin: rootPrefix + "pages/admin/admin.html"
   };
 
+  var CALENDARS = {
+    student: rootPrefix + "pages/student/student-calendar.html",
+    teacher: rootPrefix + "pages/teacher/teacher-calendar.html",
+    principal: rootPrefix + "pages/principal/principal-calendar.html",
+    admin: rootPrefix + "pages/admin/admin-calendar.html",
+    superadmin: rootPrefix + "pages/admin/admin-calendar.html"
+  };
+
   var PROFILES = {
     student: {
-      name: "Nrinphouneta Hok",
+      name: "Seila Chan",
       role: "Student",
-      roleMeta: "Grade 10 · Term 2",
+      roleMeta: "Grade 12 · Campus A",
       id: "2026-STD-0142",
-      email: "nrinphouneta.hok@ngis.edu.kh",
+      email: "seila.chan@ngis.edu.kh",
       avatar: "https://images.pexels.com/photos/3785079/pexels-photo-3785079.jpeg?auto=compress&cs=tinysrgb&w=80",
       profileUrl: rootPrefix + "pages/student/student-profile.html",
       settingsUrl: rootPrefix + "pages/student/student-settings.html",
-      notifUrl: rootPrefix + "pages/student/student-notifications.html"
+      notifUrl: rootPrefix + "pages/student/student-notifications.html",
+      calUrl: rootPrefix + "pages/student/student-calendar.html"
     },
     teacher: {
       name: "Dr. Sarah Jenkins",
       role: "Teacher",
-      roleMeta: "Mathematics Lead",
+      roleMeta: "Mathematics Lead · Campus A",
       id: "TCH-2024-042",
       email: "sarah.jenkins@ngis.edu.kh",
       avatar: "https://images.pexels.com/photos/1181686/pexels-photo-1181686.jpeg?auto=compress&cs=tinysrgb&w=80",
       profileUrl: rootPrefix + "pages/teacher/teacher-profile.html",
       settingsUrl: rootPrefix + "pages/teacher/teacher-profile.html",
-      notifUrl: rootPrefix + "pages/shared/announcements.html?portal=teacher"
+      notifUrl: rootPrefix + "pages/shared/announcements.html?portal=teacher",
+      calUrl: rootPrefix + "pages/teacher/teacher-calendar.html"
     },
     principal: {
       name: "Dr. Ly Bunheng",
       role: "Principal",
-      roleMeta: "Executive Principal",
+      roleMeta: "Executive Principal · Campus A",
       id: "PRN-2024-002",
       email: "ly.bunheng@ngis.edu.kh",
       avatar: "https://images.pexels.com/photos/2182970/pexels-photo-2182970.jpeg?auto=compress&cs=tinysrgb&w=80",
       profileUrl: rootPrefix + "pages/principal/principal-profile.html",
       settingsUrl: rootPrefix + "pages/principal/principal-profile.html",
-      notifUrl: rootPrefix + "pages/shared/announcements.html?portal=principal"
+      notifUrl: rootPrefix + "pages/shared/announcements.html?portal=principal",
+      calUrl: rootPrefix + "pages/principal/principal-calendar.html"
     },
     admin: {
       name: "Sok Panha Heng",
       role: "Admin",
-      roleMeta: "School Administrator",
+      roleMeta: "School Administrator · Campus A",
       id: "ADM-2024-001",
       email: "admin@ngis.edu.kh",
       avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&fit=crop&crop=face",
       profileUrl: rootPrefix + "pages/admin/admin-security.html",
       settingsUrl: rootPrefix + "pages/admin/admin-system-general-setting.html",
-      notifUrl: rootPrefix + "pages/shared/announcements.html?portal=admin"
+      notifUrl: rootPrefix + "pages/shared/announcements.html?portal=admin",
+      calUrl: rootPrefix + "pages/admin/admin-calendar.html"
     },
     superadmin: {
       name: "Sok Panha Heng",
       role: "Super Admin",
-      roleMeta: "Super Administrator",
+      roleMeta: "Super Administrator · Campus A",
       id: "SUP-2024-001",
       email: "superadmin@ngis.edu.kh",
       avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&fit=crop&crop=face",
       profileUrl: rootPrefix + "pages/admin/admin-security.html",
       settingsUrl: rootPrefix + "pages/admin/admin-system-general-setting.html",
-      notifUrl: rootPrefix + "pages/shared/announcements.html?portal=superadmin"
+      notifUrl: rootPrefix + "pages/shared/announcements.html?portal=superadmin",
+      calUrl: rootPrefix + "pages/admin/admin-calendar.html"
     }
   };
 
@@ -87,15 +102,11 @@
     user: PROFILES.student,
     notifications: [],
     unreadCount: 0,
-    notifFilter: "all",
     isNotifOpen: false,
-    isLangOpen: false,
+    isQuickOpen: false,
     isAccountOpen: false,
-    isSearchOpen: false,
     lang: localStorage.getItem("ngis-lang") || "en",
-    theme: localStorage.getItem("ngis-theme") || "light",
-    searchIndex: -1,
-    searchResults: []
+    theme: localStorage.getItem("ngis-theme") || "light"
   };
 
   /**
@@ -121,52 +132,83 @@
     if (name === "bell") {
       return '<svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" class="bi"><path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2M8 1.918l-.797.161A4 4 0 0 0 4 6c0 .628-.134 2.197-.459 3.742-.16.767-.376 1.566-.663 2.258h10.244c-.287-.692-.502-1.49-.663-2.258C12.134 8.197 12 6.628 12 6a4 4 0 0 0-3.203-3.92zM14.22 12c.223.447.481.801.78 1H1c.299-.199.557-.553.78-1C2.68 10.2 3 6.88 3 6c0-2.42 1.72-4.44 4.005-4.901a1 1 0 1 1 1.99 0A5 5 0 0 1 13 6c0 .88.32 4.2 1.22 6"/></svg>';
     }
-    if (name === "globe") {
-      return '<svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" class="bi"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m7.5-6.923c-.67.204-1.335.82-1.887 1.855A8 8 0 0 0 5.145 4H7.5zM4.09 5a14 14 0 0 0-.27 2H1.054a7 7 0 0 1 1.057-2zm-.27 3a14 14 0 0 0 .27 2H2.11a7 7 0 0 1-1.057-2zm.88 3c.311.77.72 1.48 1.218 2.077A7.9 7.9 0 0 1 4.7 11zm1.48 0h3.62c.28 1.04.64 1.94 1.06 2.6A7.9 7.9 0 0 1 8 15a7.9 7.9 0 0 1-1.92-1.4c-.42-.66-.78-1.56-1.06-2.6M8 1a7 7 0 0 1 1.887 1.855A8 8 0 0 1 10.855 4H8zm2.855 4H8v2h3.91a14 14 0 0 0-.27-2M8 8v2h2.855c.135-.635.228-1.309.27-2zm-4.7 0H1.054a7 7 0 0 0 1.057 2H4.09A14 14 0 0 1 3.3 8M8 10v2.6c.42-.66.78-1.56 1.06-2.6zm0 3.923c.67-.204 1.335-.82 1.887-1.855A8 8 0 0 0 10.855 12H8z"/></svg>';
+    if (name === "calendar") {
+      return '<svg width="19" height="19" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="bi"><rect x="1.5" y="2.5" width="13" height="12" rx="2.5"/><path d="M5 1v3M11 1v3M1.5 6.5h13"/></svg>';
+    }
+    if (name === "grid") {
+      return '<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" class="bi"><circle cx="2.5" cy="2.5" r="1.5"/><circle cx="8" cy="2.5" r="1.5"/><circle cx="13.5" cy="2.5" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13.5" cy="8" r="1.5"/><circle cx="2.5" cy="13.5" r="1.5"/><circle cx="8" cy="13.5" r="1.5"/><circle cx="13.5" cy="13.5" r="1.5"/></svg>';
     }
     if (name === "menu") {
-      return '<svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor" class="bi"><path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5"/></svg>';
+      return '<svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="bi"><line x1="2" y1="4" x2="14" y2="4"/><line x1="2" y1="8" x2="14" y2="8"/><line x1="2" y1="12" x2="14" y2="12"/></svg>';
     }
     if (name === "close") {
       return '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="bi"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/></svg>';
     }
-    if (name === "sidebar-toggle") {
-      return '<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" class="bi"><path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z"/><path d="M5 2v12H2a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/></svg>';
-    }
     if (name === "chevron-down") {
-      return '<svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" class="bi"><path fill-rule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708"/></svg>';
+      return '<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" class="bi"><path fill-rule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708"/></svg>';
     }
-    if (name === "check") {
-      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="bi"><path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425z"/></svg>';
+    if (name === "chevron-right") {
+      return '<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" class="bi"><path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"/></svg>';
+    }
+    if (name === "user") {
+      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="bi"><circle cx="8" cy="5" r="3"/><path d="M2.5 14a5.5 5.5 0 0 1 11 0"/></svg>';
+    }
+    if (name === "settings") {
+      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="bi"><circle cx="8" cy="8" r="2.5"/><path d="M13.5 8a5.5 5.5 0 0 0-.1-.9l1.1-.9-1.2-2.1-1.4.5a5.7 5.7 0 0 0-1.5-.9L10.2 2H7.8l-.2 1.7a5.7 5.7 0 0 0-1.5.9l-1.4-.5-1.2 2.1 1.1.9A5.5 5.5 0 0 0 4.5 8c0 .3 0 .6.1.9l-1.1.9 1.2 2.1 1.4-.5c.4.4.9.7 1.5.9l.2 1.7h2.4l.2-1.7c.6-.2 1.1-.5 1.5-.9l1.4.5 1.2-2.1-1.1-.9c.1-.3.1-.6.1-.9z"/></svg>';
+    }
+    if (name === "help") {
+      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="bi"><circle cx="8" cy="8" r="6.5"/><path d="M6.5 6.5a1.5 1.5 0 0 1 2.8.7c0 .9-1.3 1.3-1.3 2.3"/><circle cx="8" cy="11.5" r=".5" fill="currentColor"/></svg>';
+    }
+    if (name === "logout") {
+      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="bi"><path d="M6 14H3a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 3 2h3"/><path d="M10.5 11.5L14 8l-3.5-3.5"/><path d="M14 8H5.5"/></svg>';
+    }
+    if (name === "clipboard") {
+      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="bi"><path d="M5.5 2.5H4a1.5 1.5 0 0 0-1.5 1.5v9.5A1.5 1.5 0 0 0 4 15h8a1.5 1.5 0 0 0 1.5-1.5V4a1.5 1.5 0 0 0-1.5-1.5h-1.5"/><rect x="5.5" y="1" width="5" height="3" rx="1"/><path d="M5.5 7h5M5.5 10h3"/></svg>';
+    }
+    if (name === "book") {
+      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="bi"><path d="M2 3.5A1.5 1.5 0 0 1 3.5 2H8v12H3.5A1.5 1.5 0 0 0 2 15.5V3.5z"/><path d="M14 3.5A1.5 1.5 0 0 0 12.5 2H8v12h4.5a1.5 1.5 0 0 1 1.5 1.5V3.5z"/></svg>';
+    }
+    if (name === "announcement") {
+      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="bi"><path d="M2 6.5h2l4.5-3.5v10L4 9.5H2a1 1 0 0 1-1-1v-1a1 1 0 0 1 1-1z"/><path d="M11 5.5a4 4 0 0 1 0 5M12.5 3.5a7 7 0 0 1 0 9"/></svg>';
     }
     if (name === "users") {
       return '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="bi"><path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5.784 6A2.24 2.24 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.3 6.3 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5"/></svg>';
     }
-    if (name === "teachers") {
-      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="bi"><path d="M8.211 2.047a.5.5 0 0 0-.422 0l-7.5 3.5a.5.5 0 0 0 .025.917l7.5 3a.5.5 0 0 0 .372 0L14 7.14V13a1 1 0 0 0-1 1v2h3v-2a1 1 0 0 0-1-1V6.739l.686-.275a.5.5 0 0 0 .025-.917z"/><path d="M4.179 8.88 1 7.428V11a.5.5 0 0 0 .265.44l3 1.5a.5.5 0 0 0 .47-.024l3-1.5A.5.5 0 0 0 8 11V7.428l-3.821 1.452z"/></svg>';
-    }
-    if (name === "book") {
-      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="bi"><path d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.063 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811zm7.5-.141c.654-.689 1.782-.886 3.112-.752 1.234.124 2.503.523 3.388.893v9.923c-.918-.35-2.107-.692-3.287-.81-1.094-.111-2.278-.039-3.213.492zM8 1.783C7.015.936 5.587.81 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 0 0 0 2.5v11a.5.5 0 0 0 .707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 0 0 .78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0 0 16 13.5v-11a.5.5 0 0 0-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783"/></svg>';
+    if (name === "chart") {
+      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="bi"><path d="M4 11H2v3h2zm5-4H7v7h2zm5-5h-2v12h2z"/><path d="M0 14.5a.5.5 0 0 0 .5.5h15a.5.5 0 0 0 0-1H.5a.5.5 0 0 0-.5.5"/></svg>';
     }
     if (name === "departments") {
       return '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="bi"><path d="M14.763.075A.5.5 0 0 1 15 .5v15a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5V14h-1v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V10a.5.5 0 0 1 .342-.474L6 7.64V4.5a.5.5 0 0 1 .276-.447l8-4a.5.5 0 0 1 .487.022M6 8.694 1 10.36V15h5zM7 15h2v-1.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5V15h2V1.309l-7 3.5z"/></svg>';
     }
-    if (name === "exams") {
-      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="bi"><path d="M14 0H2a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2M1 3.857C1 3.384 1.448 3 2 3h12c.552 0 1 .384 1 .857v10.286c0 .473-.448.857-1 .857H2c-.552 0-1-.384-1-.857z"/></svg>';
-    }
-    if (name === "documents") {
-      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="bi"><path d="M4 0h5.293A1 1 0 0 1 10 .293L13.707 4a1 1 0 0 1 .293.707V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2m5.5 1.5v2a1 1 0 0 0 1 1h2z"/></svg>';
-    }
-    if (name === "theme") {
-      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="bi"><path d="M6 .278a.77.77 0 0 1 .08.858 7.2 7.2 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277q.792-.001 1.533-.16a.79.79 0 0 1 .81.316.73.73 0 0 1-.031.893A8.35 8.35 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.75.75 0 0 1 6 .278"/></svg>';
-    }
-    if (name === "settings") {
-      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="bi"><path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492M5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0"/><path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115z"/></svg>';
-    }
-    if (name === "logout") {
-      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="bi"><path fill-rule="evenodd" d="M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0z"/><path fill-rule="evenodd" d="M15.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L14.293 7.5H5.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708z"/></svg>';
+    if (name === "shield") {
+      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="bi"><path d="M8 1.5l6 2.5v4.5c0 4.2-2.8 7.3-6 8.5C4.8 15.8 2 12.7 2 8.5V4l6-2.5z"/><path d="M5.5 8l2 2 3.5-3.5"/></svg>';
     }
     return '';
+  }
+
+  /**
+   * Relative time formatter
+   */
+  function formatRelativeTime(dateStr, timeStr) {
+    if (!dateStr) return 'Recently';
+    try {
+      var fullStr = dateStr + (timeStr ? 'T' + timeStr : '');
+      var date = new Date(fullStr);
+      var now = new Date();
+      var diffSec = Math.floor((now - date) / 1000);
+      if (isNaN(diffSec)) return dateStr;
+      if (diffSec < 60) return 'Just now';
+      var diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return diffMin + ' min ago';
+      var diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return diffHr + (diffHr === 1 ? ' hr ago' : ' hrs ago');
+      var diffDays = Math.floor(diffHr / 24);
+      if (diffDays === 1) return 'Yesterday';
+      if (diffDays < 7) return diffDays + ' days ago';
+      return dateStr;
+    } catch (e) {
+      return dateStr;
+    }
   }
 
   /**
@@ -176,7 +218,12 @@
     var role = detectRole();
     var user = state.user;
     var dashUrl = DASHBOARDS[role] || DASHBOARDS.student;
-    var logoUrl = rootPrefix + "assets/images/logo.png";
+    var calUrl = CALENDARS[role] || CALENDARS.student;
+    var logoUrl = rootPrefix + "assets/images/ngis-seal.svg";
+    var fallbackLogo = rootPrefix + "assets/images/logo.png";
+    var searchPlaceholder = role === "student" ? "Search classes, lessons, assignments..." :
+      (role === "teacher" ? "Search classes, students, assignments..." :
+      (role === "principal" ? "Search departments, teachers, classes..." : "Search users, classes, campuses..."));
 
     var header = document.createElement("header");
     header.className = "ngis-navbar";
@@ -184,44 +231,55 @@
     header.setAttribute("role", "banner");
 
     header.innerHTML =
-      // ── DESKTOP ROW (Height 72px) ──────────────────────────────────────────
+      // ── DESKTOP & TABLET ROW (Height 72px) ──────────────────────────────────
       '<div class="ngis-nav-row ngis-nav-desktop-row">' +
-        // Left: Logo & Sidebar Toggle
+        // Left: Crest + NGIS School Name (desktop clean, tablet has drawer toggle)
         '<div class="ngis-nav-left">' +
-          '<a href="' + dashUrl + '" class="ngis-nav-logo-link" aria-label="NGIS Dashboard">' +
-            '<img src="' + logoUrl + '" alt="NGIS Logo" class="ngis-nav-logo" width="132" height="38">' +
-          '</a>' +
-          '<button type="button" class="ngis-nav-btn ngis-nav-collapse-btn" id="navSidebarCollapseBtn" data-action="toggle-sidebar-collapse" aria-label="Toggle sidebar">' +
-            iconSvg("sidebar-toggle") +
+          '<button type="button" class="ngis-nav-btn ngis-nav-collapse-btn hamburger-btn" id="navSidebarCollapseBtn" data-action="toggle-sidebar" aria-label="Toggle navigation" title="Toggle navigation">' +
+            iconSvg("menu") +
           '</button>' +
+          '<a href="' + dashUrl + '" class="ngis-nav-brand-wrap" aria-label="NGIS Dashboard">' +
+            '<img src="' + logoUrl + '" alt="NGIS Crest" class="ngis-nav-brand-crest" width="38" height="38" onerror="this.onerror=null;this.src=\'' + fallbackLogo + '\';">' +
+            '<div class="ngis-nav-brand-text">' +
+              '<span class="ngis-nav-brand-title">NGIS</span>' +
+              '<span class="ngis-nav-brand-sub">New Gateway International School</span>' +
+            '</div>' +
+          '</a>' +
+          '<div class="ngis-nav-brand-divider" aria-hidden="true"></div>' +
         '</div>' +
 
-        // Center: Long Global Search Bar (480-640px+)
+        // Center: Global Search Bar with Ctrl K
         '<div class="ngis-nav-search-wrap" role="search" id="ngisDesktopSearchWrap">' +
           '<span class="ngis-nav-search-icon" aria-hidden="true">' + iconSvg("search") + '</span>' +
-          '<input type="search" class="ngis-nav-search-input" id="ngisGlobalSearchInput" placeholder="Search students, classes, exams, departments, pages…" aria-label="Global Search" autocomplete="off" spellcheck="false">' +
-          '<kbd class="ngis-nav-search-kbd">⌘ K</kbd>' +
-          '<button type="button" class="ngis-nav-search-clear" id="ngisSearchClearBtn" aria-label="Clear search" style="display:none;">' + iconSvg("close") + '</button>' +
-          '<div class="ngis-search-dropdown" id="ngisDesktopSearchDropdown" aria-hidden="true" style="display:none;"></div>' +
+          '<input type="search" class="ngis-nav-search-input" id="ngisGlobalSearchInput" placeholder="' + searchPlaceholder + '" data-ngis-search-skip="true" aria-label="Global Search" autocomplete="off" spellcheck="false">' +
+          '<button type="button" class="ngis-nav-search-clear" id="ngisDesktopSearchClear" style="display:none;" aria-label="Clear search" title="Clear query">' +
+            iconSvg("close") +
+          '</button>' +
+          '<kbd class="ngis-nav-search-kbd" id="ngisDesktopSearchKbd">Ctrl K</kbd>' +
         '</div>' +
 
-        // Right: Notifications, Language, Profile Chip
+        // Right Controls: Calendar, Bell (with unread dot), 9-dot Grid, Profile Chip
         '<div class="ngis-nav-right">' +
-          '<button type="button" class="ngis-nav-btn ngis-nav-notif-btn" id="ngisDesktopNotifBtn" aria-label="Notifications" aria-expanded="false">' +
+          // 1. Calendar
+          '<a href="' + calUrl + '" class="ngis-nav-btn ngis-nav-cal-btn" id="ngisDesktopCalBtn" aria-label="Academic Calendar" title="Academic Calendar">' +
+            iconSvg("calendar") +
+          '</a>' +
+
+          // 2. Notifications Center
+          '<button type="button" class="ngis-nav-btn ngis-nav-notif-btn" id="ngisDesktopNotifBtn" aria-label="Notifications" aria-expanded="false" title="Notifications">' +
             iconSvg("bell") +
             '<span class="ngis-nav-notif-dot" id="ngisDesktopNotifDot" style="display:none;"></span>' +
           '</button>' +
 
-          '<button type="button" class="ngis-nav-btn ngis-nav-lang-btn" id="ngisDesktopLangBtn" aria-label="Select Language" aria-expanded="false">' +
-            iconSvg("globe") +
+          // 3. Quick Actions 9-Dot Grid
+          '<button type="button" class="ngis-nav-btn ngis-nav-quick-btn" id="ngisDesktopQuickBtn" aria-label="Quick Actions" aria-expanded="false" title="Quick Actions">' +
+            iconSvg("grid") +
           '</button>' +
 
-          '<div class="ngis-nav-divider-v" aria-hidden="true"></div>' +
-
+          // 4. User Profile Chip
           '<button type="button" class="ngis-nav-profile-chip" id="ngisNavProfileChip" aria-label="Account menu" aria-expanded="false">' +
             '<div class="ngis-profile-avatar-wrap">' +
               '<img src="' + user.avatar + '" alt="' + user.name + '" class="ngis-profile-avatar">' +
-              '<span class="ngis-profile-pip"></span>' +
             '</div>' +
             '<div class="ngis-profile-meta">' +
               '<span class="ngis-profile-name">' + user.name + '</span>' +
@@ -232,156 +290,260 @@
         '</div>' +
       '</div>' +
 
-      // ── MOBILE ROW 1 (Height 64px) ─────────────────────────────────────────
-      '<div class="ngis-nav-row ngis-nav-mobile-row1">' +
-        '<a href="' + dashUrl + '" class="ngis-nav-logo-link" aria-label="NGIS Dashboard">' +
-          '<img src="' + logoUrl + '" alt="NGIS Logo" class="ngis-nav-logo" width="132" height="38">' +
-        '</a>' +
-        '<div class="ngis-nav-spacer"></div>' +
-        '<div class="ngis-nav-actions">' +
-          // 1. Notification Bell
+      // ── MOBILE ROW (Height 60px for <= 767px) ───────────────────────────────
+      '<div class="ngis-nav-row ngis-nav-mobile-row">' +
+        // Left: Hamburger + Crest + NGIS text
+        '<div class="ngis-nav-mobile-left">' +
+          '<button type="button" class="ngis-nav-btn ngis-mobile-menu-btn hamburger-btn mobile-hamburger-btn" id="ngisMobileMenuBtn" data-action="toggle-sidebar" aria-label="Open menu" aria-expanded="false" title="Open navigation">' +
+            iconSvg("menu") +
+          '</button>' +
+          '<a href="' + dashUrl + '" class="ngis-nav-brand-wrap" aria-label="NGIS Dashboard">' +
+            '<img src="' + logoUrl + '" alt="NGIS Crest" class="ngis-nav-brand-crest" width="34" height="34" onerror="this.onerror=null;this.src=\'' + fallbackLogo + '\';">' +
+            '<span class="ngis-nav-brand-title">NGIS</span>' +
+          '</a>' +
+        '</div>' +
+
+        // Right: Search Trigger + Calendar + Notifications Bell + Profile Avatar
+        '<div class="ngis-nav-mobile-right">' +
+          '<button type="button" class="ngis-nav-btn ngis-mobile-search-btn" id="ngisMobileSearchBtn" aria-label="Search" aria-expanded="false" title="Search">' +
+            iconSvg("search") +
+          '</button>' +
+          '<a href="' + calUrl + '" class="ngis-nav-btn ngis-mobile-cal-btn" id="ngisMobileCalBtn" aria-label="Calendar">' +
+            iconSvg("calendar") +
+          '</a>' +
           '<button type="button" class="ngis-nav-btn ngis-mobile-notif-btn" id="ngisMobileNotifBtn" aria-label="Notifications" aria-expanded="false">' +
             iconSvg("bell") +
             '<span class="ngis-nav-notif-dot" id="ngisMobileNotifDot" style="display:none;"></span>' +
           '</button>' +
-          // 2. Globe Language Selector
-          '<button type="button" class="ngis-nav-btn ngis-mobile-lang-btn" id="ngisMobileLangBtn" aria-label="Select Language" aria-expanded="false">' +
-            iconSvg("globe") +
-          '</button>' +
-          // 3. Hamburger Menu
-          '<button type="button" class="ngis-nav-btn ngis-mobile-menu-btn hamburger-btn mobile-hamburger-btn" id="ngisMobileMenuBtn" data-action="toggle-sidebar" aria-label="Open menu" aria-expanded="false">' +
-            '<span class="ngis-menu-icon">' + iconSvg("menu") + '</span>' +
-            '<span class="ngis-close-icon" style="display:none;">' + iconSvg("close") + '</span>' +
+          '<button type="button" class="ngis-mobile-avatar-btn" id="ngisMobileProfileBtn" aria-label="Account menu" aria-expanded="false">' +
+            '<img src="' + user.avatar + '" alt="' + user.name + '" class="ngis-mobile-avatar-img">' +
           '</button>' +
         '</div>' +
       '</div>' +
 
-      // ── MOBILE ROW 2 (Height 56px, Full-Width Search) ───────────────────────
-      '<div class="ngis-nav-row ngis-nav-mobile-row2">' +
-        '<div class="ngis-nav-search-wrap" role="search" id="ngisMobileSearchWrap">' +
-          '<span class="ngis-nav-search-icon" aria-hidden="true">' + iconSvg("search") + '</span>' +
-          '<input type="search" class="ngis-nav-search-input" id="ngisMobileSearchInput" placeholder="Search students, classes, exams, pages…" aria-label="Search" autocomplete="off" spellcheck="false">' +
-          '<button type="button" class="ngis-nav-search-clear" id="ngisMobileSearchClearBtn" aria-label="Clear search" style="display:none;">' + iconSvg("close") + '</button>' +
-          '<div class="ngis-search-dropdown" id="ngisMobileSearchDropdown" aria-hidden="true" style="display:none;"></div>' +
+      // ── MOBILE SEARCH PANEL ────────────────────────────────────────────────
+      '<div class="ngis-nav-mobile-search-panel" id="ngisMobileSearchPanel" aria-hidden="true" style="display:none;">' +
+        '<div class="ngis-mobile-search-bar">' +
+          '<span class="ngis-mobile-search-icon" aria-hidden="true">' + iconSvg("search") + '</span>' +
+          '<input type="search" class="ngis-mobile-search-input" id="ngisMobileSearchInput" placeholder="Search..." data-ngis-search-skip="true" aria-label="Mobile Search" autocomplete="off" spellcheck="false">' +
+          '<button type="button" class="ngis-mobile-search-clear" id="ngisMobileSearchClear" style="display:none;" aria-label="Clear search" title="Clear query">' +
+            iconSvg("close") +
+          '</button>' +
+          '<button type="button" class="ngis-mobile-search-cancel" id="ngisMobileSearchCancel">Cancel</button>' +
         '</div>' +
+        '<div class="ngis-mobile-search-content" id="ngisMobileSearchContent"></div>' +
       '</div>' +
 
-      // ── BOTTOM DIVIDER (1px Hairline) ──────────────────────────────────────
-      '<div class="ngis-nav-bottom-divider"></div>' +
-
-      // ── FLOATING PANEL: NOTIFICATIONS ──────────────────────────────────────
+      // ── FLOATING PANEL 1: NOTIFICATIONS CENTER ───────────────────────────────
       '<div class="ngis-nav-panel ngis-notif-panel" id="ngisNavNotifPanel" aria-hidden="true" style="display:none;">' +
         '<div class="ngis-notif-head">' +
           '<div class="ngis-notif-head-title-wrap">' +
             '<h3 class="ngis-notif-head-title">Notifications</h3>' +
-            '<span class="ngis-notif-unread-badge" id="ngisNotifBadge">0 unread</span>' +
+            '<span class="ngis-notif-unread-badge" id="ngisNotifBadge">0</span>' +
           '</div>' +
-          '<button type="button" class="ngis-notif-mark-btn" id="ngisNotifMarkAllBtn">Mark all read</button>' +
-        '</div>' +
-        '<div class="ngis-notif-tabs" role="tablist">' +
-          '<button type="button" class="ngis-notif-tab active" data-filter="all" id="ngisNotifTabAll">All (<span id="notifTotalNum">0</span>)</button>' +
-          '<button type="button" class="ngis-notif-tab" data-filter="unread" id="ngisNotifTabUnread">Unread (<span id="notifUnreadNum">0</span>)</button>' +
+          '<button type="button" class="ngis-notif-mark-btn" id="ngisNotifMarkAllBtn">Mark all as read</button>' +
         '</div>' +
         '<div class="ngis-notif-body" id="ngisNotifBody">' +
           '<div class="ngis-notif-empty"><p class="ngis-notif-empty-text">Loading notifications...</p></div>' +
         '</div>' +
         '<div class="ngis-notif-foot">' +
-          '<a href="' + user.notifUrl + '" class="ngis-notif-foot-link" id="ngisNotifAllLink">View all notifications &rarr;</a>' +
+          '<a href="' + user.notifUrl + '" class="ngis-notif-foot-link" id="ngisNotifAllLink">' +
+            'View All Notifications ' + iconSvg("chevron-right") +
+          '</a>' +
         '</div>' +
       '</div>' +
 
-      // ── FLOATING PANEL: LANGUAGE SELECTOR ──────────────────────────────────
-      '<div class="ngis-nav-panel ngis-lang-panel" id="ngisNavLangPanel" aria-hidden="true" style="display:none;">' +
-        '<button type="button" class="ngis-lang-item" data-lang="en">' +
-          '<span>English</span>' +
-          '<span class="ngis-lang-check">' + iconSvg("check") + '</span>' +
-        '</button>' +
-        '<button type="button" class="ngis-lang-item" data-lang="km">' +
-          '<span>ភាសាខ្មែរ (Khmer)</span>' +
-          '<span class="ngis-lang-check">' + iconSvg("check") + '</span>' +
-        '</button>' +
-        '<button type="button" class="ngis-lang-item" data-lang="zh">' +
-          '<span>中文 (Chinese)</span>' +
-          '<span class="ngis-lang-check">' + iconSvg("check") + '</span>' +
-        '</button>' +
+      // ── FLOATING PANEL 2: QUICK ACTIONS ─────────────────────────────────────
+      '<div class="ngis-nav-panel ngis-quick-panel" id="ngisNavQuickPanel" aria-hidden="true" style="display:none;">' +
+        '<div class="ngis-quick-head">' +
+          '<h3 class="ngis-quick-head-title">Quick Actions</h3>' +
+        '</div>' +
+        '<div class="ngis-quick-body" id="ngisQuickBody">' +
+          getQuickActionsHtml(role, rootPrefix) +
+        '</div>' +
       '</div>' +
 
-      // ── FLOATING PANEL: USER ACCOUNT MENU ──────────────────────────────────
+      // ── FLOATING PANEL 3: USER PROFILE MENU ─────────────────────────────────
       '<div class="ngis-nav-panel ngis-account-panel" id="ngisNavAccountPanel" aria-hidden="true" style="display:none;">' +
-        '<div class="ngis-account-header">' +
-          '<div class="ngis-account-name">' + user.name + '</div>' +
-          '<div class="ngis-account-role">' + user.roleMeta + ' · ' + user.id + '</div>' +
+        '<div class="ngis-account-profile-header">' +
+          '<img src="' + user.avatar + '" alt="' + user.name + '" class="ngis-account-header-avatar">' +
+          '<div class="ngis-account-header-info">' +
+            '<div class="ngis-account-header-name">' + user.name + '</div>' +
+            '<span class="ngis-account-header-role-badge">' + user.role + '</span>' +
+            '<div class="ngis-account-header-meta">' + user.roleMeta + '</div>' +
+          '</div>' +
         '</div>' +
-        '<a href="' + user.profileUrl + '" class="ngis-account-link">' +
-          iconSvg("users") + '<span>My Profile</span>' +
-        '</a>' +
-        '<a href="' + user.settingsUrl + '" class="ngis-account-link">' +
-          iconSvg("settings") + '<span>Account Settings</span>' +
-        '</a>' +
-        '<button type="button" class="ngis-account-link" id="ngisThemeToggleBtn">' +
-          iconSvg("theme") + '<span id="ngisThemeLabel">Dark Mode</span>' +
-        '</button>' +
+        '<div class="ngis-account-menu-body">' +
+          '<a href="' + user.profileUrl + '" class="ngis-account-link">' +
+            '<span class="ngis-account-link-icon">' + iconSvg("user") + '</span>' +
+            '<span>My Profile</span>' +
+          '</a>' +
+          '<a href="' + user.settingsUrl + '" class="ngis-account-link">' +
+            '<span class="ngis-account-link-icon">' + iconSvg("settings") + '</span>' +
+            '<span>Account Settings</span>' +
+          '</a>' +
+          '<a href="' + user.notifUrl + '" class="ngis-account-link">' +
+            '<span class="ngis-account-link-icon">' + iconSvg("bell") + '</span>' +
+            '<span>Notifications</span>' +
+          '</a>' +
+          '<a href="' + rootPrefix + 'pages/shared/help.html?portal=' + role + '" class="ngis-account-link">' +
+            '<span class="ngis-account-link-icon">' + iconSvg("help") + '</span>' +
+            '<span>Help & Support</span>' +
+          '</a>' +
+          '<div class="ngis-account-divider" aria-hidden="true"></div>' +
+          '<a href="' + rootPrefix + 'index.html" class="ngis-account-link ngis-account-logout-btn" id="ngisNavLogoutBtn">' +
+            '<span class="ngis-account-link-icon text-red-600">' + iconSvg("logout") + '</span>' +
+            '<span class="text-red-600">Log Out</span>' +
+          '</a>' +
+        '</div>' +
       '</div>';
 
     return header;
   }
 
   /**
-   * Close all floating panels
+   * Return Quick Actions links markup by role
    */
-  function closeAllPanels() {
-    var notifPanel = document.getElementById("ngisNavNotifPanel");
-    var langPanel = document.getElementById("ngisNavLangPanel");
-    var accountPanel = document.getElementById("ngisNavAccountPanel");
-    var dSearchDrop = document.getElementById("ngisDesktopSearchDropdown");
-    var mSearchDrop = document.getElementById("ngisMobileSearchDropdown");
-
-    if (notifPanel) {
-      notifPanel.style.display = "none";
-      notifPanel.classList.remove("is-open");
-      notifPanel.setAttribute("aria-hidden", "true");
+  function getQuickActionsHtml(role, prefix) {
+    if (role === "student") {
+      return '' +
+        '<a href="' + prefix + 'pages/student/student-timetable.html" class="ngis-quick-link">' +
+          '<span class="ngis-quick-link-icon">' + iconSvg("calendar") + '</span>' +
+          '<span>View Timetable</span>' +
+        '</a>' +
+        '<a href="' + prefix + 'pages/student/student-assignments.html" class="ngis-quick-link">' +
+          '<span class="ngis-quick-link-icon">' + iconSvg("clipboard") + '</span>' +
+          '<span>My Assignments</span>' +
+        '</a>' +
+        '<a href="' + prefix + 'pages/student/student-lessons.html" class="ngis-quick-link">' +
+          '<span class="ngis-quick-link-icon">' + iconSvg("book") + '</span>' +
+          '<span>Lessons & Materials</span>' +
+        '</a>' +
+        '<a href="' + prefix + 'pages/student/student-calendar.html" class="ngis-quick-link">' +
+          '<span class="ngis-quick-link-icon">' + iconSvg("calendar") + '</span>' +
+          '<span>Academic Calendar</span>' +
+        '</a>';
     }
-    if (langPanel) {
-      langPanel.style.display = "none";
-      langPanel.classList.remove("is-open");
-      langPanel.setAttribute("aria-hidden", "true");
+    if (role === "teacher") {
+      return '' +
+        '<a href="' + prefix + 'pages/teacher/teacher.html" class="ngis-quick-link">' +
+          '<span class="ngis-quick-link-icon">' + iconSvg("users") + '</span>' +
+          '<span>My Classes</span>' +
+        '</a>' +
+        '<a href="' + prefix + 'pages/teacher/teacher-assignments.html" class="ngis-quick-link">' +
+          '<span class="ngis-quick-link-icon">' + iconSvg("clipboard") + '</span>' +
+          '<span>Assignments</span>' +
+        '</a>' +
+        '<a href="' + prefix + 'pages/teacher/teacher-lessons.html" class="ngis-quick-link">' +
+          '<span class="ngis-quick-link-icon">' + iconSvg("book") + '</span>' +
+          '<span>Lessons & Materials</span>' +
+        '</a>' +
+        '<a href="' + prefix + 'pages/teacher/teacher-calendar.html" class="ngis-quick-link">' +
+          '<span class="ngis-quick-link-icon">' + iconSvg("calendar") + '</span>' +
+          '<span>Academic Calendar</span>' +
+        '</a>';
     }
-    if (accountPanel) {
-      accountPanel.style.display = "none";
-      accountPanel.classList.remove("is-open");
-      accountPanel.setAttribute("aria-hidden", "true");
+    if (role === "principal") {
+      return '' +
+        '<a href="' + prefix + 'pages/principal/principal.html" class="ngis-quick-link">' +
+          '<span class="ngis-quick-link-icon">' + iconSvg("chart") + '</span>' +
+          '<span>Academic Overview</span>' +
+        '</a>' +
+        '<a href="' + prefix + 'pages/shared/department.html?portal=principal" class="ngis-quick-link">' +
+          '<span class="ngis-quick-link-icon">' + iconSvg("departments") + '</span>' +
+          '<span>Departments</span>' +
+        '</a>' +
+        '<a href="' + prefix + 'pages/principal/principal-teachers.html" class="ngis-quick-link">' +
+          '<span class="ngis-quick-link-icon">' + iconSvg("users") + '</span>' +
+          '<span>Teacher Directory</span>' +
+        '</a>' +
+        '<a href="' + prefix + 'pages/principal/principal-calendar.html" class="ngis-quick-link">' +
+          '<span class="ngis-quick-link-icon">' + iconSvg("calendar") + '</span>' +
+          '<span>Academic Calendar</span>' +
+        '</a>';
     }
-    if (dSearchDrop) {
-      dSearchDrop.style.display = "none";
-      dSearchDrop.classList.remove("is-open");
-      dSearchDrop.setAttribute("aria-hidden", "true");
-    }
-    if (mSearchDrop) {
-      mSearchDrop.style.display = "none";
-      mSearchDrop.classList.remove("is-open");
-      mSearchDrop.setAttribute("aria-hidden", "true");
-    }
-
-    state.isNotifOpen = false;
-    state.isLangOpen = false;
-    state.isAccountOpen = false;
-    state.isSearchOpen = false;
+    // Admin & Super Admin default
+    return '' +
+      '<a href="' + prefix + 'pages/admin/admin-users.html" class="ngis-quick-link">' +
+        '<span class="ngis-quick-link-icon">' + iconSvg("users") + '</span>' +
+        '<span>User Management</span>' +
+      '</a>' +
+      '<a href="' + prefix + 'pages/admin/admin-calendar.html" class="ngis-quick-link">' +
+        '<span class="ngis-quick-link-icon">' + iconSvg("calendar") + '</span>' +
+        '<span>Academic Calendar</span>' +
+      '</a>' +
+      '<a href="' + prefix + 'pages/admin/admin-system-general-setting.html" class="ngis-quick-link">' +
+        '<span class="ngis-quick-link-icon">' + iconSvg("settings") + '</span>' +
+        '<span>System Settings</span>' +
+      '</a>' +
+      '<a href="' + prefix + 'pages/admin/admin-audit-logs.html" class="ngis-quick-link">' +
+        '<span class="ngis-quick-link-icon">' + iconSvg("shield") + '</span>' +
+        '<span>Audit Logs</span>' +
+      '</a>';
   }
 
   /**
-   * Dynamically position panel under anchor button
+   * Close all floating panels
+   */
+  function closeAllPanels() {
+    state.isNotifOpen = false;
+    state.isQuickOpen = false;
+    state.isAccountOpen = false;
+
+    var notifPanel = document.getElementById("ngisNavNotifPanel");
+    var quickPanel = document.getElementById("ngisNavQuickPanel");
+    var accountPanel = document.getElementById("ngisNavAccountPanel");
+    var mobileSearchPanel = document.getElementById("ngisMobileSearchPanel");
+
+    [notifPanel, quickPanel, accountPanel].forEach(function (panel) {
+      if (panel) {
+        panel.style.display = "none";
+        panel.classList.remove("is-open");
+        panel.setAttribute("aria-hidden", "true");
+      }
+    });
+
+    if (mobileSearchPanel) {
+      mobileSearchPanel.style.display = "none";
+      mobileSearchPanel.classList.remove("is-open");
+      mobileSearchPanel.setAttribute("aria-hidden", "true");
+    }
+
+    var notifBtns = document.querySelectorAll("#ngisDesktopNotifBtn, #ngisMobileNotifBtn");
+    notifBtns.forEach(function (btn) { btn.setAttribute("aria-expanded", "false"); });
+    var quickBtn = document.getElementById("ngisDesktopQuickBtn");
+    if (quickBtn) quickBtn.setAttribute("aria-expanded", "false");
+    var profileChips = document.querySelectorAll("#ngisNavProfileChip, #ngisMobileProfileBtn");
+    profileChips.forEach(function (btn) { btn.setAttribute("aria-expanded", "false"); });
+    var mSearchBtn = document.getElementById("ngisMobileSearchBtn");
+    if (mSearchBtn) mSearchBtn.setAttribute("aria-expanded", "false");
+
+    if (window.NGISGlobalSearch) {
+      if (typeof window.NGISGlobalSearch.close === "function") window.NGISGlobalSearch.close();
+      if (typeof window.NGISGlobalSearch.closeMobile === "function") window.NGISGlobalSearch.closeMobile();
+    }
+  }
+
+  /**
+   * Dynamically position panel under anchor button & align upward caret
    */
   function positionDropdownPanel(panel, anchorBtn) {
     if (!panel || !anchorBtn) return;
     var nav = document.getElementById("ngisGlobalNavbar");
     if (!nav) return;
+
     var navRect = nav.getBoundingClientRect();
     var btnRect = anchorBtn.getBoundingClientRect();
-    var panelW = panel.offsetWidth || (panel.id === "ngisNavNotifPanel" ? 380 : (panel.id === "ngisNavAccountPanel" ? 250 : 190));
-    var rightDist = navRect.right - btnRect.right;
-    var maxRight = Math.max(12, navRect.width - panelW - 12);
-    var targetRight = Math.max(12, Math.min(rightDist - 8, maxRight));
+    var panelW = panel.offsetWidth || (panel.id === "ngisNavNotifPanel" ? 380 : (panel.id === "ngisNavAccountPanel" ? 280 : 250));
+
+    // Align panel cleanly inside navbar width
+    var btnCenterFromRight = navRect.right - (btnRect.left + btnRect.width / 2);
+    var targetRight = Math.max(12, Math.min(btnCenterFromRight - panelW / 2, navRect.width - panelW - 12));
     panel.style.setProperty("right", targetRight + "px", "important");
+
+    // Align upward triangle caret with center of button
+    var caretRight = Math.max(16, Math.min(panelW - 20, btnCenterFromRight - targetRight - 5));
+    panel.style.setProperty("--caret-offset-x", caretRight + "px");
   }
 
   /**
@@ -398,27 +560,32 @@
       panel.classList.add("is-open");
       panel.setAttribute("aria-hidden", "false");
       state.isNotifOpen = true;
-      if (anchorBtn) positionDropdownPanel(panel, anchorBtn);
+      if (anchorBtn) {
+        anchorBtn.setAttribute("aria-expanded", "true");
+        positionDropdownPanel(panel, anchorBtn);
+      }
       fetchNotifications();
     }
   }
 
   /**
-   * Toggle Language Dropdown
+   * Toggle Quick Actions Dropdown
    */
-  function toggleLangPanel(anchorBtn) {
-    var panel = document.getElementById("ngisNavLangPanel");
+  function toggleQuickPanel(anchorBtn) {
+    var panel = document.getElementById("ngisNavQuickPanel");
     if (!panel) return;
-    if (state.isLangOpen) {
+    if (state.isQuickOpen) {
       closeAllPanels();
     } else {
       closeAllPanels();
       panel.style.display = "flex";
       panel.classList.add("is-open");
       panel.setAttribute("aria-hidden", "false");
-      state.isLangOpen = true;
-      if (anchorBtn) positionDropdownPanel(panel, anchorBtn);
-      highlightActiveLanguage();
+      state.isQuickOpen = true;
+      if (anchorBtn) {
+        anchorBtn.setAttribute("aria-expanded", "true");
+        positionDropdownPanel(panel, anchorBtn);
+      }
     }
   }
 
@@ -436,47 +603,43 @@
       panel.classList.add("is-open");
       panel.setAttribute("aria-hidden", "false");
       state.isAccountOpen = true;
-      if (anchorBtn) positionDropdownPanel(panel, anchorBtn);
-    }
-  }
-
-  /**
-   * Highlight active language
-   */
-  function highlightActiveLanguage() {
-    var cur = state.lang || "en";
-    var items = document.querySelectorAll(".ngis-lang-item");
-    for (var i = 0; i < items.length; i++) {
-      if (items[i].getAttribute("data-lang") === cur) {
-        items[i].classList.add("selected");
-      } else {
-        items[i].classList.remove("selected");
+      if (anchorBtn) {
+        anchorBtn.setAttribute("aria-expanded", "true");
+        positionDropdownPanel(panel, anchorBtn);
       }
     }
   }
 
   /**
-   * Set language
+   * Fallback mock notifications matching the reference design Card 2
    */
-  function setLanguage(langCode) {
-    state.lang = langCode;
-    try { localStorage.setItem("ngis-lang", langCode); } catch (e) {}
-    document.documentElement.setAttribute("lang", langCode);
-    highlightActiveLanguage();
-    closeAllPanels();
-    window.dispatchEvent(new CustomEvent("ngis:lang-changed", { detail: { lang: langCode } }));
-  }
-
-  /**
-   * Toggle Theme (Light / Dark)
-   */
-  function toggleTheme() {
-    var next = state.theme === "dark" ? "light" : "dark";
-    state.theme = next;
-    try { localStorage.setItem("ngis-theme", next); } catch (e) {}
-    document.documentElement.setAttribute("data-theme", next);
-    var label = document.getElementById("ngisThemeLabel");
-    if (label) label.textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+  function getFallbackNotifications(role) {
+    return [
+      {
+        id: 1,
+        title: "New Assignment Posted",
+        message: "Mathematics: Problem Set 3 is now available.",
+        date: "10 min ago",
+        read: false,
+        type: "assignment"
+      },
+      {
+        id: 2,
+        title: "Exam Schedule Update",
+        message: "The Semester 2 exam schedule has been published.",
+        date: "1 hr ago",
+        read: false,
+        type: "exam"
+      },
+      {
+        id: 3,
+        title: "School Announcement",
+        message: "Founders' Day event will be held on Feb 5, 2026.",
+        date: "Yesterday",
+        read: false,
+        type: "announcement"
+      }
+    ];
   }
 
   /**
@@ -487,64 +650,67 @@
       .then(function (res) { return res.json(); })
       .then(function (json) {
         var items = json.data || json.notifications || [];
+        if (!items || items.length === 0) {
+          items = getFallbackNotifications(state.role);
+        }
         state.notifications = items;
         renderNotifications();
       })
       .catch(function () {
-        var body = document.getElementById("ngisNotifBody");
-        if (body) body.innerHTML = '<div class="ngis-notif-empty"><p>Unable to load notifications.</p></div>';
+        state.notifications = getFallbackNotifications(state.role);
+        renderNotifications();
       });
   }
 
   /**
-   * Render notifications list
+   * Render notifications list matching Card 2 in reference image
    */
   function renderNotifications() {
     var items = state.notifications || [];
     var unreadItems = items.filter(function (it) { return it.unread || it.read === false; });
     state.unreadCount = unreadItems.length;
 
-    // Badges & Red Dots
+    // Badges & Dots
     var dDot = document.getElementById("ngisDesktopNotifDot");
     var mDot = document.getElementById("ngisMobileNotifDot");
     var badge = document.getElementById("ngisNotifBadge");
-    var tNum = document.getElementById("notifTotalNum");
-    var uNum = document.getElementById("notifUnreadNum");
 
     var showDot = state.unreadCount > 0;
     if (dDot) dDot.style.display = showDot ? "block" : "none";
     if (mDot) mDot.style.display = showDot ? "block" : "none";
-    if (badge) badge.textContent = state.unreadCount + " unread";
-    if (tNum) tNum.textContent = items.length;
-    if (uNum) uNum.textContent = state.unreadCount;
+    if (badge) badge.textContent = String(state.unreadCount);
 
-    var displayList = state.notifFilter === "unread" ? unreadItems : items;
     var body = document.getElementById("ngisNotifBody");
     if (!body) return;
 
-    if (displayList.length === 0) {
+    if (items.length === 0) {
       body.innerHTML = '<div class="ngis-notif-empty"><p class="ngis-notif-empty-text">No notifications to display.</p></div>';
       return;
     }
 
     var html = '';
-    for (var i = 0; i < displayList.length; i++) {
-      var n = displayList[i];
+    for (var i = 0; i < items.length; i++) {
+      var n = items[i];
       var isUnread = n.unread || n.read === false;
-      var icon = n.type === 'exam' ? 'exams' : (n.type === 'grade' ? 'book' : 'bell');
+      var icon = n.type === 'assignment' ? 'clipboard' : (n.type === 'exam' ? 'calendar' : 'announcement');
+      var timeDisplay = n.date && n.date.indexOf('ago') !== -1 ? n.date : formatRelativeTime(n.date, n.time);
+
       html +=
         '<div class="ngis-notif-item ' + (isUnread ? 'unread' : '') + '" data-id="' + n.id + '" role="button" tabindex="0">' +
-          '<div class="ngis-notif-item-icon">' + iconSvg(icon) + '</div>' +
+          '<div class="ngis-notif-item-left">' +
+            (isUnread ? '<span class="ngis-notif-unread-dot" aria-label="Unread"></span>' : '<span class="ngis-notif-dot-spacer"></span>') +
+            '<div class="ngis-notif-item-icon">' + iconSvg(icon) + '</div>' +
+          '</div>' +
           '<div class="ngis-notif-item-content">' +
             '<div class="ngis-notif-item-title">' + (n.title || 'Notification') + '</div>' +
             '<div class="ngis-notif-item-msg">' + (n.message || n.summary || '') + '</div>' +
-            '<div class="ngis-notif-item-date">' + (n.date || '') + ' ' + (n.time || '') + '</div>' +
+            '<div class="ngis-notif-item-date">' + timeDisplay + '</div>' +
           '</div>' +
         '</div>';
     }
     body.innerHTML = html;
 
-    // Single click mark as read
+    // Click on item to mark as read
     var rows = body.querySelectorAll('.ngis-notif-item');
     for (var j = 0; j < rows.length; j++) {
       rows[j].addEventListener('click', function () {
@@ -555,203 +721,36 @@
   }
 
   function markSingleRead(id) {
-    fetch('/api/notifications/' + id + '/read', { method: 'POST' })
-      .then(function () {
-        for (var i = 0; i < state.notifications.length; i++) {
-          if (String(state.notifications[i].id) === String(id)) {
-            state.notifications[i].read = true;
-            state.notifications[i].unread = false;
-          }
-        }
-        renderNotifications();
-      })
-      .catch(function () {});
+    fetch('/api/notifications/' + id + '/read', { method: 'POST' }).catch(function () {});
+    for (var i = 0; i < state.notifications.length; i++) {
+      if (String(state.notifications[i].id) === String(id)) {
+        state.notifications[i].read = true;
+        state.notifications[i].unread = false;
+      }
+    }
+    renderNotifications();
   }
 
   function markAllRead() {
-    fetch('/api/notifications/read-all', { method: 'POST' })
-      .then(function () {
-        for (var i = 0; i < state.notifications.length; i++) {
-          state.notifications[i].read = true;
-          state.notifications[i].unread = false;
-        }
-        renderNotifications();
-      })
-      .catch(function () {});
+    fetch('/api/notifications/read-all', { method: 'POST' }).catch(function () {});
+    for (var i = 0; i < state.notifications.length; i++) {
+      state.notifications[i].read = true;
+      state.notifications[i].unread = false;
+    }
+    renderNotifications();
   }
 
   /**
-   * Search Engine: Query Backend
+   * Toggle Sidebar Collapse (Desktop) or Mobile Drawer (< 1025px)
    */
-  var searchTimer = null;
-  function performSearch(query, dropdownEl) {
-    clearTimeout(searchTimer);
-    if (!dropdownEl) return;
-
-    var trimmed = String(query || '').trim();
-    if (!trimmed) {
-      renderRecentSearches(dropdownEl);
-      return;
-    }
-
-    dropdownEl.style.display = "block";
-    dropdownEl.classList.add("is-open");
-    dropdownEl.setAttribute("aria-hidden", "false");
-    dropdownEl.innerHTML = '<div class="ngis-search-empty">Searching records…</div>';
-
-    searchTimer = setTimeout(function () {
-      var url = '/api/search?q=' + encodeURIComponent(trimmed) + '&role=' + encodeURIComponent(state.role);
-      fetch(url)
-        .then(function (res) { return res.json(); })
-        .then(function (data) {
-          renderSearchResults(data, trimmed, dropdownEl);
-        })
-        .catch(function () {
-          dropdownEl.innerHTML = '<div class="ngis-search-empty">Failed to load search results.</div>';
-        });
-    }, 180);
-  }
-
-  /**
-   * Save recent search query
-   */
-  function saveRecentSearch(q) {
-    if (!q || q.length < 2) return;
-    try {
-      var list = JSON.parse(localStorage.getItem('ngis-recent-searches') || '[]');
-      list = list.filter(function (item) { return item.toLowerCase() !== q.toLowerCase(); });
-      list.unshift(q);
-      if (list.length > 5) list = list.slice(0, 5);
-      localStorage.setItem('ngis-recent-searches', JSON.stringify(list));
-    } catch (e) {}
-  }
-
-  function renderRecentSearches(dropdownEl) {
-    var list = [];
-    try { list = JSON.parse(localStorage.getItem('ngis-recent-searches') || '[]'); } catch (e) {}
-    if (!list || !list.length) {
-      dropdownEl.innerHTML =
-        '<div class="ngis-search-empty">' +
-          '<p style="margin:0 0 4px;font-weight:500;">Quick Search</p>' +
-          '<p style="margin:0;font-size:12px;color:#94A3B8;">Type to search students, classes, exams, departments and system pages.</p>' +
-        '</div>';
-      dropdownEl.style.display = "block";
-      dropdownEl.classList.add("is-open");
-      dropdownEl.setAttribute("aria-hidden", "false");
-      return;
-    }
-
-    var html = '<div class="ngis-search-section">' +
-      '<div class="ngis-search-section-header"><span>Recent Searches</span><button type="button" id="clearRecentBtn" style="background:none;border:none;color:#94A3B8;cursor:pointer;font-size:11px;">Clear</button></div>';
-
-    for (var i = 0; i < list.length; i++) {
-      html +=
-        '<button type="button" class="ngis-search-item recent-query" data-query="' + list[i] + '">' +
-          '<div class="ngis-search-item-left">' +
-            '<span class="ngis-search-item-icon">' + iconSvg("search") + '</span>' +
-            '<span class="ngis-search-item-title">' + list[i] + '</span>' +
-          '</div>' +
-        '</button>';
-    }
-    html += '</div>';
-    dropdownEl.innerHTML = html;
-    dropdownEl.style.display = "block";
-    dropdownEl.classList.add("is-open");
-    dropdownEl.setAttribute("aria-hidden", "false");
-
-    var clearBtn = dropdownEl.querySelector('#clearRecentBtn');
-    if (clearBtn) {
-      clearBtn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        try { localStorage.removeItem('ngis-recent-searches'); } catch (e) {}
-        renderRecentSearches(dropdownEl);
-      });
-    }
-
-    var items = dropdownEl.querySelectorAll('.recent-query');
-    for (var j = 0; j < items.length; j++) {
-      items[j].addEventListener('click', function () {
-        var query = this.getAttribute('data-query');
-        var dInput = document.getElementById("ngisGlobalSearchInput");
-        var mInput = document.getElementById("ngisMobileSearchInput");
-        if (dInput) dInput.value = query;
-        if (mInput) mInput.value = query;
-        performSearch(query, dropdownEl);
-      });
+  function handleSidebarToggle() {
+    if (window.innerWidth < 1025) {
+      toggleMobileDrawer();
+    } else {
+      toggleSidebarCollapse();
     }
   }
 
-  function renderSearchResults(data, query, dropdownEl) {
-    var categories = (data && data.categories) || [];
-    state.searchResults = [];
-
-    if (!categories.length || data.total === 0) {
-      dropdownEl.innerHTML =
-        '<div class="ngis-search-empty">' +
-          '<p style="margin:0 0 4px;font-weight:500;">No results found</p>' +
-          '<p style="margin:0;font-size:12px;color:#94A3B8;">No records matched "' + query + '". Try another keyword.</p>' +
-        '</div>';
-      dropdownEl.style.display = "block";
-      dropdownEl.classList.add("is-open");
-      dropdownEl.setAttribute("aria-hidden", "false");
-      return;
-    }
-
-    var html = '';
-    var qLower = query.toLowerCase();
-
-    for (var i = 0; i < categories.length; i++) {
-      var cat = categories[i];
-      html += '<div class="ngis-search-section">' +
-        '<div class="ngis-search-section-header">' + cat.name + ' (' + cat.items.length + ')</div>';
-
-      for (var j = 0; j < cat.items.length; j++) {
-        var it = cat.items[j];
-        var itemIdx = state.searchResults.length;
-        state.searchResults.push(it);
-
-        // Highlight matched text
-        var title = it.title || '';
-        var highlightedTitle = title;
-        var matchPos = title.toLowerCase().indexOf(qLower);
-        if (matchPos !== -1) {
-          highlightedTitle = title.substring(0, matchPos) +
-            '<mark>' + title.substring(matchPos, matchPos + qLower.length) + '</mark>' +
-            title.substring(matchPos + qLower.length);
-        }
-
-        var iconName = it.icon || 'book';
-        html +=
-          '<a href="' + (rootPrefix + it.url.replace(/^\/+/, '')) + '" class="ngis-search-item" data-idx="' + itemIdx + '">' +
-            '<div class="ngis-search-item-left">' +
-              '<div class="ngis-search-item-icon">' + iconSvg(iconName) + '</div>' +
-              '<div class="ngis-search-item-text">' +
-                '<span class="ngis-search-item-title">' + highlightedTitle + '</span>' +
-                '<span class="ngis-search-item-meta">' + (it.meta || '') + '</span>' +
-              '</div>' +
-            '</div>' +
-          '</a>';
-      }
-      html += '</div>';
-    }
-
-    dropdownEl.innerHTML = html;
-    dropdownEl.style.display = "block";
-    dropdownEl.classList.add("is-open");
-    dropdownEl.setAttribute("aria-hidden", "false");
-
-    // Bind click to record search history
-    var links = dropdownEl.querySelectorAll('.ngis-search-item');
-    for (var k = 0; k < links.length; k++) {
-      links[k].addEventListener('click', function () {
-        saveRecentSearch(query);
-      });
-    }
-  }
-
-  /**
-   * Toggle Sidebar Collapse (Desktop)
-   */
   function toggleSidebarCollapse() {
     var sidebar = document.getElementById("sidebar");
     var main = document.querySelector(".main");
@@ -771,14 +770,9 @@
     }
 
     try { localStorage.setItem("ngis-sidebar-collapsed", String(next)); } catch (e) {}
-
-    // Dispatch resize event so charts/tables re-render
     window.dispatchEvent(new Event("resize"));
   }
 
-  /**
-   * Toggle Sidebar Mobile Drawer
-   */
   function toggleMobileDrawer() {
     closeAllPanels();
     if (typeof window.toggleSidebar === "function") {
@@ -794,17 +788,80 @@
   }
 
   /**
+   * Mobile search panel toggle / close
+   */
+  function toggleMobileSearch() {
+    var panel = document.getElementById("ngisMobileSearchPanel");
+    var btn = document.getElementById("ngisMobileSearchBtn");
+    if (!panel) return;
+    var isOpen = panel.classList.contains("is-open");
+    if (isOpen) {
+      closeMobileSearch();
+    } else {
+      closeAllPanels();
+      panel.style.display = "flex";
+      panel.classList.add("is-open");
+      panel.setAttribute("aria-hidden", "false");
+      if (btn) btn.setAttribute("aria-expanded", "true");
+      var inp = document.getElementById("ngisMobileSearchInput");
+      if (inp) {
+        setTimeout(function () { inp.focus(); }, 50);
+      }
+      if (window.NGISGlobalSearch && typeof window.NGISGlobalSearch.openMobile === "function") {
+        window.NGISGlobalSearch.openMobile();
+      }
+    }
+  }
+
+  function closeMobileSearch() {
+    var panel = document.getElementById("ngisMobileSearchPanel");
+    var btn = document.getElementById("ngisMobileSearchBtn");
+    if (!panel) return;
+    panel.classList.remove("is-open");
+    panel.setAttribute("aria-hidden", "true");
+    panel.style.display = "none";
+    if (btn) btn.setAttribute("aria-expanded", "false");
+    if (window.NGISGlobalSearch && typeof window.NGISGlobalSearch.closeMobile === "function") {
+      window.NGISGlobalSearch.closeMobile();
+    }
+  }
+
+  /**
+   * Trigger Global Search modal or input focus
+   */
+  function triggerGlobalSearch() {
+    if (window.innerWidth <= 768) {
+      toggleMobileSearch();
+    } else {
+      var inp = document.getElementById("ngisGlobalSearchInput");
+      if (inp) {
+        inp.focus();
+      }
+      if (window.NGISGlobalSearch && typeof window.NGISGlobalSearch.open === "function") {
+        window.NGISGlobalSearch.open();
+      }
+    }
+  }
+
+  /**
    * Mount Navbar into DOM
    */
   function mountNavbar() {
-    if (document.body.dataset.ngisNavbar === "page" || document.getElementById("ngisGlobalNavbar")) return;
+    if (document.getElementById("ngisGlobalNavbar")) return;
+
+    if (!document.querySelector('link[href*="navbar.css"]')) {
+      var cssLink = document.createElement("link");
+      cssLink.rel = "stylesheet";
+      cssLink.href = rootPrefix + "assets/css/navbar.css?v=2.0";
+      document.head.appendChild(cssLink);
+    }
 
     var oldMobile = document.getElementById("ngisMobileHeader");
     if (oldMobile && oldMobile.parentNode) oldMobile.parentNode.removeChild(oldMobile);
 
     var navbar = buildNavbarElement();
 
-    // Insert at the top level of document.body before shell
+    // Insert at the top level of document.body before shell or main
     var shell = document.querySelector(".shell");
     if (shell && shell.parentNode === document.body) {
       document.body.insertBefore(navbar, shell);
@@ -819,7 +876,23 @@
     if (dCollapseBtn) {
       dCollapseBtn.addEventListener("click", function (e) {
         e.stopPropagation();
-        toggleSidebarCollapse();
+        handleSidebarToggle();
+      });
+    }
+
+    var dSearchWrap = document.getElementById("ngisDesktopSearchWrap");
+    if (dSearchWrap) {
+      dSearchWrap.addEventListener("click", function (e) {
+        if (e.target.closest("#ngisDesktopSearchClear") || e.target.closest("#ngisSearchDropdown")) return;
+        var inp = document.getElementById("ngisGlobalSearchInput");
+        if (inp && document.activeElement !== inp) inp.focus();
+        triggerGlobalSearch();
+      });
+    }
+    var dSearchInp = document.getElementById("ngisGlobalSearchInput");
+    if (dSearchInp) {
+      dSearchInp.addEventListener("focus", function (e) {
+        triggerGlobalSearch();
       });
     }
 
@@ -831,11 +904,11 @@
       });
     }
 
-    var dLangBtn = document.getElementById("ngisDesktopLangBtn");
-    if (dLangBtn) {
-      dLangBtn.addEventListener("click", function (e) {
+    var dQuickBtn = document.getElementById("ngisDesktopQuickBtn");
+    if (dQuickBtn) {
+      dQuickBtn.addEventListener("click", function (e) {
         e.stopPropagation();
-        toggleLangPanel(this);
+        toggleQuickPanel(this);
       });
     }
 
@@ -848,22 +921,6 @@
     }
 
     // ── Bind Mobile Controls ──
-    var mNotifBtn = document.getElementById("ngisMobileNotifBtn");
-    if (mNotifBtn) {
-      mNotifBtn.addEventListener("click", function (e) {
-        e.stopPropagation();
-        toggleNotifPanel(this);
-      });
-    }
-
-    var mLangBtn = document.getElementById("ngisMobileLangBtn");
-    if (mLangBtn) {
-      mLangBtn.addEventListener("click", function (e) {
-        e.stopPropagation();
-        toggleLangPanel(this);
-      });
-    }
-
     var mMenuBtn = document.getElementById("ngisMobileMenuBtn");
     if (mMenuBtn) {
       mMenuBtn.addEventListener("click", function (e) {
@@ -873,7 +930,39 @@
       });
     }
 
-    // ── Bind Notification Tabs & Mark Read ──
+    var mSearchBtn = document.getElementById("ngisMobileSearchBtn");
+    if (mSearchBtn) {
+      mSearchBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        triggerGlobalSearch();
+      });
+    }
+
+    var mCancelBtn = document.getElementById("ngisMobileSearchCancel");
+    if (mCancelBtn) {
+      mCancelBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        closeMobileSearch();
+      });
+    }
+
+    var mNotifBtn = document.getElementById("ngisMobileNotifBtn");
+    if (mNotifBtn) {
+      mNotifBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        toggleNotifPanel(this);
+      });
+    }
+
+    var mProfileBtn = document.getElementById("ngisMobileProfileBtn");
+    if (mProfileBtn) {
+      mProfileBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        toggleAccountPanel(this);
+      });
+    }
+
+    // ── Bind Notification Action: Mark All Read ──
     var markAllBtn = document.getElementById("ngisNotifMarkAllBtn");
     if (markAllBtn) {
       markAllBtn.addEventListener("click", function (e) {
@@ -882,151 +971,63 @@
       });
     }
 
-    var tabAll = document.getElementById("ngisNotifTabAll");
-    var tabUnread = document.getElementById("ngisNotifTabUnread");
-    if (tabAll && tabUnread) {
-      tabAll.addEventListener("click", function (e) {
-        e.stopPropagation();
-        state.notifFilter = "all";
-        tabAll.classList.add("active");
-        tabUnread.classList.remove("active");
-        renderNotifications();
-      });
-      tabUnread.addEventListener("click", function (e) {
-        e.stopPropagation();
-        state.notifFilter = "unread";
-        tabUnread.classList.add("active");
-        tabAll.classList.remove("active");
-        renderNotifications();
-      });
-    }
-
-    // ── Bind Language Items ──
-    var langItems = document.querySelectorAll(".ngis-lang-item");
-    for (var i = 0; i < langItems.length; i++) {
-      langItems[i].addEventListener("click", function (e) {
-        e.stopPropagation();
-        var code = this.getAttribute("data-lang");
-        setLanguage(code);
-      });
-    }
-
-    // ── Bind Theme Switcher ──
-    var themeBtn = document.getElementById("ngisThemeToggleBtn");
-    if (themeBtn) {
-      themeBtn.addEventListener("click", function (e) {
-        e.stopPropagation();
-        toggleTheme();
-      });
-    }
-
-    // ── Bind Search Inputs (Desktop & Mobile) ──
-    var dSearchInput = document.getElementById("ngisGlobalSearchInput");
-    var dSearchClear = document.getElementById("ngisSearchClearBtn");
-    var dSearchDrop = document.getElementById("ngisDesktopSearchDropdown");
-
-    var mSearchInput = document.getElementById("ngisMobileSearchInput");
-    var mSearchClear = document.getElementById("ngisMobileSearchClearBtn");
-    var mSearchDrop = document.getElementById("ngisMobileSearchDropdown");
-
-    function setupSearchField(input, clearBtn, dropdown) {
-      if (!input || !dropdown) return;
-
-      input.addEventListener("focus", function () {
-        closeAllPanels();
-        performSearch(input.value, dropdown);
-      });
-
-      input.addEventListener("input", function () {
-        if (clearBtn) clearBtn.style.display = input.value ? "inline-flex" : "none";
-        performSearch(input.value, dropdown);
-      });
-
-      if (clearBtn) {
-        clearBtn.addEventListener("click", function (e) {
-          e.stopPropagation();
-          input.value = "";
-          clearBtn.style.display = "none";
-          input.focus();
-          performSearch("", dropdown);
-        });
-      }
-
-      // Keyboard navigation (ArrowDown, ArrowUp, Enter, Esc)
-      input.addEventListener("keydown", function (e) {
-        var items = dropdown.querySelectorAll(".ngis-search-item");
-        if (e.key === "Escape") {
-          dropdown.style.display = "none";
-          input.blur();
-          return;
-        }
-        if (e.key === "ArrowDown") {
-          e.preventDefault();
-          state.searchIndex = Math.min(state.searchIndex + 1, items.length - 1);
-          updateSearchHighlight(items);
-          return;
-        }
-        if (e.key === "ArrowUp") {
-          e.preventDefault();
-          state.searchIndex = Math.max(state.searchIndex - 1, 0);
-          updateSearchHighlight(items);
-          return;
-        }
-        if (e.key === "Enter") {
-          if (state.searchIndex >= 0 && items[state.searchIndex]) {
-            e.preventDefault();
-            items[state.searchIndex].click();
-          }
-        }
-      });
-    }
-
-    function updateSearchHighlight(items) {
-      for (var i = 0; i < items.length; i++) {
-        if (i === state.searchIndex) {
-          items[i].classList.add("highlighted");
-          items[i].scrollIntoView({ block: "nearest" });
-        } else {
-          items[i].classList.remove("highlighted");
-        }
-      }
-    }
-
-    setupSearchField(dSearchInput, dSearchClear, dSearchDrop);
-    setupSearchField(mSearchInput, mSearchClear, mSearchDrop);
-
-    // Global Hotkey: Ctrl+K / Cmd+K
-    window.addEventListener("keydown", function (e) {
-      if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) {
-        e.preventDefault();
-        var target = window.innerWidth <= 768 ? mSearchInput : dSearchInput;
-        if (target) {
-          target.focus();
-          target.select();
-        }
-      }
-    });
-
-    // Global outside click dismissal
+    // ── Outside Click & Escape Key Dismissal ──
     document.addEventListener("click", function (e) {
       if (!e.target.closest("#ngisGlobalNavbar")) {
         closeAllPanels();
       }
     });
 
-    // Mobile Hamburger dynamic cross-fade observer
-    var observer = new MutationObserver(function () {
-      var isOpen = document.body.classList.contains("sidebar-open");
-      var menuIcon = document.querySelector("#ngisMobileMenuBtn .ngis-menu-icon");
-      var closeIcon = document.querySelector("#ngisMobileMenuBtn .ngis-close-icon");
-      if (menuIcon) menuIcon.style.display = isOpen ? "none" : "";
-      if (closeIcon) closeIcon.style.display = isOpen ? "" : "none";
-      if (mMenuBtn) mMenuBtn.setAttribute("aria-expanded", String(isOpen));
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        closeAllPanels();
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        triggerGlobalSearch();
+      }
     });
-    observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
 
-    // Initial background fetch
+    // Initial background notifications fetch
     fetchNotifications();
+
+    // Responsive Search Placeholder (Full on Desktop, "Search..." on Tablet)
+    function updateNavbarHeroSurface() {
+      var navbar = document.getElementById("ngisGlobalNavbar");
+      if (!navbar) return;
+      var hero = document.querySelector(".hero, #heroBanner");
+      var isGreen = false;
+      if (hero && hero.offsetHeight > 50) {
+        var cs = window.getComputedStyle(hero);
+        var bg = cs.backgroundColor || "";
+        isGreen = bg.indexOf("23, 107, 69") !== -1 || bg.indexOf("15, 81, 50") !== -1 || bg.indexOf("176b45") !== -1;
+      }
+      if (isGreen) {
+        navbar.classList.add("ngis-navbar-on-hero");
+      } else {
+        navbar.classList.remove("ngis-navbar-on-hero");
+      }
+    }
+    updateNavbarHeroSurface();
+    setTimeout(updateNavbarHeroSurface, 80);
+    setTimeout(updateNavbarHeroSurface, 300);
+    setTimeout(updateNavbarHeroSurface, 1000);
+
+    function updateSearchPlaceholder() {
+      var inp = document.getElementById("ngisGlobalSearchInput");
+      if (!inp) return;
+      var role = detectRole();
+      var defaultPlaceholder = role === "student" ? "Search classes, lessons, assignments..." :
+        (role === "teacher" ? "Search classes, students, assignments..." :
+        (role === "principal" ? "Search departments, classes, teachers..." : "Search users, classes, campuses..."));
+      if (window.innerWidth <= 1024) {
+        inp.placeholder = "Search...";
+      } else {
+        inp.placeholder = defaultPlaceholder;
+      }
+    }
+    updateSearchPlaceholder();
+    window.addEventListener("resize", updateSearchPlaceholder);
   }
 
   // Auto-mount on DOM ready

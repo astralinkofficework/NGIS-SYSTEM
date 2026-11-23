@@ -5,11 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>NGIS · Class Timetable</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/css/app.css?v=3.0">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/app.css?v=3.0">
 <link rel="stylesheet" href="../../assets/css/mvp-redesign.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/overlap.css">
@@ -29,67 +27,611 @@
 <script src="../../assets/js/khmer-suite-data.js"></script>
 
 <style>
-/* ── Weekly Class Timetable — same visual language as student-calendar.html ── */
-.wktt-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:16px 20px; }
-.wktt-head h3 { font-size:16px; margin:0; color:var(--text); }
-.wktt-sub { font-size:12px; color:var(--muted); margin-top:2px; }
-.wktt-meta { display:flex; gap:6px; flex-wrap:wrap; align-items:center; justify-content:flex-end; }
-.wktt-chip { display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:500; padding:3px 9px; border-radius:999px; background:var(--surface-2,#F1F5F9); color:var(--text-secondary,#64746A); }
-.wktt-chip.green { background:transparent; color:var(--color-success-text,#176B45); }
-.wktt-chip .material-symbols-outlined { font-size:14px; }
-.wktt-link,
-.wktt-action { display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:500; color:var(--primary,#176B45); text-decoration:none; padding:6px 10px; border-radius:8px; border:0; background:transparent; font-family:inherit; cursor:pointer; }
-.wktt-link:hover,
-.wktt-action:hover { text-decoration:underline; }
-.wktt-link:focus-visible,
-.wktt-action:focus-visible { outline:2px solid var(--primary,#176B45); outline-offset:2px; }
-.wktt-action[disabled] { opacity:.55; cursor:not-allowed; text-decoration:none; }
-.wktt-toolbar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:0 20px 12px; }
-.wktt-days { display:flex; gap:12px; flex-wrap:wrap; }
-.wktt-day-btn { position:relative; border:0; background:transparent; color:var(--text-secondary,#64746A); font-family:inherit; font-size:12px; font-weight:400; padding:5px 2px 8px; border-radius:0; cursor:pointer; transition:color 150ms ease,opacity 120ms ease; }
-.wktt-day-btn::after { content:""; position:absolute; left:2px; right:2px; bottom:2px; height:2px; border-radius:2px; background:transparent; transition:background-color 150ms ease; }
-.wktt-day-btn:hover { color:var(--text,#29352E); }
-.wktt-day-btn[aria-pressed="true"] { background:transparent; color:var(--primary,#176B45); }
-.wktt-day-btn[aria-pressed="true"]::after { background:var(--primary,#176B45); }
-.wktt-day-btn:active { opacity:.82; }
-.wktt-day-btn:focus-visible { outline:2px solid var(--primary,#176B45); outline-offset:2px; }
-.wktt-week { font-size:12px; color:var(--muted); }
-.wktt-body { padding:0 20px 20px; }
-.wktt-day-group { margin-top:6px; }
-.wktt-day-head { display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:500; color:var(--text,#29352E); padding:10px 12px; border-radius:8px; background:transparent; }
-.wktt-day-head.today { background:transparent; box-shadow:inset 2px 0 0 var(--primary,#176B45); }
-.wktt-day-head .wktt-today-tag { font-size:10px; font-weight:500; text-transform:uppercase; letter-spacing:.04em; background:var(--primary,#176B45); color:#fff; padding:1px 7px; border-radius:999px; }
-.wktt-row { display:grid; grid-template-columns:130px minmax(0,1fr) 110px 170px; gap:10px; align-items:center; padding:9px 12px; border-top:1px solid var(--border-subtle,#EEF4F0); font-size:13px; }
-.wktt-row:first-of-type { border-top:0; }
-.wktt-time { font-size:12px; color:var(--text-secondary,#64746A); font-variant-numeric:tabular-nums; }
-.wktt-subject { font-weight:500; color:var(--text,#29352E); display:flex; align-items:center; gap:6px; min-width:0; }
-.wktt-subject .wktt-code { font-size:10px; padding:1px 6px; border-radius:5px; font-weight:500; flex-shrink:0; }
-.wktt-class, .wktt-teacher { color:var(--text-secondary,#64746A); font-size:12.5px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.wktt-note { font-size:12px; color:var(--muted); padding:8px 12px; }
-.wktt-state { text-align:center; padding:48px 20px; color:var(--muted,#8FA095); }
-.wktt-state .material-symbols-outlined { font-size:36px; color:#B9C7BD; }
-.wktt-state-title { margin-top:8px; font-weight:500; color:var(--text,#29352E); font-size:14px; }
-.wktt-state-sub { margin-top:4px; font-size:13px; }
-.wktt-spinner { width:22px; height:22px; margin:0 auto; border-radius:50%; border:2.5px solid #E1E9E3; border-top-color:var(--primary,#176B45); animation:wkttSpin .8s linear infinite; }
-@keyframes wkttSpin { to { transform:rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .wktt-spinner { animation:none; } }
-@media (max-width:767px) {
-  .wktt-head { padding:14px 14px; }
-  .wktt-meta { justify-content:flex-start; }
-  .wktt-row { grid-template-columns:1fr; gap:3px; padding:10px 4px; }
-  .wktt-time { font-weight:500; color:var(--text,#29352E); font-size:12.5px; }
-  .wktt-class, .wktt-teacher { white-space:normal; overflow:visible; }
-  .wktt-teacher::before { content:'Teacher: '; color:var(--muted,#8FA095); }
-  .wktt-toolbar { flex-direction:column; align-items:stretch; padding-left:14px; padding-right:14px; }
-  .wktt-body { padding:0 14px 16px; }
+/* ── Weekly Class Timetable — Clean Academic Design ─────────────── */
+#wkttCard {
+  padding: 0 !important;
+  border: 1px solid var(--border-subtle, #E1E9E3);
+  border-radius: 14px;
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  overflow: hidden;
 }
-@media (min-width:768px) and (max-width:1023px) {
-  .wktt-row { grid-template-columns:110px minmax(0,1fr) 90px 140px; }
+
+.wktt-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border-subtle, #EEF4F0);
 }
+
+.wktt-head-left {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.wktt-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wktt-title {
+  font-size: 17px;
+  font-weight: 500;
+  margin: 0;
+  color: var(--text, #29352E);
+  line-height: 1.3;
+}
+
+.wktt-sub {
+  font-size: 12.5px;
+  color: var(--muted, #64746A);
+  margin-top: 1px;
+}
+
+/* Clean Inline Metadata Strip with Subtle Separators */
+.wktt-meta-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-secondary, #64746A);
+  margin-top: 8px;
+  line-height: 1.4;
+}
+
+.wktt-meta-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--primary, #176B45);
+  font-weight: 500;
+}
+
+.wktt-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-secondary, #64746A);
+  font-weight: 400;
+}
+
+.wktt-meta-live {
+  color: var(--text, #29352E);
+}
+
+.wktt-meta-sep {
+  color: var(--border-color, #CBD5E1);
+  user-select: none;
+  font-size: 11px;
+}
+
+/* Right-Side Action Controls */
+.wktt-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wktt-btn-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text, #29352E);
+  background: #FFFFFF;
+  border: 1px solid var(--border-color, #E1E9E3);
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 140ms ease;
+  font-family: inherit;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.wktt-btn-action:hover {
+  background: var(--surface-2, #F8FAFC);
+  border-color: #CBD5E1;
+  color: var(--primary, #176B45);
+}
+
+.wktt-btn-action:focus-visible {
+  outline: 2px solid var(--primary, #176B45);
+  outline-offset: 2px;
+}
+
+.wktt-link-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--primary, #176B45);
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+  transition: all 140ms ease;
+  font-family: inherit;
+}
+
+.wktt-link-action:hover {
+  text-decoration: underline;
+}
+
+.wktt-link-action:focus-visible {
+  outline: 2px solid var(--primary, #176B45);
+  outline-offset: 2px;
+}
+
+/* Toolbar & Day Selector Tabs */
+.wktt-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border-subtle, #EEF4F0);
+  background: #FAFBF9;
+}
+
+.wktt-days {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.wktt-day-btn {
+  position: relative;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary, #64746A);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 400;
+  padding: 6px 2px 8px;
+  border-radius: 0;
+  cursor: pointer;
+  transition: color 140ms ease, opacity 120ms ease;
+}
+
+.wktt-day-btn::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: transparent;
+  transition: background-color 150ms ease;
+}
+
+.wktt-day-btn:hover {
+  color: var(--text, #29352E);
+}
+
+.wktt-day-btn[aria-pressed="true"] {
+  background: transparent;
+  color: var(--primary, #176B45);
+  font-weight: 500;
+}
+
+.wktt-day-btn[aria-pressed="true"]::after {
+  background: var(--primary, #176B45);
+}
+
+.wktt-day-btn:focus-visible {
+  outline: 2px solid var(--primary, #176B45);
+  outline-offset: 2px;
+}
+
+.wktt-week {
+  font-size: 12px;
+  color: var(--muted, #64746A);
+  font-weight: 400;
+}
+
+/* Timetable Body & Day Groups */
+.wktt-body {
+  padding: 8px 24px 24px;
+}
+
+.wktt-day-group {
+  margin-top: 16px;
+}
+
+.wktt-day-group:first-child {
+  margin-top: 4px;
+}
+
+/* Clean Day Heading with Subtle Divider */
+.wktt-day-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 8px;
+  border-bottom: 1px solid var(--border-subtle, #E1E9E3);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text, #29352E);
+  background: transparent;
+}
+
+.wktt-day-title {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Green TODAY text beside day name — no rounded pill background */
+.wktt-today-text {
+  color: var(--primary, #176B45);
+  font-weight: 500;
+  font-size: 12.5px;
+  margin-left: 6px;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.wktt-day-count {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-secondary, #64746A);
+}
+
+/* Clean Lesson Row — 4 Column Academic Alignment */
+.wktt-row {
+  display: grid;
+  grid-template-columns: 140px minmax(200px, 1.4fr) 120px 200px;
+  gap: 16px;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-subtle, #F1F5F2);
+  font-size: 13px;
+  transition: background-color 120ms ease;
+}
+
+.wktt-row:last-child {
+  border-bottom: 0;
+}
+
+.wktt-row:hover {
+  background: #F9FAF9;
+}
+
+.wktt-col-time {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary, #64746A);
+  font-variant-numeric: tabular-nums;
+}
+
+.wktt-col-subject {
+  font-weight: 500;
+  color: var(--text, #29352E);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.wktt-subject-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Clean Subject Code — Neutral Text without colored pill background */
+.wktt-code {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--text-secondary, #64746A);
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  flex-shrink: 0;
+}
+
+.wktt-col-class {
+  color: var(--text-secondary, #64746A);
+  font-size: 12.5px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wktt-col-teacher {
+  color: var(--text-secondary, #64746A);
+  font-size: 12.5px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* States & Loaders */
+.wktt-state {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--muted, #8FA095);
+}
+
+.wktt-state-title {
+  margin-top: 12px;
+  font-weight: 500;
+  color: var(--text, #29352E);
+  font-size: 14.5px;
+}
+
+.wktt-state-sub {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--text-secondary, #64746A);
+}
+
+.wktt-spinner {
+  width: 22px;
+  height: 22px;
+  margin: 0 auto;
+  border-radius: 50%;
+  border: 2.5px solid #E1E9E3;
+  border-top-color: var(--primary, #176B45);
+  animation: wkttSpin .8s linear infinite;
+}
+
+@keyframes wkttSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wktt-spinner { animation: none; }
+}
+
+/* Responsive Breakpoints */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .wktt-head {
+    padding: 16px 20px;
+  }
+  .wktt-toolbar {
+    padding: 12px 20px;
+  }
+  .wktt-body {
+    padding: 8px 20px 20px;
+  }
+  .wktt-row {
+    grid-template-columns: 125px minmax(160px, 1.2fr) 100px 160px;
+    gap: 12px;
+    padding: 10px 14px;
+  }
+}
+
+@media (max-width: 767px) {
+  .wktt-head {
+    padding: 14px 16px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .wktt-meta-strip {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .wktt-head-actions {
+    width: 100%;
+    display: flex;
+    gap: 8px;
+  }
+  .wktt-btn-action {
+    flex: 1;
+    justify-content: center;
+    padding: 8px 10px;
+  }
+  .wktt-link-action {
+    display: none;
+  }
+  .wktt-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 16px;
+  }
+  .wktt-days {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .wktt-body {
+    padding: 0 16px 16px;
+  }
+  .wktt-day-head {
+    padding: 12px 4px 8px;
+  }
+  .wktt-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    row-gap: 3px;
+    column-gap: 10px;
+    padding: 11px 4px;
+    border-bottom: 1px solid var(--border-subtle, #F1F5F2);
+  }
+  .wktt-col-subject {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 13.5px;
+  }
+  .wktt-col-time {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: right;
+    font-size: 12px;
+  }
+  .wktt-col-class {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: 12px;
+  }
+  .wktt-col-teacher {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: right;
+    font-size: 12px;
+  }
+}
+
 @media print {
-  .wktt-toolbar, .wktt-action, .wktt-link { display:none !important; }
-  .wktt-head { padding:0 0 10px; }
-  .wktt-body { padding:0; }
+  .wktt-toolbar, .wktt-head-actions, .wktt-footer {
+    display: none !important;
+  }
+  .wktt-head {
+    padding: 0 0 10px;
+    border-bottom: 1px solid #ccc;
+  }
+  .wktt-body {
+    padding: 0;
+  }
+  .wktt-row {
+    padding: 8px 0;
+  }
+}
+
+/* ── Show More / Show Less Toggle Button & Footer ─────────────── */
+.wktt-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px 20px 8px;
+  margin-top: 10px;
+  border-top: 1px solid var(--border-subtle, #EEF4F0);
+}
+
+.wktt-btn-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text, #29352E);
+  background: #FFFFFF;
+  border: 1px solid var(--border-color, #E1E9E3);
+  border-radius: 9px;
+  padding: 9px 20px;
+  cursor: pointer;
+  transition: all 140ms ease;
+  line-height: 1.2;
+  touch-action: manipulation;
+  min-height: 40px;
+}
+
+.wktt-btn-toggle:hover {
+  background: var(--surface-2, #F8FAFC);
+  border-color: #CBD5E1;
+  color: var(--primary, #176B45);
+}
+
+.wktt-btn-toggle:active {
+  transform: scale(0.98);
+}
+
+.wktt-btn-toggle:focus-visible {
+  outline: 2px solid var(--primary, #176B45);
+  outline-offset: 2px;
+}
+
+.wktt-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary, #176B45);
+  font-size: 14px;
+}
+
+.wktt-toggle-badge {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-secondary, #64746A);
+}
+
+.wktt-btn-toggle:hover .wktt-toggle-badge {
+  color: var(--primary, #176B45);
+}
+
+.wktt-day-head.is-clickable {
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 100ms ease;
+}
+
+.wktt-day-head.is-clickable:hover {
+  background: #F8FAF9;
+}
+
+.wktt-day-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wktt-day-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary, #64746A);
+  transition: transform 150ms ease;
+}
+
+.wktt-day-group.is-collapsed .wktt-day-chevron {
+  transform: rotate(-90deg);
+}
+
+.wktt-day-group.is-collapsed .wktt-row {
+  display: none !important;
+}
+
+[data-theme="dark"] .wktt-footer {
+  border-top-color: #1E293B;
+}
+
+[data-theme="dark"] .wktt-btn-toggle {
+  background: #0F172A;
+  border-color: #334155;
+  color: #F8FAFC;
+}
+
+[data-theme="dark"] .wktt-btn-toggle:hover {
+  background: #1E293B;
+  border-color: #475569;
+  color: #34D399;
+}
+
+[data-theme="dark"] .wktt-toggle-badge {
+  color: #94A3B8;
+}
+
+[data-theme="dark"] .wktt-btn-toggle:hover .wktt-toggle-badge {
+  color: #34D399;
+}
+
+[data-theme="dark"] .wktt-day-head.is-clickable:hover {
+  background: #1E293B;
 }
 </style>
 </head>
@@ -104,11 +646,15 @@
       <!-- Published weekly class timetable, reached from Academic Departments -->
       <div class="card" id="wkttCard">
         <div class="wktt-head">
-          <div>
-            <h3 style="display:flex;align-items:center;gap:8px;"><img src="../../assets/images/icons-3d/timetable.png" width="22" height="22" class="ngis-3d-icon" alt="" aria-hidden="true"><span>Weekly Class Timetable</span></h3>
+          <div class="wktt-head-left">
+            <div class="wktt-title-wrap">
+              <img src="../../assets/images/icons-3d/timetable.png" width="22" height="22" class="ngis-3d-icon" alt="" aria-hidden="true">
+              <h3 class="wktt-title">Weekly Class Timetable</h3>
+            </div>
             <div class="wktt-sub" id="wkttSubtitle">Published weekly schedule · synced with the NGIS Timetable Registry</div>
+            <div class="wktt-meta-strip" id="wkttMetaStrip"></div>
           </div>
-          <div class="wktt-meta" id="wkttMeta"></div>
+          <div class="wktt-head-actions" id="wkttActions"></div>
         </div>
         <div class="wktt-toolbar">
           <div class="wktt-days" id="wkttDays" role="group" aria-label="Filter by day"></div>
@@ -188,8 +734,22 @@ window.HERO_CONFIG = {
     classFilter: params.get('class') || null,
     dayFilter: 'all',
     studentClassDisplay: null,
-    departmentLabel: params.get('dept') || ''
+    departmentLabel: params.get('dept') || '',
+    isExpanded: false
   };
+
+  function toggleExpand() {
+    state.isExpanded = !state.isExpanded;
+    renderMeta();
+    renderBody();
+    if (!state.isExpanded) {
+      var card = document.getElementById('wkttCard');
+      if (card) {
+        var offset = card.getBoundingClientRect().top + window.pageYOffset - 80;
+        window.scrollTo({ top: Math.max(0, offset), behavior: 'smooth' });
+      }
+    }
+  }
 
   function KS() { return window.KSData || null; }
   function esc(s) {
@@ -351,29 +911,75 @@ window.HERO_CONFIG = {
   }
 
   function renderMeta() {
-    var el = metaEl();
-    if (!el) return;
-    var chips = [];
+    var metaStripEl = document.getElementById('wkttMetaStrip');
+    var actionsEl = document.getElementById('wkttActions');
+    if (!metaStripEl || !actionsEl) return;
+
+    var items = [];
     var published = state.entries.filter(function (e) { return e.published; });
     if (published.length) {
       var v = published[0].version;
-      chips.push('<span class="wktt-chip green"><span class="material-symbols-outlined">verified</span>Published' + (v ? ' (v' + esc(v) + ')' : '') + '</span>');
-      if (published[0].effectiveFrom) chips.push('<span class="wktt-chip">Effective ' + esc(published[0].effectiveFrom) + '</span>');
+      items.push('<span class="wktt-meta-status"><span data-ngis-icon="checkCircle"></span><span>Published' + (v ? ' (v' + esc(v) + ')' : '') + '</span></span>');
+      if (published[0].effectiveFrom) {
+        items.push('<span class="wktt-meta-item">Effective ' + esc(published[0].effectiveFrom) + '</span>');
+      }
     }
     if (state.entries.length) {
       var clsNames = state.entries.map(function (e) { return e.cls.display; }).join(', ');
-      chips.push('<span class="wktt-chip"><span class="material-symbols-outlined">class</span>Class ' + esc(clsNames) + '</span>');
+      items.push('<span class="wktt-meta-item">Class ' + esc(clsNames) + '</span>');
       var depts = state.entries.map(function (e) { return e.dept; }).filter(Boolean);
-      if (depts.length) chips.push('<span class="wktt-chip">' + esc(depts.join(' · ')) + '</span>');
+      if (depts.length) {
+        items.push('<span class="wktt-meta-item">' + esc(depts.join(' · ')) + '</span>');
+      }
     }
-    if (state.entries.length) chips.push('<span class="wktt-chip"><span class="material-symbols-outlined">schedule</span>' + esc(liveSummary()) + '</span>');
-    chips.push('<button type="button" class="wktt-action" data-action="export"><span class="material-symbols-outlined" style="font-size:14px">download</span>Export .ICS</button>');
-    chips.push('<button type="button" class="wktt-action" data-action="print"><span class="material-symbols-outlined" style="font-size:14px">print</span>Print</button>');
-    chips.push('<a class="wktt-link" href="../shared/departments.html?portal=student">Departments <span class="material-symbols-outlined" style="font-size:14px">arrow_forward</span></a>');
-    el.innerHTML = chips.join('');
+    if (state.entries.length) {
+      items.push('<span class="wktt-meta-item wktt-meta-live"><span data-ngis-icon="clock"></span><span>' + esc(liveSummary()) + '</span></span>');
+    }
 
-    el.querySelectorAll('[data-action="export"]').forEach(function (b) { b.addEventListener('click', exportICSFile); });
-    el.querySelectorAll('[data-action="print"]').forEach(function (b) { b.addEventListener('click', function () { window.print(); }); });
+    // Join with clean subtle separator dot (no rounded pill containers)
+    metaStripEl.innerHTML = items.join('<span class="wktt-meta-sep" aria-hidden="true">·</span>');
+
+    // Right-side actions
+    var toggleBtnHtml = '';
+    var allLessonsList = allLessons();
+    var allDaysList = [];
+    allLessonsList.forEach(function (it) {
+      if (allDaysList.indexOf(it.lesson.day) === -1) allDaysList.push(it.lesson.day);
+    });
+
+    if (state.dayFilter === 'all' && allDaysList.length > 1) {
+      var topIcon = state.isExpanded ? 'chevronUp' : 'chevronDown';
+      var topText = state.isExpanded ? 'Show Less' : 'Show More';
+      toggleBtnHtml =
+        '<button type="button" class="wktt-btn-action" id="wkttTopToggleBtn" title="' + topText + ' weekly timetable">' +
+          '<span data-ngis-icon="' + topIcon + '"></span><span>' + topText + '</span>' +
+        '</button>';
+    }
+
+    actionsEl.innerHTML =
+      toggleBtnHtml +
+      '<button type="button" class="wktt-btn-action" data-action="export" title="Export schedule to calendar">' +
+        '<span data-ngis-icon="download"></span><span>Export .ICS</span>' +
+      '</button>' +
+      '<button type="button" class="wktt-btn-action" data-action="print" title="Print weekly timetable">' +
+        '<span data-ngis-icon="print"></span><span>Print</span>' +
+      '</button>' +
+      '<a class="wktt-link-action" href="../shared/departments.html?portal=student" title="Browse Academic Departments">' +
+        '<span>Departments</span><span data-ngis-icon="chevronRight"></span>' +
+      '</a>';
+
+    var topBtn = actionsEl.querySelector('#wkttTopToggleBtn');
+    if (topBtn) {
+      topBtn.addEventListener('click', toggleExpand);
+    }
+
+    actionsEl.querySelectorAll('[data-action="export"]').forEach(function (b) { b.addEventListener('click', exportICSFile); });
+    actionsEl.querySelectorAll('[data-action="print"]').forEach(function (b) { b.addEventListener('click', function () { window.print(); }); });
+
+    if (window.NGIS && typeof window.NGIS.hydrateIcons === 'function') {
+      window.NGIS.hydrateIcons(metaStripEl);
+      window.NGIS.hydrateIcons(actionsEl);
+    }
   }
 
   function renderDayChips() {
@@ -389,6 +995,7 @@ window.HERO_CONFIG = {
       btn.addEventListener('click', function () {
         state.dayFilter = btn.getAttribute('data-day');
         renderDayChips();
+        renderMeta();
         renderBody();
       });
     });
@@ -454,8 +1061,8 @@ window.HERO_CONFIG = {
       return;
     }
 
-    var lessons = allLessons().filter(function (it) { return state.dayFilter === 'all' || it.lesson.day === state.dayFilter; });
-    if (!lessons.length) {
+    var allFilteredLessons = allLessons().filter(function (it) { return state.dayFilter === 'all' || it.lesson.day === state.dayFilter; });
+    if (!allFilteredLessons.length) {
       var iconHtml = window.NGIS3D ? NGIS3D.html('empty-box', {size:48, alt:''}) : '<span class="material-symbols-outlined">event_busy</span>';
       el.innerHTML = '<div class="wktt-state">' + iconHtml +
         '<div class="wktt-state-title">No classes scheduled</div>' +
@@ -463,9 +1070,30 @@ window.HERO_CONFIG = {
       return;
     }
 
+    var uniqueDays = [];
+    allFilteredLessons.forEach(function (it) {
+      if (uniqueDays.indexOf(it.lesson.day) === -1) uniqueDays.push(it.lesson.day);
+    });
+
+    // In 'All days' view, default to collapsed view showing today's day (or first day if today not in list)
+    var activeDay = null;
+    var isCollapsedView = (state.dayFilter === 'all' && !state.isExpanded && uniqueDays.length > 1);
+    if (isCollapsedView) {
+      var todayKh = JS_DAY_TO_KHMER[new Date().getDay()];
+      if (todayKh && uniqueDays.indexOf(todayKh) !== -1) {
+        activeDay = todayKh;
+      } else {
+        activeDay = uniqueDays[0];
+      }
+    }
+
+    var lessonsToRender = isCollapsedView
+      ? allFilteredLessons.filter(function (it) { return it.lesson.day === activeDay; })
+      : allFilteredLessons;
+
     var html = '';
     if (deptChipsNeeded()) {
-      html += '<div class="wktt-days" style="padding-bottom:10px">';
+      html += '<div class="wktt-days" style="padding-bottom:12px;margin-bottom:8px;border-bottom:1px solid var(--border-subtle, #EEF4F0);">';
       html += '<button type="button" class="wktt-day-btn" data-dept="all" aria-pressed="' + (state.deptFilter === 'all') + '">All enrolled departments</button>';
       Object.keys(state.entries.reduce(function (m, e) { if (e.dept) m[e.dept] = 1; return m; }, {})).forEach(function (dp) {
         html += '<button type="button" class="wktt-day-btn" data-dept="' + esc(dp) + '" aria-pressed="' + (state.deptFilter === dp) + '">' + esc(dp) + '</button>';
@@ -475,33 +1103,89 @@ window.HERO_CONFIG = {
 
     var currentDay = null;
     var multiDept = deptChipsNeeded();
-    lessons.forEach(function (it) {
+    lessonsToRender.forEach(function (it) {
       var l = it.lesson;
       if (l.day !== currentDay) {
         if (currentDay !== null) html += '</div>';
         currentDay = l.day;
-        html += '<div class="wktt-day-group">' +
-          '<div class="wktt-day-head' + (isToday(l.day) ? ' today' : '') + '">' +
-            esc(DAY_LABELS[l.day] || (KS() ? KS().toEnDay(l.day) : l.day)) +
-            (isToday(l.day) ? '<span class="wktt-today-tag">Today</span>' : '') +
+        var dayLessons = allFilteredLessons.filter(function (x) { return x.lesson.day === l.day; });
+        var dayLabel = esc(DAY_LABELS[l.day] || (KS() ? KS().toEnDay(l.day) : l.day));
+        var isTodayDay = isToday(l.day);
+        html += '<div class="wktt-day-group" data-day-group="' + esc(l.day) + '">' +
+          '<div class="wktt-day-head is-clickable' + (isTodayDay ? ' is-today' : '') + '" role="button" tabindex="0" aria-expanded="true" title="Click to collapse or expand ' + dayLabel + '">' +
+            '<div class="wktt-day-title">' +
+              '<span>' + dayLabel + '</span>' +
+              (isTodayDay ? '<span class="wktt-today-text">· Today</span>' : '') +
+            '</div>' +
+            '<div class="wktt-day-right">' +
+              '<span class="wktt-day-count">' + dayLessons.length + (dayLessons.length === 1 ? ' lesson' : ' lessons') + '</span>' +
+              '<span class="wktt-day-chevron" data-ngis-icon="chevronDown"></span>' +
+            '</div>' +
           '</div>';
       }
       var time = to12h((PERIODS[l.shift] || {})[l.period] || '');
       var subject = KS() ? KS().toEnSubject(l.subject_name) : l.subject_name;
       var teacher = KS() ? KS().toEnTeacher(l.teacher_name) : l.teacher_name;
       var room = l.room ? (KS() ? KS().toEnRoom(l.room) : l.room) : '';
-      var color = l.color || '#176B45';
       html += '<div class="wktt-row">' +
-        '<div class="wktt-time">' + esc(time) + '</div>' +
-        '<div class="wktt-subject"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(subject || '—') + '</span>' +
-          (l.subject_code ? '<span class="wktt-code" style="background:' + esc(color) + '22;color:' + esc(color) + '">' + esc(l.subject_code) + '</span>' : '') +
+        '<div class="wktt-col-time">' + esc(time) + '</div>' +
+        '<div class="wktt-col-subject">' +
+          '<span class="wktt-subject-name">' + esc(subject || '—') + '</span>' +
+          (l.subject_code ? '<span class="wktt-code">(' + esc(l.subject_code) + ')</span>' : '') +
         '</div>' +
-        '<div class="wktt-class">' + esc('Class ' + it.cls.display) + (multiDept && it.dept ? ' · ' + esc(it.dept) : '') + '</div>' +
-        '<div class="wktt-teacher">' + esc(teacher || '—') + (room ? ' · ' + esc(room) : '') + '</div>' +
+        '<div class="wktt-col-class">Class ' + esc(it.cls.display) + (multiDept && it.dept ? ' · ' + esc(it.dept) : '') + '</div>' +
+        '<div class="wktt-col-teacher">' + esc(teacher || '—') + (room ? ' · ' + esc(room) : '') + '</div>' +
       '</div>';
     });
     html += '</div>';
+
+    // Show More / Show Less Footer Button
+    if (state.dayFilter === 'all' && uniqueDays.length > 1) {
+      if (!state.isExpanded) {
+        var hiddenDaysCount = uniqueDays.length - 1;
+        var hiddenLessonsCount = allFilteredLessons.filter(function (x) { return x.lesson.day !== activeDay; }).length;
+        html += '<div class="wktt-footer">' +
+          '<button type="button" class="wktt-btn-toggle" id="wkttToggleBtn" aria-expanded="false" title="Show all ' + uniqueDays.length + ' days">' +
+            '<span class="wktt-toggle-icon" data-ngis-icon="chevronDown"></span>' +
+            '<span class="wktt-toggle-text">Show More</span>' +
+            '<span class="wktt-toggle-badge">(' + hiddenDaysCount + (hiddenDaysCount === 1 ? ' more day · ' : ' more days · ') + hiddenLessonsCount + ' lessons)</span>' +
+          '</button>' +
+        '</div>';
+      } else {
+        html += '<div class="wktt-footer">' +
+          '<button type="button" class="wktt-btn-toggle" id="wkttToggleBtn" aria-expanded="true" title="Show only today\'s schedule">' +
+            '<span class="wktt-toggle-icon" data-ngis-icon="chevronUp"></span>' +
+            '<span class="wktt-toggle-text">Show Less</span>' +
+          '</button>' +
+        '</div>';
+      }
+    }
+
     el.innerHTML = html;
+
+    // Bind Day Head Click (accordion folding)
+    el.querySelectorAll('.wktt-day-head.is-clickable').forEach(function (head) {
+      function toggleDay(e) {
+        e.preventDefault();
+        var group = head.closest('.wktt-day-group');
+        if (group) {
+          var isCollapsed = group.classList.toggle('is-collapsed');
+          head.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+        }
+      }
+      head.addEventListener('click', toggleDay);
+      head.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          toggleDay(e);
+        }
+      });
+    });
+
+    // Bind Toggle Button
+    var toggleBtn = el.querySelector('#wkttToggleBtn');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', toggleExpand);
+    }
 
     el.querySelectorAll('[data-dept]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -511,6 +1195,10 @@ window.HERO_CONFIG = {
         renderBody();
       });
     });
+
+    if (window.NGIS && typeof window.NGIS.hydrateIcons === 'function') {
+      window.NGIS.hydrateIcons(el);
+    }
   }
 
   function exportICSFile() {

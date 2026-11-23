@@ -24,8 +24,8 @@
    - Primary Hover:#125638 (Dark forest green for button hover)
 
    Strict Rules:
-   - Primary Font for Headings: Inter (font-weight <= 500 per AGENTS.md, H1 exactly 28px)
-   - General Interface Font: Inter (font-weight 400 or 500)
+   - Primary Font for Headings: Plus Jakarta Sans (font-weight <= 500 per AGENTS.md, H1 exactly 28px)
+   - General Interface Font: Plus Jakarta Sans (font-weight 400 or 500)
    - Continuous Canvas: var(--color-background, #F7F9F7)
    - Content Surfaces: #FFFFFF with 1px solid #E1E9E3 border & 12px radius
    - Strictly ZERO colored hover overlays, ZERO lifting, ZERO scaling
@@ -33,10 +33,14 @@
 
 /* ── 1. Universal Design Tokens ──────────────────────────────── */
 :root {
-  /* Typography System (Inter primary — single unified font, see design-tokens.css) */
-  --font-heading: 'Inter', sans-serif;
-  --font-body:    'Inter', sans-serif;
-  --font-primary: 'Inter', sans-serif;
+  /* Typography System (Plus Jakarta Sans primary, Inter data, Cinzel institutional, Kantumruy Pro Khmer) */
+  --font-heading:        var(--font-primary, 'Plus Jakarta Sans', sans-serif);
+  --font-body:           var(--font-primary, 'Plus Jakarta Sans', sans-serif);
+  --font-primary:        'Plus Jakarta Sans', 'Kantumruy Pro', sans-serif;
+  --font-data:           'Inter', 'Kantumruy Pro', sans-serif;
+  --font-khmer:          'Kantumruy Pro', 'Noto Sans Khmer', sans-serif;
+  --font-institutional:  'Cinzel', serif;
+  --font-mono:           ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --font-size-h1: 28px;
   --font-size-h2: 22px;
@@ -46,9 +50,6 @@
   --font-size-body:  14px;
   --font-size-small: 13px;
   --font-size-label: 12px;
-
-  --font-khmer:   'Noto Sans Khmer', 'Khmer OS', 'Kantumruy Pro', 'Inter', sans-serif;
-  --font-mono:    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Neutral Surface Palette */
   --ngis-canvas:              var(--color-background, #F7F9F7);
@@ -164,7 +165,7 @@ html {
 body {
   background-color: var(--ngis-canvas) !important;
   color: var(--ngis-text-primary) !important;
-  font-family: var(--font-body, 'Inter', sans-serif) !important;
+  font-family: var(--font-body, var(--font-primary)) !important;
   font-size: var(--font-size-body, 14px);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -172,9 +173,9 @@ body {
   max-width: 100vw;
 }
 
-/* Base text elements default to Inter */
+/* Base text elements default to Plus Jakarta Sans */
 body, button, input, select, textarea, p, span, div, label, a, table, tr, td, th {
-  font-family: var(--font-body, 'Inter', sans-serif);
+  font-family: var(--font-body, var(--font-primary));
 }
 
 /* Icons preserve their icon font family */
@@ -198,72 +199,67 @@ body, button, input, select, textarea, p, span, div, label, a, table, tr, td, th
   font-weight: 500;
 }
 
-/* Medium weight (500) for headings and titles — repo rule: NO bold */
-.font-semibold, h1, h2, h3, h4, .page-title, [class*="font-semibold"] {
-  font-weight: 500;
-}
-
-/* H1 Page Titles: Inter, exactly 28px, weight 500, line-height 1.25 */
+/* Main page headings: Plus Jakarta Sans, 600 weight per specification */
 h1,
 .page-title,
 .dash-hero-title,
 [data-purpose="page-title"],
 .masthead-title,
 .portal-title {
-  font-family: var(--font-heading, 'Inter', sans-serif) !important;
-  font-weight: 500 !important;
+  font-family: var(--font-heading, var(--font-primary)) !important;
+  font-weight: 600 !important;
   font-size: var(--font-size-h1, 28px) !important;
   line-height: 1.25 !important;
   letter-spacing: -0.02em;
   color: var(--color-text, #29352E) !important;
 }
 
-/* H2 Section Headings: Inter, 22px, weight 500 */
+/* H2 Section Headings: Plus Jakarta Sans, 22px, weight 500–600 */
 h2,
 .section-title,
 [data-purpose="section-title"],
 .dash-card-title,
 .module-title {
-  font-family: var(--font-heading, 'Inter', sans-serif) !important;
+  font-family: var(--font-heading, var(--font-primary)) !important;
   font-weight: 500 !important;
   font-size: var(--font-size-h2, 22px) !important;
   line-height: 1.30 !important;
   color: var(--color-text, #29352E) !important;
 }
 
-/* H3 Subsection Headings: Inter, 18px, weight 500 */
+/* H3 Subsection Headings: Plus Jakarta Sans, 18px, weight 500 */
 h3,
 .subsection-title,
 .modal-title,
 .dialog-title {
-  font-family: var(--font-heading, 'Inter', sans-serif) !important;
+  font-family: var(--font-heading, var(--font-primary)) !important;
   font-weight: 500 !important;
   font-size: var(--font-size-h3, 18px) !important;
   line-height: 1.35 !important;
   color: var(--color-text, #29352E) !important;
 }
 
-/* H4 Small Headings: Inter, 16px, weight 500 */
+/* H4 Small Headings: Plus Jakarta Sans, 16px, weight 500 */
 h4,
 .card-title,
 .subcard-title {
-  font-family: var(--font-heading, 'Inter', sans-serif) !important;
+  font-family: var(--font-heading, var(--font-primary)) !important;
   font-weight: 500 !important;
   font-size: var(--font-size-h4, 16px) !important;
   line-height: 1.40 !important;
   color: var(--color-text, #29352E) !important;
 }
 
-/* Body & Paragraphs: Inter, 14px, weight 400 */
+/* Body & Paragraphs: Plus Jakarta Sans, 14px, weight 400 */
 p,
 .body-text {
-  font-family: var(--font-body, 'Inter', sans-serif) !important;
+  font-family: var(--font-body, var(--font-primary)) !important;
   font-size: var(--font-size-body, 14px) !important;
   font-weight: 400;
   line-height: 1.50;
 }
 
-/* Supporting Text: Inter, 13px, weight 400 */
+/* Supporting Text: Plus Jakarta Sans, 13px, weight 400 */
 .supporting-text,
 .meta-text,
 .sub-info,
@@ -272,12 +268,12 @@ p,
 .description,
 .breadcrumb-item,
 .caption {
-  font-family: var(--font-body, 'Inter', sans-serif) !important;
+  font-family: var(--font-body, var(--font-primary)) !important;
   font-size: var(--font-size-small, 13px) !important;
   font-weight: 400;
 }
 
-/* Small Labels & Badges: Inter, 12px, weight 500 */
+/* Small Labels & Badges: Plus Jakarta Sans, 12px, weight 500 */
 label,
 .label,
 .badge,
@@ -286,29 +282,63 @@ label,
 .stat-lbl,
 .small-label,
 .meta-lbl {
-  font-family: var(--font-body, 'Inter', sans-serif) !important;
+  font-family: var(--font-body, var(--font-primary)) !important;
   font-size: var(--font-size-label, 12px) !important;
   font-weight: 500;
 }
 
-/* Buttons: Inter, 14px, weight 500 */
+/* Buttons: Plus Jakarta Sans, 14px, weight 500 */
 button,
 .btn,
 .button,
 input[type="button"],
 input[type="submit"] {
-  font-family: var(--font-body, 'Inter', sans-serif) !important;
+  font-family: var(--font-body, var(--font-primary)) !important;
   font-size: 14px !important;
   font-weight: 500 !important;
 }
 
-/* Input Fields: Inter, 14px, weight 400 */
+/* Input Fields: Plus Jakarta Sans, 14px, weight 400 */
 input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
 select,
 textarea {
-  font-family: var(--font-body, 'Inter', sans-serif) !important;
+  font-family: var(--font-body, var(--font-primary)) !important;
   font-size: 14px !important;
   font-weight: 400;
+}
+
+/* Typography Utility Classes */
+.font-primary { font-family: var(--font-primary) !important; }
+.font-data    { font-family: var(--font-data) !important; }
+.font-khmer   { font-family: var(--font-khmer) !important; }
+.font-institutional { font-family: var(--font-institutional) !important; }
+
+/* Dense data interfaces and numerical information: Inter */
+html body .font-data, html body .stat-val, html body .kpi-value, html body .stat-number,
+html body .metric-value, html body .tabular-nums, html body .table-dense, html body .tbl-data,
+html body .tbl td.num, html body .grade-val, html body .gpa-val, html body [data-font="data"],
+html body td.num, html body .num-cell, html body .stat-digit,
+.font-data, .stat-val, .kpi-value, .stat-number, .metric-value, .tabular-nums,
+.table-dense, .tbl-data, .tbl td.num, .grade-val, .gpa-val, [data-font="data"],
+td.num, .num-cell, .stat-digit {
+  font-family: var(--font-data) !important;
+  font-feature-settings: "tnum" 1, "cv05" 1;
+}
+
+/* Formal institutional branding: Cinzel */
+html body .font-institutional, html body .brand-formal, html body .diploma-title,
+html body .school-motto, html body .formal-heading,
+.font-institutional, .brand-formal, .diploma-title, .school-motto, .formal-heading {
+  font-family: var(--font-institutional) !important;
+  letter-spacing: 0.03em;
+}
+
+/* Khmer language compatibility: Kantumruy Pro */
+html body :lang(km), html body [lang="km"], html body [data-lang="km"],
+html body .font-khmer, html body .khmer-text,
+:lang(km), [lang="km"], [data-lang="km"], .font-khmer, .khmer-text {
+  font-family: var(--font-khmer) !important;
+  line-height: 1.65 !important;
 }
 
 /* ── 2b. Visual Hierarchy & Heading-to-Content Spacing ──────── */
@@ -381,25 +411,25 @@ fieldset + fieldset {
   margin-bottom: var(--space-2, 8px) !important;
 }
 
-/* Table Content: Inter, 13–14px */
+/* Table Content: Plus Jakarta Sans (General) / Inter (Numbers) */
 table, .tbl, .classes-table, .sk-table {
-  font-family: var(--font-body, 'Inter', sans-serif) !important;
+  font-family: var(--font-body, var(--font-primary)) !important;
   font-size: 13px !important;
 }
 th {
-  font-family: var(--font-body, 'Inter', sans-serif) !important;
+  font-family: var(--font-body, var(--font-primary)) !important;
   font-size: 12px !important;
   font-weight: 500 !important;
 }
 td {
-  font-family: var(--font-body, 'Inter', sans-serif) !important;
+  font-family: var(--font-body, var(--font-primary)) !important;
   font-size: 13px !important;
   font-weight: 400 !important;
 }
 
-/* Sidebar Navigation: Inter, 14px */
+/* Sidebar Navigation: Plus Jakarta Sans, 14px */
 .sidebar, .nav-link, .nav-item, .side-brand, .sidebar nav {
-  font-family: var(--font-body, 'Inter', sans-serif) !important;
+  font-family: var(--font-body, var(--font-primary)) !important;
   font-size: 14px !important;
 }
 .sidebar .nav-link {
@@ -710,8 +740,8 @@ button.btn-utility:focus-visible {
 .htb-topbar-mobile:not(.ngis-sticky-fixed),
 .workspace-masthead-transparent:not(.ngis-sticky-fixed),
 header.topbar:not(.ngis-navbar):not(.ngis-sticky-fixed),
-header:not(.ngis-navbar):not(.hero-main):not(:has(.hero-body)):not(.ngis-sticky-fixed),
-header[role="banner"]:not(.ngis-navbar):not(.ngis-sticky-fixed),
+header:not(.ngis-navbar):not(.hero-main):not(:has(.hero-body)):not(.hero-subpage-strip):not(:has(.hero-strip)):not(.ngis-sticky-fixed),
+header[role="banner"]:not(.ngis-navbar):not(.hero-main):not(:has(.hero-body)):not(.hero-subpage-strip):not(:has(.hero-strip)):not(.ngis-sticky-fixed),
 header[class*="sticky"]:not(.ngis-navbar):not(.ngis-sticky-fixed) {
   background: transparent !important;
   background-color: transparent !important;
@@ -723,18 +753,20 @@ header[class*="sticky"]:not(.ngis-navbar):not(.ngis-sticky-fixed) {
   -webkit-backdrop-filter: none !important;
 }
 
-/* Master Global Navbar: Solid, Opaque & Seamlessly Matches Page Design */
+/* Master Global Navbar: Completely Transparent Surface to Match Any Page Background */
 .ngis-navbar {
-  background: #FFFFFF !important;
-  background-color: #FFFFFF !important;
-  border-bottom: 1px solid var(--color-border, #E1E9E3) !important;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03) !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
 }
 
 html[data-theme="dark"] .ngis-navbar {
-  background: #0F172A !important;
-  background-color: #0F172A !important;
-  border-bottom: 1px solid #1E293B !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-bottom: none !important;
   box-shadow: none !important;
 }
 
@@ -2296,7 +2328,7 @@ td:last-child .action-group {
   --smx-radius-btn:     var(--ngis-radius-btn, 8px);
   --smx-radius-pill:    var(--ngis-radius-pill, 9999px);
   color: var(--smx-text);
-  font-family: var(--font-body, 'Inter'), sans-serif;
+  font-family: var(--font-body, var(--font-primary));
   font-size: 13px;
   font-weight: 400;
   line-height: 1.5;
@@ -2330,12 +2362,12 @@ html[data-theme="dark"] .ngis-sm,
 .ngis-sm h1, .ngis-sm h2, .ngis-sm h3, .ngis-sm h4,
 .ngis-sm p, .ngis-sm figure { margin: 0; }
 .ngis-sm h1, .ngis-sm h2, .ngis-sm h3, .ngis-sm h4 {
-  font-family: var(--font-heading, 'Inter'), sans-serif !important;
+  font-family: var(--font-heading, var(--font-primary)) !important;
   font-weight: 500 !important;
   color: var(--smx-text) !important;
 }
 .ngis-sm button, .ngis-sm input, .ngis-sm select, .ngis-sm textarea {
-  font-family: var(--font-body, 'Inter'), sans-serif !important;
+  font-family: var(--font-body, var(--font-primary)) !important;
   font-weight: 400 !important;
 }
 .ngis-sm strong, .ngis-sm b { font-weight: 500 !important; }
@@ -2622,7 +2654,7 @@ html body .ngis-sm input.smx-input:not([type="checkbox"]):not([type="radio"]):no
 .smx-kpi-icon.warn { color: var(--color-warning-text-tint); }
 .smx-kpi-icon.bad { color: var(--color-danger-text-tint); }
 .smx-kpi-value {
-  font-family: var(--font-heading, 'Inter'), sans-serif; font-size: 28px;
+  font-family: var(--font-data); font-size: 28px;
   line-height: 36px; font-weight: 500; color: var(--smx-text);
   margin-top: 12px; font-variant-numeric: tabular-nums;
 }
@@ -2706,7 +2738,7 @@ html body .ngis-sm input.smx-input:not([type="checkbox"]):not([type="radio"]):no
   width: 100% !important; min-width: 820px; border: 0 !important;
   border-radius: 0 !important; border-spacing: 0 !important; border-collapse: collapse !important;
   background: transparent !important; background-color: transparent !important; box-shadow: none !important;
-  font-family: var(--font-body, 'Inter'), sans-serif !important;
+  font-family: var(--font-body, var(--font-primary)) !important;
   font-size: 12px !important;
 }
 body.smx-users-page .ngis-sm table.smx-table { min-width: 0 !important; }
@@ -2865,6 +2897,11 @@ dialog::backdrop {
 [data-theme="dark"] .smx-sheet-backdrop,
 [data-theme="dark"] .ks-backdrop {
   background: rgba(0, 0, 0, 0.65) !important;
+}
+
+.hidden,
+[hidden] {
+  display: none !important;
 }
 
 .smx-modal-backdrop.hidden,
@@ -3036,7 +3073,7 @@ dialog {
 .si-modal-title,
 .cms-modal-title,
 .oak-modal-title {
-  font-family: var(--font-heading, 'Inter'), sans-serif !important;
+  font-family: var(--font-heading, var(--font-primary)) !important;
   font-size: 16px !important;
   font-weight: 500 !important;
   color: var(--ngis-text-primary, #29352E) !important;
@@ -3239,7 +3276,7 @@ body.smx-users-page .smx-actions { gap: 4px; }
   letter-spacing: .01em;
 }
 .smx-stat-value {
-  font-family: var(--font-heading, 'Inter'), sans-serif;
+  font-family: var(--font-data);
   font-size: 26px; line-height: 1.15; font-weight: 500;
   color: var(--smx-text); font-variant-numeric: tabular-nums;
 }
@@ -4239,13 +4276,13 @@ body.smx-users-page .ngis-sm table .smx-icon-btn.smx-more-trigger:hover {
 
 /* ── 03. Universal Button Size System (Section 06 & 07) ─────── */
 /* Base button typography & optical vertical center alignment */
-button:not([class*="-item"]):not([class*="-row"]):not([class*="-card"]):not([class*="-label"]):not([class*="-tab"]):not([class*="accordion"]):not(.rp-list-item),
-.btn,
-.ngis-btn {
+button:not([class*="-item"]):not([class*="-row"]):not([class*="-card"]):not([class*="-label"]):not([class*="-tab"]):not([class*="accordion"]):not(.rp-list-item):not(.hidden):not([hidden]),
+.btn:not(.hidden):not([hidden]),
+.ngis-btn:not(.hidden):not([hidden]) {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  font-family: var(--font-primary, Inter, sans-serif) !important;
+  font-family: var(--font-primary) !important;
   font-weight: 500 !important; /* STRICT NO BOLD */
   line-height: 1 !important;
   text-decoration: none !important;
@@ -4771,7 +4808,7 @@ select.select-standard {
   height: 40px !important;
   min-height: 40px !important;
   padding: 0 14px !important;
-  font-family: var(--font-primary, Inter, sans-serif) !important;
+  font-family: var(--font-primary) !important;
   font-size: 14px !important;
   font-weight: 400 !important;
   color: var(--color-text, #29352E) !important;
@@ -4904,9 +4941,14 @@ select.ngis-select {
 @media (max-width: 640px) {
   .page-container,
   .workspace-container,
-  main.main {
+  main.main:not(:has(#heroBanner)):not(:has(.hero)) {
     padding-left: var(--page-pad-mobile, 16px) !important;
     padding-right: var(--page-pad-mobile, 16px) !important;
+  }
+  main.main:has(#heroBanner),
+  main.main:has(.hero) {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
   }
   .btn-mobile-full {
     width: 100% !important;

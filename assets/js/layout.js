@@ -14,6 +14,45 @@
 
   "use strict";
 
+  /* ── Master Universal Typography Loader (idempotent) ──────────
+     Injects the official Google Fonts configuration if not already present:
+     - Plus Jakarta Sans (Primary application font)
+     - Cinzel (Formal institutional branding)
+     - Inter (Dense data interfaces & numerical information)
+     - Kantumruy Pro (Khmer text & multilingual support)
+     - Material Symbols Outlined (Icon font only)
+  ────────────────────────────────────────────────────────────── */
+  try {
+    if (!window.__NGIS_MASTER_TYPOGRAPHY_LOADED__) {
+      window.__NGIS_MASTER_TYPOGRAPHY_LOADED__ = true;
+      if (!document.querySelector('link[rel="preconnect"][href*="fonts.googleapis.com"]')) {
+        const _p1 = document.createElement("link");
+        _p1.rel = "preconnect";
+        _p1.href = "https://fonts.googleapis.com";
+        document.head.appendChild(_p1);
+      }
+      if (!document.querySelector('link[rel="preconnect"][href*="fonts.gstatic.com"]')) {
+        const _p2 = document.createElement("link");
+        _p2.rel = "preconnect";
+        _p2.href = "https://fonts.gstatic.com";
+        _p2.crossOrigin = "anonymous";
+        document.head.appendChild(_p2);
+      }
+      if (!document.querySelector('link[href*="family=Plus+Jakarta+Sans"]')) {
+        const _fLink = document.createElement("link");
+        _fLink.rel = "stylesheet";
+        _fLink.href = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap";
+        document.head.appendChild(_fLink);
+      }
+      if (!document.querySelector('link[href*="family=Material+Symbols+Outlined"]')) {
+        const _mLink = document.createElement("link");
+        _mLink.rel = "stylesheet";
+        _mLink.href = "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0";
+        document.head.appendChild(_mLink);
+      }
+    }
+  } catch (e) { /* fonts fall back gracefully */ }
+
   /* ── Shared Bootstrap-icon engine loader (idempotent) ──────────
      The sidebar renders icons as data-ngis-icon slots with their
      Material/Phosphor ligature as text fallback. This ensures the
@@ -75,6 +114,12 @@
         document.head.appendChild(_mScript);
       }
       window.NGIS_MOBILE_HEADER = true;
+      if (!document.querySelector('link[href*="navbar.css"]')) {
+        const _navbarLink = document.createElement("link");
+        _navbarLink.rel = "stylesheet";
+        _navbarLink.href = _root + "assets/css/navbar.css?v=2.0";
+        document.head.appendChild(_navbarLink);
+      }
       if (!window.__NGIS_NAVBAR_INITIALIZED__ && !document.querySelector('script[src*="navbar.js"]')) {
         const _navbarScript = document.createElement("script");
         _navbarScript.src = _root + "assets/js/navbar.js?v=2.0";
@@ -2828,6 +2873,7 @@
             window.NGISAuth.clearSession();
           } else {
             localStorage.removeItem("ngis_token");
+            sessionStorage.removeItem("ngis_global_search_recent");
             localStorage.removeItem("ngis_user");
             localStorage.removeItem("ngis_active_portal");
             localStorage.removeItem("ngis_session_mode");
@@ -3938,6 +3984,7 @@
       "assets/js/action-icons.js?v=1.13.2",
       "assets/js/semantic-states.js",
       "assets/js/ngis-search.js",
+      "assets/js/global-search.js",
       "assets/js/sticky-layout.js"
     ];
 

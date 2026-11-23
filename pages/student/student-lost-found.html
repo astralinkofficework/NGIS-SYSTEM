@@ -5,14 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <title>NGIS — Lost &amp; Found Hub</title>
 
-<!-- Fonts: Inter, Kantumruy Pro, Plus Jakarta Sans & Material Symbols -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
-
-<link rel="stylesheet" href="../../assets/css/app.css?v=3.0">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/app.css?v=3.0">
 <link rel="stylesheet" href="../../assets/css/mvp-redesign.css">
 <link rel="stylesheet" href="css/overlap.css">
 <link rel="stylesheet" href="css/responsive.css">
@@ -74,7 +70,7 @@ tailwind.config = {
         "inverse-primary": "#E1E9E3",
         "surface-container-highest": "#F7F9F7",
         "on-secondary-fixed": "#000000",
-        "primary": "#000000",
+        "primary": "#176B45",
         "on-surface-variant": "#176B45",
         "on-primary-fixed-variant": "#176B45",
         "primary-container": "#29352E"
@@ -263,12 +259,13 @@ tailwind.config = {
   .lf-modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.6);
+    background: rgba(15, 23, 42, 0.45);
     backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     z-index: 999;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.2s ease;
+    transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -286,22 +283,50 @@ tailwind.config = {
     pointer-events: auto !important;
   }
   .lf-modal {
-    background: #ffffff;
-    border: 1.5px solid #ffffff;
-    border-radius: 20px;
-    box-shadow: 0 20px 40px -15px rgba(0,0,0,0.2);
-    width: 100%;
-    max-width: 680px;
-    max-height: 85vh;
-    max-height: 85dvh;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    position: relative;
-    transform: translateY(10px) scale(0.98);
-    transition: transform 0.2s ease;
+    background: #ffffff !important;
+    border: 1px solid #E1E9E3 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 20px 48px -12px rgba(15, 23, 20, 0.18), 0 0 0 1px rgba(15, 23, 20, 0.04) !important;
+    width: 100% !important;
+    max-width: 680px !important;
+    max-height: min(90vh, 780px) !important;
+    max-height: min(90dvh, 780px) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    position: relative !important;
+    transform: scale(0.98) translateY(6px);
+    opacity: 0;
+    transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease !important;
   }
-  .lf-modal-overlay.show .lf-modal {
-    transform: translateY(0) scale(1);
+  .lf-modal-overlay.show .lf-modal,
+  .lf-modal-overlay.open .lf-modal {
+    transform: scale(1) translateY(0) !important;
+    opacity: 1 !important;
+  }
+
+  @media (max-width: 640px) {
+    .lf-modal-overlay {
+      padding: 0 !important;
+      align-items: flex-end !important;
+    }
+    .lf-modal {
+      max-width: 100% !important;
+      border-bottom-left-radius: 0 !important;
+      border-bottom-right-radius: 0 !important;
+      max-height: 92vh !important;
+      max-height: 92dvh !important;
+      border-left: none !important;
+      border-right: none !important;
+      border-bottom: none !important;
+    }
+  }
+
+  .lf-modal input:focus,
+  .lf-modal select:focus,
+  .lf-modal textarea:focus {
+    border-color: #176B45 !important;
+    box-shadow: 0 0 0 3px rgba(23, 107, 69, 0.15) !important;
+    background-color: #FFFFFF !important;
   }
 
   /* Status Stepper */
@@ -319,7 +344,7 @@ tailwind.config = {
     left: 20px;
     right: 20px;
     height: 2px;
-    background: #F7F9F7;
+    background: #E1E9E3;
     z-index: 1;
   }
   .lf-step {
@@ -684,17 +709,17 @@ tailwind.config = {
     <form id="lfReportForm" onsubmit="submitReportForm(event)" class="mt-5 space-y-4">
       <!-- Mode Switcher -->
       <div class="grid grid-cols-2 gap-3">
-        <button type="button" id="btnModeLost" onclick="setReportMode('lost')" class="p-3 rounded-xl border-2 border-[#176B45] bg-[#F7F9F7]/50 text-left cursor-pointer transition">
+        <button type="button" id="btnModeLost" onclick="setReportMode('lost')" class="p-3.5 rounded-xl border-2 border-[#176B45] bg-[#F4F9F5] text-left cursor-pointer transition flex flex-col gap-0.5 shadow-xs">
           <div class="text-xs font-medium text-[#176B45] flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-sm">search_off</span> I Lost an Item
+            <span data-ngis-icon="search" class="text-base text-[#176B45]"></span> I Lost an Item
           </div>
-          <div class="text-[11px] text-on-surface-variant mt-0.5">Report your missing belonging</div>
+          <div class="text-[11.5px] text-slate-500 mt-0.5">Report your missing belonging</div>
         </button>
-        <button type="button" id="btnModeFound" onclick="setReportMode('found')" class="p-3 rounded-xl border-2 border-surface-container-high bg-surface-container-low  text-left cursor-pointer transition">
-          <div class="text-xs font-medium text-on-surface flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-sm">check_circle</span> I Found an Item
+        <button type="button" id="btnModeFound" onclick="setReportMode('found')" class="p-3.5 rounded-xl border-2 border-[#E1E9E3] bg-white text-left cursor-pointer transition flex flex-col gap-0.5 hover:border-slate-300">
+          <div class="text-xs font-medium text-slate-700 flex items-center gap-1.5">
+            <span data-ngis-icon="checkCircle" class="text-base text-slate-500"></span> I Found an Item
           </div>
-          <div class="text-[11px] text-outline mt-0.5">Turn in an item found on campus</div>
+          <div class="text-[11.5px] text-slate-500 mt-0.5">Turn in an item found on campus</div>
         </button>
       </div>
 
@@ -788,9 +813,9 @@ tailwind.config = {
       </div>
 
       <div class="pt-3 border-t border-surface-container flex items-center justify-end gap-2.5">
-        <button type="button" onclick="closeReportModal()" class="px-4 py-2 text-xs font-medium text-on-surface-variant  bg-surface-container-low  rounded-xl cursor-pointer">Cancel</button>
-        <button type="submit" id="btnSubmitReport" class="px-5 py-2 text-xs font-medium bg-primary text-on-primary   rounded-xl shadow-sm transition cursor-pointer">
-          Submit Report
+        <button type="button" onclick="closeReportModal(false)" class="px-4 py-2.5 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer transition">Cancel</button>
+        <button type="submit" id="btnSubmitReport" class="px-5 py-2.5 text-xs font-medium bg-[#176B45] text-white hover:bg-[#0F5132] rounded-xl shadow-xs transition active:scale-95 cursor-pointer flex items-center gap-1.5">
+          <span>Submit Report</span>
         </button>
       </div>
     </form>
@@ -883,17 +908,19 @@ tailwind.config = {
   <div class="lf-modal p-5 sm:p-7 max-w-md bg-surface-container-lowest border border-white">
     <div class="flex items-center justify-between pb-4 border-b border-surface-container">
       <h2 class="text-base font-medium text-on-surface flex items-center gap-2">
-        <span class="material-symbols-outlined text-secondary">verified</span>
+        <span class="w-8 h-8 rounded-lg flex items-center justify-center text-[#176B45]">
+          <span data-ngis-icon="bookmark" class="text-xl"></span>
+        </span>
         I Believe This Is Mine
       </h2>
-      <button onclick="closeClaimModal()" class="w-8 h-8 rounded-lg flex items-center justify-center text-outline   cursor-pointer">
+      <button onclick="closeClaimModal()" class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:text-slate-700 cursor-pointer" aria-label="Close">
         <span data-ngis-icon="close" class="text-xl"></span>
       </button>
     </div>
 
     <form id="lfClaimForm" onsubmit="submitClaimForm(event)" class="mt-4 space-y-4">
       <p class="text-xs text-on-surface-variant">
-        Submit ownership proof for <strong id="claimItemTitle" class="text-on-surface">Item</strong>. Your evidence is submitted privately to authorized school staff.
+        Submit ownership proof for <strong id="claimItemTitle" class="text-on-surface font-medium">Item</strong>. Your evidence is submitted privately to authorized school staff.
       </p>
 
       <div>
@@ -901,15 +928,65 @@ tailwind.config = {
         <textarea id="claimProof" required rows="4" class="w-full px-3.5 py-2.5 text-sm bg-surface-container-low border border-surface-container-high rounded-xl text-on-surface focus:bg-white focus:ring-1 focus:ring-secondary outline-none" placeholder="Provide details NOT visible in photos: serial number, unique scratches, stickers on back, internal contents, etc."></textarea>
       </div>
 
-      <div class="p-3 bg-[#F7F9F7] rounded-xl border border-[#E1E9E3] text-[11px] text-[#000000] flex items-start gap-2">
-        <span class="material-symbols-outlined text-sm mt-0.5 text-[#000000]">info</span>
+      <div class="p-3 bg-[#F7F9F7] rounded-xl border border-[#E1E9E3] text-[11px] text-[#29352E] flex items-start gap-2">
+        <span class="material-symbols-outlined text-sm mt-0.5 text-slate-600">info</span>
         <span>False claims are subject to the NGIS Student Code of Conduct. School staff will inspect distinguishing marks before release.</span>
       </div>
 
-      <div class="pt-3 border-t border-surface-container flex items-center justify-end gap-2">
-        <button type="button" onclick="closeClaimModal()" class="px-4 py-2 text-xs font-medium text-on-surface-variant  bg-surface-container-low  rounded-xl cursor-pointer">Cancel</button>
-        <button type="submit" id="btnSubmitClaim" class="px-5 py-2 text-xs font-medium bg-secondary text-white   rounded-xl shadow-sm transition cursor-pointer">
-          Submit Claim
+      <div class="pt-3 border-t border-surface-container flex items-center justify-end gap-2.5">
+        <button type="button" onclick="closeClaimModal()" class="px-4 py-2.5 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer transition">Cancel</button>
+        <button type="submit" id="btnSubmitClaim" class="px-5 py-2.5 text-xs font-medium bg-[#176B45] text-white hover:bg-[#0F5132] rounded-xl shadow-xs transition active:scale-95 cursor-pointer flex items-center gap-1.5">
+          <span>Submit Claim</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ═══════════════ MODAL: I FOUND THIS ITEM ═══════════════ -->
+<div class="lf-modal-overlay" id="foundModal" onclick="if(event.target===this)closeFoundModal()">
+  <div class="lf-modal p-5 sm:p-7 max-w-md bg-white border border-[#E1E9E3]">
+    <div class="flex items-center justify-between pb-4 border-b border-[#E1E9E3]">
+      <div class="flex items-center gap-2">
+        <span class="w-8 h-8 rounded-lg flex items-center justify-center text-[#176B45]">
+          <span data-ngis-icon="checkCircle" class="text-xl"></span>
+        </span>
+        <h2 class="text-base font-medium text-[#29352E]">I Found This Item</h2>
+      </div>
+      <button type="button" onclick="closeFoundModal()" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 cursor-pointer" aria-label="Close">
+        <span data-ngis-icon="close" class="text-xl"></span>
+      </button>
+    </div>
+
+    <form id="lfFoundForm" onsubmit="submitFoundForm(event)" class="mt-4 space-y-4">
+      <p class="text-xs text-slate-600">
+        Thank you for helping reunite belongings! Provide where you found <strong id="foundItemTitle" class="text-slate-800 font-medium">Item</strong> and where it is currently placed.
+      </p>
+
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">Where did you find it? *</label>
+        <input type="text" id="foundWhere" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:bg-white focus:ring-2 focus:ring-[#176B45]/20 focus:border-[#176B45] outline-none" placeholder="e.g. Science Lab 204 bench, Cafeteria table 6">
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">Current Custody / Where is it now? *</label>
+        <select id="foundCustody" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:bg-white focus:ring-2 focus:ring-[#176B45]/20 focus:border-[#176B45] outline-none cursor-pointer">
+          <option value="Front Reception Desk">Handed in to School Reception Desk (Recommended)</option>
+          <option value="Campus Security Office">Handed in to Campus Security Office</option>
+          <option value="Teacher / Faculty Member">Given to Teacher / Class Proctor</option>
+          <option value="With Finder (Contact Me)">With Me (Can meet owner on campus)</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">Note for Owner (Optional)</label>
+        <textarea id="foundNote" rows="2" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:bg-white focus:ring-2 focus:ring-[#176B45]/20 focus:border-[#176B45] outline-none" placeholder="e.g. Turned it into Miss Linda at Reception with your pencil case."></textarea>
+      </div>
+
+      <div class="pt-3 border-t border-[#E1E9E3] flex items-center justify-end gap-2.5">
+        <button type="button" onclick="closeFoundModal()" class="px-4 py-2.5 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer transition">Cancel</button>
+        <button type="submit" id="btnSubmitFound" class="px-5 py-2.5 text-xs font-medium bg-[#176B45] text-white hover:bg-[#0F5132] rounded-xl shadow-xs transition active:scale-95 cursor-pointer flex items-center gap-1.5">
+          <span>Notify Owner &amp; Office</span>
         </button>
       </div>
     </form>
@@ -1415,10 +1492,10 @@ function renderCards(items) {
           <!-- Action CTA -->
           <div class="pt-2 sm:pt-4 mt-2 sm:mt-4 border-t border-surface-container flex flex-col sm:flex-row gap-1.5 sm:gap-0 items-start sm:items-center justify-between">
             <span class="text-[10px] sm:text-xs text-outline font-mono">${escapeHtml(item.refId)}</span>
-            <button onclick="event.stopPropagation();${isLost ? `openDetailModal(${item.id})` : `openClaimModal(${JSON.stringify(item).replace(/"/g, '&quot;')})`}" class="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium ${isLost ? 'bg-[#F7F9F7] text-[#176B45]   border border-[#176B45]/80' : 'bg-secondary-fixed text-on-secondary-fixed   border border-transparent'} transition-colors cursor-pointer" type="button">
+            <button onclick="event.stopPropagation();${isLost ? `openFoundReportModal(${item.id})` : `openClaimModal(${item.id})`}" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-[11.5px] sm:text-xs font-medium ${isLost ? 'bg-[#F4F9F5] text-[#176B45] border border-[#176B45]/40 hover:bg-[#E8F4EC]' : 'bg-[#176B45] text-white hover:bg-[#0F5132] border border-transparent'} transition cursor-pointer active:scale-95 shadow-xs" type="button">
               <span>${isLost ? 'I Found This' : 'Claim Item'}</span>
               <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path d="${isLost ? 'M14 5l7 7m0 0l-7 7m7-7H3' : 'M9 5l7 7-7 7'}" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+                <path d="${isLost ? 'M5 13l4 4L19 7' : 'M9 5l7 7-7 7'}" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
               </svg>
             </button>
           </div>
@@ -1461,12 +1538,21 @@ function renderCards(items) {
 }
 
 // ── Modals & Actions ──
+let currentFoundItemId = null;
+
+function checkAndRestoreScroll() {
+  const anyOpen = document.querySelector('.lf-modal-overlay.show, .lf-modal-overlay.open');
+  if (!anyOpen) {
+    document.body.classList.remove('modal-open');
+    document.body.style.overflow = '';
+  }
+}
+
 function openReportModal(defaultType = 'lost') {
   setReportMode(defaultType);
   const m = document.getElementById('reportModal');
   if (m) {
-    m.classList.add('show');
-    m.classList.add('open');
+    m.classList.add('show', 'open');
     document.body.classList.add('modal-open');
     document.body.style.overflow = 'hidden';
   }
@@ -1497,13 +1583,11 @@ function closeReportModal(force) {
   }
   const m = document.getElementById('reportModal');
   if (m) {
-    m.classList.remove('show');
-    m.classList.remove('open');
+    m.classList.remove('show', 'open');
   }
-  document.body.classList.remove('modal-open');
-  document.body.style.overflow = '';
   document.getElementById('lfReportForm').reset();
   removeSelectedPhoto();
+  checkAndRestoreScroll();
 }
 
 function setReportMode(mode) {
@@ -1512,8 +1596,19 @@ function setReportMode(mode) {
   const btnLost = document.getElementById('btnModeLost');
   const btnFound = document.getElementById('btnModeFound');
 
-  btnLost.className = `p-3 rounded-xl border-2 text-left cursor-pointer transition ${isLost ? 'border-[#176B45] bg-[#F7F9F7]/50' : 'border-slate-200 '}`;
-  btnFound.className = `p-3 rounded-xl border-2 text-left cursor-pointer transition ${!isLost ? 'border-[#E1E9E3] bg-[#F7F9F7]/50' : 'border-slate-200 '}`;
+  if (btnLost && btnFound) {
+    if (isLost) {
+      btnLost.className = 'p-3.5 rounded-xl border-2 border-[#176B45] bg-[#F4F9F5] text-left cursor-pointer transition flex flex-col gap-0.5 shadow-xs';
+      btnLost.querySelector('.text-xs').className = 'text-xs font-medium text-[#176B45] flex items-center gap-1.5';
+      btnFound.className = 'p-3.5 rounded-xl border-2 border-[#E1E9E3] bg-white text-left cursor-pointer transition flex flex-col gap-0.5 hover:border-slate-300';
+      btnFound.querySelector('.text-xs').className = 'text-xs font-medium text-slate-700 flex items-center gap-1.5';
+    } else {
+      btnLost.className = 'p-3.5 rounded-xl border-2 border-[#E1E9E3] bg-white text-left cursor-pointer transition flex flex-col gap-0.5 hover:border-slate-300';
+      btnLost.querySelector('.text-xs').className = 'text-xs font-medium text-slate-700 flex items-center gap-1.5';
+      btnFound.className = 'p-3.5 rounded-xl border-2 border-[#176B45] bg-[#F4F9F5] text-left cursor-pointer transition flex flex-col gap-0.5 shadow-xs';
+      btnFound.querySelector('.text-xs').className = 'text-xs font-medium text-[#176B45] flex items-center gap-1.5';
+    }
+  }
 
   document.getElementById('lostExtraFields').style.display = isLost ? 'block' : 'none';
   document.getElementById('foundExtraFields').style.display = !isLost ? 'grid' : 'none';
@@ -1549,7 +1644,7 @@ async function submitReportForm(e) {
   e.preventDefault();
   const btn = document.getElementById('btnSubmitReport');
   btn.disabled = true;
-  btn.textContent = 'Submitting...';
+  btn.innerHTML = '<span class="inline-block w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span> Submitting...';
 
   const payload = {
     type: activeReportMode,
@@ -1589,7 +1684,7 @@ async function submitReportForm(e) {
         const result = await res.json();
         if (result && result.data) {
           if (window.toast) window.toast(`Report created: ${result.data.refId}`, 'success');
-          closeReportModal();
+          closeReportModal(true);
           fetchItems();
           fetchStats();
           isSubmitted = true;
@@ -1640,13 +1735,13 @@ async function submitReportForm(e) {
     allItems.unshift(newItem);
     saveLocalItems(allItems);
     if (window.toast) window.toast(`Report created: ${refId}`, 'success');
-    closeReportModal();
+    closeReportModal(true);
     applyFilters();
     updateCounts();
     fetchStats();
   }
   btn.disabled = false;
-  btn.textContent = 'Submit Report';
+  btn.innerHTML = '<span>Submit Report</span>';
 }
 
 // ── Detail Modal ──
@@ -1655,22 +1750,22 @@ async function openDetailModal(itemId) {
     let item = null;
     try {
       const res = await fetch(`/api/lost-found/${itemId}?role=${currentUser.role}&userId=${currentUser.id}`);
-    if (res.ok) {
-      const contentType = res.headers.get('content-type') || '';
-      if (contentType.includes('application/json')) {
-        const json = await res.json();
-        if (json && json.data) item = json.data;
+      if (res.ok) {
+        const contentType = res.headers.get('content-type') || '';
+        if (contentType.includes('application/json')) {
+          const json = await res.json();
+          if (json && json.data) item = json.data;
+        }
       }
+    } catch (err) {}
+
+    if (!item) {
+      item = allItems.find(i => String(i.id) === String(itemId));
     }
-  } catch (err) {}
+    if (!item) return;
 
-  if (!item) {
-    item = allItems.find(i => String(i.id) === String(itemId));
-  }
-  if (!item) return;
-
-  document.getElementById('detailRefId').textContent = item.refId;
-  document.getElementById('detailTitle').textContent = item.title;
+    document.getElementById('detailRefId').textContent = item.refId;
+    document.getElementById('detailTitle').textContent = item.title;
 
     const fallbackImg = item.type === 'lost' 
       ? 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=600&q=80'
@@ -1690,9 +1785,9 @@ async function openDetailModal(itemId) {
     const tagsDiv = document.getElementById('detailTags');
     const isLost = item.type === 'lost';
     tagsDiv.innerHTML = `
-      <span class="px-2.5 py-0.5 rounded-full text-xs font-medium uppercase ${isLost ? 'bg-[#F28C28]' : 'bg-secondary'} text-white">${isLost ? 'LOST' : 'FOUND'}</span>
-      <span class="px-2 py-0.5 rounded-md text-xs font-medium bg-surface-container-low text-on-surface">${item.status ? item.status.replace('_',' ') : 'Active'}</span>
-      <span class="px-2 py-0.5 rounded-md text-xs font-medium bg-surface-container-low text-on-surface">${escapeHtml(item.category)}</span>
+      <span class="px-2.5 py-0.5 rounded-full text-xs font-medium uppercase ${isLost ? 'bg-[#F28C28]' : 'bg-[#176B45]'} text-white shadow-xs">${isLost ? 'LOST' : 'FOUND'}</span>
+      <span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700 capitalize">${item.status ? item.status.replace('_',' ') : 'Active'}</span>
+      <span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700">${escapeHtml(item.category)}</span>
     `;
 
     // Stepper
@@ -1714,13 +1809,23 @@ async function openDetailModal(itemId) {
     // Actions
     renderDetailActions(item);
 
-    document.getElementById('detailModal').classList.add('show');
+    const m = document.getElementById('detailModal');
+    if (m) {
+      m.classList.add('show', 'open');
+      document.body.classList.add('modal-open');
+      document.body.style.overflow = 'hidden';
+    }
   } catch (err) {
     console.error('Failed to load item:', err);
   }
 }
+
 function closeDetailModal() {
-  document.getElementById('detailModal').classList.remove('show');
+  const m = document.getElementById('detailModal');
+  if (m) {
+    m.classList.remove('show', 'open');
+  }
+  checkAndRestoreScroll();
 }
 
 function updateStepper(st) {
@@ -1745,44 +1850,101 @@ function renderDetailActions(item) {
 
   if (isFound && item.status !== 'returned' && !isMine) {
     const btnClaim = document.createElement('button');
-    btnClaim.className = 'px-4 py-2 rounded-xl text-xs font-medium bg-secondary text-white   flex items-center gap-1.5 cursor-pointer shadow-xs';
+    btnClaim.className = 'px-4 py-2 rounded-xl text-xs font-medium bg-[#176B45] text-white hover:bg-[#0F5132] flex items-center gap-1.5 cursor-pointer shadow-xs transition active:scale-95';
     btnClaim.innerHTML = '<span class="material-symbols-outlined text-base">verified</span> I Believe This Is Mine';
     btnClaim.onclick = () => { closeDetailModal(); openClaimModal(item); };
     row.appendChild(btnClaim);
+  } else if (!isFound && item.status !== 'returned' && !isMine) {
+    const btnFound = document.createElement('button');
+    btnFound.className = 'px-4 py-2 rounded-xl text-xs font-medium bg-[#176B45] text-white hover:bg-[#0F5132] flex items-center gap-1.5 cursor-pointer shadow-xs transition active:scale-95';
+    btnFound.innerHTML = '<span class="material-symbols-outlined text-base">check_circle</span> I Found This Item';
+    btnFound.onclick = () => { closeDetailModal(); openFoundReportModal(item.id); };
+    row.appendChild(btnFound);
+
+    const btnContact = document.createElement('button');
+    btnContact.className = 'px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-[#E1E9E3] text-[#29352E] hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer transition';
+    btnContact.innerHTML = '<span class="material-symbols-outlined text-base text-slate-500">mail</span> Contact Reporter';
+    btnContact.onclick = () => {
+      navigator.clipboard?.writeText(`${item.reporterName} (Student ID STU-2024-089)`);
+      if (window.toast) window.toast(`Reporter contact reference copied (${item.reporterName})`, 'info');
+    };
+    row.appendChild(btnContact);
+  } else if (isMine && item.status !== 'returned') {
+    const btnResolve = document.createElement('button');
+    btnResolve.className = 'px-4 py-2 rounded-xl text-xs font-medium bg-[#176B45] text-white hover:bg-[#0F5132] flex items-center gap-1.5 cursor-pointer shadow-xs transition active:scale-95';
+    btnResolve.innerHTML = '<span class="material-symbols-outlined text-base">task_alt</span> Mark as Recovered';
+    btnResolve.onclick = () => {
+      item.status = 'returned';
+      item.updatedAt = new Date().toISOString();
+      if (!item.auditLog) item.auditLog = [];
+      item.auditLog.push({
+        action: 'resolved',
+        by: currentUser.name,
+        role: currentUser.role,
+        date: new Date().toISOString(),
+        notes: 'Owner confirmed item was recovered.'
+      });
+      saveLocalItems(allItems);
+      if (window.toast) window.toast('Your report has been marked as recovered!', 'success');
+      closeDetailModal();
+      applyFilters();
+      updateCounts();
+    };
+    row.appendChild(btnResolve);
   }
 
   const btnMatch = document.createElement('button');
-  btnMatch.className = 'px-3.5 py-2 rounded-xl text-xs font-medium bg-surface-container-low  text-on-surface flex items-center gap-1 cursor-pointer';
-  btnMatch.innerHTML = '<span class="material-symbols-outlined text-base text-secondary">auto_awesome</span> Smart Matches';
+  btnMatch.className = 'px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-[#E1E9E3] text-[#29352E] hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer transition';
+  btnMatch.innerHTML = '<span class="material-symbols-outlined text-base text-[#176B45]">auto_awesome</span> Smart Matches';
   btnMatch.onclick = () => openMatchesModal(item.id);
   row.appendChild(btnMatch);
 
+  const btnShare = document.createElement('button');
+  btnShare.className = 'px-3 py-2 rounded-xl text-xs font-medium bg-white border border-[#E1E9E3] text-slate-600 hover:bg-slate-50 flex items-center gap-1 cursor-pointer transition';
+  btnShare.innerHTML = '<span class="material-symbols-outlined text-base">share</span> Share';
+  btnShare.onclick = () => {
+    navigator.clipboard?.writeText(window.location.href.split('#')[0] + '#' + item.refId);
+    if (window.toast) window.toast('Item reference link copied to clipboard!', 'success');
+  };
+  row.appendChild(btnShare);
 
   if (isStaff && item.status !== 'returned') {
     const btnHandover = document.createElement('button');
-    btnHandover.className = 'px-4 py-2 rounded-xl text-xs font-medium bg-[#176B45] text-white  flex items-center gap-1.5 cursor-pointer';
+    btnHandover.className = 'px-4 py-2 rounded-xl text-xs font-medium bg-[#176B45] text-white hover:bg-[#0F5132] flex items-center gap-1.5 cursor-pointer shadow-xs transition';
     btnHandover.innerHTML = '<span class="material-symbols-outlined text-base">handshake</span> Record Handover';
     btnHandover.onclick = () => { closeDetailModal(); openHandoverModal(item.id); };
     row.appendChild(btnHandover);
   }
 
   const btnClose = document.createElement('button');
-  btnClose.className = 'px-4 py-2 text-xs font-medium text-on-surface-variant  bg-surface-container-low  rounded-xl cursor-pointer';
+  btnClose.className = 'px-4 py-2 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer transition';
   btnClose.textContent = 'Close';
   btnClose.onclick = closeDetailModal;
   row.appendChild(btnClose);
 }
 
 // ── Claim Modal ──
-function openClaimModal(item) {
+function openClaimModal(itemOrId) {
+  let item = typeof itemOrId === 'object' && itemOrId !== null ? itemOrId : allItems.find(i => String(i.id) === String(itemOrId));
+  if (!item) return;
   currentClaimItemId = item.id;
   document.getElementById('claimItemTitle').textContent = item.title;
-  document.getElementById('claimModal').classList.add('show');
+  const m = document.getElementById('claimModal');
+  if (m) {
+    m.classList.add('show', 'open');
+    document.body.classList.add('modal-open');
+    document.body.style.overflow = 'hidden';
+  }
 }
+
 function closeClaimModal() {
-  document.getElementById('claimModal').classList.remove('show');
+  const m = document.getElementById('claimModal');
+  if (m) {
+    m.classList.remove('show', 'open');
+  }
   document.getElementById('lfClaimForm').reset();
   currentClaimItemId = null;
+  checkAndRestoreScroll();
 }
 
 async function submitClaimForm(e) {
@@ -1790,6 +1952,7 @@ async function submitClaimForm(e) {
   if (!currentClaimItemId) return;
   const btn = document.getElementById('btnSubmitClaim');
   btn.disabled = true;
+  btn.innerHTML = '<span class="inline-block w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span> Submitting...';
 
   const payload = {
     claimantId: currentUser.id,
@@ -1840,7 +2003,83 @@ async function submitClaimForm(e) {
     }
   }
   btn.disabled = false;
+  btn.innerHTML = '<span>Submit Claim</span>';
 }
+
+// ── Found Item Modal (I Found This Item) ──
+function openFoundReportModal(itemId) {
+  const item = allItems.find(i => String(i.id) === String(itemId));
+  if (!item) return;
+  currentFoundItemId = item.id;
+  document.getElementById('foundItemTitle').textContent = item.title;
+  const m = document.getElementById('foundModal');
+  if (m) {
+    m.classList.add('show', 'open');
+    document.body.classList.add('modal-open');
+    document.body.style.overflow = 'hidden';
+  }
+}
+
+function closeFoundModal() {
+  const m = document.getElementById('foundModal');
+  if (m) {
+    m.classList.remove('show', 'open');
+  }
+  document.getElementById('lfFoundForm').reset();
+  currentFoundItemId = null;
+  checkAndRestoreScroll();
+}
+
+async function submitFoundForm(e) {
+  e.preventDefault();
+  if (!currentFoundItemId) return;
+  const btn = document.getElementById('btnSubmitFound');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="inline-block w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span> Notifying...';
+
+  const target = allItems.find(i => String(i.id) === String(currentFoundItemId));
+  if (target) {
+    const where = document.getElementById('foundWhere').value.trim();
+    const custody = document.getElementById('foundCustody').value;
+    const note = document.getElementById('foundNote').value.trim();
+
+    target.status = 'under_review';
+    target.custodyLocation = custody;
+    if (!target.auditLog) target.auditLog = [];
+    target.auditLog.push({
+      action: 'found_reported',
+      by: currentUser.name,
+      role: currentUser.role,
+      date: new Date().toISOString(),
+      notes: `Found at ${where}. Custody: ${custody}. Note: ${note || 'None'}`
+    });
+    target.updatedAt = new Date().toISOString();
+    saveLocalItems(allItems);
+
+    if (window.toast) window.toast('Thank you! Reception and the owner have been notified.', 'success');
+    closeFoundModal();
+    applyFilters();
+    updateCounts();
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '<span>Notify Owner &amp; Office</span>';
+}
+
+// Global Escape Key to close open modals
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    const activeModal = document.querySelector('.lf-modal-overlay.show, .lf-modal-overlay.open');
+    if (activeModal) {
+      if (activeModal.id === 'reportModal') closeReportModal(false);
+      else if (activeModal.id === 'detailModal') closeDetailModal();
+      else if (activeModal.id === 'claimModal') closeClaimModal();
+      else if (activeModal.id === 'matchesModal') closeMatchesModal();
+      else if (activeModal.id === 'handoverModal') closeHandoverModal();
+      else if (activeModal.id === 'foundModal') closeFoundModal();
+    }
+  }
+});
 
 // ── Matches Modal ──
 async function openMatchesModal(itemId) {

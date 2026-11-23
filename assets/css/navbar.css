@@ -2,24 +2,12 @@
  * ============================================================================
  * NGIS ERP — Master Global Responsive Navigation System v2.0
  * New Gateway International School — Centralized Responsive Enterprise Navbar
- *
- * Requirements:
- * - Desktop (>= 1025px): 72px height, 24px padding, single horizontal row:
- *   [Logo] + [Sidebar Collapse] + [Long Search Bar (480-640px+)] + [Bell] + [Globe] + [Profile Chip]
- * - Mobile (<= 768px): Two-row layout:
- *   Row 1 (64px, 16px pad): [Logo] ... [Bell] + [Globe] + [Hamburger Menu]
- *   Row 2 (56px, 16px pad): [Full-Width Global Search Bar (44px, 12px radius)]
- * - Tablet (769px - 1024px): Fluid intermediate layout adapting gracefully
- * - Search: Live autocomplete dropdown, keyboard nav (Ctrl+K, arrows, Esc), recent searches
- * - Notifications: Live /api/notifications connection, unread badge, All/Unread tabs, mark read
- * - Language: English, Khmer, Chinese with localStorage persistence and checkmarks
- * - Profile: Avatar, active pip, role badge, account dropdown with settings/profile/sign-out
- * - Strict AGENTS.md: NO BOLD FONTS (weight <= 500), official Bootstrap SVGs, accessible touch targets
+ * Transparent Background & Unified Master Topbar System Across All Portals
+ * Conforms to Reference Design (media_1795361187575_616ce27b.jpg) & AGENTS.md
  * ============================================================================
  */
 
 /* ── 0. Layout & Body Normalization ────────────────────────────────────────── */
-/* Note: Do NOT force .flex-col !important globally as it breaks desktop flex-row breakpoint classes */
 html, body {
   overflow-x: clip !important;
   max-width: 100vw !important;
@@ -28,20 +16,24 @@ html body {
   flex-direction: column;
 }
 
-/* ── 1. Master Navbar Container ─────────────────────────────────────────────── */
+/* ── 1. Master Navbar Container (Completely Transparent Surface) ─────────────────────── */
 .ngis-navbar {
   display: block;
   width: 100% !important;
   max-width: 100% !important;
-  position: sticky;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 95;
-  background: #FFFFFF !important;
-  background-color: #FFFFFF !important;
-  border-bottom: 1px solid #E1E9E3 !important;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  z-index: 50;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   box-sizing: border-box;
   margin: 0 !important;
   padding: 0 !important;
@@ -84,17 +76,22 @@ html body {
 }
 
 [data-theme="dark"] .ngis-navbar {
-  background: #0F172A !important;
-  background-color: #0F172A !important;
-  border-bottom: 1px solid #1E293B !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
-/* Supersede and permanently hide legacy/duplicate topbars, spacers, and headers across all pages */
+/* Supersede and permanently hide legacy/duplicate topbars across all pages */
 html body:not([data-ngis-navbar="page"]) .hero-topbar,
-.hero.hero-subpage,
-.hero.hero-transparent:not(:has(.hero-body)),
-.hero:not(.hero-main):not(:has(.hero-body)),
-#heroBanner:not(:has(.hero-body)),
+.hero.hero-subpage:not(:has(.hero-strip)):not(.hero-subpage-strip),
+.hero.hero-transparent:not(:has(.hero-body)):not(:has(.hero-strip)):not(.hero-subpage-strip),
+.hero:not(.hero-main):not(:has(.hero-body)):not(:has(.hero-strip)):not(.hero-subpage-strip),
+#heroBanner:not(:has(.hero-body)):not(:has(.hero-strip)):not(.hero-subpage-strip),
 header.lg\:hidden:not(.ngis-navbar),
 header[class*="lg:hidden"]:not(.ngis-navbar),
 header[class*="md:hidden"]:not(.ngis-navbar),
@@ -109,7 +106,8 @@ body:not([data-ngis-navbar="page"]) #htbSearchInput,
 .topbar:not(.ngis-navbar):not(.main-header),
 .ngis-sticky-spacer,
 div.ngis-sticky-spacer,
-.ngis-mobile-header {
+.ngis-mobile-header,
+.workspace-topbar {
   display: none !important;
   visibility: hidden !important;
   height: 0 !important;
@@ -121,67 +119,162 @@ div.ngis-sticky-spacer,
   pointer-events: none !important;
 }
 
-/* Ensure hero-main (greeting banner on dashboards) starts cleanly below navbar */
-.hero.hero-main,
-.hero:has(.hero-body) {
-  margin: 0 !important;
-  padding: 0 !important;
-  border-top: none !important;
-}
-.hero.hero-main .hero-body,
-.hero:has(.hero-body) .hero-body {
-  padding-top: 24px !important;
-  /* padding-bottom intentionally not forced here: navbar.css outranks
-     hero.css / pages/*/css/responsive.css in the cascade (loaded via
-     design-system.css @import with higher specificity), and forcing a
-     24px reserve crushed the hero so the overlapping dashboard deck
-     covered the greeting text. The 84px reserve in hero.css (76–112px
-     per-portal overrides) owns the bottom padding. */
-}
-@media (max-width: 768px) {
-  .hero.hero-main .hero-body,
-  .hero:has(.hero-body) .hero-body {
-    padding-top: 16px !important;
-  }
-}
-
 /* Page content spacing below navbar: 24px desktop and 16px mobile across all portals */
 @media (min-width: 1025px) {
   .main > div:first-child:not(.hero):not(.ngis-navbar),
   .main > section:first-child:not(.hero):not(.ngis-navbar),
-  .main > .hero.hero-subpage + div,
-  .main > .hero.hero-subpage + section,
-  .main > #heroBanner + div,
-  .main > #heroBanner + section,
-  .main > .hero-transparent:not(:has(.hero-body)) + div,
-  .main > .hero-transparent:not(:has(.hero-body)) + section,
-  .main > header + div,
-  .main > header + section,
+  .main > .hero.hero-subpage + div:not(.subpage-container):not(.cal-workspace):not(#annPortal),
+  .main > .hero.hero-subpage + section:not(.subpage-container):not(.cal-workspace):not(#annPortal),
+  .main > #heroBanner + div:not(.subpage-container):not(.cal-workspace):not(#annPortal),
+  .main > #heroBanner + section:not(.subpage-container):not(.cal-workspace):not(#annPortal),
+  .main > .hero-transparent:not(:has(.hero-body)) + div:not(.subpage-container):not(.cal-workspace):not(#annPortal),
+  .main > .hero-transparent:not(:has(.hero-body)) + section:not(.subpage-container):not(.cal-workspace):not(#annPortal),
+  .main > header + div:not(.subpage-container):not(.cal-workspace):not(#annPortal),
+  .main > header + section:not(.subpage-container):not(.cal-workspace):not(#annPortal),
   .main > header + main,
-  .main > .hero + div,
-  .main > .hero + section {
+  .main > .hero + div:not(.subpage-container):not(.cal-workspace):not(#annPortal),
+  .main > .hero + section:not(.subpage-container):not(.cal-workspace):not(#annPortal) {
     padding-top: 24px !important;
   }
 }
 @media (max-width: 1024px) {
   .main > div:first-child:not(.hero):not(.ngis-navbar),
   .main > section:first-child:not(.hero):not(.ngis-navbar),
-  .main > .hero.hero-subpage + div,
-  .main > .hero.hero-subpage + section,
-  .main > #heroBanner + div,
-  .main > #heroBanner + section,
-  .main > .hero-transparent:not(:has(.hero-body)) + div,
-  .main > .hero-transparent:not(:has(.hero-body)) + section,
-  .main > header + div,
-  .main > header + section,
+  .main > .hero.hero-subpage + div:not(.subpage-container):not(.cal-workspace):not(#annPortal),
+  .main > .hero.hero-subpage + section:not(.subpage-container):not(.cal-workspace):not(#annPortal),
+  .main > #heroBanner + div:not(.subpage-container):not(.cal-workspace):not(#annPortal),
+  .main > #heroBanner + section:not(.subpage-container):not(.cal-workspace):not(#annPortal),
+  .main > .hero-transparent:not(:has(.hero-body)) + div:not(.subpage-container):not(.cal-workspace):not(#annPortal),
+  .main > .hero-transparent:not(:has(.hero-body)) + section:not(.subpage-container):not(.cal-workspace):not(#annPortal),
+  .main > header + div:not(.subpage-container):not(.cal-workspace):not(#annPortal),
+  .main > header + section:not(.subpage-container):not(.cal-workspace):not(#annPortal),
   .main > header + main,
-  .main > .hero + div,
-  .main > .hero + section {
+  .main > .hero + div:not(.subpage-container):not(.cal-workspace):not(#annPortal),
+  .main > .hero + section:not(.subpage-container):not(.cal-workspace):not(#annPortal) {
     padding-top: 16px !important;
   }
 }
 
-/* ── 2. Desktop & Tablet Row (Height 72px, Padding 24px) ───────────────────── */
+/* Hero Banner Full-Bleed & Pull-up: Extends green hero background behind transparent navbar to y=0 and 100% width */
+main.main:has(#heroBanner),
+main.main:has(.hero) {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.hero.hero-main,
+.hero:has(.hero-body),
+#heroBanner:has(.hero-body),
+#heroBanner.hero {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.main > .hero.hero-main,
+.main > .hero:has(.hero-body),
+.main > #heroBanner:has(.hero-body),
+.main > .hero.hero-subpage-strip,
+.main > .hero:has(.hero-strip),
+.main > #heroBanner:has(.hero-strip) {
+  margin-top: 0 !important;
+  padding-top: 16px !important;
+}
+@media (max-width: 767px) {
+  .main > .hero.hero-main,
+  .main > .hero:has(.hero-body),
+  .main > #heroBanner:has(.hero-body),
+  .main > .hero.hero-subpage-strip,
+  .main > .hero:has(.hero-strip),
+  .main > #heroBanner:has(.hero-strip) {
+    margin-top: 0 !important;
+    padding-top: 12px !important;
+  }
+}
+
+/* Subpage Card Overlap Preservation — Clean overlap onto green hero banner */
+.main > #heroBanner + .subpage-container,
+.main > .hero + .subpage-container,
+.main > #heroBanner + div.subpage-container,
+.main > .hero + div.subpage-container,
+.main > #heroBanner + .cal-workspace,
+.main > .hero + .cal-workspace,
+.main > #heroBanner + #annPortal,
+.main > .hero + #annPortal,
+.main > #heroBanner:has(.hero-body) + .subpage-container,
+.main > .hero:has(.hero-body) + .subpage-container,
+.main > #heroBanner:has(.hero-body) + .cal-workspace,
+.main > .hero:has(.hero-body) + .cal-workspace,
+.main > #heroBanner:has(.hero-body) + #annPortal,
+.main > .hero:has(.hero-body) + #annPortal,
+.main > #heroBanner:has(.hero-body) ~ .subpage-container,
+.main > .hero:has(.hero-body) ~ .subpage-container,
+.main > #heroBanner:has(.hero-body) ~ .cal-workspace,
+.main > .hero:has(.hero-body) ~ .cal-workspace,
+.main > #heroBanner:has(.hero-body) ~ #annPortal,
+.main > .hero:has(.hero-body) ~ #annPortal,
+.main > #heroBanner:has(.hero-strip) + .subpage-container,
+.main > .hero:has(.hero-strip) + .subpage-container,
+.main > .hero.hero-subpage-strip + .subpage-container,
+.main > #heroBanner:has(.hero-strip) + div.subpage-container,
+.main > .hero:has(.hero-strip) + div.subpage-container,
+.main > .hero.hero-subpage-strip + div.subpage-container {
+  padding-top: 0 !important;
+  margin-top: -48px !important;
+  position: relative !important;
+  z-index: 20 !important;
+}
+@media (max-width: 768px) {
+  .hero:has(.hero-strip),
+  .hero.hero-subpage-strip {
+    height: 90px !important;
+    min-height: 90px !important;
+    max-height: 90px !important;
+  }
+  .main > #heroBanner + .subpage-container,
+  .main > .hero + .subpage-container,
+  .main > #heroBanner + div.subpage-container,
+  .main > .hero + div.subpage-container,
+  .main > #heroBanner + .cal-workspace,
+  .main > .hero + .cal-workspace,
+  .main > #heroBanner + #annPortal,
+  .main > .hero + #annPortal,
+  .main > #heroBanner:has(.hero-body) + .subpage-container,
+  .main > .hero:has(.hero-body) + .subpage-container,
+  .main > #heroBanner:has(.hero-body) + .cal-workspace,
+  .main > .hero:has(.hero-body) + .cal-workspace,
+  .main > #heroBanner:has(.hero-body) + #annPortal,
+  .main > .hero:has(.hero-body) + #annPortal,
+  .main > #heroBanner:has(.hero-body) ~ .subpage-container,
+  .main > .hero:has(.hero-body) ~ .subpage-container,
+  .main > #heroBanner:has(.hero-body) ~ .cal-workspace,
+  .main > .hero:has(.hero-body) ~ .cal-workspace,
+  .main > #heroBanner:has(.hero-body) ~ #annPortal,
+  .main > .hero:has(.hero-body) ~ #annPortal,
+  .main > #heroBanner:has(.hero-strip) + .subpage-container,
+  .main > .hero:has(.hero-strip) + .subpage-container,
+  .main > .hero.hero-subpage-strip + .subpage-container,
+  .main > #heroBanner:has(.hero-strip) + div.subpage-container,
+  .main > .hero:has(.hero-strip) + div.subpage-container,
+  .main > .hero.hero-subpage-strip + div.subpage-container {
+    padding-top: 0 !important;
+    margin-top: -36px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .subpage-container,
+  .main > .subpage-container,
+  .main > div.subpage-container {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* ── 2. Desktop & Tablet Row (Height 72px) ─────────────────────────────────── */
 .ngis-nav-desktop-row {
   display: flex !important;
   flex-direction: row !important;
@@ -195,35 +288,66 @@ div.ngis-sticky-spacer,
   max-width: 100% !important;
 }
 
-/* Left Group: Logo + Sidebar Collapse Button */
+/* Left Group: Crest + NGIS School Name + Divider + Sidebar Toggle */
 .ngis-nav-left {
   display: flex !important;
   align-items: center !important;
-  gap: 12px !important;
+  gap: 8px !important;
   flex-shrink: 0 !important;
 }
 
-.ngis-nav-logo-link {
+.ngis-nav-brand-wrap {
   display: inline-flex !important;
   align-items: center !important;
+  gap: 10px !important;
   text-decoration: none !important;
+  color: inherit !important;
   touch-action: manipulation !important;
-  -webkit-tap-highlight-color: transparent !important;
-  padding: 2px 0 !important;
   flex-shrink: 0 !important;
 }
 
-.ngis-nav-logo {
+.ngis-nav-brand-crest {
+  width: 38px !important;
   height: 38px !important;
-  max-height: 38px !important;
-  width: auto !important;
-  object-fit: contain !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
   display: block !important;
+  flex-shrink: 0 !important;
 }
 
-/* Sidebar Collapse/Expand Button (Desktop) */
+.ngis-nav-brand-text {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  line-height: 1.15 !important;
+}
+
+.ngis-nav-brand-title {
+  font-family: var(--font-primary, 'Plus Jakarta Sans', sans-serif) !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  color: #1E293B !important;
+  letter-spacing: -0.01em !important;
+}
+
+.ngis-nav-brand-sub {
+  font-family: var(--font-primary, 'Plus Jakarta Sans', sans-serif) !important;
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  color: #64748B !important;
+  white-space: nowrap !important;
+}
+
+[data-theme="dark"] .ngis-nav-brand-title { color: #F8FAFC !important; }
+[data-theme="dark"] .ngis-nav-brand-sub { color: #94A3B8 !important; }
+
+.ngis-nav-brand-divider {
+  display: none !important;
+}
+
+/* Sidebar Toggle Button (≡) - Hidden by default on desktop, shown on tablet */
 .ngis-nav-btn.ngis-nav-collapse-btn {
-  display: inline-flex !important;
+  display: none !important;
   align-items: center !important;
   justify-content: center !important;
   width: 40px !important;
@@ -231,47 +355,45 @@ div.ngis-sticky-spacer,
   min-width: 40px !important;
   min-height: 40px !important;
   border-radius: 10px !important;
-  border: 1px solid #E2E8F0 !important;
-  background: #FFFFFF !important;
-  color: #64748B !important;
+  border: none !important;
+  background: transparent !important;
+  color: #1E293B !important;
   padding: 0 !important;
   margin: 0 !important;
   cursor: pointer !important;
-  transition: all 140ms ease !important;
+  transition: background-color 140ms ease !important;
   touch-action: manipulation !important;
 }
 
 [data-theme="dark"] .ngis-nav-btn.ngis-nav-collapse-btn {
-  border-color: #334155 !important;
-  background: #1E293B !important;
-  color: #94A3B8 !important;
+  color: #F8FAFC !important;
 }
 
 .ngis-nav-btn.ngis-nav-collapse-btn:hover {
-  background: #F8FAFC !important;
+  background: rgba(0, 0, 0, 0.05) !important;
   color: #176B45 !important;
-  border-color: #CBD5E1 !important;
 }
 
 [data-theme="dark"] .ngis-nav-btn.ngis-nav-collapse-btn:hover {
-  background: #334155 !important;
+  background: rgba(255, 255, 255, 0.08) !important;
   color: #34D399 !important;
 }
 
-/* ── 3. Long Global Search Bar ─────────────────────────────────────────────── */
+/* ── 3. Center Global Search Pill ─────────────────────────────────────────── */
 .ngis-nav-search-wrap {
   position: relative !important;
   display: flex !important;
   align-items: center !important;
-  flex: 1 1 540px !important;
-  max-width: 680px !important;
-  min-width: 260px !important;
+  flex: 1 1 480px !important;
+  max-width: 580px !important;
+  min-width: 220px !important;
   height: 44px !important;
   background: #FFFFFF !important;
   border: 1px solid #E2E8F0 !important;
-  border-radius: 12px !important;
-  padding: 0 14px !important;
+  border-radius: 9999px !important;
+  padding: 0 16px !important;
   box-sizing: border-box !important;
+  cursor: pointer !important;
   transition: all 160ms cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
@@ -280,14 +402,16 @@ div.ngis-sticky-spacer,
   border-color: #334155 !important;
 }
 
+.ngis-nav-search-wrap:hover {
+  border-color: #CBD5E1 !important;
+}
+
 .ngis-nav-search-wrap:focus-within {
-  background: #FFFFFF !important;
   border-color: #176B45 !important;
   box-shadow: 0 0 0 3px rgba(23, 107, 69, 0.12) !important;
 }
 
 [data-theme="dark"] .ngis-nav-search-wrap:focus-within {
-  background: #0F172A !important;
   border-color: #34D399 !important;
   box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.2) !important;
 }
@@ -310,14 +434,8 @@ input[type="search"].ngis-nav-search-input {
   border: none !important;
   outline: none !important;
   background: transparent !important;
-  background-image: none !important;
-  background-repeat: no-repeat !important;
-  box-shadow: none !important;
-  -webkit-appearance: none !important;
-  -moz-appearance: none !important;
-  appearance: none !important;
-  font-family: 'Inter', sans-serif !important;
-  font-size: 14px !important;
+  font-family: var(--font-primary, 'Plus Jakarta Sans', sans-serif) !important;
+  font-size: 13.5px !important;
   font-weight: 400 !important;
   color: #1E293B !important;
   padding: 0 !important;
@@ -341,19 +459,18 @@ input[type="search"].ngis-nav-search-input {
   font-weight: 400 !important;
 }
 
-/* Keyboard Shortcut Badge (Cmd+K / Ctrl+K) */
 .ngis-nav-search-kbd {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  font-family: 'Inter', -apple-system, sans-serif !important;
+  font-family: var(--font-primary, 'Plus Jakarta Sans', sans-serif) !important;
   font-size: 11px !important;
   font-weight: 500 !important;
   color: #64748B !important;
-  background: #FFFFFF !important;
+  background: #F8FAFC !important;
   border: 1px solid #CBD5E1 !important;
   border-radius: 6px !important;
-  padding: 2px 6px !important;
+  padding: 2px 7px !important;
   line-height: 1.2 !important;
   flex-shrink: 0 !important;
   margin-left: 8px !important;
@@ -366,32 +483,38 @@ input[type="search"].ngis-nav-search-input {
   border-color: #475569 !important;
 }
 
-/* Clear Search Button */
 .ngis-nav-search-clear {
-  display: inline-flex !important;
+  display: none;
   align-items: center !important;
   justify-content: center !important;
-  width: 24px !important;
-  height: 24px !important;
+  width: 22px !important;
+  height: 22px !important;
   border: none !important;
+  border-radius: 50% !important;
   background: transparent !important;
   color: #94A3B8 !important;
   cursor: pointer !important;
-  border-radius: 50% !important;
   padding: 0 !important;
-  margin-left: 6px !important;
+  margin-right: 6px !important;
   flex-shrink: 0 !important;
   transition: all 120ms ease !important;
 }
 
 .ngis-nav-search-clear:hover {
-  background: #E2E8F0 !important;
+  background: rgba(0, 0, 0, 0.06) !important;
   color: #1E293B !important;
 }
 
 [data-theme="dark"] .ngis-nav-search-clear:hover {
-  background: #334155 !important;
+  background: rgba(255, 255, 255, 0.1) !important;
   color: #F8FAFC !important;
+}
+
+.ngis-nav-search-clear svg {
+  width: 14px !important;
+  height: 14px !important;
+  display: block !important;
+  fill: currentColor !important;
 }
 
 /* ── 4. Right Controls Group ───────────────────────────────────────────────── */
@@ -402,20 +525,19 @@ input[type="search"].ngis-nav-search-input {
   flex-shrink: 0 !important;
 }
 
-/* Universal Action Buttons (Bell, Globe, Hamburger) */
+/* Universal Action Buttons (Calendar, Bell, Grid) */
 .ngis-nav-btn {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  width: 44px !important;
-  height: 44px !important;
-  min-width: 44px !important;
-  min-height: 44px !important;
-  max-width: 44px !important;
-  max-height: 44px !important;
-  border-radius: 12px !important;
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  border-radius: 10px !important;
   border: none !important;
   background: transparent !important;
+  background-color: transparent !important;
   color: #1E293B !important;
   padding: 0 !important;
   margin: 0 !important;
@@ -423,7 +545,8 @@ input[type="search"].ngis-nav-search-input {
   position: relative !important;
   touch-action: manipulation !important;
   -webkit-tap-highlight-color: transparent !important;
-  transition: background-color 140ms ease, transform 60ms ease !important;
+  text-decoration: none !important;
+  transition: opacity 140ms ease, transform 60ms ease !important;
 }
 
 [data-theme="dark"] .ngis-nav-btn {
@@ -431,25 +554,29 @@ input[type="search"].ngis-nav-search-input {
 }
 
 .ngis-nav-btn:hover {
-  background-color: #F1F5F9 !important;
+  background-color: transparent !important;
+  background: transparent !important;
+  opacity: 0.75 !important;
 }
 
 [data-theme="dark"] .ngis-nav-btn:hover {
-  background-color: #1E293B !important;
+  background-color: transparent !important;
+  background: transparent !important;
+  opacity: 0.8 !important;
 }
 
 .ngis-nav-btn:active {
   transform: scale(0.96) !important;
 }
 
-/* Unread Notification Red Dot */
+/* Unread Notification Red/Green Dot */
 .ngis-nav-notif-dot {
   position: absolute !important;
   top: 9px !important;
   right: 9px !important;
-  width: 9px !important;
-  height: 9px !important;
-  background: #EF4444 !important;
+  width: 8px !important;
+  height: 8px !important;
+  background: #10B981 !important;
   border-radius: 50% !important;
   border: 2px solid #FFFFFF !important;
   box-sizing: content-box !important;
@@ -460,48 +587,42 @@ input[type="search"].ngis-nav-search-input {
   border-color: #0F172A !important;
 }
 
-/* Vertical Divider in Right Controls */
-.ngis-nav-divider-v {
-  width: 1px !important;
-  height: 28px !important;
-  background-color: #E2E8F0 !important;
-  margin: 0 4px !important;
-  flex-shrink: 0 !important;
-}
-
-[data-theme="dark"] .ngis-nav-divider-v {
-  background-color: #334155 !important;
-}
-
-/* ── 5. User Profile Chip & Account Dropdown ───────────────────────────────── */
+/* ── 5. User Profile Chip ──────────────────────────────────────────────────── */
 .ngis-nav-profile-chip {
   display: inline-flex !important;
   align-items: center !important;
   gap: 10px !important;
-  padding: 4px 10px 4px 4px !important;
-  border-radius: 24px !important;
-  border: 1px solid #E2E8F0 !important;
-  background: #FFFFFF !important;
+  padding: 3px 12px 3px 3px !important;
+  border-radius: 9999px !important;
+  border: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
   color: #1E293B !important;
   cursor: pointer !important;
   touch-action: manipulation !important;
   -webkit-tap-highlight-color: transparent !important;
-  transition: all 140ms ease !important;
+  transition: opacity 140ms ease, transform 60ms ease !important;
 }
 
 [data-theme="dark"] .ngis-nav-profile-chip {
-  background: #1E293B !important;
-  border-color: #334155 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
   color: #F8FAFC !important;
 }
 
 .ngis-nav-profile-chip:hover {
-  background: #F8FAFC !important;
-  border-color: #CBD5E1 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  opacity: 0.82 !important;
 }
 
 [data-theme="dark"] .ngis-nav-profile-chip:hover {
-  background: #334155 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  opacity: 0.82 !important;
 }
 
 .ngis-profile-avatar-wrap {
@@ -520,31 +641,16 @@ input[type="search"].ngis-nav-search-input {
   display: block !important;
 }
 
-.ngis-profile-pip {
-  position: absolute !important;
-  bottom: 0px !important;
-  right: 0px !important;
-  width: 8px !important;
-  height: 8px !important;
-  background: #10B981 !important;
-  border-radius: 50% !important;
-  border: 1.5px solid #FFFFFF !important;
-}
-
-[data-theme="dark"] .ngis-profile-pip {
-  border-color: #1E293B !important;
-}
-
 .ngis-profile-meta {
   display: flex !important;
   flex-direction: column !important;
   align-items: flex-start !important;
-  line-height: 1.25 !important;
+  line-height: 1.2 !important;
   text-align: left !important;
 }
 
 .ngis-profile-name {
-  font-family: 'Inter', sans-serif !important;
+  font-family: var(--font-primary, 'Plus Jakarta Sans', sans-serif) !important;
   font-size: 13px !important;
   font-weight: 500 !important;
   color: #1E293B !important;
@@ -559,9 +665,9 @@ input[type="search"].ngis-nav-search-input {
 }
 
 .ngis-profile-role {
-  font-family: 'Inter', sans-serif !important;
+  font-family: var(--font-primary, 'Plus Jakarta Sans', sans-serif) !important;
   font-size: 11px !important;
-  font-weight: 400 !important;
+  font-weight: 500 !important;
   color: #176B45 !important;
   white-space: nowrap !important;
 }
@@ -577,159 +683,410 @@ input[type="search"].ngis-nav-search-input {
   margin-left: 2px !important;
 }
 
-/* ── 6. Mobile Two-Row Layout Containers ──────────────────────────────────── */
-.ngis-nav-mobile-row1,
-.ngis-nav-mobile-row2 {
+/* ── 6. Mobile Layout (Height 60px for <= 767px) ───────────────────────────── */
+.ngis-nav-mobile-row {
   display: none !important;
   width: 100% !important;
   max-width: 100% !important;
-  box-sizing: border-box !important;
-}
-
-.ngis-nav-mobile-row1 {
-  height: 64px !important;
+  height: 60px !important;
   padding: 0 16px !important;
+  box-sizing: border-box !important;
   align-items: center !important;
   justify-content: space-between !important;
 }
 
-.ngis-nav-spacer {
-  flex: 1 1 auto !important;
-  min-width: 8px !important;
+.ngis-nav-mobile-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
 }
 
-.ngis-nav-actions {
+.ngis-nav-mobile-left .ngis-nav-brand-title {
+  font-size: 16px !important;
+}
+
+/* Explicit Mobile Sequence Matching Reference Mockup */
+.ngis-navbar .ngis-nav-mobile-left #ngisMobileMenuBtn {
+  order: 1 !important;
+}
+.ngis-navbar .ngis-nav-mobile-left .ngis-nav-brand-wrap {
+  order: 2 !important;
+}
+
+.ngis-nav-mobile-right {
   display: flex !important;
   align-items: center !important;
   gap: 6px !important;
+}
+
+.ngis-navbar .ngis-nav-mobile-right #ngisMobileSearchBtn {
+  order: 1 !important;
+}
+.ngis-navbar .ngis-nav-mobile-right #ngisMobileCalBtn {
+  order: 2 !important;
+}
+.ngis-navbar .ngis-nav-mobile-right #ngisMobileNotifBtn {
+  order: 3 !important;
+}
+.ngis-navbar .ngis-nav-mobile-right #ngisMobileProfileBtn {
+  order: 4 !important;
+}
+
+.ngis-mobile-avatar-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  border: 1px solid #E2E8F0 !important;
+  background: transparent !important;
+  cursor: pointer !important;
+}
+
+.ngis-mobile-avatar-img {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+}
+
+/* Responsive Viewports */
+@media (max-width: 767px) {
+  .ngis-nav-desktop-row {
+    display: none !important;
+  }
+  .ngis-nav-mobile-row {
+    display: flex !important;
+  }
+}
+
+/* ── Mobile Search Panel (Anchored directly under mobile topbar) ────────── */
+.ngis-nav-mobile-search-panel {
+  position: absolute !important;
+  top: 100% !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  background: #FFFFFF !important;
+  border-bottom: 1px solid #E1E9E3 !important;
+  box-shadow: 0 12px 28px -4px rgba(15, 23, 42, 0.12) !important;
+  z-index: 500 !important;
+  box-sizing: border-box !important;
+  flex-direction: column !important;
+  max-height: calc(100vh - 64px) !important;
+  overflow: hidden !important;
+  animation: ngisNavSlideDown 140ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.ngis-nav-mobile-search-panel:not(.is-open) {
+  display: none !important;
+}
+
+.ngis-nav-mobile-search-panel.is-open {
+  display: flex !important;
+}
+
+[data-theme="dark"] .ngis-nav-mobile-search-panel {
+  background: #1F2E26 !important;
+  border-bottom-color: #2D3A31 !important;
+  box-shadow: 0 16px 36px -4px rgba(0, 0, 0, 0.5) !important;
+}
+
+.ngis-mobile-search-bar {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 10px 14px !important;
+  border-bottom: 1px solid #E1E9E3 !important;
+  background: #FFFFFF !important;
+}
+
+[data-theme="dark"] .ngis-mobile-search-bar {
+  background: #1F2E26 !important;
+  border-bottom-color: #2D3A31 !important;
+}
+
+.ngis-mobile-search-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #94A3B8 !important;
   flex-shrink: 0 !important;
 }
 
-/* Ensure mobile actions sequence: Bell (1) -> Globe (2) -> Hamburger (3) */
-.ngis-nav-actions #ngisMobileNotifBtn { order: 1 !important; }
-.ngis-nav-actions #ngisMobileLangBtn { order: 2 !important; }
-.ngis-nav-actions #ngisMobileMenuBtn { order: 3 !important; }
+.ngis-mobile-search-input {
+  flex: 1 !important;
+  width: 100% !important;
+  height: 38px !important;
+  padding: 0 8px !important;
+  border: 1px solid #E1E9E3 !important;
+  border-radius: 8px !important;
+  background: #F8FAF8 !important;
+  font-family: inherit !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  color: #29352E !important;
+  outline: none !important;
+}
 
-.ngis-nav-mobile-row2 {
-  height: 56px !important;
-  padding: 0 16px 12px 16px !important;
+.ngis-mobile-search-input:focus {
+  border-color: #176B45 !important;
+  background: #FFFFFF !important;
+}
+
+[data-theme="dark"] .ngis-mobile-search-input {
+  background: #18241E !important;
+  border-color: #2D3A31 !important;
+  color: #F7F9F7 !important;
+}
+
+.ngis-mobile-search-clear {
+  display: inline-flex !important;
   align-items: center !important;
-}
-
-.ngis-nav-mobile-row2 .ngis-nav-search-wrap {
-  width: 100% !important;
-  max-width: 100% !important;
-  flex: 1 1 100% !important;
-}
-
-/* ── 7. Bottom Separator Divider ───────────────────────────────────────────── */
-.ngis-nav-bottom-divider {
-  display: block !important;
-  width: 100% !important;
-  height: 1px !important;
-  background-color: rgba(226, 232, 240, 0.6) !important;
+  justify-content: center !important;
+  width: 24px !important;
+  height: 24px !important;
   border: none !important;
-  margin: 0 !important;
+  background: transparent !important;
+  color: #94A3B8 !important;
+  cursor: pointer !important;
   padding: 0 !important;
   flex-shrink: 0 !important;
 }
 
-[data-theme="dark"] .ngis-nav-bottom-divider {
-  background-color: rgba(30, 41, 59, 0.6) !important;
+.ngis-mobile-search-cancel {
+  border: none !important;
+  background: transparent !important;
+  color: #176B45 !important;
+  font-family: inherit !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  cursor: pointer !important;
+  padding: 4px 8px !important;
+  flex-shrink: 0 !important;
 }
 
-/* ── 8. Responsive Breakpoints ────────────────────────────────────────────── */
-/* Mobile Viewports (<= 768px): Two-Row Mode */
-@media (max-width: 768px) {
-  .ngis-nav-desktop-row {
-    display: none !important;
-  }
-  .ngis-nav-mobile-row1 {
-    display: flex !important;
-  }
-  .ngis-nav-mobile-row2 {
-    display: flex !important;
-  }
+.ngis-mobile-search-content {
+  flex: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow-y: auto !important;
+  max-height: calc(100vh - 120px) !important;
 }
 
-/* Tablet Viewports (769px - 1024px) */
-@media (min-width: 769px) and (max-width: 1024px) {
+@media (min-width: 768px) and (max-width: 1024px) {
   .ngis-nav-desktop-row {
     display: flex !important;
     padding: 0 16px !important;
     gap: 12px !important;
   }
-  .ngis-nav-mobile-row1 {
-    display: none !important;
-  }
-  .ngis-nav-mobile-row2 {
+  .ngis-nav-mobile-row {
     display: none !important;
   }
   .ngis-profile-meta {
     display: none !important;
   }
   .ngis-nav-search-wrap {
-    flex: 1 1 300px !important;
-    max-width: 480px !important;
+    flex: 1 1 260px !important;
+    max-width: 380px !important;
   }
-}
-
-/* Narrow Tablets (< 900px): Move search to row 2 gracefully */
-@media (min-width: 769px) and (max-width: 899px) {
-  .ngis-nav-desktop-row {
+  /* On tablet viewports, show hamburger button to open sidebar drawer */
+  .ngis-nav-btn.ngis-nav-collapse-btn,
+  #navSidebarCollapseBtn {
+    display: inline-flex !important;
+    order: -1 !important;
+    margin-right: 6px !important;
+  }
+  .ngis-nav-brand-divider {
     display: none !important;
   }
-  .ngis-nav-mobile-row1 {
-    display: flex !important;
-  }
-  .ngis-nav-mobile-row2 {
-    display: flex !important;
-  }
 }
 
-/* Desktop Viewports (>= 1025px) */
 @media (min-width: 1025px) {
   .ngis-nav-desktop-row {
     display: flex !important;
   }
-  .ngis-nav-mobile-row1 {
+  .ngis-nav-mobile-row {
     display: none !important;
   }
-  .ngis-nav-mobile-row2 {
+  /* Desktop responsive: no hamburger menu button or divider needed */
+  .ngis-nav-btn.ngis-nav-collapse-btn,
+  #navSidebarCollapseBtn,
+  .ngis-nav-brand-divider {
     display: none !important;
   }
 }
 
-/* ── 9. Global Search Results Dropdown ─────────────────────────────────────── */
-.ngis-search-dropdown {
-  display: none !important;
+/* ── 6b. Hero Surface Contrast Adaptation (White elements when sitting over green hero banner) ── */
+body:has(#heroBanner:not(.hero-transparent)) .ngis-navbar,
+body:has(.hero.hero-main) .ngis-navbar,
+body:has(.hero:has(.hero-body)) .ngis-navbar,
+body:has(.hero:has(.hero-strip)) .ngis-navbar,
+body:has(.hero-subpage-strip) .ngis-navbar,
+.ngis-navbar.ngis-navbar-on-hero {
+  background: #176B45 !important;
+  background-color: #176B45 !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+
+body:has(#heroBanner:not(.hero-transparent)) .ngis-navbar .ngis-nav-brand-title,
+body:has(.hero.hero-main) .ngis-navbar .ngis-nav-brand-title,
+body:has(.hero:has(.hero-body)) .ngis-navbar .ngis-nav-brand-title,
+.ngis-navbar-on-hero .ngis-nav-brand-title {
+  color: #FFFFFF !important;
+}
+
+body:has(#heroBanner:not(.hero-transparent)) .ngis-navbar .ngis-nav-brand-sub,
+body:has(.hero.hero-main) .ngis-navbar .ngis-nav-brand-sub,
+body:has(.hero:has(.hero-body)) .ngis-navbar .ngis-nav-brand-sub,
+.ngis-navbar-on-hero .ngis-nav-brand-sub {
+  color: rgba(255, 255, 255, 0.82) !important;
+}
+
+body:has(#heroBanner:not(.hero-transparent)) .ngis-navbar .ngis-nav-btn,
+body:has(.hero.hero-main) .ngis-navbar .ngis-nav-btn,
+body:has(.hero:has(.hero-body)) .ngis-navbar .ngis-nav-btn,
+.ngis-navbar-on-hero .ngis-nav-btn {
+  color: #FFFFFF !important;
+}
+
+body:has(#heroBanner:not(.hero-transparent)) .ngis-navbar .ngis-profile-name,
+body:has(.hero.hero-main) .ngis-navbar .ngis-profile-name,
+body:has(.hero:has(.hero-body)) .ngis-navbar .ngis-profile-name,
+.ngis-navbar-on-hero .ngis-profile-name {
+  color: #FFFFFF !important;
+}
+
+body:has(#heroBanner:not(.hero-transparent)) .ngis-navbar .ngis-profile-role,
+body:has(.hero.hero-main) .ngis-navbar .ngis-profile-role,
+body:has(.hero:has(.hero-body)) .ngis-navbar .ngis-profile-role,
+.ngis-navbar-on-hero .ngis-profile-role {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+body:has(#heroBanner:not(.hero-transparent)) .ngis-navbar .ngis-profile-caret,
+body:has(.hero.hero-main) .ngis-navbar .ngis-profile-caret,
+body:has(.hero:has(.hero-body)) .ngis-navbar .ngis-profile-caret,
+.ngis-navbar-on-hero .ngis-profile-caret {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+body:has(#heroBanner:not(.hero-transparent)) .ngis-navbar .ngis-nav-search-wrap,
+body:has(.hero.hero-main) .ngis-navbar .ngis-nav-search-wrap,
+body:has(.hero:has(.hero-body)) .ngis-navbar .ngis-nav-search-wrap,
+.ngis-navbar-on-hero .ngis-nav-search-wrap {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+body:has(#heroBanner:not(.hero-transparent)) .ngis-navbar .ngis-nav-search-wrap:hover,
+body:has(.hero.hero-main) .ngis-navbar .ngis-nav-search-wrap:hover,
+body:has(.hero:has(.hero-body)) .ngis-navbar .ngis-nav-search-wrap:hover,
+.ngis-navbar-on-hero .ngis-nav-search-wrap:hover {
+  border-color: rgba(255, 255, 255, 0.5) !important;
+}
+
+body:has(#heroBanner:not(.hero-transparent)) .ngis-navbar .ngis-nav-search-wrap:focus-within,
+body:has(.hero.hero-main) .ngis-navbar .ngis-nav-search-wrap:focus-within,
+body:has(.hero:has(.hero-body)) .ngis-navbar .ngis-nav-search-wrap:focus-within,
+.ngis-navbar-on-hero .ngis-nav-search-wrap:focus-within {
+  border-color: #FFFFFF !important;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25) !important;
+}
+
+body:has(#heroBanner:not(.hero-transparent)) .ngis-navbar .ngis-nav-search-input,
+body:has(.hero.hero-main) .ngis-navbar .ngis-nav-search-input,
+body:has(.hero:has(.hero-body)) .ngis-navbar .ngis-nav-search-input,
+.ngis-navbar-on-hero .ngis-nav-search-input,
+.ngis-navbar-on-hero input[type="search"].ngis-nav-search-input {
+  color: #FFFFFF !important;
+}
+
+body:has(#heroBanner:not(.hero-transparent)) .ngis-navbar .ngis-nav-search-input::placeholder,
+body:has(.hero.hero-main) .ngis-navbar .ngis-nav-search-input::placeholder,
+body:has(.hero:has(.hero-body)) .ngis-navbar .ngis-nav-search-input::placeholder,
+.ngis-navbar-on-hero .ngis-nav-search-input::placeholder,
+.ngis-navbar-on-hero input[type="search"].ngis-nav-search-input::placeholder {
+  color: rgba(255, 255, 255, 0.78) !important;
+}
+
+body:has(#heroBanner:not(.hero-transparent)) .ngis-navbar .ngis-nav-search-icon,
+body:has(.hero.hero-main) .ngis-navbar .ngis-nav-search-icon,
+body:has(.hero:has(.hero-body)) .ngis-navbar .ngis-nav-search-icon,
+.ngis-navbar-on-hero .ngis-nav-search-icon {
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+
+body:has(#heroBanner:not(.hero-transparent)) .ngis-navbar .ngis-nav-search-kbd,
+body:has(.hero.hero-main) .ngis-navbar .ngis-nav-search-kbd,
+body:has(.hero:has(.hero-body)) .ngis-navbar .ngis-nav-search-kbd,
+.ngis-navbar-on-hero .ngis-nav-search-kbd {
+  background: rgba(255, 255, 255, 0.2) !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  color: #FFFFFF !important;
+}
+
+body:has(#heroBanner:not(.hero-transparent)) .ngis-navbar .ngis-mobile-avatar-btn,
+body:has(.hero.hero-main) .ngis-navbar .ngis-mobile-avatar-btn,
+body:has(.hero:has(.hero-body)) .ngis-navbar .ngis-mobile-avatar-btn,
+.ngis-navbar-on-hero .ngis-mobile-avatar-btn {
+  border-color: rgba(255, 255, 255, 0.4) !important;
+}
+
+body:has(#heroBanner:not(.hero-transparent)) .ngis-navbar .ngis-nav-notif-dot,
+body:has(.hero.hero-main) .ngis-navbar .ngis-nav-notif-dot,
+body:has(.hero:has(.hero-body)) .ngis-navbar .ngis-nav-notif-dot,
+.ngis-navbar-on-hero .ngis-nav-notif-dot {
+  border-color: #176B45 !important;
+}
+
+/* ── 7. Floating Dropdown Panels with Upward Caret Pointer ─────────────────── */
+.ngis-nav-panel {
   position: absolute !important;
-  top: calc(100% + 6px) !important;
-  left: 0 !important;
-  right: 0 !important;
-  max-height: 440px !important;
+  top: calc(100% + 8px) !important;
   background: #FFFFFF !important;
   background-color: #FFFFFF !important;
   border: 1px solid #E2E8F0 !important;
   border-radius: 14px !important;
-  box-shadow: 0 12px 30px -6px rgba(15, 23, 42, 0.12), 0 6px 12px -4px rgba(15, 23, 42, 0.06) !important;
+  box-shadow: 0 16px 36px -4px rgba(15, 23, 42, 0.12), 0 6px 12px -4px rgba(15, 23, 42, 0.06) !important;
   z-index: 150 !important;
-  overflow-y: auto !important;
-  overscroll-behavior: contain !important;
-  padding: 8px !important;
+  flex-direction: column !important;
   animation: ngisNavSlideDown 140ms cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
-.ngis-search-dropdown.is-open,
-.ngis-search-dropdown[aria-hidden="false"] {
-  display: block !important;
+.ngis-nav-panel.is-open,
+.ngis-nav-panel[aria-hidden="false"] {
+  display: flex !important;
 }
 
-[data-theme="dark"] .ngis-search-dropdown {
+/* Upward Caret Pointer aligned with trigger button */
+.ngis-nav-panel::before {
+  content: "" !important;
+  position: absolute !important;
+  top: -6px !important;
+  right: var(--caret-offset-x, 32px) !important;
+  width: 10px !important;
+  height: 10px !important;
+  background: #FFFFFF !important;
+  border-top: 1px solid #E2E8F0 !important;
+  border-left: 1px solid #E2E8F0 !important;
+  transform: rotate(45deg) !important;
+  z-index: 2 !important;
+}
+
+[data-theme="dark"] .ngis-nav-panel {
   background: #0F172A !important;
   background-color: #0F172A !important;
   border-color: #334155 !important;
-  box-shadow: 0 12px 30px -6px rgba(0, 0, 0, 0.4) !important;
+  box-shadow: 0 16px 36px -4px rgba(0, 0, 0, 0.5) !important;
+}
+
+[data-theme="dark"] .ngis-nav-panel::before {
+  background: #0F172A !important;
+  border-color: #334155 !important;
 }
 
 @keyframes ngisNavSlideDown {
@@ -737,181 +1094,18 @@ input[type="search"].ngis-nav-search-input {
   to { opacity: 1; transform: translateY(0); }
 }
 
-.ngis-search-section {
-  margin-bottom: 8px !important;
-}
-
-.ngis-search-section:last-child {
-  margin-bottom: 0 !important;
-}
-
-.ngis-search-section-header {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  padding: 6px 10px 4px 10px !important;
-  font-family: 'Inter', sans-serif !important;
-  font-size: 11px !important;
-  font-weight: 500 !important;
-  color: #64748B !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.05em !important;
-}
-
-[data-theme="dark"] .ngis-search-section-header {
-  color: #94A3B8 !important;
-}
-
-.ngis-search-item {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  width: 100% !important;
-  padding: 8px 10px !important;
-  border-radius: 10px !important;
-  text-decoration: none !important;
-  color: #1E293B !important;
-  background: transparent !important;
-  border: none !important;
-  cursor: pointer !important;
-  text-align: left !important;
-  transition: background-color 100ms ease !important;
-  box-sizing: border-box !important;
-}
-
-[data-theme="dark"] .ngis-search-item {
-  color: #F8FAFC !important;
-}
-
-.ngis-search-item:hover,
-.ngis-search-item.highlighted {
-  background: #F1F5F9 !important;
-}
-
-[data-theme="dark"] .ngis-search-item:hover,
-[data-theme="dark"] .ngis-search-item.highlighted {
-  background: #1E293B !important;
-}
-
-.ngis-search-item-left {
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
-  min-width: 0 !important;
-  flex: 1 !important;
-}
-
-.ngis-search-item-icon {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 32px !important;
-  height: 32px !important;
-  color: #176B45 !important;
-  flex-shrink: 0 !important;
-}
-
-[data-theme="dark"] .ngis-search-item-icon {
-  color: #34D399 !important;
-}
-
-.ngis-search-item-text {
-  display: flex !important;
-  flex-direction: column !important;
-  min-width: 0 !important;
-  line-height: 1.3 !important;
-}
-
-.ngis-search-item-title {
-  font-family: 'Inter', sans-serif !important;
-  font-size: 13px !important;
-  font-weight: 500 !important;
-  color: #1E293B !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-}
-
-[data-theme="dark"] .ngis-search-item-title {
-  color: #F8FAFC !important;
-}
-
-.ngis-search-item-title mark {
-  background: rgba(23, 107, 69, 0.15) !important;
-  color: #176B45 !important;
-  border-radius: 3px !important;
-  padding: 0 2px !important;
-}
-
-[data-theme="dark"] .ngis-search-item-title mark {
-  background: rgba(52, 211, 153, 0.25) !important;
-  color: #34D399 !important;
-}
-
-.ngis-search-item-meta {
-  font-family: 'Inter', sans-serif !important;
-  font-size: 11px !important;
-  font-weight: 400 !important;
-  color: #64748B !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-}
-
-[data-theme="dark"] .ngis-search-item-meta {
-  color: #94A3B8 !important;
-}
-
-.ngis-search-empty {
-  padding: 24px 16px !important;
-  text-align: center !important;
-  color: #64748B !important;
-  font-size: 13px !important;
-}
-
-/* ── 10. Notifications Panel Dropdown ──────────────────────────────────────── */
+/* ── 8. Notification Center Panel (Matching Card 2 in Mockup) ──────────────── */
 .ngis-notif-panel {
-  display: none !important;
-  position: absolute !important;
-  top: calc(100% + 6px) !important;
+  width: 380px !important;
+  max-width: calc(100vw - 24px) !important;
   right: 24px;
-  width: min(390px, calc(100vw - 32px)) !important;
-  max-height: min(490px, calc(100vh - 90px)) !important;
-  background: #FFFFFF !important;
-  background-color: #FFFFFF !important;
-  border: 1px solid #E2E8F0 !important;
-  border-radius: 16px !important;
-  box-shadow: 0 12px 30px -6px rgba(15, 23, 42, 0.12), 0 6px 12px -4px rgba(15, 23, 42, 0.06) !important;
-  z-index: 150 !important;
-  overflow: hidden !important;
-  overscroll-behavior: contain !important;
-  flex-direction: column !important;
-  animation: ngisNavSlideDown 140ms cubic-bezier(0.16, 1, 0.3, 1) !important;
-}
-
-.ngis-notif-panel.is-open,
-.ngis-notif-panel[aria-hidden="false"] {
-  display: flex !important;
-}
-
-[data-theme="dark"] .ngis-notif-panel {
-  background: #0F172A !important;
-  background-color: #0F172A !important;
-  border-color: #334155 !important;
-  box-shadow: 0 12px 30px -6px rgba(0, 0, 0, 0.4) !important;
-}
-
-@media (max-width: 768px) {
-  .ngis-notif-panel {
-    right: 12px !important;
-  }
 }
 
 .ngis-notif-head {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  padding: 14px 16px 10px 16px !important;
+  padding: 14px 18px 12px 18px !important;
   border-bottom: 1px solid #E2E8F0 !important;
 }
 
@@ -926,11 +1120,11 @@ input[type="search"].ngis-nav-search-input {
 }
 
 .ngis-notif-head-title {
-  margin: 0 !important;
-  font-family: 'Inter', sans-serif !important;
+  font-family: var(--font-primary, 'Plus Jakarta Sans', sans-serif) !important;
   font-size: 15px !important;
   font-weight: 500 !important;
   color: #1E293B !important;
+  margin: 0 !important;
 }
 
 [data-theme="dark"] .ngis-notif-head-title {
@@ -938,80 +1132,49 @@ input[type="search"].ngis-nav-search-input {
 }
 
 .ngis-notif-unread-badge {
-  font-family: 'Inter', sans-serif !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-family: var(--font-primary, 'Plus Jakarta Sans', sans-serif) !important;
   font-size: 11px !important;
   font-weight: 500 !important;
-  color: #EF4444 !important;
-  background: #FEE2E2 !important;
-  padding: 1px 7px !important;
-  border-radius: 12px !important;
+  color: #176B45 !important;
+  background: #EBF5EE !important;
+  border-radius: 9999px !important;
+  padding: 2px 7px !important;
+  min-width: 18px !important;
+  line-height: 1.2 !important;
 }
 
 [data-theme="dark"] .ngis-notif-unread-badge {
-  background: rgba(239, 68, 68, 0.2) !important;
-  color: #F87171 !important;
+  background: rgba(23, 107, 69, 0.3) !important;
+  color: #34D399 !important;
 }
 
 .ngis-notif-mark-btn {
-  background: transparent !important;
-  border: none !important;
-  color: #176B45 !important;
-  font-family: 'Inter', sans-serif !important;
+  font-family: var(--font-primary, 'Plus Jakarta Sans', sans-serif) !important;
   font-size: 12px !important;
   font-weight: 500 !important;
+  color: #176B45 !important;
+  background: transparent !important;
+  border: none !important;
   cursor: pointer !important;
-  padding: 4px 6px !important;
-  border-radius: 6px !important;
-  transition: background-color 120ms ease !important;
+  padding: 0 !important;
+}
+
+.ngis-notif-mark-btn:hover {
+  text-decoration: underline !important;
 }
 
 [data-theme="dark"] .ngis-notif-mark-btn {
   color: #34D399 !important;
 }
 
-.ngis-notif-mark-btn:hover {
-  background: #E8F3ED !important;
-}
-
-.ngis-notif-tabs {
-  display: flex !important;
-  padding: 8px 16px !important;
-  gap: 8px !important;
-  border-bottom: 1px solid #E2E8F0 !important;
-}
-
-[data-theme="dark"] .ngis-notif-tabs {
-  border-color: #334155 !important;
-}
-
-.ngis-notif-tab {
-  background: transparent !important;
-  border: none !important;
-  font-family: 'Inter', sans-serif !important;
-  font-size: 12px !important;
-  font-weight: 500 !important;
-  color: #64748B !important;
-  padding: 4px 10px !important;
-  border-radius: 8px !important;
-  cursor: pointer !important;
-  transition: all 120ms ease !important;
-}
-
-.ngis-notif-tab.active {
-  background: #F1F5F9 !important;
-  color: #176B45 !important;
-}
-
-[data-theme="dark"] .ngis-notif-tab.active {
-  background: #1E293B !important;
-  color: #34D399 !important;
-}
-
 .ngis-notif-body {
   flex: 1 1 auto !important;
   overflow-y: auto !important;
-  padding: 6px 8px !important;
-  max-height: 320px !important;
+  padding: 8px !important;
+  max-height: 330px !important;
 }
 
 .ngis-notif-item {
@@ -1035,21 +1198,53 @@ input[type="search"].ngis-nav-search-input {
 }
 
 .ngis-notif-item.unread {
-  background: #F0FDF4 !important;
+  background: #FAFCF9 !important;
 }
 
 [data-theme="dark"] .ngis-notif-item.unread {
-  background: rgba(23, 107, 69, 0.15) !important;
+  background: rgba(23, 107, 69, 0.12) !important;
 }
 
-.ngis-notif-item-icon {
-  width: 32px !important;
-  height: 32px !important;
-  color: var(--color-icon-default, var(--text-secondary));
+.ngis-notif-item-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-shrink: 0 !important;
+  padding-top: 2px !important;
+}
+
+.ngis-notif-unread-dot {
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 50% !important;
+  background-color: #176B45 !important;
+  flex-shrink: 0 !important;
+}
+
+[data-theme="dark"] .ngis-notif-unread-dot {
+  background-color: #34D399 !important;
+}
+
+.ngis-notif-dot-spacer {
+  width: 6px !important;
+  height: 6px !important;
+  flex-shrink: 0 !important;
+}
+
+.ngis-notif-item-icon,
+.ngis-search-item-icon {
+  width: 28px !important;
+  height: 28px !important;
+  color: #64748B !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   flex-shrink: 0 !important;
+}
+
+[data-theme="dark"] .ngis-notif-item-icon,
+[data-theme="dark"] .ngis-search-item-icon {
+  color: #94A3B8 !important;
 }
 
 .ngis-notif-item-content {
@@ -1058,8 +1253,8 @@ input[type="search"].ngis-nav-search-input {
 }
 
 .ngis-notif-item-title {
-  font-family: 'Inter', sans-serif !important;
-  font-size: 13px !important;
+  font-family: var(--font-primary, 'Plus Jakarta Sans', sans-serif) !important;
+  font-size: 13.5px !important;
   font-weight: 500 !important;
   color: #1E293B !important;
   line-height: 1.3 !important;
@@ -1070,7 +1265,7 @@ input[type="search"].ngis-nav-search-input {
 }
 
 .ngis-notif-item-msg {
-  font-family: 'Inter', sans-serif !important;
+  font-family: var(--font-primary, 'Plus Jakarta Sans', sans-serif) !important;
   font-size: 12px !important;
   font-weight: 400 !important;
   color: #64748B !important;
@@ -1083,237 +1278,293 @@ input[type="search"].ngis-nav-search-input {
 }
 
 .ngis-notif-item-date {
-  font-family: 'Inter', sans-serif !important;
-  font-size: 10px !important;
+  font-family: var(--font-primary, 'Plus Jakarta Sans', sans-serif) !important;
+  font-size: 11px !important;
+  font-weight: 400 !important;
   color: #94A3B8 !important;
   margin-top: 4px !important;
 }
 
 .ngis-notif-foot {
-  padding: 10px 16px !important;
+  padding: 12px 16px !important;
   border-top: 1px solid #E2E8F0 !important;
   text-align: center !important;
-  background: #FAFAFA !important;
+  background: #FFFFFF !important;
+  border-radius: 0 0 14px 14px !important;
 }
 
 [data-theme="dark"] .ngis-notif-foot {
-  background: #0B1120 !important;
+  background: #0F172A !important;
   border-color: #334155 !important;
 }
 
 .ngis-notif-foot-link {
-  font-family: 'Inter', sans-serif !important;
-  font-size: 12px !important;
+  font-family: var(--font-primary, 'Plus Jakarta Sans', sans-serif) !important;
+  font-size: 13px !important;
   font-weight: 500 !important;
   color: #176B45 !important;
   text-decoration: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+
+.ngis-notif-foot-link:hover {
+  text-decoration: underline !important;
 }
 
 [data-theme="dark"] .ngis-notif-foot-link {
   color: #34D399 !important;
 }
 
-/* ── 11. Minimal Language Dropdown ─────────────────────────────────────────── */
-.ngis-lang-panel {
-  display: none !important;
-  position: absolute !important;
-  top: calc(100% + 6px) !important;
+/* ── 9. Quick Actions Dropdown Panel (Matching Card 3 in Mockup) ───────────── */
+.ngis-quick-panel {
+  width: 240px !important;
   right: 24px;
-  width: 190px !important;
-  background: #FFFFFF !important;
-  background-color: #FFFFFF !important;
-  border: 1px solid #E2E8F0 !important;
-  border-radius: 12px !important;
-  box-shadow: 0 12px 30px -6px rgba(15, 23, 42, 0.12), 0 6px 12px -4px rgba(15, 23, 42, 0.06) !important;
-  z-index: 150 !important;
-  padding: 6px !important;
-  flex-direction: column !important;
-  gap: 2px !important;
-  animation: ngisNavSlideDown 140ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+  padding: 6px 0 !important;
 }
 
-.ngis-lang-panel.is-open,
-.ngis-lang-panel[aria-hidden="false"] {
-  display: flex !important;
-}
-
-[data-theme="dark"] .ngis-lang-panel {
-  background: #0F172A !important;
-  border-color: #334155 !important;
-}
-
-@media (max-width: 768px) {
-  .ngis-lang-panel {
-    right: 56px !important;
-  }
-}
-
-.ngis-lang-item {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  width: 100% !important;
-  padding: 9px 12px !important;
-  border-radius: 8px !important;
-  font-family: 'Inter', sans-serif !important;
-  font-size: 13px !important;
-  font-weight: 400 !important;
-  color: #1E293B !important;
-  background: transparent !important;
-  border: none !important;
-  cursor: pointer !important;
-  text-align: left !important;
-  touch-action: manipulation !important;
-  transition: background-color 100ms ease !important;
-}
-
-[data-theme="dark"] .ngis-lang-item {
-  color: #F8FAFC !important;
-}
-
-.ngis-lang-item:hover,
-.ngis-lang-item.selected {
-  background: #F1F5F9 !important;
-}
-
-[data-theme="dark"] .ngis-lang-item:hover,
-[data-theme="dark"] .ngis-lang-item.selected {
-  background: #1E293B !important;
-}
-
-.ngis-lang-item.selected {
-  color: #176B45 !important;
-  font-weight: 500 !important;
-}
-
-[data-theme="dark"] .ngis-lang-item.selected {
-  color: #34D399 !important;
-}
-
-.ngis-lang-check {
-  display: none !important;
-  color: #176B45 !important;
-}
-
-[data-theme="dark"] .ngis-lang-check {
-  color: #34D399 !important;
-}
-
-.ngis-lang-item.selected .ngis-lang-check {
-  display: inline-flex !important;
-}
-
-/* ── 12. User Profile Account Menu ─────────────────────────────────────────── */
-.ngis-account-panel {
-  display: none !important;
-  position: absolute !important;
-  top: calc(100% + 6px) !important;
-  right: 24px;
-  width: 250px !important;
-  background: #FFFFFF !important;
-  background-color: #FFFFFF !important;
-  border: 1px solid #E2E8F0 !important;
-  border-radius: 14px !important;
-  box-shadow: 0 12px 30px -6px rgba(15, 23, 42, 0.12), 0 6px 12px -4px rgba(15, 23, 42, 0.06) !important;
-  z-index: 150 !important;
-  padding: 8px !important;
-  flex-direction: column !important;
-  animation: ngisNavSlideDown 140ms cubic-bezier(0.16, 1, 0.3, 1) !important;
-}
-
-.ngis-account-panel.is-open,
-.ngis-account-panel[aria-hidden="false"] {
-  display: flex !important;
-}
-
-[data-theme="dark"] .ngis-account-panel {
-  background: #0F172A !important;
-  border-color: #334155 !important;
-}
-
-.ngis-account-header {
-  padding: 10px 12px 8px 12px !important;
+.ngis-quick-head {
+  padding: 10px 16px 8px 16px !important;
   border-bottom: 1px solid #E2E8F0 !important;
-  margin-bottom: 6px !important;
+  margin-bottom: 4px !important;
 }
 
-[data-theme="dark"] .ngis-account-header {
+[data-theme="dark"] .ngis-quick-head {
   border-color: #334155 !important;
 }
 
-.ngis-account-name {
-  font-family: 'Inter', sans-serif !important;
+.ngis-quick-head-title {
+  font-family: var(--font-primary, 'Plus Jakarta Sans', sans-serif) !important;
   font-size: 14px !important;
   font-weight: 500 !important;
   color: #1E293B !important;
-  line-height: 1.3 !important;
+  margin: 0 !important;
 }
 
-[data-theme="dark"] .ngis-account-name {
+[data-theme="dark"] .ngis-quick-head-title {
   color: #F8FAFC !important;
 }
 
-.ngis-account-role {
-  font-family: 'Inter', sans-serif !important;
-  font-size: 11px !important;
-  font-weight: 400 !important;
-  color: #64748B !important;
-  margin-top: 2px !important;
+.ngis-quick-body {
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 4px 6px !important;
 }
 
-[data-theme="dark"] .ngis-account-role {
-  color: #94A3B8 !important;
-}
-
-.ngis-account-link {
+.ngis-quick-link {
   display: flex !important;
   align-items: center !important;
-  gap: 10px !important;
-  padding: 9px 12px !important;
+  gap: 12px !important;
+  padding: 10px 12px !important;
   border-radius: 8px !important;
-  font-family: 'Inter', sans-serif !important;
+  font-family: var(--font-primary, 'Plus Jakarta Sans', sans-serif) !important;
   font-size: 13px !important;
   font-weight: 400 !important;
   color: #1E293B !important;
   text-decoration: none !important;
   background: transparent !important;
-  border: none !important;
-  cursor: pointer !important;
-  text-align: left !important;
-  transition: background-color 100ms ease !important;
+  transition: background-color 100ms ease, color 100ms ease !important;
+}
+
+.ngis-quick-link:hover {
+  background: #F8FAFC !important;
+  color: #176B45 !important;
+}
+
+[data-theme="dark"] .ngis-quick-link {
+  color: #F8FAFC !important;
+}
+
+[data-theme="dark"] .ngis-quick-link:hover {
+  background: #1E293B !important;
+  color: #34D399 !important;
+}
+
+.ngis-quick-link-icon {
+  width: 20px !important;
+  height: 20px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #64748B !important;
+  flex-shrink: 0 !important;
+  background: transparent !important;
+}
+
+.ngis-quick-link:hover .ngis-quick-link-icon {
+  color: #176B45 !important;
+}
+
+[data-theme="dark"] .ngis-quick-link-icon {
+  color: #94A3B8 !important;
+}
+
+[data-theme="dark"] .ngis-quick-link:hover .ngis-quick-link-icon {
+  color: #34D399 !important;
+}
+
+/* ── 10. User Profile Menu Panel (Matching Card 4 in Mockup) ───────────────── */
+.ngis-account-panel {
+  width: 280px !important;
+  right: 24px;
+  padding: 6px 0 !important;
+}
+
+.ngis-account-profile-header {
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+  padding: 14px 18px 12px 18px !important;
+  border-bottom: 1px solid #E2E8F0 !important;
+  margin-bottom: 4px !important;
+}
+
+[data-theme="dark"] .ngis-account-profile-header {
+  border-color: #334155 !important;
+}
+
+.ngis-account-header-avatar {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  flex-shrink: 0 !important;
+}
+
+.ngis-account-header-info {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  line-height: 1.25 !important;
+}
+
+.ngis-account-header-name {
+  font-family: var(--font-primary, 'Plus Jakarta Sans', sans-serif) !important;
+  font-size: 14.5px !important;
+  font-weight: 500 !important;
+  color: #1E293B !important;
+}
+
+[data-theme="dark"] .ngis-account-header-name {
+  color: #F8FAFC !important;
+}
+
+.ngis-account-header-role-badge {
+  display: inline-block !important;
+  font-family: var(--font-primary, 'Plus Jakarta Sans', sans-serif) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  color: #176B45 !important;
+  background: #EBF5EE !important;
+  border-radius: 9999px !important;
+  padding: 2px 8px !important;
+  margin-top: 3px !important;
+}
+
+[data-theme="dark"] .ngis-account-header-role-badge {
+  background: rgba(23, 107, 69, 0.3) !important;
+  color: #34D399 !important;
+}
+
+.ngis-account-header-meta {
+  font-family: var(--font-primary, 'Plus Jakarta Sans', sans-serif) !important;
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  color: #64748B !important;
+  margin-top: 4px !important;
+}
+
+[data-theme="dark"] .ngis-account-header-meta {
+  color: #94A3B8 !important;
+}
+
+.ngis-account-menu-body {
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 4px 6px !important;
+}
+
+.ngis-account-link {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 9px 12px !important;
+  border-radius: 8px !important;
+  font-family: var(--font-primary, 'Plus Jakarta Sans', sans-serif) !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  color: #1E293B !important;
+  text-decoration: none !important;
+  background: transparent !important;
+  transition: background-color 100ms ease, color 100ms ease !important;
+}
+
+.ngis-account-link:hover {
+  background: #F8FAFC !important;
+  color: #176B45 !important;
 }
 
 [data-theme="dark"] .ngis-account-link {
   color: #F8FAFC !important;
 }
 
-.ngis-account-link:hover {
-  background: #F1F5F9 !important;
-}
-
 [data-theme="dark"] .ngis-account-link:hover {
   background: #1E293B !important;
+  color: #34D399 !important;
 }
 
-.ngis-account-link.sign-out {
-  color: #EF4444 !important;
+.ngis-account-link-icon {
+  width: 20px !important;
+  height: 20px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #64748B !important;
+  flex-shrink: 0 !important;
+  background: transparent !important;
 }
 
-[data-theme="dark"] .ngis-account-link.sign-out {
-  color: #F87171 !important;
+.ngis-account-link:hover .ngis-account-link-icon {
+  color: #176B45 !important;
+}
+
+[data-theme="dark"] .ngis-account-link-icon {
+  color: #94A3B8 !important;
+}
+
+[data-theme="dark"] .ngis-account-link:hover .ngis-account-link-icon {
+  color: #34D399 !important;
 }
 
 .ngis-account-divider {
   height: 1px !important;
   background-color: #E2E8F0 !important;
-  margin: 6px 0 !important;
+  margin: 6px 8px !important;
 }
 
 [data-theme="dark"] .ngis-account-divider {
   background-color: #334155 !important;
 }
 
-/* ── 13. Elevate Navbar when Sidebar is Open on Mobile ─────────────────────── */
+.ngis-account-logout-btn {
+  color: #DC2626 !important;
+}
+
+.ngis-account-logout-btn .ngis-account-link-icon {
+  color: #DC2626 !important;
+}
+
+.ngis-account-logout-btn:hover {
+  background: #FEF2F2 !important;
+  color: #B91C1C !important;
+}
+
+[data-theme="dark"] .ngis-account-logout-btn:hover {
+  background: rgba(220, 38, 38, 0.15) !important;
+}
+
+/* ── 11. Elevate Navbar when Sidebar is Open on Mobile ─────────────────────── */
 body.sidebar-open .ngis-navbar {
   z-index: 1005 !important;
 }

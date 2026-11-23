@@ -20,7 +20,7 @@
     initials: 'SO'
   };
 
-  /* ── 2. Today's Classes Data (7 Periods) ── */
+  /* ── 2. Today's Classes Data (9 Periods) ── */
   var TODAY_CLASSES = [
     {
       id: 'cls-today-1',
@@ -91,6 +91,26 @@
       dept: 'Computer Science Department',
       active: false,
       room: 'ICT Lab 2'
+    },
+    {
+      id: 'cls-today-8',
+      time: '15:00 – 15:50',
+      subject: 'Mandarin Chinese',
+      gradeRoom: '12A · Room C105',
+      teacher: 'Ms. Li Wei',
+      dept: 'Chinese Language Department',
+      active: false,
+      room: 'Room C105'
+    },
+    {
+      id: 'cls-today-9',
+      time: '15:50 – 16:40',
+      subject: 'Law & Governance',
+      gradeRoom: '12A · Room B101',
+      teacher: 'Dr. Pichdara Pen',
+      dept: 'Social Sciences & Jurisprudence',
+      active: false,
+      room: 'Room B101'
     }
   ];
 
@@ -272,6 +292,149 @@
       points: '50 points',
       teacher: 'Ms. Sreynich',
       description: 'Field observation notes summary on urban secondary community outreach.'
+    },
+    {
+      id: 'overdue-5',
+      title: '8.1 & 8.2 ENG LL - Creative summative',
+      due: 'Oct 28, 11:00 AM (24d overdue)',
+      dueFull: 'Wednesday, Oct 28, 2026 at 11:00 AM',
+      course: 'IB MYP Language and Literature - English 8.2',
+      subject: 'English Language & Literature',
+      tags: ['Summative'],
+      status: 'Overdue',
+      points: '100 points',
+      teacher: 'Ms. Sarah Collins',
+      description: 'Original descriptive prose coursework based on chosen thematic stimuli.'
+    },
+    {
+      id: 'overdue-6',
+      title: '8.3 ENG LL - Creative task due',
+      due: 'Oct 25, 12:30 PM (27d overdue)',
+      dueFull: 'Sunday, Oct 25, 2026 at 12:30 PM',
+      course: 'IB MYP Language and Literature - English 8.2',
+      subject: 'English Language & Literature',
+      tags: ['Summative'],
+      status: 'Overdue',
+      points: '80 points',
+      teacher: 'Ms. Sarah Collins',
+      description: 'Creative short fiction draft incorporating stylistic devices and sensory imagery.'
+    },
+    {
+      id: 'overdue-7',
+      title: '8.2 Summative Opening Speeches',
+      due: 'Oct 20, 07:30 AM (32d overdue)',
+      dueFull: 'Tuesday, Oct 20, 2026 at 7:30 AM',
+      course: 'IB MYP Individuals and Societies 8.2',
+      subject: 'Individuals and Societies',
+      tags: ['Summative'],
+      status: 'Overdue',
+      points: '50 points',
+      teacher: 'Mr. David Miller',
+      description: 'Delegation speech outline advocating geopolitical water security in Southeast Asia.'
+    },
+    {
+      id: 'overdue-8',
+      title: 'Khmer Grade 8-9 Summative Assessment Crit. C & D',
+      due: 'Oct 15, 02:10 PM (37d overdue)',
+      dueFull: 'Thursday, Oct 15, 2026 at 2:10 PM',
+      course: 'IB MYP Language and Literature - Khmer 8/9',
+      subject: 'Khmer Language & Literature',
+      tags: ['Summative'],
+      status: 'Overdue',
+      points: '90 points',
+      teacher: 'Mrs. Kolap Seng',
+      description: 'Text analysis and critical thinking commentary on classical Khmer poetry.'
+    },
+    {
+      id: 'overdue-9',
+      title: 'Khmer Grade 8-9 Summative Assessment Crit. A & B',
+      due: 'Oct 10, 02:10 PM (42d overdue)',
+      dueFull: 'Saturday, Oct 10, 2026 at 2:10 PM',
+      course: 'IB MYP Language and Literature - Khmer 8/9',
+      subject: 'Khmer Language & Literature',
+      tags: ['Summative'],
+      status: 'Overdue',
+      points: '85 points',
+      teacher: 'Mrs. Kolap Seng',
+      description: 'Literary composition and reading comprehension evaluation.'
+    },
+    {
+      id: 'overdue-10',
+      title: 'Khmer Grade 8-9 Formative Assessment',
+      due: 'Oct 05, 02:00 PM (47d overdue)',
+      dueFull: 'Monday, Oct 05, 2026 at 2:00 PM',
+      course: 'IB MYP Language and Literature - Khmer 8/9',
+      subject: 'Khmer Language & Literature',
+      tags: ['Formative'],
+      status: 'Overdue',
+      points: '40 points',
+      teacher: 'Mrs. Kolap Seng',
+      description: 'Formative vocabulary exercises and grammar syntax worksheet.'
+    },
+    {
+      id: 'overdue-11',
+      title: 'Calculus Derivatives & Optimization Set',
+      due: 'Sep 29, 04:00 PM (53d overdue)',
+      dueFull: 'Tuesday, Sep 29, 2026 at 4:00 PM',
+      course: 'Mathematics 12A · Mr. Sovannarith Kim',
+      subject: 'Mathematics',
+      tags: ['Summative'],
+      status: 'Overdue',
+      points: '70 points',
+      teacher: 'Mr. Sovannarith Kim',
+      description: 'Differential calculus applications in physics velocity vectors and local extrema.'
+    },
+    {
+      id: 'overdue-12',
+      title: 'Chemical Stoichiometry & Gas Laws Problem Set',
+      due: 'Sep 24, 03:30 PM (58d overdue)',
+      dueFull: 'Thursday, Sep 24, 2026 at 3:30 PM',
+      course: 'Chemistry 12A · Dr. Sarah Jenkins',
+      subject: 'Chemistry',
+      tags: ['Summative'],
+      status: 'Overdue',
+      points: '65 points',
+      teacher: 'Dr. Sarah Jenkins',
+      description: 'Ideal gas law calculations and limiting reactant stoichiometric synthesis.'
+    },
+    {
+      id: 'overdue-13',
+      title: 'Data Structures Binary Tree Implementation',
+      due: 'Sep 18, 11:59 PM (64d overdue)',
+      dueFull: 'Friday, Sep 18, 2026 at 11:59 PM',
+      course: 'Computer Science 12A · Mr. Bunleap Sin',
+      subject: 'Computer Science',
+      tags: ['Summative'],
+      status: 'Overdue',
+      points: '100 points',
+      teacher: 'Mr. Bunleap Sin',
+      description: 'Implement AVL self-balancing tree search algorithms in Python with unit tests.'
+    },
+    {
+      id: 'overdue-14',
+      title: 'Modern World History Decolonization Case Study',
+      due: 'Sep 12, 05:00 PM (70d overdue)',
+      dueFull: 'Saturday, Sep 12, 2026 at 5:00 PM',
+      course: 'Social Studies 12A · Mr. David Miller',
+      subject: 'History',
+      tags: ['Summative'],
+      status: 'Overdue',
+      points: '60 points',
+      teacher: 'Mr. David Miller',
+      description: 'Primary source evaluation on Post-WWII Southeast Asian decolonization treaties.'
+    },
+    {
+      id: 'overdue-15',
+      title: 'Macroeconomics Monetary Policy Analysis',
+      due: 'Sep 05, 11:59 PM (77d overdue)',
+      dueFull: 'Saturday, Sep 05, 2026 at 11:59 PM',
+      course: 'Economics 12A · Dr. Pichdara Pen',
+      subject: 'Economics',
+      tags: ['Summative'],
+      status: 'Overdue',
+      points: '75 points',
+      teacher: 'Dr. Pichdara Pen',
+      description: 'Analyze central bank reserve requirement adjustments and inflation targeting.'
     }
   ];
 
@@ -326,6 +489,7 @@
       meta: '12A · Dr. Pichdara Pen',
       dept: 'Social Sciences & Jurisprudence',
       teacher: 'Dr. Pichdara Pen',
+      email: 'pichdara.pen@ngis.edu.kh',
       room: 'Room B101',
       icon3d: 'open-book.png',
       lessons: 14,
@@ -339,6 +503,7 @@
       meta: '12A · Ms. Sreynich',
       dept: 'Social Sciences Department',
       teacher: 'Ms. Sreynich',
+      email: 'sreynich.ch@ngis.edu.kh',
       room: 'Room B104',
       icon3d: 'business-report.png',
       lessons: 12,
@@ -352,6 +517,7 @@
       meta: '12A · Mr. James Miller',
       dept: 'English Language & Literature',
       teacher: 'Mr. James Miller',
+      email: 'james.miller@ngis.edu.kh',
       room: 'Room A302',
       icon3d: 'books.png',
       lessons: 18,
@@ -365,6 +531,7 @@
       meta: '12A · Mr. David Wilson',
       dept: 'Mathematics Department',
       teacher: 'Mr. David Wilson',
+      email: 'david.wilson@ngis.edu.kh',
       room: 'Room A203',
       icon3d: 'calculator.png',
       lessons: 20,
@@ -378,6 +545,7 @@
       meta: '12A · Mr. Chhem Sokha',
       dept: 'Khmer Studies Department',
       teacher: 'Mr. Chhem Sokha',
+      email: 'chhem.sokha@ngis.edu.kh',
       room: 'Room A302',
       icon3d: 'open-book.png',
       lessons: 16,
@@ -391,6 +559,7 @@
       meta: '12A · Ms. Li Wei',
       dept: 'Chinese Language Department',
       teacher: 'Ms. Li Wei',
+      email: 'li.wei@ngis.edu.kh',
       room: 'Room C105',
       icon3d: 'compass.png',
       lessons: 15,
@@ -424,32 +593,77 @@
   var DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
   /* ── 7. Render Today's Classes ── */
+  function isClassNow(cls, allCls) {
+    if (!cls || !cls.time) return !!(cls && cls.active);
+    try {
+      var parts = cls.time.split(/[–\-]/);
+      if (parts.length === 2) {
+        var startParts = parts[0].trim().split(':');
+        var endParts = parts[1].trim().split(':');
+        var startMins = parseInt(startParts[0], 10) * 60 + parseInt(startParts[1], 10);
+        var endMins = parseInt(endParts[0], 10) * 60 + parseInt(endParts[1], 10);
+        var now = new Date();
+        var nowMins = now.getHours() * 60 + now.getMinutes();
+
+        // Check if current time falls within this period
+        if (nowMins >= startMins && nowMins < endMins) {
+          return true;
+        }
+
+        // If current time matches ANY other class period in the schedule, this class is NOT now
+        if (allCls && allCls.length) {
+          for (var i = 0; i < allCls.length; i++) {
+            var other = allCls[i];
+            if (other === cls || !other.time) continue;
+            var op = other.time.split(/[–\-]/);
+            if (op.length === 2) {
+              var os = op[0].trim().split(':');
+              var oe = op[1].trim().split(':');
+              var osm = parseInt(os[0], 10) * 60 + parseInt(os[1], 10);
+              var oem = parseInt(oe[0], 10) * 60 + parseInt(oe[1], 10);
+              if (nowMins >= osm && nowMins < oem) {
+                return false;
+              }
+            }
+          }
+        }
+      }
+    } catch (e) {}
+    // If real time is outside school hours, respect dataset's active flag as fallback for demo/tests
+    return !!cls.active;
+  }
+
   function renderTodayClasses() {
     var container = document.getElementById('todayClassesList');
     if (!container) return;
 
     if (!TODAY_CLASSES.length) {
       container.innerHTML =
-        '<div class="workspace-empty-state">' +
-          '<img src="../../assets/images/icons-3d/empty-box.png" width="48" height="48" class="ngis-3d-icon" alt="No classes">' +
-          '<span>No scheduled classes for today.</span>' +
+        '<div class="workspace-empty-state" style="padding: 36px 16px; text-align: center;">' +
+          '<img src="../../assets/images/icons-3d/calendar.png" width="48" height="48" class="ngis-3d-icon" alt="No Classes" style="margin-bottom:8px; background: transparent !important;">' +
+          '<div style="font-size: 14px; font-weight: 500; color: var(--color-text, #29352E);">No Classes Scheduled</div>' +
+          '<p style="font-size: 12px; color: var(--color-text-secondary, #64746A); margin: 4px 0 0;">There are no academic periods scheduled for today.</p>' +
         '</div>';
       return;
     }
 
     container.innerHTML = TODAY_CLASSES.map(function (cls) {
+      var isNow = isClassNow(cls, TODAY_CLASSES);
+      var roomInfo = cls.gradeRoom || cls.room || '';
+      var nowBadge = isNow ? '<span class="workspace-class-now" aria-label="Current lesson">Now</span>' : '';
+      var activeClass = isNow ? ' is-active' : '';
+
       return (
-        '<div class="workspace-row workspace-row-preview is-preview" data-class-id="' + cls.id + '">' +
-          '<div class="workspace-row-left">' +
-            '<span class="workspace-row-time">' + cls.time + '</span>' +
-            '<span class="workspace-status-dot" aria-hidden="true"></span>' +
-            '<div class="workspace-row-info">' +
-              '<div class="workspace-row-heading">' + cls.subject + '</div>' +
-              '<div class="workspace-row-sub">' + cls.gradeRoom + '</div>' +
+        '<a href="student-timetable.html" class="workspace-row workspace-today-class-row' + activeClass + '" data-class-id="' + cls.id + '" title="View timetable for ' + (cls.subject || 'Class') + '">' +
+          '<span class="workspace-row-time workspace-class-time">' + (cls.time || '—') + '</span>' +
+          '<div class="workspace-row-info workspace-class-info">' +
+            '<div class="workspace-class-subject-row">' +
+              '<span class="workspace-row-heading workspace-class-subject">' + (cls.subject || 'Unassigned Period') + '</span>' +
+              nowBadge +
             '</div>' +
+            (roomInfo ? '<div class="workspace-row-sub workspace-class-room">' + roomInfo + '</div>' : '') +
           '</div>' +
-          '<span data-ngis-icon="chevronRight" class="workspace-row-chevron" aria-hidden="true"></span>' +
-        '</div>'
+        '</a>'
       );
     }).join('');
 
@@ -457,6 +671,8 @@
       window.NGIS.hydrateIcons(container);
     }
   }
+  window.TODAY_CLASSES = TODAY_CLASSES;
+  window.renderTodayClasses = renderTodayClasses;
 
   /* ── 8. Render Tasks & Deadlines (ManageBac-inspired) ── */
   function renderUpcomingAssignments() {
@@ -604,6 +820,137 @@
     });
   }
 
+  /* ── Teacher Profile Popover (ManageBac Pattern: Only Email and Name) ── */
+  var currentPopoverTrigger = null;
+
+  function ensureTeacherPopover() {
+    var popover = document.getElementById('wsTeacherPopover');
+    var backdrop = document.getElementById('wsTeacherPopoverBackdrop');
+
+    if (!backdrop) {
+      backdrop = document.createElement('div');
+      backdrop.id = 'wsTeacherPopoverBackdrop';
+      backdrop.className = 'workspace-popover-backdrop';
+      backdrop.style.display = 'none';
+      document.body.appendChild(backdrop);
+
+      backdrop.addEventListener('click', closeTeacherProfilePopover);
+    }
+
+    if (!popover) {
+      popover = document.createElement('div');
+      popover.id = 'wsTeacherPopover';
+      popover.className = 'workspace-teacher-popover';
+      popover.setAttribute('role', 'dialog');
+      popover.setAttribute('aria-modal', 'true');
+      popover.setAttribute('aria-label', 'Teacher Profile');
+      popover.style.display = 'none';
+      document.body.appendChild(popover);
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && popover.style.display !== 'none') {
+          closeTeacherProfilePopover();
+        }
+      });
+
+      window.addEventListener('resize', function () {
+        if (popover.style.display !== 'none' && currentPopoverTrigger) {
+          positionTeacherPopover(popover, currentPopoverTrigger);
+        }
+      });
+      window.addEventListener('scroll', function () {
+        if (popover.style.display !== 'none' && currentPopoverTrigger) {
+          positionTeacherPopover(popover, currentPopoverTrigger);
+        }
+      }, { passive: true });
+    }
+
+    return { popover: popover, backdrop: backdrop };
+  }
+
+  function positionTeacherPopover(popoverEl, triggerEl) {
+    if (!triggerEl) return;
+    var rect = triggerEl.getBoundingClientRect();
+    var popWidth = 260;
+    var popHeight = 170;
+    var viewportWidth = window.innerWidth;
+    var viewportHeight = window.innerHeight;
+
+    if (viewportWidth <= 640) {
+      popoverEl.style.position = 'fixed';
+      popoverEl.style.top = '50%';
+      popoverEl.style.left = '50%';
+      popoverEl.style.transform = 'translate(-50%, -50%)';
+    } else {
+      popoverEl.style.position = 'absolute';
+      popoverEl.style.transform = 'none';
+
+      var top = rect.bottom + window.scrollY + 8;
+      var left = rect.left + window.scrollX - (popWidth / 2) + (rect.width / 2);
+
+      // Clamp horizontally to stay inside viewport
+      if (left + popWidth > viewportWidth - 16) {
+        left = viewportWidth - popWidth - 16;
+      }
+      if (left < 16) {
+        left = 16;
+      }
+
+      // If bottom exceeds viewport, position above trigger
+      if (rect.bottom + popHeight + 16 > viewportHeight && rect.top - popHeight - 16 > 0) {
+        top = rect.top + window.scrollY - popHeight - 8;
+      }
+
+      popoverEl.style.top = top + 'px';
+      popoverEl.style.left = left + 'px';
+    }
+  }
+
+  function openTeacherProfilePopover(cls, triggerEl) {
+    if (!cls) return;
+    var els = ensureTeacherPopover();
+    var popover = els.popover;
+    var backdrop = els.backdrop;
+    currentPopoverTrigger = triggerEl;
+
+    var initials = (cls.teacher || 'T').split(' ').map(function(w){return w[0];}).filter(Boolean).slice(-2).join('').toUpperCase();
+    var email = cls.email || 'faculty@ngis.edu.kh';
+
+    popover.innerHTML =
+      '<button type="button" class="workspace-teacher-popover-close" id="wsTeacherPopoverClose" aria-label="Close profile">' +
+        '<span data-ngis-icon="close"></span>' +
+      '</button>' +
+      '<div class="workspace-teacher-popover-avatar">' + initials + '</div>' +
+      '<div class="workspace-teacher-popover-name">' + cls.teacher + '</div>' +
+      '<a href="mailto:' + email + '" class="workspace-teacher-popover-email" title="Send email to ' + cls.teacher + '">' + email + '</a>';
+
+    popover.style.display = 'block';
+    backdrop.style.display = 'block';
+
+    positionTeacherPopover(popover, triggerEl);
+
+    var closeBtn = popover.querySelector('#wsTeacherPopoverClose');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', closeTeacherProfilePopover);
+      closeBtn.focus();
+    }
+
+    if (window.NGIS && typeof window.NGIS.hydrateIcons === 'function') {
+      window.NGIS.hydrateIcons(popover);
+    }
+  }
+
+  function closeTeacherProfilePopover() {
+    var popover = document.getElementById('wsTeacherPopover');
+    var backdrop = document.getElementById('wsTeacherPopoverBackdrop');
+    if (popover) popover.style.display = 'none';
+    if (backdrop) backdrop.style.display = 'none';
+    if (currentPopoverTrigger && typeof currentPopoverTrigger.focus === 'function') {
+      currentPopoverTrigger.focus();
+    }
+    currentPopoverTrigger = null;
+  }
+
   /* ── 10. Render My Classes (ManageBac Image 2 Full-Width Style) ── */
   function renderMyClasses() {
     var container = document.getElementById('myClassesList');
@@ -638,23 +985,16 @@
             '</div>' +
           '</div>' +
           '<div class="workspace-class-right">' +
-            '<div class="workspace-class-teacher" title="' + cls.teacher + '">' +
-              '<div class="workspace-teacher-avatar">' + initials + '</div>' +
+            '<div class="workspace-class-teacher">' +
+              '<button type="button" class="workspace-teacher-avatar-btn" data-action="open-teacher-profile" data-class-code="' + cls.code + '" title="View ' + cls.teacher + ' profile" aria-label="View ' + cls.teacher + ' profile">' +
+                '<div class="workspace-teacher-avatar">' + initials + '</div>' +
+              '</button>' +
               '<span class="workspace-teacher-name">' + cls.teacher + '</span>' +
             '</div>' +
             '<div class="workspace-class-actions">' +
-              '<a href="student-notifications.html" class="workspace-class-icon-btn" title="Message ' + cls.teacher + '" aria-label="Message ' + cls.teacher + '">' +
+              '<a href="mailto:' + (cls.email || 'teacher@ngis.edu.kh') + '" class="workspace-class-icon-btn" title="Email ' + cls.teacher + '" aria-label="Email ' + cls.teacher + '">' +
                 '<span data-ngis-icon="mail"></span>' +
               '</a>' +
-              '<a href="student-lessons.html?class=' + encodeURIComponent(cls.code) + '" class="workspace-class-pill-btn" title="View Units & Lessons">' +
-                '<span>Units</span> <span data-ngis-icon="chevronDown" style="font-size:12px;"></span>' +
-              '</a>' +
-              '<a href="student-assignments.html?class=' + encodeURIComponent(cls.code) + '" class="workspace-class-pill-btn" title="View Class Tasks">' +
-                '<span>Tasks</span> <span data-ngis-icon="chevronDown" style="font-size:12px;"></span>' +
-              '</a>' +
-              '<button type="button" class="workspace-class-icon-btn" data-action="open-detail" title="Class Overview" aria-label="Class Overview">' +
-                '<span data-ngis-icon="more"></span>' +
-              '</button>' +
             '</div>' +
           '</div>' +
         '</div>'
@@ -670,8 +1010,33 @@
         var found = MY_CLASSES.find(function (c) { return c.code === code; });
         if (found) openClassDetailModal(found);
       });
+      btn.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          var row = btn.closest('.workspace-class-row');
+          if (!row) return;
+          var code = row.getAttribute('data-class-code');
+          var found = MY_CLASSES.find(function (c) { return c.code === code; });
+          if (found) openClassDetailModal(found);
+        }
+      });
     });
+
+    container.querySelectorAll('[data-action="open-teacher-profile"]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var code = btn.getAttribute('data-class-code');
+        var found = MY_CLASSES.find(function (c) { return c.code === code; });
+        if (found) openTeacherProfilePopover(found, btn);
+      });
+    });
+
+    if (window.NGIS && typeof window.NGIS.hydrateIcons === 'function') {
+      window.NGIS.hydrateIcons(container);
+    }
   }
+  window.TODAY_CLASSES = TODAY_CLASSES;
+  window.renderTodayClasses = renderTodayClasses;
 
   /* ── 11. Render Weekly Calendar & Navigation ── */
   function getStartOfWeek(date, offsetWeeks) {
@@ -892,7 +1257,7 @@
       '</div>';
 
     var foot =
-      '<button type="button" class="workspace-btn-primary" onclick="alert(\'Assignment submitted successfully!\'); document.getElementById(\'wsModalOverlay\').classList.remove(\'is-open\');"><span data-ngis-icon="checkCircle"></span>Submit Coursework</button>' +
+      '<button type="button" class="workspace-btn-primary" onclick="handleAssignmentSubmit(\'' + asg.id + '\')"><span data-ngis-icon="checkCircle"></span>Submit Coursework</button>' +
       '<button type="button" class="workspace-btn-secondary" onclick="document.getElementById(\'wsModalOverlay\').classList.remove(\'is-open\');">Cancel</button>';
 
     openModal(title, body, foot);
@@ -985,23 +1350,100 @@
   }
 
   /* ── 13. Event Listeners & Wire-up ── */
+  function updateOverdueTabCount() {
+    var overdueBtn = document.querySelector('.workspace-task-tab[data-task-tab="overdue"]');
+    if (overdueBtn) {
+      var count = (typeof OVERDUE_TASKS !== 'undefined' && OVERDUE_TASKS) ? OVERDUE_TASKS.length : 15;
+      overdueBtn.textContent = 'Overdue (' + count + ')';
+    }
+  }
+
+  window.handleAssignmentSubmit = function (taskId) {
+    var odIdx = OVERDUE_TASKS.findIndex(function (t) { return t.id === taskId; });
+    if (odIdx !== -1) {
+      OVERDUE_TASKS.splice(odIdx, 1);
+      updateOverdueTabCount();
+    }
+    var ucIdx = UPCOMING_TASKS.findIndex(function (t) { return t.id === taskId; });
+    if (ucIdx !== -1) {
+      UPCOMING_TASKS.splice(ucIdx, 1);
+    }
+    renderUpcomingAssignments();
+    if (window.toast) {
+      window.toast('Coursework submitted successfully!', 'success');
+    } else {
+      alert('Coursework submitted successfully!');
+    }
+    var overlay = document.getElementById('wsModalOverlay');
+    if (overlay) overlay.classList.remove('is-open');
+  };
+
   function setupTaskTabsControls() {
-    var tabBtns = document.querySelectorAll('.workspace-task-tab');
+    var tabsContainer = document.querySelector('.workspace-tasks-tabs');
+    var tabBtns = Array.prototype.slice.call(document.querySelectorAll('.workspace-task-tab'));
+    var panel = document.getElementById('upcomingAssignmentsList');
+
+    function selectTab(btn, shouldFocus) {
+      if (!btn) return;
+      var selected = btn.getAttribute('data-task-tab');
+      if (!selected) return;
+
+      currentTaskTab = selected;
+
+      tabBtns.forEach(function (b) {
+        var isCur = b === btn;
+        b.classList.toggle('active', isCur);
+        b.setAttribute('aria-selected', isCur ? 'true' : 'false');
+        b.setAttribute('tabindex', isCur ? '0' : '-1');
+      });
+
+      if (panel) {
+        var labelId = btn.id || ('taskTab' + selected.charAt(0).toUpperCase() + selected.slice(1));
+        panel.setAttribute('aria-labelledby', labelId);
+      }
+
+      if (shouldFocus) {
+        btn.focus();
+      }
+
+      renderUpcomingAssignments();
+    }
+
     tabBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var selected = this.getAttribute('data-task-tab');
-        if (!selected || selected === currentTaskTab) return;
-        currentTaskTab = selected;
-
-        tabBtns.forEach(function (b) {
-          var isCur = b.getAttribute('data-task-tab') === selected;
-          b.classList.toggle('active', isCur);
-          b.setAttribute('aria-selected', isCur ? 'true' : 'false');
-        });
-
-        renderUpcomingAssignments();
+        selectTab(this, false);
       });
     });
+
+    // Keyboard arrow navigation (ArrowLeft, ArrowRight, Home, End)
+    if (tabsContainer) {
+      tabsContainer.addEventListener('keydown', function (e) {
+        var focused = document.activeElement;
+        var idx = tabBtns.indexOf(focused);
+        if (idx === -1) return;
+
+        var nextIdx = -1;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          nextIdx = (idx + 1) % tabBtns.length;
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          nextIdx = (idx - 1 + tabBtns.length) % tabBtns.length;
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          nextIdx = 0;
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          nextIdx = tabBtns.length - 1;
+        }
+
+        if (nextIdx !== -1 && tabBtns[nextIdx]) {
+          selectTab(tabBtns[nextIdx], true);
+        }
+      });
+    }
+
+    updateOverdueTabCount();
   }
 
   function setupCalendarControls() {
@@ -1074,6 +1516,8 @@
     openClassModal: openClassDetailModal,
     openAssignmentModal: openAssignmentModal,
     openAnnouncementModal: openAnnouncementModal,
+    openTeacherProfile: openTeacherProfilePopover,
+    closeTeacherProfile: closeTeacherProfilePopover,
     openTaskDetail: function (taskId) {
       var all = UPCOMING_TASKS.concat(PAST_TASKS).concat(OVERDUE_TASKS);
       var found = all.find(function (t) { return t.id === taskId; });

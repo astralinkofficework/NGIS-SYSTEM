@@ -151,9 +151,24 @@ body.student-workspace-page {
 }
 
 @media (max-width: 900px) {
-  .workspace-search-wrap {
-    display: none;
+  .workspace-topbar {
+    flex-wrap: wrap;
+    gap: 8px;
   }
+  .workspace-brand-link {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .workspace-brand-logo { max-width: 100%; }
+  .workspace-search-wrap {
+    order: 1;
+    flex: 1 0 100%;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    min-height: 44px;
+  }
+  .workspace-search-kbd { display: none; }
 }
 
 /* Topbar Right Controls */
@@ -261,6 +276,25 @@ body.student-workspace-page {
   flex: 1;
   min-width: 0;
   z-index: 2;
+  padding-left: 24px;
+}
+
+@media (max-width: 1024px) {
+  .workspace-hero-text {
+    padding-left: 22px;
+  }
+}
+
+@media (max-width: 768px) {
+  .workspace-hero-text {
+    padding-left: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .workspace-hero-text {
+    padding-left: 16px;
+  }
 }
 
 .workspace-hero-date {
@@ -460,87 +494,209 @@ body.student-workspace-page {
   opacity: 0.85;
 }
 
-/* Item Rows */
+/* Item Rows - Interactive & Tactile Micro-Interactions */
 .workspace-row {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 12px;
+  padding: 10px 14px;
   border-radius: 8px;
   text-decoration: none;
   color: inherit;
-  transition: background 0.15s ease;
+  transition: background-color 0.18s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.18s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.12s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.18s cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
-  border-bottom: 1px solid #F8FAFC;
+  border-bottom: 1px solid #F1F5F2;
+  border-left: 3px solid transparent;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
 }
 
 .workspace-row:last-child {
   border-bottom: none;
 }
 
-.workspace-row:hover {
-  background: var(--ngis-surface-canvas);
+/* ── Today's Classes & Schedule Rows (Clean Academic Timetable) ─────── */
+#todayClassesList {
+  display: flex;
+  flex-direction: column;
 }
 
-.workspace-row.is-preview,
-.workspace-row-preview {
-  cursor: default;
-}
-
-.workspace-row.is-preview:hover,
-.workspace-row-preview:hover {
-  background: transparent;
-}
-
-.workspace-row-left {
+#todayClassesList .workspace-today-class-row,
+#todayClassesList .workspace-row,
+.workspace-today-class-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-width: 0;
-  flex: 1;
+  gap: 16px;
+  padding: 10px 14px;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid #F1F5F2 !important;
+  border-left: none !important;
+  box-shadow: none !important;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  box-sizing: border-box;
+  min-height: 52px;
+  transition: background-color 0.12s ease;
+  user-select: none;
+  border-radius: 0;
 }
 
+#todayClassesList .workspace-today-class-row:last-child,
+#todayClassesList .workspace-row:last-child,
+.workspace-today-class-row:last-child {
+  border-bottom: none !important;
+}
+
+/* Subtle Row Hover State */
+html body #todayClassesList .workspace-today-class-row:hover,
+html body #todayClassesList .workspace-row:hover,
+html body .workspace-today-class-row:hover {
+  background-color: rgba(0, 0, 0, 0.02) !important;
+  border-left: none !important;
+  box-shadow: none !important;
+}
+
+html body #todayClassesList .workspace-today-class-row:hover .workspace-class-subject,
+html body #todayClassesList .workspace-today-class-row:hover .workspace-row-heading {
+  color: #176B45 !important;
+}
+
+html body #todayClassesList .workspace-today-class-row:hover .workspace-class-time,
+html body #todayClassesList .workspace-today-class-row:hover .workspace-row-time {
+  color: #1A202C !important;
+}
+
+/* Active Press & Keyboard Focus */
+html body #todayClassesList .workspace-today-class-row:active,
+html body #todayClassesList .workspace-row:active,
+html body .workspace-today-class-row:active {
+  background-color: rgba(0, 0, 0, 0.04) !important;
+  border-left: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+html body #todayClassesList .workspace-today-class-row:focus-visible,
+html body #todayClassesList .workspace-row:focus-visible,
+html body .workspace-today-class-row:focus-visible {
+  outline: 2px solid rgba(23, 107, 69, 0.35);
+  outline-offset: -2px;
+  background-color: rgba(0, 0, 0, 0.02) !important;
+  border-left: none !important;
+  box-shadow: none !important;
+}
+
+/* Time column - aligned consistently on the left */
+.workspace-class-time,
 .workspace-row-time {
   font-size: 12px;
-  color: var(--ngis-text-muted);
+  color: var(--ngis-text-muted, #64746A);
   font-weight: 400;
   white-space: nowrap;
   width: 86px;
+  min-width: 86px;
+  max-width: 86px;
   flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  transition: color 0.12s ease;
 }
 
-.workspace-status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #16A34A;
-  flex-shrink: 0;
-}
-
+/* Class details column - right side */
+.workspace-class-info,
 .workspace-row-info {
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+  flex: 1;
 }
 
+.workspace-class-subject-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.workspace-class-subject,
 .workspace-row-heading {
   font-size: 13.5px;
   font-weight: 500;
-  color: var(--ngis-text-main);
+  color: var(--ngis-text-main, #29352E);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  min-width: 0;
+  line-height: 1.35;
+  transition: color 0.12s ease;
 }
 
+.workspace-class-room,
 .workspace-row-sub {
   font-size: 11.5px;
-  color: var(--ngis-text-muted);
+  color: var(--ngis-text-muted, #64746A);
   font-weight: 400;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  line-height: 1.35;
+}
+
+/* "Now" status text - clean text label, no badge, no colored background */
+.workspace-class-now {
+  font-size: 11px;
+  font-weight: 500;
+  color: #176B45;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  margin-left: auto;
+  flex-shrink: 0;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Dark Theme Support */
+[data-theme="dark"] #todayClassesList .workspace-today-class-row,
+[data-theme="dark"] #todayClassesList .workspace-row,
+[data-theme="dark"] .workspace-today-class-row {
+  border-bottom-color: rgba(255, 255, 255, 0.06) !important;
+}
+[data-theme="dark"] html body #todayClassesList .workspace-today-class-row:hover,
+[data-theme="dark"] html body #todayClassesList .workspace-row:hover,
+[data-theme="dark"] html body .workspace-today-class-row:hover {
+  background-color: rgba(255, 255, 255, 0.03) !important;
+}
+[data-theme="dark"] html body #todayClassesList .workspace-today-class-row:hover .workspace-class-subject,
+[data-theme="dark"] html body #todayClassesList .workspace-today-class-row:hover .workspace-row-heading {
+  color: #34D399 !important;
+}
+[data-theme="dark"] .workspace-class-time,
+[data-theme="dark"] .workspace-row-time {
+  color: #94A3B8;
+}
+[data-theme="dark"] .workspace-class-subject,
+[data-theme="dark"] .workspace-row-heading {
+  color: #F1F5F9;
+}
+[data-theme="dark"] .workspace-class-room,
+[data-theme="dark"] .workspace-row-sub {
+  color: #94A3B8;
+}
+[data-theme="dark"] .workspace-class-now {
+  color: #34D399;
 }
 
 .workspace-row-badge {
@@ -1123,6 +1279,26 @@ body.student-workspace-page {
   gap: 8px;
 }
 
+.workspace-teacher-avatar-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  outline-offset: 2px;
+  transition: transform 0.15s ease;
+}
+
+.workspace-teacher-avatar-btn:hover .workspace-teacher-avatar,
+.workspace-teacher-avatar-btn:focus-visible .workspace-teacher-avatar {
+  border-color: var(--ngis-brand-forest, #176B45);
+  box-shadow: 0 0 0 2px rgba(23, 107, 69, 0.2);
+  transform: scale(1.05);
+}
+
 .workspace-teacher-avatar {
   width: 28px;
   height: 28px;
@@ -1136,6 +1312,7 @@ body.student-workspace-page {
   justify-content: center;
   flex-shrink: 0;
   border: 1px solid #E2E8F0;
+  transition: all 0.15s ease;
 }
 
 .workspace-teacher-name {
@@ -1193,19 +1370,177 @@ body.student-workspace-page {
   color: var(--ngis-brand-forest, #176B45);
 }
 
+/* ── Teacher Profile Floating Popover (ManageBac Pattern: Only Email & Name) ── */
+.workspace-popover-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.workspace-teacher-popover {
+  position: absolute;
+  z-index: 9999;
+  width: 260px;
+  background: #FFFFFF;
+  border: 1px solid var(--ngis-border-subtle, #E2E8F0);
+  border-radius: 12px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+  padding: 22px 18px 20px 18px;
+  text-align: center;
+  box-sizing: border-box;
+  animation: wsPopoverFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes wsPopoverFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.workspace-teacher-popover-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: var(--ngis-text-muted, #64748B);
+  cursor: pointer;
+  padding: 0;
+  font-size: 14px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.workspace-teacher-popover-close:hover {
+  background: #F1F5F9;
+  color: var(--ngis-text-main, #0F172A);
+}
+
+.workspace-teacher-popover-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #F1F5F9;
+  color: #334155;
+  font-size: 18px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px auto;
+  border: 2px solid #E2E8F0;
+}
+
+.workspace-teacher-popover-name {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ngis-text-main, #0F172A);
+  margin-bottom: 6px;
+  line-height: 1.3;
+}
+
+.workspace-teacher-popover-email {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ngis-brand-forest, #176B45);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  display: block;
+  word-break: break-all;
+  line-height: 1.4;
+  transition: color 0.15s ease;
+}
+
+.workspace-teacher-popover-email:hover {
+  color: #0F5132;
+}
+
+@media (max-width: 640px) {
+  .workspace-popover-backdrop {
+    background: rgba(15, 23, 42, 0.35);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+  }
+  .workspace-teacher-popover {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    width: calc(100vw - 32px) !important;
+    max-width: 280px !important;
+    animation: wsPopoverFadeInMobile 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes wsPopoverFadeInMobile {
+    from {
+      opacity: 0;
+      transform: translate(-50%, -46%) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+  }
+}
+
+/* Dark Theme Support */
+[data-theme="dark"] .workspace-teacher-popover {
+  background: #1E293B;
+  border-color: #334155;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+}
+[data-theme="dark"] .workspace-teacher-popover-avatar {
+  background: #0F172A;
+  color: #E2E8F0;
+  border-color: #334155;
+}
+[data-theme="dark"] .workspace-teacher-popover-name {
+  color: #F8FAFC;
+}
+[data-theme="dark"] .workspace-teacher-popover-email {
+  color: #34D399;
+}
+[data-theme="dark"] .workspace-teacher-popover-close {
+  color: #94A3B8;
+}
+[data-theme="dark"] .workspace-teacher-popover-close:hover {
+  background: #334155;
+  color: #FFFFFF;
+}
+
 @media (max-width: 768px) {
   .workspace-class-row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     padding: 12px 10px;
   }
   .workspace-class-right {
-    width: 100%;
-    justify-content: space-between;
-    flex-wrap: wrap;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
     gap: 8px;
   }
+  .workspace-teacher-name {
+    display: inline-block;
+    max-width: 120px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 480px) {
   .workspace-teacher-name {
     display: none;
   }
