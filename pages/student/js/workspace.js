@@ -654,7 +654,7 @@
       var activeClass = isNow ? ' is-active' : '';
 
       return (
-        '<a href="student-timetable.html" class="workspace-row workspace-today-class-row' + activeClass + '" data-class-id="' + cls.id + '" title="View timetable for ' + (cls.subject || 'Class') + '">' +
+        '<div class="workspace-row workspace-today-class-row' + activeClass + '" data-class-id="' + cls.id + '">' +
           '<span class="workspace-row-time workspace-class-time">' + (cls.time || '—') + '</span>' +
           '<div class="workspace-row-info workspace-class-info">' +
             '<div class="workspace-class-subject-row">' +
@@ -663,7 +663,7 @@
             '</div>' +
             (roomInfo ? '<div class="workspace-row-sub workspace-class-room">' + roomInfo + '</div>' : '') +
           '</div>' +
-        '</a>'
+        '</div>'
       );
     }).join('');
 
@@ -980,15 +980,15 @@
           '<div class="workspace-class-left">' +
             '<div class="workspace-class-icon">' + iconHtml + '</div>' +
             '<div class="workspace-class-info">' +
-              '<h4 class="workspace-class-title" data-action="open-detail" role="button" tabindex="0">' + cls.name + ' · 12A (Grade 12)</h4>' +
+              '<h4 class="workspace-class-title">' + cls.name + ' · 12A (Grade 12)</h4>' +
               '<div class="workspace-class-sub">' + cls.code + ' · ' + (cls.dept || 'Academic Core') + ' · ' + (cls.room || 'Hall A') + '</div>' +
             '</div>' +
           '</div>' +
           '<div class="workspace-class-right">' +
             '<div class="workspace-class-teacher">' +
-              '<button type="button" class="workspace-teacher-avatar-btn" data-action="open-teacher-profile" data-class-code="' + cls.code + '" title="View ' + cls.teacher + ' profile" aria-label="View ' + cls.teacher + ' profile">' +
+              '<div class="workspace-teacher-avatar-wrap">' +
                 '<div class="workspace-teacher-avatar">' + initials + '</div>' +
-              '</button>' +
+              '</div>' +
               '<span class="workspace-teacher-name">' + cls.teacher + '</span>' +
             '</div>' +
             '<div class="workspace-class-actions">' +
@@ -1000,36 +1000,6 @@
         '</div>'
       );
     }).join('');
-
-    container.querySelectorAll('[data-action="open-detail"]').forEach(function (btn) {
-      btn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        var row = btn.closest('.workspace-class-row');
-        if (!row) return;
-        var code = row.getAttribute('data-class-code');
-        var found = MY_CLASSES.find(function (c) { return c.code === code; });
-        if (found) openClassDetailModal(found);
-      });
-      btn.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          var row = btn.closest('.workspace-class-row');
-          if (!row) return;
-          var code = row.getAttribute('data-class-code');
-          var found = MY_CLASSES.find(function (c) { return c.code === code; });
-          if (found) openClassDetailModal(found);
-        }
-      });
-    });
-
-    container.querySelectorAll('[data-action="open-teacher-profile"]').forEach(function (btn) {
-      btn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        var code = btn.getAttribute('data-class-code');
-        var found = MY_CLASSES.find(function (c) { return c.code === code; });
-        if (found) openTeacherProfilePopover(found, btn);
-      });
-    });
 
     if (window.NGIS && typeof window.NGIS.hydrateIcons === 'function') {
       window.NGIS.hydrateIcons(container);

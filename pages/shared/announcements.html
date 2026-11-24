@@ -5,6 +5,10 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <title>NGIS — Announcements</title>
+
+<!-- Tailwind CSS v3 with Plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -15,6 +19,37 @@
 <link rel="stylesheet" href="../../assets/css/navbar.css?v=2.0">
 <link rel="stylesheet" href="../../assets/css/announcements.css">
 <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet">
+
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          khmer: ['"Kantumruy Pro"', 'sans-serif'],
+          serif: ['Merriweather', 'Georgia', 'serif'],
+        },
+        colors: {
+          ngis: {
+            50: '#f0fdf4',
+            100: '#dcfce7',
+            200: '#bbf7d0',
+            600: '#16a34a',
+            700: '#15803d',
+            800: '#166534',
+            900: '#0F5132',
+            950: '#062d1c',
+          },
+          brand: {
+            400: '#176B45',
+            900: '#0F5132',
+          }
+        }
+      }
+    }
+  };
+</script>
 <script>try{document.documentElement.setAttribute('data-theme','light');localStorage.setItem('ngis-theme','light');}catch(e){}</script>
 <link rel="stylesheet" href="../../assets/css/interactions.css">
 <link rel="stylesheet" href="../../assets/css/design-system.css">
@@ -66,14 +101,15 @@
 
       <!-- Editorial Controls Bar (Search, Summary, Sort, Manage) -->
       <div class="ann-controls-bar flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-xl border border-slate-200 shadow-xs mb-8">
-        <div class="relative flex-1 max-w-lg">
-          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-            <span data-ngis-icon="search"></span>
-          </span>
-          <input type="text" id="annSearch" class="w-full pl-10 pr-12 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white transition-all font-normal" placeholder="Search dispatches, circulars, or keywords..." autocomplete="off" aria-label="Search">
-          <span class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[11px] font-medium text-slate-400">⌘K</span>
+        <div class="ngis-search flex-1 max-w-lg">
+          <span class="ngis-search-icon" data-ngis-icon="search" aria-hidden="true"></span>
+          <input type="search" id="annSearch" class="ngis-search-input" placeholder="Search dispatches, circulars, or keywords..." autocomplete="off" aria-label="Search dispatches, circulars, or keywords">
+          <button type="button" class="ngis-search-clear" id="annClearSearch" aria-label="Clear search" title="Clear search">
+            <span data-ngis-icon="close"></span>
+          </button>
+          <kbd class="ngis-search-kbd">⌘K</kbd>
         </div>
-        <div class="flex items-center gap-3 self-end md:self-auto shrink-0">
+        <div class="ann-controls-actions flex items-center gap-3 self-end md:self-auto shrink-0">
           <div class="hidden sm:flex items-center text-xs text-slate-500 font-normal px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg" id="annFilterSummary">
             <span>All Campuses</span>
             <span class="mx-2 text-slate-300">•</span>
@@ -668,7 +704,7 @@ function renderHero(feat, sec1, sec2) {
 function renderHeroSec(a) {
   if (!a) return '';
   var cfg = CATS[a.category] || {};
-  return '<article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition-shadow group cursor-pointer flex flex-col sm:flex-row h-[calc(50%-12px)]" onclick="openArticle('+a.id+')">' +
+  return '<article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition-shadow group cursor-pointer flex flex-col sm:flex-row h-auto lg:h-[calc(50%-12px)]" onclick="openArticle('+a.id+')">' +
     '<div class="w-full sm:w-48 aspect-video sm:aspect-square overflow-hidden bg-slate-900 shrink-0 relative">' +
       '<img alt="'+esc(a.title)+'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" src="'+a.img+'" loading="eager">' +
       '<div class="absolute top-3 left-3">' +

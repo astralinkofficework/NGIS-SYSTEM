@@ -41,6 +41,17 @@
     avatarSm:  'https://images.pexels.com/photos/3785079/pexels-photo-3785079.jpeg?auto=compress&cs=tinysrgb&w=80',
   };
 
+  try {
+    var _storedUser = localStorage.getItem('ngis_user');
+    if (_storedUser) {
+      var _parsed = JSON.parse(_storedUser);
+      if (_parsed && _parsed.avatar) {
+        STUDENT.avatar = _parsed.avatar;
+        STUDENT.avatarSm = _parsed.avatar;
+      }
+    }
+  } catch (e) {}
+
   var notifLink     = 'student-notifications.html';
 
   /* ── Live date ── */
@@ -117,6 +128,14 @@
   var heroGreeting = C.greeting || C.subtitle || defaultInfo.greeting;
   var heroDate = C.date || dateStr;
 
+  /* ── Safeguard: Forbidden hero pages ── */
+  var NO_HERO_BODY_PAGES = ['student-assignments.html', 'student-timetable.html', 'lessons.html', 'student-calendar.html'];
+  if (NO_HERO_BODY_PAGES.indexOf(currFile) !== -1) {
+    var ph = document.getElementById('heroBanner');
+    if (ph) ph.remove();
+    return;
+  }
+
   /* ── Build HTML ── */
   var shouldShowHeroBody = C.showHeroBody !== false;
   var html =
@@ -157,7 +176,7 @@
 
           '<div class="htb-profile-chip" id="htbProfile" role="button" tabindex="0" aria-label="Account menu" aria-haspopup="true" aria-expanded="false">' +
             '<div class="htb-chip-avatar-wrap">' +
-              '<img class="htb-chip-avatar" src="../../assets/images/dashboard-student-portrait.jpg" alt="' + STUDENT.name + '">' +
+              '<img class="htb-chip-avatar" src="' + (STUDENT.avatarSm || '../../assets/images/dashboard-student-portrait.jpg') + '" alt="' + STUDENT.name + '">' +
               '<span class="htb-chip-pip" aria-label="Online"></span>' +
             '</div>' +
             '<div class="htb-chip-text">' +

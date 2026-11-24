@@ -339,7 +339,13 @@
   if (C.showHeroBody === false || (activeRole === 'admin' && C.showHeroBody !== true) || (filename === 'admin.html' && C.showHeroBody !== true)) {
     isMainPage = false;
   }
+  // Pages where hero-body is explicitly forbidden by user directive
+  var NO_HERO_BODY_PAGES = ['student-assignments.html', 'student-timetable.html', 'lessons.html', 'student-calendar.html'];
   var placeholder = document.getElementById('heroBanner');
+  if (NO_HERO_BODY_PAGES.indexOf(filename) !== -1 || NO_HERO_BODY_PAGES.indexOf(fileOnly) !== -1) {
+    if (placeholder) placeholder.remove();
+    return;
+  }
   var hasMobileAppbar = Boolean(document.querySelector('.mobile-appbar, div[class*="md:hidden"] [data-action="toggle-sidebar"], header[class*="md:hidden"]'));
   var hasLgMobileHeader = Boolean(
     (placeholder && placeholder.className && placeholder.className.indexOf('lg:block') !== -1) ||

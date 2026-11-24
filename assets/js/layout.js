@@ -2779,6 +2779,10 @@
      ═══════════════════════════════════════════════════════════ */
   function closeModalElement(modal) {
     if (!modal) return;
+    if (modal.id === "mobileNewRequestModal" && typeof window.closeNewRequestModal === "function" && window.srvIsDirty) {
+      window.closeNewRequestModal();
+      return;
+    }
     try {
       if (window.NGIS_MODAL && typeof window.NGIS_MODAL.close === "function" && modal.classList.contains("ngis-modal-backdrop-root")) {
         window.NGIS_MODAL.close(modal, true);
@@ -2943,6 +2947,10 @@
   // Global Escape key handler for open modals
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      if (document.getElementById("ngisUniversalDialogBackdrop")) {
+        // Universal dialog handles its own Escape dismissal; do not close underlying page modals
+        return;
+      }
       const logoutM = document.getElementById("ngisLogoutModal");
       if (logoutM) {
         logoutM.remove();
@@ -2955,6 +2963,10 @@
         ".fixed.inset-0:not(.hidden):not([style*='display: none']):not([style*='display:none'])"
       );
       if (visibleModal) {
+        if (visibleModal.id === "mobileNewRequestModal" && typeof window.closeNewRequestModal === "function") {
+          window.closeNewRequestModal();
+          return;
+        }
         closeModalElement(visibleModal);
       }
     }

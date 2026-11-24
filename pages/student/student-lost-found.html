@@ -259,10 +259,11 @@ tailwind.config = {
   .lf-modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.45);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    z-index: 999;
+    background: rgba(0, 0, 0, 0.12);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    filter: none;
+    z-index: 2000;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -419,15 +420,17 @@ tailwind.config = {
         </div>
       </div>
 
-      <!-- Live Search Bar (Service Hub Style) -->
-      <div class="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/40 p-2 sm:p-2.5 flex items-center gap-2.5">
-        <span class="material-symbols-outlined text-[20px] text-outline ml-1">search</span>
-        <input class="w-full bg-transparent text-on-surface font-body-sm text-[13.5px] placeholder:text-outline focus:outline-none" id="lfSearchInput" oninput="handleSearchInput()" placeholder="Search lost items, locations, or descriptions..." type="text">
-        <button type="button" id="lfClearSearchBtn" class="hidden w-7 h-7 rounded-full flex items-center justify-center text-outline  flex-shrink-0 cursor-pointer" onclick="clearLfSearch()">
-          <span data-ngis-icon="close" class="text-[16px]"></span>
-        </button>
-        <button type="button" id="lfFilterToggleBtn" class="h-8 px-3 rounded-lg bg-surface-container-low text-on-surface text-[12px] font-medium flex items-center gap-1.5  flex-shrink-0 cursor-pointer transition-colors" onclick="toggleQuickFilters()" aria-label="Toggle quick status filter">
-          <span data-ngis-icon="settings" class="text-[16px]"></span>
+      <!-- Live Search & Filter Bar -->
+      <div class="flex items-center gap-3 w-full">
+        <div class="ngis-search flex-1">
+          <span class="ngis-search-icon" data-ngis-icon="search" aria-hidden="true"></span>
+          <input class="ngis-search-input" id="lfSearchInput" oninput="handleSearchInput()" placeholder="Search lost items, locations, or descriptions..." type="search" aria-label="Search lost and found items">
+          <button type="button" id="lfClearSearchBtn" class="ngis-search-clear" onclick="clearLfSearch()" aria-label="Clear search" title="Clear search">
+            <span data-ngis-icon="close"></span>
+          </button>
+        </div>
+        <button type="button" id="lfFilterToggleBtn" class="h-[46px] px-3.5 rounded-lg border border-[#E1E9E3] bg-white text-on-surface text-[12.5px] font-medium flex items-center gap-2 flex-shrink-0 hover:border-[#176B45] transition-colors cursor-pointer" onclick="toggleQuickFilters()" aria-label="Toggle quick status filter">
+          <span data-ngis-icon="filter" class="text-[16px]"></span>
           <span class="hidden sm:inline">Filter</span>
         </button>
       </div>

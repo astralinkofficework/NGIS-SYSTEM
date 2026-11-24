@@ -1,912 +1,347 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" class="h-full bg-[#F7F9F7]">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <title>NGIS — Department Hub</title>
+
+<!-- Tailwind CSS v3 with Plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+<!-- Google Fonts: Plus Jakarta Sans & Kantumruy Pro -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../assets/css/app.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+<!-- NGIS Framework Styles -->
+<link rel="stylesheet" href="../../assets/css/app.css">
 <link rel="stylesheet" href="../../assets/css/hero.css">
 <link rel="stylesheet" href="../../assets/css/interactions.css">
 <link rel="stylesheet" href="../../assets/css/ui-states.css">
 <link rel="stylesheet" href="../../assets/css/design-system.css">
-<script src="https://unpkg.com/@phosphor-icons/web"></script>
-<script>try{var _t=localStorage.getItem('ngis-theme');if(_t)document.documentElement.setAttribute('data-theme',_t);}catch(e){}</script>
+
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+          khmer: ['"Kantumruy Pro"', 'sans-serif'],
+        },
+        colors: {
+          brand: {
+            50: '#F7F9F7',
+            100: '#F7F9F7',
+            200: '#F7F9F7',
+            300: '#F7F9F7',
+            400: '#176B45', // NGIS Forest Green
+            500: '#29352E',
+            600: '#29352E',
+            700: '#29352E',
+            800: '#29352E',
+            900: '#0F5132',
+          },
+          canvas: '#F7F9F7',
+          borderline: '#E1E9E3',
+        }
+      }
+    }
+  }
+</script>
+
+<script>
+try {
+  var _t = localStorage.getItem('ngis-theme');
+  if (_t) document.documentElement.setAttribute('data-theme', _t);
+} catch(e) {}
+</script>
 <script src="../../assets/js/auth.js"></script>
 <script src="../../assets/js/protect.js"></script>
 
 <style>
 /* ═══════════════════════════════════════════════════════════════
    NGIS DEPARTMENT HUB — Clean Architecture & Brand System
-   Charcoal Blue (#29352E) · Blue Slate (#176B45) · Light Blue (#F7F9F7)
-   Font: Inter · Kantumruy Pro fallback
+   Charcoal (#29352E) · Forest Green (#176B45) · Canvas (#F7F9F7)
+   Font: Plus Jakarta Sans · Kantumruy Pro fallback
    ═══════════════════════════════════════════════════════════════ */
 
-*, *::before, *::after {
-  box-sizing: border-box !important;
-  margin: 0;
-  padding: 0;
-}
-
-:root {
-  --charcoal-blue: #29352E;
-  --hub-font: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --hub-card-bg: #ffffff;
-  --hub-card-border: rgba(36, 50, 71, 0.12);
-  --hub-card-border-hover: rgba(36, 50, 71, 0.28);
-  --hub-icon-bg: rgba(234, 242, 255, 0.35);
-  --hub-icon-border: rgba(234, 242, 255, 0.60);
-  --hub-divider: rgba(36, 50, 71, 0.08);
-}
-
-html[data-theme="dark"], [data-theme="dark"] {
-  --hub-card-bg: #000000;
-  --hub-card-border: rgba(234, 242, 255, 0.18);
-  --hub-card-border-hover: rgba(234, 242, 255, 0.38);
-  --hub-icon-bg: rgba(234, 242, 255, 0.14);
-  --hub-icon-border: rgba(234, 242, 255, 0.28);
-  --hub-divider: rgba(234, 242, 255, 0.12);
-}
-
-html, body {
-  margin: 0 !important;
-  padding: 0 !important;
-  width: 100% !important;
-  max-width: 100vw !important;
-  overflow-x: hidden !important;
-  font-family: var(--hub-font) !important;
-  background-color: var(--ghost-white, #F7F9F7);
-}
-
-html[data-theme="dark"] body, [data-theme="dark"] body,
-html[data-theme="dark"] .main, [data-theme="dark"] .main,
-html[data-theme="dark"] .page, [data-theme="dark"] .page {
-  background-color: #000000 !important;
-  color: #E1E9E3 !important;
-}
-
 /* Strict Typography Constraint: NO BOLD FONTS */
+html, body, h1, h2, h3, h4, h5, h6, p, span, button, a, input, div {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
 * {
   font-weight: 400;
 }
 b, strong, th, h1, h2, h3, h4, h5, h6,
-.font-medium, .font-medium, .font-medium, .font-medium,
-[class*="font-medium"] {
+.font-medium, [class*="font-medium"] {
   font-weight: 500 !important;
 }
 
-/* Page Scaffolding */
-.main {
-  width: 100% !important;
-  max-width: 100% !important;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  overflow-x: hidden !important;
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-.page {
-  width: 100% !important;
-  max-width: 100% !important;
-  margin: 0 !important;
-  padding: var(--page-pad-y, 24px) var(--page-pad-x, 32px) max(80px, calc(64px + env(safe-area-inset-bottom, 0px))) !important;
-  box-sizing: border-box !important;
-  flex: 1;
-}
-
-/* Content Container */
-.hub-content-container {
-  width: 100% !important;
-  max-width: 1200px !important;
-  margin: 0 auto !important;
-  padding: 0 !important;
-  box-sizing: border-box !important;
-}
-
-
-/* Hub Header & Clean Title Section */
-.hub-header-section {
-  margin-bottom: 24px;
-}
-.hub-header-top-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-  flex-wrap: wrap;
-}
-.hub-back-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--charcoal-blue, #29352E);
-  background: #ffffff;
-  border: 1px solid rgba(36, 50, 71, 0.12);
-  padding: 6px 14px;
-  border-radius: 999px;
-  text-decoration: none;
-  transition: all 0.18s ease;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-}
-.hub-back-btn:hover {
-  background: var(--light-blue, #F7F9F7);
-  color: var(--charcoal-blue, #29352E);
-  transform: translateX(-2px);
-}
-[data-theme="dark"] .hub-back-btn {
-  background: #000000;
-  border-color: rgba(234, 242, 255, 0.22);
-  color: var(--light-blue, #F7F9F7);
-}
-[data-theme="dark"] .hub-back-btn:hover {
-  background: rgba(234, 242, 255, 0.25);
-  color: #ffffff;
-}
-.hub-title-block {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.hub-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--blue-slate, #176B45);
-  margin-bottom: 2px;
-}
-[data-theme="dark"] .hub-eyebrow {
-  color: var(--light-blue, #F7F9F7);
-}
-.hub-eyebrow-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: var(--charcoal-blue, #29352E);
-}
-[data-theme="dark"] .hub-eyebrow-dot {
-  background-color: var(--light-blue, #F7F9F7);
-}
-.hub-title {
-  font-size: 24px;
-  font-weight: 500 !important;
-  color: var(--charcoal-blue, #29352E);
-  letter-spacing: -0.02em;
-  line-height: 1.25;
-  margin: 0;
-}
-[data-theme="dark"] .hub-title {
-  color: #ffffff;
-}
-.hub-subtitle {
-  font-size: 13.5px;
-  font-weight: 400;
-  color: var(--blue-slate, #176B45);
-  line-height: 1.5;
-  margin: 0;
-  max-width: 820px;
-}
-[data-theme="dark"] .hub-subtitle {
-  color: #E1E9E3;
-}
-@media (min-width: 640px) {
-  .hub-title {
-    font-size: 26px;
-  }
-}
-@media (max-width: 480px) {
-  .hub-header-top-row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-  }
-}
-
-/* Top Nav / Status Bar */
-.hub-top-nav-bar {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  margin-bottom: 20px;
-  gap: 12px;
-}
-
-.hub-term-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--charcoal-blue, #29352E);
-  background: #ffffff;
-  border: 1px solid rgba(36, 50, 71, 0.12);
-  padding: 6px 14px;
-  border-radius: 999px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-  letter-spacing: -0.01em;
-  user-select: none;
-}
-
-[data-theme="dark"] .hub-term-badge {
-  background: #000000;
-  border-color: rgba(234, 242, 255, 0.22);
-  color: var(--light-blue, #F7F9F7);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-}
-
-.hub-term-badge .material-symbols-outlined {
-  font-size: 15px;
-  color: var(--blue-slate, #176B45);
-}
-
-[data-theme="dark"] .hub-term-badge .material-symbols-outlined {
-  color: var(--light-blue, #F7F9F7);
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   HUB GRID — 3 Columns Responsive
-   ═══════════════════════════════════════════════════════════════ */
-.hub-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  width: 100%;
-}
-
-/* ── Individual Hub Card ── */
+/* Card Interactivity & Lift */
 .hub-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-height: 144px;
-  background: var(--hub-card-bg, #ffffff) !important;
-  background-color: var(--hub-card-bg, #ffffff) !important;
-  border: 1px solid var(--hub-card-border, rgba(36, 50, 71, 0.12)) !important;
-  border-radius: 16px !important;
-  padding: 18px 18px 15px;
-  text-decoration: none !important;
-  color: inherit !important;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02) !important;
-  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.18s ease, box-shadow 0.18s ease;
-  position: relative;
-  overflow: hidden;
-  cursor: pointer;
-  box-sizing: border-box !important;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
 }
-
 @media (hover: hover) and (pointer: fine) {
   .hub-card:hover {
-    transform: translateY(-2.5px) !important;
-    border-color: var(--hub-card-border-hover, rgba(36, 50, 71, 0.28)) !important;
-    box-shadow: 0 8px 24px -4px rgba(15, 23, 20, 0.08), 0 2px 6px -2px rgba(15, 23, 20, 0.04) !important;
-    background: var(--hub-card-bg, #ffffff) !important;
-    background-color: var(--hub-card-bg, #ffffff) !important;
+    transform: translateY(-2px);
   }
 }
 
-html[data-theme="dark"] .hub-card,
-html[data-theme="dark"] .hub-card:hover,
-html[data-theme="dark"] .hub-card:focus,
-html[data-theme="dark"] .hub-card:active,
-[data-theme="dark"] .hub-card,
-[data-theme="dark"] .hub-card:hover,
-[data-theme="dark"] .hub-card:focus,
-[data-theme="dark"] .hub-card:active {
-  background: #000000 !important;
+/* Department Tab Switcher */
+.dept-tab {
+  transition: all 0.18s ease;
+  user-select: none;
+}
+.dept-tab.active {
+  background-color: #176B45 !important;
+  color: #ffffff !important;
+}
+.dept-tab:not(.active) {
+  background-color: #F7F9F7;
+  color: #64746A;
+  border: 1px solid transparent;
+}
+.dept-tab:not(.active):hover {
+  color: #29352E;
+  border-color: #E1E9E3;
+}
+
+/* Scrollbar Hide for Switchers */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Dark mode adaptations aligned with NGIS dark tokens */
+[data-theme="dark"] body {
   background-color: #000000 !important;
-}
-
-.hub-card:active {
-  transform: scale(0.97) !important;
-  transition: transform 0.1s cubic-bezier(0.16, 1, 0.3, 1) !important;
-}
-
-/* Top Row: Icon Container + Metric Badge */
-.hub-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
-  border: none !important;
-  background: transparent !important;
-}
-
-.hub-card-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 0 !important;
-  background: transparent !important;
-  background-color: transparent !important;
-  border: none !important;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  box-shadow: none !important;
-  padding: 0 !important;
-}
-
-[data-theme="dark"] .hub-card-icon {
-  background: transparent !important;
-  background-color: transparent !important;
-  border: none !important;
-}
-
-.hub-card-icon .ngis-3d-icon {
-  width: 40px;
-  height: 40px;
-  object-fit: contain;
-  display: block;
-  user-select: none;
-  pointer-events: none;
-}
-
-.hub-card-icon .material-symbols-outlined {
-  font-size: 20px;
-  line-height: 1;
-}
-
-/* Metric Pill Badges */
-.hub-card-badge {
-  display: inline-flex;
-  align-items: center;
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--color-text, #29352E) !important;
-  background: rgba(36, 50, 71, 0.06) !important;
-  border: 1px solid rgba(36, 50, 71, 0.12) !important;
-  padding: 3px 10px;
-  border-radius: 999px !important;
-  letter-spacing: -0.01em;
-  user-select: none;
-  box-shadow: none !important;
-}
-
-[data-theme="dark"] .hub-card-badge {
-  color: var(--light-blue, #F7F9F7);
-  background: rgba(234, 242, 255, 0.1) !important;
-  border-color: rgba(234, 242, 255, 0.22) !important;
-}
-
-.hub-card-badge.badge-present {
-  background: rgba(46, 111, 94, 0.08) !important;
-  color: #000000 !important;
-  border-color: rgba(46, 111, 94, 0.22) !important;
-}
-[data-theme="dark"] .hub-card-badge.badge-present {
-  background: rgba(107, 179, 159, 0.15) !important;
-  color: #29352E !important;
-  border-color: rgba(107, 179, 159, 0.3) !important;
-}
-
-.hub-card-badge.badge-due {
-  background: rgba(140, 98, 43, 0.08) !important;
-  color: #000000 !important;
-  border-color: rgba(140, 98, 43, 0.22) !important;
-}
-[data-theme="dark"] .hub-card-badge.badge-due {
-  background: rgba(212, 167, 106, 0.15) !important;
-  color: #29352E !important;
-  border-color: rgba(212, 167, 106, 0.3) !important;
-}
-
-/* Middle: Title + Description */
-.hub-card-body {
-  flex: 1;
-  margin-bottom: 16px;
-  border: none !important;
-  background: transparent !important;
-}
-
-.hub-card-title {
-  font-size: 16px !important;
-  font-weight: 500 !important;
-  color: var(--color-text, #29352E) !important;
-  letter-spacing: -0.015em;
-  line-height: 1.3;
-  margin: 0 !important;
-  border: none !important;
-  background: transparent !important;
-}
-
-[data-theme="dark"] .hub-card-title {
-  color: #F7F9F7 !important;
-}
-
-.hub-card-desc {
-  font-size: 13px !important;
-  font-weight: 400 !important;
-  color: var(--color-text-secondary, #64746A) !important;
-  line-height: 1.5;
-  margin: 0 !important;
-  border: none !important;
-  background: transparent !important;
-}
-
-[data-theme="dark"] .hub-card-desc {
   color: #E1E9E3 !important;
 }
-
-/* Bottom: Action Row & Chevron */
-.hub-card-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 13px;
-  border-top: 1px solid var(--hub-divider) !important;
-  border-left: none !important;
-  border-right: none !important;
-  border-bottom: none !important;
-  background: transparent !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  margin-top: auto;
+[data-theme="dark"] .hub-card,
+[data-theme="dark"] .bg-white {
+  background-color: #000000 !important;
+  border-color: #29352E !important;
 }
-
-.hub-card-action {
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--color-text-secondary, #64746A) !important;
-  transition: color 0.18s ease;
+[data-theme="dark"] .text-slate-900,
+[data-theme="dark"] .text-slate-800 {
+  color: #F7F9F7 !important;
 }
-
-.hub-card:hover .hub-card-action {
-  color: var(--color-primary, #176B45) !important;
+[data-theme="dark"] .text-slate-700 {
+  color: #E1E9E3 !important;
 }
-
-[data-theme="dark"] .hub-card-action {
-  color: #CBD5CC !important;
+[data-theme="dark"] .text-slate-600,
+[data-theme="dark"] .text-slate-500 {
+  color: #8FA095 !important;
 }
-
-[data-theme="dark"] .hub-card:hover .hub-card-action {
-  color: #4BB785 !important;
+[data-theme="dark"] .bg-slate-100 {
+  background-color: #1A241F !important;
+  color: #E1E9E3 !important;
 }
-
-.hub-card-chevron {
-  font-size: 18px !important;
-  color: var(--color-text-secondary, #64746A) !important;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.18s ease;
+[data-theme="dark"] .border-borderline,
+[data-theme="dark"] .border-slate-100,
+[data-theme="dark"] .border-slate-200 {
+  border-color: #29352E !important;
 }
-
-.hub-card:hover .hub-card-chevron {
-  transform: translateX(3px) !important;
-  color: var(--color-primary, #176B45) !important;
+[data-theme="dark"] .dept-tab:not(.active) {
+  background-color: #111A15;
+  color: #8FA095;
 }
-
-[data-theme="dark"] .hub-card-chevron {
-  color: #9AAA9F !important;
-}
-
-[data-theme="dark"] .hub-card:hover .hub-card-chevron {
-  color: #4BB785 !important;
-}
-
-/* ── Advisor & Syllabus Strip ── */
-.hub-advisor-strip {
-  margin-top: 24px;
-  background: #ffffff;
-  border: 1px solid rgba(36, 50, 71, 0.12);
-  border-radius: 16px;
-  padding: 16px 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  box-sizing: border-box !important;
-}
-
-[data-theme="dark"] .hub-advisor-strip {
-  background: #000000;
-  border-color: rgba(234, 242, 255, 0.18);
-}
-
-.hub-advisor-info {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.hub-advisor-avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: rgba(234, 242, 255, 0.35);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--charcoal-blue, #29352E);
-  font-size: 18px;
-  flex-shrink: 0;
-  border: 1px solid rgba(234, 242, 255, 0.6);
-}
-
-[data-theme="dark"] .hub-advisor-avatar {
-  color: var(--light-blue, #F7F9F7);
-  background: rgba(234, 242, 255, 0.14);
-}
-
-.hub-advisor-meta h4 {
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--charcoal-blue, #29352E);
-  margin: 0 0 3px 0;
-}
-
-[data-theme="dark"] .hub-advisor-meta h4 {
+[data-theme="dark"] .dept-tab:not(.active):hover {
   color: #ffffff;
-}
-
-.hub-advisor-meta p {
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--blue-slate, #176B45);
-  margin: 0;
-}
-
-[data-theme="dark"] .hub-advisor-meta p {
-  color: #E1E9E3;
-}
-
-.hub-advisor-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.hub-advisor-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
-  font-size: 12px;
-  font-weight: 500;
-  border-radius: 8px;
-  border: 1px solid rgba(36, 50, 71, 0.18);
-  background: #ffffff;
-  color: var(--charcoal-blue, #29352E);
-  cursor: pointer;
-  transition: all 0.18s ease;
-  text-decoration: none;
-}
-
-.hub-advisor-btn:hover {
-  background: #F7F9F7;
-  border-color: rgba(36, 50, 71, 0.3);
-}
-
-.hub-advisor-btn-primary {
-  background: var(--charcoal-blue, #29352E);
-  color: #ffffff;
-  border-color: var(--charcoal-blue, #29352E);
-}
-
-.hub-advisor-btn-primary:hover {
-  background: #29352E;
-  color: #ffffff;
-}
-
-[data-theme="dark"] .hub-advisor-btn {
-  background: #000000;
-  border-color: rgba(234, 242, 255, 0.22);
-  color: #E1E9E3;
-}
-[data-theme="dark"] .hub-advisor-btn:hover {
-  background: #29352E;
-}
-[data-theme="dark"] .hub-advisor-btn-primary {
-  background: var(--light-blue, #F7F9F7);
-  color: var(--charcoal-blue, #29352E);
-  border-color: var(--light-blue, #F7F9F7);
-}
-[data-theme="dark"] .hub-advisor-btn-primary:hover {
-  background: #176B45;
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   RESPONSIVE BREAKPOINTS (Fluid mobile adaptation)
-   ═══════════════════════════════════════════════════════════════ */
-@media (max-width: 1024px) {
-  .page {
-    padding: 16px 20px 88px !important;
-  }
-  .hub-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-  }
-}
-
-@media (max-width: 768px) {
-  .page {
-    padding: 12px 14px 96px !important;
-  }
-  .hub-top-nav-bar {
-    justify-content: flex-start;
-    margin-bottom: 14px;
-  }
-  .hub-term-badge {
-    width: 100%;
-    justify-content: center;
-    font-size: 11.5px;
-    padding: 7px 12px;
-  }
-  .hub-advisor-strip {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 14px;
-    padding: 16px;
-  }
-  .hub-advisor-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    width: 100%;
-  }
-  .hub-advisor-btn {
-    width: 100%;
-    justify-content: center;
-  }
-}
-
-@media (max-width: 600px) {
-  .hub-grid {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-  .hub-card {
-    min-height: auto;
-    padding: 16px 16px 14px;
-  }
-  .hub-card-icon,
-  .hub-card-icon .ngis-3d-icon {
-    width: 36px;
-    height: 36px;
-  }
-}
-
-@media (max-width: 400px) {
-  .page {
-    padding: 10px 10px 96px !important;
-  }
-  .hub-advisor-actions {
-    grid-template-columns: 1fr;
-  }
+  border-color: #29352E;
 }
 </style>
 
-<!-- NGIS global action-icon engine -->
+<!-- NGIS global action-icon & 3D fluency engines -->
 <link rel="stylesheet" href="../../assets/css/action-icons.css?v=1.13.2">
 <link rel="stylesheet" href="../../assets/css/ui-cleanup.css">
 <script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
 <script src="../../assets/js/icons-3d.js" defer></script>
 </head>
 
-<body data-page="department" data-role="student">
+<body data-page="department" data-role="student" class="min-h-full flex flex-col bg-[#F7F9F7] text-slate-800 antialiased selection:bg-[#176B45]/20 selection:text-[#29352E]">
 <main class="main">
 
+  <!-- Injected dynamically by hero.js (matching all NGIS student subpages) -->
   <header id="heroBanner" role="banner"></header>
 
-  <div class="page">
-    <div class="hub-content-container">
+  <!-- Subpage Overlap Container: Clean overlap onto green hero banner -->
+  <div class="subpage-container page anim-up max-w-[1400px] mx-auto w-full px-4 sm:px-6 lg:px-8 flex flex-col gap-5 sm:gap-6 pb-24 md:pb-16">
 
-      <!-- ════════════════════════════════════════════════════════
-           TOP NAVIGATION BAR (Back to All Departments)
-           ════════════════════════════════════════════════════════ -->
-      <!-- ================================================================
-     CLEAN DEPARTMENT TITLE HEADER
-     ================================================================ -->
-<section class="hub-header-section" aria-label="Department Overview">
-  <div class="hub-header-top-row">
-    <a href="departments.html" class="hub-back-btn" aria-label="Back to All Departments">
-      <span class="text-[17px]" data-ngis-icon="back"></span>
-      <span>All Departments</span>
-    </a>
-    <div class="hub-term-badge">
-      <span class="material-symbols-outlined">calendar_today</span>
-      <span>Academic Year 2025–2026 · Term 2</span>
+    <!-- Top Search Bar Card (clean overlap onto green hero) -->
+    <div class="bg-white dark:bg-black rounded-2xl border border-[#E1E9E3] dark:border-[#29352E] p-4 sm:p-5 shadow-xs">
+      <div class="ngis-search w-full">
+        <span class="ngis-search-icon" data-ngis-icon="search" aria-hidden="true"></span>
+        <input id="hub-search" type="search" placeholder="Search modules, coursework, or exams in this department..." class="ngis-search-input" aria-label="Search department modules">
+        <button id="hub-search-clear" type="button" class="ngis-search-clear hidden" aria-label="Clear search" title="Clear search">
+          <span data-ngis-icon="close"></span>
+        </button>
+      </div>
     </div>
-  </div>
 
-  <div class="hub-title-block">
-    <div class="hub-eyebrow" id="hubEyebrow">
-      <span class="hub-eyebrow-dot"></span>
-      <span id="hubEyebrowText">ACADEMIC OVERVIEW · CAMBRIDGE CURRICULUM</span>
-    </div>
-    <h1 class="hub-title" id="hubTitle">English Department Hub</h1>
-  </div>
-</section>
+    <!-- ════════════════════════════════════════════════════════
+         3-COLUMN CARDS GRID: 3 cols desktop, 2 cols tablet, 1 col mobile
+         ════════════════════════════════════════════════════════ -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="hubCardsGrid" aria-label="Department hub modules">
 
-      <!-- ════════════════════════════════════════════════════════
-           3-COLUMN CARDS GRID (1:1 with Reference Design)
-           ════════════════════════════════════════════════════════ -->
-      <div class="hub-grid" id="hubCardsGrid">
-
-        <!-- ① ATTENDANCE -->
-        <a class="hub-card" id="cardAttendance" href="../student/student-attendance.html" aria-label="Attendance">
-          <div class="hub-card-top">
-            <div class="hub-card-icon">
-              <img src="../../assets/images/icons-3d/fingerprint.png" width="40" height="40" class="ngis-3d-icon" alt="Attendance" loading="lazy">
+      <!-- ① ATTENDANCE -->
+      <a class="hub-card group bg-white dark:bg-black border border-[#E1E9E3] dark:border-[#29352E] rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#176B45]/40 hover:shadow-sm transition-all duration-200 flex flex-col justify-between cursor-pointer" id="cardAttendance" href="../student/student-attendance.html" aria-label="Attendance">
+        <div>
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div class="w-8 h-8 flex items-center justify-center shrink-0">
+              <img src="../../assets/images/icons-3d/fingerprint.png" width="28" height="28" class="ngis-3d-icon" alt="Attendance" style="background: transparent !important;" loading="lazy">
             </div>
-            <span class="hub-card-badge badge-present" id="badgeAttendance">98% Present</span>
+            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800" id="badgeAttendance">98% Present</span>
           </div>
-          <div class="hub-card-body">
-            <h2 class="hub-card-title">Attendance</h2>
-          </div>
-          <div class="hub-card-footer">
-            <span class="hub-card-action">View attendance history</span>
-            <span class="hub-card-chevron" data-ngis-icon="chevronRight"></span>
-          </div>
-        </a>
-
-        <!-- ② REPORT CARDS & GRADES -->
-        <a class="hub-card" id="cardReports" href="../student/student-grades.html?dept=english" aria-label="Report Cards & Grades">
-          <div class="hub-card-top">
-            <div class="hub-card-icon">
-              <img src="../../assets/images/icons-3d/trophy.png" width="40" height="40" class="ngis-3d-icon" alt="Report Cards & Grades" loading="lazy">
-            </div>
-            <span class="hub-card-badge" id="badgeReports">4 Reports</span>
-          </div>
-          <div class="hub-card-body">
-            <h2 class="hub-card-title">Report Cards &amp; Grades</h2>
-          </div>
-          <div class="hub-card-footer">
-            <span class="hub-card-action">Download evaluations</span>
-            <span class="hub-card-chevron" data-ngis-icon="chevronRight"></span>
-          </div>
-        </a>
-
-        <!-- ③ LESSONS & MATERIALS -->
-        <a class="hub-card" id="cardLessons" href="lessons.html?dept=english" aria-label="Lessons and Materials">
-          <div class="hub-card-top">
-            <div class="hub-card-icon">
-              <img src="../../assets/images/icons-3d/open-book.png" width="40" height="40" class="ngis-3d-icon" alt="Lessons & Materials" loading="lazy">
-            </div>
-            <span class="hub-card-badge" id="badgeLessons">48 Files</span>
-          </div>
-          <div class="hub-card-body">
-            <h2 class="hub-card-title">Lessons &amp; Materials</h2>
-          </div>
-          <div class="hub-card-footer">
-            <span class="hub-card-action">Browse repository</span>
-            <span class="hub-card-chevron" data-ngis-icon="chevronRight"></span>
-          </div>
-        </a>
-
-        <!-- ④ TASKS & SUBMISSIONS -->
-        <a class="hub-card" id="cardTasks" href="../student/student-assignments.html?dept=english" aria-label="Tasks and Submissions">
-          <div class="hub-card-top">
-            <div class="hub-card-icon">
-              <img src="../../assets/images/icons-3d/notepad.png" width="40" height="40" class="ngis-3d-icon" alt="Tasks & Submissions" loading="lazy">
-            </div>
-            <span class="hub-card-badge badge-due" id="badgeTasks">1 Due This Week</span>
-          </div>
-          <div class="hub-card-body">
-            <h2 class="hub-card-title">Tasks &amp; Submissions</h2>
-          </div>
-          <div class="hub-card-footer">
-            <span class="hub-card-action">View assignments</span>
-            <span class="hub-card-chevron" data-ngis-icon="chevronRight"></span>
-          </div>
-        </a>
-
-        <!-- ⑤ EXAMS & TESTS -->
-        <a class="hub-card" id="cardExams" href="../student/student-exams.html?dept=english" aria-label="Exams and Tests">
-          <div class="hub-card-top">
-            <div class="hub-card-icon">
-              <img src="../../assets/images/icons-3d/test-passed.png" width="40" height="40" class="ngis-3d-icon" alt="Exams & Tests" loading="lazy">
-            </div>
-            <span class="hub-card-badge" id="badgeExams">1 Scheduled</span>
-          </div>
-          <div class="hub-card-body">
-            <h2 class="hub-card-title">Exams &amp; Tests</h2>
-          </div>
-          <div class="hub-card-footer">
-            <span class="hub-card-action">View exam timetable</span>
-            <span class="hub-card-chevron" data-ngis-icon="chevronRight"></span>
-          </div>
-        </a>
-
-        <!-- ⑥ CLASS TIMETABLE -->
-        <a class="hub-card" id="cardTimetable" href="../student/student-timetable.html?dept=english" aria-label="Class Timetable">
-          <div class="hub-card-top">
-            <div class="hub-card-icon">
-              <img src="../../assets/images/icons-3d/timetable.png" width="40" height="40" class="ngis-3d-icon" alt="Class Timetable" loading="lazy">
-            </div>
-            <span class="hub-card-badge" id="badgeTimetable">Mon – Thu</span>
-          </div>
-          <div class="hub-card-body">
-            <h2 class="hub-card-title">Class Timetable</h2>
-          </div>
-          <div class="hub-card-footer">
-            <span class="hub-card-action">Open full schedule</span>
-            <span class="hub-card-chevron" data-ngis-icon="chevronRight"></span>
-          </div>
-        </a>
-
-      </div><!-- /hub-grid -->
-
-      <!-- ════════════════════════════════════════════════════════
-           DEPARTMENT FACULTY ADVISOR STRIP
-           ════════════════════════════════════════════════════════ -->
-      <section class="hub-advisor-strip" aria-label="Department Advisory">
-        <div class="hub-advisor-info">
-          <div class="hub-advisor-avatar" id="advisorAvatar">
-            <span class="material-symbols-outlined">school</span>
-          </div>
-          <div class="hub-advisor-meta">
-            <h4 id="advisorName">Dr. Eleanor Vance · Department Head</h4>
-            <p id="advisorDetails">Academic Wing Room 302 · Office Hours: Mon &amp; Wed 14:00–16:00 · eleanor.vance@ngis.edu.kh</p>
-          </div>
+          <h2 class="text-base sm:text-[17px] font-medium text-[#29352E] dark:text-white group-hover:text-[#176B45] dark:group-hover:text-emerald-400 transition-colors mb-1.5">Attendance</h2>
+          <p class="text-xs text-[#64746A] dark:text-[#8FA095] line-clamp-2" id="descAttendance">98% term attendance average across literature and language seminars.</p>
         </div>
-        <div class="hub-advisor-actions">
-          <button type="button" onclick="contactAdvisor()" class="hub-advisor-btn hub-advisor-btn-primary">
-            <span class="text-[15px]" data-ngis-icon="mail"></span>
-            <span>Contact Advisor</span>
-          </button>
-          <button type="button" onclick="downloadSyllabus()" class="hub-advisor-btn">
-            <span class="text-[15px]" data-ngis-icon="download"></span>
-            <span>Course Syllabus</span>
-          </button>
+        <div class="pt-3.5 mt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
+          <span class="text-[#64746A] dark:text-[#8FA095] group-hover:text-[#176B45] dark:group-hover:text-emerald-400 font-medium transition-colors">View attendance history</span>
+          <span data-ngis-icon="chevronRight" class="text-[13px] text-slate-400 group-hover:text-[#176B45] group-hover:translate-x-0.5 transition-all"></span>
         </div>
-      </section>
+      </a>
 
-    </div><!-- /hub-content-container -->
-  </div><!-- /page -->
+      <!-- ② REPORT CARDS & GRADES -->
+      <a class="hub-card group bg-white dark:bg-black border border-[#E1E9E3] dark:border-[#29352E] rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#176B45]/40 hover:shadow-sm transition-all duration-200 flex flex-col justify-between cursor-pointer" id="cardReports" href="../student/student-grades.html?dept=english" aria-label="Report Cards & Grades">
+        <div>
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div class="w-8 h-8 flex items-center justify-center shrink-0">
+              <img src="../../assets/images/icons-3d/trophy.png" width="28" height="28" class="ngis-3d-icon" alt="Report Cards & Grades" style="background: transparent !important;" loading="lazy">
+            </div>
+            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700" id="badgeReports">4 Reports</span>
+          </div>
+          <h2 class="text-base sm:text-[17px] font-medium text-[#29352E] dark:text-white group-hover:text-[#176B45] dark:group-hover:text-emerald-400 transition-colors mb-1.5">Report Cards &amp; Grades</h2>
+          <p class="text-xs text-[#64746A] dark:text-[#8FA095] line-clamp-2" id="descReports">Reading comprehension, essay drafting, and oral presentation rubrics.</p>
+        </div>
+        <div class="pt-3.5 mt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
+          <span class="text-[#64746A] dark:text-[#8FA095] group-hover:text-[#176B45] dark:group-hover:text-emerald-400 font-medium transition-colors">Download evaluations</span>
+          <span data-ngis-icon="chevronRight" class="text-[13px] text-slate-400 group-hover:text-[#176B45] group-hover:translate-x-0.5 transition-all"></span>
+        </div>
+      </a>
+
+      <!-- ③ LESSONS & MATERIALS -->
+      <a class="hub-card group bg-white dark:bg-black border border-[#E1E9E3] dark:border-[#29352E] rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#176B45]/40 hover:shadow-sm transition-all duration-200 flex flex-col justify-between cursor-pointer" id="cardLessons" href="lessons.html?dept=english" aria-label="Lessons and Materials">
+        <div>
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div class="w-8 h-8 flex items-center justify-center shrink-0">
+              <img src="../../assets/images/icons-3d/open-book.png" width="28" height="28" class="ngis-3d-icon" alt="Lessons & Materials" style="background: transparent !important;" loading="lazy">
+            </div>
+            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700" id="badgeLessons">48 Files</span>
+          </div>
+          <h2 class="text-base sm:text-[17px] font-medium text-[#29352E] dark:text-white group-hover:text-[#176B45] dark:group-hover:text-emerald-400 transition-colors mb-1.5">Lessons &amp; Materials</h2>
+          <p class="text-xs text-[#64746A] dark:text-[#8FA095] line-clamp-2" id="descLessons">Shakespeare lecture slides, modern rhetoric guides, and vocabulary packets.</p>
+        </div>
+        <div class="pt-3.5 mt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
+          <span class="text-[#64746A] dark:text-[#8FA095] group-hover:text-[#176B45] dark:group-hover:text-emerald-400 font-medium transition-colors">Browse repository</span>
+          <span data-ngis-icon="chevronRight" class="text-[13px] text-slate-400 group-hover:text-[#176B45] group-hover:translate-x-0.5 transition-all"></span>
+        </div>
+      </a>
+
+      <!-- ④ TASKS & SUBMISSIONS -->
+      <a class="hub-card group bg-white dark:bg-black border border-[#E1E9E3] dark:border-[#29352E] rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#176B45]/40 hover:shadow-sm transition-all duration-200 flex flex-col justify-between cursor-pointer" id="cardTasks" href="../student/student-assignments.html?dept=english" aria-label="Tasks and Submissions">
+        <div>
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div class="w-8 h-8 flex items-center justify-center shrink-0">
+              <img src="../../assets/images/icons-3d/notepad.png" width="28" height="28" class="ngis-3d-icon" alt="Tasks & Submissions" style="background: transparent !important;" loading="lazy">
+            </div>
+            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800" id="badgeTasks">1 Due This Week</span>
+          </div>
+          <h2 class="text-base sm:text-[17px] font-medium text-[#29352E] dark:text-white group-hover:text-[#176B45] dark:group-hover:text-emerald-400 transition-colors mb-1.5">Tasks &amp; Submissions</h2>
+          <p class="text-xs text-[#64746A] dark:text-[#8FA095] line-clamp-2" id="descTasks">Comparative Literature Essay #3 due Friday 17:00.</p>
+        </div>
+        <div class="pt-3.5 mt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
+          <span class="text-[#64746A] dark:text-[#8FA095] group-hover:text-[#176B45] dark:group-hover:text-emerald-400 font-medium transition-colors">View assignments</span>
+          <span data-ngis-icon="chevronRight" class="text-[13px] text-slate-400 group-hover:text-[#176B45] group-hover:translate-x-0.5 transition-all"></span>
+        </div>
+      </a>
+
+      <!-- ⑤ EXAMS & TESTS -->
+      <a class="hub-card group bg-white dark:bg-black border border-[#E1E9E3] dark:border-[#29352E] rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#176B45]/40 hover:shadow-sm transition-all duration-200 flex flex-col justify-between cursor-pointer" id="cardExams" href="../student/student-exams.html?dept=english" aria-label="Exams and Tests">
+        <div>
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div class="w-8 h-8 flex items-center justify-center shrink-0">
+              <img src="../../assets/images/icons-3d/graduation-cap.png" width="28" height="28" class="ngis-3d-icon" alt="Exams & Tests" style="background: transparent !important;" loading="lazy">
+            </div>
+            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700" id="badgeExams">1 Scheduled</span>
+          </div>
+          <h2 class="text-base sm:text-[17px] font-medium text-[#29352E] dark:text-white group-hover:text-[#176B45] dark:group-hover:text-emerald-400 transition-colors mb-1.5">Exams &amp; Tests</h2>
+          <p class="text-xs text-[#64746A] dark:text-[#8FA095] line-clamp-2" id="descExams">Midterm reading &amp; writing assessment in Cambridge Hall.</p>
+        </div>
+        <div class="pt-3.5 mt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
+          <span class="text-[#64746A] dark:text-[#8FA095] group-hover:text-[#176B45] dark:group-hover:text-emerald-400 font-medium transition-colors">View exam timetable</span>
+          <span data-ngis-icon="chevronRight" class="text-[13px] text-slate-400 group-hover:text-[#176B45] group-hover:translate-x-0.5 transition-all"></span>
+        </div>
+      </a>
+
+      <!-- ⑥ CLASS TIMETABLE -->
+      <a class="hub-card group bg-white dark:bg-black border border-[#E1E9E3] dark:border-[#29352E] rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#176B45]/40 hover:shadow-sm transition-all duration-200 flex flex-col justify-between cursor-pointer" id="cardTimetable" href="../student/student-timetable.html?dept=english" aria-label="Class Timetable">
+        <div>
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div class="w-8 h-8 flex items-center justify-center shrink-0">
+              <img src="../../assets/images/icons-3d/timetable.png" width="28" height="28" class="ngis-3d-icon" alt="Class Timetable" style="background: transparent !important;" loading="lazy">
+            </div>
+            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700" id="badgeTimetable">Mon – Thu</span>
+          </div>
+          <h2 class="text-base sm:text-[17px] font-medium text-[#29352E] dark:text-white group-hover:text-[#176B45] dark:group-hover:text-emerald-400 transition-colors mb-1.5">Class Timetable</h2>
+          <p class="text-xs text-[#64746A] dark:text-[#8FA095] line-clamp-2" id="descTimetable">Literature &amp; Language lectures in Academic Wing Room 201.</p>
+        </div>
+        <div class="pt-3.5 mt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
+          <span class="text-[#64746A] dark:text-[#8FA095] group-hover:text-[#176B45] dark:group-hover:text-emerald-400 font-medium transition-colors">Open full schedule</span>
+          <span data-ngis-icon="chevronRight" class="text-[13px] text-slate-400 group-hover:text-[#176B45] group-hover:translate-x-0.5 transition-all"></span>
+        </div>
+      </a>
+
+    </div><!-- /hub-grid -->
+
+    <!-- ════════════════════════════════════════════════════════
+         DEPARTMENT FACULTY ADVISOR STRIP
+         ════════════════════════════════════════════════════════ -->
+    <section class="bg-white dark:bg-black border border-[#E1E9E3] dark:border-[#29352E] rounded-2xl p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xs" aria-label="Department Advisory">
+      <div class="flex items-center gap-3.5">
+        <div class="w-10 h-10 flex items-center justify-center shrink-0">
+          <img src="../../assets/images/icons-3d/training.png" width="32" height="32" class="ngis-3d-icon" alt="Advisor" style="background: transparent !important;">
+        </div>
+        <div>
+          <h3 class="text-xs sm:text-[13px] font-medium text-[#29352E] dark:text-white" id="advisorName">Dr. Eleanor Vance · Department Head</h3>
+          <p class="text-[11px] sm:text-xs text-[#64746A] dark:text-[#8FA095]" id="advisorDetails">Academic Wing Room 302 · Office Hours: Mon &amp; Wed 14:00–16:00 · eleanor.vance@ngis.edu.kh</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2.5 shrink-0 w-full md:w-auto justify-end">
+        <button type="button" onclick="contactAdvisor()" class="px-3.5 py-1.5 rounded-lg border border-[#E1E9E3] dark:border-[#29352E] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-[#F7F9F7] dark:hover:bg-slate-900 transition-colors flex items-center gap-1.5">
+          <span data-ngis-icon="mail"></span>
+          <span>Contact Advisor</span>
+        </button>
+        <button type="button" onclick="downloadSyllabus()" class="px-3.5 py-1.5 rounded-lg bg-[#176B45] text-xs font-medium text-white hover:bg-[#0F5132] transition-colors shadow-xs flex items-center gap-1.5">
+          <span data-ngis-icon="download"></span>
+          <span>Course Syllabus</span>
+        </button>
+      </div>
+    </section>
+
+  </div><!-- /subpage-container -->
 </main>
 
-<!-- ════════════════════════════════════════════════════════
-     DYNAMIC DEPARTMENT LOGIC & HERO CONFIGURATION
-     ════════════════════════════════════════════════════════ -->
 <script>
-(function () {
-  try { var _t = localStorage.getItem('ngis-theme'); if (_t) document.documentElement.setAttribute('data-theme', _t); } catch (e) {}
-  var saved = null;
-  try { saved = JSON.parse(localStorage.getItem('ngis_chat_user') || 'null'); } catch (e) {}
-  var p = new URLSearchParams(window.location.search);
-  var requestedRole = (p.get('portal') || p.get('role') || (window.NGISAuth ? NGISAuth.getRole() : 'student')).toLowerCase();
-  var savedUser = window.NGISAuth ? NGISAuth.getUser() : null;
-  var role = requestedRole;
-  if (window.NGISAuth && NGISAuth.hasExplicitSession() && savedUser && savedUser.role) {
-    role = String(savedUser.portal || savedUser.role).toLowerCase();
-    if (role === 'super_admin') role = 'superadmin';
-    if (role === 'editor') role = 'admin';
-  } else if (role === 'super_admin') {
-    role = 'superadmin';
-  }
-  // Cross-portal protection: teachers belong in their dedicated portal page.
-  if (role === 'teacher') { window.location.replace('../teacher/teacher-departments.html' + window.location.search); }
+(function() {
+  'use strict';
 
   var DEPTS = {
-    all: {
-      title: 'Student Portal Hub',
-      eyebrow: 'ACADEMIC OVERVIEW · ALL DISCIPLINES',
-      desc: 'Central access for all academic streams, coursework materials, examinations, and official evaluations.',
-      badgeAtt: '97% Overall',
-      descAtt: 'Term average across all courses with 2 excused absences and 1 late arrival recorded.',
-      badgeRep: '6 Reports',
-      descRep: 'Official teacher evaluations, semester grade cards, and verified transcripts.',
-      badgeLes: '124 Files',
-      descLes: 'Course lecture slides, syllabus guidelines, and supplementary study worksheets across subjects.',
-      badgeTsk: '3 Due This Week',
-      descTsk: 'Coursework submissions across Sciences, Languages, and Mathematics.',
-      badgeExm: '3 Scheduled',
-      descExm: 'Midterm examinations, room allocations, and hall entry timetable.',
-      badgeTmt: 'Mon – Fri',
-      descTmt: 'Daily curriculum hours from 08:00 to 15:30 across all academic wings.',
-      advisorName: 'Academic Affairs Office · Dean of Curriculum',
-      advisorDetails: 'Central Administration Block · Office Hours: Mon–Fri 08:00–17:00 · academic@ngis.edu.kh'
-    },
     english: {
       title: 'English Department Hub',
       eyebrow: 'ACADEMIC OVERVIEW · CAMBRIDGE CURRICULUM',
       desc: 'English literature syllabi, essay coursework submissions, IGCSE past papers, and evaluations.',
+      courseName: 'English Literature',
+      courseMeta: 'Instructor: Ms. Rin Lina · Room 201 · 5 periods/week',
       badgeAtt: '98% Present',
       descAtt: '98% term attendance average across literature and language seminars.',
       badgeRep: '4 Reports',
@@ -918,16 +353,18 @@ html[data-theme="dark"] .hub-card:active,
       badgeExm: '1 Scheduled',
       descExm: 'Midterm reading & writing assessment in Cambridge Hall.',
       badgeTmt: 'Mon – Thu',
-      descTmt: 'Literature & Language lectures in Academic Wing Room 302.',
+      descTmt: 'Literature & Language lectures in Academic Wing Room 201.',
       advisorName: 'Dr. Eleanor Vance · Department Head',
       advisorDetails: 'Academic Wing Room 302 · Office Hours: Mon & Wed 14:00–16:00 · eleanor.vance@ngis.edu.kh'
     },
     khmer: {
       title: 'Khmer Department Hub',
-      eyebrow: 'ACADEMIC OVERVIEW · NATIONAL CURRICULUM',
+      eyebrow: 'ACADEMIC OVERVIEW · NATIONAL MOEYS CURRICULUM',
       desc: 'Khmer literature, grammar textbooks, national examination roadmaps, and term performance reports.',
+      courseName: 'Khmer Studies & Literature',
+      courseMeta: 'Instructor: Mr. Chhem Sokha · Room 105 · 5 periods/week',
       badgeAtt: '95% Present',
-      descAtt: '95% term attendance with full participation in national literature days.',
+      descAtt: '95% term attendance with active participation in national literature days.',
       badgeRep: '2 Reports',
       descRep: 'Grammar analysis, essay composition, and term transcript summaries.',
       badgeLes: '29 Files',
@@ -937,14 +374,16 @@ html[data-theme="dark"] .hub-card:active,
       badgeExm: '2 Scheduled',
       descExm: 'National curriculum midterm tests & written examination halls.',
       badgeTmt: 'Mon – Fri',
-      descTmt: 'Morning national curriculum sessions from 08:00 to 11:30 in Wing B.',
+      descTmt: 'Morning national curriculum sessions from 08:00 to 11:30 in Room 105.',
       advisorName: 'Lokru Sokha Mean · Department Lead',
       advisorDetails: 'Khmer Studies Wing Room 104 · Office Hours: Tue & Thu 09:00–11:00 · sokha.mean@ngis.edu.kh'
     },
     chinese: {
       title: 'Chinese Department Hub',
-      eyebrow: 'ACADEMIC OVERVIEW · HSK LANGUAGE DIVISION',
+      eyebrow: 'ACADEMIC OVERVIEW · HSK STANDARDIZED PROGRAM',
       desc: 'HSK 4 & 5 preparation materials, listening laboratory drills, stroke order guides, and grades.',
+      courseName: 'Chinese Language & Culture',
+      courseMeta: 'Instructor: Prof. Lin Wei · Room 208 · 3 periods/week',
       badgeAtt: '97% Present',
       descAtt: '97% term attendance with active conversational dialogue marks.',
       badgeRep: '3 Reports',
@@ -956,16 +395,18 @@ html[data-theme="dark"] .hub-card:active,
       badgeExm: '1 Scheduled',
       descExm: 'Standardized HSK mock exam and oral examination interview.',
       badgeTmt: 'Tue – Fri',
-      descTmt: 'Language audio lab and classroom sessions in Wing C (Room 105).',
+      descTmt: 'Language audio lab and classroom sessions in Wing C Room 208.',
       advisorName: 'Prof. Lin Wei · Language Coordinator',
       advisorDetails: 'Confucius Language Center Room 201 · Office Hours: Mon & Thu 13:00–15:00 · lin.wei@ngis.edu.kh'
     },
     science: {
       title: 'Science & STEM Department Hub',
-      eyebrow: 'ACADEMIC OVERVIEW · STEM STREAM',
+      eyebrow: 'ACADEMIC OVERVIEW · STEM & EXPERIMENTAL PHYSICS',
       desc: 'Central access for physics, chemistry, biology laboratories, coursework materials, and evaluations.',
+      courseName: 'Physics & Laboratory Science',
+      courseMeta: 'Instructor: Dr. Pov Sophea · Science Lab 1 · 6 periods/week',
       badgeAtt: '96% Present',
-      descAtt: 'Senior secondary STEM attendance · 2 excused lab absences and 1 late recorded.',
+      descAtt: 'Senior secondary STEM attendance · 2 excused lab absences recorded.',
       badgeRep: '3 Reports',
       descRep: 'Quarterly physics, chemistry, and biology progress evaluations.',
       badgeLes: '34 Files',
@@ -975,7 +416,7 @@ html[data-theme="dark"] .hub-card:active,
       badgeExm: '2 Scheduled',
       descExm: 'STEM midterm examination hall allocations and practical schedules.',
       badgeTmt: 'Mon – Fri',
-      descTmt: 'Daily science laboratory and lecture hours from 08:00 to 15:30.',
+      descTmt: 'Daily science laboratory and lecture hours in Science Lab 1.',
       advisorName: 'Dr. Sarah Jenkins · STEM Faculty Chair',
       advisorDetails: 'Science Wing Lab 304 · Office Hours: Wed & Fri 14:00–16:00 · sarah.jenkins@ngis.edu.kh'
     },
@@ -983,6 +424,8 @@ html[data-theme="dark"] .hub-card:active,
       title: 'Mathematics Department Hub',
       eyebrow: 'ACADEMIC OVERVIEW · ADVANCED MATHEMATICS',
       desc: 'Calculus, advanced trigonometry problems, mathematical formula archives, and competition resources.',
+      courseName: 'Advanced Mathematics',
+      courseMeta: 'Instructor: Dr. Sreymom Chea · Room 485 · 4 periods/week',
       badgeAtt: '99% Present',
       descAtt: '99% term attendance average with zero unexcused absences.',
       badgeRep: '3 Reports',
@@ -994,14 +437,16 @@ html[data-theme="dark"] .hub-card:active,
       badgeExm: '3 Scheduled',
       descExm: 'Quarterly calculus exam and Math Olympiad qualifier timetables.',
       badgeTmt: 'Mon – Fri',
-      descTmt: 'Morning and afternoon lecture series in STEM Hall 204.',
+      descTmt: 'Morning and afternoon lecture series in STEM Hall Room 485.',
       advisorName: 'Dr. Robert Thorne · Head of Mathematics',
       advisorDetails: 'STEM Complex Room 204 · Office Hours: Mon & Fri 10:00–12:00 · robert.thorne@ngis.edu.kh'
     },
     social: {
       title: 'Social Studies & Humanities Hub',
-      eyebrow: 'ACADEMIC OVERVIEW · SOCIAL SCIENCES',
+      eyebrow: 'ACADEMIC OVERVIEW · GLOBAL PERSPECTIVES & CIVICS',
       desc: 'World history, geography archives, civic engagement modules, and research evaluations.',
+      courseName: 'World History & Civics',
+      courseMeta: 'Instructor: Mrs. Vannary Chea · Room 112 · 4 periods/week',
       badgeAtt: '96% Present',
       descAtt: '96% term attendance average across history and sociology seminars.',
       badgeRep: '3 Reports',
@@ -1013,29 +458,32 @@ html[data-theme="dark"] .hub-card:active,
       badgeExm: '2 Scheduled',
       descExm: 'Social Studies midterm evaluations and presentation schedule.',
       badgeTmt: 'Mon – Thu',
-      descTmt: 'Humanities lecture hall and seminar sessions in Wing D.',
+      descTmt: 'Humanities lecture hall and seminar sessions in Room 112.',
       advisorName: 'Ms. Clara Dupont · Humanities Chair',
       advisorDetails: 'Humanities Hall Room 102 · Office Hours: Tue & Fri 13:00–15:00 · clara.dupont@ngis.edu.kh'
     }
   };
 
-  // Get department from URL
+  // Get active role and department from URL
   var params = new URLSearchParams(window.location.search);
   var deptId = (params.get('id') || 'english').toLowerCase();
   if (!DEPTS[deptId]) deptId = 'english';
+  var role = (params.get('portal') || params.get('role') || 'student').toLowerCase();
 
   function applyDepartment(id) {
     var d = DEPTS[id] || DEPTS.english;
 
-    // Update Header
-    var titleEl = document.getElementById('hubTitle');
-    var subEl = document.getElementById('hubSubtitle');
+    // Update Eyebrow tag
     var eyeText = document.getElementById('hubEyebrowText');
-    if (titleEl) titleEl.textContent = d.title;
-    if (subEl) subEl.textContent = d.desc;
     if (eyeText) eyeText.textContent = d.eyebrow;
 
-        // Update Hero Banner title & subtitle dynamically if present
+    // Update Student Active Course Callout
+    var courseNameEl = document.getElementById('studentCourseName');
+    var courseMetaEl = document.getElementById('studentCourseMeta');
+    if (courseNameEl) courseNameEl.textContent = d.courseName;
+    if (courseMetaEl) courseMetaEl.textContent = d.courseMeta;
+
+    // Update Hero Banner title & subtitle dynamically if present
     var heroTitleEl = document.querySelector('.hero-title');
     if (heroTitleEl) heroTitleEl.textContent = d.title;
     var heroGreetingEl = document.querySelector('.hero-greeting');
@@ -1076,7 +524,7 @@ html[data-theme="dark"] .hub-card:active,
     if (advName) advName.textContent = d.advisorName;
     if (advDetails) advDetails.textContent = d.advisorDetails;
 
-    // Update Links
+    // Update Links with active department
     var targetParam = id;
     var cAtt = document.getElementById('cardAttendance');
     var cRep = document.getElementById('cardReports');
@@ -1089,11 +537,12 @@ html[data-theme="dark"] .hub-card:active,
     var isAdminPortal = role === 'admin' || role === 'superadmin';
     var isPrincipalPortal = role === 'principal';
     var isStaffPortal = role === 'staff';
+
     if (cAtt) cAtt.href = isAdminPortal ? '../admin/admin-attendance.html' : isPrincipalPortal ? '../principal/principal-attendance.html' : isStaffPortal ? 'announcements.html?portal=staff' : '../student/student-attendance.html';
     if (cRep) cRep.href = isAdminPortal ? '../admin/admin-grades.html' : isPrincipalPortal ? '../principal/principal-reports.html' : isStaffPortal ? 'news.html?portal=staff' : '../student/student-grades.html?dept=' + targetParam;
     if (cLes) cLes.href = 'lessons.html?dept=' + targetParam + portalQS;
     if (cTsk) cTsk.href = isAdminPortal ? '../admin/admin-departments.html' : isPrincipalPortal ? '../principal/principal-departments.html' : isStaffPortal ? '../admin/admin-services.html?portal=staff' : '../student/student-assignments.html?dept=' + targetParam;
-    if (cExm) cExm.href = 'exams.html?dept=' + targetParam + portalQS;
+    if (cExm) cExm.href = '../student/student-exams.html?dept=' + targetParam + portalQS;
     if (cTmt) cTmt.href = isAdminPortal ? '../admin/admin-timetables.html' : isPrincipalPortal ? '../principal/principal-timetable-builder.html' : isStaffPortal ? '../admin/admin-services.html?portal=staff' : '../student/student-timetable.html?dept=' + targetParam;
 
     // Update Switcher Tab highlight
@@ -1125,7 +574,9 @@ html[data-theme="dark"] .hub-card:active,
     var d = DEPTS[new URLSearchParams(window.location.search).get('id') || 'english'] || DEPTS.english;
     var name = d.advisorName.split('·')[0].trim();
     if (window.toast) {
-      window.toast('Consultation consultation request logged for ' + name + '. An email notification has been dispatched.', 'success');
+      window.toast('Consultation request logged for ' + name + '. An email notification has been dispatched.', 'success');
+    } else if (window.NGISUI) {
+      window.NGISUI.toast('Consultation request logged for ' + name, 'success');
     } else {
       alert('Consultation request sent to ' + name + '.');
     }
@@ -1133,16 +584,46 @@ html[data-theme="dark"] .hub-card:active,
 
   window.downloadSyllabus = function() {
     var d = DEPTS[new URLSearchParams(window.location.search).get('id') || 'english'] || DEPTS.english;
+    var msg = 'Downloading ' + d.title.replace(' Hub','') + ' 2025–2026 Syllabus (PDF)...';
     if (window.toast) {
-      window.toast('Downloading ' + d.title.replace(' Hub','') + ' 2025–2026 Syllabus (PDF)...', 'info');
+      window.toast(msg, 'info');
+    } else if (window.NGISUI) {
+      window.NGISUI.toast(msg, 'info');
     } else {
-      alert('Downloading syllabus for ' + d.title);
+      alert(msg);
     }
   };
 
+  // Wire Hub Search Bar filtering
+  var hubSearch = document.getElementById('hub-search');
+  var hubClear = document.getElementById('hub-search-clear');
+  var hubCards = document.querySelectorAll('.hub-card');
+  if (hubSearch) {
+    hubSearch.addEventListener('input', function(e) {
+      var q = e.target.value.toLowerCase().trim();
+      if (hubClear) hubClear.classList.toggle('hidden', q.length === 0);
+      hubCards.forEach(function(card) {
+        var text = card.textContent.toLowerCase();
+        card.style.display = (!q || text.indexOf(q) !== -1) ? 'flex' : 'none';
+      });
+    });
+    hubSearch.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        hubSearch.value = '';
+        if (hubClear) hubClear.classList.add('hidden');
+        hubCards.forEach(function(card) { card.style.display = 'flex'; });
+      }
+    });
+  }
+  if (hubClear) {
+    hubClear.addEventListener('click', function() {
+      if (hubSearch) { hubSearch.value = ''; hubSearch.focus(); }
+      hubClear.classList.add('hidden');
+      hubCards.forEach(function(card) { card.style.display = 'flex'; });
+    });
+  }
+
   window.PAGE = { role: role, active: (role === 'superadmin' ? 'sa-departments' : 'departments') };
-  if (typeof saved !== 'undefined' && saved) window.CURRENT_USER = saved;
-  else if (typeof savedUser !== 'undefined' && savedUser) window.CURRENT_USER = savedUser;
   document.body.classList.add('ready');
 })();
 </script>
@@ -1152,9 +633,6 @@ html[data-theme="dark"] .hub-card:active,
   var p = new URLSearchParams(window.location.search);
   var currentId = (p.get('id') || 'english').toLowerCase();
 
-  // Resolve the viewing role the same way as shared/news.html — explicit
-  // session first, ?portal= parameter second, auth context third, student
-  // default last — so the hero links point at the correct portal.
   var requested = (p.get('portal') || p.get('role') || '').toLowerCase();
   var savedUser = window.NGISAuth ? NGISAuth.getUser() : null;
   var explicit = window.NGISAuth && NGISAuth.hasExplicitSession();
@@ -1176,8 +654,7 @@ html[data-theme="dark"] .hub-card:active,
     chinese: { title: 'Chinese Department Hub', desc: 'HSK 4 & 5 preparation materials, listening laboratory drills, stroke order guides, and grades.' },
     science: { title: 'Science & STEM Department Hub', desc: 'Central access for physics, chemistry, biology laboratories, coursework materials, and evaluations.' },
     math: { title: 'Mathematics Department Hub', desc: 'Calculus, advanced trigonometry problems, mathematical formula archives, and competition resources.' },
-    social: { title: 'Social Studies & Humanities Hub', desc: 'World history, geography archives, civic engagement modules, and research evaluations.' },
-    all: { title: 'Student Portal Hub', desc: 'Central access for all academic streams, coursework materials, examinations, and official evaluations.' }
+    social: { title: 'Social Studies & Humanities Hub', desc: 'World history, geography archives, civic engagement modules, and research evaluations.' }
   };
   var curD = dNames[currentId] || dNames.english;
 
@@ -1207,8 +684,7 @@ html[data-theme="dark"] .hub-card:active,
       { label: curD.title.replace(' Hub', '') }
     ]
   };
-  // Top-bar persona follows the active portal; hero.js role defaults supply the
-  // correct name/ID/links for Admin, Principal, Teacher and Staff viewers.
+
   if (role !== 'student') {
     delete window.HERO_CONFIG.name;
     delete window.HERO_CONFIG.id;

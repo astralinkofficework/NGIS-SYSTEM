@@ -86,14 +86,19 @@ tailwind.config = {
   .ngis-icon-slot, [data-ngis-icon] {
     background: transparent !important;
   }
+
+  /* User Directive: Remove hero body, KPI grid, filter chips, and export button on student calendar only */
+  .hero-body,
+  .cal-kpi-grid,
+  .cal-filter-chips,
+  .cal-btn-action[data-action="export"] {
+    display: none !important;
+  }
 </style>
 </head>
 
 <body data-role="student" data-portal="student" data-page="calendar" class="bg-[#F8FAFC] text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 <main class="main flex-1 flex flex-col">
-
-  <!-- Authoritative NGIS Responsive Hero Banner & Desktop Topbar -->
-  <header id="heroBanner" role="banner"></header>
 
   <!-- Calendar Content Workspace -->
   <div class="cal-workspace subpage-container">
@@ -119,7 +124,7 @@ tailwind.config = {
 <script>
   window.PAGE = { role: 'student', active: 'calendar' };
   window.HERO_CONFIG = {
-    role: 'student', active: 'calendar', isDashboard: false,
+    role: 'student', active: 'calendar', isDashboard: false, showHeroBody: false,
     name: 'Nrinphouneta Hok', id: 'Student ID: 2026-STD-0142', grade: 'Grade 10',
     avatar: 'https://images.pexels.com/photos/3785079/pexels-photo-3785079.jpeg?auto=compress&cs=tinysrgb&w=160',
     homeLink: '../../index.html', signOutLink: '../../index.html',
@@ -153,7 +158,9 @@ tailwind.config = {
         container: '#academicCalendarApp',
         role: 'student',
         canManage: true,
-        hideFilterChips: false,
+        hideKpiCards: true,
+        hideFilterChips: true,
+        hideExport: true,
         initialDate: '2026-11-21',
         initialView: 'month'
       });

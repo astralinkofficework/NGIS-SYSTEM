@@ -305,15 +305,17 @@ tailwind.config = {
         </div>
       </div>
 
-      <!-- Live Search Bar -->
-      <div class="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/40 p-2 sm:p-2.5 flex items-center gap-2.5">
-        <span class="material-symbols-outlined text-[20px] text-outline ml-1">search</span>
-        <input class="w-full bg-transparent text-on-surface font-body-sm text-[13.5px] placeholder:text-outline focus:outline-none" id="mobileSearchInput" placeholder="Search forms, official letters, request ID (e.g. SR-1005), status..." type="text">
-        <button type="button" id="mobileClearSearchBtn" class="hidden w-7 h-7 rounded-full flex items-center justify-center text-outline  flex-shrink-0 cursor-pointer" onclick="clearMobileSearch()">
-          <span data-ngis-icon="close" class="text-[16px]"></span>
-        </button>
-        <button type="button" id="mobileFilterToggleBtn" class="h-8 px-3 rounded-lg bg-surface-container-low text-on-surface text-[12px] font-medium flex items-center gap-1.5  flex-shrink-0 cursor-pointer transition-colors" onclick="toggleQuickFilters()" aria-label="Toggle quick status filter">
-          <span data-ngis-icon="settings" class="text-[16px]"></span>
+      <!-- Live Search & Filter Bar -->
+      <div class="flex items-center gap-3 w-full">
+        <div class="ngis-search flex-1">
+          <span class="ngis-search-icon" data-ngis-icon="search" aria-hidden="true"></span>
+          <input class="ngis-search-input" id="mobileSearchInput" placeholder="Search forms, official letters, request ID (e.g. SR-1005), status..." type="search" aria-label="Search service requests">
+          <button type="button" id="mobileClearSearchBtn" class="ngis-search-clear" onclick="clearMobileSearch()" aria-label="Clear search" title="Clear search">
+            <span data-ngis-icon="close"></span>
+          </button>
+        </div>
+        <button type="button" id="mobileFilterToggleBtn" class="h-[46px] px-3.5 rounded-lg border border-[#E1E9E3] bg-white text-on-surface text-[12.5px] font-medium flex items-center gap-2 flex-shrink-0 hover:border-[#176B45] transition-colors cursor-pointer" onclick="toggleQuickFilters()" aria-label="Toggle quick status filter">
+          <span data-ngis-icon="filter" class="text-[16px]"></span>
           <span class="hidden sm:inline">Filter</span>
         </button>
       </div>
@@ -853,7 +855,7 @@ tailwind.config = {
 </button>
 
 <!-- ════════ RESPONSIVE REQUEST DETAILS MODAL ════════ -->
-<div id="requestDetailsModal" class="hidden fixed inset-0 z-[2100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/40 backdrop-blur-xs transition-opacity" style="z-index: 2100;">
+<div id="requestDetailsModal" class="hidden fixed inset-0 z-[2100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/12 transition-opacity" style="z-index: 2100;">
   <div class="absolute inset-0 cursor-pointer" onclick="closeRequestDetailsModal()"></div>
   <div class="relative w-full max-w-lg sm:max-w-xl md:max-w-2xl bg-white rounded-t-2xl sm:rounded-2xl shadow-xl border border-slate-200 flex flex-col z-[2101] max-h-[92vh] sm:max-h-[88vh] overflow-hidden">
     <!-- Header -->
@@ -983,7 +985,7 @@ tailwind.config = {
 </div>
 
 <!-- ════════ RESPONSIVE GUIDED 4-STEP NEW SERVICE REQUEST MODAL ════════ -->
-<div id="mobileNewRequestModal" role="dialog" aria-modal="true" aria-labelledby="serviceWizardStepTitle" class="hidden fixed inset-0 z-[2100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[rgba(15,23,18,0.28)] backdrop-blur-[2px] transition-opacity" style="z-index: 2100;">
+<div id="mobileNewRequestModal" role="dialog" aria-modal="true" aria-labelledby="serviceWizardStepTitle" class="hidden fixed inset-0 z-[2100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/12 transition-opacity" style="z-index: 2100;">
   <div class="absolute inset-0 cursor-pointer" data-modal-backdrop="true" onclick="closeNewRequestModal(false)"></div>
   <div class="srv-request-modal-panel relative w-full bg-white rounded-t-2xl sm:rounded-2xl shadow-xl border border-slate-200 flex flex-col z-[2101] max-h-[92vh] sm:max-h-[88vh] overflow-hidden" role="document">
     <!-- Header with Step Indicator -->
@@ -1652,19 +1654,16 @@ function closeNewRequestModal(force) {
     if (window.NGIS_UX && typeof window.NGIS_UX.confirm === 'function') {
       window.NGIS_UX.confirm({
         title: "Discard Service Request?",
-        description: "You have an unsaved request in progress. If you close now, your selected options and uploaded files will not be submitted.",
-        consequence: "Unsubmitted request inputs will be cleared.",
+        description: "Your unsaved changes and uploaded files will be lost.",
         confirmLabel: "Discard Request",
         cancelLabel: "Keep Editing",
-        isDestructive: true,
-        isRecoverable: false,
-        icon: "trash3"
+        isDestructive: true
       }).then(function(confirmed) {
         if (confirmed) closeNewRequestModal(true);
       });
       return;
     } else {
-      const leave = window.confirm("You have an unsaved request in progress. Discard your input and close?");
+      const leave = window.confirm("Your unsaved changes and uploaded files will be lost. Discard request?");
       if (!leave) return;
     }
   }

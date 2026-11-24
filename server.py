@@ -27,6 +27,7 @@ import json
 import re
 import time
 import urllib.parse
+import sqlite3
 
 import uuid
 
@@ -5657,6 +5658,327 @@ def get_student_dashboard():
 
     })
 
+
+
+# ══════════════════════════════════════════════════════════════════
+# STUDENT PROFILE & AVATAR & ACTIVITY LOGS APIs
+# ══════════════════════════════════════════════════════════════════
+
+@app.route('/api/student/profile', methods=['GET', 'POST'])
+def handle_student_profile():
+    user = _academic_user() or {}
+    student_id = request.args.get('student_id') or (user.get('id') if user.get('role') == 'student' else '2026-STD-0142')
+    
+    students = _load_json_file(STUDENTS_OVERLAY_FILE, []) or []
+    student = next((s for s in students if str(s.get('id')) == str(student_id)), None)
+    
+    if request.method == 'POST':
+        payload = request.get_json(silent=True) or {}
+        first_name = payload.get('firstName', '').strip()
+        last_name = payload.get('lastName', '').strip()
+        full_name = f"{first_name} {last_name}".strip()
+        phone = payload.get('phone', '').strip()
+        address = payload.get('address', '').strip()
+        dob = payload.get('dob', '').strip()
+        gender = payload.get('gender', '').strip()
+        
+        if student:
+            if full_name:
+                student['name'] = full_name
+            if phone:
+                student['phone'] = phone
+            if address:
+                student['address'] = address
+            if dob:
+                student['dob'] = dob
+            if gender:
+                student['gender'] = 'F' if gender.lower().startswith('f') else 'M'
+            
+            try:
+                with open(STUDENTS_OVERLAY_FILE, 'w', encoding='utf-8') as f:
+                    json.dump(students, f, indent=2, ensure_ascii=False)
+            except Exception as e:
+                print(f"Error saving students_overlay: {e}")
+        
+        try:
+            ACADEMIC.audit(
+                actor_id=student_id,
+                actor_role='student',
+                action='PROFILE_INFO_UPDATED',
+                entity_type='student_profile',
+                entity_id=student_id,
+                reason='Student updated personal contact records',
+                details={'phone': phone, 'address': address, 'name': full_name or (student.get('name') if student else '')}
+            )
+        except Exception as e:
+            print(f"Audit log error: {e}")
+            
+        return jsonify({
+            'success': True,
+            'message': 'Personal profile details updated successfully.',
+            'student': student
+        })
+        
+    return jsonify({
+        'success': True,
+        'student': student or {
+            'id': '2026-STD-0142',
+            'name': 'Nrinphouneta Hok',
+            'grade': 'Grade 10',
+            'class': '10A',
+            'email': 'nrinphouneta@ngis.edu.kh',
+            'phone': '+855 12 345 678',
+            'address': 'St. 210, Sangkat Tuol Svay Prey, Phnom Penh',
+            'dob': '2009-03-14',
+            'gender': 'Female',
+            'gpa': 3.87,
+            'attendance': 96.2,
+            'advisor': 'Dr. Sarah Jenkins'
+        }
+    })
+
+
+@app.route('/api/student/profile/avatar', methods=['POST', 'DELETE'])
+def handle_student_avatar():
+    user = _academic_user() or {}
+    student_id = request.args.get('student_id') or (user.get('id') if user.get('role') == 'student' else '2026-STD-0142')
+    
+    upload_dir = os.path.join(ROOT, 'assets', 'uploads', 'avatars')
+    os.makedirs(upload_dir, exist_ok=True)
+    
+    default_avatar = '/assets/images/dashboard-student-portrait.jpg'
+    
+    if request.method == 'DELETE':
+        students = _load_json_file(STUDENTS_OVERLAY_FILE, []) or []
+        for s in students:
+            if str(s.get('id')) == str(student_id):
+                s['avatar'] = default_avatar
+                break
+        try:
+            with open(STUDENTS_OVERLAY_FILE, 'w', encoding='utf-8') as f:
+                json.dump(students, f, indent=2, ensure_ascii=False)
+        except Exception as e:
+            print(f"Error updating avatar in students_overlay: {e}")
+            
+        try:
+            ACADEMIC.audit(
+                actor_id=student_id,
+                actor_role='student',
+                action='PROFILE_PICTURE_REMOVED',
+                entity_type='student_profile',
+                entity_id=student_id,
+                reason='Student removed profile photo and restored default avatar',
+                details={'avatarUrl': default_avatar}
+            )
+        except Exception as e:
+            print(f"Audit log error: {e}")
+            
+        return jsonify({
+            'success': True,
+            'avatarUrl': default_avatar,
+            'message': 'Profile picture reset to default.'
+        })
+
+    # POST: Upload or Crop Save
+    file_bytes = None
+    ext = 'png'
+    
+    if 'file' in request.files:
+        uploaded_file = request.files['file']
+        if not uploaded_file or not uploaded_file.filename:
+            return jsonify({'success': False, 'error': 'No file selected.'}), 400
+        
+        orig_name = uploaded_file.filename.lower()
+        if '.' in orig_name:
+            ext = orig_name.rsplit('.', 1)[1]
+        if ext not in ('png', 'jpg', 'jpeg', 'webp'):
+            return jsonify({'success': False, 'error': 'Unsupported format. Use JPG, PNG, or WebP.'}), 400
+        
+        file_bytes = uploaded_file.read()
+    else:
+        payload = request.get_json(silent=True) or {}
+        b64_data = payload.get('avatarBase64', '')
+        if b64_data:
+            if ',' in b64_data:
+                header, b64_str = b64_data.split(',', 1)
+                if 'image/webp' in header:
+                    ext = 'webp'
+                elif 'image/jpeg' in header or 'image/jpg' in header:
+                    ext = 'jpg'
+                else:
+                    ext = 'png'
+            else:
+                b64_str = b64_data
+            try:
+                import base64
+                file_bytes = base64.b64decode(b64_str)
+            except Exception as e:
+                return jsonify({'success': False, 'error': f'Invalid base64 image data: {e}'}), 400
+
+    if not file_bytes:
+        return jsonify({'success': False, 'error': 'No image data provided.'}), 400
+        
+    if len(file_bytes) > 5 * 1024 * 1024:
+        return jsonify({'success': False, 'error': 'File exceeds maximum size limit of 5MB.'}), 400
+
+    import time
+    ts = int(time.time())
+    safe_sid = re.sub(r'[^a-zA-Z0-9_-]', '_', student_id)
+    filename = f"avatar_{safe_sid}_{ts}.{ext}"
+    dest_path = os.path.join(upload_dir, filename)
+    
+    with open(dest_path, 'wb') as f:
+        f.write(file_bytes)
+        
+    avatar_url = f"/assets/uploads/avatars/{filename}"
+    
+    students = _load_json_file(STUDENTS_OVERLAY_FILE, []) or []
+    for s in students:
+        if str(s.get('id')) == str(student_id):
+            s['avatar'] = avatar_url
+            break
+    try:
+        with open(STUDENTS_OVERLAY_FILE, 'w', encoding='utf-8') as f:
+            json.dump(students, f, indent=2, ensure_ascii=False)
+    except Exception as e:
+        print(f"Error saving avatar to students_overlay: {e}")
+        
+    try:
+        ACADEMIC.audit(
+            actor_id=student_id,
+            actor_role='student',
+            action='PROFILE_PICTURE_UPDATED',
+            entity_type='student_profile',
+            entity_id=student_id,
+            reason='Student updated profile photo via crop editor',
+            details={'avatarUrl': avatar_url, 'size': len(file_bytes), 'format': ext}
+        )
+    except Exception as e:
+        print(f"Audit log error: {e}")
+
+    return jsonify({
+        'success': True,
+        'avatarUrl': avatar_url,
+        'message': 'Profile picture updated successfully.'
+    })
+
+
+@app.route('/api/student/profile/activity-logs', methods=['GET'])
+def get_student_activity_logs():
+    user = _academic_user() or {}
+    if user.get('role') == 'student' and user.get('id'):
+        student_id = user['id']
+    else:
+        student_id = request.args.get('student_id') or '2026-STD-0142'
+        
+    date_filter = request.args.get('date', '').strip()
+    category_filter = request.args.get('category', '').strip().lower()
+    
+    try:
+        limit = min(50, max(1, int(request.args.get('limit', 10))))
+    except Exception:
+        limit = 10
+    try:
+        offset = max(0, int(request.args.get('offset', 0)))
+    except Exception:
+        offset = 0
+
+    try:
+        conn = sqlite3.connect(ACADEMIC.DB_PATH)
+        conn.row_factory = sqlite3.Row
+        c = conn.cursor()
+        
+        where_clauses = ["(actor_id = ? OR entity_id LIKE ?)"]
+        params = [student_id, f"%{student_id}%"]
+        
+        if date_filter:
+            where_clauses.append("created_at LIKE ?")
+            params.append(f"{date_filter}%")
+            
+        where_sql = " AND ".join(where_clauses)
+        
+        c.execute(f"SELECT COUNT(*) FROM audit_events WHERE {where_sql}", params)
+        total_count = c.fetchone()[0]
+        
+        c.execute(f"SELECT id, actor_id, actor_role, action, entity_type, entity_id, reason, details_json, created_at FROM audit_events WHERE {where_sql} ORDER BY id DESC LIMIT ? OFFSET ?", params + [limit, offset])
+        rows = c.fetchall()
+        conn.close()
+    except Exception as exc:
+        print(f"Error reading audit_events: {exc}")
+        return jsonify({'success': False, 'error': str(exc)}), 500
+
+    ACTION_META = {
+        'PROFILE_PICTURE_UPDATED': {'title': 'Profile picture changed', 'category': 'profile', 'icon': 'image', 'color': '#176B45'},
+        'PROFILE_PICTURE_REMOVED': {'title': 'Profile picture removed', 'category': 'profile', 'icon': 'delete', 'color': '#D97706'},
+        'PROFILE_INFO_UPDATED': {'title': 'Profile information updated', 'category': 'profile', 'icon': 'edit', 'color': '#176B45'},
+        'STUDENT_LOGIN': {'title': 'Account login', 'category': 'auth', 'icon': 'key', 'color': '#2563EB'},
+        'ASSIGNMENT_SUBMITTED': {'title': 'Assignment submitted', 'category': 'academic', 'icon': 'documents', 'color': '#176B45'},
+        'FILE_UPLOADED': {'title': 'File uploaded', 'category': 'academic', 'icon': 'download', 'color': '#2563EB'},
+        'SERVICE_REQUEST_SUBMITTED': {'title': 'Service request submitted', 'category': 'service', 'icon': 'help', 'color': '#D97706'},
+        'DOCUMENT_DOWNLOADED': {'title': 'Academic document downloaded', 'category': 'academic', 'icon': 'download', 'color': '#176B45'},
+        'ATTENDANCE_BULK_UPSERT': {'title': 'Class attendance recorded', 'category': 'academic', 'icon': 'attendance', 'color': '#176B45'},
+        'PRINCIPAL_STUDENT_RECORD_EDIT': {'title': 'Official registry record updated', 'category': 'profile', 'icon': 'checkCircle', 'color': '#64746A'}
+    }
+
+    formatted_logs = []
+    for r in rows:
+        action = r['action']
+        meta = ACTION_META.get(action, {'title': action.replace('_', ' ').title(), 'category': 'general', 'icon': 'info', 'color': '#64746A'})
+        
+        if category_filter and category_filter != 'all' and meta['category'] != category_filter:
+            continue
+            
+        dt_str = r['created_at']
+        date_part = dt_str[:10] if len(dt_str) >= 10 else ''
+        time_part = dt_str[11:16] if len(dt_str) >= 16 else ''
+        
+        details = {}
+        try:
+            details = json.loads(r['details_json']) if r['details_json'] else {}
+        except Exception:
+            details = {}
+            
+        summary = r['reason'] or ''
+        if not summary:
+            if action == 'ASSIGNMENT_SUBMITTED':
+                summary = f"Submitted {details.get('assignmentTitle', 'coursework')} for {details.get('subject', 'class')}"
+            elif action == 'FILE_UPLOADED':
+                summary = f"Uploaded {details.get('fileName', 'file')} ({details.get('fileSize', '')})"
+            elif action == 'DOCUMENT_DOWNLOADED':
+                summary = f"Downloaded {details.get('documentType', 'academic document')}"
+            elif action == 'SERVICE_REQUEST_SUBMITTED':
+                summary = f"Submitted request: {details.get('category', 'Student service')}"
+            elif action == 'STUDENT_LOGIN':
+                summary = f"Signed in from {details.get('device', 'browser')} · {details.get('location', '')}"
+            elif action == 'PROFILE_PICTURE_UPDATED':
+                summary = "New profile photo saved and synchronized"
+            elif action == 'PROFILE_PICTURE_REMOVED':
+                summary = "Restored default school avatar"
+            elif action == 'PROFILE_INFO_UPDATED':
+                summary = "Updated personal profile information"
+                
+        formatted_logs.append({
+            'id': r['id'],
+            'action': action,
+            'title': meta['title'],
+            'category': meta['category'],
+            'icon': meta['icon'],
+            'color': meta['color'],
+            'details': summary,
+            'extra': details,
+            'timestamp': dt_str,
+            'date': date_part,
+            'time': time_part,
+            'actor_id': r['actor_id']
+        })
+
+    return jsonify({
+        'success': True,
+        'total': total_count,
+        'offset': offset,
+        'limit': limit,
+        'logs': formatted_logs
+    })
 
 
 # ── LESSONS MANAGEMENT API ──

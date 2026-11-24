@@ -186,7 +186,7 @@
 
   /* ── 4. PHYSICAL BUTTON / CONTROL PRESS FEEDBACK ── */
   function pressFeedback(el) {
-    if (!el || prefersReducedMotion()) return;
+    if (!el || prefersReducedMotion() || el.matches(".dept-card, .no-motion, [data-motion='false']")) return;
     if (el.disabled || el.getAttribute("aria-disabled") === "true") return;
 
     if (window.gsap) {
@@ -203,7 +203,7 @@
   }
 
   function releaseFeedback(el) {
-    if (!el || prefersReducedMotion()) return;
+    if (!el || prefersReducedMotion() || el.matches(".dept-card, .no-motion, [data-motion='false']")) return;
 
     var isCard = el.matches && (el.matches(".hub-card, .portal-card, .dept-card, .module-card, .lesson-card, .card-hover, .interactive-card, [class*='card']") || el._isHovered);
     var targetScale = (isCard && el._isHovered) ? TOKENS.scale.cardLift : 1.0;
@@ -228,7 +228,7 @@
 
   /* ── 5. SUBTLE CARD HOVER LIFT ── */
   function cardHoverEnter(card) {
-    if (!card || prefersReducedMotion()) return;
+    if (!card || prefersReducedMotion() || card.matches(".dept-card, .no-motion, [data-motion='false']")) return;
     // Strictly disable on touch-only devices
     if (window.matchMedia && !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
@@ -247,7 +247,7 @@
   }
 
   function cardHoverLeave(card) {
-    if (!card || prefersReducedMotion()) return;
+    if (!card || prefersReducedMotion() || card.matches(".dept-card, .no-motion, [data-motion='false']")) return;
 
     if (window.gsap) {
       window.gsap.to(card, {
@@ -548,7 +548,6 @@
       ".card-clickable",
       ".hub-card",
       ".portal-card",
-      ".dept-card",
       ".module-card",
       ".lesson-card",
       ".interactive-card",
@@ -583,7 +582,6 @@
       ".card-hover",
       ".hub-card",
       ".portal-card",
-      ".dept-card",
       ".module-card",
       ".lesson-card",
       ".ql-card",

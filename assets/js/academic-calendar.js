@@ -369,7 +369,9 @@
     this.view = config.initialView || 'month';
     this.category = 'all';
     this.searchQuery = '';
-    this.hideFilterChips = false; // Always enabled for interactive filtering
+    this.hideFilterChips = config.hideFilterChips === true;
+    this.hideKpiCards = config.hideKpiCards === true;
+    this.hideExport = config.hideExport === true;
 
     this.events = this.loadEvents();
 
@@ -530,7 +532,9 @@
     var html = '<div class="cal-app-container">';
 
     // 1. Top Summary KPI Cards (Reference Image Inspired)
-    html += this.renderKPICards();
+    if (!this.hideKpiCards) {
+      html += this.renderKPICards();
+    }
 
     // 2. Two-Column Workspace Layout (Calendar Grid + Right Event Details Panel)
     html += '<div class="cal-workspace-layout">';
@@ -642,7 +646,9 @@
     html += '  </div>';
 
     html += '  <div class="cal-actions">';
-    html += '    <button type="button" class="cal-btn-action" data-action="export" title="Download iCalendar file (.ICS)"><span data-ngis-icon="download"></span><span>Export</span></button>';
+    if (!this.hideExport) {
+      html += '    <button type="button" class="cal-btn-action" data-action="export" title="Download iCalendar file (.ICS)"><span data-ngis-icon="download"></span><span>Export</span></button>';
+    }
     if (this.canManage) {
       html += '  <button type="button" class="cal-btn-action primary" data-action="add-event"><span data-ngis-icon="add"></span><span>Add Event</span></button>';
     }
@@ -661,17 +667,19 @@
     var html = '<div class="cal-filter-bar">';
 
     // Category pills with checkmark matching reference image
-    html += '<div class="cal-filter-chips">';
-    CATEGORIES.forEach(function (cat) {
-      var isActive = (self.category === cat.id);
-      html += (
-        '<button type="button" class="cal-filter-pill ' + (isActive ? 'active' : '') + '" data-category="' + cat.id + '">' +
-          (isActive ? '<span class="cal-filter-check"><span data-ngis-icon="check"></span></span>' : '') +
-          '<span>' + cat.label + '</span>' +
-        '</button>'
-      );
-    });
-    html += '</div>';
+    if (!this.hideFilterChips) {
+      html += '<div class="cal-filter-chips">';
+      CATEGORIES.forEach(function (cat) {
+        var isActive = (self.category === cat.id);
+        html += (
+          '<button type="button" class="cal-filter-pill ' + (isActive ? 'active' : '') + '" data-category="' + cat.id + '">' +
+            (isActive ? '<span class="cal-filter-check"><span data-ngis-icon="check"></span></span>' : '') +
+            '<span>' + cat.label + '</span>' +
+          '</button>'
+        );
+      });
+      html += '</div>';
+    }
 
     // Search input
     html += '<div class="cal-search-wrap">';
