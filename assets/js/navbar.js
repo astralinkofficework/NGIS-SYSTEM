@@ -1136,6 +1136,17 @@
     }
     updateSearchPlaceholder();
     window.addEventListener("resize", updateSearchPlaceholder);
+
+    window.NGIS_NAVBAR = {
+      syncRoute: function () {
+        closeAllPanels();
+        detectRole();
+        updateNavbarHeroSurface();
+        updateSearchPlaceholder();
+        setTimeout(updateNavbarHeroSurface, 60);
+        setTimeout(updateNavbarHeroSurface, 260);
+      }
+    };
   }
 
   // Auto-mount on DOM ready

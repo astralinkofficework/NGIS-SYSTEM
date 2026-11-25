@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#176B45">
+  <title>NGIS — Student Notebook</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500&family=Inter:wght@400;500&family=Kantumruy+Pro:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Framework & Student Portal Styles -->
+  <link rel="stylesheet" href="../../assets/css/app.css?v=3.0">
+  <link rel="stylesheet" href="../../assets/css/mvp-redesign.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="../../assets/css/hero.css">
+  <link rel="stylesheet" href="css/overlap.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="../../assets/css/interactions.css?v=2.0">
+  <link rel="stylesheet" href="../../assets/css/ui-states.css">
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/action-icons.css?v=1.13.2">
+  <link rel="stylesheet" href="../../assets/css/ui-cleanup.css">
+  <link rel="stylesheet" href="css/notebook.css?v=1.0">
+
+  <script>try{document.documentElement.setAttribute('data-theme','light');localStorage.setItem('ngis-theme','light');}catch(e){}</script>
+  <script src="../../assets/js/auth.js"></script>
+  <script src="../../assets/js/protect.js"></script>
+  <script src="_auth-bootstrap.js"></script>
+  <script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
+  <script src="../../assets/js/icons-3d.js?v=1.0" defer></script>
+  <script src="../../assets/js/ux-system.js?v=1.0" defer></script>
+</head>
+<body data-page="student" data-role="student" class="student-dashboard student-notebook-page">
+<main class="main">
+
+  <!-- Official NGIS Full-Width Hero -->
+  <header id="heroBanner" role="banner"></header>
+
+  <div class="nb-shell">
+
+    <!-- ═══════════════ PART I: STUDENT DRIVE WORKSPACE ═══════════════ -->
+    <section class="nb-drive-frame" id="nbDriveWorkspace" aria-label="Student Notebook Drive">
+
+      <!-- Mobile/Tablet Secondary Workspace Bar + Portal Sidebar Hamburger -->
+      <div class="nb-mobile-ws-bar">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="hamburger-btn mobile-hamburger-btn" data-action="toggle-sidebar" aria-label="Open menu" aria-expanded="false" title="Open navigation">
+            <span data-ngis-icon="menu"></span>
+          </button>
+          <button type="button" class="nb-ed-icon-btn" id="nbMobileWsToggle" aria-label="Open notebook folders menu" aria-expanded="false">
+            <span data-ngis-icon="folder"></span>
+            <span id="nbMobileWsLabel">Home</span>
+          </button>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="nbMobileNewDocBtn">
+          <span data-ngis-icon="add"></span>
+          <span>New</span>
+        </button>
+      </div>
+
+      <div class="nb-mobile-drawer-backdrop" id="nbDrawerBackdrop" aria-hidden="true"></div>
+
+      <!-- Compact Secondary Workspace Navigation -->
+      <aside class="nb-rail" id="nbWorkspaceRail" aria-label="Workspace sections">
+        <div class="nb-new-wrap">
+          <button type="button" class="nb-new-btn" id="nbNewBtn" aria-haspopup="menu" aria-expanded="false">
+            <span data-ngis-icon="add"></span>
+            <span>New</span>
+          </button>
+          <div class="nb-dropdown-menu" id="nbNewMenu" role="menu" aria-label="Create or upload">
+            <button type="button" class="nb-menu-item" data-create="document" role="menuitem">
+              <span data-ngis-icon="edit"></span><span>New Document</span>
+            </button>
+            <button type="button" class="nb-menu-item" data-create="folder" role="menuitem">
+              <span data-ngis-icon="folder"></span><span>New Folder</span>
+            </button>
+            <button type="button" class="nb-menu-item" data-create="notebook" role="menuitem">
+              <span data-ngis-icon="book"></span><span>New Notebook</span>
+            </button>
+            <div class="nb-menu-divider"></div>
+            <button type="button" class="nb-menu-item" data-create="upload-file" role="menuitem">
+              <span data-ngis-icon="upload"></span><span>Upload File</span>
+            </button>
+            <button type="button" class="nb-menu-item" data-create="upload-folder" role="menuitem">
+              <span data-ngis-icon="folder"></span><span>Upload Folder</span>
+            </button>
+          </div>
+          <input type="file" id="nbUploadFileInput" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.docx,.pptx,.xlsx" hidden>
+          <input type="file" id="nbUploadFolderInput" webkitdirectory directory multiple hidden>
+        </div>
+
+        <nav class="nb-rail-nav" aria-label="Notebook Drive Views">
+          <button type="button" class="nb-rail-item active" data-nb-view="home">
+            <span class="nb-rail-item-left"><span data-ngis-icon="home"></span><span>Home</span></span>
+          </button>
+          <button type="button" class="nb-rail-item" data-nb-view="drive">
+            <span class="nb-rail-item-left"><span data-ngis-icon="folder"></span><span>My Drive</span></span>
+            <span class="nb-rail-count" id="nbCountDrive">0</span>
+          </button>
+          <button type="button" class="nb-rail-item" data-nb-view="notebooks">
+            <span class="nb-rail-item-left"><span data-ngis-icon="book"></span><span>Subject Notebooks</span></span>
+            <span class="nb-rail-count" id="nbCountNotebooks">0</span>
+          </button>
+          <button type="button" class="nb-rail-item" data-nb-view="recent">
+            <span class="nb-rail-item-left"><span data-ngis-icon="clock"></span><span>Recent</span></span>
+          </button>
+          <button type="button" class="nb-rail-item" data-nb-view="starred">
+            <span class="nb-rail-item-left"><span data-ngis-icon="star"></span><span>Starred</span></span>
+            <span class="nb-rail-count" id="nbCountStarred">0</span>
+          </button>
+          <button type="button" class="nb-rail-item" data-nb-view="trash">
+            <span class="nb-rail-item-left"><span data-ngis-icon="delete"></span><span>Trash</span></span>
+            <span class="nb-rail-count" id="nbCountTrash">0</span>
+          </button>
+        </nav>
+
+        <div class="nb-storage-box" aria-label="Personal Drive Storage">
+          <div class="nb-storage-head">
+            <span>Storage</span>
+            <span id="nbStoragePct">0%</span>
+          </div>
+          <div class="nb-storage-track">
+            <div class="nb-storage-fill" id="nbStorageFill"></div>
+          </div>
+          <div class="nb-storage-sub" id="nbStorageLabel">0 MB of 250 MB used</div>
+        </div>
+      </aside>
+
+      <!-- Main Drive Canvas -->
+      <div class="nb-main">
+        <!-- Search, Filters & View Switcher -->
+        <div class="nb-toolbar-row">
+          <div class="ngis-search nb-search-bar">
+            <span class="ngis-search-icon" data-ngis-icon="search" aria-hidden="true"></span>
+            <input type="search" id="nbSearchInput" class="ngis-search-input" placeholder="Search documents, folders, subjects, or file text..." aria-label="Search Student Notebook">
+            <button type="button" id="nbSearchClear" class="ngis-search-clear hidden" aria-label="Clear search">
+              <span data-ngis-icon="close"></span>
+            </button>
+          </div>
+
+          <div class="nb-filter-group">
+            <select id="nbFilterType" class="nb-select" aria-label="Filter by file type">
+              <option value="">All Types</option>
+              <option value="document">Documents</option>
+              <option value="pdf">PDF</option>
+              <option value="image">Images</option>
+              <option value="txt">Text (.txt)</option>
+              <option value="office">Office (DOCX/PPTX/XLSX)</option>
+            </select>
+            <select id="nbFilterSubject" class="nb-select" aria-label="Filter by subject">
+              <option value="">All Subjects</option>
+            </select>
+            <select id="nbFilterDate" class="nb-select" aria-label="Filter by modified date">
+              <option value="">Any Time</option>
+              <option value="today">Last 24 Hours</option>
+              <option value="7d">Last 7 Days</option>
+              <option value="30d">Last 30 Days</option>
+            </select>
+            <select id="nbSortBy" class="nb-select" aria-label="Sort files">
+              <option value="updated_at:desc">Modified (Newest)</option>
+              <option value="updated_at:asc">Modified (Oldest)</option>
+              <option value="name:asc">Name (A–Z)</option>
+              <option value="size:desc">Size (Largest)</option>
+              <option value="type:asc">Type</option>
+            </select>
+
+            <div class="nb-view-toggle" role="group" aria-label="View mode">
+              <button type="button" class="nb-view-btn active" id="nbViewGridBtn" data-mode="grid" aria-label="Grid view" title="Grid view">
+                <span data-ngis-icon="grid"></span>
+              </button>
+              <button type="button" class="nb-view-btn" id="nbViewListBtn" data-mode="list" aria-label="List view" title="List view">
+                <span data-ngis-icon="list"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Breadcrumbs & Context Actions -->
+        <div class="nb-subbar" id="nbSubbar">
+          <nav class="nb-breadcrumbs" id="nbBreadcrumbs" aria-label="Folder breadcrumbs"></nav>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="nb-sec-meta" id="nbStudentScopeMeta"></span>
+          </div>
+        </div>
+
+        <!-- Upload Progress Panel (shown during uploads) -->
+        <div class="nb-upload-bar" id="nbUploadBar" hidden></div>
+
+        <!-- Trash Recovery Banner (shown in Trash view) -->
+        <div class="nb-trash-banner" id="nbTrashBanner" hidden>
+          <span>Items in Trash remain recoverable until permanently deleted.</span>
+          <button type="button" class="btn btn-danger btn-sm" id="nbEmptyTrashBtn">Empty Trash</button>
+        </div>
+
+        <!-- Dynamic Sections Root -->
+        <div id="nbBrowseContent" aria-live="polite">
+          <div class="nb-empty"><p class="nb-empty-title">Loading your academic workspace…</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ PART II: GOOGLE DOCS-INSPIRED DOCUMENT EDITOR ═══════════════ -->
+    <section class="nb-editor-workspace" id="nbEditorWorkspace" aria-label="Document Editor">
+      <!-- Compact Editor Topbar -->
+      <header class="nb-doc-topbar">
+        <div class="nb-doc-top-left">
+          <button type="button" class="nb-back-btn" id="nbEdBackBtn" title="Back to Notebook">
+            <span data-ngis-icon="back"></span>
+            <span>Back</span>
+          </button>
+          <span data-ngis-icon="documents" aria-hidden="true" style="color:#176B45;"></span>
+          <div class="nb-doc-title-stack">
+            <input type="text" id="nbDocTitleInput" class="nb-doc-title-input" value="Untitled Document" aria-label="Document title">
+            <div class="nb-doc-loc-row">
+              <span id="nbDocLocationLabel">My Drive</span>
+              <span>&middot;</span>
+              <span class="nb-save-status" id="nbSaveStatus" role="status">
+                <span id="nbSaveStatusText">All changes saved</span>
+                <button type="button" class="nb-save-retry-btn" id="nbSaveRetryBtn" hidden>Retry</button>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="nb-doc-top-right">
+          <button type="button" class="nb-ed-icon-btn" id="nbEdStarBtn" aria-label="Star document" title="Star document">
+            <span data-ngis-icon="star"></span>
+          </button>
+          <button type="button" class="nb-ed-icon-btn" id="nbEdOutlineToggleBtn" aria-label="Toggle document outline" title="Document outline">
+            <span data-ngis-icon="list"></span>
+            <span class="hidden sm:inline">Outline</span>
+          </button>
+          <button type="button" class="nb-ed-icon-btn" id="nbEdFullscreenBtn" aria-label="Toggle fullscreen" title="Distraction-free fullscreen">
+            <span data-ngis-icon="fullscreen"></span>
+          </button>
+          <div style="position:relative;">
+            <button type="button" class="btn btn-primary btn-sm" id="nbEdExportMenuBtn" aria-haspopup="menu" aria-expanded="false">
+              <span data-ngis-icon="download"></span>
+              <span>Export</span>
+            </button>
+            <div class="nb-dropdown-menu" id="nbEdExportMenu" style="right:0;left:auto;" role="menu">
+              <button type="button" class="nb-menu-item" data-export="pdf" role="menuitem"><span data-ngis-icon="download"></span><span>Export as PDF (.pdf)</span></button>
+              <button type="button" class="nb-menu-item" data-export="docx" role="menuitem"><span data-ngis-icon="documents"></span><span>Export as Word (.docx)</span></button>
+              <button type="button" class="nb-menu-item" data-export="txt" role="menuitem"><span data-ngis-icon="file"></span><span>Export as Plain Text (.txt)</span></button>
+              <div class="nb-menu-divider"></div>
+              <button type="button" class="nb-menu-item" data-export="print" role="menuitem"><span data-ngis-icon="print"></span><span>Print Document</span></button>
+            </div>
+          </div>
+          <div style="position:relative;">
+            <button type="button" class="nb-ed-icon-btn" id="nbEdMoreBtn" aria-label="More document options" aria-haspopup="menu" aria-expanded="false">
+              <span data-ngis-icon="more"></span>
+            </button>
+            <div class="nb-dropdown-menu" id="nbEdMoreMenu" style="right:0;left:auto;" role="menu">
+              <button type="button" class="nb-menu-item" data-ed-act="history" role="menuitem"><span data-ngis-icon="clock"></span><span>Version History</span></button>
+              <button type="button" class="nb-menu-item" data-ed-act="move" role="menuitem"><span data-ngis-icon="folder"></span><span>Move to Folder</span></button>
+              <button type="button" class="nb-menu-item" data-ed-act="duplicate" role="menuitem"><span data-ngis-icon="copy"></span><span>Make a Copy</span></button>
+              <button type="button" class="nb-menu-item" data-ed-act="wordcount" role="menuitem"><span data-ngis-icon="info"></span><span>Word &amp; Character Count</span></button>
+              <div class="nb-menu-divider"></div>
+              <button type="button" class="nb-menu-item danger" data-ed-act="trash" role="menuitem"><span data-ngis-icon="delete"></span><span>Move to Trash</span></button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Document Menu Bar: File · Edit · View · Insert · Format · Tools -->
+      <nav class="nb-menubar" id="nbMenubar" aria-label="Document menus">
+        <div class="nb-menubar-item">
+          <button type="button" class="nb-menubar-trigger" data-menu="file">File</button>
+          <div class="nb-dropdown-menu" data-menu-panel="file" role="menu">
+            <button type="button" class="nb-menu-item" data-ed-act="new-doc" role="menuitem">New document</button>
+            <button type="button" class="nb-menu-item" data-ed-act="rename" role="menuitem">Rename</button>
+            <button type="button" class="nb-menu-item" data-ed-act="duplicate" role="menuitem">Make a copy</button>
+            <button type="button" class="nb-menu-item" data-ed-act="move" role="menuitem">Move</button>
+            <div class="nb-menu-divider"></div>
+            <button type="button" class="nb-menu-item" data-export="pdf" role="menuitem">Download PDF</button>
+            <button type="button" class="nb-menu-item" data-export="docx" role="menuitem">Download Word (.docx)</button>
+            <button type="button" class="nb-menu-item" data-export="txt" role="menuitem">Download Text (.txt)</button>
+            <button type="button" class="nb-menu-item" data-export="print" role="menuitem">Print</button>
+            <div class="nb-menu-divider"></div>
+            <button type="button" class="nb-menu-item danger" data-ed-act="trash" role="menuitem">Move to Trash</button>
+          </div>
+        </div>
+        <div class="nb-menubar-item">
+          <button type="button" class="nb-menubar-trigger" data-menu="edit">Edit</button>
+          <div class="nb-dropdown-menu" data-menu-panel="edit" role="menu">
+            <button type="button" class="nb-menu-item" data-ed-act="undo" role="menuitem">Undo</button>
+            <button type="button" class="nb-menu-item" data-ed-act="redo" role="menuitem">Redo</button>
+            <div class="nb-menu-divider"></div>
+            <button type="button" class="nb-menu-item" data-ed-act="cut" role="menuitem">Cut</button>
+            <button type="button" class="nb-menu-item" data-ed-act="copy" role="menuitem">Copy</button>
+            <button type="button" class="nb-menu-item" data-ed-act="paste" role="menuitem">Paste</button>
+            <div class="nb-menu-divider"></div>
+            <button type="button" class="nb-menu-item" data-ed-act="find-replace" role="menuitem">Find and replace</button>
+            <button type="button" class="nb-menu-item" data-ed-act="select-all" role="menuitem">Select all</button>
+          </div>
+        </div>
+        <div class="nb-menubar-item">
+          <button type="button" class="nb-menubar-trigger" data-menu="view">View</button>
+          <div class="nb-dropdown-menu" data-menu-panel="view" role="menu">
+            <button type="button" class="nb-menu-item" data-ed-act="mode-page" role="menuitem">Page layout (A4)</button>
+            <button type="button" class="nb-menu-item" data-ed-act="mode-continuous" role="menuitem">Continuous notes</button>
+            <div class="nb-menu-divider"></div>
+            <button type="button" class="nb-menu-item" data-ed-act="outline" role="menuitem">Toggle document outline</button>
+            <button type="button" class="nb-menu-item" data-ed-act="zoom-in" role="menuitem">Zoom in</button>
+            <button type="button" class="nb-menu-item" data-ed-act="zoom-out" role="menuitem">Zoom out</button>
+            <button type="button" class="nb-menu-item" data-ed-act="fullscreen" role="menuitem">Fullscreen / Distraction-free</button>
+          </div>
+        </div>
+        <div class="nb-menubar-item">
+          <button type="button" class="nb-menubar-trigger" data-menu="insert">Insert</button>
+          <div class="nb-dropdown-menu" data-menu-panel="insert" role="menu">
+            <button type="button" class="nb-menu-item" data-ed-act="insert-image" role="menuitem">Image</button>
+            <button type="button" class="nb-menu-item" data-ed-act="insert-table" role="menuitem">Table</button>
+            <button type="button" class="nb-menu-item" data-ed-act="insert-link" role="menuitem">Link</button>
+            <button type="button" class="nb-menu-item" data-ed-act="insert-hr" role="menuitem">Horizontal divider</button>
+            <button type="button" class="nb-menu-item" data-ed-act="insert-eq" role="menuitem">Equation</button>
+            <button type="button" class="nb-menu-item" data-ed-act="insert-checklist" role="menuitem">Checklist</button>
+            <button type="button" class="nb-menu-item" data-ed-act="insert-pagebreak" role="menuitem">Page break</button>
+            <button type="button" class="nb-menu-item" data-ed-act="insert-attachment" role="menuitem">File attachment</button>
+          </div>
+        </div>
+        <div class="nb-menubar-item">
+          <button type="button" class="nb-menubar-trigger" data-menu="format">Format</button>
+          <div class="nb-dropdown-menu" data-menu-panel="format" role="menu">
+            <button type="button" class="nb-menu-item" data-format-block="p" role="menuitem">Normal text</button>
+            <button type="button" class="nb-menu-item" data-format-block="h1" role="menuitem">Heading 1</button>
+            <button type="button" class="nb-menu-item" data-format-block="h2" role="menuitem">Heading 2</button>
+            <button type="button" class="nb-menu-item" data-format-block="h3" role="menuitem">Heading 3</button>
+            <button type="button" class="nb-menu-item" data-format-block="blockquote" role="menuitem">Quote block</button>
+            <button type="button" class="nb-menu-item" data-format-block="pre" role="menuitem">Code block</button>
+            <div class="nb-menu-divider"></div>
+            <button type="button" class="nb-menu-item" data-inline="sup" role="menuitem">Superscript (x²)</button>
+            <button type="button" class="nb-menu-item" data-inline="sub" role="menuitem">Subscript (H₂O)</button>
+            <button type="button" class="nb-menu-item" data-ed-act="clear-format" role="menuitem">Clear formatting</button>
+          </div>
+        </div>
+        <div class="nb-menubar-item">
+          <button type="button" class="nb-menubar-trigger" data-menu="tools">Tools</button>
+          <div class="nb-dropdown-menu" data-menu-panel="tools" role="menu">
+            <button type="button" class="nb-menu-item" data-ed-act="wordcount" role="menuitem">Word &amp; character count</button>
+            <button type="button" class="nb-menu-item" data-ed-act="spellcheck" role="menuitem">Toggle spellcheck</button>
+            <button type="button" class="nb-menu-item" data-ed-act="history" role="menuitem">Version history</button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Rich Text Formatting Toolbar -->
+      <div class="nb-toolbar" id="nbFormatToolbar" role="toolbar" aria-label="Formatting toolbar">
+        <button type="button" class="nb-tb-btn" data-ed-act="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><span data-ngis-icon="back"></span></button>
+        <button type="button" class="nb-tb-btn" data-ed-act="redo" title="Redo (Ctrl+Y)" aria-label="Redo"><span data-ngis-icon="refresh"></span></button>
+        <select id="nbZoomSelect" class="nb-tb-select" aria-label="Zoom">
+          <option value="0.75">75%</option>
+          <option value="0.9">90%</option>
+          <option value="1" selected>100%</option>
+          <option value="1.15">115%</option>
+          <option value="1.25">125%</option>
+          <option value="1.5">150%</option>
+        </select>
+        <span class="nb-tb-sep"></span>
+
+        <select id="nbBlockSelect" class="nb-tb-select" aria-label="Paragraph style">
+          <option value="p">Normal text</option>
+          <option value="h1">Heading 1</option>
+          <option value="h2">Heading 2</option>
+          <option value="h3">Heading 3</option>
+          <option value="blockquote">Quote</option>
+          <option value="pre">Code block</option>
+        </select>
+        <select id="nbFontSelect" class="nb-tb-select" aria-label="Font family">
+          <option value="'Plus Jakarta Sans', 'Kantumruy Pro', sans-serif">Plus Jakarta / Khmer</option>
+          <option value="'Kantumruy Pro', sans-serif">Kantumruy Pro (Khmer)</option>
+          <option value="'Inter', sans-serif">Inter</option>
+          <option value="Georgia, serif">Georgia Serif</option>
+          <option value="Consolas, monospace">Monospace</option>
+        </select>
+        <select id="nbFontSizeSelect" class="nb-tb-select" aria-label="Font size">
+          <option value="13px">13</option>
+          <option value="15px" selected>15</option>
+          <option value="17px">17</option>
+          <option value="20px">20</option>
+          <option value="24px">24</option>
+        </select>
+        <span class="nb-tb-sep"></span>
+
+        <button type="button" class="nb-tb-btn" data-inline="strong" title="Bold (Ctrl+B)" aria-label="Bold"><strong style="font-weight:500;">B</strong></button>
+        <button type="button" class="nb-tb-btn" data-inline="em" title="Italic (Ctrl+I)" aria-label="Italic"><em>I</em></button>
+        <button type="button" class="nb-tb-btn" data-inline="u" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u></button>
+        <button type="button" class="nb-tb-btn" data-inline="s" title="Strikethrough" aria-label="Strikethrough"><s>S</s></button>
+        <button type="button" class="nb-tb-btn" data-inline="sup" title="Superscript" aria-label="Superscript">x<sup>2</sup></button>
+        <button type="button" class="nb-tb-btn" data-inline="sub" title="Subscript" aria-label="Subscript">x<sub>2</sub></button>
+
+        <label title="Text color" style="display:inline-flex;align-items:center;gap:2px;cursor:pointer;padding:0 3px;">
+          <span style="font-size:12px;">A</span>
+          <input type="color" id="nbTextColorPicker" class="nb-tb-color" value="#29352E" aria-label="Text color">
+        </label>
+        <label title="Highlight color" style="display:inline-flex;align-items:center;gap:2px;cursor:pointer;padding:0 3px;">
+          <span style="font-size:12px;">H</span>
+          <input type="color" id="nbBgColorPicker" class="nb-tb-color" value="#FEF08A" aria-label="Highlight color">
+        </label>
+        <span class="nb-tb-sep"></span>
+
+        <select id="nbAlignSelect" class="nb-tb-select" aria-label="Text alignment">
+          <option value="left">Align Left</option>
+          <option value="center">Align Center</option>
+          <option value="right">Align Right</option>
+          <option value="justify">Justify</option>
+        </select>
+        <select id="nbLineHeightSelect" class="nb-tb-select" aria-label="Line spacing">
+          <option value="1.35">1.35</option>
+          <option value="1.7" selected>1.7</option>
+          <option value="2.0">2.0</option>
+        </select>
+        <span class="nb-tb-sep"></span>
+
+        <button type="button" class="nb-tb-btn" data-list="ul" title="Bulleted list" aria-label="Bulleted list"><span data-ngis-icon="list"></span></button>
+        <button type="button" class="nb-tb-btn" data-list="ol" title="Numbered list" aria-label="Numbered list">1.</button>
+        <button type="button" class="nb-tb-btn" data-ed-act="insert-checklist" title="Checklist" aria-label="Checklist"><span data-ngis-icon="checkCircle"></span></button>
+        <button type="button" class="nb-tb-btn" data-indent="out" title="Decrease indent" aria-label="Outdent">&larr;</button>
+        <button type="button" class="nb-tb-btn" data-indent="in" title="Increase indent" aria-label="Indent">&rarr;</button>
+        <span class="nb-tb-sep"></span>
+
+        <button type="button" class="nb-tb-btn" data-ed-act="insert-link" title="Insert link" aria-label="Insert link"><span data-ngis-icon="link"></span></button>
+        <button type="button" class="nb-tb-btn" data-ed-act="insert-image" title="Insert image" aria-label="Insert image"><span data-ngis-icon="image"></span></button>
+        <button type="button" class="nb-tb-btn" data-ed-act="insert-table" title="Insert table" aria-label="Insert table"><span data-ngis-icon="grid"></span></button>
+        <button type="button" class="nb-tb-btn" data-ed-act="insert-eq" title="Insert mathematical equation" aria-label="Insert equation">∑ Eq</button>
+        <button type="button" class="nb-tb-btn" data-ed-act="clear-format" title="Clear formatting" aria-label="Clear formatting"><span data-ngis-icon="close"></span></button>
+
+        <input type="file" id="nbEditorImgInput" accept=".png,.jpg,.jpeg,.webp" hidden>
+        <input type="file" id="nbEditorAttachInput" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.docx,.pptx,.xlsx" hidden>
+      </div>
+
+      <!-- Outline + Writing Canvas -->
+      <div class="nb-editor-body">
+        <aside class="nb-outline-panel" id="nbOutlinePanel" aria-label="Document outline">
+          <div class="nb-outline-head">
+            <span>Document Outline</span>
+            <button type="button" class="nb-kebab-btn" id="nbOutlineCloseBtn" aria-label="Hide outline">&times;</button>
+          </div>
+          <div class="nb-outline-list" id="nbOutlineList">
+            <span class="nb-sec-meta">Add headings (H1–H3) to build an outline.</span>
+          </div>
+        </aside>
+
+        <div class="nb-canvas-scroll" id="nbCanvasScroll">
+          <div id="nbDocSurface" class="nb-canvas-surface" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Document editor canvas">
+            <p><br></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="nb-footer-note">
+      3D Academic Icons by <a href="https://icons8.com" target="_blank" rel="noopener noreferrer">Icons8</a>
+    </div>
+  </div>
+</main>
+
+<!-- Floating Context Menu (Desktop right-click / Mobile overflow) -->
+<div class="nb-ctx-menu" id="nbCtxMenu" role="menu" hidden></div>
+
+<script>
+  window.PAGE = { role: "student", active: "notebook" };
+  window.HERO_CONFIG = {
+    role: "student",
+    showHeroBody: false,
+    showHeroStrip: true,
+    title: "Student Notebook",
+    greeting: ""
+  };
+</script>
+<script src="js/hero.js"></script>
+<script src="../../assets/js/layout.js"></script>
+<script src="js/notebook-math.js?v=1.0"></script>
+<script src="js/notebook-preview.js?v=1.0"></script>
+<script src="js/notebook-drive.js?v=1.0"></script>
+<script src="js/notebook-editor.js?v=1.0"></script>
+</body>
+</html>

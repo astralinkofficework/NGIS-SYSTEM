@@ -484,7 +484,22 @@ body {
     var isPrincipalPortal = role === 'principal';
     var isStaffPortal = role === 'staff';
 
-    if (cAtt) cAtt.href = isAdminPortal ? '../admin/admin-attendance.html' : isPrincipalPortal ? '../principal/principal-attendance.html' : isStaffPortal ? 'announcements.html?portal=staff' : '../student/student-attendance.html';
+    if (cAtt) {
+      if (isAdminPortal || isPrincipalPortal || role === 'teacher') {
+        cAtt.href = isAdminPortal ? '../admin/admin-attendance.html' : isPrincipalPortal ? '../principal/principal-attendance.html' : '../teacher/teacher-attendance.html';
+      } else if (isStaffPortal) {
+        cAtt.href = 'announcements.html?portal=staff';
+      } else {
+        cAtt.href = '../student/student-notebook.html?dept=' + encodeURIComponent(targetParam);
+        cAtt.setAttribute('aria-label', 'Student Notebook');
+        var attImg = cAtt.querySelector('img.ngis-3d-icon');
+        if (attImg) { attImg.src = '../../assets/images/icons-3d/notepad.png'; attImg.alt = 'Student Notebook'; }
+        var attTitle = cAtt.querySelector('h2');
+        if (attTitle) attTitle.textContent = 'Student Notebook';
+        var attSub = cAtt.querySelector('.border-t span');
+        if (attSub) attSub.textContent = 'Open subject notebook & files';
+      }
+    }
     if (cRep) cRep.href = isAdminPortal ? '../admin/admin-grades.html' : isPrincipalPortal ? '../principal/principal-reports.html' : isStaffPortal ? 'news.html?portal=staff' : '../student/student-grades.html?dept=' + targetParam;
     if (cLes) cLes.href = 'lessons.html?dept=' + targetParam + portalQS;
     if (cTsk) cTsk.href = isAdminPortal ? '../admin/admin-departments.html' : isPrincipalPortal ? '../principal/principal-departments.html' : isStaffPortal ? '../admin/admin-services.html?portal=staff' : '../student/student-assignments.html?dept=' + targetParam;

@@ -263,18 +263,18 @@ const ALL_PAGES = [
     ]
   },
   {
-    "path": "pages/student/student-attendance.html",
-    "name": "student-attendance.html",
-    "title": "Student Attendance Record",
-    "category": "Attendance & Monitoring",
+    "path": "pages/student/student-notebook.html",
+    "name": "student-notebook.html",
+    "title": "Student Notebook & Academic Drive",
+    "category": "Academic Workspace",
     "roles": [
       "student"
     ],
-    "description": "Personal attendance ledger. Track present days, excused absences, arrival timestamps, semester percentage, and attendance badge requirements.",
+    "description": "Personal academic drive, subject notebooks, folder management, rich-text document editor, equations, file previews, and PDF export.",
     "tags": [
-      "Attendance %",
-      "Daily Logs",
-      "Absence Records"
+      "Student Notebook",
+      "Academic Drive",
+      "Document Editor"
     ]
   },
   {

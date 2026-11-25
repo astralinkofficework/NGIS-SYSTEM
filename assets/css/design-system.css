@@ -200,15 +200,15 @@ body, button, input, select, textarea, p, span, div, label, a, table, tr, td, th
   font-weight: 500;
 }
 
-/* Main page headings: Plus Jakarta Sans, 600 weight per specification */
-h1,
+/* Main page headings: Plus Jakarta Sans, 500 weight max per AGENTS.md (exclude hero banner titles) */
+h1:not(.hero-title):not(.workspace-hero-title),
 .page-title,
 .dash-hero-title,
 [data-purpose="page-title"],
 .masthead-title,
 .portal-title {
   font-family: var(--font-heading, var(--font-primary)) !important;
-  font-weight: 600 !important;
+  font-weight: 500 !important;
   font-size: var(--font-size-h1, 28px) !important;
   line-height: 1.25 !important;
   letter-spacing: -0.02em;
@@ -344,7 +344,7 @@ html body .font-khmer, html body .khmer-text,
 
 /* ── 2b. Visual Hierarchy & Heading-to-Content Spacing ──────── */
 /* Rule: Headings remain visually tied to the information they introduce */
-h1 + p, h1 + .page-sub, h1 + .subtitle, h1 + .desc,
+h1:not(.hero-title):not(.workspace-hero-title) + p:not(.hero-greeting):not(.workspace-hero-sub), h1:not(.hero-title):not(.workspace-hero-title) + .page-sub, h1:not(.hero-title):not(.workspace-hero-title) + .subtitle, h1:not(.hero-title):not(.workspace-hero-title) + .desc,
 h2 + p, h2 + .section-sub, h2 + .subtitle, h2 + .desc,
 h3 + p, h3 + .card-desc, h3 + .sub, h3 + .subtitle,
 h4 + p, h4 + .subcard-desc, h4 + .card-desc,
@@ -359,7 +359,7 @@ h4 + p, h4 + .subcard-desc, h4 + .card-desc,
 }
 
 /* Headings without descriptions: maintain clean separation */
-h1:not(:has(+ p)):not(:has(+ .page-sub)):not(:has(+ .subtitle)),
+h1:not(.hero-title):not(.workspace-hero-title):not(:has(+ p)):not(:has(+ .page-sub)):not(:has(+ .subtitle)),
 .page-title:not(:has(+ p)):not(:has(+ .page-sub)) {
   margin-bottom: var(--space-4, 16px) !important;
 }
@@ -4112,10 +4112,8 @@ button.btn-primary {
 .btn-primary:active,
 .ngis-btn-primary:active,
 button.btn-primary:active {
-  background: #0D4029 !important;
-  background-color: #0D4029 !important;
-  border-color: #0D4029 !important;
-  transform: scale(0.97) !important;
+  transform: scale(0.98) !important;
+  transition: transform 100ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 /* Secondary Variant (White / Subtle Neutral) */
@@ -4133,9 +4131,8 @@ button.btn-secondary {
 .btn-outline:active,
 .ngis-btn-secondary:active,
 button.btn-secondary:active {
-  background: #F1F5F9 !important;
-  background-color: #F1F5F9 !important;
-  transform: scale(0.97) !important;
+  transform: scale(0.98) !important;
+  transition: transform 100ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 /* Transparent / Ghost Variant */
@@ -4153,9 +4150,8 @@ button.btn-ghost {
 .btn-transparent:active,
 .ngis-btn-ghost:active,
 button.btn-ghost:active {
-  background: #E2E8F0 !important;
-  background-color: #E2E8F0 !important;
-  transform: scale(0.97) !important;
+  transform: scale(0.98) !important;
+  transition: transform 100ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 /* Destructive Variant (Red) */
@@ -4173,10 +4169,8 @@ button.btn-danger {
 .btn-danger:active,
 .ngis-btn-danger:active,
 button.btn-danger:active {
-  background: #991B1B !important;
-  background-color: #991B1B !important;
-  border-color: #991B1B !important;
-  transform: scale(0.97) !important;
+  transform: scale(0.98);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Disabled State */
@@ -4278,15 +4272,16 @@ input[type="radio"] {
 }
 
 /* ── 06. Natural Hover & Press Animations (Section 10) ───────── */
-/* Clickable cards: hover scale 1.01, translateY -2px, press scale 0.97 */
+/* Interactive card transform/press rules are orchestrated in interactions.css
+   via CSS custom properties (--ngis-mx, --ngis-my, --ngis-lift-y, --ngis-lift-s). */
 .interactive-card,
 .card-clickable,
 a.card,
 a.hub-card,
 a.dept-card,
 a.module-card {
-  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 180ms ease, border-color 150ms ease !important;
-  cursor: pointer !important;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
 }
 
 .interactive-card:active,
@@ -4295,8 +4290,8 @@ a.card:active,
 a.hub-card:active,
 a.dept-card:active,
 a.module-card:active {
-  transform: scale(0.97) !important;
-  box-shadow: var(--elevation-1, 0 2px 8px rgba(0, 0, 0, 0.04)) !important;
+  transform: scale(0.98);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Strictly retain solid continuous background on cards throughout all states */
@@ -4321,11 +4316,12 @@ a.module-card:active {
   background-color: #18231D !important;
 }
 
-/* Buttons Press Feedback (scale: 0.97, duration: 100-180ms) */
+/* Buttons Press Feedback (scale: 0.98, smooth ease-out) */
 .btn:active,
 button:not(:disabled):active,
 .ngis-btn:active {
-  transform: scale(0.97) !important;
+  transform: scale(0.98);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Reduced motion compliance */

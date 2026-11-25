@@ -371,9 +371,24 @@
     init();
   }
 
+  function syncRoute(targetUrl, pageCfg) {
+    const dock = document.getElementById("ngisChipDock");
+    if (!dock) return;
+    const role = (pageCfg && pageCfg.role ? String(pageCfg.role).toLowerCase() : "") || detectRole();
+    const tabs = PORTAL_TABS[role] || PORTAL_TABS.student;
+    const activeId = detectActiveTab(role, tabs);
+    dock.querySelectorAll(".ngis-chip-item").forEach((item) => {
+      const isMatch = item.getAttribute("data-id") === activeId;
+      item.classList.toggle("is-active", isMatch);
+      if (isMatch) item.setAttribute("aria-current", "page");
+      else item.removeAttribute("aria-current");
+    });
+  }
+
   // Export public API
   window.NGISChipNav = {
     init: init,
+    syncRoute: syncRoute,
     purgeLegacyNav: purgeLegacyNav,
     getRole: detectRole
   };

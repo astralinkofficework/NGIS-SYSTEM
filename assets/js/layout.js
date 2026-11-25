@@ -114,6 +114,30 @@
         document.head.appendChild(_mScript);
       }
       window.NGIS_MOBILE_HEADER = true;
+      var _existingInt = document.querySelector('link[href*="interactions.css"]');
+      if (_existingInt) {
+        if (!_existingInt.getAttribute('href').includes('v=3.0')) {
+          _existingInt.href = _root + "assets/css/interactions.css?v=3.0";
+        }
+        document.head.appendChild(_existingInt);
+      } else {
+        const _intLink = document.createElement("link");
+        _intLink.rel = "stylesheet";
+        _intLink.href = _root + "assets/css/interactions.css?v=3.0";
+        document.head.appendChild(_intLink);
+      }
+      if (!window.NGIS_MOTION && !document.querySelector('script[src*="motion.js"]')) {
+        const _motionScript = document.createElement("script");
+        _motionScript.src = _root + "assets/js/motion.js?v=3.0";
+        _motionScript.defer = true;
+        document.head.appendChild(_motionScript);
+      }
+      if (!window.__NGIS_ROUTER_INITIALIZED__ && !document.querySelector('script[src*="ngis-router.js"]')) {
+        const _routerScript = document.createElement("script");
+        _routerScript.src = _root + "assets/js/ngis-router.js?v=1.0";
+        _routerScript.defer = true;
+        document.head.appendChild(_routerScript);
+      }
       if (!document.querySelector('link[href*="navbar.css"]')) {
         const _navbarLink = document.createElement("link");
         _navbarLink.rel = "stylesheet";
@@ -382,6 +406,8 @@
 
           { id:"timetable", label:"Class Timetable", icon:"calendar_view_week", href:"pages/student/student-timetable.html" },
 
+          { id:"notebook", label:"Student Notebook", icon:"documents", href:"pages/student/student-notebook.html" },
+
           {
             id: "departments-drop",
             label: "Academic Departments",
@@ -556,7 +582,7 @@
 
   let NAV_OVERRIDE = null;
 
-  const NAV_CACHE_KEY = 'ngis-nav-published-v6';
+  const NAV_CACHE_KEY = 'ngis-nav-published-v7';
 
   function sanitizeNavTree(data) {
     if (!data || typeof data !== 'object') return data;
@@ -637,7 +663,7 @@
 
      since these modules now live inside each department. */
 
-  const DEPT_CHILD = ["attendance","assignments","grades","exams","timetable","lessons","department"];
+  const DEPT_CHILD = ["attendance","notebook","assignments","grades","exams","timetable","lessons","department"];
 
 
 
@@ -674,6 +700,8 @@
     student: [
 
       { id:"dashboard",    label:"Home",        icon:"home",           href:"pages/student/student.html" },
+
+      { id:"notebook",     label:"Notebook",    icon:"documents",      href:"pages/student/student-notebook.html" },
 
       { id:"departments",  label:"Department",  icon:"apartment",      href:"pages/shared/departments.html" },
 
@@ -3207,11 +3235,12 @@
 
       const brandLogo = sidebar.querySelector('.side-brand-crest') || sidebar.querySelector('.side-brand-logo-img');
 
+      const activeMain = document.querySelector('.shell > .main, .shell > main') || main;
       if (collapsed) {
 
         sidebar.classList.add('collapsed');
 
-        main.classList.add('sidebar-collapsed');
+        if (activeMain) activeMain.classList.add('sidebar-collapsed');
 
         document.body.classList.add('sidebar-collapsed');
 
@@ -3245,7 +3274,7 @@
 
         sidebar.classList.remove('collapsed');
 
-        main.classList.remove('sidebar-collapsed');
+        if (activeMain) activeMain.classList.remove('sidebar-collapsed');
 
         document.body.classList.remove('sidebar-collapsed');
 
@@ -3439,7 +3468,8 @@
 
       if (inDrawer && sidebar.classList.contains('collapsed')) {
         sidebar.classList.remove('collapsed');
-        main.classList.remove('sidebar-collapsed');
+        const activeMain = document.querySelector('.shell > .main, .shell > main') || main;
+        if (activeMain) activeMain.classList.remove('sidebar-collapsed');
         document.body.classList.remove('sidebar-collapsed');
       }
 
@@ -3969,7 +3999,8 @@
 
       const isCollapsed = sidebar.classList.contains("collapsed");
 
-      main.classList.toggle("sidebar-collapsed", isCollapsed);
+      const curMain = document.querySelector(".shell > .main, .shell > main") || main;
+      if (curMain) curMain.classList.toggle("sidebar-collapsed", isCollapsed);
 
       document.body.classList.toggle("sidebar-collapsed", isCollapsed);
 
@@ -3981,7 +4012,114 @@
 
     sidebarObserver.observe(sidebar, { attributes: true, attributeFilter: ["class"] });
 
+    window.NGISLayout = {
+      getPortalRole: function () { return portalRole; },
+      openNav: openNav,
+      closeNav: closeNav,
+      canStayInMountedPortal: function (destPathname, destRoleHint) {
+        const p = String(destPathname || "").toLowerCase();
+        const segM = p.match(/\/pages\/([^/]+)\//);
+        const seg = segM ? segM[1] : "";
+        const file = p.split("/").pop() || "";
+        if (!seg) return false;
+        if (seg === "shared") return true;
+        if (canPortalServeCurrentPath(portalRole, seg, file)) return true;
+        return normalizeRole(destRoleHint || "") === portalRole;
+      },
+      syncRoute: function (targetUrl, destPageCfg) {
+        const parsed = new URL(targetUrl || window.location.href, window.location.href);
+        const curFileNow = (parsed.pathname || "").replace(/\\/g, "/").split("/").pop().toLowerCase();
+        const curHashNow = (parsed.hash || "").toLowerCase();
+        const curParamsNow = new URLSearchParams(parsed.search || "");
 
+        let nextActive = (destPageCfg && destPageCfg.active) ? String(destPageCfg.active) : "";
+        if (ALIAS_MAP[nextActive]) nextActive = ALIAS_MAP[nextActive];
+        if (portalRole === "student" && DEPT_CHILD.includes(nextActive)) nextActive = "departments";
+
+        function scoreHref(rawHref) {
+          if (!rawHref) return -1;
+          const s = String(rawHref);
+          if (s.startsWith("#") || s.startsWith("http://") || s.startsWith("https://")) return -1;
+          const hIdx = s.indexOf("#");
+          const hPart = hIdx !== -1 ? s.slice(hIdx).toLowerCase() : "";
+          const noHash = hIdx !== -1 ? s.slice(0, hIdx) : s;
+          const qIdx = noHash.indexOf("?");
+          const pPart = qIdx !== -1 ? noHash.slice(0, qIdx) : noHash;
+          const qPart = qIdx !== -1 ? noHash.slice(qIdx + 1) : "";
+          const file = pPart.replace(/\\/g, "/").split("/").pop().toLowerCase();
+          if (!file || file !== curFileNow) return -1;
+          if (hPart && curHashNow !== hPart) return -1;
+          const linkParams = new URLSearchParams(qPart);
+          let score = 1;
+          for (const [k, v] of linkParams.entries()) {
+            const lk = k.toLowerCase();
+            if (lk === "portal" || lk === "role") continue;
+            const actual = curParamsNow.get(k);
+            if (actual === null || actual.toLowerCase() !== String(v).toLowerCase()) return -1;
+            score += 10;
+          }
+          if (hPart && curHashNow === hPart) score += 20;
+          else if (!hPart && !curHashNow) score += 2;
+          return score;
+        }
+
+        const allLinks = Array.from(sidebar.querySelectorAll("a.nav-link, a.nav-sub-link, a.nav-nested-link, a.nav-group-label-link"));
+        let bestLink = null;
+        let bestScore = 0;
+
+        try {
+          const rawClicked = sessionStorage.getItem(CLICKED_NAV_KEY);
+          if (rawClicked) {
+            const parsedClick = rawClicked.startsWith("{") ? JSON.parse(rawClicked) : { id: rawClicked, portal: portalRole };
+            if (parsedClick.id && (!parsedClick.portal || parsedClick.portal === portalRole)) {
+              const found = allLinks.find(a => a.dataset.id === parsedClick.id);
+              const sc = found ? scoreHref(found.getAttribute("data-raw-href") || found.getAttribute("href")) : -1;
+              if (sc > 0) {
+                bestLink = found;
+                bestScore = sc + 100;
+              }
+            }
+          }
+        } catch (_) {}
+
+        allLinks.forEach(a => {
+          const raw = a.getAttribute("data-raw-href") || a.getAttribute("href") || "";
+          const sc = scoreHref(raw);
+          const idMatch = nextActive && a.dataset.id === nextActive;
+          const total = sc > 0 ? sc + (idMatch ? 50 : 0) : (idMatch && !curFileNow ? 1 : -1);
+          if (total > bestScore) {
+            bestScore = total;
+            bestLink = a;
+          }
+        });
+
+        if (!bestLink && nextActive) {
+          bestLink = allLinks.find(a => a.dataset.id === nextActive) || null;
+        }
+
+        sidebar.querySelectorAll(".nav-link.active, .nav-sub-link.active, .nav-nested-link.active, .nav-group-label-link.active").forEach(el => {
+          el.classList.remove("active");
+          el.removeAttribute("aria-current");
+        });
+
+        if (bestLink) {
+          bestLink.classList.add("active");
+          bestLink.setAttribute("aria-current", "page");
+          const parentSub = bestLink.closest(".nav-subgroup.collapsible");
+          if (parentSub) setSubgroupExpanded(parentSub, true);
+          const parentNested = bestLink.closest(".nav-nested-group.collapsible");
+          if (parentNested) setNestedExpanded(parentNested, true);
+          const parentGroup = bestLink.closest(".nav-group.collapsible");
+          if (parentGroup) setGroupExpanded(parentGroup, true);
+        }
+
+        if (window.NGIS && typeof window.NGIS.hydrate === "function") {
+          window.NGIS.hydrate(sidebar);
+        }
+        syncToggleAria();
+        setTimeout(() => scrollActiveItemIntoView(false), 60);
+      }
+    };
 
     const pageEl = document.querySelector(".page");
 
@@ -4042,6 +4180,21 @@
       stickyCss.rel = "stylesheet";
       stickyCss.href = _P + "assets/css/sticky-layout.css";
       document.head.appendChild(stickyCss);
+    }
+
+    /* Unified Interaction & Motion System loads LAST in <head> so shared
+       hover/press/lerp/dropdown/modal transitions always win cascade order. */
+    let intCss = document.querySelector('link[href*="interactions.css"]');
+    if (!intCss) {
+      intCss = document.createElement("link");
+      intCss.rel = "stylesheet";
+      intCss.href = _P + "assets/css/interactions.css?v=3.0";
+      document.head.appendChild(intCss);
+    } else {
+      if (!(intCss.getAttribute("href") || "").includes("v=3.0")) {
+        intCss.href = _P + "assets/css/interactions.css?v=3.0";
+      }
+      document.head.appendChild(intCss);
     }
 
     const sharedComponents = [
@@ -4494,6 +4647,7 @@
     refreshAccess: function () { loadAccess(true); },
     element: function () { return sidebar; },
     apply: function () { decorate(); applyAccess(); },
+    gateCurrentPage: gateCurrentPage
   };
 
   /* Global Modal & Popup Controller bridge */

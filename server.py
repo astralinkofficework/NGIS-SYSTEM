@@ -49,6 +49,7 @@ from dashboard_cms_api import cms_bp
 from sidebar_nav_api import nav_bp
 import exam_management_api
 from exam_management_api import exam_bp, init_exam_schema
+from notebook_api import notebook_bp, init_notebook_schema
 
 app = Flask(__name__, static_folder='.', static_url_path='')
 
@@ -56,8 +57,8 @@ app = Flask(__name__, static_folder='.', static_url_path='')
 @app.before_request
 def _block_protected_static_files():
     req_path = urllib.parse.unquote(request.path or '').replace('\\', '/').lower()
-    if '/assets/uploads/transcripts' in req_path or req_path.startswith('/data/transcripts.json') or req_path.startswith('/data/lost_found.json'):
-        return jsonify({'error': {'code': 'FORBIDDEN', 'message': 'Direct access to protected academic report files is prohibited. Use authenticated document endpoints.'}}), 403
+    if '/assets/uploads/transcripts' in req_path or req_path.startswith('/data/transcripts.json') or req_path.startswith('/data/lost_found.json') or '/.data/' in req_path or req_path.startswith('/.data') or '/notebook_storage' in req_path:
+        return jsonify({'error': {'code': 'FORBIDDEN', 'message': 'Direct access to protected academic report or private notebook files is prohibited. Use authenticated document endpoints.'}}), 403
 # Icon / asset updates must reach the browser immediately during development:
 # never let the dev server hand out long-lived static caches.
 app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0
@@ -70,7 +71,9 @@ app.register_blueprint(admin_operations_bp)
 app.register_blueprint(cms_bp)
 app.register_blueprint(nav_bp)
 app.register_blueprint(exam_bp)
+app.register_blueprint(notebook_bp)
 init_exam_schema()
+init_notebook_schema()
 
 # Security & Access Control Center: /api/security blueprint + app-wide hooks
 # (rate limiting, IP-restriction enforcement, restriction expiry sweep,
@@ -10308,6 +10311,14 @@ def redirect_principal_timetables():
     if request.query_string:
         target += '?' + request.query_string.decode('latin-1')
     return redirect(target, code=308)
+
+
+@app.route('/pages/student/student-attendance.html')
+def redirect_student_attendance_to_notebook():
+    target = '/pages/student/student-notebook.html'
+    if request.query_string:
+        target += '?' + request.query_string.decode('utf-8', errors='ignore')
+    return redirect(target, code=302)
 
 
 @app.route('/', defaults={'path': ''})

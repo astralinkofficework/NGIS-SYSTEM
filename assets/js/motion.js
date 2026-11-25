@@ -29,27 +29,33 @@
   /* ── 1. MOTION DESIGN TOKENS (Mirrored from CSS Custom Properties) ── */
   var TOKENS = {
     duration: {
+      immediate: 0.1,    // 100ms
       press: 0.1,        // 100ms
-      hover: 0.18,       // 180ms
+      hover: 0.175,      // 175ms
+      leave: 0.22,       // 220ms
+      selection: 0.2,    // 200ms
       tooltip: 0.12,     // 120ms
-      dropdown: 0.18,    // 180ms
+      dropdown: 0.175,   // 175ms
       modalEnter: 0.24,  // 240ms
       modalExit: 0.18,   // 180ms
-      sidebar: 0.26,     // 260ms
-      height: 0.24,      // 240ms
+      sidebar: 0.27,     // 270ms
+      height: 0.22,      // 220ms
       shake: 0.3,        // 300ms
       success: 0.4       // 400ms
     },
     scale: {
       press: 0.97,
-      entrance: 0.97,
-      cardLift: 1.007
+      cardPress: 0.975,
+      entrance: 0.975,
+      cardLift: 1.01
     },
-    liftY: -2.5,
+    liftY: -3,
+    cursorMaxPx: 2.5,
+    cursorMaxYPx: 2.0,
     ease: {
       out: "power2.out",
       in: "power2.in",
-      spring: "back.out(1.4)",
+      spring: "power2.out",
       sharp: "power3.out"
     }
   };
@@ -185,56 +191,117 @@
   }
 
   /* ── 4. PHYSICAL BUTTON / CONTROL PRESS FEEDBACK ── */
+  /* Coordinated with CSS interactions.css (--ngis-lift-s / :active / .ngis-is-pressed)
+     so inline style.transform never overrides CSS hover lift or card transforms. */
   function pressFeedback(el) {
-    if (!el || prefersReducedMotion() || el.matches(".dept-card, .no-motion, [data-motion='false']")) return;
-    if (el.disabled || el.getAttribute("aria-disabled") === "true") return;
-
-    if (window.gsap) {
-      window.gsap.to(el, {
-        scale: TOKENS.scale.press,
-        duration: TOKENS.duration.press,
-        ease: "power1.out",
-        overwrite: "auto"
-      });
-    } else {
-      el.style.transform = "scale(" + TOKENS.scale.press + ")";
-      el.style.transition = "transform " + (TOKENS.duration.press * 1000) + "ms cubic-bezier(0.16, 1, 0.3, 1)";
-    }
+    if (!el || prefersReducedMotion() || el.matches(".no-motion, [data-motion='false']")) return;
+    if (el.disabled || el.getAttribute("aria-disabled") === "true" || el.classList.contains("disabled") || el.classList.contains("is-disabled")) return;
+    el.classList.add("ngis-is-pressed");
   }
 
   function releaseFeedback(el) {
-    if (!el || prefersReducedMotion() || el.matches(".dept-card, .no-motion, [data-motion='false']")) return;
+    if (!el) return;
+    el.classList.remove("ngis-is-pressed");
+  }
 
-    var isCard = el.matches && (el.matches(".hub-card, .portal-card, .dept-card, .module-card, .lesson-card, .card-hover, .interactive-card, [class*='card']") || el._isHovered);
-    var targetScale = (isCard && el._isHovered) ? TOKENS.scale.cardLift : 1.0;
-    var targetY = (isCard && el._isHovered) ? TOKENS.liftY : 0;
-
-    if (window.gsap) {
-      window.gsap.to(el, {
-        scale: targetScale,
-        y: targetY,
-        duration: 0.16,
-        ease: TOKENS.ease.spring,
-        overwrite: "auto",
-        clearProps: (isCard && el._isHovered) ? "" : "transform"
-      });
-    } else {
-      el.style.transform = (isCard && el._isHovered) ? "translateY(" + TOKENS.liftY + "px) scale(" + TOKENS.scale.cardLift + ")" : "scale(1)";
-      setTimeout(function () {
-        if (el && el.style && (!isCard || !el._isHovered)) el.style.transform = "";
-      }, 180);
+  /* ── 5. INTERACTIVE CARD HOVER & SMOOTH LERP CURSOR MOVEMENT (2-3px) ── */
+  function supportsFineHover() {
+    try {
+      return Boolean(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+    } catch (e) {
+      return false;
     }
   }
 
-  /* ── 5. CARD HOVER LIFT (disabled) ──
-     Hover must never change a card's appearance. The public API is kept as a
-     no-op so existing callers continue to work without visual side effects. */
+  function isDisabledEl(el) {
+    return !el || el.disabled || el.getAttribute("aria-disabled") === "true" || el.classList.contains("disabled") || el.classList.contains("is-disabled");
+  }
+
+  var activeCursorMap = typeof Map !== "undefined" ? new Map() : null;
+  var cursorLerpRaf = 0;
+
+  function stepCursorLerp() {
+    cursorLerpRaf = 0;
+    if (!activeCursorMap || !activeCursorMap.size) return;
+    var keepGoing = false;
+    activeCursorMap.forEach(function (state, card) {
+      if (!card || !card.isConnected) {
+        activeCursorMap.delete(card);
+        return;
+      }
+      state.curX += (state.tx - state.curX) * 0.26;
+      state.curY += (state.ty - state.curY) * 0.26;
+      if (Math.abs(state.tx - state.curX) < 0.03) state.curX = state.tx;
+      if (Math.abs(state.ty - state.curY) < 0.03) state.curY = state.ty;
+      card.style.setProperty("--ngis-mx", state.curX.toFixed(2) + "px");
+      card.style.setProperty("--ngis-my", state.curY.toFixed(2) + "px");
+      if (state.curX !== state.tx || state.curY !== state.ty) {
+        keepGoing = true;
+      } else if (!state.active && state.tx === 0 && state.ty === 0) {
+        activeCursorMap.delete(card);
+      }
+    });
+    if (keepGoing && activeCursorMap.size) {
+      cursorLerpRaf = window.requestAnimationFrame(stepCursorLerp);
+    }
+  }
+
+  function ensureCursorLoop() {
+    if (!cursorLerpRaf && window.requestAnimationFrame) {
+      cursorLerpRaf = window.requestAnimationFrame(stepCursorLerp);
+    }
+  }
+
   function cardHoverEnter(card) {
-    // Intentionally inert: hover never alters card surface, border or elevation.
+    if (!card || prefersReducedMotion() || !supportsFineHover() || isDisabledEl(card)) return;
+    if (card.matches(".no-motion, [data-motion='false']")) return;
+    card.classList.add("ngis-is-hovered");
+    if (activeCursorMap && !activeCursorMap.has(card)) {
+      activeCursorMap.set(card, { curX: 0, curY: 0, tx: 0, ty: 0, active: true });
+    } else if (activeCursorMap && activeCursorMap.has(card)) {
+      activeCursorMap.get(card).active = true;
+    }
+  }
+
+  function cardHoverMove(card, clientX, clientY) {
+    if (!card || prefersReducedMotion() || !supportsFineHover() || isDisabledEl(card)) return;
+    if (card.matches(".no-motion, [data-motion='false']")) return;
+    var rect = card.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    var nx = Math.max(-1, Math.min(1, ((clientX - rect.left) / rect.width - 0.5) * 2));
+    var ny = Math.max(-1, Math.min(1, ((clientY - rect.top) / rect.height - 0.5) * 2));
+    var tx = nx * TOKENS.cursorMaxPx;
+    var ty = ny * TOKENS.cursorMaxYPx;
+    if (activeCursorMap && window.requestAnimationFrame) {
+      var st = activeCursorMap.get(card) || { curX: 0, curY: 0, tx: 0, ty: 0, active: true };
+      st.tx = tx;
+      st.ty = ty;
+      st.active = true;
+      activeCursorMap.set(card, st);
+      ensureCursorLoop();
+    } else {
+      card.style.setProperty("--ngis-mx", tx.toFixed(2) + "px");
+      card.style.setProperty("--ngis-my", ty.toFixed(2) + "px");
+    }
   }
 
   function cardHoverLeave(card) {
-    // Intentionally inert: paired with cardHoverEnter for API compatibility.
+    if (!card) return;
+    card.classList.remove("ngis-is-hovered", "ngis-is-pressed");
+    if (activeCursorMap && window.requestAnimationFrame && card.isConnected && !prefersReducedMotion()) {
+      var st = activeCursorMap.get(card);
+      if (st) {
+        st.tx = 0;
+        st.ty = 0;
+        st.active = false;
+        ensureCursorLoop();
+        return;
+      }
+    }
+    if (card.style) {
+      card.style.setProperty("--ngis-mx", "0px");
+      card.style.setProperty("--ngis-my", "0px");
+    }
   }
 
   /* ── 6. ERROR SHAKE ANIMATION ── */
@@ -512,45 +579,213 @@
   function initGlobalDelegates() {
     // A. Physical Press Feedback on interactive controls & cards
     var pressSelector = [
-      "button:not([disabled])",
+      "button:not([disabled]):not([class*='clear']):not([data-clear])",
       ".btn",
+      ".btn-primary",
+      ".btn-secondary",
+      ".btn-danger",
+      ".btn-ghost",
+      ".ngis-btn-primary",
+      ".ngis-btn-secondary",
+      ".ngis-btn-ghost",
+      ".ngis-btn-danger",
+      ".smx-btn",
+      ".rp-btn",
+      ".rp-btn-compare",
+      ".rp-tab",
+      ".smx-tab",
       ".icon-btn",
+      ".action-icon-btn",
+      ".tab",
+      ".tabs-tab",
       ".tab-btn",
       ".exw-tab",
       ".exw-roadmap-tab",
+      ".ann-cat-tab",
+      ".ann-ctrl-btn",
+      ".ann-load-more",
+      ".lf-tab-btn",
+      ".lf-view-btn",
+      ".lf-page-btn",
+      ".nb-btn",
+      ".nb-tool-btn",
+      ".nb-icon-btn",
+      ".nb-split-btn",
+      ".nb-menu-item",
+      ".nb-tab",
+      ".nb-view-btn",
+      ".nb-list-row",
+      ".nb-notebook-card",
+      ".nb-folder-card",
+      ".nb-file-card",
+      ".ql-item",
+      ".cal-btn",
+      ".cal-day-quick-add",
+      ".cal-day-event-card",
+      ".cal-mini-day",
       ".card-clickable",
       ".hub-card",
       ".portal-card",
-      ".module-card",
-      ".lesson-card",
+      "a.module-card",
+      "a.dept-card",
+      ".dept-card[role='button']",
+      ".dept-card[onclick]",
+      "a.lesson-card",
+      ".lesson-card[role='button']",
+      ".teacher-lesson-card",
       ".interactive-card",
+      ".ngis-interactive-card",
+      ".ngis-file-card",
+      ".ngis-clickable-box",
       ".card-hover",
       ".exw-roadmap-row",
+      ".rp-list-item",
+      ".ann-card",
+      ".ann-lead-primary",
+      ".ann-lead-secondary-item",
+      ".ann-compact-card",
+      ".art-rel-card",
+      ".art-nav-card",
+      ".art-attach",
+      ".lf-card",
+      ".file-card",
+      ".rc-filecard",
       "a[class*='card']:not(.stat-card):not(.telemetry-card)",
+      "article[role='button']",
+      "[data-article-id]",
+      "[data-item-id]",
+      "[data-folder-id]",
+      "[data-notebook-id]",
+      "tbody tr[onclick]",
+      "tbody tr.clickable",
+      "[role='switch']",
+      ".ngis-switch",
+      ".switch",
       ".nav-link",
+      ".nav-sub-link",
+      ".nav-nested-link",
+      ".bn-item",
       ".hamburger-btn",
       ".mobile-hamburger-btn",
       ".htb-ctrl-btn",
+      ".htb-profile-chip",
       ".action-btn",
-      "[data-action]",
+      "[data-action]:not([class*='clear'])",
       ".pill-btn"
     ].join(", ");
 
-    document.addEventListener("pointerdown", function (e) {
-      var target = e.target.closest(pressSelector);
-      if (!target || target.disabled || target.getAttribute("aria-disabled") === "true") return;
-      pressFeedback(target);
+    var activePressedEl = null;
+    function clearActivePressed() {
+      if (activePressedEl) {
+        releaseFeedback(activePressedEl);
+        activePressedEl = null;
+      }
+    }
 
-      var onUp = function () {
-        releaseFeedback(target);
-        window.removeEventListener("pointerup", onUp);
-        window.removeEventListener("pointercancel", onUp);
-      };
-      window.addEventListener("pointerup", onUp);
-      window.addEventListener("pointercancel", onUp);
+    document.addEventListener("pointerdown", function (e) {
+      var target = e.target && e.target.closest ? e.target.closest(pressSelector) : null;
+      if (!target || isDisabledEl(target)) return;
+      clearActivePressed();
+      activePressedEl = target;
+      pressFeedback(target);
     }, { passive: true });
 
-    // B. Card hover lift removed globally — hover is visually inert.
+    window.addEventListener("pointerup", clearActivePressed, { passive: true });
+    window.addEventListener("pointercancel", clearActivePressed, { passive: true });
+    window.addEventListener("touchend", clearActivePressed, { passive: true });
+    window.addEventListener("blur", clearActivePressed, { passive: true });
+
+    // B. Smooth lerped cursor-responsive movement (2-3px) on interactive cards, clickable boxes & file cards
+    var hoverCardSelector = [
+      ".ngis-interactive-card",
+      ".ngis-file-card",
+      ".ngis-clickable-box",
+      ".interactive-card",
+      ".card-clickable",
+      ".card-hover",
+      ".card-hover-sm",
+      ".box-clickable",
+      ".workspace-nav-card",
+      ".hub-card",
+      ".portal-card",
+      "a.dept-card",
+      "button.dept-card",
+      ".dept-card[role='button']",
+      ".dept-card[onclick]",
+      "a.module-card",
+      ".module-card[role='button']",
+      ".module-card[onclick]",
+      "a.lesson-card",
+      ".lesson-card[role='button']",
+      ".lesson-card[onclick]",
+      ".teacher-lesson-card",
+      ".ann-card",
+      ".ann-lead-primary",
+      ".ann-lead-secondary-item",
+      ".ann-compact-card",
+      ".art-rel-card",
+      ".art-nav-card",
+      ".art-attach",
+      ".lf-card",
+      ".file-card",
+      ".rc-filecard",
+      ".nb-notebook-card",
+      ".nb-folder-card",
+      ".nb-file-card",
+      ".ql-item",
+      ".cal-day-event-card",
+      ".cal-mini-day",
+      "a[class*='card']:not(.stat-card):not(.telemetry-card):not([class*='-link']):not([class*='-action']):not([class*='-btn']):not([class*='-title'])",
+      "button[class*='card']:not(.stat-card):not(.telemetry-card):not([class*='-link']):not([class*='-action']):not([class*='-btn'])",
+      "article[role='button']",
+      "[role='button'][class*='card']:not(.stat-card):not(.telemetry-card):not([class*='-link']):not([class*='-action'])",
+      "[onclick][class*='card']:not(.stat-card):not(.telemetry-card):not([class*='-link']):not([class*='-action'])",
+      "[data-article-id]",
+      "[data-item-id]",
+      "[data-folder-id]",
+      "[data-notebook-id]"
+    ].join(", ");
+
+    var currentHoverCard = null;
+
+    document.addEventListener("pointerover", function (e) {
+      if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+      if (prefersReducedMotion() || !supportsFineHover()) return;
+      var card = e.target && e.target.closest ? e.target.closest(hoverCardSelector) : null;
+      if (card === currentHoverCard) return;
+      if (currentHoverCard) {
+        cardHoverLeave(currentHoverCard);
+        currentHoverCard = null;
+      }
+      if (card && !isDisabledEl(card) && !card.matches(".no-motion, [data-motion='false']")) {
+        currentHoverCard = card;
+        cardHoverEnter(card);
+        cardHoverMove(card, e.clientX, e.clientY);
+      }
+    }, { passive: true });
+
+    document.addEventListener("pointermove", function (e) {
+      if (!currentHoverCard) return;
+      if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+      cardHoverMove(currentHoverCard, e.clientX, e.clientY);
+    }, { passive: true });
+
+    document.addEventListener("pointerout", function (e) {
+      if (!currentHoverCard) return;
+      var related = e.relatedTarget;
+      if (related && related.nodeType === 1 && currentHoverCard.contains(related)) return;
+      if (!related || !currentHoverCard.contains(related)) {
+        cardHoverLeave(currentHoverCard);
+        currentHoverCard = null;
+      }
+    }, { passive: true });
+
+    window.addEventListener("blur", function () {
+      if (currentHoverCard) {
+        cardHoverLeave(currentHoverCard);
+        currentHoverCard = null;
+      }
+    }, { passive: true });
 
     // D. Dropdown / Menu 0.97 Entrance detection
     document.addEventListener("click", function (e) {

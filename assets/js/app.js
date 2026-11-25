@@ -517,6 +517,8 @@
   }
 
   function wireOverlays() {
+    if (window.__NGIS_APP_OVERLAYS_BOUND__) return;
+    window.__NGIS_APP_OVERLAYS_BOUND__ = true;
     document.addEventListener("click", e => {
       const openDrawer = e.target.closest("[data-open-drawer]");
       if (openDrawer) {
@@ -668,6 +670,7 @@
     wireAvatarUpload();
   }
 
+  window.NGISAppInit = init;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
