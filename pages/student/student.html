@@ -70,11 +70,6 @@
   box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05) !important;
   transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease !important;
 }
-.stat-item-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.08) !important;
-  border-color: rgba(23, 107, 69, 0.3) !important;
-}
 
 /* Clean, fully responsive 3-column deck on desktop (>= 1260px).
    Overlaps the signature hero banner cleanly */
@@ -226,12 +221,6 @@
     font-weight: 500 !important;
     height: 36px !important;
   }
-  body.student-dashboard #viewIdBtn:hover,
-  body[data-role="student"] .ov-btn-main:hover {
-    background: transparent !important;
-    background-color: transparent !important;
-    box-shadow: none !important;
-  }
 
   body.student-dashboard .ov-profile-badge,
   body[data-role="student"] .ov-profile-badge {
@@ -281,19 +270,19 @@
       <img src="../../assets/images/icons-3d/timetable.png" width="28" height="28" class="ngis-3d-icon" alt="View Timetable" loading="lazy">
       <span>View Timetable</span>
     </a>
-    <a href="#classes" onclick="openDeptSelectionModal('timetable', this); return false;" class="workspace-nav-card">
+    <a href="student-timetable.html" onclick="openDeptSelectionModal('timetable', this); return false;" class="workspace-nav-card">
       <img src="../../assets/images/icons-3d/classroom.png" width="28" height="28" class="ngis-3d-icon" alt="My Classes" loading="lazy">
       <span>My Classes</span>
     </a>
-    <a href="student-assignments.html" class="workspace-nav-card">
+    <a href="student-assignments.html" onclick="openDeptSelectionModal('assignments', this); return false;" class="workspace-nav-card">
       <img src="../../assets/images/icons-3d/notepad.png" width="28" height="28" class="ngis-3d-icon" alt="Assignments" loading="lazy">
       <span>Assignments</span>
     </a>
-    <a href="../shared/lessons.html?portal=student" class="workspace-nav-card">
+    <a href="../shared/lessons.html?portal=student" onclick="openDeptSelectionModal('elearning', this); return false;" class="workspace-nav-card">
       <img src="../../assets/images/icons-3d/open-book.png" width="28" height="28" class="ngis-3d-icon" alt="Lessons" loading="lazy">
       <span>Lessons</span>
     </a>
-    <a href="student-grades.html" class="workspace-nav-card">
+    <a href="student-grades.html" onclick="openDeptSelectionModal('results', this); return false;" class="workspace-nav-card">
       <img src="../../assets/images/icons-3d/trophy.png" width="28" height="28" class="ngis-3d-icon" alt="Grades" loading="lazy">
       <span>Grades</span>
     </a>
@@ -405,28 +394,31 @@
   <div class="ngis-dept-modal-dialog">
     <!-- Compact Header -->
     <div class="ngis-dept-modal-header">
-      <div>
-        <div class="ngis-dept-modal-kicker" id="deptModalKicker">Weekly Class Schedule</div>
-        <h3 id="deptModalTitle" class="ngis-dept-modal-title">
-          Select Department Timetable
-        </h3>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <img id="deptModalIcon3d" src="../../assets/images/icons-3d/classroom.png" width="28" height="28" class="ngis-3d-icon" alt="" style="background:transparent !important;flex-shrink:0;">
+        <div>
+          <div class="ngis-dept-modal-kicker" id="deptModalKicker">Weekly Class Schedule</div>
+          <h3 id="deptModalTitle" class="ngis-dept-modal-title">
+            Select Department
+          </h3>
+        </div>
       </div>
       <button type="button" onclick="closeDeptSelectionModal()" class="ngis-dept-modal-close" aria-label="Close dialog">
-        <span class="material-symbols-outlined text-[18px]">close</span>
+        <span data-ngis-icon="close"><svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/></svg></span>
       </button>
     </div>
 
     <!-- Compact List (Max height controlled, scrollable) -->
     <div class="ngis-dept-modal-body" id="deptModalList">
-      <!-- Options rendered dynamically with authentic enrollments -->
+      <!-- Options rendered dynamically with authentic enrollments and direct href links -->
     </div>
 
     <!-- Compact Footer -->
     <div class="ngis-dept-modal-footer">
       <span>Enrolled: Grade 10A • Science Stream</span>
-      <button type="button" onclick="selectDepartment('all')" class="ngis-dept-modal-all-link">
+      <a href="../shared/departments.html?portal=student" class="ngis-dept-modal-all-link">
         View All Departments →
-      </button>
+      </a>
     </div>
   </div>
 </div>
@@ -435,63 +427,103 @@
 var activeDeptNavTarget = 'assignments';
 var deptModalTriggerEl = null;
 
+function buildDeptHref(targetKey, deptKey) {
+  const isAll = !deptKey || deptKey === 'all';
+  const param = isAll ? '' : '?dept=' + encodeURIComponent(deptKey);
+  const lessonDept = deptKey === 'science' ? 'physics' : (deptKey === 'social' ? 'history' : deptKey);
+  const elearnParam = isAll ? '?portal=student' : '?dept=' + encodeURIComponent(lessonDept) + '&portal=student';
+
+  switch (targetKey) {
+    case 'assignments':
+      return 'student-assignments.html' + param;
+    case 'timetable':
+      return 'student-timetable.html' + param;
+    case 'results':
+      return 'student-grades.html' + param;
+    case 'elearning':
+      return '../shared/lessons.html' + elearnParam;
+    case 'calendar':
+      return 'student-calendar.html' + param;
+    default:
+      return 'student-assignments.html' + param;
+  }
+}
+
+function getDeptSvgIcon(iconName) {
+  if (window.NGIS && typeof window.NGIS.icon === 'function') {
+    const svg = window.NGIS.icon(iconName, 17);
+    if (svg) return svg;
+  }
+  const chevron = '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"/></svg>';
+  if (iconName === 'chevronRight') return chevron;
+  return '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5zm8 0A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5zm-8 8A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5zm8 0A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5z"/></svg>';
+}
+
 function openDeptSelectionModal(targetKey, triggerBtn) {
   activeDeptNavTarget = targetKey || 'assignments';
   deptModalTriggerEl = triggerBtn || document.activeElement;
   const modal = document.getElementById('deptSelectionModal');
   const title = document.getElementById('deptModalTitle');
   const kicker = document.getElementById('deptModalKicker');
+  const icon3d = document.getElementById('deptModalIcon3d');
   const list = document.getElementById('deptModalList');
 
   const targetTitles = {
-    assignments: { title: 'Select Department for Coursework', kicker: 'Assignments & Tasks' },
-    timetable: { title: 'Select Department Timetable', kicker: 'Weekly Class Schedule' },
-    results: { title: 'Select Department Academic Results', kicker: 'Official Transcripts & Evaluations' },
-    elearning: { title: 'Select Subject for E-Learning', kicker: 'Course Materials & Library' }
+    assignments: { title: 'Select Department for Assignments', kicker: 'Assignments & Tasks', icon: '../../assets/images/icons-3d/notepad.png' },
+    timetable:   { title: 'Select Department for My Classes', kicker: 'Weekly Class Schedule', icon: '../../assets/images/icons-3d/classroom.png' },
+    results:     { title: 'Select Department for Grades', kicker: 'Official Transcripts & Evaluations', icon: '../../assets/images/icons-3d/trophy.png' },
+    elearning:   { title: 'Select Department for Lessons', kicker: 'Course Materials & Library', icon: '../../assets/images/icons-3d/open-book.png' },
+    calendar:    { title: 'Select Department for Academic Calendar', kicker: 'Academic & Campus Calendar', icon: '../../assets/images/icons-3d/calendar.png' }
   };
 
   const cfg = targetTitles[activeDeptNavTarget] || targetTitles.assignments;
   if (title) title.textContent = cfg.title;
   if (kicker) kicker.textContent = cfg.kicker;
+  if (icon3d && cfg.icon) icon3d.src = cfg.icon;
 
   const enrollments = [
-    { id: 'math', name: 'Mathematics Department', nameKh: 'គណិតវិទ្យា', subject: 'Advanced Mathematics (Calculus)', icon: 'calculate' },
-    { id: 'english', name: 'English Department', nameKh: 'អង់គ្លេស', subject: 'English Literature & Composition', icon: 'menu_book' },
-    { id: 'physics', name: 'Science & Physics Department', nameKh: 'រូបវិទ្យា', subject: 'Physics & Experimental Lab', icon: 'science' },
-    { id: 'khmer', name: 'Khmer Studies Department', nameKh: 'អក្សរសាស្ត្រខ្មែរ', subject: 'Classical Khmer Literature', icon: 'history_edu' },
-    { id: 'chinese', name: 'Chinese Language Department', nameKh: 'ភាសាចិន', subject: 'Chinese Language (HSK 3)', icon: 'translate' },
-    { id: 'history', name: 'Social Studies & History', nameKh: 'ប្រវត្តិវិទ្យា', subject: 'World History & Civilizations', icon: 'public' },
-    { id: 'cs', name: 'Computer Science & ICT', nameKh: 'បច្ចេកវិទ្យា', subject: 'Data Structures & Python', icon: 'terminal' }
+    { id: 'math', name: 'Mathematics Department', nameKh: 'គណិតវិទ្យា', subject: 'Advanced Mathematics (Calculus)', icon: 'report' },
+    { id: 'english', name: 'English Department', nameKh: 'អង់គ្លេស', subject: 'English Literature & Composition', icon: 'book' },
+    { id: 'science', name: 'Science & STEM Department', nameKh: 'វិទ្យាសាស្ត្រ', subject: 'Physics, Chemistry & Biology Labs', icon: 'departments' },
+    { id: 'khmer', name: 'Khmer Studies Department', nameKh: 'អក្សរសាស្ត្រខ្មែរ', subject: 'Classical Khmer Literature', icon: 'file' },
+    { id: 'chinese', name: 'Chinese Language Department', nameKh: 'ភាសាចិន', subject: 'Chinese Language (HSK 3)', icon: 'book' },
+    { id: 'social', name: 'Social Studies & History', nameKh: 'ប្រវត្តិវិទ្យា', subject: 'World History & Civilizations', icon: 'calendar' },
+    { id: 'cs', name: 'Computer Science & ICT', nameKh: 'បច្ចេកវិទ្យា', subject: 'Data Structures & Python', icon: 'grid' }
   ];
+
+  const allHref = buildDeptHref(activeDeptNavTarget, 'all');
+  const chevSvg = getDeptSvgIcon('chevronRight');
 
   if (list) {
     list.innerHTML = `
-      <button type="button" onclick="selectDepartment('all')" class="ngis-dept-row">
+      <a href="${allHref}" class="ngis-dept-row" onclick="closeDeptSelectionModal();">
         <div class="ngis-dept-row-left">
           <div class="ngis-dept-row-icon">
-            <span class="material-symbols-outlined text-[17px]">apps</span>
+            ${getDeptSvgIcon('departments')}
           </div>
           <div class="ngis-dept-row-info">
             <div class="ngis-dept-row-title">All Enrolled Departments</div>
             <div class="ngis-dept-row-sub">Full comprehensive overview across all subjects</div>
           </div>
         </div>
-        <span class="material-symbols-outlined ngis-dept-row-chevron text-[18px]">chevron_right</span>
-      </button>
-    ` + enrollments.map(d => `
-      <button type="button" onclick="selectDepartment('${d.id}')" class="ngis-dept-row">
+        <span class="ngis-dept-row-chevron">${chevSvg}</span>
+      </a>
+    ` + enrollments.map(d => {
+      const href = buildDeptHref(activeDeptNavTarget, d.id);
+      return `
+      <a href="${href}" class="ngis-dept-row" data-dept-id="${d.id}" onclick="closeDeptSelectionModal();">
         <div class="ngis-dept-row-left">
           <div class="ngis-dept-row-icon">
-            <span class="material-symbols-outlined text-[17px]">${d.icon}</span>
+            ${getDeptSvgIcon(d.icon)}
           </div>
           <div class="ngis-dept-row-info">
             <div class="ngis-dept-row-title">${d.name} <span class="ngis-dept-row-kh">(${d.nameKh})</span></div>
             <div class="ngis-dept-row-sub">${d.subject} • Class 10A</div>
           </div>
         </div>
-        <span class="material-symbols-outlined ngis-dept-row-chevron text-[18px]">chevron_right</span>
-      </button>
-    `).join('');
+        <span class="ngis-dept-row-chevron">${chevSvg}</span>
+      </a>`;
+    }).join('');
   }
 
   if (modal) {
@@ -533,25 +565,7 @@ document.addEventListener('keydown', function(e) {
 
 function selectDepartment(deptKey) {
   closeDeptSelectionModal();
-  const param = (deptKey === 'all' || !deptKey) ? '' : '?dept=' + encodeURIComponent(deptKey);
-  const elearnParam = (deptKey === 'all' || !deptKey) ? '?portal=student' : '?dept=' + encodeURIComponent(deptKey) + '&portal=student';
-
-  switch (activeDeptNavTarget) {
-    case 'assignments':
-      window.location.href = 'student-assignments.html' + param;
-      break;
-    case 'timetable':
-      window.location.href = 'student-timetable.html' + param;
-      break;
-    case 'results':
-      window.location.href = 'student-grades.html' + param;
-      break;
-    case 'elearning':
-      window.location.href = '../shared/lessons.html' + elearnParam;
-      break;
-    default:
-      window.location.href = 'student-assignments.html' + param;
-  }
+  window.location.href = buildDeptHref(activeDeptNavTarget, deptKey);
 }
 </script>
 

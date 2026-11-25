@@ -12,6 +12,7 @@ Powers:
 ============================================================
 """
 
+import io
 import os
 import re
 import json
@@ -20,7 +21,7 @@ import sqlite3
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, send_file, Response
 
 ROOT = Path(__file__).resolve().parent
 DB_PATH = Path(os.environ.get("NGIS_ACADEMIC_DB", str(ROOT / ".data" / "academic.sqlite3")))
@@ -223,6 +224,69 @@ def _teacher_assignments(conn, teacher_id):
         'departments': {_canonical_department_id(r['department_id']) for r in rows if r['department_id']},
     }
 
+def _extract_room_badge(room_name, room_id=''):
+    raw = str(room_name or room_id or '').strip()
+    if not raw:
+        return 'Room'
+    m = re.search(r'\b(Lab\s*\d+|\d{2,4}[A-Z]?)\b', raw, re.I)
+    if m:
+        return m.group(1).strip()
+    m_hall = re.search(r'\bHall\s+([A-Z0-9]+)\b', raw, re.I)
+    if m_hall:
+        return 'Hall ' + m_hall.group(1).upper()
+    return raw.split('—')[0].split('·')[0].strip()[:8] or 'Room'
+
+
+def _student_exam_view(row):
+    """Full student-safe examination schedule & document payload (excludes internal notes)."""
+    d = dict(row)
+    base = _simplified_exam(row)
+    class_names = base.get('classes') or []
+    room_name = d.get('room_name') or ''
+    room_id = d.get('room_id') or ''
+    dur_mins = int(d.get('duration_mins') or 0)
+    if dur_mins <= 0 and base.get('start_time') and base.get('end_time'):
+        try:
+            t1 = datetime.strptime(base['start_time'], '%H:%M')
+            t2 = datetime.strptime(base['end_time'], '%H:%M')
+            dur_mins = max(0, int((t2 - t1).total_seconds() // 60))
+        except Exception:
+            dur_mins = 90
+
+    raw_atts = _json_list(d.get('attachments_json'))
+    attachments = []
+    exam_id = base['id']
+    for att in raw_atts:
+        if not isinstance(att, dict):
+            continue
+        fname = os.path.basename(str(att.get('name') or att.get('filename') or '').strip())
+        if not fname:
+            continue
+        attachments.append({
+            'name': fname,
+            'size': att.get('size') or '',
+            'type': 'image' if fname.lower().endswith(('.png', '.jpg', '.jpeg', '.webp')) else 'pdf',
+            'view_url': f'/api/exams/student/{exam_id}/attachments/{fname}',
+            'download_url': f'/api/exams/student/{exam_id}/attachments/{fname}?download=1',
+        })
+
+    base.update({
+        'academic_year_id': d.get('academic_year_id') or 'ay-2025-26',
+        'term': d.get('term') or 'Semester 2',
+        'room_id': room_id,
+        'room_name': room_name or 'TBA',
+        'room_badge': _extract_room_badge(room_name, room_id),
+        'duration_mins': dur_mins,
+        'grade': class_names[0] if class_names else 'Assigned Class',
+        'instructions': d.get('instructions') or '',
+        'syllabus': d.get('syllabus') or '',
+        'required_materials': _json_list(d.get('prep_resources_json')),
+        'attachments': attachments,
+        'seating_capacity': int(d.get('seating_capacity') or 0),
+    })
+    return base
+
+
 def _simplified_exam(row, conflict=False):
     """Project a stored exam row to the small schedule shape used by the UI."""
     d = dict(row)
@@ -389,6 +453,9 @@ def init_exam_schema():
             exam_count = conn.execute("SELECT COUNT(*) FROM exams").fetchone()[0]
             if exam_count == 0:
                 _seed_exams(conn)
+
+            # Seed realistic Semester 1 / Nov-Dec 2026 published exam schedule once
+            _seed_nov_dec_exams(conn)
 
         finally:
             conn.close()
@@ -811,6 +878,200 @@ def _seed_exams(conn: sqlite3.Connection):
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, ev)
 
+
+def _seed_nov_dec_exams(conn: sqlite3.Connection):
+    """Ensure current-term (Nov-Dec 2026) published examinations exist once."""
+    already = conn.execute(
+        "SELECT 1 FROM exam_audit_log WHERE exam_id='EXM-2026-MTH-11' LIMIT 1"
+    ).fetchone()
+    if already:
+        return
+
+    now_ts = _now()
+    rows = [
+        (
+            "EXM-2026-BIO-11", "Biology — Monthly Practical Evaluation", "monthly",
+            "ay-2025-26", "Semester 1", "cam-tk", "Tuol Kork Main Campus",
+            "science", "Science Department", "subj-ap-bio", "Biology",
+            "TCH-2024-042", "Dr. Sarah Jenkins", json.dumps(["cls-10a"]), json.dumps(["Grade 10A"]),
+            "2026-11-18", "08:30", "10:00", 90,
+            "room-201", "Room 201 — Bio Lab", 30,
+            "Lab coat required. Microscopy identification & cellular respiration short-answer responses.",
+            100.0, 60.0, 15.0,
+            "Cell Organelles, Mitosis & Aerobic Respiration.",
+            json.dumps([
+                {"id": "bio-lab-manual", "title": "Microscopy Lab Manual & Safety Sheet", "type": "guide", "size": "640 KB"}
+            ]),
+            json.dumps([{"name": "BIO_Nov_Practical_Guidelines.pdf", "size": "215 KB"}]),
+            "completed", "approved", "confirmed", "not_started",
+            "", "Completed monthly biology evaluation.", "TCH-2024-042", "PRN-2024-002",
+            "PRN-2024-002", "2026-11-05T08:00:00Z", "PRN-2024-002", "2026-11-06T09:00:00Z",
+            "", "", "2026-11-01T08:00:00Z", now_ts
+        ),
+        (
+            "EXM-2026-MTH-11", "Mathematics — Midterm Examination", "midterm",
+            "ay-2025-26", "Semester 1", "cam-tk", "Tuol Kork Main Campus",
+            "math", "Mathematics Department", "subj-math", "Mathematics",
+            "TCH-2024-042", "Dr. Sarah Jenkins", json.dumps(["cls-10a", "cls-11b"]), json.dumps(["Grade 10A", "Grade 11B"]),
+            "2026-11-25", "08:00", "09:30", 90,
+            "room-302", "Room 302", 35,
+            "Solve all Section A algebraic equations and Section B geometry proofs. Show clear intermediate steps.",
+            100.0, 60.0, 25.0,
+            "Quadratic Functions, Coordinate Geometry & Trigonometric Identities.",
+            json.dumps([
+                {"id": "mth-nov-calc", "title": "Non-programmable scientific calculator & geometry set", "type": "material", "size": "Required"},
+                {"id": "mth-nov-formula", "title": "Trigonometric Identities Formula Sheet", "type": "formula_sheet", "size": "480 KB"}
+            ]),
+            json.dumps([{"name": "MATH_Midterm_Syllabus_Formula_Sheet.pdf", "size": "310 KB"}]),
+            "published", "approved", "confirmed", "not_started",
+            "", "Approved midterm schedule.", "TCH-2024-042", "PRN-2024-002",
+            "PRN-2024-002", "2026-11-10T09:00:00Z", "PRN-2024-002", "2026-11-12T08:30:00Z",
+            "", "", "2026-11-08T08:00:00Z", now_ts
+        ),
+        (
+            "EXM-2026-PHY-11", "Physics — Mechanics & Optics Exam", "midterm",
+            "ay-2025-26", "Semester 1", "cam-tk", "Tuol Kork Main Campus",
+            "science", "Science Department", "subj-phys", "Physics",
+            "TCH-2024-042", "Dr. Sarah Jenkins", json.dumps(["cls-10a"]), json.dumps(["Grade 10A"]),
+            "2026-11-25", "10:00", "11:30", 90,
+            "room-303", "Room 303", 30,
+            "Section A: Kinematics & Forces (40 marks). Section B: Geometric Optics & Refraction Lab Data (60 marks).",
+            100.0, 60.0, 25.0,
+            "Newtonian Mechanics, Momentum Conservation & Snell's Law Refraction.",
+            json.dumps([
+                {"id": "phy-nov-calc", "title": "Scientific calculator, transparent 30cm ruler & blue/black ink pen", "type": "material", "size": "Required"}
+            ]),
+            json.dumps([{"name": "PHY_Formula_Reference_Sheet.pdf", "size": "285 KB"}]),
+            "published", "approved", "confirmed", "not_started",
+            "", "Approved physics midterm.", "TCH-2024-042", "PRN-2024-002",
+            "PRN-2024-002", "2026-11-10T09:15:00Z", "PRN-2024-002", "2026-11-12T08:30:00Z",
+            "", "", "2026-11-08T09:00:00Z", now_ts
+        ),
+        (
+            "EXM-2026-ENG-11", "English Literature — Analytical Essay", "midterm",
+            "ay-2025-26", "Semester 1", "cam-tk", "Tuol Kork Main Campus",
+            "english", "English Department", "subj-eng", "English Literature",
+            "TCH-2024-042", "Ms. Eleanor Vance", json.dumps(["cls-10a"]), json.dumps(["Grade 10A"]),
+            "2026-11-26", "08:00", "09:30", 90,
+            "room-305", "Room 305", 35,
+            "Closed-book critical commentary on unseen prose excerpt and one comparative essay on assigned poetry.",
+            100.0, 60.0, 30.0,
+            "Critical Prose Analysis, Poetic Imagery & Academic Essay Composition.",
+            json.dumps([
+                {"id": "eng-nov-pens", "title": "Blue or black ink pens (no electronic dictionaries permitted)", "type": "material", "size": "Required"}
+            ]),
+            json.dumps([{"name": "ENG_Lit_Essay_Guidelines.pdf", "size": "240 KB"}]),
+            "published", "approved", "confirmed", "not_started",
+            "", "Approved English Literature evaluation.", "TCH-2024-042", "PRN-2024-002",
+            "PRN-2024-002", "2026-11-11T10:00:00Z", "PRN-2024-002", "2026-11-12T08:45:00Z",
+            "", "", "2026-11-09T08:00:00Z", now_ts
+        ),
+        (
+            "EXM-2026-KHM-11", "Khmer Literature — National Curriculum Exam", "semester",
+            "ay-2025-26", "Semester 1", "cam-tk", "Tuol Kork Main Campus",
+            "khmer", "Khmer Department", "subj-khm-lit", "Khmer Literature",
+            "TCH-2024-023", "Mr. Chea Sophea", json.dumps(["cls-10a"]), json.dumps(["Grade 10A"]),
+            "2026-11-27", "08:00", "10:00", 120,
+            "room-102", "Room 302", 35,
+            "Classical Khmer verse analysis and structured thematic essay following MoEYS examination standards.",
+            100.0, 60.0, 35.0,
+            "Classical Khmer Literature, Grammar & Essay Composition.",
+            json.dumps([
+                {"id": "khm-nov-kit", "title": "Blue/black pens and correction tape (no outside anthologies)", "type": "material", "size": "Required"}
+            ]),
+            json.dumps([]),
+            "published", "approved", "confirmed", "not_started",
+            "", "Approved Khmer Literature exam.", "TCH-2024-023", "PRN-2024-002",
+            "PRN-2024-002", "2026-11-11T14:00:00Z", "PRN-2024-002", "2026-11-12T09:00:00Z",
+            "", "", "2026-11-09T10:00:00Z", now_ts
+        ),
+        (
+            "EXM-2026-CHM-11", "Chemistry — Stoichiometry & Lab Practical", "class_test",
+            "ay-2025-26", "Semester 1", "cam-tk", "Tuol Kork Main Campus",
+            "science", "Science Department", "subj-chem", "Chemistry",
+            "TCH-2024-042", "Dr. Sarah Jenkins", json.dumps(["cls-10a"]), json.dumps(["Grade 10A"]),
+            "2026-11-27", "10:15", "11:45", 90,
+            "room-201", "Room Lab 2", 30,
+            "Quantitative stoichiometry calculations and volumetric titration observation.",
+            100.0, 60.0, 20.0,
+            "Molarity, Titration Curves & Acid-Base Neutralization.",
+            json.dumps([
+                {"id": "chm-nov-pt", "title": "Safety goggles, closed-toe shoes & non-programmable calculator", "type": "material", "size": "Required"}
+            ]),
+            json.dumps([]),
+            "published", "approved", "confirmed", "not_started",
+            "", "Approved Chemistry Lab evaluation.", "TCH-2024-042", "PRN-2024-002",
+            "PRN-2024-002", "2026-11-11T15:00:00Z", "PRN-2024-002", "2026-11-12T09:15:00Z",
+            "", "", "2026-11-09T11:00:00Z", now_ts
+        ),
+        (
+            "EXM-2026-CHN-11", "Mandarin Chinese — HSK 3 Assessment", "semester",
+            "ay-2025-26", "Semester 1", "cam-tk", "Tuol Kork Main Campus",
+            "chinese", "Chinese Department", "subj-chn-lang", "Mandarin Chinese",
+            "TCH-2026-096", "Ms. Lin Meiling", json.dumps(["cls-11c"]), json.dumps(["Grade 11C"]),
+            "2026-11-30", "09:00", "10:30", 90,
+            "room-301", "Room 301", 30,
+            "Listening comprehension (30 mins) via lab audio system followed by character recognition and reading comprehension.",
+            100.0, 60.0, 30.0,
+            "HSK Level 3 Core Characters, Sentence Patterns & Reading.",
+            json.dumps([
+                {"id": "chn-nov-2b", "title": "2B pencil, eraser, and Student ID for listening lab check-in", "type": "material", "size": "Required"}
+            ]),
+            json.dumps([{"name": "CHN_HSK3_Listening_Protocol.pdf", "size": "175 KB"}]),
+            "published", "approved", "confirmed", "not_started",
+            "", "Approved Chinese assessment for Grade 11C cohort.", "TCH-2026-096", "PRN-2024-002",
+            "PRN-2024-002", "2026-11-12T08:00:00Z", "PRN-2024-002", "2026-11-13T09:00:00Z",
+            "", "", "2026-11-10T08:00:00Z", now_ts
+        ),
+        (
+            "EXM-2026-HIS-12", "World History — Semester Evaluation", "semester",
+            "ay-2025-26", "Semester 1", "cam-tk", "Tuol Kork Main Campus",
+            "history", "Social Studies Department", "subj-hum-hist", "World History",
+            "TCH-2024-042", "Mr. John Vance", json.dumps(["cls-10a"]), json.dumps(["Grade 10A"]),
+            "2026-12-03", "08:30", "10:30", 120,
+            "room-301", "Room 301", 35,
+            "Source document evaluation and structured essay on 20th-century international institutions.",
+            100.0, 60.0, 30.0,
+            "Modern Treaties, Post-War Reconstruction & Global Trade.",
+            json.dumps([
+                {"id": "his-dec-pens", "title": "Blue/black ink pens and Student ID", "type": "material", "size": "Required"}
+            ]),
+            json.dumps([]),
+            "published", "approved", "confirmed", "not_started",
+            "", "Approved World History semester exam.", "TCH-2024-042", "PRN-2024-002",
+            "PRN-2024-002", "2026-11-15T10:00:00Z", "PRN-2024-002", "2026-11-16T09:00:00Z",
+            "", "", "2026-11-14T08:00:00Z", now_ts
+        ),
+    ]
+
+    for row in rows:
+        conn.execute("""
+            INSERT OR IGNORE INTO exams (
+                id, title, exam_type, academic_year_id, term, campus_id, campus_name,
+                department_id, department_name, subject_id, subject_name,
+                teacher_id, teacher_name, class_ids, class_names,
+                exam_date, start_time, end_time, duration_mins,
+                room_id, room_name, seating_capacity, instructions,
+                max_marks, passing_marks, weight_pct, syllabus,
+                prep_resources_json, attachments_json,
+                status, academic_status, operational_status, result_status,
+                correction_notes, internal_notes,
+                created_by, updated_by, approved_by, approved_at,
+                published_by, published_at, results_published_by, results_published_at,
+                created_at, updated_at
+            ) VALUES (
+                ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                ?, ?
+            )
+        """, row)
+
+    conn.execute("""
+        INSERT INTO exam_audit_log (exam_id, actor_id, actor_role, actor_name, action, previous_state, new_state, notes, timestamp)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """, ("EXM-2026-MTH-11", "PRN-2024-002", "principal", "Dr. Ly Bunheng", "publish", "approved", "published", "Seeded Nov-Dec 2026 semester exam timetable.", now_ts))
+
 def _get_current_actor(req):
     """Resolve actor from the real identity store, with a demo-portal fallback.
 
@@ -837,9 +1098,16 @@ def _get_current_actor(req):
             return token_identity
 
     actor_role = _normalise_role(
-        req.headers.get('X-Actor-Role') or req.args.get('portal') or req.args.get('role') or ''
+        req.headers.get('X-Actor-Role') or ''
     )
-    actor_id = req.headers.get('X-Actor-Id') or req.args.get('actor_id') or ''
+    if not actor_role and not req.path.startswith('/api/exams/student'):
+        # Preserve legacy staff demo compatibility only outside student endpoints
+        portal_hint = _normalise_role(req.args.get('portal') or req.args.get('role') or '')
+        if portal_hint in ('teacher', 'principal', 'admin', 'superadmin', 'student'):
+            actor_role = portal_hint
+    if req.path.startswith('/api/exams/student'):
+        actor_role = 'student'
+    actor_id = req.headers.get('X-Actor-Id') or ''
 
     names = {
         'admin': ('ADM-2024-001', 'Sok Panha Heng'),
@@ -848,12 +1116,12 @@ def _get_current_actor(req):
         'student': ('2026-STD-0142', 'Nrinphouneta Hok'),
         'superadmin': ('SUP-2024-001', 'Sok Panha Heng'),
     }
-    default_id, default_name = names.get(actor_role, ('ADM-2024-001', 'Sok Panha Heng'))
+    default_id, default_name = names.get(actor_role, ('2026-STD-0142', 'Nrinphouneta Hok'))
     if not actor_role:
-        actor_role = 'admin'
+        actor_role = 'student'
     return {
         'id': actor_id or default_id,
-        'role': actor_role if actor_role in names else 'admin',
+        'role': actor_role if actor_role in names else 'student',
         'name': default_name,
         'email': '',
         'campus': '',
@@ -1110,6 +1378,8 @@ def update_exam(exam_id):
     """Update exam details."""
     init_exam_schema()
     actor = _get_current_actor(request)
+    if actor['role'] not in STAFF_ROLES:
+        return jsonify({'success': False, 'error': "Permission denied: students have read-only access to examinations."}), 403
     conn = _conn()
     try:
         row = conn.execute("SELECT * FROM exams WHERE id = ?", (exam_id,)).fetchone()
@@ -1186,6 +1456,8 @@ def delete_exam(exam_id):
     """Delete or archive an examination (Admin only, or Teacher for draft)."""
     init_exam_schema()
     actor = _get_current_actor(request)
+    if actor['role'] not in STAFF_ROLES:
+        return jsonify({'success': False, 'error': "Permission denied: students cannot delete examinations."}), 403
     conn = _conn()
     try:
         row = conn.execute("SELECT * FROM exams WHERE id = ?", (exam_id,)).fetchone()
@@ -1231,6 +1503,8 @@ def submit_exam_for_review(exam_id):
     """Teacher submits draft or corrected exam to Principal for academic review."""
     init_exam_schema()
     actor = _get_current_actor(request)
+    if actor['role'] not in STAFF_ROLES:
+        return jsonify({'success': False, 'error': "Permission denied: students cannot submit examinations."}), 403
     conn = _conn()
     try:
         row = conn.execute("SELECT * FROM exams WHERE id = ?", (exam_id,)).fetchone()
@@ -1552,6 +1826,107 @@ def publish_exam_results(exam_id):
     finally:
         conn.close()
 
+def _build_pdf_bytes(lines):
+    """Generate a valid single-page PDF document for seeded examination attachments."""
+    def _pdf_esc(txt):
+        return str(txt or '').replace('\\', '\\\\').replace('(', '\\(').replace(')', '\\)')
+
+    stream_ops = ["BT", "/F1 14 Tf", "50 760 Td", f"({_pdf_esc(lines[0] if lines else 'NGIS Examination Document')}) Tj"]
+    y_step = -22
+    stream_ops.append("/F1 10 Tf")
+    for line in lines[1:32]:
+        stream_ops.append(f"0 {y_step} Td ({_pdf_esc(line[:92])}) Tj")
+        y_step = -16
+    stream_ops.append("ET")
+    content = "\n".join(stream_ops).encode("latin-1", "replace")
+
+    objs = [
+        b"1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n",
+        b"2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n",
+        b"3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >> endobj\n",
+        b"4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n",
+        f"5 0 obj << /Length {len(content)} >> stream\n".encode("ascii") + content + b"\nendstream endobj\n",
+    ]
+    out = bytearray(b"%PDF-1.4\n")
+    offsets = [0]
+    for obj in objs:
+        offsets.append(len(out))
+        out.extend(obj)
+    xref_pos = len(out)
+    out.extend(f"xref\n0 {len(objs) + 1}\n0000000000 65535 f \n".encode("ascii"))
+    for off in offsets[1:]:
+        out.extend(f"{off:010d} 00000 n \n".encode("ascii"))
+    out.extend(f"trailer << /Size {len(objs) + 1} /Root 1 0 R >>\nstartxref\n{xref_pos}\n%%EOF\n".encode("ascii"))
+    return bytes(out)
+
+
+def _student_profile_context(conn, student_id, actor, enrolled_class_ids, exams):
+    """Automatically resolve student's campus, departments, grades, classes, and academic year."""
+    overlay = _read_json('data/students_overlay.json', [])
+    st_row = next((s for s in overlay if isinstance(s, dict) and str(s.get('id')) == str(student_id)), {})
+    enr_rows = conn.execute(
+        "SELECT class_id, academic_year_id, department_id, grade FROM enrollments "
+        "WHERE student_id=? AND (status='active' OR status='' OR status IS NULL)",
+        (student_id,),
+    ).fetchall()
+    directory = _directory_maps(conn)
+    class_label_map = {c['id']: c['name'] for c in directory['classes']}
+
+    grades = []
+    classes = []
+    depts = {}
+    ay_ids = []
+    for er in enr_rows:
+        cid = er['class_id']
+        if cid:
+            lbl = class_label_map.get(cid) or cid.upper()
+            if lbl not in classes:
+                classes.append(lbl)
+            m = re.search(r'(Grade\s+\d+)', lbl, re.I)
+            g = er['grade'] or (m.group(1) if m else lbl)
+            if g and g not in grades:
+                grades.append(g)
+        if er['academic_year_id'] and er['academic_year_id'] not in ay_ids:
+            ay_ids.append(er['academic_year_id'])
+        if er['department_id']:
+            did = _canonical_department_id(er['department_id'])
+            depts[did] = _department_name(did)
+
+    if st_row.get('grade') and st_row['grade'] not in grades:
+        grades.insert(0, st_row['grade'])
+    for ex in exams:
+        did = _canonical_department_id(ex.get('department_id'))
+        if did:
+            depts[did] = ex.get('department') or _department_name(did)
+        for cname in (ex.get('classes') or []):
+            if cname not in classes:
+                classes.append(cname)
+
+    campuses = sorted({ex.get('campus') for ex in exams if ex.get('campus')})
+    if not campuses and actor.get('campus'):
+        campuses = [actor['campus']]
+    if not campuses:
+        campuses = ['Tuol Kork Main Campus']
+
+    ay_name = '2025-2026'
+    if ay_ids:
+        ay_row = conn.execute("SELECT name FROM academic_years WHERE id=?", (ay_ids[0],)).fetchone()
+        if ay_row and ay_row['name']:
+            ay_name = ay_row['name']
+
+    return {
+        'id': student_id,
+        'name': st_row.get('name') or actor.get('name') or student_id,
+        'campus': campuses[0],
+        'campuses': campuses,
+        'academic_year': ay_name,
+        'grades': grades or ([st_row['grade']] if st_row.get('grade') else ['Grade 10']),
+        'classes': classes or ['Grade 10A'],
+        'class_ids': enrolled_class_ids,
+        'departments': [{'id': k, 'name': v} for k, v in depts.items()],
+    }
+
+
 @exam_bp.route('/api/exams/student', methods=['GET'])
 def get_student_exams():
     """Personal examination calendar: published exams for real enrolled classes only."""
@@ -1584,7 +1959,7 @@ def get_student_exams():
         now_dt = datetime.now()
         exams = []
         for row in rows:
-            data = _simplified_exam(row)
+            data = _student_exam_view(row)
             class_ids = data['class_ids']
             if not any(cid in enrolled_class_ids for cid in class_ids):
                 continue
@@ -1614,20 +1989,13 @@ def get_student_exams():
         upcoming = [e for e in exams if not e['completed']]
         completed = [e for e in exams if e['completed']]
         months = sorted({e['exam_date'][:7] for e in exams if e['exam_date']})
-
-        student_name = actor['name'] if actor['id'] == student_id else student_id
-        if actor['id'] != student_id:
-            try:
-                profile = conn.execute("SELECT name FROM students WHERE id=?", (student_id,)).fetchone()
-                if profile:
-                    student_name = profile['name']
-            except Exception:
-                pass
+        profile_ctx = _student_profile_context(conn, student_id, actor, enrolled_class_ids, exams)
 
         return jsonify({
             'success': True,
             'student_id': student_id,
-            'student_name': student_name,
+            'student_name': profile_ctx['name'],
+            'student_profile': profile_ctx,
             'enrolled_classes': enrolled_class_ids,
             'exams': exams,
             'upcoming': upcoming,
@@ -1639,6 +2007,64 @@ def get_student_exams():
             'published_results': [],   # result data is intentionally not part of this workspace
             'total_count': len(exams),
         })
+    finally:
+        conn.close()
+
+
+@exam_bp.route('/api/exams/student/<exam_id>/attachments/<path:filename>', methods=['GET'])
+def get_student_exam_attachment(exam_id, filename):
+    """Serve authorized published examination documents for enrolled students only."""
+    init_exam_schema()
+    actor = _get_current_actor(request)
+    safe_name = os.path.basename(str(filename or '').strip())
+    if not safe_name:
+        return jsonify({'success': False, 'error': 'Invalid attachment filename.'}), 400
+
+    conn = _conn()
+    try:
+        row = conn.execute("SELECT * FROM exams WHERE id=?", (exam_id,)).fetchone()
+        if not row:
+            return jsonify({'success': False, 'error': 'Examination not found.'}), 404
+        exam = _student_exam_view(row)
+
+        if actor['role'] not in STAFF_ROLES:
+            if row['status'] not in ('published', 'completed', 'results_processing', 'results_published'):
+                return jsonify({'success': False, 'error': 'This examination document is not published for student access.'}), 403
+            enr = conn.execute(
+                "SELECT class_id FROM enrollments WHERE student_id=? AND (status='active' OR status='' OR status IS NULL)",
+                (actor['id'],),
+            ).fetchall()
+            enrolled = {r['class_id'] for r in enr}
+            if not any(cid in enrolled for cid in (exam.get('class_ids') or [])):
+                return jsonify({'success': False, 'error': 'You are not enrolled in this examination.'}), 403
+
+        att_match = next((a for a in exam.get('attachments', []) if a['name'] == safe_name), None)
+        if not att_match:
+            return jsonify({'success': False, 'error': 'Attachment not found on this examination.'}), 404
+
+        as_download = request.args.get('download') == '1'
+        for folder in (ROOT / 'assets' / 'uploads' / 'exams', ROOT / 'assets' / 'uploads'):
+            candidate = folder / safe_name
+            if candidate.exists() and candidate.is_file():
+                return send_file(candidate, as_attachment=as_download, download_name=safe_name)
+
+        # Generate valid PDF specification for seeded exam attachment entries
+        pdf_lines = [
+            f"NEW GATEWAY INTERNATIONAL SCHOOL - OFFICIAL EXAM DOCUMENT",
+            f"Document: {safe_name}",
+            f"Examination: {exam.get('title', '')}",
+            f"Subject: {exam.get('subject', '')}  |  Department: {exam.get('department', '')}",
+            f"Date & Time: {exam.get('exam_date', '')}  ({exam.get('start_time', '')} - {exam.get('end_time', '')})",
+            f"Campus: {exam.get('campus', '')}",
+            f"Room: {exam.get('room_name', '')}",
+            f"Classes: {', '.join(exam.get('classes') or [])}",
+            f"Invigilator: {exam.get('teacher', '')}",
+            f"Instructions: {exam.get('instructions', 'Follow official examination guidelines.')}",
+            f"Syllabus Coverage: {exam.get('syllabus', '')}",
+        ]
+        pdf_bytes = _build_pdf_bytes(pdf_lines)
+        disp = f'attachment; filename="{safe_name}"' if as_download else f'inline; filename="{safe_name}"'
+        return Response(pdf_bytes, mimetype='application/pdf', headers={'Content-Disposition': disp})
     finally:
         conn.close()
 

@@ -341,50 +341,50 @@
           '<span class="text-xs font-medium text-slate-400 uppercase tracking-wider block mb-3">Quick Configuration Modules</span>' +
           '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">' +
             
-            '<button type="button" class="p-4 bg-white border border-[#E1E9E3] rounded-xl hover:border-[#176B45] hover:shadow-xs transition text-left flex items-start gap-3 group" onclick="SCHOOL_INFO.switchSection(\'campuses\')">' +
+            '<button type="button" class="p-4 bg-white border border-[#E1E9E3] rounded-xl   transition text-left flex items-start gap-3 group" onclick="SCHOOL_INFO.switchSection(\'campuses\')">' +
               '<span class="p-2 bg-emerald-50 text-[#176B45] rounded-lg material-symbols-outlined text-xl">apartment</span>' +
               '<div>' +
-                '<span class="text-xs font-medium text-slate-800 group-hover:text-[#176B45] block">Manage Campuses</span>' +
+                '<span class="text-xs font-medium text-slate-800  block">Manage Campuses</span>' +
                 '<p class="text-[11px] text-slate-500 mt-0.5">Tuol Kork Main, Chamkarmon, and STEM Robotics Hub.</p>' +
               '</div>' +
             '</button>' +
 
-            '<button type="button" class="p-4 bg-white border border-[#E1E9E3] rounded-xl hover:border-[#176B45] hover:shadow-xs transition text-left flex items-start gap-3 group" onclick="SCHOOL_INFO.switchSection(\'school_days\')">' +
+            '<button type="button" class="p-4 bg-white border border-[#E1E9E3] rounded-xl   transition text-left flex items-start gap-3 group" onclick="SCHOOL_INFO.switchSection(\'school_days\')">' +
               '<span class="p-2 bg-emerald-50 text-[#176B45] rounded-lg material-symbols-outlined text-xl">schedule</span>' +
               '<div>' +
-                '<span class="text-xs font-medium text-slate-800 group-hover:text-[#176B45] block">Operating Days & Hours</span>' +
+                '<span class="text-xs font-medium text-slate-800  block">Operating Days & Hours</span>' +
                 '<p class="text-[11px] text-slate-500 mt-0.5">Opening/closing times, shifts, and Saturday toggle.</p>' +
               '</div>' +
             '</button>' +
 
-            '<button type="button" class="p-4 bg-white border border-[#E1E9E3] rounded-xl hover:border-[#176B45] hover:shadow-xs transition text-left flex items-start gap-3 group" onclick="SCHOOL_INFO.switchSection(\'bell_schedule\')">' +
+            '<button type="button" class="p-4 bg-white border border-[#E1E9E3] rounded-xl   transition text-left flex items-start gap-3 group" onclick="SCHOOL_INFO.switchSection(\'bell_schedule\')">' +
               '<span class="p-2 bg-emerald-50 text-[#176B45] rounded-lg material-symbols-outlined text-xl">alarm</span>' +
               '<div>' +
-                '<span class="text-xs font-medium text-slate-800 group-hover:text-[#176B45] block">Bell Schedule & Periods</span>' +
+                '<span class="text-xs font-medium text-slate-800  block">Bell Schedule & Periods</span>' +
                 '<p class="text-[11px] text-slate-500 mt-0.5">10 periods, recess preservation, and lunch break.</p>' +
               '</div>' +
             '</button>' +
 
-            '<button type="button" class="p-4 bg-white border border-[#E1E9E3] rounded-xl hover:border-[#176B45] hover:shadow-xs transition text-left flex items-start gap-3 group" onclick="SCHOOL_INFO.switchSection(\'academic_calendar\')">' +
+            '<button type="button" class="p-4 bg-white border border-[#E1E9E3] rounded-xl   transition text-left flex items-start gap-3 group" onclick="SCHOOL_INFO.switchSection(\'academic_calendar\')">' +
               '<span class="p-2 bg-emerald-50 text-[#176B45] rounded-lg material-symbols-outlined text-xl">event</span>' +
               '<div>' +
-                '<span class="text-xs font-medium text-slate-800 group-hover:text-[#176B45] block">Academic Calendar</span>' +
+                '<span class="text-xs font-medium text-slate-800  block">Academic Calendar</span>' +
                 '<p class="text-[11px] text-slate-500 mt-0.5">National holidays, semester milestones, and exam periods.</p>' +
               '</div>' +
             '</button>' +
 
-            '<button type="button" class="p-4 bg-white border border-[#E1E9E3] rounded-xl hover:border-[#176B45] hover:shadow-xs transition text-left flex items-start gap-3 group" onclick="SCHOOL_INFO.switchSection(\'timetable_rules\')">' +
+            '<button type="button" class="p-4 bg-white border border-[#E1E9E3] rounded-xl   transition text-left flex items-start gap-3 group" onclick="SCHOOL_INFO.switchSection(\'timetable_rules\')">' +
               '<span class="p-2 bg-emerald-50 text-[#176B45] rounded-lg material-symbols-outlined text-xl">tune</span>' +
               '<div>' +
-                '<span class="text-xs font-medium text-slate-800 group-hover:text-[#176B45] block">Timetable Generation Rules</span>' +
+                '<span class="text-xs font-medium text-slate-800  block">Timetable Generation Rules</span>' +
                 '<p class="text-[11px] text-slate-500 mt-0.5">MoEYS 2-hr consecutive limit & double-booking prevention.</p>' +
               '</div>' +
             '</button>' +
 
-            '<button type="button" class="p-4 bg-white border border-[#E1E9E3] rounded-xl hover:border-[#176B45] hover:shadow-xs transition text-left flex items-start gap-3 group" onclick="SCHOOL_INFO.switchSection(\'change_history\')">' +
+            '<button type="button" class="p-4 bg-white border border-[#E1E9E3] rounded-xl   transition text-left flex items-start gap-3 group" onclick="SCHOOL_INFO.switchSection(\'change_history\')">' +
               '<span class="p-2 bg-emerald-50 text-[#176B45] rounded-lg material-symbols-outlined text-xl">history</span>' +
               '<div>' +
-                '<span class="text-xs font-medium text-slate-800 group-hover:text-[#176B45] block">Audit Log & History</span>' +
+                '<span class="text-xs font-medium text-slate-800  block">Audit Log & History</span>' +
                 '<p class="text-[11px] text-slate-500 mt-0.5">Authoritative change log with user, time, and revisions.</p>' +
               '</div>' +
             '</button>' +
@@ -581,7 +581,7 @@
       }
 
       return '' +
-        '<div class="p-4 bg-white border border-[#E1E9E3] rounded-xl hover:border-slate-300 transition space-y-3 ' + (y.isCurrent ? 'ring-1 ring-emerald-500 bg-emerald-50/20' : '') + '">' +
+        '<div class="p-4 bg-white border border-[#E1E9E3] rounded-xl  transition space-y-3 ' + (y.isCurrent ? 'ring-1 ring-emerald-500 bg-emerald-50/20' : '') + '">' +
           '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
             '<div class="flex items-center gap-3">' +
               '<span class="w-9 h-9 rounded-lg bg-emerald-50 text-[#176B45] flex items-center justify-center material-symbols-outlined text-lg">calendar_month</span>' +
@@ -637,7 +637,7 @@
         '<div class="si-modal">' +
           '<div class="si-modal-header">' +
             '<h3 class="text-sm font-medium text-slate-900">Create New Academic Year</h3>' +
-            '<button type="button" class="text-slate-400 hover:text-slate-600 material-symbols-outlined text-lg" onclick="SCHOOL_INFO.closeModal()">close</button>' +
+            '<button type="button" class="text-slate-400  material-symbols-outlined text-lg" onclick="SCHOOL_INFO.closeModal()">close</button>' +
           '</div>' +
           '<form onsubmit="SCHOOL_INFO.submitNewYear(event)" class="si-modal-body space-y-4">' +
             '<div class="si-form-group">' +
@@ -720,7 +720,7 @@
         '<div class="si-modal max-w-md">' +
           '<div class="si-modal-header">' +
             '<h3 class="text-sm font-medium text-slate-900">' + (isEditor ? 'Submit Activation Request' : 'Confirm Academic Year Activation') + '</h3>' +
-            '<button type="button" class="text-slate-400 hover:text-slate-600 material-symbols-outlined text-lg" onclick="SCHOOL_INFO.closeModal()">close</button>' +
+            '<button type="button" class="text-slate-400  material-symbols-outlined text-lg" onclick="SCHOOL_INFO.closeModal()">close</button>' +
           '</div>' +
           '<div class="si-modal-body space-y-3">' +
             '<p class="text-xs text-slate-600 leading-relaxed font-normal">' + esc(noticeText) + '</p>' +
@@ -759,7 +759,7 @@
 
     var cardsHtml = campuses.map(function (cmp) {
       return '' +
-        '<div class="p-4 bg-white border border-[#E1E9E3] rounded-xl hover:border-slate-300 transition space-y-3">' +
+        '<div class="p-4 bg-white border border-[#E1E9E3] rounded-xl  transition space-y-3">' +
           '<div class="flex items-start justify-between gap-2">' +
             '<div class="flex items-start gap-3">' +
               '<span class="w-10 h-10 rounded-xl bg-emerald-50 text-[#176B45] flex items-center justify-center material-symbols-outlined text-xl flex-shrink-0">apartment</span>' +
@@ -810,7 +810,7 @@
         '<div class="si-modal">' +
           '<div class="si-modal-header">' +
             '<h3 class="text-sm font-medium text-slate-900">Add New Campus Facility</h3>' +
-            '<button type="button" class="text-slate-400 hover:text-slate-600 material-symbols-outlined text-lg" onclick="SCHOOL_INFO.closeModal()">close</button>' +
+            '<button type="button" class="text-slate-400  material-symbols-outlined text-lg" onclick="SCHOOL_INFO.closeModal()">close</button>' +
           '</div>' +
           '<form onsubmit="SCHOOL_INFO.submitNewCampus(event)" class="si-modal-body space-y-4">' +
             '<div class="grid grid-cols-2 gap-3">' +
@@ -1084,7 +1084,7 @@
       else catBadge = '<span class="si-badge si-badge-blue">Professional Dev</span>';
 
       return '' +
-        '<div class="p-3.5 bg-white border border-[#E1E9E3] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-slate-300 transition">' +
+        '<div class="p-3.5 bg-white border border-[#E1E9E3] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3  transition">' +
           '<div class="flex items-start gap-3">' +
             '<span class="w-9 h-9 rounded-lg bg-emerald-50 text-[#176B45] flex items-center justify-center material-symbols-outlined text-lg flex-shrink-0 mt-0.5">event</span>' +
             '<div>' +
@@ -1099,7 +1099,7 @@
           '</div>' +
           '<div class="flex items-center gap-2 flex-shrink-0 self-start sm:self-center">' +
             catBadge +
-            (canEdit ? '<button type="button" class="text-rose-600 hover:text-rose-800 p-1 rounded material-symbols-outlined text-[18px]" onclick="SCHOOL_INFO.deleteCalendarEvent(\'' + e.id + '\')" title="Remove event">delete</button>' : '') +
+            (canEdit ? '<button type="button" class="text-rose-600  p-1 rounded material-symbols-outlined text-[18px]" onclick="SCHOOL_INFO.deleteCalendarEvent(\'' + e.id + '\')" title="Remove event">delete</button>' : '') +
           '</div>' +
         '</div>';
     }).join('');
@@ -1120,11 +1120,11 @@
 
         '<!-- Category Filter Pills -->' +
         '<div class="flex items-center gap-2 flex-wrap text-xs">' +
-          '<button type="button" class="px-3 py-1 rounded-full transition ' + (state.filterCalendarCat === 'all' ? 'bg-[#176B45] text-white font-medium' : 'bg-slate-100 text-slate-600 hover:bg-slate-200') + '" onclick="SCHOOL_INFO.filterCalendar(\'all\')">All Events (' + events.length + ')</button>' +
-          '<button type="button" class="px-3 py-1 rounded-full transition ' + (state.filterCalendarCat === 'holiday' ? 'bg-[#176B45] text-white font-medium' : 'bg-slate-100 text-slate-600 hover:bg-slate-200') + '" onclick="SCHOOL_INFO.filterCalendar(\'holiday\')">Holidays</button>' +
-          '<button type="button" class="px-3 py-1 rounded-full transition ' + (state.filterCalendarCat === 'exam' ? 'bg-[#176B45] text-white font-medium' : 'bg-slate-100 text-slate-600 hover:bg-slate-200') + '" onclick="SCHOOL_INFO.filterCalendar(\'exam\')">Exams</button>' +
-          '<button type="button" class="px-3 py-1 rounded-full transition ' + (state.filterCalendarCat === 'term_start' ? 'bg-[#176B45] text-white font-medium' : 'bg-slate-100 text-slate-600 hover:bg-slate-200') + '" onclick="SCHOOL_INFO.filterCalendar(\'term_start\')">Term Milestones</button>' +
-          '<button type="button" class="px-3 py-1 rounded-full transition ' + (state.filterCalendarCat === 'pd_day' ? 'bg-[#176B45] text-white font-medium' : 'bg-slate-100 text-slate-600 hover:bg-slate-200') + '" onclick="SCHOOL_INFO.filterCalendar(\'pd_day\')">Faculty PD</button>' +
+          '<button type="button" class="px-3 py-1 rounded-full transition ' + (state.filterCalendarCat === 'all' ? 'bg-[#176B45] text-white font-medium' : 'bg-slate-100 text-slate-600 ') + '" onclick="SCHOOL_INFO.filterCalendar(\'all\')">All Events (' + events.length + ')</button>' +
+          '<button type="button" class="px-3 py-1 rounded-full transition ' + (state.filterCalendarCat === 'holiday' ? 'bg-[#176B45] text-white font-medium' : 'bg-slate-100 text-slate-600 ') + '" onclick="SCHOOL_INFO.filterCalendar(\'holiday\')">Holidays</button>' +
+          '<button type="button" class="px-3 py-1 rounded-full transition ' + (state.filterCalendarCat === 'exam' ? 'bg-[#176B45] text-white font-medium' : 'bg-slate-100 text-slate-600 ') + '" onclick="SCHOOL_INFO.filterCalendar(\'exam\')">Exams</button>' +
+          '<button type="button" class="px-3 py-1 rounded-full transition ' + (state.filterCalendarCat === 'term_start' ? 'bg-[#176B45] text-white font-medium' : 'bg-slate-100 text-slate-600 ') + '" onclick="SCHOOL_INFO.filterCalendar(\'term_start\')">Term Milestones</button>' +
+          '<button type="button" class="px-3 py-1 rounded-full transition ' + (state.filterCalendarCat === 'pd_day' ? 'bg-[#176B45] text-white font-medium' : 'bg-slate-100 text-slate-600 ') + '" onclick="SCHOOL_INFO.filterCalendar(\'pd_day\')">Faculty PD</button>' +
         '</div>' +
 
         '<div class="space-y-2.5">' +
@@ -1145,7 +1145,7 @@
         '<div class="si-modal">' +
           '<div class="si-modal-header">' +
             '<h3 class="text-sm font-medium text-slate-900">Add Academic Calendar Event</h3>' +
-            '<button type="button" class="text-slate-400 hover:text-slate-600 material-symbols-outlined text-lg" onclick="SCHOOL_INFO.closeModal()">close</button>' +
+            '<button type="button" class="text-slate-400  material-symbols-outlined text-lg" onclick="SCHOOL_INFO.closeModal()">close</button>' +
           '</div>' +
           '<form onsubmit="SCHOOL_INFO.submitNewEvent(event)" class="si-modal-body space-y-4">' +
             '<div class="si-form-group">' +
@@ -1383,7 +1383,7 @@
         '<div class="pt-3 border-t border-[#E1E9E3] space-y-3">' +
           '<h3 class="text-xs font-medium text-slate-400 uppercase tracking-wider">Automated Conflict Prevention Constraints</h3>' +
           
-          '<label class="flex items-center gap-3 p-3 bg-white border border-[#E1E9E3] rounded-xl cursor-pointer hover:border-slate-300 transition">' +
+          '<label class="flex items-center gap-3 p-3 bg-white border border-[#E1E9E3] rounded-xl cursor-pointer  transition">' +
             '<input type="checkbox" name="protectMorningRecess" class="rounded border-slate-300 text-[#176B45] focus:ring-[#176B45]" ' + (r.protectMorningRecess ? 'checked' : '') + ' ' + (!canEdit ? 'disabled' : '') + '>' +
             '<div>' +
               '<span class="text-xs font-medium text-slate-900 block">Strict Morning Recess Protection (08:40 – 09:00)</span>' +
@@ -1391,7 +1391,7 @@
             '</div>' +
           '</label>' +
 
-          '<label class="flex items-center gap-3 p-3 bg-white border border-[#E1E9E3] rounded-xl cursor-pointer hover:border-slate-300 transition">' +
+          '<label class="flex items-center gap-3 p-3 bg-white border border-[#E1E9E3] rounded-xl cursor-pointer  transition">' +
             '<input type="checkbox" name="strictFacultyDoubleBooking" class="rounded border-slate-300 text-[#176B45] focus:ring-[#176B45]" ' + (r.strictFacultyDoubleBooking ? 'checked' : '') + ' ' + (!canEdit ? 'disabled' : '') + '>' +
             '<div>' +
               '<span class="text-xs font-medium text-slate-900 block">Zero Faculty Double-Booking Allowance</span>' +
@@ -1399,7 +1399,7 @@
             '</div>' +
           '</label>' +
 
-          '<label class="flex items-center gap-3 p-3 bg-white border border-[#E1E9E3] rounded-xl cursor-pointer hover:border-slate-300 transition">' +
+          '<label class="flex items-center gap-3 p-3 bg-white border border-[#E1E9E3] rounded-xl cursor-pointer  transition">' +
             '<input type="checkbox" name="strictRoomDoubleBooking" class="rounded border-slate-300 text-[#176B45] focus:ring-[#176B45]" ' + (r.strictRoomDoubleBooking ? 'checked' : '') + ' ' + (!canEdit ? 'disabled' : '') + '>' +
             '<div>' +
               '<span class="text-xs font-medium text-slate-900 block">Zero Classroom / Laboratory Collision Allowance</span>' +

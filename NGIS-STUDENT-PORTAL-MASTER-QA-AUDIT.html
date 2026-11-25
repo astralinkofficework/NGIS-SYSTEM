@@ -1,0 +1,709 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NGIS Student Portal — Master QA Audit</title>
+<style>
+:root{--ink:#29352E;--muted:#64746A;--line:#E1E9E3;--canvas:#F7F9F7;--brand:#176B45;--danger:#DC2626;--warn:#D97706}
+*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font:15px/1.6 "Plus Jakarta Sans",Inter,system-ui,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:34px max(24px,6vw)}
+header h1{font-size:30px;margin:0 0 8px;color:#111814}header p{margin:4px 0;color:var(--muted)}
+main{max-width:1280px;margin:0 auto;padding:28px 20px 80px}
+h2{font-size:23px;margin:42px 0 14px;padding-bottom:9px;border-bottom:2px solid var(--brand);color:#111814}
+h3{font-size:17px;margin:26px 0 10px;color:#111814}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);margin:12px 0 20px;font-size:13px}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#F0F5F1;color:#223A2C;font-weight:600;position:sticky;top:0}
+tr:nth-child(even) td{background:#FBFCFB}code{background:#EEF3EF;padding:1px 5px;border-radius:4px;font-size:12px;word-break:break-all}
+strong{color:#111814}p,li{margin:6px 0}li{margin-left:22px}
+.badges{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.badge{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 16px;min-width:160px}
+.badge b{display:block;font-size:24px;color:var(--brand)}.badge.red b{color:var(--danger)}.badge small{color:var(--muted)}
+.note{background:#fff8ec;border-left:4px solid var(--warn);padding:12px 16px;margin:16px 0}
+@media(max-width:800px){table{font-size:11px}th,td{padding:6px}}
+</style></head><body>
+<header><h1>NGIS-SYSTEM — Master MVP Student Portal Audit</h1>
+<p>Enterprise QA · Autonomous discovery · Evidence-based assessment</p>
+<p>Audit date: 2026-11-24 · Environment: http://127.0.0.1:3000 · Identity: designated demo student <code>student@ngis.edu.kh</code></p>
+<div class="badges">
+<div class="badge"><b>60/100</b><small>Verified quality</small></div>
+<div class="badge red"><b>49/100</b><small>Production readiness</small></div>
+<div class="badge red"><b>NOT READY</b><small>Release verdict</small></div>
+<div class="badge"><b>70</b><small>URLs discovered</small></div>
+<div class="badge"><b>16</b><small>Confirmed defects</small></div>
+</div></header>
+<main><div class="note"><strong>Report status:</strong> COMPLETE for all discovered pages; PARTIAL for deep write-workflow and cross-browser coverage. Every untested item is documented in section O.</div>
+<p># NGIS-SYSTEM — Master MVP Student Portal Audit</p>
+<p><strong>Audit date:</strong> 2026-11-24  </p>
+<p><strong>Environment:</strong> http://127.0.0.1:3000 (local Flask dev server, Chromium headless, designated demo student <code>student@ngis.edu.kh</code>)  </p>
+<p><strong>Report status:</strong> COMPLETE for all discovered pages; PARTIAL for deep workflow/cross-browser coverage (see O).</p>
+<h2>A. Executive Summary</h2>
+<table><thead><tr><th>Metric</th><th>Value</th></tr></thead><tbody>
+<tr><td>Application</td><td>NGIS Connected School ERP — Student Portal</td></tr>
+<tr><td>Overall verified quality score</td><td><strong>60 / 100</strong></td></tr>
+<tr><td>Conservative production readiness score</td><td><strong>49 / 100</strong></td></tr>
+<tr><td>Verdict</td><td><strong>NOT READY FOR PRODUCTION</strong></td></tr>
+<tr><td>Applicable test coverage</td><td>~72% (page discovery/responsive 100%; deep workflow, cross-browser and failure-injection coverage incomplete)</td></tr>
+<tr><td>Evidence confidence</td><td>Medium–High for confirmed defects; Medium for overall quality (behavioural coverage limited)</td></tr>
+<tr><td>URLs discovered</td><td>70 (63 valid, 7 return HTTP 404)</td></tr>
+<tr><td>Pages deep-scanned</td><td>65 / 63 valid pages</td></tr>
+<tr><td>Responsive matrix</td><td>63 pages × 9 viewports = 567 checks</td></tr>
+<tr><td>Components inventoried</td><td>8745 interactive/semantic elements across scanned pages</td></tr>
+<tr><td>Interaction tests</td><td>32 (PASS 29, FAIL 2, NOT TESTED 1)</td></tr>
+<tr><td>Confirmed defects</td><td>16 (S1: 3, S2: 6, S3: 6, S4: 1)</td></tr>
+<tr><td>Screenshots captured</td><td>181</td></tr>
+</tbody></table>
+<p>Discovery was performed by recursively crawling every same-origin HTML link from the student entry point, then scanning referenced JS for additional dynamically constructed routes. No page list was predefined in the audit logic.</p>
+<h2>B. Complete Application Discovery Map</h2>
+<p>Inventory is derived from observed navigation and JS routes, not a predefined list. Shared pages were included only when reachable with <code>portal=student</code> or as student-facing error/dialog destinations.</p>
+<table><thead><tr><th>#</th><th>Actual URL</th><th>Module</th><th>Entry point</th><th>Status</th></tr></thead><tbody>
+<tr><td>1</td><td><code>/pages/student/student.html</code></td><td>student</td><td>landing: student portal entry</td><td>200</td></tr>
+<tr><td>2</td><td><code>/pages/student/student-calendar.html</code></td><td>student</td><td>link: (no text)</td><td>200</td></tr>
+<tr><td>3</td><td><code>/pages/student/student-notifications.html</code></td><td>student</td><td>link: View All Notifications</td><td>200</td></tr>
+<tr><td>4</td><td><code>/pages/student/student-timetable.html</code></td><td>student</td><td>link: View Timetable</td><td>200</td></tr>
+<tr><td>5</td><td><code>/pages/student/student-assignments.html</code></td><td>student</td><td>link: My Assignments</td><td>200</td></tr>
+<tr><td>6</td><td><code>/pages/student/student-lessons.html</code></td><td>student</td><td>link: Lessons &amp;amp; Materials</td><td>404</td></tr>
+<tr><td>7</td><td><code>/pages/student/student-profile.html</code></td><td>student</td><td>link: My Profile</td><td>200</td></tr>
+<tr><td>8</td><td><code>/pages/student/student-settings.html</code></td><td>student</td><td>link: Account Settings</td><td>404</td></tr>
+<tr><td>9</td><td><code>/pages/shared/help.html?portal=student</code></td><td>shared</td><td>link: Help &amp;amp; Support</td><td>404</td></tr>
+<tr><td>10</td><td><code>/pages/shared/lessons.html?portal=student</code></td><td>shared</td><td>link: Lessons</td><td>200</td></tr>
+<tr><td>11</td><td><code>/pages/student/student-grades.html</code></td><td>student</td><td>link: Grades</td><td>200</td></tr>
+<tr><td>12</td><td><code>/pages/student/student-announcements.html</code></td><td>student</td><td>link: View All</td><td>200</td></tr>
+<tr><td>13</td><td><code>/pages/student/student-exams.html</code></td><td>student</td><td>link: Exams</td><td>200</td></tr>
+<tr><td>14</td><td><code>/pages/shared/department.html</code></td><td>shared</td><td>link: Depts</td><td>200</td></tr>
+<tr><td>15</td><td><code>/pages/shared/departments.html?portal=student</code></td><td>shared</td><td>link: All Departments</td><td>200</td></tr>
+<tr><td>16</td><td><code>/pages/shared/department.html?id=khmer&amp;portal=student</code></td><td>shared</td><td>link: Khmer Studies</td><td>200</td></tr>
+<tr><td>17</td><td><code>/pages/shared/department.html?id=english&amp;portal=student</code></td><td>shared</td><td>link: English Language</td><td>200</td></tr>
+<tr><td>18</td><td><code>/pages/shared/department.html?id=chinese&amp;portal=student</code></td><td>shared</td><td>link: Chinese Language</td><td>200</td></tr>
+<tr><td>19</td><td><code>/pages/shared/department.html?id=math&amp;portal=student</code></td><td>shared</td><td>link: Mathematics</td><td>200</td></tr>
+<tr><td>20</td><td><code>/pages/shared/department.html?id=science&amp;portal=student</code></td><td>shared</td><td>link: Science &amp;amp; STEM</td><td>200</td></tr>
+<tr><td>21</td><td><code>/pages/shared/department.html?id=social&amp;portal=student</code></td><td>shared</td><td>link: Social Studies</td><td>200</td></tr>
+<tr><td>22</td><td><code>/pages/student/student-services.html</code></td><td>student</td><td>link: Services Hub</td><td>200</td></tr>
+<tr><td>23</td><td><code>/pages/student/student-lost-found.html</code></td><td>student</td><td>link: Lost &amp;amp; Found</td><td>200</td></tr>
+<tr><td>24</td><td><code>/pages/shared/announcements.html?portal=student</code></td><td>shared</td><td>link: Announcements</td><td>200</td></tr>
+<tr><td>25</td><td><code>/pages/student/student-assignments.html?id=INT-SET-3</code></td><td>student</td><td>link: Submit Assignment</td><td>200</td></tr>
+<tr><td>26</td><td><code>/pages/student/student-services.html?tab=tuition</code></td><td>student</td><td>link: Review Tuition Invoice</td><td>200</td></tr>
+<tr><td>27</td><td><code>/pages/student/student-profile.html?view=distinction</code></td><td>student</td><td>link: View Honor Certificate</td><td>200</td></tr>
+<tr><td>28</td><td><code>/pages/student/index.html</code></td><td>student</td><td>link: NGIS</td></tr>
+</tbody></table>
+<p>NGIS ERP</p>
+<p>New Gateway International School | 404 |</p>
+<p>| 29 | <code>/pages/student/pages-directory.html</code> | student | link: account_tree | 404 |</p>
+<p>| 30 | <code>/pages/shared/index.html</code> | shared | link: NGIS</p>
+<p>NGIS ERP</p>
+<p>New Gateway International School | 404 |</p>
+<p>| 31 | <code>/pages/shared/pages-directory.html</code> | shared | link: account_tree | 404 |</p>
+<p>| 32 | <code>/pages/student/student-attendance.html</code> | student | link: 98% Present</p>
+<p>Attendance</p>
+<p>98% term attendance av | 200 |</p>
+<p>| 33 | <code>/pages/student/student-grades.html?dept=english</code> | student | link: 4 Reports</p>
+<p>Report Cards &amp;amp; Grades</p>
+<p>Reading compr | 200 |</p>
+<p>| 34 | <code>/pages/shared/lessons.html?dept=english&amp;portal=student</code> | shared | link: 48 Files</p>
+<p>Lessons &amp;amp; Materials</p>
+<p>Shakespeare lect | 200 |</p>
+<p>| 35 | <code>/pages/student/student-assignments.html?dept=english</code> | student | link: 1 Due This Week</p>
+<p>Tasks &amp;amp; Submissions</p>
+<p>Comparati | 200 |</p>
+<p>| 36 | <code>/pages/student/student-exams.html?dept=english&amp;portal=student</code> | student | link: 1 Scheduled</p>
+<p>Exams &amp;amp; Tests</p>
+<p>Midterm reading &amp;amp; w | 200 |</p>
+<p>| 37 | <code>/pages/student/student-timetable.html?dept=english</code> | student | link: Mon – Thu</p>
+<p>Class Timetable</p>
+<p>Literature &amp;amp; Langua | 200 |</p>
+<p>| 38 | <code>/pages/student/student-grades.html?dept=khmer</code> | student | link: 2 Reports</p>
+<p>Report Cards &amp;amp; Grades</p>
+<p>Grammar analy | 200 |</p>
+<p>| 39 | <code>/pages/shared/lessons.html?dept=khmer&amp;portal=student</code> | shared | link: 29 Files</p>
+<p>Lessons &amp;amp; Materials</p>
+<p>Classic literatu | 200 |</p>
+<p>| 40 | <code>/pages/student/student-assignments.html?dept=khmer</code> | student | link: 2 Due This Week</p>
+<p>Tasks &amp;amp; Submissions</p>
+<p>Prose ana | 200 |</p>
+<p>| 41 | <code>/pages/student/student-exams.html?dept=khmer&amp;portal=student</code> | student | link: 2 Scheduled</p>
+<p>Exams &amp;amp; Tests</p>
+<p>National curriculum | 200 |</p>
+<p>| 42 | <code>/pages/student/student-timetable.html?dept=khmer</code> | student | link: Mon – Fri</p>
+<p>Class Timetable</p>
+<p>Morning national cu | 200 |</p>
+<p>| 43 | <code>/pages/student/student-grades.html?dept=chinese</code> | student | link: 3 Reports</p>
+<p>Report Cards &amp;amp; Grades</p>
+<p>HSK mock scor | 200 |</p>
+<p>| 44 | <code>/pages/shared/lessons.html?dept=chinese&amp;portal=student</code> | shared | link: 22 Files</p>
+<p>Lessons &amp;amp; Materials</p>
+<p>Audio dialogue a | 200 |</p>
+<p>| 45 | <code>/pages/student/student-assignments.html?dept=chinese</code> | student | link: 1 Due This Week</p>
+<p>Tasks &amp;amp; Submissions</p>
+<p>HSK 4 Cha | 200 |</p>
+<p>| 46 | <code>/pages/student/student-exams.html?dept=chinese&amp;portal=student</code> | student | link: 1 Scheduled</p>
+<p>Exams &amp;amp; Tests</p>
+<p>Standardized HSK mo | 200 |</p>
+<p>| 47 | <code>/pages/student/student-timetable.html?dept=chinese</code> | student | link: Tue – Fri</p>
+<p>Class Timetable</p>
+<p>Language audio lab  | 200 |</p>
+<p>| 48 | <code>/pages/student/student-grades.html?dept=math</code> | student | link: 3 Reports</p>
+<p>Report Cards &amp;amp; Grades</p>
+<p>Problem set e | 200 |</p>
+<p>| 49 | <code>/pages/shared/lessons.html?dept=math&amp;portal=student</code> | shared | link: 56 Files</p>
+<p>Lessons &amp;amp; Materials</p>
+<p>Comprehensive fo | 200 |</p>
+<p>| 50 | <code>/pages/student/student-assignments.html?dept=math</code> | student | link: 2 Due This Week</p>
+<p>Tasks &amp;amp; Submissions</p>
+<p>Different | 200 |</p>
+<p>| 51 | <code>/pages/student/student-exams.html?dept=math&amp;portal=student</code> | student | link: 3 Scheduled</p>
+<p>Exams &amp;amp; Tests</p>
+<p>Quarterly calculus  | 200 |</p>
+<p>| 52 | <code>/pages/student/student-timetable.html?dept=math</code> | student | link: Mon – Fri</p>
+<p>Class Timetable</p>
+<p>Morning and afterno | 200 |</p>
+<p>| 53 | <code>/pages/student/student-grades.html?dept=science</code> | student | link: 3 Reports</p>
+<p>Report Cards &amp;amp; Grades</p>
+<p>Quarterly phy | 200 |</p>
+<p>| 54 | <code>/pages/shared/lessons.html?dept=science&amp;portal=student</code> | shared | link: 34 Files</p>
+<p>Lessons &amp;amp; Materials</p>
+<p>Cell division le | 200 |</p>
+<p>| 55 | <code>/pages/student/student-assignments.html?dept=science</code> | student | link: 2 Due This Week</p>
+<p>Tasks &amp;amp; Submissions</p>
+<p>Physics L | 200 |</p>
+<p>| 56 | <code>/pages/student/student-exams.html?dept=science&amp;portal=student</code> | student | link: 2 Scheduled</p>
+<p>Exams &amp;amp; Tests</p>
+<p>STEM midterm examin | 200 |</p>
+<p>| 57 | <code>/pages/student/student-timetable.html?dept=science</code> | student | link: Mon – Fri</p>
+<p>Class Timetable</p>
+<p>Daily science labor | 200 |</p>
+<p>| 58 | <code>/pages/student/student-grades.html?dept=social</code> | student | link: 3 Reports</p>
+<p>Report Cards &amp;amp; Grades</p>
+<p>Historical in | 200 |</p>
+<p>| 59 | <code>/pages/shared/lessons.html?dept=social&amp;portal=student</code> | shared | link: 38 Files</p>
+<p>Lessons &amp;amp; Materials</p>
+<p>Civilization tim | 200 |</p>
+<p>| 60 | <code>/pages/student/student-assignments.html?dept=social</code> | student | link: 2 Due This Week</p>
+<p>Tasks &amp;amp; Submissions</p>
+<p>Global Tr | 200 |</p>
+<p>| 61 | <code>/pages/student/student-exams.html?dept=social&amp;portal=student</code> | student | link: 2 Scheduled</p>
+<p>Exams &amp;amp; Tests</p>
+<p>Social Studies midt | 200 |</p>
+<p>| 62 | <code>/pages/student/student-timetable.html?dept=social</code> | student | link: Mon – Thu</p>
+<p>Class Timetable</p>
+<p>Humanities lecture  | 200 |</p>
+<p>| 63 | <code>/pages/shared/access-denied.html?attempted=/pages/admin/admin.html&amp;role=student&amp;needed=admin</code> | shared | JS-discovered route | 200 |</p>
+<p>| 64 | <code>/pages/shared/error.html</code> | shared | JS-discovered route | 200 |</p>
+<p>| 65 | <code>/pages/shared/news.html?portal=student</code> | shared | JS-discovered route | 200 |</p>
+<p>| 66 | <code>/pages/student/student-exams.html?dept=physics&amp;portal=student</code> | student | JS-discovered route | 200 |</p>
+<p>| 67 | <code>/pages/student/student-assignments.html?id=ASG-ALG-04</code> | student | JS-discovered route | 200 |</p>
+<p>| 68 | <code>/pages/student/student-grades.html?dept=physics</code> | student | JS-discovered route | 200 |</p>
+<p>| 69 | <code>/pages/student/student-timetable.html?dept=physics</code> | student | JS-discovered route | 200 |</p>
+<table><thead><tr><th>70</th><th><code>/pages/shared/lessons.html?dept=physics&amp;portal=student</code></th><th>shared</th><th>JS-discovered route</th><th>200</th></tr></thead><tbody>
+</tbody></table>
+<p>Base page families: dashboard, calendar, notifications, timetable, assignments, grades, exams, attendance, announcements, profile, services, lost &amp; found, shared lessons, shared departments (7 department variants), shared news, access-denied, error, plus parameterised states (<code>id</code>, <code>tab</code>, <code>view</code>, <code>dept</code>, <code>portal</code>).</p>
+<h2>C. Page-by-Page Quality Assessment</h2>
+<table><thead><tr><th>Page / URL</th><th>Functionality</th><th>UI/UX</th><th>Responsive</th><th>Bugs</th><th>Score</th><th>Status</th></tr></thead><tbody>
+<tr><td><code>/pages/shared/access-denied.html?attempted=/pages/admin/admin.html&amp;amp;role=studen</code></td><td>PASS</td><td>PASS</td><td>PASS</td><td>-</td><td>100</td><td>PASS WITH DEFECTS</td></tr>
+<tr><td><code>/pages/shared/announcements.html?portal=student</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-009, BUG-012, BUG-013</td><td>78</td><td>FAIL</td></tr>
+<tr><td><code>/pages/shared/department.html</code></td><td>PASS</td><td>PASS</td><td>PARTIAL</td><td>BUG-001, BUG-005*</td><td>92</td><td>FAIL</td></tr>
+<tr><td><code>/pages/shared/department.html?id=chinese&amp;amp;portal=student</code></td><td>PASS</td><td>PASS</td><td>PARTIAL</td><td>BUG-001, BUG-005*</td><td>92</td><td>FAIL</td></tr>
+<tr><td><code>/pages/shared/department.html?id=english&amp;amp;portal=student</code></td><td>PASS</td><td>PASS</td><td>PARTIAL</td><td>BUG-001, BUG-005*</td><td>92</td><td>FAIL</td></tr>
+<tr><td><code>/pages/shared/department.html?id=khmer&amp;amp;portal=student</code></td><td>PASS</td><td>PASS</td><td>PARTIAL</td><td>BUG-001, BUG-005*</td><td>92</td><td>FAIL</td></tr>
+<tr><td><code>/pages/shared/department.html?id=math&amp;amp;portal=student</code></td><td>PASS</td><td>PASS</td><td>PARTIAL</td><td>BUG-001, BUG-005*</td><td>92</td><td>FAIL</td></tr>
+<tr><td><code>/pages/shared/department.html?id=science&amp;amp;portal=student</code></td><td>PASS</td><td>PASS</td><td>PARTIAL</td><td>BUG-001, BUG-005*</td><td>92</td><td>FAIL</td></tr>
+<tr><td><code>/pages/shared/department.html?id=social&amp;amp;portal=student</code></td><td>PASS</td><td>PASS</td><td>PARTIAL</td><td>BUG-001, BUG-005*</td><td>92</td><td>FAIL</td></tr>
+<tr><td><code>/pages/shared/departments.html?portal=student</code></td><td>PASS</td><td>PASS</td><td>PARTIAL</td><td>BUG-001, BUG-005*</td><td>92</td><td>FAIL</td></tr>
+<tr><td><code>/pages/shared/error.html</code></td><td>PASS</td><td>PASS</td><td>PARTIAL</td><td>-</td><td>100</td><td>PASS WITH DEFECTS</td></tr>
+<tr><td><code>/pages/shared/lessons.html?dept=chinese&amp;amp;portal=student</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-012</td><td>87</td><td>FAIL</td></tr>
+<tr><td><code>/pages/shared/lessons.html?dept=english&amp;amp;portal=student</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-012</td><td>87</td><td>FAIL</td></tr>
+<tr><td><code>/pages/shared/lessons.html?dept=khmer&amp;amp;portal=student</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-012</td><td>87</td><td>FAIL</td></tr>
+<tr><td><code>/pages/shared/lessons.html?dept=math&amp;amp;portal=student</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-012</td><td>87</td><td>FAIL</td></tr>
+<tr><td><code>/pages/shared/lessons.html?dept=physics&amp;amp;portal=student</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-012</td><td>87</td><td>FAIL</td></tr>
+<tr><td><code>/pages/shared/lessons.html?dept=science&amp;amp;portal=student</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-012</td><td>87</td><td>FAIL</td></tr>
+<tr><td><code>/pages/shared/lessons.html?dept=social&amp;amp;portal=student</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-012</td><td>87</td><td>FAIL</td></tr>
+<tr><td><code>/pages/shared/lessons.html?portal=student</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-012</td><td>87</td><td>FAIL</td></tr>
+<tr><td><code>/pages/shared/news.html?portal=student</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-012, BUG-013</td><td>82</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-announcements.html</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-009, BUG-012, BUG-013</td><td>78</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-assignments.html</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-012</td><td>87</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-assignments.html?dept=chinese</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-012</td><td>87</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-assignments.html?dept=english</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-012</td><td>87</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-assignments.html?dept=khmer</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-012</td><td>87</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-assignments.html?dept=math</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-012</td><td>87</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-assignments.html?dept=science</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-012</td><td>87</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-assignments.html?dept=social</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-012</td><td>87</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-assignments.html?id=ASG-ALG-04</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-012</td><td>87</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-assignments.html?id=INT-SET-3</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-012</td><td>87</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-attendance.html</code></td><td>PASS</td><td>PASS</td><td>PARTIAL</td><td>BUG-001, BUG-005*</td><td>92</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-calendar.html</code></td><td>PASS</td><td>PASS</td><td>PARTIAL</td><td>BUG-001, BUG-005*</td><td>92</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-exams.html</code></td><td>PASS</td><td>PASS</td><td>PARTIAL</td><td>BUG-001, BUG-005*</td><td>92</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-exams.html?dept=chinese&amp;amp;portal=student</code></td><td>PASS</td><td>PASS</td><td>PARTIAL</td><td>BUG-001, BUG-005*</td><td>92</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-exams.html?dept=english&amp;amp;portal=student</code></td><td>PASS</td><td>PASS</td><td>PARTIAL</td><td>BUG-001, BUG-005*</td><td>92</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-exams.html?dept=khmer&amp;amp;portal=student</code></td><td>PASS</td><td>PASS</td><td>PARTIAL</td><td>BUG-001, BUG-005*</td><td>92</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-exams.html?dept=math&amp;amp;portal=student</code></td><td>PASS</td><td>PASS</td><td>PARTIAL</td><td>BUG-001, BUG-005*</td><td>92</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-exams.html?dept=physics&amp;amp;portal=student</code></td><td>PASS</td><td>PASS</td><td>PARTIAL</td><td>BUG-001, BUG-005*</td><td>92</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-exams.html?dept=science&amp;amp;portal=student</code></td><td>PASS</td><td>PASS</td><td>PARTIAL</td><td>BUG-001, BUG-005*</td><td>92</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-exams.html?dept=social&amp;amp;portal=student</code></td><td>PASS</td><td>PASS</td><td>PARTIAL</td><td>BUG-001, BUG-005*</td><td>92</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-grades.html</code></td><td>PASS</td><td>PASS</td><td>PARTIAL</td><td>BUG-001, BUG-005*</td><td>92</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-grades.html?dept=chinese</code></td><td>PASS</td><td>PASS</td><td>PARTIAL</td><td>BUG-001, BUG-005*</td><td>92</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-grades.html?dept=english</code></td><td>PASS</td><td>PASS</td><td>PARTIAL</td><td>BUG-001, BUG-005*</td><td>92</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-grades.html?dept=khmer</code></td><td>PASS</td><td>PASS</td><td>PARTIAL</td><td>BUG-001, BUG-005*</td><td>92</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-grades.html?dept=math</code></td><td>PASS</td><td>PASS</td><td>PARTIAL</td><td>BUG-001, BUG-005*</td><td>92</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-grades.html?dept=physics</code></td><td>PASS</td><td>PASS</td><td>PARTIAL</td><td>BUG-001, BUG-005*</td><td>92</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-grades.html?dept=science</code></td><td>PASS</td><td>PASS</td><td>PARTIAL</td><td>BUG-001, BUG-005*</td><td>92</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-grades.html?dept=social</code></td><td>PASS</td><td>PASS</td><td>PARTIAL</td><td>BUG-001, BUG-005*</td><td>92</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-lessons.html</code></td><td>FAIL</td><td>PASS</td><td>PASS</td><td>BUG-004</td><td>82</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-lost-found.html</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-009, BUG-012, BUG-013</td><td>78</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-notifications.html</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-009, BUG-012</td><td>83</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-profile.html</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-012</td><td>87</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-profile.html?view=distinction</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-012</td><td>87</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-services.html</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-009, BUG-012</td><td>83</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-services.html?tab=tuition</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-009, BUG-012</td><td>83</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-settings.html</code></td><td>FAIL</td><td>PASS</td><td>PASS</td><td>BUG-004</td><td>82</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-timetable.html</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-012</td><td>87</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-timetable.html?dept=chinese</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-012</td><td>87</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-timetable.html?dept=english</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-012</td><td>87</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-timetable.html?dept=khmer</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-012</td><td>87</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-timetable.html?dept=math</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-012</td><td>87</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-timetable.html?dept=physics</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-012</td><td>87</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-timetable.html?dept=science</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-012</td><td>87</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student-timetable.html?dept=social</code></td><td>PASS</td><td>PARTIAL</td><td>PARTIAL</td><td>BUG-001, BUG-005*, BUG-012</td><td>87</td><td>FAIL</td></tr>
+<tr><td><code>/pages/student/student.html</code></td><td>PASS</td><td>PASS</td><td>PARTIAL</td><td>BUG-001, BUG-005*</td><td>92</td><td>FAIL</td></tr>
+</tbody></table>
+<p>\* Hidden search-template anchors on 55 pages are excluded from the visible dead-link defect; see BUG-005.</p>
+<h2>D. Component-Level Audit</h2>
+<table><thead><tr><th>Component type</th><th>Instances discovered</th><th>Behaviour verified</th></tr></thead><tbody>
+<tr><td>links</td><td>2888</td><td>Sampled across all pages; 32 defined interaction tests; modal, tabs, search, filters and navigation exercised on representative pages</td></tr>
+<tr><td>buttons</td><td>3164</td><td>Sampled across all pages; 32 defined interaction tests; modal, tabs, search, filters and navigation exercised on representative pages</td></tr>
+<tr><td>inputs</td><td>304</td><td>Sampled across all pages; 32 defined interaction tests; modal, tabs, search, filters and navigation exercised on representative pages</td></tr>
+<tr><td>selects</td><td>29</td><td>Sampled across all pages; 32 defined interaction tests; modal, tabs, search, filters and navigation exercised on representative pages</td></tr>
+<tr><td>textareas</td><td>16</td><td>Sampled across all pages; 32 defined interaction tests; modal, tabs, search, filters and navigation exercised on representative pages</td></tr>
+<tr><td>forms</td><td>7</td><td>Sampled across all pages; 32 defined interaction tests; modal, tabs, search, filters and navigation exercised on representative pages</td></tr>
+<tr><td>tables</td><td>19</td><td>Sampled across all pages; 32 defined interaction tests; modal, tabs, search, filters and navigation exercised on representative pages</td></tr>
+<tr><td>tabs</td><td>355</td><td>Sampled across all pages; 32 defined interaction tests; modal, tabs, search, filters and navigation exercised on representative pages</td></tr>
+<tr><td>dialogs</td><td>241</td><td>Sampled across all pages; 32 defined interaction tests; modal, tabs, search, filters and navigation exercised on representative pages</td></tr>
+<tr><td>cards</td><td>933</td><td>Sampled across all pages; 32 defined interaction tests; modal, tabs, search, filters and navigation exercised on representative pages</td></tr>
+<tr><td>images</td><td>789</td><td>Sampled across all pages; 32 defined interaction tests; modal, tabs, search, filters and navigation exercised on representative pages</td></tr>
+<tr><td>svgIcons</td><td>5557</td><td>Sampled across all pages; 32 defined interaction tests; modal, tabs, search, filters and navigation exercised on representative pages</td></tr>
+<tr><td>dataNgisIcon</td><td>2644</td><td>Sampled across all pages; 32 defined interaction tests; modal, tabs, search, filters and navigation exercised on representative pages</td></tr>
+<tr><td>hamburger</td><td>222</td><td>Sampled across all pages; 32 defined interaction tests; modal, tabs, search, filters and navigation exercised on representative pages</td></tr>
+</tbody></table>
+<p>Visible dead links were found on 8 pages; unlabeled controls on 6 pages; broken images on 3 pages; no duplicate DOM IDs and no page-level horizontal overflow were found.</p>
+<h2>E. End-to-End Workflow Assessment</h2>
+<table><thead><tr><th>Workflow</th><th>Entry point</th><th>Status</th><th>Evidence / failure</th></tr></thead><tbody>
+<tr><td>Portal entry as student</td><td>index.html quick-access</td><td>PASS</td><td>Real click flow sets session and cookie; navigates to dashboard.</td></tr>
+<tr><td>Global search → results</td><td>Every page</td><td>PASS</td><td>T-001; results panel/term rendering.</td></tr>
+<tr><td>Notifications open/close</td><td>Topbar bell</td><td>PASS</td><td>T-002.</td></tr>
+<tr><td>Profile menu</td><td>Topbar chip</td><td>PASS</td><td>T-003.</td></tr>
+<tr><td>Tab switching (tasks, calendar, announcements, L&amp;F, profile)</td><td>Dashboard and 5 pages</td><td>PASS</td><td>T-004, T-007, T-010, T-016, T-18.</td></tr>
+<tr><td>Calendar navigate period and search</td><td>Calendar</td><td>PASS</td><td>T-008, T-009 (76→43 event elements).</td></tr>
+<tr><td>Open/close modals (event, upload, report, service, found item)</td><td>5 pages</td><td>PASS</td><td>T-006, T-012, T-13, T-015, T-017.</td></tr>
+<tr><td>Assignment file submission to completion</td><td>Assignment upload modal</td><td>NOT TESTED</td><td>Would create submission records; excluded to avoid modifying data without a designated fixture.</td></tr>
+<tr><td>Service request creation</td><td>Services hub</td><td>NOT TESTED</td><td>Would create a request record; no approved test fixture supplied.</td></tr>
+<tr><td>Lost &amp; Found report/claim creation</td><td>Lost &amp; Found</td><td>NOT TESTED</td><td>Would create a record; validation structure inspected (4 forms, 12 required fields).</td></tr>
+<tr><td>Profile save changes</td><td>Profile</td><td>NOT TESTED</td><td>Would modify a student record.</td></tr>
+<tr><td>Announcement search feedback</td><td>Announcements</td><td>FAIL</td><td>BUG-007 counter mismatch.</td></tr>
+<tr><td>Logout / session invalidation</td><td>Sidebar</td><td>FAIL</td><td>BUG-002.</td></tr>
+<tr><td>Restricted portal access attempt</td><td>Direct URL</td><td>PASS</td><td>5/5 probes redirected to access-denied.</td></tr>
+<tr><td>Browser Back after in-app navigation</td><td>Dashboard→Timetable→Back</td><td>PASS</td><td>T-005.</td></tr>
+<tr><td>Page refresh</td><td>Grades</td><td>PASS</td><td>T-22, no JS errors.</td></tr>
+</tbody></table>
+<h2>F. Responsive Testing Matrix</h2>
+<p>All 63 valid pages were exercised at all nine viewports (567 checks): 320, 375, 390, 430, 768, 1024, 1280, 1440, 1920 px. Detailed per-element results are in <code>responsive.json</code>.</p>
+<table><thead><tr><th>Viewport</th><th>Horizontal overflow</th><th>Hamburger present</th><th>Pages with clipped content</th><th>Pages with &lt;38px targets</th><th>Verdict</th></tr></thead><tbody>
+<tr><td>small_mobile (320×700)</td><td>0</td><td>62/63</td><td>45</td><td>62</td><td>PASS (structure) / PARTIAL (content)</td></tr>
+<tr><td>mobile (375×812)</td><td>0</td><td>62/63</td><td>45</td><td>62</td><td>PASS (structure) / PARTIAL (content)</td></tr>
+<tr><td>modern_mobile (390×844)</td><td>0</td><td>62/63</td><td>36</td><td>62</td><td>PASS (structure) / PARTIAL (content)</td></tr>
+<tr><td>large_mobile (430×932)</td><td>0</td><td>62/63</td><td>35</td><td>62</td><td>PASS (structure) / PARTIAL (content)</td></tr>
+<tr><td>tablet_portrait (768×1024)</td><td>0</td><td>62/63</td><td>35</td><td>62</td><td>PASS (structure) / PARTIAL (content)</td></tr>
+<tr><td>tablet_landscape (1024×768)</td><td>0</td><td>62/63</td><td>34</td><td>62</td><td>PASS (structure) / PARTIAL (content)</td></tr>
+<tr><td>laptop (1280×800)</td><td>0</td><td>0/63</td><td>61</td><td>62</td><td>PASS (structure) / PARTIAL (content)</td></tr>
+<tr><td>desktop (1440×900)</td><td>0</td><td>0/63</td><td>61</td><td>62</td><td>PASS (structure) / PARTIAL (content)</td></tr>
+<tr><td>full_hd (1920×1080)</td><td>0</td><td>0/63</td><td>61</td><td>62</td><td>PASS (structure) / PARTIAL (content)</td></tr>
+</tbody></table>
+<p>Key observed failures: dashboard <code>.shell</code> content clipped at all mobile widths; calendar event titles clipped to 17–33px; undersized account/tab/calendar-nav targets. No document-level horizontal scrolling was detected.</p>
+<h2>G. Complete Bug Register</h2>
+<h3>BUG-001 — Student identity conflict across the entire portal</h3>
+<table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
+<tr><td>Severity</td><td>S1</td></tr>
+<tr><td>Affected page(s)</td><td>All 63 valid pages (topbar layout shared component)</td></tr>
+<tr><td>Exact URL</td><td>/pages/student/student.html and all others</td></tr>
+<tr><td>Component</td><td>Shared topbar / profile chip / dashboard greeting</td></tr>
+<tr><td>Device/viewport</td><td>All 9 viewports</td></tr>
+<tr><td>Preconditions</td><td>Authenticated through the real landing-page student quick-access control as the designated demo account (student@ngis.edu.kh, session STU-2024-089).</td></tr>
+<tr><td>Steps to reproduce</td><td>1) Open index.html and click the Student quick-access control. 2) Observe topbar and greeting. 3) Call GET /api/student/dashboard with X-Actor student@ngis.edu.kh. 4) Compare with profile page.</td></tr>
+<tr><td>Expected</td><td>One consistent student identity across session, API, topbar and records.</td></tr>
+<tr><td>Actual</td><td>Session/localStorage = Nrinphouneta Hok (STU-2024-089); API = Nrinphouneta Hok, student no. 2026-STD-0142, Grade 10 / class 10A; shared topbar renders &amp;#x27;Seila Chan / Student&amp;#x27; on all pages; dashboard greeting renders &amp;#x27;Welcome, Seila!&amp;#x27;. Three conflicting identities.</td></tr>
+<tr><td>Frequency</td><td>100% (every page load, every viewport)</td></tr>
+<tr><td>User impact</td><td>An international-school ERP displays another person&amp;#x27;s name in the persistent header. High risk of wrong-student association and loss of trust.</td></tr>
+<tr><td>Evidence</td><td>screens/student_student.html-1440.png; verify-identity.json; data-consistency.json</td></tr>
+<tr><td>Technical/root cause</td><td>No JS exception; data-layer/component hydration mismatch.</td></tr>
+<tr><td>Recommended resolution</td><td>Derive topbar identity and greeting solely from the authenticated session/API response; remove hardcoded name strings; add a single source-of-truth identity contract and regression test.</td></tr>
+<tr><td>Regression test</td><td>For every student page assert topbar name, greeting and profile name equal the API-returned student name.</td></tr>
+<tr><td>Priority</td><td>P0</td></tr>
+</tbody></table>
+<h3>BUG-002 — Log out control does not end the session</h3>
+<table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
+<tr><td>Severity</td><td>S1</td></tr>
+<tr><td>Affected page(s)</td><td>All student pages (shared sidebar)</td></tr>
+<tr><td>Exact URL</td><td>/pages/student/student.html</td></tr>
+<tr><td>Component</td><td>Sidebar &amp;#x27;Log out&amp;#x27; link (../../index.html)</td></tr>
+<tr><td>Device/viewport</td><td>1440x900 (also present at 375px)</td></tr>
+<tr><td>Preconditions</td><td>Active student session with ngis_user in localStorage and ngis_actor cookie.</td></tr>
+<tr><td>Steps to reproduce</td><td>1) On the dashboard, click the visible sidebar &amp;#x27;Log out&amp;#x27; link. 2) Observe URL, dialogs, localStorage and cookie. 3) Navigate directly to student-grades.html.</td></tr>
+<tr><td>Expected</td><td>Confirmation dialog or immediate navigation to index.html; ngis_user, ngis_active_portal and ngis_actor cleared; direct URL no longer shows student data.</td></tr>
+<tr><td>Actual</td><td>No navigation (URL remained /pages/student/student.html), no confirmation dialog appeared, localStorage and ngis_actor cookie unchanged, and direct access to grades still rendered student data.</td></tr>
+<tr><td>Frequency</td><td>100% on repeated physical and programmatic clicks</td></tr>
+<tr><td>User impact</td><td>Session cannot be terminated from the UI; shared-device use leaves the academic record exposed.</td></tr>
+<tr><td>Evidence</td><td>verify-round2.json; verify-round3.json</td></tr>
+<tr><td>Technical/root cause</td><td>No page error; click handler suppresses default navigation without completing the logout flow.</td></tr>
+<tr><td>Recommended resolution</td><td>Wire the control to NGISAuth.clearSession() followed by an explicit redirect; show the existing ngisLogoutModal confirmation consistently; add a session-invalidated regression test.</td></tr>
+<tr><td>Regression test</td><td>Click Log out, assert URL=index.html, storage/cookie empty, and a protected page returns access-denied.</td></tr>
+<tr><td>Priority</td><td>P0</td></tr>
+</tbody></table>
+<h3>BUG-003 — Academic data conflicts across related views</h3>
+<table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
+<tr><td>Severity</td><td>S1</td></tr>
+<tr><td>Affected page(s)</td><td>student.html, student-grades.html, student-attendance.html, student-profile.html, student-exams.html, student-services.html</td></tr>
+<tr><td>Exact URL</td><td>/pages/student/student.html</td></tr>
+<tr><td>Component</td><td>Academic identity, grade/class and attendance widgets</td></tr>
+<tr><td>Device/viewport</td><td>All viewports</td></tr>
+<tr><td>Preconditions</td><td>Same authenticated demo student; no user actions modify data.</td></tr>
+<tr><td>Steps to reproduce</td><td>1) Read grade, student number and attendance on dashboard, grades, attendance, profile, exams and services. 2) Compare with GET /api/student/dashboard.</td></tr>
+<tr><td>Expected</td><td>One grade/class, one student number and one attendance value everywhere.</td></tr>
+<tr><td>Actual</td><td>Grade shown as Grade 12 (dashboard), Grade 10/10A (API, grades, attendance, services), Grade 11 (profile) and Grade 8 task context (dashboard assignments). Attendance shown as 88% on several pages, 0%/75% on others, 96.2% in the API. Student number 2026-STD-0142 in UI vs STU-2024-089 in session.</td></tr>
+<tr><td>Frequency</td><td>100%</td></tr>
+<tr><td>User impact</td><td>Published grade and attendance figures disagree with the authoritative record; unacceptable for official academic reporting.</td></tr>
+<tr><td>Evidence</td><td>data-consistency.json; page_scan.json (textSample per page)</td></tr>
+<tr><td>Technical/root cause</td><td>Static/placeholder fixtures mixed with live API hydration.</td></tr>
+<tr><td>Recommended resolution</td><td>Eliminate hardcoded academic figures, hydrate all views from the authoritative API, and add cross-view data contract tests.</td></tr>
+<tr><td>Regression test</td><td>Assert grade, class, student number and attendance match the API on all six views.</td></tr>
+<tr><td>Priority</td><td>P0</td></tr>
+</tbody></table>
+<h3>BUG-004 — Three primary navigation targets return HTTP 404</h3>
+<table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
+<tr><td>Severity</td><td>S2</td></tr>
+<tr><td>Affected page(s)</td><td>student.html (global nav and profile menu)</td></tr>
+<tr><td>Exact URL</td><td>/pages/student/student-lessons.html; /pages/student/student-settings.html; /pages/shared/help.html?portal=student</td></tr>
+<tr><td>Component</td><td>Sidebar &amp;#x27;Lessons &amp;amp; Materials&amp;#x27;, profile &amp;#x27;Account Settings&amp;#x27;, sidebar &amp;#x27;Help &amp;amp; Support&amp;#x27;</td></tr>
+<tr><td>Device/viewport</td><td>All viewports</td></tr>
+<tr><td>Preconditions</td><td>Student session active.</td></tr>
+<tr><td>Steps to reproduce</td><td>1) Click each of the three links. 2) Observe HTTP status and destination.</td></tr>
+<tr><td>Expected</td><td>Each link resolves to a working page.</td></tr>
+<tr><td>Actual</td><td>All three return HTTP 404 and render the generic 404 page; console records a 404 resource error on each. A working alternative exists at /pages/shared/lessons.html?portal=student but is not the link target.</td></tr>
+<tr><td>Frequency</td><td>100%</td></tr>
+<tr><td>User impact</td><td>Three advertised features (lessons, account settings, help) are unreachable from the UI.</td></tr>
+<tr><td>Evidence</td><td>discover.log; inventory.json; page_scan.json (HTTP errors)</td></tr>
+<tr><td>Technical/root cause</td><td>Broken href targets; assets/js/navbar.js also references student-lessons.html and student-settings.html.</td></tr>
+<tr><td>Recommended resolution</td><td>Repoint the links to existing pages or implement the missing pages; run a link-integrity check in CI.</td></tr>
+<tr><td>Regression test</td><td>Crawl all student navigation links and assert no 4xx response.</td></tr>
+<tr><td>Priority</td><td>P1</td></tr>
+</tbody></table>
+<h3>BUG-005 — Visible dead links with no action</h3>
+<table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
+<tr><td>Severity</td><td>S2</td></tr>
+<tr><td>Affected page(s)</td><td>student.html, student-exams.html, student-calendar.html, shared/departments.html, student-services.html</td></tr>
+<tr><td>Exact URL</td><td>/pages/student/student.html and 4 others</td></tr>
+<tr><td>Component</td><td>View All, exam resource links, attachment link, Advisory FAQ, Chat</td></tr>
+<tr><td>Device/viewport</td><td>1440x900</td></tr>
+<tr><td>Preconditions</td><td>Student session active.</td></tr>
+<tr><td>Steps to reproduce</td><td>1) Locate visible anchors with href=&amp;#x27;#&amp;#x27; or javascript:void(0). 2) Click each and observe URL/state.</td></tr>
+<tr><td>Expected</td><td>Each control opens a document, panel or navigates.</td></tr>
+<tr><td>Actual</td><td>Dashboard &amp;#x27;View All&amp;#x27; (href=&amp;#x27;#&amp;#x27;) is visible; exams expose five visible resource links (Formulae, Texts, Rubric, Overview, Guide) all href=&amp;#x27;#&amp;#x27; with no navigation; calendar PDF attachment href=&amp;#x27;#&amp;#x27;; departments &amp;#x27;Advisory FAQ&amp;#x27; javascript:void(0); services &amp;#x27;Chat&amp;#x27; javascript:void(0). 8 pages affected. Note: two hidden &amp;#x27;View all results&amp;#x27; anchors exist in a search template on 55 pages but are not visible and are excluded from this defect.</td></tr>
+<tr><td>Frequency</td><td>100%</td></tr>
+<tr><td>User impact</td><td>Students cannot open referenced study resources or attachments.</td></tr>
+<tr><td>Evidence</td><td>responsive.json (visibleDeadLinks per page); interactions.json T-014</td></tr>
+<tr><td>Technical/root cause</td><td>Unimplemented anchor targets.</td></tr>
+<tr><td>Recommended resolution</td><td>Replace with real routes/download handlers or disable the controls explicitly.</td></tr>
+<tr><td>Regression test</td><td>Assert no visible anchor uses &amp;#x27;#&amp;#x27; or void(0) on student pages.</td></tr>
+<tr><td>Priority</td><td>P1</td></tr>
+</tbody></table>
+<h3>BUG-006 — Mobile content clipped inside fixed-width containers</h3>
+<table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
+<tr><td>Severity</td><td>S2</td></tr>
+<tr><td>Affected page(s)</td><td>61 of 63 pages (dashboard and calendar worst)</td></tr>
+<tr><td>Exact URL</td><td>/pages/student/student.html; /pages/student/student-calendar.html</td></tr>
+<tr><td>Component</td><td>.shell container, .workspace-week-grid, .cal-chip-title</td></tr>
+<tr><td>Device/viewport</td><td>320/375/390/430px (worst at 320px)</td></tr>
+<tr><td>Preconditions</td><td>Student session; viewport set to 375px.</td></tr>
+<tr><td>Steps to reproduce</td><td>1) Open dashboard and calendar at each mobile width. 2) Inspect elements whose scrollWidth exceeds clientWidth while overflow is hidden.</td></tr>
+<tr><td>Expected</td><td>Content reflows without truncation; event titles remain readable.</td></tr>
+<tr><td>Actual</td><td>Dashboard .shell scrollWidth 462px vs clientWidth 320/375/390/430px, hiding overflow; calendar event titles have 248px of text inside 17–33px clipped cells, making event names unreadable. Document-level horizontal scroll is 0 because overflow is hidden, so the loss is not detectable by a scrollbar.</td></tr>
+<tr><td>Frequency</td><td>100% at mobile widths; 61/63 pages show some clipped element</td></tr>
+<tr><td>User impact</td><td>Students using phones cannot read calendar event names or access parts of the dashboard content.</td></tr>
+<tr><td>Evidence</td><td>responsive.json (clipped arrays); screens/student_student.html-mobile.png; screens/student_student-calendar.html-mobile.png</td></tr>
+<tr><td>Technical/root cause</td><td>Fixed min-widths and overflow:hidden instead of responsive wrapping/truncation with accessible labels.</td></tr>
+<tr><td>Recommended resolution</td><td>Make .shell width fluid, replace clipped calendar chips with accessible truncation plus full title in detail panel/tooltip, and verify at 320px.</td></tr>
+<tr><td>Regression test</td><td>At 320/375/390/430px, assert no content-bearing element has scrollWidth &amp;gt; clientWidth+4.</td></tr>
+<tr><td>Priority</td><td>P1</td></tr>
+</tbody></table>
+<h3>BUG-007 — Announcement search counter disagrees with rendered results</h3>
+<table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
+<tr><td>Severity</td><td>S2</td></tr>
+<tr><td>Affected page(s)</td><td>student-announcements.html, shared/announcements.html</td></tr>
+<tr><td>Exact URL</td><td>/pages/student/student-announcements.html</td></tr>
+<tr><td>Component</td><td>Search input #annSearch and dispatch counter</td></tr>
+<tr><td>Device/viewport</td><td>1440x900</td></tr>
+<tr><td>Preconditions</td><td>Student session active.</td></tr>
+<tr><td>Steps to reproduce</td><td>1) Load announcements. 2) Type &amp;#x27;Library&amp;#x27; into #annSearch. 3) Compare the &amp;#x27;N dispatches&amp;#x27; counter with rendered items.</td></tr>
+<tr><td>Expected</td><td>Counter equals the number of matching dispatches displayed.</td></tr>
+<tr><td>Actual</td><td>After searching &amp;#x27;Library&amp;#x27;, a matching dispatch (&amp;#x27;New Library Resources Available&amp;#x27;) remains visible while the counter reads &amp;#x27;0 dispatches&amp;#x27; with &amp;#x27;No matching dispatches&amp;#x27;; initial counter reads &amp;#x27;2 dispatches&amp;#x27; while more items are visible in another section.</td></tr>
+<tr><td>Frequency</td><td>100% for matching queries</td></tr>
+<tr><td>User impact</td><td>Conflicting feedback makes students doubt whether search worked.</td></tr>
+<tr><td>Evidence</td><td>verify-round3.json</td></tr>
+<tr><td>Technical/root cause</td><td>Two independent announcement lists; only one is filtered/counted.</td></tr>
+<tr><td>Recommended resolution</td><td>Apply one shared filtered dataset to all announcement sections and derive the counter from it.</td></tr>
+<tr><td>Regression test</td><td>For a known query assert rendered count equals counter text.</td></tr>
+<tr><td>Priority</td><td>P1</td></tr>
+</tbody></table>
+<h3>BUG-008 — Modal opens without moving keyboard focus into the dialog</h3>
+<table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
+<tr><td>Severity</td><td>S2</td></tr>
+<tr><td>Affected page(s)</td><td>All modal-bearing pages (dashboard Add Personal Event, Assignment Upload, Lost &amp;amp; Found, Services, Report Card)</td></tr>
+<tr><td>Exact URL</td><td>/pages/student/student.html</td></tr>
+<tr><td>Component</td><td>Dialog focus management</td></tr>
+<tr><td>Device/viewport</td><td>1440x900</td></tr>
+<tr><td>Preconditions</td><td>Student session active.</td></tr>
+<tr><td>Steps to reproduce</td><td>1) Press Tab six times and observe focus order/indicators. 2) Open Add Personal Event. 3) Check document.activeElement and body overflow. 4) Press Escape.</td></tr>
+<tr><td>Expected</td><td>Focus moves into the dialog, is trapped, and returns to the trigger on close.</td></tr>
+<tr><td>Actual</td><td>Body scroll is correctly locked/unlocked (clip hidden -&amp;gt; clip visible), but document.activeElement is outside the dialog after opening (activeInDialog=false); no skip link exists; several focusable elements compute outline-style &amp;#x27;none&amp;#x27;.</td></tr>
+<tr><td>Frequency</td><td>100%</td></tr>
+<tr><td>User impact</td><td>Keyboard and screen-reader users lose their place when modals open.</td></tr>
+<tr><td>Evidence</td><td>a11y.json</td></tr>
+<tr><td>Technical/root cause</td><td>Missing focus trap and initial focus assignment.</td></tr>
+<tr><td>Recommended resolution</td><td>On open, focus the first dialog control; trap Tab within the dialog; restore focus to trigger on close; provide a skip link.</td></tr>
+<tr><td>Regression test</td><td>Automated keyboard test asserting focus containment and restoration.</td></tr>
+<tr><td>Priority</td><td>P1</td></tr>
+</tbody></table>
+<h3>BUG-009 — Form controls without accessible names</h3>
+<table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
+<tr><td>Severity</td><td>S2</td></tr>
+<tr><td>Affected page(s)</td><td>student-notifications.html, student-announcements.html, student-services.html, student-lost-found.html, shared/announcements.html</td></tr>
+<tr><td>Exact URL</td><td>/pages/student/student-lost-found.html</td></tr>
+<tr><td>Component</td><td>Selects, file inputs and filter fields</td></tr>
+<tr><td>Device/viewport</td><td>All viewports</td></tr>
+<tr><td>Preconditions</td><td>Student session active.</td></tr>
+<tr><td>Steps to reproduce</td><td>1) Inspect input/select/textarea elements for label, aria-label, title or placeholder.</td></tr>
+<tr><td>Expected</td><td>Every non-search control has a programmatic label.</td></tr>
+<tr><td>Actual</td><td>6 pages contain unlabeled controls: notifFilterSelect; fCat/fDept/fGrade/fImp; desktopStatusSelect and srvFileInput; 10 Lost &amp;amp; Found fields including lfCampusSelect, lfStatusSelect, formCategory, formCampus, formDate, formFileInput.</td></tr>
+<tr><td>Frequency</td><td>100%</td></tr>
+<tr><td>User impact</td><td>Assistive technology cannot announce the purpose of these fields.</td></tr>
+<tr><td>Evidence</td><td>page_scan.json (missingLabels per page)</td></tr>
+<tr><td>Technical/root cause</td><td>No &amp;lt;label for&amp;gt;, aria-label or title on controls.</td></tr>
+<tr><td>Recommended resolution</td><td>Add explicit labels or aria-labelledby to every control.</td></tr>
+<tr><td>Regression test</td><td>Automated axe-style check for zero unlabeled form controls.</td></tr>
+<tr><td>Priority</td><td>P1</td></tr>
+</tbody></table>
+<h3>BUG-010 — Touch targets below 38x38 px across the portal</h3>
+<table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
+<tr><td>Severity</td><td>S3</td></tr>
+<tr><td>Affected page(s)</td><td>62 of 63 pages</td></tr>
+<tr><td>Exact URL</td><td>/pages/student/student.html</td></tr>
+<tr><td>Component</td><td>Icon buttons, tabs, calendar navigation, inline links</td></tr>
+<tr><td>Device/viewport</td><td>320–430px (also several at 768px+)</td></tr>
+<tr><td>Preconditions</td><td>Mobile viewport.</td></tr>
+<tr><td>Steps to reproduce</td><td>1) At each viewport measure bounding boxes of visible interactive elements.</td></tr>
+<tr><td>Expected</td><td>Minimum 38–44px target as required by the project standard.</td></tr>
+<tr><td>Actual</td><td>Mobile profile button 30x36/36x36px; task tabs 36px high; calendar Previous/Next 30x28px; desktop search clear 20x20px; inline &amp;#x27;View Timetable&amp;#x27; link 19px high. 62 of 63 pages contain at least one undersized target.</td></tr>
+<tr><td>Frequency</td><td>100%</td></tr>
+<tr><td>User impact</td><td>Frequent mis-taps on phones, especially for calendar and account controls.</td></tr>
+<tr><td>Evidence</td><td>responsive.json (smallTargets arrays)</td></tr>
+<tr><td>Technical/root cause</td><td>Icon-only controls sized for desktop density.</td></tr>
+<tr><td>Recommended resolution</td><td>Apply a 44px minimum hit area via padding or ::before while preserving visual size.</td></tr>
+<tr><td>Regression test</td><td>At 320/375px assert every visible control is at least 38x38px.</td></tr>
+<tr><td>Priority</td><td>P2</td></tr>
+</tbody></table>
+<h3>BUG-011 — Dashboard date is hardcoded and stale</h3>
+<table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
+<tr><td>Severity</td><td>S3</td></tr>
+<tr><td>Affected page(s)</td><td>student.html</td></tr>
+<tr><td>Exact URL</td><td>/pages/student/student.html</td></tr>
+<tr><td>Component</td><td>Dashboard date line</td></tr>
+<tr><td>Device/viewport</td><td>All viewports</td></tr>
+<tr><td>Preconditions</td><td>Current date 2026-11-24.</td></tr>
+<tr><td>Steps to reproduce</td><td>1) Load dashboard. 2) Compare displayed date with current date and with other pages.</td></tr>
+<tr><td>Expected</td><td>Current date, consistent with grades/exams/services pages.</td></tr>
+<tr><td>Actual</td><td>Dashboard shows &amp;#x27;Saturday, November 21, 2026&amp;#x27; while other pages render &amp;#x27;Tuesday, November 24, 2026&amp;#x27;.</td></tr>
+<tr><td>Frequency</td><td>100%</td></tr>
+<tr><td>User impact</td><td>Stale date undermines credibility of &amp;#x27;today&amp;#x27;s classes&amp;#x27; and deadlines.</td></tr>
+<tr><td>Evidence</td><td>verify-identity.json; data-consistency.json</td></tr>
+<tr><td>Technical/root cause</td><td>Static literal in dashboard markup/JS.</td></tr>
+<tr><td>Recommended resolution</td><td>Format the current date at render time from a single clock source.</td></tr>
+<tr><td>Regression test</td><td>Assert displayed date equals system date on dashboard.</td></tr>
+<tr><td>Priority</td><td>P2</td></tr>
+</tbody></table>
+<h3>BUG-012 — Inconsistent H1 heading structure</h3>
+<table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
+<tr><td>Severity</td><td>S3</td></tr>
+<tr><td>Affected page(s)</td><td>30 pages</td></tr>
+<tr><td>Exact URL</td><td>/pages/student/student-notifications.html</td></tr>
+<tr><td>Component</td><td>Heading hierarchy</td></tr>
+<tr><td>Device/viewport</td><td>All viewports</td></tr>
+<tr><td>Preconditions</td><td>Student session.</td></tr>
+<tr><td>Steps to reproduce</td><td>1) Count h1 elements per page.</td></tr>
+<tr><td>Expected</td><td>Exactly one h1 per page.</td></tr>
+<tr><td>Actual</td><td>30 of 63 pages have 0 or multiple h1 elements: notifications, timetable, assignments, profile, lessons (0); announcements and services and lost-found (2–3, including empty headings).</td></tr>
+<tr><td>Frequency</td><td>100%</td></tr>
+<tr><td>User impact</td><td>Degraded screen-reader navigation and document outline.</td></tr>
+<tr><td>Evidence</td><td>page_scan.json (h1Count/h1s)</td></tr>
+<tr><td>Technical/root cause</td><td>Page-level heading conventions not applied uniformly.</td></tr>
+<tr><td>Recommended resolution</td><td>Give each page one descriptive h1 and demote promotional headings.</td></tr>
+<tr><td>Regression test</td><td>Assert exactly one non-empty h1 on every student page.</td></tr>
+<tr><td>Priority</td><td>P2</td></tr>
+</tbody></table>
+<h3>BUG-013 — Broken image placeholders with empty src</h3>
+<table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
+<tr><td>Severity</td><td>S3</td></tr>
+<tr><td>Affected page(s)</td><td>student-announcements.html, student-lost-found.html, shared/announcements.html</td></tr>
+<tr><td>Exact URL</td><td>/pages/student/student-lost-found.html</td></tr>
+<tr><td>Component</td><td>Announcement avatar and Lost &amp;amp; Found previews</td></tr>
+<tr><td>Device/viewport</td><td>All viewports</td></tr>
+<tr><td>Preconditions</td><td>Student session.</td></tr>
+<tr><td>Steps to reproduce</td><td>1) Inspect images with complete=true and naturalWidth=0.</td></tr>
+<tr><td>Expected</td><td>No broken image elements or a deliberate placeholder.</td></tr>
+<tr><td>Actual</td><td>3 broken images: one empty-src image on announcements (both variants) and two on Lost &amp;amp; Found (&amp;#x27;Preview&amp;#x27;, &amp;#x27;Item photo&amp;#x27;).</td></tr>
+<tr><td>Frequency</td><td>100%</td></tr>
+<tr><td>User impact</td><td>Visual gaps in item listings.</td></tr>
+<tr><td>Evidence</td><td>page_scan.json (brokenImgs)</td></tr>
+<tr><td>Technical/root cause</td><td>Empty src attributes from missing data.</td></tr>
+<tr><td>Recommended resolution</td><td>Render a neutral placeholder or hide the element when no image exists.</td></tr>
+<tr><td>Regression test</td><td>Assert zero images with naturalWidth=0.</td></tr>
+<tr><td>Priority</td><td>P2</td></tr>
+</tbody></table>
+<h3>BUG-014 — No skip link and inconsistent focus indicators</h3>
+<table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
+<tr><td>Severity</td><td>S3</td></tr>
+<tr><td>Affected page(s)</td><td>All pages (shared layout)</td></tr>
+<tr><td>Exact URL</td><td>/pages/student/student.html</td></tr>
+<tr><td>Component</td><td>Keyboard navigation</td></tr>
+<tr><td>Device/viewport</td><td>Keyboard users</td></tr>
+<tr><td>Preconditions</td><td>Student session.</td></tr>
+<tr><td>Steps to reproduce</td><td>1) Tab through the first six focusable elements and inspect outline styles.</td></tr>
+<tr><td>Expected</td><td>A skip link and a clearly visible focus ring on every focusable element.</td></tr>
+<tr><td>Actual</td><td>0 skip links; first link and several search-result buttons compute outline-style &amp;#x27;none&amp;#x27;; only some controls show a 2px solid outline.</td></tr>
+<tr><td>Frequency</td><td>100%</td></tr>
+<tr><td>User impact</td><td>Keyboard users must tab through the full header on every page.</td></tr>
+<tr><td>Evidence</td><td>a11y.json (skipLinks, tab_order)</td></tr>
+<tr><td>Technical/root cause</td><td>Focus styling applied selectively.</td></tr>
+<tr><td>Recommended resolution</td><td>Add a skip-to-content link and a global :focus-visible rule.</td></tr>
+<tr><td>Regression test</td><td>Keyboard-only test from page load to main content.</td></tr>
+<tr><td>Priority</td><td>P2</td></tr>
+</tbody></table>
+<h3>BUG-015 — Production CDN warning and heavy dashboard payload</h3>
+<table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
+<tr><td>Severity</td><td>S4</td></tr>
+<tr><td>Affected page(s)</td><td>All pages; dashboard worst</td></tr>
+<tr><td>Exact URL</td><td>/pages/student/student.html</td></tr>
+<tr><td>Component</td><td>Tailwind CDN script and dashboard resources</td></tr>
+<tr><td>Device/viewport</td><td>1440x900</td></tr>
+<tr><td>Preconditions</td><td>Student session.</td></tr>
+<tr><td>Steps to reproduce</td><td>1) Inspect console warnings. 2) Measure navigation timing and resource count.</td></tr>
+<tr><td>Expected</td><td>No production-only warnings; lean initial payload.</td></tr>
+<tr><td>Actual</td><td>Console warning: &amp;#x27;cdn.tailwindcss.com should not be used in production&amp;#x27;. Dashboard loads 98 resources / ~2.38 MB with loadEventEnd 2906ms, versus 365–1453ms and 614–1085 KB on other measured pages. No single resource exceeded 500ms and no JS exceptions occurred on valid pages.</td></tr>
+<tr><td>Frequency</td><td>100%</td></tr>
+<tr><td>User impact</td><td>Avoidable runtime CSS compilation and slower first paint at scale.</td></tr>
+<tr><td>Evidence</td><td>page_scan.json (console warnings); performance.json</td></tr>
+<tr><td>Technical/root cause</td><td>CDN Tailwind, large inline dashboard.</td></tr>
+<tr><td>Recommended resolution</td><td>Build Tailwind as a local PostCSS asset; code-split the dashboard.</td></tr>
+<tr><td>Regression test</td><td>Assert no production console warnings and dashboard load under 1.5s on the test host.</td></tr>
+<tr><td>Priority</td><td>P3</td></tr>
+</tbody></table>
+<h3>BUG-016 — Access-denied page lacks mobile hamburger control</h3>
+<table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
+<tr><td>Severity</td><td>S3</td></tr>
+<tr><td>Affected page(s)</td><td>shared/access-denied.html</td></tr>
+<tr><td>Exact URL</td><td>/pages/shared/access-denied.html?attempted=...</td></tr>
+<tr><td>Component</td><td>Mobile navigation</td></tr>
+<tr><td>Device/viewport</td><td>320–768px</td></tr>
+<tr><td>Preconditions</td><td>Student identity, restricted route attempt.</td></tr>
+<tr><td>Steps to reproduce</td><td>1) Navigate to the access-denied page at 375px and inspect hamburger controls.</td></tr>
+<tr><td>Expected</td><td>Project standard hamburger available on every mobile view.</td></tr>
+<tr><td>Actual</td><td>0 hamburger controls visible on this page at 320/375/390/430/768px (the only page among 63 failing this check); a &amp;#x27;Return to Student Portal&amp;#x27; link is present.</td></tr>
+<tr><td>Frequency</td><td>100%</td></tr>
+<tr><td>User impact</td><td>Minor: inconsistent navigation on an error page.</td></tr>
+<tr><td>Evidence</td><td>responsive.json (hamburgerVisible)</td></tr>
+<tr><td>Technical/root cause</td><td>Error page built outside the shared layout engine.</td></tr>
+<tr><td>Recommended resolution</td><td>Include the shared mobile navigation shell on the access-denied page.</td></tr>
+<tr><td>Regression test</td><td>Assert hamburger presence on all mobile views including error pages.</td></tr>
+<tr><td>Priority</td><td>P2</td></tr>
+</tbody></table>
+<h2>H. Design System Assessment</h2>
+<li>Consistent forest-green accent, neutral surfaces and icon engine (Bootstrap SVG via <code>data-ngis-icon</code>) observed across pages; mobile hamburger present on 62/63 pages.</li>
+<li>Transparent topbar and persistent desktop sidebar behave consistently; the apparent sidebar &#x27;overlap&#x27; on 4 pages was verified as intentional persistent navigation, not a defect.</li>
+<li>Deviations: global identity string hardcoded in the shared topbar (BUG-001); H1 structure inconsistent on 30 pages (BUG-012); 3 empty-src images (BUG-013); Tailwind CDN in production (BUG-015); access-denied page outside shared mobile shell (BUG-016).</li>
+<li>No nested search bars, excessive blur or rainbow badges were observed on the audited pages.</li>
+<h2>I. Security &amp; Permissions Assessment</h2>
+<table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody>
+<tr><td>5 restricted-URL probes (admin, principal, teacher, admin-grades, principal-exams) with student actor cookie</td><td><strong>PASS</strong> — all redirected to <code>/pages/shared/access-denied.html</code> with 403-style content</td></tr>
+<tr><td>Shared pages reached with <code>portal=student</code></td><td>PASS — no restricted staff content rendered</td></tr>
+<tr><td>Lost &amp; Found &#x27;Staff Moderation&#x27; control</td><td>PASS — <code>display:none</code> for student role; not reachable by click</td></tr>
+<tr><td>API probes <code>/api/student/dashboard</code>, <code>/api/notifications</code></td><td>PASS — HTTP 200, student-scoped data</td></tr>
+<tr><td>API probes <code>/api/users</code>, <code>/api/admin/overview</code></td><td>PASS — HTTP 404, no admin data exposed</td></tr>
+<tr><td>Logout invalidation</td><td><strong>FAIL — BUG-002</strong></td></tr>
+<tr><td>Backend enforcement beyond direct-URL gate and GET probes</td><td>NOT TESTED — no authorised mutation fixtures provided</td></tr>
+</tbody></table>
+<h2>J. Performance Assessment</h2>
+<table><thead><tr><th>Page</th><th>TTFB</th><th>DOMContentLoaded</th><th>loadEventEnd</th><th>Resources</th><th>Payload</th></tr></thead><tbody>
+<tr><td><code>/pages/student/student.html</code></td><td>102ms</td><td>700ms</td><td>2906ms</td><td>98</td><td>2381 KB</td></tr>
+<tr><td><code>/pages/student/student-calendar.html</code></td><td>12ms</td><td>508ms</td><td>1026ms</td><td>75</td><td>1062 KB</td></tr>
+<tr><td><code>/pages/student/student-grades.html</code></td><td>11ms</td><td>445ms</td><td>858ms</td><td>86</td><td>614 KB</td></tr>
+<tr><td><code>/pages/student/student-attendance.html</code></td><td>10ms</td><td>121ms</td><td>549ms</td><td>86</td><td>799 KB</td></tr>
+<tr><td><code>/pages/student/student-exams.html</code></td><td>9ms</td><td>175ms</td><td>365ms</td><td>75</td><td>1016 KB</td></tr>
+<tr><td><code>/pages/student/student-lost-found.html</code></td><td>19ms</td><td>687ms</td><td>1453ms</td><td>90</td><td>1037 KB</td></tr>
+<tr><td><code>/pages/student/student-services.html</code></td><td>11ms</td><td>384ms</td><td>565ms</td><td>80</td><td>755 KB</td></tr>
+<tr><td><code>/pages/shared/lessons.html?portal=student</code></td><td>14ms</td><td>211ms</td><td>580ms</td><td>76</td><td>1085 KB</td></tr>
+</tbody></table>
+<p>No individual resource exceeded 500ms and no JavaScript exceptions were recorded on valid pages. Dashboard is the outlier (2.9s, 98 resources, ~2.38MB). CLS was not measured (requires field/layout-shift instrumentation) and is reported as NOT TESTED.</p>
+<h2>K. Accessibility Assessment</h2>
+<li><code>lang=&quot;en&quot;</code> present; page titles set; images have <code>alt</code> attributes.</li>
+<li>0 skip links (BUG-014); focus indicators inconsistent; modal focus not moved into dialog (BUG-008).</li>
+<li>Unlabeled controls on 6 pages (BUG-009); H1 structure issues on 30 pages (BUG-012); sub-38px targets on 62 pages (BUG-010).</li>
+<li>Modal background scroll lock works and is correctly restored.</li>
+<li>Formal WCAG 2.2 AA conformance is <strong>not claimed</strong>; Khmer-language text rendering and screen-reader behaviour were NOT TESTED.</li>
+<h2>L. Quality Score Breakdown</h2>
+<table><thead><tr><th>Category</th><th>Score</th><th>Max</th><th>Deduction evidence</th></tr></thead><tbody>
+<tr><td>Core functionality</td><td>13</td><td>20</td><td>BUG-001 identity conflict, BUG-002 logout, BUG-003 data conflicts, BUG-004 404 navigation; core pages render and most controls respond.</td></tr>
+<tr><td>End-to-end workflow reliability</td><td>10</td><td>15</td><td>29/32 interaction tests PASS; logout workflow fails; submission/creation workflows intentionally not executed; cross-view data inconsistent.</td></tr>
+<tr><td>Responsive design</td><td>9</td><td>15</td><td>0 horizontal overflow and hamburger on 62/63 pages; 61 pages with clipped content, 62 with sub-38px targets; mobile calendar unreadable.</td></tr>
+<tr><td>UI/UX and design consistency</td><td>6</td><td>10</td><td>Unified visual language, but global identity mismatch, 30 pages with bad H1 structure, 3 broken images.</td></tr>
+<tr><td>Data accuracy and integrity</td><td>3</td><td>10</td><td>Conflicting identity, grade/class, attendance, student number and stale date; authoritative API disagrees with UI.</td></tr>
+<tr><td>Security and permissions</td><td>7</td><td>10</td><td>5/5 restricted-portal direct-URL probes correctly redirected to access-denied; API probes clean; logout fails to invalidate session.</td></tr>
+<tr><td>Performance and stability</td><td>6</td><td>8</td><td>No JS exceptions on valid pages; measured loads 365–2906ms; dashboard 98 requests / 2.38MB.</td></tr>
+<tr><td>Navigation and search</td><td>3</td><td>5</td><td>Search, tabs, calendar navigation and browser Back work; 3 broken nav links and 8 pages with visible dead links.</td></tr>
+<tr><td>Accessibility</td><td>2</td><td>5</td><td>lang set, most controls labelled; no skip link, inconsistent focus, modal focus not moved, unlabeled fields, small targets.</td></tr>
+<tr><td>Error handling and recovery</td><td>1</td><td>2</td><td>404 and access-denied pages work; broken navigation and inconsistent search counter reduce credit.</td></tr>
+<tr><td><strong>Verified total</strong></td><td><strong>60</strong></td><td><strong>100</strong></td><td>Evidence-based score from completed tests.</td></tr>
+</tbody></table>
+<p><strong>Verified quality score = 60/100.</strong></p>
+<p><strong>Conservative production readiness score = 49/100.</strong></p>
+<p>Method: category weights applied only to applicable tests; failed, blocked and untested cases receive no passing credit. The conservative score further discounts unresolved high-severity defects and the 28%% incomplete coverage (deep submission workflows, cross-browser, zoom, slow network, screen reader). No deduction was offset by visual attractiveness.</p>
+<h2>M. Production Blockers</h2>
+<li>BUG-001 — identity conflict (S1)</li>
+<li>BUG-002 — logout/session failure (S1)</li>
+<li>BUG-003 — academic data integrity failure (S1)</li>
+<li>BUG-004 — three 404 navigation targets (S2)</li>
+<li>Workflow coverage below 95% (submissions, profile save, file upload)</li>
+<li>Confirmed components still failing: 8 pages with visible dead links, 6 with unlabeled controls, 61 with clipped mobile content</li>
+<h2>N. Prioritized Fix Roadmap</h2>
+<table><thead><tr><th>Priority</th><th>Fix</th><th>Affected pages</th><th>Bug IDs</th><th>Expected impact</th><th>Dependencies</th><th>Regression tests</th></tr></thead><tbody>
+<tr><td><strong>P0</strong></td><td>Single source of truth for identity, grade and attendance</td><td>All pages + <code>/api/student/dashboard</code></td><td>BUG-001, BUG-003</td><td>Removes wrong-student and wrong-grade exposure</td><td>Authoritative student record contract</td><td>Cross-view data equality assertions</td></tr>
+<tr><td><strong>P0</strong></td><td>Repair logout and session invalidation</td><td>Shared sidebar</td><td>BUG-002</td><td>Shared-device safety; authentication requirement</td><td>Auth service clearSession</td><td>Logout E2E with storage/cookie checks</td></tr>
+<tr><td><strong>P1</strong></td><td>Repair broken navigation and dead links</td><td>Dashboard, exams, calendar, services, departments</td><td>BUG-004, BUG-005</td><td>Restores advertised features</td><td>Real routes/handlers</td><td>Link-integrity crawl</td></tr>
+<tr><td><strong>P1</strong></td><td>Fix mobile clipping and touch targets</td><td>Dashboard, calendar, 61 pages</td><td>BUG-006, BUG-010</td><td>Readable on phones</td><td>Responsive CSS token pass</td><td>320/375px element measurement</td></tr>
+<tr><td><strong>P1</strong></td><td>Search counter and modal focus</td><td>Announcements, all modal pages</td><td>BUG-007, BUG-008</td><td>Correct feedback and keyboard access</td><td>Shared filter/modal components</td><td>Keyboard + counter assertions</td></tr>
+<tr><td><strong>P2</strong></td><td>Labels, H1 structure, broken images, skip link, stale date</td><td>30+ pages</td><td>BUG-009, BUG-011, BUG-012, BUG-013, BUG-014</td><td>Accessibility and polish</td><td>Shared layout templates</td><td>Automated a11y scan</td></tr>
+<tr><td><strong>P3</strong></td><td>Remove Tailwind CDN, trim dashboard payload, error-page hamburger</td><td>All, dashboard, access-denied</td><td>BUG-015, BUG-016</td><td>Production hygiene/performance</td><td>Build pipeline</td><td>Console warning + load budget checks</td></tr>
+</tbody></table>
+<h2>O. Untested Areas &amp; Audit Limitations</h2>
+<li>Submission, upload, service-request, claim and profile-save workflows that would create or mutate records: NOT TESTED (no designated mutation fixture supplied).</li>
+<li>Cross-browser testing (Firefox/WebKit/Safari/Edge), browser zoom levels, landscape orientation on physical devices: NOT TESTED (headless Chromium only).</li>
+<li>Slow-network throttling, offline recovery, session expiration under real token expiry, and repeated-button double-submit: NOT TESTED.</li>
+<li>Screen-reader (NVDA/VoiceOver) behaviour, Khmer text rendering with real Khmer content, and formal WCAG conformance: NOT TESTED.</li>
+<li>CLS/layout stability and long-task profiling: NOT TESTED (no field instrumentation).</li>
+<li>Backend enforcement of write operations: NOT TESTED (read-only GET probes only).</li>
+<li>Four 404 URLs derived from the error-page template (<code>/pages/student/index.html</code>, <code>/pages/student/pages-directory.html</code>, <code>/pages/shared/index.html</code>, <code>/pages/shared/pages-directory.html</code>) were discovered but not deep-scanned because they are not student workflow destinations; their parent 404 pages were scanned.</li>
+<li>No real student data was modified; all actions used the designated demo identity <code>student@ngis.edu.kh</code>.</li>
+<h2>P. Final Professional Verdict</h2>
+<p><strong>1. Ready for production?</strong> <strong>No.</strong> NOT READY FOR PRODUCTION.</p>
+<p><strong>2. Verified quality score</strong> 60 / 100</p>
+<p><strong>3. Conservative production readiness score</strong> 49 / 100</p>
+<p><strong>4. How complete was the audit?</strong> All 70 discovered URLs inventoried; 63 valid pages deep-scanned; 567 viewport checks; ~72% applicable coverage. Deep workflows and cross-browser remain open.</p>
+<p><strong>5. Strongest page</strong> <code>student-calendar.html</code> — working period navigation, view toggles, search filtering (76→43 elements), detail panel and coherent desktop layout.</p>
+<p><strong>6. Weakest page</strong> <code>student.html</code> (dashboard) — identity mismatch, stale hardcoded date, dead &#x27;View All&#x27; link, clipped mobile shell, heaviest payload (2.9s / 98 requests).</p>
+<p><strong>7. Most serious confirmed defects</strong> BUG-001 wrong identity, BUG-002 logout failure, BUG-003 conflicting academic data (all S1).</p>
+<p><strong>8. Most important design inconsistencies</strong> Hardcoded topbar identity, 30 pages with invalid H1 structure, mobile clipping/touch targets, inconsistent focus treatment.</p>
+<p><strong>9. Essential production blockers</strong> S1 defects, broken navigation, sub-95% coverage, unverified write workflows.</p>
+<p><strong>10. What must be fixed first?</strong> P0 items in section N: identity/data source of truth and logout/session invalidation.</p>
+<p><strong>11. What remains unverified?</strong> Write workflows, cross-browser/zoom, screen reader, Khmer rendering, slow network, backend write enforcement.</p>
+<p><strong>12. What must be retested before deployment?</strong> Full regression after P0/P1 fixes: RBAC, logout, identity/data equality, link integrity, 9-viewport layout, modals and all submission workflows with an approved fixture.</p>
+</main></body></html>

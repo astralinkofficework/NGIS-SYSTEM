@@ -72,11 +72,11 @@
     },
     'student-attendance.html': {
       title: 'Official Attendance Record',
-      greeting: 'Real-time attendance logs, term presence percentage, and session records'
+      greeting: ''
     },
     'student-grades.html': {
       title: 'Academic Performance & Report Cards',
-      greeting: 'Official semester records, monthly reviews, and performance evaluations'
+      greeting: ''
     },
     'student-assignments.html': {
       title: 'Assignments & Coursework',
@@ -125,12 +125,12 @@
   };
 
   var heroTitle = C.title || defaultInfo.title;
-  var heroGreeting = C.greeting || C.subtitle || defaultInfo.greeting;
+  var heroGreeting = (typeof C.greeting === 'string') ? C.greeting : (typeof C.subtitle === 'string' ? C.subtitle : defaultInfo.greeting);
   var heroDate = C.date || dateStr;
 
   /* ── Safeguard: Forbidden hero pages ── */
-  var NO_HERO_BODY_PAGES = ['student-assignments.html', 'student-timetable.html', 'lessons.html', 'student-calendar.html'];
-  if (NO_HERO_BODY_PAGES.indexOf(currFile) !== -1) {
+  var NO_HERO_BODY_PAGES = ['student-assignments.html', 'student-timetable.html', 'lessons.html', 'student-calendar.html', 'student-profile.html', 'student-notifications.html'];
+  if (!C.showHeroStrip && (C.showHeroBody === false || NO_HERO_BODY_PAGES.indexOf(currFile) !== -1)) {
     var ph = document.getElementById('heroBanner');
     if (ph) ph.remove();
     return;
@@ -201,7 +201,7 @@
         '<div class="hero-text">' +
           '<div class="hero-date">' + heroDate + '</div>' +
           '<h1 class="hero-title">' + heroTitle + '</h1>' +
-          '<p class="hero-greeting">' + heroGreeting + '</p>' +
+          (heroGreeting ? '<p class="hero-greeting">' + heroGreeting + '</p>' : '') +
         '</div>' +
       '</div>' :
       '<div class="hero-strip" aria-hidden="true"></div>') +

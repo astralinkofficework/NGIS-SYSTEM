@@ -58,7 +58,7 @@
   <!-- Mandatory Mobile Navigation Bar (AGENTS.md rule) -->
   <header class="lg:hidden sticky top-0 z-30 bg-transparent border-none] px-4 py-2.5 flex items-center justify-between shadow-xs">
     <div class="flex items-center gap-3">
-      <button type="button" class="mobile-hamburger-btn hamburger-btn p-2 rounded-xl text-slate-700 hover:bg-slate-100 active:scale-95 transition-all" data-action="toggle-sidebar" aria-label="Open menu" aria-expanded="false">
+      <button type="button" class="mobile-hamburger-btn hamburger-btn p-2 rounded-xl text-slate-700 active:scale-95 transition-all" data-action="toggle-sidebar" aria-label="Open menu" aria-expanded="false">
         <i class="ph ph-list text-xl"></i>
       </button>
       <div class="flex flex-col">
@@ -137,6 +137,43 @@
         </label>
         <button type="button" class="dna-btn dna-btn-primary" id="batchApproveSelectedBtn"><span data-ngis-icon="check" style="font-size:15px"></span>Batch Approve</button>
       </div>
+
+      <!-- Uploaded Academic Reports Review Queue -->
+      <section class="dna-card" style="overflow:hidden" aria-label="Uploaded Academic Reports Review">
+        <div style="padding:14px 16px;border-bottom:1px solid #ECE7E2;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:#F7F9F7">
+          <div>
+            <div style="font-size:14px;font-weight:500;color:#1D1D1B">Uploaded Academic Reports &amp; Document Certification</div>
+            <div style="font-size:11px;color:#64746A;margin-top:2px">Review teacher-uploaded PDF/PNG report cards before publishing to Student Portals.</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <select id="docQueueFilter" class="dna-select">
+              <option value="all">All Documents</option>
+              <option value="pending" selected>Pending Review</option>
+              <option value="approved">Published</option>
+              <option value="needs_correction">Returned</option>
+              <option value="rejected">Rejected</option>
+            </select>
+            <button type="button" class="dna-btn" id="refreshDocQueueBtn"><span data-ngis-icon="refresh" style="font-size:14px"></span>Refresh</button>
+          </div>
+        </div>
+        <div class="tbl-scroll">
+          <table class="dna-table" id="docApprovalTable">
+            <thead>
+              <tr>
+                <th>Document &amp; Reporting Period</th>
+                <th>Student</th>
+                <th>Department</th>
+                <th>Uploaded By</th>
+                <th>Status</th>
+                <th style="text-align:right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="docApprovalBody">
+              <tr><td colspan="6" style="padding:18px;text-align:center;color:#757371;font-size:12px">Loading uploaded academic reports…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       <!-- Audited clearance table -->
       <div class="dna-card" style="overflow:hidden">
@@ -246,6 +283,22 @@
     </div>
   </div>
 </main>
+
+<div id="docPreviewModal" style="display:none;position:fixed;inset:0;z-index:2200;background:rgba(15,23,42,0.55);padding:16px;align-items:center;justify-content:center" role="dialog" aria-modal="true" aria-labelledby="docPreviewTitle">
+  <div style="background:#fff;border-radius:16px;width:100%;max-width:920px;height:88vh;display:flex;flex-direction:column;overflow:hidden;border:1px solid #E1E9E3">
+    <div style="padding:14px 18px;border-bottom:1px solid #E1E9E3;display:flex;align-items:center;justify-content:space-between;background:#F7F9F7;gap:12px">
+      <div style="min-width:0">
+        <div id="docPreviewTitle" style="font-size:14px;font-weight:500;color:#1D1D1B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Academic Report Document</div>
+        <div id="docPreviewSub" style="font-size:11px;color:#64746A;margin-top:2px"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+        <button type="button" class="dna-btn dna-btn-primary" id="docPreviewApproveBtn" style="display:none">Approve &amp; Publish</button>
+        <button type="button" class="dna-btn" id="docPreviewCloseBtn">Close</button>
+      </div>
+    </div>
+    <div id="docPreviewCanvas" style="flex:1;background:#F1F5F9;display:flex;align-items:center;justify-content:center;overflow:auto;padding:12px"></div>
+  </div>
+</div>
 
 <div id="toast"></div>
 
@@ -371,6 +424,148 @@ window.HERO_CONFIG = {
   document.getElementById('exportLedgerBtn').addEventListener('click', function () {
     toast('Report exported (demo).');
   });
+
+  // Live uploaded academic report queue (Principal certification / publish workflow)
+  const docBody = document.getElementById('docApprovalBody');
+  const docFilterEl = document.getElementById('docQueueFilter');
+  const docRefreshBtn = document.getElementById('refreshDocQueueBtn');
+  const docModal = document.getElementById('docPreviewModal');
+  const docCanvas = document.getElementById('docPreviewCanvas');
+  const docTitleEl = document.getElementById('docPreviewTitle');
+  const docSubEl = document.getElementById('docPreviewSub');
+  const docApproveBtn = document.getElementById('docPreviewApproveBtn');
+  let activeDocItem = null;
+  let activeDocBlobUrl = null;
+
+  function escHtml(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function docStatusBadge(st) {
+    if (st === 'approved') return '<span class="dna-badge dna-badge-ok"><span class="dna-dot" style="background:#5FA75F"></span>Published</span>';
+    if (st === 'rejected') return '<span class="dna-badge" style="background:#FEF2F2;color:#DC2626;border-color:#FECACA">Rejected</span>';
+    if (st === 'needs_correction') return '<span class="dna-badge" style="background:#FFFBEB;color:#D97706;border-color:#FDE68A">Returned</span>';
+    return '<span class="dna-badge" style="background:#FFFBEB;color:#B45309;border-color:#FDE68A">Pending Review</span>';
+  }
+
+  async function loadDocApprovalQueue() {
+    if (!docBody) return;
+    const statusFilterVal = (docFilterEl && docFilterEl.value) || 'all';
+    try {
+      const token = (window.NGISAuth && NGISAuth.getToken()) || 'mock-jwt-token-principal';
+      const res = await fetch('/api/principal/approvals?category=transcripts&status=' + encodeURIComponent(statusFilterVal), {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      const json = await res.json();
+      const items = (json && json.data) || [];
+      if (!items.length) {
+        docBody.innerHTML = '<tr><td colspan="6" style="padding:18px;text-align:center;color:#757371;font-size:12px">No academic report documents in this filter.</td></tr>';
+        return;
+      }
+      docBody.innerHTML = items.map(it => {
+        const isPending = it.status === 'pending' || it.status === 'needs_correction';
+        return `
+          <tr data-doc-id="${escHtml(it.id)}">
+            <td><div style="display:flex;flex-direction:column"><span class="gr-em" style="font-size:13px">${escHtml(it.title)}</span><span style="font-size:11px;color:#757371">${escHtml(it.reportingPeriod || '')} · ${escHtml(it.academicYear || '2025–2026')} · ${escHtml(it.fileName || '')}</span></div></td>
+            <td><div style="display:flex;flex-direction:column"><span class="gr-em" style="font-size:12px">${escHtml(it.studentName || it.studentId)}</span><span style="font-size:11px;color:#757371">${escHtml(it.studentId || '')}</span></div></td>
+            <td><span style="font-size:12px;color:#29352E">${escHtml(it.departmentLabel || 'English Language')}</span></td>
+            <td><span style="font-size:12px;color:#475569">${escHtml(it.submittedBy || 'Faculty')}</span></td>
+            <td>${docStatusBadge(it.status)}</td>
+            <td class="table-actions" style="text-align:right">
+              <div class="action-group">
+                <button type="button" class="action-icon-btn btn-doc-preview" data-item='${escHtml(JSON.stringify(it))}' aria-label="Preview Document"><span data-ngis-icon="view"></span></button>
+                ${isPending ? `<button type="button" class="action-icon-btn primary btn-doc-approve" data-id="${escHtml(it.id)}" aria-label="Approve and Publish"><span data-ngis-icon="check"></span></button>` : ''}
+                ${isPending ? `<button type="button" class="action-icon-btn btn-doc-reject" data-id="${escHtml(it.id)}" aria-label="Return or Reject"><span data-ngis-icon="close"></span></button>` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      if (window.NGIS && window.NGIS.hydrateIcons) window.NGIS.hydrateIcons(docBody);
+    } catch (err) {
+      docBody.innerHTML = '<tr><td colspan="6" style="padding:18px;text-align:center;color:#DC2626;font-size:12px">Failed to load uploaded report queue.</td></tr>';
+    }
+  }
+
+  async function processDocDecision(itemId, action, note) {
+    try {
+      const token = (window.NGISAuth && NGISAuth.getToken()) || 'mock-jwt-token-principal';
+      const res = await fetch('/api/principal/approvals/' + encodeURIComponent(itemId) + '/action', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ action: action, note: note || '' })
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error((json && json.error && json.error.message) || 'Action failed');
+      toast(action === 'approve' ? 'Report approved and published to student portal.' : 'Report status updated.');
+      closeDocModal();
+      loadDocApprovalQueue();
+    } catch (err) {
+      toast(err.message || 'Could not update report status', 'error');
+    }
+  }
+
+  async function openDocPreview(it) {
+    activeDocItem = it;
+    if (activeDocBlobUrl) { URL.revokeObjectURL(activeDocBlobUrl); activeDocBlobUrl = null; }
+    if (docTitleEl) docTitleEl.textContent = it.title || 'Academic Report Document';
+    if (docSubEl) docSubEl.textContent = `${it.studentName || it.studentId} · ${it.departmentLabel || ''} · ${it.reportingPeriod || ''}`;
+    if (docApproveBtn) {
+      docApproveBtn.style.display = (it.status === 'pending' || it.status === 'needs_correction') ? '' : 'none';
+    }
+    if (docCanvas) docCanvas.innerHTML = '<div style="font-size:12px;color:#64746A">Loading encrypted document preview…</div>';
+    if (docModal) docModal.style.display = 'flex';
+    try {
+      const token = (window.NGISAuth && NGISAuth.getToken()) || 'mock-jwt-token-principal';
+      const res = await fetch(it.viewUrl, { headers: { 'Authorization': 'Bearer ' + token } });
+      if (!res.ok) throw new Error('Unable to load document');
+      const blob = await res.blob();
+      activeDocBlobUrl = URL.createObjectURL(blob);
+      const isPdf = (it.fileType || '').includes('pdf') || (it.fileName || '').toLowerCase().endsWith('.pdf');
+      if (isPdf) {
+        docCanvas.innerHTML = '<iframe src="' + activeDocBlobUrl + '" style="width:100%;height:100%;border:0;border-radius:8px;background:#fff"></iframe>';
+      } else {
+        docCanvas.innerHTML = '<img src="' + activeDocBlobUrl + '" alt="Report Document" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,0.08)">';
+      }
+    } catch (err) {
+      if (docCanvas) docCanvas.innerHTML = '<div style="font-size:12px;color:#DC2626">Could not render uploaded document preview.</div>';
+    }
+  }
+
+  function closeDocModal() {
+    if (docModal) docModal.style.display = 'none';
+    if (activeDocBlobUrl) { URL.revokeObjectURL(activeDocBlobUrl); activeDocBlobUrl = null; }
+    activeDocItem = null;
+  }
+
+  if (docBody) {
+    docBody.addEventListener('click', function (e) {
+      const prevBtn = e.target.closest('.btn-doc-preview');
+      if (prevBtn) {
+        try { openDocPreview(JSON.parse(prevBtn.getAttribute('data-item'))); } catch (err) {}
+        return;
+      }
+      const appBtn = e.target.closest('.btn-doc-approve');
+      if (appBtn) {
+        processDocDecision(appBtn.getAttribute('data-id'), 'approve', 'Authorized by Principal');
+        return;
+      }
+      const rejBtn = e.target.closest('.btn-doc-reject');
+      if (rejBtn) {
+        const reason = prompt('Reason for rejecting / returning report:');
+        if (reason && reason.trim()) {
+          processDocDecision(rejBtn.getAttribute('data-id'), 'reject', reason.trim());
+        }
+      }
+    });
+  }
+  if (docFilterEl) docFilterEl.addEventListener('change', loadDocApprovalQueue);
+  if (docRefreshBtn) docRefreshBtn.addEventListener('click', loadDocApprovalQueue);
+  if (document.getElementById('docPreviewCloseBtn')) document.getElementById('docPreviewCloseBtn').addEventListener('click', closeDocModal);
+  if (docApproveBtn) docApproveBtn.addEventListener('click', function () {
+    if (activeDocItem) processDocDecision(activeDocItem.id, 'approve', 'Authorized by Principal');
+  });
+  loadDocApprovalQueue();
 })();
 </script>
 

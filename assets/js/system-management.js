@@ -113,7 +113,7 @@
               '</div>' +
 
               '<div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-end">' +
-                '<button type="button" id="btnSaveSchoolInfo" class="px-4 py-2 rounded-lg bg-[#176B45] text-white hover:bg-[#125638] text-xs font-medium transition-all shadow-xs cursor-pointer flex items-center gap-1.5">' +
+                '<button type="button" id="btnSaveSchoolInfo" class="px-4 py-2 rounded-lg bg-[#176B45] text-white  text-xs font-medium transition-all shadow-xs cursor-pointer flex items-center gap-1.5">' +
                   '<span class="material-symbols-outlined text-sm">save</span>' +
                   '<span>Save School Information</span>' +
                 '</button>' +
@@ -157,7 +157,7 @@
           var badge = y.status === 'active' ? '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Current Active</span>' :
                       (y.status === 'planning' ? '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200">Planning / Enrollment</span>' :
                                                  '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-500">Archived</span>');
-          return '<tr class="border-b border-slate-100 hover:bg-slate-50/60">' +
+          return '<tr class="border-b border-slate-100 ">' +
             '<td class="py-3 px-3 font-mono text-xs text-slate-700 font-medium">' + esc(y.id) + '</td>' +
             '<td class="py-3 px-3 text-xs font-medium text-slate-800">' + esc(y.year) + '</td>' +
             '<td class="py-3 px-3 text-xs text-slate-600">' + esc(y.startDate) + '</td>' +
@@ -171,7 +171,7 @@
           '<div class="space-y-4">' +
             '<div class="bg-white border border-slate-200 rounded-xl p-3 shadow-2xs flex items-center justify-between">' +
               '<div class="text-xs font-medium text-slate-700 uppercase tracking-wider">Institutional Academic Years</div>' +
-              '<button type="button" class="px-3 py-1.5 rounded-lg bg-[#176B45] text-white text-xs font-medium hover:bg-[#125638] transition-all cursor-pointer shadow-xs">+ Add Academic Year</button>' +
+              '<button type="button" class="px-3 py-1.5 rounded-lg bg-[#176B45] text-white text-xs font-medium  transition-all cursor-pointer shadow-xs">+ Add Academic Year</button>' +
             '</div>' +
             '<div class="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-x-auto">' +
               '<table class="w-full min-w-[640px] text-left border-collapse">' +
@@ -197,7 +197,7 @@
           var typeBadge = w.type === 'exam' ? '<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-rose-50 text-rose-700 border border-rose-200">Exam Window</span>' :
                           (w.type === 'vacation' ? '<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-amber-50 text-amber-700 border border-amber-200">Recess / Holiday</span>' :
                                                    '<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Instructional Week</span>');
-          return '<tr class="border-b border-slate-100 hover:bg-slate-50/60">' +
+          return '<tr class="border-b border-slate-100 ">' +
             '<td class="py-3 px-3 font-mono text-xs text-slate-700 font-medium">W' + w.weekNumber + '</td>' +
             '<td class="py-3 px-3 text-xs font-medium text-slate-800">' + esc(w.label) + '</td>' +
             '<td class="py-3 px-3 text-xs text-slate-600">' + esc(w.startDate) + '</td>' +
@@ -254,7 +254,7 @@
                 '</div>' +
               '</div>' +
               '<div class="pt-3 border-t border-slate-100 flex justify-end">' +
-                '<button type="button" class="px-4 py-2 rounded-lg bg-[#176B45] text-white hover:bg-[#125638] text-xs font-medium cursor-pointer" onclick="window.SYS_MGMT.saveMock(\'Examination parameters saved.\')">Update Policy</button>' +
+                '<button type="button" class="px-4 py-2 rounded-lg bg-[#176B45] text-white  text-xs font-medium cursor-pointer" onclick="window.SYS_MGMT.saveMock(\'Examination parameters saved.\')">Update Policy</button>' +
               '</div>' +
             '</div>' +
           '</div>';
@@ -273,14 +273,14 @@
           var isLocked = l.status === 'locked';
           var badge = isLocked ? '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200">Locked</span>' :
                                  '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Open for Input</span>';
-          return '<tr class="border-b border-slate-100 hover:bg-slate-50/60">' +
+          return '<tr class="border-b border-slate-100 ">' +
             '<td class="py-3 px-3 text-xs font-medium text-slate-800">' + esc(l.class) + '</td>' +
             '<td class="py-3 px-3 text-xs text-slate-700">' + esc(l.subject) + '</td>' +
             '<td class="py-3 px-3 text-xs text-slate-600">' + esc(l.teacher) + '</td>' +
             '<td class="py-3 px-3 text-xs text-slate-600">' + esc(l.term) + '</td>' +
             '<td class="py-3 px-3">' + badge + '</td>' +
             '<td class="py-3 px-3 text-right">' +
-              '<button type="button" class="btn-toggle-lock px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer" data-id="' + esc(l.id) + '">' +
+              '<button type="button" class="btn-toggle-lock px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-medium text-slate-700  cursor-pointer" data-id="' + esc(l.id) + '">' +
                 (isLocked ? 'Unlock Section' : 'Lock Section') +
               '</button>' +
             '</td>' +
@@ -291,7 +291,7 @@
           '<div class="space-y-4">' +
             '<div class="bg-white border border-slate-200 rounded-xl p-3 shadow-2xs flex items-center justify-between">' +
               '<div class="text-xs font-medium text-slate-700 uppercase tracking-wider">Faculty Gradebook Lockdown Oversight</div>' +
-              '<button type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-medium hover:bg-rose-700 cursor-pointer shadow-xs" onclick="window.SYS_MGMT.saveMock(\'All gradebooks locked.\')">Lock All Sections</button>' +
+              '<button type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-medium  cursor-pointer shadow-xs" onclick="window.SYS_MGMT.saveMock(\'All gradebooks locked.\')">Lock All Sections</button>' +
             '</div>' +
             '<div class="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-x-auto">' +
               '<table class="w-full min-w-[640px] text-left border-collapse">' +
@@ -346,7 +346,7 @@
           '<div class="space-y-4">' +
             '<div class="bg-white border border-slate-200 rounded-xl p-3 shadow-2xs flex items-center justify-between">' +
               '<div class="text-xs font-medium text-slate-700 uppercase tracking-wider">Accredited Curriculum Frameworks</div>' +
-              '<button type="button" class="px-3 py-1.5 rounded-lg bg-[#176B45] text-white text-xs font-medium hover:bg-[#125638] cursor-pointer shadow-xs">+ Define Framework</button>' +
+              '<button type="button" class="px-3 py-1.5 rounded-lg bg-[#176B45] text-white text-xs font-medium  cursor-pointer shadow-xs">+ Define Framework</button>' +
             '</div>' +
             '<div class="grid grid-cols-1 md:grid-cols-3 gap-3">' + cards + '</div>' +
           '</div>';
@@ -362,7 +362,7 @@
       .then(function (res) {
         var items = res.data || [];
         var rows = items.map(function (d) {
-          return '<tr class="border-b border-slate-100 hover:bg-slate-50/60">' +
+          return '<tr class="border-b border-slate-100 ">' +
             '<td class="py-3 px-3 font-mono text-xs text-slate-700 font-medium">' + esc(d.id) + '</td>' +
             '<td class="py-3 px-3 text-xs font-medium text-slate-800">' + esc(d.curriculumId) + '</td>' +
             '<td class="py-3 px-3 text-xs text-slate-700">' + esc(d.grade) + '</td>' +
@@ -376,7 +376,7 @@
           '<div class="space-y-4">' +
             '<div class="bg-white border border-slate-200 rounded-xl p-3 shadow-2xs flex items-center justify-between">' +
               '<div class="text-xs font-medium text-slate-700 uppercase tracking-wider">Curriculum Syllabus Design &amp; Hour Mapping</div>' +
-              '<button type="button" class="px-3 py-1.5 rounded-lg bg-[#176B45] text-white text-xs font-medium hover:bg-[#125638] cursor-pointer shadow-xs">+ Design New Syllabus</button>' +
+              '<button type="button" class="px-3 py-1.5 rounded-lg bg-[#176B45] text-white text-xs font-medium  cursor-pointer shadow-xs">+ Design New Syllabus</button>' +
             '</div>' +
             '<div class="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-x-auto">' +
               '<table class="w-full min-w-[640px] text-left border-collapse">' +
@@ -399,7 +399,7 @@
       .then(function (res) {
         var items = res.data || [];
         var rows = items.map(function (c) {
-          return '<tr class="border-b border-slate-100 hover:bg-slate-50/60">' +
+          return '<tr class="border-b border-slate-100 ">' +
             '<td class="py-3 px-3 font-mono text-xs text-slate-700 font-medium">' + esc(c.classCode) + '</td>' +
             '<td class="py-3 px-3 text-xs font-medium text-slate-800">' + esc(c.name) + '</td>' +
             '<td class="py-3 px-3 text-xs text-slate-700">' + esc(c.room) + '</td>' +
@@ -413,7 +413,7 @@
           '<div class="space-y-4">' +
             '<div class="bg-white border border-slate-200 rounded-xl p-3 shadow-2xs flex items-center justify-between">' +
               '<div class="text-xs font-medium text-slate-700 uppercase tracking-wider">Declared Class Cohorts (AY 2025–26)</div>' +
-              '<button type="button" class="px-3 py-1.5 rounded-lg bg-[#176B45] text-white text-xs font-medium hover:bg-[#125638] cursor-pointer shadow-xs">+ Declare New Class</button>' +
+              '<button type="button" class="px-3 py-1.5 rounded-lg bg-[#176B45] text-white text-xs font-medium  cursor-pointer shadow-xs">+ Declare New Class</button>' +
             '</div>' +
             '<div class="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-x-auto">' +
               '<table class="w-full min-w-[640px] text-left border-collapse">' +
@@ -438,7 +438,7 @@
         var rows = items.map(function (t) {
           var badge = t.transitionStatus === 'completed' ? '<span class="px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Finalized</span>' :
                                                            '<span class="px-2 py-0.5 rounded text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200">Pending Finals</span>';
-          return '<tr class="border-b border-slate-100 hover:bg-slate-50/60">' +
+          return '<tr class="border-b border-slate-100 ">' +
             '<td class="py-3 px-3 text-xs font-medium text-slate-800">' + esc(t.cohort) + '</td>' +
             '<td class="py-3 px-3 text-xs font-medium text-[#176B45]">' + esc(t.destination) + '</td>' +
             '<td class="py-3 px-3 text-xs text-slate-700">' + t.totalStudents + ' Students</td>' +
@@ -452,7 +452,7 @@
           '<div class="space-y-4">' +
             '<div class="bg-white border border-slate-200 rounded-xl p-3 shadow-2xs flex items-center justify-between">' +
               '<div class="text-xs font-medium text-slate-700 uppercase tracking-wider">Annual Student Transition &amp; Promotion Batches</div>' +
-              '<button type="button" class="px-3 py-1.5 rounded-lg bg-[#176B45] text-white text-xs font-medium hover:bg-[#125638] cursor-pointer shadow-xs" onclick="window.SYS_MGMT.saveMock(\'Transition batch simulated.\')">Run Promotion Audit</button>' +
+              '<button type="button" class="px-3 py-1.5 rounded-lg bg-[#176B45] text-white text-xs font-medium  cursor-pointer shadow-xs" onclick="window.SYS_MGMT.saveMock(\'Transition batch simulated.\')">Run Promotion Audit</button>' +
             '</div>' +
             '<div class="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-x-auto">' +
               '<table class="w-full min-w-[640px] text-left border-collapse">' +
@@ -475,7 +475,7 @@
       .then(function (res) {
         var items = res.data || [];
         var rows = items.map(function (t) {
-          return '<tr class="border-b border-slate-100 hover:bg-slate-50/60">' +
+          return '<tr class="border-b border-slate-100 ">' +
             '<td class="py-3 px-3 font-mono text-xs text-slate-700 font-medium">' + esc(t.id) + '</td>' +
             '<td class="py-3 px-3 text-xs font-medium text-slate-800">' + esc(t.staffName) + '</td>' +
             '<td class="py-3 px-3 text-xs text-slate-700">' + esc(t.role) + '</td>' +
@@ -489,7 +489,7 @@
           '<div class="space-y-4">' +
             '<div class="bg-white border border-slate-200 rounded-xl p-3 shadow-2xs flex items-center justify-between">' +
               '<div class="text-xs font-medium text-slate-700 uppercase tracking-wider">Campus Technicians &amp; Invigilator Duty Allocations</div>' +
-              '<button type="button" class="px-3 py-1.5 rounded-lg bg-[#176B45] text-white text-xs font-medium hover:bg-[#125638] cursor-pointer shadow-xs">+ Assign Technician</button>' +
+              '<button type="button" class="px-3 py-1.5 rounded-lg bg-[#176B45] text-white text-xs font-medium  cursor-pointer shadow-xs">+ Assign Technician</button>' +
             '</div>' +
             '<div class="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-x-auto">' +
               '<table class="w-full min-w-[640px] text-left border-collapse">' +
@@ -529,7 +529,7 @@
           '<div class="space-y-4">' +
             '<div class="bg-white border border-slate-200 rounded-xl p-3 shadow-2xs flex items-center justify-between">' +
               '<div class="text-xs font-medium text-slate-700 uppercase tracking-wider">Access Control Groups &amp; RBAC Matrix</div>' +
-              '<button type="button" class="px-3 py-1.5 rounded-lg bg-[#176B45] text-white text-xs font-medium hover:bg-[#125638] cursor-pointer shadow-xs">+ Create Role Group</button>' +
+              '<button type="button" class="px-3 py-1.5 rounded-lg bg-[#176B45] text-white text-xs font-medium  cursor-pointer shadow-xs">+ Create Role Group</button>' +
             '</div>' +
             '<div class="grid grid-cols-1 md:grid-cols-3 gap-3">' + cards + '</div>' +
           '</div>';
@@ -546,7 +546,7 @@
       .then(function (res) {
         var items = res.data || [];
         var rows = items.map(function (a) {
-          return '<tr class="border-b border-slate-100 hover:bg-slate-50/60">' +
+          return '<tr class="border-b border-slate-100 ">' +
             '<td class="py-3 px-3 font-mono text-xs text-slate-700 font-medium">' + esc(a.id) + '</td>' +
             '<td class="py-3 px-3 text-xs font-medium text-slate-800">' + esc(a.name) + '</td>' +
             '<td class="py-3 px-3 text-xs font-mono text-slate-600">' + esc(a.username) + '</td>' +
@@ -554,7 +554,7 @@
             '<td class="py-3 px-3"><span class="inline-flex items-center gap-1.5 text-xs text-slate-700 font-normal"><span class="w-1.5 h-1.5 rounded-full bg-[#176B45]"></span>Active</span></td>' +
             '<td class="py-3 px-3 text-xs font-mono text-slate-400">' + esc(a.lastLogin) + '</td>' +
             '<td class="py-3 px-3 text-right">' +
-              '<button type="button" class="text-xs text-[#176B45] hover:underline font-medium cursor-pointer" onclick="window.SYS_MGMT.saveMock(\'Password reset sent to ' + esc(a.username) + '\')">Reset Password</button>' +
+              '<button type="button" class="text-xs text-[#176B45]  font-medium cursor-pointer" onclick="window.SYS_MGMT.saveMock(\'Password reset sent to ' + esc(a.username) + '\')">Reset Password</button>' +
             '</td>' +
           '</tr>';
         }).join('');
@@ -563,7 +563,7 @@
           '<div class="space-y-4">' +
             '<div class="bg-white border border-slate-200 rounded-xl p-3 shadow-2xs flex items-center justify-between">' +
               '<div class="text-xs font-medium text-slate-700 uppercase tracking-wider">' + esc(titleLabel) + ' Directory</div>' +
-              '<button type="button" class="px-3 py-1.5 rounded-lg bg-[#176B45] text-white text-xs font-medium hover:bg-[#125638] cursor-pointer shadow-xs">+ Add Account</button>' +
+              '<button type="button" class="px-3 py-1.5 rounded-lg bg-[#176B45] text-white text-xs font-medium  cursor-pointer shadow-xs">+ Add Account</button>' +
             '</div>' +
             '<div class="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-x-auto">' +
               '<table class="w-full min-w-[640px] text-left border-collapse">' +
@@ -604,7 +604,7 @@
                 '</div>' +
               '</div>' +
               '<div class="pt-3 border-t border-slate-100 flex justify-end">' +
-                '<button type="button" class="px-4 py-2 rounded-lg bg-[#176B45] text-white hover:bg-[#125638] text-xs font-medium cursor-pointer" onclick="window.SYS_MGMT.saveMock(\'Schedule updated.\')">Save Schedule Config</button>' +
+                '<button type="button" class="px-4 py-2 rounded-lg bg-[#176B45] text-white  text-xs font-medium cursor-pointer" onclick="window.SYS_MGMT.saveMock(\'Schedule updated.\')">Save Schedule Config</button>' +
               '</div>' +
             '</div>' +
           '</div>';
@@ -642,8 +642,8 @@
                 '</div>' +
               '</div>' +
               '<div class="pt-3 border-t border-slate-100 flex justify-end gap-2">' +
-                '<button type="button" class="px-3.5 py-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-medium cursor-pointer" onclick="window.SYS_MGMT.saveMock(\'Full database snapshot triggered.\')">Trigger Database Backup</button>' +
-                '<button type="button" class="px-4 py-2 rounded-lg bg-[#176B45] text-white hover:bg-[#125638] text-xs font-medium cursor-pointer" onclick="window.SYS_MGMT.saveMock(\'General settings saved.\')">Save Preferences</button>' +
+                '<button type="button" class="px-3.5 py-2 rounded-lg border border-slate-200 text-slate-700  text-xs font-medium cursor-pointer" onclick="window.SYS_MGMT.saveMock(\'Full database snapshot triggered.\')">Trigger Database Backup</button>' +
+                '<button type="button" class="px-4 py-2 rounded-lg bg-[#176B45] text-white  text-xs font-medium cursor-pointer" onclick="window.SYS_MGMT.saveMock(\'General settings saved.\')">Save Preferences</button>' +
               '</div>' +
             '</div>' +
           '</div>';

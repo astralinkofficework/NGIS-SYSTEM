@@ -8,7 +8,6 @@
   var ACTIVE_STUDENT_ID = '2026-STD-0142';
   var TABS = [
     { key: 'personal', tab: 'pf2TabPersonal', pane: 'pf2PanePersonal' },
-    { key: 'academic', tab: 'pf2TabAcademic', pane: 'pf2PaneAcademic' },
     { key: 'activity', tab: 'pf2TabActivity', pane: 'pf2PaneActivity' }
   ];
 

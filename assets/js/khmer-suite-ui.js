@@ -344,7 +344,7 @@
       tabs.map(function (t) {
         var active = local.dataTab === t.id;
         return '<button class="ks-sheet-tab whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl text-xs font-medium transition-all ' +
-          (active ? 'bg-primary-container text-white shadow-xs' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container') + '" ' +
+          (active ? 'bg-primary-container text-white shadow-xs' : 'text-on-surface-variant  ') + '" ' +
           'data-act="set-datatab" data-id="' + t.id + '">' +
           '<span class="flex items-center gap-1.5">' +
             '<span class="material-symbols-outlined text-[16px]">' + t.icon + '</span>' +
@@ -628,7 +628,7 @@
             '</p>' +
           '</div>' +
           '<div class="flex items-center gap-2 flex-wrap">' +
-            '<a href="' + ROLE + '-teacher-class-assignment.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-forest-800 hover:bg-forest-900 text-white font-label-md text-label-md shadow-xs transition-all font-medium">' +
+            '<a href="' + ROLE + '-teacher-class-assignment.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-forest-800  text-white font-label-md text-label-md shadow-xs transition-all font-medium">' +
               '<span>Proceed to Step 2 (Teacher Assignment)</span>' +
               '<span class="material-symbols-outlined text-[16px]">arrow_forward</span>' +
             '</a>' +
@@ -799,12 +799,12 @@
       var isActive = (cls.id === curClass.id);
       var cardStyle = isActive
         ? 'border-emerald-500/40 bg-emerald-50/50 text-emerald-900 shadow-2xs'
-        : 'border-slate-100 bg-white hover:border-slate-300 hover:bg-slate-50/60';
+        : 'border-slate-100 bg-white  ';
 
       return '<button type="button" class="w-full text-left p-3 rounded-xl border transition-all flex items-center justify-between group cursor-pointer cohort-item ' + cardStyle + '" data-act="select-wizard-class" data-cid="' + esc(cls.id) + '" data-search="' + esc(cDisp.toLowerCase() + ' ' + (cls.display || '').toLowerCase() + ' ' + (cIsAfternoon ? 'afternoon' : 'morning')) + '">' +
         '<div class="flex flex-col min-w-0 pr-2">' +
           '<div class="flex items-center gap-2">' +
-            '<span class="font-medium text-[14px] ' + (isActive ? 'text-primary' : 'text-on-surface group-hover:text-primary') + '">' + esc(cDisp) + '</span>' +
+            '<span class="font-medium text-[14px] ' + (isActive ? 'text-primary' : 'text-on-surface ') + '">' + esc(cDisp) + '</span>' +
             '<span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-surface-container text-on-surface-variant">' + esc(cShiftLabel) + '</span>' +
           '</div>' +
           '<span class="text-[11px] text-outline font-normal mt-0.5">' + (cls.days || 6) + ' Days · ' + cHours + '/30 hrs</span>' +
@@ -836,7 +836,7 @@
         statusBadge = '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-medium">' + tAssigned + '/' + tTarget + 'h (Overload)</span>';
       }
 
-      return '<tr class="hover:bg-slate-50/50 transition-colors border-b border-slate-100 last:border-0">' +
+      return '<tr class=" transition-colors border-b border-slate-100 last:border-0">' +
         '<td class="py-3 px-3.5 text-center text-slate-400 font-medium text-xs">' + rowNum + '</td>' +
         '<td class="py-3 px-3.5">' +
           '<div class="flex items-center gap-2.5">' +
@@ -862,10 +862,10 @@
         '</td>' +
         '<td class="py-3 px-3 text-center">' +
           '<div class="flex items-center justify-center gap-1">' +
-            '<button type="button" class="p-1.5 rounded-lg text-outline hover:text-primary hover:bg-surface-container transition-colors cursor-pointer" data-act="prompt-change-instructor" data-cid="' + esc(curClass.id) + '" data-sid="' + esc(a.subject_id) + '" data-tid="' + esc(a.teacher_id) + '" title="Change Educator">' +
+            '<button type="button" class="p-1.5 rounded-lg text-outline   transition-colors cursor-pointer" data-act="prompt-change-instructor" data-cid="' + esc(curClass.id) + '" data-sid="' + esc(a.subject_id) + '" data-tid="' + esc(a.teacher_id) + '" title="Change Educator">' +
               '<span class="material-symbols-outlined text-[16px]">sync_alt</span>' +
             '</button>' +
-            '<button type="button" class="p-1.5 rounded-lg text-outline hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer" data-act="clear-assignment" data-cid="' + esc(curClass.id) + '" data-sid="' + esc(a.subject_id) + '" title="Remove Allocation">' +
+            '<button type="button" class="p-1.5 rounded-lg text-outline   transition-colors cursor-pointer" data-act="clear-assignment" data-cid="' + esc(curClass.id) + '" data-sid="' + esc(a.subject_id) + '" title="Remove Allocation">' +
               '<span class="material-symbols-outlined text-[16px]">delete</span>' +
             '</button>' +
           '</div>' +
@@ -897,7 +897,7 @@
         remainText = '<span class="text-secondary font-medium">Remaining: ' + tRemaining + 'h</span>';
       }
 
-      return '<div class="faculty-card p-3.5 rounded-xl bg-white border border-slate-200/60 hover:border-emerald-300 hover:bg-emerald-50/20 transition-all flex flex-col gap-2.5 shadow-2xs" data-name="' + esc((tName + ' ' + tc.name_kh + ' ' + tc.code + ' ' + (tc.specialization || '')).toLowerCase()) + '">' +
+      return '<div class="faculty-card p-3.5 rounded-xl bg-white border border-slate-200/60   transition-all flex flex-col gap-2.5 shadow-2xs" data-name="' + esc((tName + ' ' + tc.name_kh + ' ' + tc.code + ' ' + (tc.specialization || '')).toLowerCase()) + '">' +
         '<div class="flex items-center justify-between">' +
           '<div class="flex items-center gap-2.5 min-w-0 pr-2">' +
             '<div class="w-7 h-7 rounded-lg ' + theme.lightBg + ' ' + theme.text + ' font-medium text-[11px] flex items-center justify-center shrink-0 border border-slate-200/50">' +
@@ -927,7 +927,7 @@
           '<div class="flex items-center gap-2 text-xs text-slate-500 font-normal mb-1.5">' +
             '<span>Academics</span>' +
             '<span class="text-slate-300">/</span>' +
-            '<a href="' + ROLE + '-timetables.html" class="hover:text-primary transition-colors">Timetable Management</a>' +
+            '<a href="' + ROLE + '-timetables.html" class=" transition-colors">Timetable Management</a>' +
             '<span class="text-slate-300">/</span>' +
             '<span class="text-slate-700 font-medium">Teacher Assignment</span>' +
           '</div>' +
@@ -945,19 +945,19 @@
           '</div>' +
         '</div>' +
         '<div class="flex items-center flex-wrap gap-2.5 shrink-0">' +
-          '<a href="' + ROLE + '-timetables.html" class="inline-flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg text-xs font-medium transition-colors shadow-xs">' +
+          '<a href="' + ROLE + '-timetables.html" class="inline-flex items-center gap-1.5 px-3 py-2 bg-white  text-slate-700 border border-slate-200 rounded-lg text-xs font-medium transition-colors shadow-xs">' +
             '<span class="material-symbols-outlined text-[16px] text-slate-500">calendar_view_week</span>' +
             '<span>Timetables Matrix</span>' +
           '</a>' +
-          '<a href="' + ROLE + '-timetable-builder.html" class="inline-flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg text-xs font-medium transition-colors shadow-xs">' +
+          '<a href="' + ROLE + '-timetable-builder.html" class="inline-flex items-center gap-1.5 px-3 py-2 bg-white  text-slate-700 border border-slate-200 rounded-lg text-xs font-medium transition-colors shadow-xs">' +
             '<span class="material-symbols-outlined text-[16px] text-slate-500">grid_view</span>' +
             '<span>Timetable Builder</span>' +
           '</a>' +
-          '<button type="button" class="inline-flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg text-xs font-medium transition-colors shadow-xs cursor-pointer" data-act="wizard-print">' +
+          '<button type="button" class="inline-flex items-center gap-1.5 px-3 py-2 bg-white  text-slate-700 border border-slate-200 rounded-lg text-xs font-medium transition-colors shadow-xs cursor-pointer" data-act="wizard-print">' +
             '<span class="material-symbols-outlined text-[16px] text-slate-500">print</span>' +
             '<span>Print Sheet</span>' +
           '</button>' +
-          '<button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#176B45] hover:bg-[#14532D] text-white rounded-lg text-xs font-medium transition-all shadow-xs cursor-pointer" data-act="wizard-save">' +
+          '<button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#176B45]  text-white rounded-lg text-xs font-medium transition-all shadow-xs cursor-pointer" data-act="wizard-save">' +
             '<span class="material-symbols-outlined text-[16px]">save</span>' +
             '<span>Save Changes</span>' +
           '</button>' +
@@ -966,19 +966,19 @@
 
       // Mobile Tab Switcher (Visible on < xl)
       '<div class="flex xl:hidden bg-slate-100 p-1.5 rounded-xl border border-slate-200/80 mb-2">' +
-        '<button type="button" class="flex-1 py-2.5 text-center text-xs font-medium rounded-lg transition-all ' + (mobileTab === 'cohorts' ? 'bg-white text-emerald-800 shadow-xs border border-slate-200/60' : 'text-slate-600 hover:text-slate-900') + '" data-act="wizard-mobile-tab" data-tab="cohorts">' +
+        '<button type="button" class="flex-1 py-2.5 text-center text-xs font-medium rounded-lg transition-all ' + (mobileTab === 'cohorts' ? 'bg-white text-emerald-800 shadow-xs border border-slate-200/60' : 'text-slate-600 ') + '" data-act="wizard-mobile-tab" data-tab="cohorts">' +
           '<span class="flex items-center justify-center gap-1.5">' +
             '<span class="material-symbols-outlined text-[16px]">view_timeline</span>' +
             '<span>Cohorts (' + classes.length + ')</span>' +
           '</span>' +
         '</button>' +
-        '<button type="button" class="flex-1 py-2.5 text-center text-xs font-medium rounded-lg transition-all ' + (mobileTab === 'matrix' ? 'bg-white text-emerald-800 shadow-xs border border-slate-200/60' : 'text-slate-600 hover:text-slate-900') + '" data-act="wizard-mobile-tab" data-tab="matrix">' +
+        '<button type="button" class="flex-1 py-2.5 text-center text-xs font-medium rounded-lg transition-all ' + (mobileTab === 'matrix' ? 'bg-white text-emerald-800 shadow-xs border border-slate-200/60' : 'text-slate-600 ') + '" data-act="wizard-mobile-tab" data-tab="matrix">' +
           '<span class="flex items-center justify-center gap-1.5">' +
             '<span class="material-symbols-outlined text-[16px]">grid_view</span>' +
             '<span>' + esc(classDisplay) + ' (' + classAssignments.length + ')</span>' +
           '</span>' +
         '</button>' +
-        '<button type="button" class="flex-1 py-2.5 text-center text-xs font-medium rounded-lg transition-all ' + (mobileTab === 'faculty' ? 'bg-white text-emerald-800 shadow-xs border border-slate-200/60' : 'text-slate-600 hover:text-slate-900') + '" data-act="wizard-mobile-tab" data-tab="faculty">' +
+        '<button type="button" class="flex-1 py-2.5 text-center text-xs font-medium rounded-lg transition-all ' + (mobileTab === 'faculty' ? 'bg-white text-emerald-800 shadow-xs border border-slate-200/60' : 'text-slate-600 ') + '" data-act="wizard-mobile-tab" data-tab="faculty">' +
           '<span class="flex items-center justify-center gap-1.5">' +
             '<span class="material-symbols-outlined text-[16px]">badge</span>' +
             '<span>Faculty (' + teachers.length + ')</span>' +
@@ -1002,13 +1002,13 @@
               '</div>' +
               '<div class="relative w-full">' +
                 '<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[18px] pointer-events-none">search</span>' +
-                '<input id="cohortSearchInput" class="w-full pl-10 pr-3.5 py-2.5 bg-slate-50/70 hover:bg-slate-50 focus:bg-white border border-slate-200/70 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl text-xs font-normal text-slate-800 placeholder:text-slate-400 transition-all outline-none" placeholder="Search class (e.g. 8A, 9B)..." type="text">' +
+                '<input id="cohortSearchInput" class="w-full pl-10 pr-3.5 py-2.5 bg-slate-50/70  focus:bg-white border border-slate-200/70 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl text-xs font-normal text-slate-800 placeholder:text-slate-400 transition-all outline-none" placeholder="Search class (e.g. 8A, 9B)..." type="text">' +
               '</div>' +
               '<div id="cohortCardsList" class="flex flex-col gap-2 max-h-[calc(100vh-325px)] min-h-[280px] overflow-y-auto pr-1">' +
                 cohortCardsHtml +
               '</div>' +
               '<div class="pt-2 border-t border-slate-100">' +
-                '<button type="button" class="w-full py-2.5 px-3 rounded-xl border border-dashed border-emerald-600/30 hover:border-emerald-600 bg-emerald-50/30 hover:bg-emerald-50 text-emerald-800 font-medium text-[12px] flex items-center justify-center gap-2 transition-all cursor-pointer" data-act="open-assign-modal" data-cid="' + esc(curClass.id) + '">' +
+                '<button type="button" class="w-full py-2.5 px-3 rounded-xl border border-dashed border-emerald-600/30  bg-emerald-50/30  text-emerald-800 font-medium text-[12px] flex items-center justify-center gap-2 transition-all cursor-pointer" data-act="open-assign-modal" data-cid="' + esc(curClass.id) + '">' +
                   '<span class="material-symbols-outlined text-[18px]">add_circle</span>' +
                   '<span>Add Subject Allocation</span>' +
                 '</button>' +
@@ -1040,7 +1040,7 @@
                     '<span class="material-symbols-outlined text-[16px] text-emerald-700">' + shiftIcon + '</span>' +
                     '<span>' + esc(shiftShort) + ' · ' + schoolDays + ' Days</span>' +
                   '</span>' +
-                  '<button type="button" class="px-3.5 py-1.5 rounded-xl bg-[#176B45] hover:bg-[#14532D] text-white text-xs font-medium flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer" data-act="open-assign-modal" data-cid="' + esc(curClass.id) + '">' +
+                  '<button type="button" class="px-3.5 py-1.5 rounded-xl bg-[#176B45]  text-white text-xs font-medium flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer" data-act="open-assign-modal" data-cid="' + esc(curClass.id) + '">' +
                     '<span class="material-symbols-outlined text-[16px]">add</span>' +
                     '<span>Assign</span>' +
                   '</button>' +
@@ -1105,7 +1105,7 @@
                 '</table>' +
                 (classAssignments.length > 6 ? (
                   '<div class="py-2.5 px-4 bg-slate-50/70 border-t border-slate-200/60 flex items-center justify-center">' +
-                    '<button type="button" class="text-xs font-medium text-[#176B45] hover:text-[#14532D] flex items-center gap-1.5 transition-colors cursor-pointer py-1.5 px-3 rounded-lg hover:bg-emerald-50/60" data-act="toggle-class-setup-rows">' +
+                    '<button type="button" class="text-xs font-medium text-[#176B45]  flex items-center gap-1.5 transition-colors cursor-pointer py-1.5 px-3 rounded-lg " data-act="toggle-class-setup-rows">' +
                       '<span>' + (isClassSetupExp ? 'Show Less (Showing all ' + classAssignments.length + ' allocations)' : 'Show More (' + (classAssignments.length - 6) + ' more allocations)') + '</span>' +
                       '<span class="material-symbols-outlined text-[16px]">' + (isClassSetupExp ? 'expand_less' : 'expand_more') + '</span>' +
                     '</button>' +
@@ -1115,7 +1115,7 @@
 
               // Table Footer Toolbar
               '<div class="flex flex-wrap items-center justify-between gap-4 pt-1">' +
-                '<button type="button" class="px-4 py-2 bg-[#176B45] hover:bg-[#14532D] text-white font-medium text-[13px] rounded-xl flex items-center gap-2 shadow-xs transition-all cursor-pointer" data-act="open-assign-modal" data-cid="' + esc(curClass.id) + '">' +
+                '<button type="button" class="px-4 py-2 bg-[#176B45]  text-white font-medium text-[13px] rounded-xl flex items-center gap-2 shadow-xs transition-all cursor-pointer" data-act="open-assign-modal" data-cid="' + esc(curClass.id) + '">' +
                   '<span class="material-symbols-outlined text-[18px]">add_circle</span>' +
                   '<span>Add Subject Allocation</span>' +
                 '</button>' +
@@ -1141,7 +1141,7 @@
               '</div>' +
               '<div class="relative w-full">' +
                 '<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[18px] pointer-events-none">person_search</span>' +
-                '<input id="facultySearchInput" class="w-full pl-10 pr-3.5 py-2.5 bg-slate-50/70 hover:bg-slate-50 focus:bg-white border border-slate-200/70 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl text-xs font-normal text-slate-800 placeholder:text-slate-400 transition-all outline-none" placeholder="Filter teacher by name or code..." type="text">' +
+                '<input id="facultySearchInput" class="w-full pl-10 pr-3.5 py-2.5 bg-slate-50/70  focus:bg-white border border-slate-200/70 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl text-xs font-normal text-slate-800 placeholder:text-slate-400 transition-all outline-none" placeholder="Filter teacher by name or code..." type="text">' +
               '</div>' +
               '<div id="facultyCardsList" class="flex flex-col gap-2 max-h-[calc(100vh-325px)] min-h-[280px] overflow-y-auto pr-1">' +
                 facultyCardsHtml +
@@ -1298,7 +1298,7 @@
         var chipLabel = clDisplay + ' · ' + (subjName === 'Khmer Literature' ? 'Khmer' : subjName) + ' · ' + tchrCode;
 
         return '<button class="ks-lesson-chip group px-3 py-1.5 rounded-lg flex items-center gap-1.5 cursor-grab active:cursor-grabbing transition-all select-none ' +
-          (isSel ? 'ring-2 ring-emerald-600 shadow-sm is-selected' : 'hover:brightness-95') + '" ' +
+          (isSel ? 'ring-2 ring-emerald-600 shadow-sm is-selected' : '') + '" ' +
           'style="background:' + color + '; color:#111827;" ' +
           'data-act="chip" data-id="' + esc(c.id) + '" draggable="true" data-drag-chip="' + esc(c.id) + '" ' +
           'title="' + esc(chipLabel + ' · ' + c.count + ' periods remaining') + '">' +
@@ -1335,17 +1335,17 @@
             '<!-- View Selector Tabs -->' +
             '<div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70 shrink-0">' +
               '<button class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all ' +
-                (!isTeacherView && !isSchoolView ? 'bg-white text-slate-900 shadow-xs border border-slate-200/80' : 'text-slate-600 hover:text-slate-900') + '" ' +
+                (!isTeacherView && !isSchoolView ? 'bg-white text-slate-900 shadow-xs border border-slate-200/80' : 'text-slate-600 ') + '" ' +
                 'data-act="set-view-mode" data-id="class">' +
                 'Class View' +
               '</button>' +
               '<button class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all ' +
-                (isTeacherView ? 'bg-white text-slate-900 shadow-xs border border-slate-200/80' : 'text-slate-600 hover:text-slate-900') + '" ' +
+                (isTeacherView ? 'bg-white text-slate-900 shadow-xs border border-slate-200/80' : 'text-slate-600 ') + '" ' +
                 'data-act="set-view-mode" data-id="teacher">' +
                 'Teacher View' +
               '</button>' +
               '<button class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all ' +
-                (isSchoolView ? 'bg-white text-slate-900 shadow-xs border border-slate-200/80' : 'text-slate-600 hover:text-slate-900') + '" ' +
+                (isSchoolView ? 'bg-white text-slate-900 shadow-xs border border-slate-200/80' : 'text-slate-600 ') + '" ' +
                 'data-act="set-view-mode" data-id="school">' +
                 'Overview' +
               '</button>' +
@@ -1415,7 +1415,7 @@
 
             '<!-- Conflict Chip -->' +
             '<button type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium shrink-0 cursor-pointer ' +
-              (conflictsCount ? 'bg-red-50 border border-red-200 text-red-700 hover:bg-red-100' : 'bg-emerald-50 border border-emerald-200/60 text-emerald-800') + '" ' +
+              (conflictsCount ? 'bg-red-50 border border-red-200 text-red-700 ' : 'bg-emerald-50 border border-emerald-200/60 text-emerald-800') + '" ' +
               'data-act="conflicts" title="Review timetable conflicts">' +
               '<span class="material-symbols-outlined text-[14px]">' + (conflictsCount ? 'error' : 'check_circle') + '</span>' +
               '<span>' + (conflictsCount ? conflictsCount + ' conflicts' : 'Zero conflicts') + '</span>' +
@@ -1426,46 +1426,46 @@
           '<div class="ks-builder-toolbar-actions flex items-center gap-2 flex-wrap">' +
             '<!-- Undo & Redo -->' +
             '<div class="inline-flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200/70">' +
-              '<button class="p-1.5 sm:p-2 text-slate-600 hover:text-slate-900 hover:bg-white rounded-lg transition-colors disabled:opacity-30 cursor-pointer" data-act="undo" ' + (undoDepth ? '' : 'disabled') + ' title="Undo (Ctrl+Z)">' +
+              '<button class="p-1.5 sm:p-2 text-slate-600   rounded-lg transition-colors disabled:opacity-30 cursor-pointer" data-act="undo" ' + (undoDepth ? '' : 'disabled') + ' title="Undo (Ctrl+Z)">' +
                 '<span class="material-symbols-outlined text-[18px]">undo</span>' +
               '</button>' +
-              '<button class="p-1.5 sm:p-2 text-slate-600 hover:text-slate-900 hover:bg-white rounded-lg transition-colors disabled:opacity-30 cursor-pointer" data-act="redo" ' + (redoDepth ? '' : 'disabled') + ' title="Redo (Ctrl+Y)">' +
+              '<button class="p-1.5 sm:p-2 text-slate-600   rounded-lg transition-colors disabled:opacity-30 cursor-pointer" data-act="redo" ' + (redoDepth ? '' : 'disabled') + ' title="Redo (Ctrl+Y)">' +
                 '<span class="material-symbols-outlined text-[18px]">redo</span>' +
               '</button>' +
             '</div>' +
 
             '<!-- Save Draft -->' +
-            '<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 text-xs font-medium transition-colors shadow-xs cursor-pointer" data-act="save-draft" title="Save Draft (Persists to Server)">' +
+            '<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 bg-white  text-xs font-medium transition-colors shadow-xs cursor-pointer" data-act="save-draft" title="Save Draft (Persists to Server)">' +
               '<span class="material-symbols-outlined text-[16px] text-slate-500">save</span>' +
               '<span>Save Draft</span>' +
             '</button>' +
 
             '<!-- Preview -->' +
             '<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-colors shadow-xs cursor-pointer ' +
-              (local.preview ? 'bg-slate-900 border-slate-900 text-white' : 'border-slate-200 text-slate-700 bg-white hover:bg-slate-50') + '" data-act="preview-toggle" title="' + (local.preview ? 'Exit read-only preview' : 'Preview the draft as read-only') + '">' +
+              (local.preview ? 'bg-slate-900 border-slate-900 text-white' : 'border-slate-200 text-slate-700 bg-white ') + '" data-act="preview-toggle" title="' + (local.preview ? 'Exit read-only preview' : 'Preview the draft as read-only') + '">' +
               '<span class="material-symbols-outlined text-[16px] ' + (local.preview ? 'text-white' : 'text-slate-500') + '">visibility</span>' +
               '<span>' + (local.preview ? 'Exit Preview' : 'Preview') + '</span>' +
             '</button>' +
 
             '<!-- Compare Draft vs Published -->' +
-            '<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 text-xs font-medium transition-colors shadow-xs cursor-pointer" data-act="compare-publication" title="Compare draft changes against the published version">' +
+            '<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 bg-white  text-xs font-medium transition-colors shadow-xs cursor-pointer" data-act="compare-publication" title="Compare draft changes against the published version">' +
               '<span class="material-symbols-outlined text-[16px] text-slate-500">difference</span>' +
               '<span>Compare</span>' +
             '</button>' +
 
             '<!-- Publication History -->' +
-            '<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 text-xs font-medium transition-colors shadow-xs cursor-pointer" data-act="publication-history" title="Publication history & restore">' +
+            '<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 bg-white  text-xs font-medium transition-colors shadow-xs cursor-pointer" data-act="publication-history" title="Publication history & restore">' +
               '<span class="material-symbols-outlined text-[16px] text-slate-500">history</span>' +
               '<span>History</span>' +
             '</button>' +
 
             '<!-- Action: Submit for Approval (Principal) vs Publish Timetable (Admin) -->' +
             (ROLE === 'principal'
-              ? ('<button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#176B45] text-white hover:bg-[#14532D] text-xs font-medium transition-all shadow-xs cursor-pointer" data-act="open-submit-approval-modal" title="Submit completed timetable draft for Administration approval">' +
+              ? ('<button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#176B45] text-white  text-xs font-medium transition-all shadow-xs cursor-pointer" data-act="open-submit-approval-modal" title="Submit completed timetable draft for Administration approval">' +
                   '<span class="material-symbols-outlined text-[16px]">send</span>' +
                   '<span>Submit for Approval</span>' +
                 '</button>')
-              : ('<button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#176B45] text-white hover:bg-[#14532D] text-xs font-medium transition-all shadow-xs cursor-pointer" data-act="open-publish-modal" title="Publish official schedule to teacher and student portals">' +
+              : ('<button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#176B45] text-white  text-xs font-medium transition-all shadow-xs cursor-pointer" data-act="open-publish-modal" title="Publish official schedule to teacher and student portals">' +
                   '<span class="material-symbols-outlined text-[16px]">rocket_launch</span>' +
                   '<span>Publish Timetable</span>' +
                 '</button>')
@@ -1480,7 +1480,7 @@
               state.classes.map(function (c) {
                 var isSel = (c.id === curClass.id);
                 return '<button class="px-3 py-1 rounded-full text-xs font-medium shrink-0 transition-colors cursor-pointer ' +
-                  (isSel ? 'bg-[#176B45] text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200') + '" ' +
+                  (isSel ? 'bg-[#176B45] text-white shadow-xs' : 'bg-slate-100 text-slate-700 ') + '" ' +
                   'data-act="set-class-cohort" data-id="' + esc(c.id) + '">' +
                   esc(D.toEnClass(c.display || c.id)) +
                 '</button>';
@@ -1503,7 +1503,7 @@
             '</span>' +
           '</div>' +
           '<div class="flex items-center gap-2">' +
-            '<button class="px-3 py-1.5 rounded-lg bg-[#176B45] hover:bg-[#125638] text-white font-medium text-xs flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer" ' +
+            '<button class="px-3 py-1.5 rounded-lg bg-[#176B45]  text-white font-medium text-xs flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer" ' +
               'data-act="auto-schedule-current" title="Auto-schedule unplaced lessons for this ' + (isTeacherView ? 'teacher' : 'class') + '">' +
               '<span class="material-symbols-outlined text-[15px]">auto_fix_high</span>' +
               '<span>' + (isTeacherView ? 'Auto-Schedule Teacher' : 'Auto-Schedule Class') + '</span>' +
@@ -1547,10 +1547,10 @@
           '</div>' +
         '</div>' +
         '<div class="flex items-center gap-2 shrink-0 self-end sm:self-center">' +
-          '<button class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-medium transition-colors cursor-pointer" data-act="cancel-move">' +
+          '<button class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600  text-xs font-medium transition-colors cursor-pointer" data-act="cancel-move">' +
             'Cancel (Esc)' +
           '</button>' +
-          '<button class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 text-xs font-medium transition-colors flex items-center gap-1 cursor-pointer" data-act="delete-placed-lesson" data-key="' + esc(local.targetKey) + '">' +
+          '<button class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700  border border-rose-200 text-xs font-medium transition-colors flex items-center gap-1 cursor-pointer" data-act="delete-placed-lesson" data-key="' + esc(local.targetKey) + '">' +
             '<span class="material-symbols-outlined text-[14px]">delete</span>' +
             '<span>Remove</span>' +
           '</button>' +
@@ -1632,7 +1632,7 @@
         var pct = Math.min(100, Math.round((scheduled / quota) * 100));
         var chipId = asg.class_id + '|' + asg.subject_id + '|' + asg.teacher_id;
 
-        return '<div class="p-3 rounded-xl border border-slate-200/80 bg-white hover:border-slate-300 transition-all space-y-2 select-none" ' +
+        return '<div class="p-3 rounded-xl border border-slate-200/80 bg-white  transition-all space-y-2 select-none" ' +
           'draggable="true" data-drag-chip="' + esc(chipId) + '" title="Drag to schedule ' + esc(subName) + '">' +
           '<div class="flex items-start justify-between gap-2">' +
             '<div class="min-w-0 flex-1">' +
@@ -1653,11 +1653,11 @@
             '<div class="h-full rounded-full transition-all ' + (rem ? 'bg-[#176B45]' : 'bg-emerald-500') + '" style="width:' + pct + '%;"></div>' +
           '</div>' +
           '<div class="flex items-center justify-between pt-1 text-[11px]">' +
-            '<button class="px-2 py-1 rounded text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors font-medium cursor-pointer" ' +
+            '<button class="px-2 py-1 rounded text-slate-700 bg-slate-100  transition-colors font-medium cursor-pointer" ' +
               'data-act="select-right-lesson" data-chip-id="' + esc(chipId) + '">' +
               'Select Lesson' +
             '</button>' +
-            '<button class="px-2 py-1 rounded text-[#176B45] hover:bg-emerald-50 transition-colors font-medium cursor-pointer" ' +
+            '<button class="px-2 py-1 rounded text-[#176B45]  transition-colors font-medium cursor-pointer" ' +
               'data-act="find-slot" data-chip-id="' + esc(chipId) + '">' +
               'Find Slot' +
             '</button>' +
@@ -1697,7 +1697,7 @@
           var cellBg = getSubjectBoxColor(cell.subject_id, subNameKh, cell.color);
 
           return '<td class="p-0 border border-slate-200 text-center align-middle h-14 min-h-[58px] relative bg-white ' + borderBottomClass + '" data-cell-drop="' + esc(key) + '">' +
-            '<button class="ks-cell-btn w-full h-full min-h-[58px] px-1 py-1 flex flex-col items-center justify-center text-center cursor-grab active:cursor-grabbing select-none transition-all hover:brightness-95 group relative ' +
+            '<button class="ks-cell-btn w-full h-full min-h-[58px] px-1 py-1 flex flex-col items-center justify-center text-center cursor-grab active:cursor-grabbing select-none transition-all  group relative ' +
               (hasConflict ? 'ring-2 ring-rose-500 ring-inset bg-rose-100 text-rose-950' : (isTarget ? 'ring-2 ring-blue-600 ring-inset z-10' : (isHighlighted ? 'ks-slot-pulse ring-2 ring-blue-500 ring-inset' : ''))) + '" ' +
               'style="background:' + esc(cellBg) + ';" ' +
               'data-act="cell" data-key="' + esc(key) + '" draggable="true" data-drag-placed="' + esc(key) + '" ' +
@@ -1712,16 +1712,16 @@
           '</td>';
         } else {
           return '<td class="p-0 border border-slate-200 text-center align-middle h-14 min-h-[58px] bg-white relative ' + borderBottomClass + '" data-cell-drop="' + esc(key) + '">' +
-            '<button class="ks-cell-btn w-full h-full min-h-[58px] flex items-center justify-center hover:bg-slate-50 transition-colors group select-none ' +
+            '<button class="ks-cell-btn w-full h-full min-h-[58px] flex items-center justify-center  transition-colors group select-none ' +
               (isTarget ? 'ring-2 ring-blue-500 ring-inset bg-blue-50/20' : (isHighlighted ? 'ks-slot-pulse ring-2 ring-blue-500 ring-inset' : '')) + '" ' +
               'data-act="cell" data-key="' + esc(key) + '" title="Empty Slot · Tap or drag chip to place">' +
-              '<span class="opacity-0 group-hover:opacity-40 text-slate-400 text-sm material-symbols-outlined transition-opacity">add</span>' +
+              '<span class="opacity-0  text-slate-400 text-sm material-symbols-outlined transition-opacity">add</span>' +
             '</button>' +
           '</td>';
         }
       }).join('');
 
-      return '<tr class="hover:bg-slate-50/40 transition-colors">' +
+      return '<tr class=" transition-colors">' +
         '<td class="ks-sticky-time time-col py-2 px-1 text-center bg-slate-50 border border-slate-200 w-20 sm:w-24 ' + borderBottomClass + '">' +
           '<div class="font-medium text-xs sm:text-[13px] text-slate-800 leading-snug">' + shiftNameEn + ' ' + p.number + '</div>' +
           '<div class="font-mono text-[10px] sm:text-[11px] text-slate-500 leading-snug mt-0.5">' + esc(p.start) + '–' + esc(p.end) + '</div>' +
@@ -1811,7 +1811,7 @@
               '<span class="material-symbols-outlined text-[18px] ' + (E.conflicts().length ? 'text-rose-600' : 'text-emerald-600') + '">verified</span>' +
               '<h4 class="text-xs sm:text-sm font-medium text-slate-900">Conflict Audit</h4>' +
             '</div>' +
-            '<button class="text-xs text-[#176B45] hover:underline font-medium cursor-pointer" data-act="conflicts">' +
+            '<button class="text-xs text-[#176B45]  font-medium cursor-pointer" data-act="conflicts">' +
               'View All' +
             '</button>' +
           '</div>' +
@@ -1869,7 +1869,7 @@
         var pct = Math.min(100, Math.round((scheduled / quota) * 100));
         var chipId = asg.class_id + '|' + asg.subject_id + '|' + asg.teacher_id;
 
-        return '<div class="p-3 rounded-xl border border-slate-200/80 bg-white hover:border-slate-300 transition-all space-y-2 select-none" ' +
+        return '<div class="p-3 rounded-xl border border-slate-200/80 bg-white  transition-all space-y-2 select-none" ' +
           'draggable="true" data-drag-chip="' + esc(chipId) + '" title="Drag to schedule Class ' + esc(clDisplay) + '">' +
           '<div class="flex items-start justify-between gap-2">' +
             '<div class="min-w-0 flex-1">' +
@@ -1890,11 +1890,11 @@
             '<div class="h-full rounded-full transition-all ' + (rem ? 'bg-[#176B45]' : 'bg-emerald-500') + '" style="width:' + pct + '%;"></div>' +
           '</div>' +
           '<div class="flex items-center justify-between pt-1 text-[11px]">' +
-            '<button class="px-2 py-1 rounded text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors font-medium cursor-pointer" ' +
+            '<button class="px-2 py-1 rounded text-slate-700 bg-slate-100  transition-colors font-medium cursor-pointer" ' +
               'data-act="select-right-lesson" data-chip-id="' + esc(chipId) + '">' +
               'Select Lesson' +
             '</button>' +
-            '<button class="px-2 py-1 rounded text-[#176B45] hover:bg-emerald-50 transition-colors font-medium cursor-pointer" ' +
+            '<button class="px-2 py-1 rounded text-[#176B45]  transition-colors font-medium cursor-pointer" ' +
               'data-act="find-slot" data-chip-id="' + esc(chipId) + '">' +
               'Find Slot' +
             '</button>' +
@@ -1934,7 +1934,7 @@
           var cellBg = getSubjectBoxColor(foundCell.subject_id, subKh, foundCell.color);
 
           return '<td class="p-0 border border-slate-200 text-center align-middle h-14 min-h-[58px] relative bg-white ' + borderBottomClass + '" data-cell-drop="' + esc(cellKey) + '">' +
-            '<button class="ks-cell-btn w-full h-full min-h-[58px] px-1 py-1 flex flex-col items-center justify-center text-center cursor-grab active:cursor-grabbing select-none transition-all hover:brightness-95 group relative" ' +
+            '<button class="ks-cell-btn w-full h-full min-h-[58px] px-1 py-1 flex flex-col items-center justify-center text-center cursor-grab active:cursor-grabbing select-none transition-all  group relative" ' +
               'style="background:' + esc(cellBg) + ';" ' +
               'data-act="cell" data-key="' + esc(cellKey) + '" draggable="true" data-drag-placed="' + esc(cellKey) + '" ' +
               'title="' + esc(subKh + ' · ' + codeTag + ' · Click for Quick Editor') + '">' +
@@ -1949,15 +1949,15 @@
         } else {
           var emptyKey = D.gridKey(day, p.shift, p.number, 'class_7A');
           return '<td class="p-0 border border-slate-200 text-center align-middle h-14 min-h-[58px] bg-white relative ' + borderBottomClass + '" data-cell-drop="' + esc(emptyKey) + '">' +
-            '<button class="ks-cell-btn w-full h-full min-h-[58px] flex items-center justify-center hover:bg-slate-50 transition-colors group select-none" ' +
+            '<button class="ks-cell-btn w-full h-full min-h-[58px] flex items-center justify-center  transition-colors group select-none" ' +
               'data-act="cell" data-key="' + esc(emptyKey) + '" title="Available Slot · Drop or tap chip to schedule">' +
-              '<span class="opacity-0 group-hover:opacity-40 text-slate-400 text-sm material-symbols-outlined transition-opacity">add</span>' +
+              '<span class="opacity-0  text-slate-400 text-sm material-symbols-outlined transition-opacity">add</span>' +
             '</button>' +
           '</td>';
         }
       }).join('');
 
-      return '<tr class="hover:bg-slate-50/40 transition-colors">' +
+      return '<tr class=" transition-colors">' +
         '<td class="ks-sticky-time time-col py-2 px-1 text-center bg-slate-50 border border-slate-200 w-20 sm:w-24 ' + borderBottomClass + '">' +
           '<div class="font-medium text-xs sm:text-[13px] text-slate-800 leading-snug">' + shiftNameEn + ' ' + p.number + '</div>' +
           '<div class="font-mono text-[10px] sm:text-[11px] text-slate-500 leading-snug mt-0.5">' + esc(p.start) + '–' + esc(p.end) + '</div>' +
@@ -2046,7 +2046,7 @@
               '<span class="material-symbols-outlined text-[18px] ' + (E.conflicts().length ? 'text-rose-600' : 'text-emerald-600') + '">verified</span>' +
               '<h4 class="text-xs sm:text-sm font-medium text-slate-900">Conflict Audit</h4>' +
             '</div>' +
-            '<button class="text-xs text-[#176B45] hover:underline font-medium cursor-pointer" data-act="conflicts">' +
+            '<button class="text-xs text-[#176B45]  font-medium cursor-pointer" data-act="conflicts">' +
               'View All' +
             '</button>' +
           '</div>' +
@@ -2104,7 +2104,7 @@
         var pct = Math.min(100, Math.round((scheduled / quota) * 100));
         var chipId = asg.class_id + '|' + asg.subject_id + '|' + asg.teacher_id;
 
-        return '<div class="p-3 rounded-xl border border-slate-200/80 bg-white hover:border-slate-300 transition-all space-y-2 select-none" ' +
+        return '<div class="p-3 rounded-xl border border-slate-200/80 bg-white  transition-all space-y-2 select-none" ' +
           'draggable="true" data-drag-chip="' + esc(chipId) + '" title="Drag to schedule Class ' + esc(clDisplay) + '">' +
           '<div class="flex items-start justify-between gap-2">' +
             '<div class="min-w-0 flex-1">' +
@@ -2125,11 +2125,11 @@
             '<div class="h-full rounded-full transition-all ' + (rem ? 'bg-[#176B45]' : 'bg-emerald-500') + '" style="width:' + pct + '%;"></div>' +
           '</div>' +
           '<div class="flex items-center justify-between pt-1 text-[11px]">' +
-            '<button class="px-2 py-1 rounded text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors font-medium cursor-pointer" ' +
+            '<button class="px-2 py-1 rounded text-slate-700 bg-slate-100  transition-colors font-medium cursor-pointer" ' +
               'data-act="select-right-lesson" data-chip-id="' + esc(chipId) + '">' +
               'Select Lesson' +
             '</button>' +
-            '<button class="px-2 py-1 rounded text-[#176B45] hover:bg-emerald-50 transition-colors font-medium cursor-pointer" ' +
+            '<button class="px-2 py-1 rounded text-[#176B45]  transition-colors font-medium cursor-pointer" ' +
               'data-act="find-slot" data-chip-id="' + esc(chipId) + '">' +
               'Find Slot' +
             '</button>' +
@@ -2169,7 +2169,7 @@
           var cellBg = getSubjectBoxColor(foundCell.subject_id, subKh, foundCell.color);
 
           return '<td class="p-0 border border-slate-200 text-center align-middle h-14 min-h-[58px] relative bg-white ' + borderBottomClass + '" data-cell-drop="' + esc(cellKey) + '">' +
-            '<button class="ks-cell-btn w-full h-full min-h-[58px] px-1 py-1 flex flex-col items-center justify-center text-center cursor-grab active:cursor-grabbing select-none transition-all hover:brightness-95 group relative" ' +
+            '<button class="ks-cell-btn w-full h-full min-h-[58px] px-1 py-1 flex flex-col items-center justify-center text-center cursor-grab active:cursor-grabbing select-none transition-all  group relative" ' +
               'style="background:' + esc(cellBg) + ';" ' +
               'data-act="cell" data-key="' + esc(cellKey) + '" draggable="true" data-drag-placed="' + esc(cellKey) + '" ' +
               'title="' + esc(subKh + ' · ' + codeTag + ' · Click for Quick Editor') + '">' +
@@ -2184,15 +2184,15 @@
         } else {
           var emptyKey = D.gridKey(day, p.shift, p.number, 'class_7A');
           return '<td class="p-0 border border-slate-200 text-center align-middle h-14 min-h-[58px] bg-white relative ' + borderBottomClass + '" data-cell-drop="' + esc(emptyKey) + '">' +
-            '<button class="ks-cell-btn w-full h-full min-h-[58px] flex items-center justify-center hover:bg-slate-50 transition-colors group select-none" ' +
+            '<button class="ks-cell-btn w-full h-full min-h-[58px] flex items-center justify-center  transition-colors group select-none" ' +
               'data-act="cell" data-key="' + esc(emptyKey) + '" title="Available Slot · Drop or tap chip to schedule">' +
-              '<span class="opacity-0 group-hover:opacity-40 text-slate-400 text-sm material-symbols-outlined transition-opacity">add</span>' +
+              '<span class="opacity-0  text-slate-400 text-sm material-symbols-outlined transition-opacity">add</span>' +
             '</button>' +
           '</td>';
         }
       }).join('');
 
-      return '<tr class="hover:bg-slate-50/40 transition-colors">' +
+      return '<tr class=" transition-colors">' +
         '<td class="ks-sticky-time time-col py-2 px-1 text-center bg-slate-50 border border-slate-200 w-20 sm:w-24 ' + borderBottomClass + '">' +
           '<div class="font-medium text-xs sm:text-[13px] text-slate-800 leading-snug">' + shiftNameEn + ' ' + p.number + '</div>' +
           '<div class="font-mono text-[10px] sm:text-[11px] text-slate-500 leading-snug mt-0.5">' + esc(p.start) + '–' + esc(p.end) + '</div>' +
@@ -2245,7 +2245,7 @@
             '</div>' +
           '</div>' +
           '<div class="flex items-center gap-2 w-full sm:w-auto shrink-0 justify-end">' +
-            '<button class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium transition-colors cursor-pointer" data-act="auto-schedule-current">' +
+            '<button class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100  text-slate-800 text-xs font-medium transition-colors cursor-pointer" data-act="auto-schedule-current">' +
               '<span class="material-symbols-outlined text-[16px]">auto_fix_high</span>' +
               '<span>Auto-Schedule Faculty</span>' +
             '</button>' +
@@ -2310,7 +2310,7 @@
               '<span class="material-symbols-outlined text-[18px] ' + (E.conflicts().length ? 'text-rose-600' : 'text-emerald-600') + '">verified</span>' +
               '<h4 class="text-xs sm:text-sm font-medium text-slate-900">Conflict Audit</h4>' +
             '</div>' +
-            '<button class="text-xs text-[#176B45] hover:underline font-medium cursor-pointer" data-act="conflicts">' +
+            '<button class="text-xs text-[#176B45]  font-medium cursor-pointer" data-act="conflicts">' +
               'View All' +
             '</button>' +
           '</div>' +
@@ -2368,7 +2368,7 @@
         }).join('');
       }).join('');
 
-      return '<tr class="hover:bg-slate-50 transition-colors border-b border-slate-200">' +
+      return '<tr class=" transition-colors border-b border-slate-200">' +
         '<td class="py-2 px-4 text-[13px] font-medium text-[#176B45] sticky left-0 bg-white z-10 whitespace-nowrap">' +
           'Class ' + esc(D.toEnClass(c.display || c.id)) +
         '</td>' +
@@ -2382,7 +2382,7 @@
           '<span class="material-symbols-outlined text-[22px] text-[#176B45]">table_chart</span>' +
           '<h3 class="text-base font-medium text-slate-900">School Master Preview Matrix</h3>' +
         '</div>' +
-        '<button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#176B45] text-white text-xs font-medium hover:bg-[#125638] transition-colors shadow-xs cursor-pointer" data-act="open-publish-modal">' +
+        '<button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#176B45] text-white text-xs font-medium  transition-colors shadow-xs cursor-pointer" data-act="open-publish-modal">' +
           '<span class="material-symbols-outlined text-[16px]">rocket_launch</span>' +
           '<span>Publish to Teacher &amp; Student</span>' +
         '</button>' +
@@ -2734,13 +2734,13 @@
       var isLocked = !!s.is_locked;
       var assignedClasses = (state.assignments || []).filter(function (a) { return a.subject_id === s.id; }).length;
 
-      return '<tr class="hover:bg-surface-container-low/60 transition-colors group" data-id="' + esc(s.id) + '" data-stream="' + esc(meta.stream) + '">' +
+      return '<tr class=" transition-colors group" data-id="' + esc(s.id) + '" data-stream="' + esc(meta.stream) + '">' +
         '<td class="py-3.5 pl-5 pr-2 text-center font-label-md text-on-surface-variant">' +
           '<span class="w-6 h-6 rounded-full inline-flex items-center justify-center bg-surface-container text-[12px] font-mono">' + kh(i + 1) + '</span>' +
         '</td>' +
         '<td class="py-3.5 px-3">' +
           '<div class="flex items-center gap-2">' +
-            '<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-hover:text-primary transition-colors">' + esc(meta.icon) + '</span>' +
+            '<span class="material-symbols-outlined text-[18px] text-on-surface-variant  transition-colors">' + esc(meta.icon) + '</span>' +
             '<input class="subject-name-input ngx-inline-edit w-full px-2.5 py-1.5 font-headline-sm text-headline-sm text-on-surface transition-all font-medium" data-id="' + esc(s.id) + '" type="text" value="' + esc(displayName) + '" aria-label="Subject name">' +
           '</div>' +
           '<div class="text-[11px] text-slate-400 mt-0.5 pl-7 truncate">' + esc(s.department || '—') +
@@ -2760,26 +2760,26 @@
         '</td>' +
         '<td class="py-3.5 px-3 text-center">' +
           '<div class="inline-flex items-center bg-surface-container-low rounded-lg p-0.5">' +
-            '<button class="step-minus-btn w-6 h-6 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded transition-colors text-sm" data-id="' + esc(s.id) + '" type="button">−</button>' +
+            '<button class="step-minus-btn w-6 h-6 flex items-center justify-center text-on-surface-variant   rounded transition-colors text-sm" data-id="' + esc(s.id) + '" type="button">−</button>' +
             '<input class="subject-hours-input ngx-inline-edit w-9 text-center font-headline-sm text-headline-sm text-primary font-medium" data-id="' + esc(s.id) + '" type="text" value="' + hoursVal + '" aria-label="Periods per week">' +
-            '<button class="step-plus-btn w-6 h-6 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded transition-colors text-sm" data-id="' + esc(s.id) + '" type="button">+</button>' +
+            '<button class="step-plus-btn w-6 h-6 flex items-center justify-center text-on-surface-variant   rounded transition-colors text-sm" data-id="' + esc(s.id) + '" type="button">+</button>' +
           '</div>' +
         '</td>' +
         '<td class="py-3.5 px-3 text-center">' +
-          '<button class="view-periods-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-secondary-container/20 text-on-secondary-container hover:bg-secondary-container/40 font-label-sm text-label-sm transition-colors font-medium" data-id="' + esc(s.id) + '" type="button">' +
+          '<button class="view-periods-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-secondary-container/20 text-on-secondary-container  font-label-sm text-label-sm transition-colors font-medium" data-id="' + esc(s.id) + '" type="button">' +
             '<span class="material-symbols-outlined text-[15px]">event_note</span>' +
             '<span class="allocated-label">View ' + kh(allocatedHours) + 'h</span>' +
           '</button>' +
         '</td>' +
         '<td class="py-3.5 pl-3 pr-5 text-right">' +
           '<div class="flex items-center justify-end gap-1">' +
-            '<button class="subject-edit-btn p-1.5 text-on-surface-variant hover:text-primary rounded-md hover:bg-surface-container transition-colors" data-id="' + esc(s.id) + '" title="Edit details, department & assigned classes" type="button">' +
+            '<button class="subject-edit-btn p-1.5 text-on-surface-variant  rounded-md  transition-colors" data-id="' + esc(s.id) + '" title="Edit details, department & assigned classes" type="button">' +
               '<span class="material-symbols-outlined text-[18px]">tune</span>' +
             '</button>' +
-            '<button class="subject-lock-btn p-1.5 text-on-surface-variant hover:text-primary rounded-md hover:bg-surface-container transition-colors ' + (isLocked ? 'text-primary' : '') + '" data-id="' + esc(s.id) + '" title="' + (isLocked ? 'Locked' : 'Unlocked') + '" type="button">' +
+            '<button class="subject-lock-btn p-1.5 text-on-surface-variant  rounded-md  transition-colors ' + (isLocked ? 'text-primary' : '') + '" data-id="' + esc(s.id) + '" title="' + (isLocked ? 'Locked' : 'Unlocked') + '" type="button">' +
               '<span class="material-symbols-outlined text-[18px]">' + (isLocked ? 'lock' : 'lock_open') + '</span>' +
             '</button>' +
-            '<button class="subject-delete-btn p-1.5 text-on-surface-variant hover:text-error rounded-md hover:bg-error-container/40 transition-colors" data-id="' + esc(s.id) + '" title="Delete" type="button">' +
+            '<button class="subject-delete-btn p-1.5 text-on-surface-variant  rounded-md  transition-colors" data-id="' + esc(s.id) + '" title="Delete" type="button">' +
               '<span class="material-symbols-outlined text-[18px]">delete</span>' +
             '</button>' +
           '</div>' +
@@ -2807,25 +2807,25 @@
             '</div>' +
             '<div class="flex items-center gap-1.5 sm:gap-2 flex-wrap w-full lg:w-auto">' +
               '<div class="flex items-center bg-surface-container-lowest rounded-lg p-0.5 shadow-sm border border-slate-200/60">' +
-                '<button data-act="undo" class="p-2 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" title="Undo (Ctrl+Z)" type="button">' +
+                '<button data-act="undo" class="p-2 rounded  text-on-surface-variant  transition-colors" title="Undo (Ctrl+Z)" type="button">' +
                   '<span class="material-symbols-outlined text-[18px]">undo</span>' +
                 '</button>' +
-                '<button data-act="redo" class="p-2 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" title="Redo (Ctrl+Y)" type="button">' +
+                '<button data-act="redo" class="p-2 rounded  text-on-surface-variant  transition-colors" title="Redo (Ctrl+Y)" type="button">' +
                   '<span class="material-symbols-outlined text-[18px]">redo</span>' +
                 '</button>' +
-                '<button data-act="history" class="p-2 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" title="Audit History" type="button">' +
+                '<button data-act="history" class="p-2 rounded  text-on-surface-variant  transition-colors" title="Audit History" type="button">' +
                   '<span class="material-symbols-outlined text-[18px]">history</span>' +
                 '</button>' +
               '</div>' +
-              '<button id="exportExcelBtn" data-act="export" data-type="all" class="flex items-center gap-1.5 px-3.5 py-2 bg-surface-container-lowest text-on-surface hover:bg-surface-container-high rounded-xl font-label-md text-label-md shadow-xs border border-slate-200/60 transition-all font-medium" type="button">' +
+              '<button id="exportExcelBtn" data-act="export" data-type="all" class="flex items-center gap-1.5 px-3.5 py-2 bg-surface-container-lowest text-on-surface  rounded-xl font-label-md text-label-md shadow-xs border border-slate-200/60 transition-all font-medium" type="button">' +
                 '<span class="material-symbols-outlined text-[18px] text-secondary">table_view</span>' +
                 '<span>Export Excel</span>' +
               '</button>' +
-              '<button id="saveBtn" data-act="save" class="flex items-center gap-1.5 px-4 py-2 bg-primary-container hover:bg-primary text-on-primary rounded-xl font-label-md text-label-md shadow-xs transition-all font-medium" type="button">' +
+              '<button id="saveBtn" data-act="save" class="flex items-center gap-1.5 px-4 py-2 bg-primary-container  text-on-primary rounded-xl font-label-md text-label-md shadow-xs transition-all font-medium" type="button">' +
                 '<span class="material-symbols-outlined text-[18px]">save</span>' +
                 '<span>Save Changes</span>' +
               '</button>' +
-              '<button id="addNewSubjectBtn" data-act="subject-add" class="flex items-center gap-1.5 px-4 py-2 bg-primary text-on-primary hover:bg-primary-container rounded-xl font-label-md text-label-md shadow-xs hover:shadow transition-all font-medium" type="button">' +
+              '<button id="addNewSubjectBtn" data-act="subject-add" class="flex items-center gap-1.5 px-4 py-2 bg-primary text-on-primary  rounded-xl font-label-md text-label-md shadow-xs  transition-all font-medium" type="button">' +
                 '<span class="material-symbols-outlined text-[18px]">add_circle</span>' +
                 '<span>Add New Subject</span>' +
               '</button>' +
@@ -2890,19 +2890,19 @@
               '<span class="material-symbols-outlined text-[16px]">apps</span>' +
               '<span>All Subjects (' + subjects.length + ')</span>' +
             '</button>' +
-            '<button class="filter-chip px-3.5 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-md text-label-md transition-colors whitespace-nowrap font-medium shrink-0" data-stream="stem" type="button">' +
+            '<button class="filter-chip px-3.5 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant   font-label-md text-label-md transition-colors whitespace-nowrap font-medium shrink-0" data-stream="stem" type="button">' +
               '<span>STEM</span>' +
               '<span class="ml-1 text-[11px] px-1.5 py-0.2 rounded-full bg-surface-container-highest">5</span>' +
             '</button>' +
-            '<button class="filter-chip px-3.5 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-md text-label-md transition-colors whitespace-nowrap font-medium shrink-0" data-stream="humanities" type="button">' +
+            '<button class="filter-chip px-3.5 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant   font-label-md text-label-md transition-colors whitespace-nowrap font-medium shrink-0" data-stream="humanities" type="button">' +
               '<span>Humanities</span>' +
               '<span class="ml-1 text-[11px] px-1.5 py-0.2 rounded-full bg-surface-container-highest">4</span>' +
             '</button>' +
-            '<button class="filter-chip px-3.5 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-md text-label-md transition-colors whitespace-nowrap font-medium shrink-0" data-stream="languages" type="button">' +
+            '<button class="filter-chip px-3.5 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant   font-label-md text-label-md transition-colors whitespace-nowrap font-medium shrink-0" data-stream="languages" type="button">' +
               '<span>Languages &amp; Arts</span>' +
               '<span class="ml-1 text-[11px] px-1.5 py-0.2 rounded-full bg-surface-container-highest">3</span>' +
             '</button>' +
-            '<button class="filter-chip px-3.5 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-md text-label-md transition-colors whitespace-nowrap font-medium shrink-0" data-stream="physical" type="button">' +
+            '<button class="filter-chip px-3.5 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant   font-label-md text-label-md transition-colors whitespace-nowrap font-medium shrink-0" data-stream="physical" type="button">' +
               '<span>Physical &amp; Life Skills</span>' +
               '<span class="ml-1 text-[11px] px-1.5 py-0.2 rounded-full bg-surface-container-highest">2</span>' +
             '</button>' +
@@ -2910,9 +2910,9 @@
           '<div class="flex items-center gap-space-sm w-full md:w-auto">' +
             '<div class="relative w-full md:w-72">' +
               '<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>' +
-              '<input class="w-full pl-9 pr-3 py-1.5 bg-surface-container-low hover:bg-surface-container text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm rounded-lg border-0 focus:outline-none focus:ring-2 focus:ring-primary-container transition-all font-normal" id="subjectSearch" placeholder="Search by name or code..." type="text">' +
+              '<input class="w-full pl-9 pr-3 py-1.5 bg-surface-container-low  text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm rounded-lg border-0 focus:outline-none focus:ring-2 focus:ring-primary-container transition-all font-normal" id="subjectSearch" placeholder="Search by name or code..." type="text">' +
             '</div>' +
-            '<button class="p-2 bg-surface-container-low hover:bg-surface-container text-on-surface-variant rounded-lg transition-colors shrink-0" title="Advanced Filter" type="button">' +
+            '<button class="p-2 bg-surface-container-low  text-on-surface-variant rounded-lg transition-colors shrink-0" title="Advanced Filter" type="button">' +
               '<span class="material-symbols-outlined text-[18px]">tune</span>' +
             '</button>' +
           '</div>' +
@@ -3403,7 +3403,7 @@
                   '<p class="text-xs text-slate-500 mt-0.5">' + escLocal(subtitle) + '</p>' +
                 '</div>' +
               '</div>' +
-              '<button type="button" data-sf-close aria-label="Close" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors shrink-0">' +
+              '<button type="button" data-sf-close aria-label="Close" class="p-1.5 rounded-lg text-slate-400   transition-colors shrink-0">' +
                 '<span class="material-symbols-outlined text-[20px]">close</span></button>' +
             '</div>' +
             '<!-- Body -->' +
@@ -3463,8 +3463,8 @@
             '</div>' +
             '<!-- Footer -->' +
             '<div class="shrink-0 flex items-center justify-end gap-2 px-5 py-3.5 border-t border-slate-100 bg-white rounded-b-2xl">' +
-              '<button type="button" data-sf-close class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50 transition-colors">Cancel</button>' +
-              '<button type="button" id="sfSubmit" class="flex items-center gap-1.5 px-4 py-2 bg-primary text-on-primary hover:bg-primary-container rounded-xl text-sm font-medium shadow-xs transition-all disabled:opacity-60 disabled:cursor-not-allowed">' +
+              '<button type="button" data-sf-close class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 text-sm font-medium  transition-colors">Cancel</button>' +
+              '<button type="button" id="sfSubmit" class="flex items-center gap-1.5 px-4 py-2 bg-primary text-on-primary  rounded-xl text-sm font-medium shadow-xs transition-all disabled:opacity-60 disabled:cursor-not-allowed">' +
                 '<span class="material-symbols-outlined text-[18px]">check_circle</span>' +
                 '<span id="sfSubmitLabel">' + (isEdit ? 'Save Changes' : 'Create Subject') + '</span></button>' +
             '</div>' +
@@ -3483,7 +3483,7 @@
       }
       wrap.innerHTML = list.map(function (c) {
         var checked = !!cur.selected[c.id];
-        return '<label class="flex items-center gap-3 px-3 py-2.5 hover:bg-surface-container-low/60 cursor-pointer transition-colors">' +
+        return '<label class="flex items-center gap-3 px-3 py-2.5  cursor-pointer transition-colors">' +
           '<input type="checkbox" data-sf-class="' + escLocal(c.id) + '" ' + (checked ? 'checked' : '') + '>' +
           '<span class="text-sm font-medium text-slate-900">' + escLocal(c.display) + '</span>' +
           '<span class="text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant">Shift ' + escLocal(D.toEnShift(c.shift || '')) + '</span>' +
@@ -3525,7 +3525,7 @@
           (prot ? '<span class="material-symbols-outlined text-[14px] text-amber-600" title="This class already has scheduled lessons for the subject — the assignment is protected">lock</span>' : '') +
           '<select data-sf-teacher="' + escLocal(cid) + '" class="ml-auto px-2.5 py-1.5 bg-white rounded-lg text-xs text-slate-900 border border-slate-200 focus:ring-1 focus:ring-primary max-w-[240px]">' +
             teacherOptionsHtml(cur.selected[cid]) + '</select>' +
-          '<button type="button" data-sf-remove="' + escLocal(cid) + '" class="p-1 rounded-md text-slate-400 hover:text-error hover:bg-error-container/40 transition-colors" title="Remove class">' +
+          '<button type="button" data-sf-remove="' + escLocal(cid) + '" class="p-1 rounded-md text-slate-400   transition-colors" title="Remove class">' +
             '<span class="material-symbols-outlined text-[16px]">close</span></button>' +
         '</div>';
       }).join('');
@@ -3853,33 +3853,33 @@
       var c = (code || '').toUpperCase();
       var n = (name || '').toLowerCase();
       if (c.indexOf('K') === 0 || n.indexOf('khmer') !== -1 || n.indexOf('ខ្មែរ') !== -1) {
-        return { bg: 'bg-amber-500', hoverBorder: 'hover:border-amber-300', text: 'text-amber-700', lightBg: 'bg-amber-50', border: 'border-amber-200/60', discipline: 'Khmer' };
+        return { bg: 'bg-amber-500', hoverBorder: '', text: 'text-amber-700', lightBg: 'bg-amber-50', border: 'border-amber-200/60', discipline: 'Khmer' };
       }
       if (c.indexOf('M') === 0 || n.indexOf('math') !== -1 || n.indexOf('គណិត') !== -1) {
-        return { bg: 'bg-blue-600', hoverBorder: 'hover:border-blue-300', text: 'text-blue-700', lightBg: 'bg-blue-50', border: 'border-blue-200/60', discipline: 'Mathematics' };
+        return { bg: 'bg-blue-600', hoverBorder: '', text: 'text-blue-700', lightBg: 'bg-blue-50', border: 'border-blue-200/60', discipline: 'Mathematics' };
       }
       if (c.indexOf('B') === 0 || n.indexOf('bio') !== -1 || n.indexOf('ជីវ') !== -1) {
-        return { bg: 'bg-emerald-600', hoverBorder: 'hover:border-emerald-300', text: 'text-emerald-700', lightBg: 'bg-emerald-50', border: 'border-emerald-200/60', discipline: 'Biology' };
+        return { bg: 'bg-emerald-600', hoverBorder: '', text: 'text-emerald-700', lightBg: 'bg-emerald-50', border: 'border-emerald-200/60', discipline: 'Biology' };
       }
       if (c.indexOf('P') === 0 || n.indexOf('phys') !== -1 || n.indexOf('រូប') !== -1) {
-        return { bg: 'bg-purple-600', hoverBorder: 'hover:border-purple-300', text: 'text-purple-700', lightBg: 'bg-purple-50', border: 'border-purple-200/60', discipline: 'Physics' };
+        return { bg: 'bg-purple-600', hoverBorder: '', text: 'text-purple-700', lightBg: 'bg-purple-50', border: 'border-purple-200/60', discipline: 'Physics' };
       }
       if (c.indexOf('C') === 0 || n.indexOf('chem') !== -1 || n.indexOf('គីមី') !== -1) {
-        return { bg: 'bg-pink-600', hoverBorder: 'hover:border-pink-300', text: 'text-pink-700', lightBg: 'bg-pink-50', border: 'border-pink-200/60', discipline: 'Chemistry' };
+        return { bg: 'bg-pink-600', hoverBorder: '', text: 'text-pink-700', lightBg: 'bg-pink-50', border: 'border-pink-200/60', discipline: 'Chemistry' };
       }
       if (c.indexOf('IT') === 0 || n.indexOf('sport') !== -1 || n.indexOf('pe') !== -1 || n.indexOf('កីឡា') !== -1) {
-        return { bg: 'bg-rose-600', hoverBorder: 'hover:border-rose-300', text: 'text-rose-700', lightBg: 'bg-rose-50', border: 'border-rose-200/60', discipline: 'Sports / PE' };
+        return { bg: 'bg-rose-600', hoverBorder: '', text: 'text-rose-700', lightBg: 'bg-rose-50', border: 'border-rose-200/60', discipline: 'Sports / PE' };
       }
       if (c.indexOf('ES') === 0 || n.indexOf('geo') !== -1 || n.indexOf('earth') !== -1 || n.indexOf('ភូមិ') !== -1) {
-        return { bg: 'bg-amber-700', hoverBorder: 'hover:border-amber-300', text: 'text-amber-800', lightBg: 'bg-amber-50', border: 'border-amber-200/60', discipline: 'Geography' };
+        return { bg: 'bg-amber-700', hoverBorder: '', text: 'text-amber-800', lightBg: 'bg-amber-50', border: 'border-amber-200/60', discipline: 'Geography' };
       }
       if (c.indexOf('EN') === 0 || n.indexOf('eng') !== -1 || n.indexOf('អង់') !== -1) {
-        return { bg: 'bg-teal-600', hoverBorder: 'hover:border-teal-300', text: 'text-teal-700', lightBg: 'bg-teal-50', border: 'border-teal-200/60', discipline: 'English' };
+        return { bg: 'bg-teal-600', hoverBorder: '', text: 'text-teal-700', lightBg: 'bg-teal-50', border: 'border-teal-200/60', discipline: 'English' };
       }
       if (c.indexOf('H') === 0 || n.indexOf('hist') !== -1 || n.indexOf('ប្រវត្តិ') !== -1) {
-        return { bg: 'bg-amber-600', hoverBorder: 'hover:border-amber-300', text: 'text-amber-700', lightBg: 'bg-amber-50', border: 'border-amber-200/60', discipline: 'History' };
+        return { bg: 'bg-amber-600', hoverBorder: '', text: 'text-amber-700', lightBg: 'bg-amber-50', border: 'border-amber-200/60', discipline: 'History' };
       }
-      return { bg: 'bg-indigo-600', hoverBorder: 'hover:border-indigo-300', text: 'text-indigo-700', lightBg: 'bg-indigo-50', border: 'border-indigo-200/60', discipline: 'General' };
+      return { bg: 'bg-indigo-600', hoverBorder: '', text: 'text-indigo-700', lightBg: 'bg-indigo-50', border: 'border-indigo-200/60', discipline: 'General' };
     }
 
     var gv = ctx.grid || {};
@@ -4019,9 +4019,9 @@
         var tTag = (tCode && tName) ? (tCode + ' • ' + tName) : (tCode || tName || 'Assigned');
         var theme = getSubjectTheme(cell.subject_code || cell.code, subName);
         var cardBg = cell.colorClass || theme.bg;
-        var borderHover = theme.hoverBorder || 'hover:border-blue-300';
+        var borderHover = theme.hoverBorder || '';
 
-        return '<div class="p-3 rounded-lg border border-slate-200 bg-white ' + borderHover + ' hover:shadow-xs transition">' +
+        return '<div class="p-3 rounded-lg border border-slate-200 bg-white ' + borderHover + '  transition">' +
           '<div class="flex items-center justify-between mb-2">' +
             '<span class="font-medium text-xs text-slate-900 font-display">' + esc(clsDisplay) + '</span>' +
             '<span class="text-[10px] font-medium text-slate-400">' + esc(clsShiftEn) + ' • ' + esc(dayShortEn) + '</span>' +
@@ -4033,7 +4033,7 @@
         '</div>';
       }
 
-      return '<div class="p-3 rounded-lg border border-slate-200 bg-white hover:border-slate-300 transition">' +
+      return '<div class="p-3 rounded-lg border border-slate-200 bg-white  transition">' +
         '<div class="flex items-center justify-between mb-2">' +
           '<span class="font-medium text-xs text-slate-900 font-display">' + esc(clsDisplay) + '</span>' +
           '<span class="text-[10px] font-medium text-slate-400">' + esc(clsShiftEn) + ' • ' + esc(dayShortEn) + '</span>' +
@@ -4130,8 +4130,8 @@
         return '<td class="p-1.5 text-center border-r border-slate-200"></td>';
       }).join('');
 
-      return '<tr class="hover:bg-slate-50/70 transition-colors group">' +
-        '<td class="py-2.5 px-4 font-medium text-slate-800 sticky left-0 bg-white group-hover:bg-slate-50 border-r border-slate-200">' +
+      return '<tr class=" transition-colors group">' +
+        '<td class="py-2.5 px-4 font-medium text-slate-800 sticky left-0 bg-white  border-r border-slate-200">' +
           '<div class="flex items-center justify-between">' +
             '<span class="font-medium text-slate-900">' + esc(tCode ? (tCode + ' • ' + tName) : tName) + '</span>' +
           '</div>' +
@@ -4150,7 +4150,7 @@
       var isActive = (d.kh === v.day);
       var btnStyle = isActive
         ? 'bg-brand-600 text-white shadow-xs'
-        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100';
+        : 'text-slate-600  ';
       return '<button type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg transition ' + btnStyle + '" data-act="viewer-select-day" data-day="' + esc(d.kh) + '">' +
         esc(d.en) +
       '</button>';
@@ -4168,7 +4168,7 @@
       if (i === currentPage) {
         paginationHtml += '<span class="px-3 py-1 font-medium text-white bg-brand-600 border border-brand-600 rounded-md shadow-xs">' + i + '</span> ';
       } else {
-        paginationHtml += '<button class="px-3 py-1 border border-slate-200 rounded-md bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition font-medium" data-act="viewer-page" data-page="' + i + '">' + i + '</button> ';
+        paginationHtml += '<button class="px-3 py-1 border border-slate-200 rounded-md bg-white text-slate-600   transition font-medium" data-act="viewer-page" data-page="' + i + '">' + i + '</button> ';
       }
     }
 
@@ -4190,30 +4190,30 @@
         '<!-- Action Utilities -->' +
         '<div class="flex flex-wrap items-center gap-2 sm:gap-2.5">' +
           '<div class="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 shadow-xs shrink-0">' +
-            '<button class="px-2.5 py-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded text-xs transition flex items-center justify-center ' + undoDisabled + '" data-act="undo" title="Undo (Ctrl+Z)">' +
+            '<button class="px-2.5 py-1.5 text-slate-500   rounded text-xs transition flex items-center justify-center ' + undoDisabled + '" data-act="undo" title="Undo (Ctrl+Z)">' +
               '<span class="material-symbols-outlined text-[16px]">undo</span>' +
             '</button>' +
-            '<button class="px-2.5 py-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded text-xs transition flex items-center justify-center ' + redoDisabled + '" data-act="redo" title="Redo (Ctrl+Y)">' +
+            '<button class="px-2.5 py-1.5 text-slate-500   rounded text-xs transition flex items-center justify-center ' + redoDisabled + '" data-act="redo" title="Redo (Ctrl+Y)">' +
               '<span class="material-symbols-outlined text-[16px]">redo</span>' +
             '</button>' +
-            '<button class="px-2.5 py-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded text-xs transition flex items-center justify-center" data-act="history" title="Change History">' +
+            '<button class="px-2.5 py-1.5 text-slate-500   rounded text-xs transition flex items-center justify-center" data-act="history" title="Change History">' +
               '<span class="material-symbols-outlined text-[16px]">history</span>' +
             '</button>' +
           '</div>' +
-          '<button class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 hover:border-slate-300 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 shadow-xs transition shrink-0" data-act="export" data-type="all" title="Export Excel">' +
+          '<button class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200  rounded-lg text-xs font-medium text-slate-700  shadow-xs transition shrink-0" data-act="export" data-type="all" title="Export Excel">' +
             '<span class="material-symbols-outlined text-[16px] text-emerald-600">table_view</span>' +
             '<span class="hidden sm:inline">Export Excel</span>' +
             '<span class="sm:hidden">Excel</span>' +
           '</button>' +
-          '<button class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 hover:border-slate-300 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 shadow-xs transition shrink-0" onclick="window.print()" title="Print Schedule">' +
+          '<button class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200  rounded-lg text-xs font-medium text-slate-700  shadow-xs transition shrink-0" onclick="window.print()" title="Print Schedule">' +
             '<span class="material-symbols-outlined text-[16px] text-slate-500">print</span>' +
             '<span>Print</span>' +
           '</button>' +
-          '<button class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 hover:border-slate-300 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 shadow-xs transition shrink-0" data-act="auto-assign-viewer" title="Auto-Assign Timetable Grid">' +
+          '<button class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200  rounded-lg text-xs font-medium text-slate-700  shadow-xs transition shrink-0" data-act="auto-assign-viewer" title="Auto-Assign Timetable Grid">' +
             '<span class="material-symbols-outlined text-[16px] text-brand-600">bolt</span>' +
             '<span>Auto-Assign</span>' +
           '</button>' +
-          '<button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-xs font-medium shadow-xs transition shrink-0" data-act="save">' +
+          '<button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-brand-600  text-white rounded-lg text-xs font-medium shadow-xs transition shrink-0" data-act="save">' +
             '<span class="material-symbols-outlined text-[16px]">save</span>' +
             '<span>Save</span>' +
           '</button>' +
@@ -4255,7 +4255,7 @@
               '<h2 class="font-medium text-xs sm:text-sm text-slate-800 font-display">All Classes • Week ' + esc(v.week) + ' • ' + esc(activeDayObj.en) + ' (' + esc(activePeriodObj.label) + ' ' + esc(activePeriodObj.shiftEn) + ')</h2>' +
               '<span class="text-[11px] sm:text-xs text-slate-400 font-mono">' + esc(activePeriodObj.start) + ' – ' + esc(activePeriodObj.end) + ' AM</span>' +
             '</div>' +
-            '<button class="text-xs font-medium text-brand-600 hover:text-brand-700 bg-brand-50 hover:bg-brand-100/70 px-3 py-1 rounded-md border border-brand-100 flex items-center justify-center gap-1.5 transition self-start sm:self-auto shrink-0" data-act="toggle-snapshot-all">' +
+            '<button class="text-xs font-medium text-brand-600  bg-brand-50  px-3 py-1 rounded-md border border-brand-100 flex items-center justify-center gap-1.5 transition self-start sm:self-auto shrink-0" data-act="toggle-snapshot-all">' +
               '<span>Show All (' + cohortList.length + ')</span>' +
               '<span class="material-symbols-outlined text-[14px]">expand_more</span>' +
             '</button>' +
@@ -4337,9 +4337,9 @@
               '<span class="text-slate-500 text-[11px] sm:text-xs">Morning: 07:00–11:15 AM | Afternoon: 13:00–17:15 PM</span>' +
             '</div>' +
             '<div class="flex items-center space-x-1 font-medium overflow-x-auto no-scrollbar">' +
-              '<button class="px-2.5 py-1 border border-slate-200 rounded-md bg-white text-slate-500 hover:text-slate-800 hover:bg-slate-50 disabled:opacity-50 transition" data-act="viewer-page" data-page="' + (currentPage - 1) + '" ' + (currentPage <= 1 ? 'disabled' : '') + '>Previous</button>' +
+              '<button class="px-2.5 py-1 border border-slate-200 rounded-md bg-white text-slate-500   disabled:opacity-50 transition" data-act="viewer-page" data-page="' + (currentPage - 1) + '" ' + (currentPage <= 1 ? 'disabled' : '') + '>Previous</button>' +
               paginationHtml +
-              '<button class="px-2.5 py-1 border border-slate-200 rounded-md bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-50 disabled:opacity-50 transition" data-act="viewer-page" data-page="' + (currentPage + 1) + '" ' + (currentPage >= totalPages ? 'disabled' : '') + '>Next</button>' +
+              '<button class="px-2.5 py-1 border border-slate-200 rounded-md bg-white text-slate-600   disabled:opacity-50 transition" data-act="viewer-page" data-page="' + (currentPage + 1) + '" ' + (currentPage >= totalPages ? 'disabled' : '') + '>Next</button>' +
             '</div>' +
           '</div>' +
         '</section>' +
@@ -4485,7 +4485,7 @@
                 '<div class="text-xs text-slate-500 font-normal mt-0.5">Class ' + esc(clName) + ' · ' + esc(dayName) + ' ' + shiftName + ' Period ' + p.period + '</div>' +
               '</div>' +
             '</div>' +
-            '<button class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer" data-act="modal-close">' +
+            '<button class="p-1 rounded-lg text-slate-400   transition-colors cursor-pointer" data-act="modal-close">' +
               '<span class="material-symbols-outlined text-[18px]">close</span>' +
             '</button>' +
           '</div>' +
@@ -4509,24 +4509,24 @@
           '</div>' +
           '<div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">' +
             '<div class="flex items-center gap-1.5">' +
-              '<button class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-medium transition-colors flex items-center gap-1 cursor-pointer" ' +
+              '<button class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50  text-rose-700 text-xs font-medium transition-colors flex items-center gap-1 cursor-pointer" ' +
                 'data-act="quick-edit-remove" data-key="' + esc(k) + '" title="Remove lesson and return to unplaced pool">' +
                 '<span class="material-symbols-outlined text-[15px]">delete</span>' +
                 '<span>Remove</span>' +
               '</button>' +
-              '<button class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium transition-colors flex items-center gap-1 cursor-pointer" ' +
+              '<button class="px-3 py-1.5 rounded-lg border border-slate-200  text-slate-700 text-xs font-medium transition-colors flex items-center gap-1 cursor-pointer" ' +
                 'data-act="quick-edit-lock" data-key="' + esc(k) + '" title="Lock slot against automated changes">' +
                 '<span class="material-symbols-outlined text-[15px]">' + (cell.is_locked ? 'lock_open' : 'lock') + '</span>' +
                 '<span>' + (cell.is_locked ? 'Unlock' : 'Lock') + '</span>' +
               '</button>' +
             '</div>' +
             '<div class="flex items-center gap-1.5">' +
-              '<button class="px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-medium transition-colors flex items-center gap-1 cursor-pointer" ' +
+              '<button class="px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50  text-blue-700 text-xs font-medium transition-colors flex items-center gap-1 cursor-pointer" ' +
                 'data-act="quick-edit-move" data-key="' + esc(k) + '" title="Select destination to move or swap">' +
                 '<span class="material-symbols-outlined text-[15px]">drag_indicator</span>' +
                 '<span>Move</span>' +
               '</button>' +
-              '<button class="px-4 py-1.5 rounded-lg bg-[#176B45] hover:bg-[#125638] text-white text-xs font-medium transition-colors shadow-xs cursor-pointer" ' +
+              '<button class="px-4 py-1.5 rounded-lg bg-[#176B45]  text-white text-xs font-medium transition-colors shadow-xs cursor-pointer" ' +
                 'data-act="quick-edit-save" data-key="' + esc(k) + '">' +
                 'Save Changes' +
               '</button>' +
@@ -4553,7 +4553,7 @@
         var load = (E.teacherLoad ? E.teacherLoad() : {})[tc.id] || 0;
         var target = tc.target || 17;
         return '<div class="flex items-center justify-between p-3 rounded-lg border ' +
-          (isCurrent ? 'border-primary bg-primary-fixed/20' : 'border-surface-container hover:bg-surface-container-low') +
+          (isCurrent ? 'border-primary bg-primary-fixed/20' : 'border-surface-container ') +
           ' transition-colors">' +
           '<div class="flex items-center gap-3">' +
             '<div class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-headline-sm text-[12px] font-medium">' +
@@ -4566,7 +4566,7 @@
           '</div>' +
           (isCurrent
             ? '<span class="text-label-sm font-label-sm text-primary font-medium px-2 py-1 rounded bg-primary-container/20">Current Instructor</span>'
-            : '<button class="px-3 py-1.5 rounded-lg bg-primary text-white font-label-md text-label-md hover:opacity-90 font-medium" data-act="execute-replace-teacher" data-cid="' + esc(m.classId) + '" data-sid="' + esc(m.subjectId) + '" data-newtid="' + esc(tc.id) + '" data-oldtid="' + esc(m.currentTeacherId) + '">Select</button>') +
+            : '<button class="px-3 py-1.5 rounded-lg bg-primary text-white font-label-md text-label-md  font-medium" data-act="execute-replace-teacher" data-cid="' + esc(m.classId) + '" data-sid="' + esc(m.subjectId) + '" data-newtid="' + esc(tc.id) + '" data-oldtid="' + esc(m.currentTeacherId) + '">Select</button>') +
         '</div>';
       }).join('');
 
@@ -4623,7 +4623,7 @@
           '</div>' +
           '<div class="flex justify-end gap-2 mt-2">' +
             '<button class="px-4 py-2 rounded-lg bg-surface-container text-on-surface font-label-md font-medium" data-act="modal-close">Cancel</button>' +
-            '<button class="px-4 py-2 rounded-lg bg-primary text-white font-label-md font-medium shadow-sm hover:opacity-90" data-act="execute-assign-subject" data-cid="' + esc(m.classId) + '">Confirm Assignment</button>' +
+            '<button class="px-4 py-2 rounded-lg bg-primary text-white font-label-md font-medium shadow-sm " data-act="execute-assign-subject" data-cid="' + esc(m.classId) + '">Confirm Assignment</button>' +
           '</div>' +
         '</div>' +
       '</div></div>';

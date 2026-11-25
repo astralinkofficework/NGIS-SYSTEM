@@ -51,6 +51,13 @@ import exam_management_api
 from exam_management_api import exam_bp, init_exam_schema
 
 app = Flask(__name__, static_folder='.', static_url_path='')
+
+
+@app.before_request
+def _block_protected_static_files():
+    req_path = urllib.parse.unquote(request.path or '').replace('\\', '/').lower()
+    if '/assets/uploads/transcripts' in req_path or req_path.startswith('/data/transcripts.json') or req_path.startswith('/data/lost_found.json'):
+        return jsonify({'error': {'code': 'FORBIDDEN', 'message': 'Direct access to protected academic report files is prohibited. Use authenticated document endpoints.'}}), 403
 # Icon / asset updates must reach the browser immediately during development:
 # never let the dev server hand out long-lived static caches.
 app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0
@@ -1394,15 +1401,18 @@ def get_news():
         items = [n for n in items if lq in n.get('title', '').lower() or lq in n.get('message', '').lower() or lq in n.get('summary', '').lower()]
 
     def _sort_date(x):
-        d = str(x.get('date', '2026-01-01'))[:10]
-        try:
-            return datetime.strptime(d, '%Y-%m-%d')
-        except Exception:
-            return datetime.min
+        raw = str(x.get('date') or x.get('created_at') or '2026-01-01').strip()
+        for fmt in ('%Y-%m-%d', '%b %d, %Y', '%B %d, %Y'):
+            try:
+                sample = raw[:10] if fmt == '%Y-%m-%d' else raw
+                return datetime.strptime(sample, fmt)
+            except Exception:
+                continue
+        return datetime.min
 
     items.sort(key=lambda x: (
-        not x.get('pinned', False),
-        x.get('priority') != 'urgent',
+        1 if x.get('pinned', False) else 0,
+        1 if x.get('priority') == 'urgent' else 0,
         _sort_date(x),
     ), reverse=True)
 
@@ -1410,9 +1420,16 @@ def get_news():
 
 @app.route('/api/news/<int:id>', methods=['GET'])
 def get_news_item(id):
+    _load_news()
+    viewer = _news_viewer()
     item = next((n for n in DB['news'] if n['id'] == id), None)
     if not item:
         return jsonify({'error': {'code': 'NOT_FOUND', 'message': 'News post not found'}}), 404
+    if not viewer['manager']:
+        if not item.get('published', True) or item.get('status') in ('draft', 'archived'):
+            return jsonify({'error': {'code': 'FORBIDDEN', 'message': 'Announcement is not available'}}), 403
+        if not _news_visible(item, viewer, datetime.now().date()):
+            return jsonify({'error': {'code': 'FORBIDDEN', 'message': 'Announcement is not available'}}), 403
     item['views'] = (item.get('views') or 0) + 1
     _save_news()
     return jsonify({'data': item})
@@ -1668,51 +1685,128 @@ def save_lost_found_items(items):
 
 
 
-def sanitize_item_for_user(item, user_role, current_user_id):
+_LF_STAFF_ROLES = {'admin', 'staff', 'principal', 'superadmin', 'teacher'}
 
-    """
 
-    Enforces Section 11 Role-Based Access & Data Security:
+def _resolve_lf_user():
+    """Resolve authenticated identity for Lost & Found routes without trusting query params."""
+    user = _academic_user()
+    if user:
+        return user
 
-    - Staff/Admin/Teacher can view private details, full claims, and audit history.
+    token = (request.headers.get('X-Auth-Token') or request.cookies.get('ngis_token') or '').strip()
+    if token:
+        for role, email in {
+            'admin': 'admin@ngis.edu.kh', 'principal': 'principal@ngis.edu.kh',
+            'teacher': 'teacher@ngis.edu.kh', 'student': 'student@ngis.edu.kh',
+            'parent': 'parent@ngis.edu.kh', 'staff': 'staff@ngis.edu.kh',
+            'superadmin': 'admin@ngis.edu.kh',
+        }.items():
+            if token == f'mock-jwt-token-{role}':
+                u = dict(AUTH_USERS[email])
+                u['role'] = role
+                if role == 'student':
+                    u['id'] = '2026-STD-0142'
+                return u
+        if token.startswith('um-session-'):
+            try:
+                from user_management_api import resolve_store_session
+                u = resolve_store_session(token[len('um-session-'):])
+                if u:
+                    return u
+            except Exception:
+                pass
 
-    - The reporter themselves can view their own item's full details and claims.
+    actor_email = urllib.parse.unquote(request.cookies.get('ngis_actor') or '').strip().lower()
+    if actor_email and actor_email in AUTH_USERS:
+        u = dict(AUTH_USERS[actor_email])
+        if u.get('role') == 'student':
+            u['id'] = '2026-STD-0142'
+        return u
 
-    - Other students/public cannot see private identifying evidence or other claimants' private submissions.
+    return None
 
-    """
 
-    is_staff = user_role in ['admin', 'staff', 'teacher', 'principal']
+def _require_lf_auth():
+    user = _resolve_lf_user()
+    if not user:
+        return None, (jsonify({'error': {'code': 'UNAUTHORIZED', 'message': 'Authentication required.'}}), 401)
+    return user, None
 
-    is_reporter = current_user_id and str(item.get('reporterId')) == str(current_user_id)
 
-    
+def _require_lf_staff():
+    user = _resolve_lf_user()
+    if not user:
+        return None, (jsonify({'error': {'code': 'UNAUTHORIZED', 'message': 'Authentication required. Only authorized school staff may perform this action.'}}), 401)
+    if (user.get('role') or '').lower() not in _LF_STAFF_ROLES:
+        return None, (jsonify({'error': {'code': 'FORBIDDEN', 'message': 'Student accounts have read-only access to Lost & Found.'}}), 403)
+    return user, None
 
-    clean = dict(item)
 
-    if not (is_staff or is_reporter):
+def _is_lf_published(item):
+    if item.get('published') is False:
+        return False
+    status = (item.get('status') or 'active').strip().lower()
+    return status not in ('archived', 'draft', 'rejected')
 
-        if clean.get('privateDetails'):
 
-            clean['privateDetails'] = "[Protected identifying details stored for staff verification]"
+def sanitize_item_for_user(item, user_role='student', current_user_id=''):
+    """Enforce strict read-only data sanitization for non-staff callers."""
+    is_staff = (user_role or '').lower() in _LF_STAFF_ROLES
+    if is_staff:
+        return dict(item)
 
-        filtered_claims = []
+    item_type = (item.get('type') or 'lost').strip().lower()
+    campus = item.get('campus') or 'Sensok'
+    location = item.get('location') or 'Campus Grounds'
+    raw_custody = (item.get('custodyLocation') or '').strip()
 
-        for c in clean.get('claims', []):
+    if item_type == 'found':
+        if not raw_custody or raw_custody.lower() in ('with reporter', 'with finder', 'with finder (contact me)'):
+            collection_location = f"{campus} Campus Reception Desk"
+        else:
+            collection_location = raw_custody
+        default_instr = (
+            f"Please visit {collection_location} ({campus} Campus) during school hours with your Student ID to verify ownership and collect this item."
+        )
+    else:
+        collection_location = ''
+        default_instr = (
+            f"Last seen near {location} ({campus} Campus). If you find this item, please hand it in to the {campus} Campus Reception Desk or Lost Property Office."
+        )
 
-            if current_user_id and str(c.get('claimantId')) == str(current_user_id):
+    staff_instructions = (item.get('staffInstructions') or item.get('instructions') or '').strip() or default_instr
 
-                filtered_claims.append(c)
-
-        clean['claims'] = filtered_claims
-
-    return clean
+    # Strip private evidence, claims, audit logs, and all reporter PII for students.
+    return {
+        'id': item.get('id'),
+        'refId': item.get('refId'),
+        'type': item_type,
+        'title': item.get('title') or 'Untitled Item',
+        'category': (item.get('category') or 'other').lower(),
+        'campus': campus,
+        'location': location,
+        'collectionLocation': collection_location,
+        'staffInstructions': staff_instructions,
+        'date': item.get('date') or '',
+        'time': item.get('time') or '',
+        'status': item.get('status') or 'active',
+        'description': item.get('description') or '',
+        'image': item.get('image') or '',
+        'createdAt': item.get('createdAt') or '',
+        'updatedAt': item.get('updatedAt') or '',
+    }
 
 
 
 @app.route('/api/lost-found', methods=['GET'])
 
 def get_lost_found():
+
+    user = _resolve_lf_user()
+    user_role = (user.get('role') or 'student').lower() if user else 'student'
+    current_user_id = (user.get('id') or '') if user else ''
+    is_staff = user_role in _LF_STAFF_ROLES
 
     type_ = request.args.get('type')
 
@@ -1724,15 +1818,11 @@ def get_lost_found():
 
     search = request.args.get('search', '').strip().lower()
 
-    reporter_id = request.args.get('reporterId')
-
-    user_role = request.args.get('role', 'student').lower()
-
-    current_user_id = request.args.get('userId', '')
-
-
+    reporter_id = request.args.get('reporterId') if is_staff else None
 
     items = load_lost_found_items()
+    if not is_staff:
+        items = [i for i in items if _is_lf_published(i)]
 
 
 
@@ -1796,19 +1886,18 @@ def get_lost_found():
 
 def get_lost_found_item(item_id):
 
-    user_role = request.args.get('role', 'student').lower()
-
-    current_user_id = request.args.get('userId', '')
+    user = _resolve_lf_user()
+    user_role = (user.get('role') or 'student').lower() if user else 'student'
+    current_user_id = (user.get('id') or '') if user else ''
+    is_staff = user_role in _LF_STAFF_ROLES
 
     items = load_lost_found_items()
 
     item = next((i for i in items if i.get('id') == item_id), None)
 
-    if not item:
+    if not item or (not is_staff and not _is_lf_published(item)):
 
         return jsonify({'error': {'code': 'NOT_FOUND', 'message': 'Item not found'}}), 404
-
-    
 
     clean = sanitize_item_for_user(item, user_role, current_user_id)
 
@@ -1819,6 +1908,13 @@ def get_lost_found_item(item_id):
 @app.route('/api/lost-found', methods=['POST'])
 
 def create_lost_found_item():
+
+    user, err = _require_lf_auth()
+    if err:
+        return err
+
+    user_role = (user.get('role') or 'student').lower()
+    is_staff = user_role in _LF_STAFF_ROLES
 
     data = request.get_json() or {}
 
@@ -1860,11 +1956,11 @@ def create_lost_found_item():
 
     now_iso = datetime.now().isoformat()
 
-    reporter_id = data.get('reporterId', '2026-STD-0144')
-
-    reporter_name = data.get('reporterName', 'Student User')
-
-    reporter_role = data.get('reporterRole', 'student')
+    auth_id = str(user.get('id') or '2026-STD-0142')
+    auth_name = str(user.get('name') or f"{user.get('firstName', '')} {user.get('lastName', '')}".strip() or 'Student User')
+    reporter_id = data.get('reporterId', auth_id) if is_staff else auth_id
+    reporter_name = data.get('reporterName', auth_name) if is_staff else auth_name
+    reporter_role = data.get('reporterRole', user_role) if is_staff else user_role
 
 
 
@@ -1942,13 +2038,17 @@ def create_lost_found_item():
 
     save_lost_found_items(items)
 
-    return jsonify({'data': entry, 'message': 'Report submitted successfully'}), 201
+    return jsonify({'data': sanitize_item_for_user(entry, user_role, reporter_id), 'message': 'Report submitted successfully'}), 201
 
 
 
 @app.route('/api/lost-found/<int:item_id>', methods=['PUT'])
 
 def update_lost_found_item(item_id):
+
+    user, err = _require_lf_staff()
+    if err:
+        return err
 
     data = request.get_json() or {}
 
@@ -2006,6 +2106,9 @@ def update_lost_found_item(item_id):
 
 @app.route('/api/lost-found/<int:item_id>', methods=['DELETE'])
 def delete_lost_found_item(item_id):
+    user, err = _require_lf_staff()
+    if err:
+        return err
     items = load_lost_found_items()
     item = next((i for i in items if i.get('id') == item_id), None)
     if not item:
@@ -2019,6 +2122,10 @@ def delete_lost_found_item(item_id):
 @app.route('/api/lost-found/<int:item_id>/claim', methods=['POST'])
 
 def claim_lost_found_item(item_id):
+
+    user, err = _require_lf_staff()
+    if err:
+        return err
 
     data = request.get_json() or {}
 
@@ -2103,6 +2210,10 @@ def claim_lost_found_item(item_id):
 @app.route('/api/lost-found/<int:item_id>/claims/<claim_id>', methods=['PUT'])
 
 def review_claim(item_id, claim_id):
+
+    user, err = _require_lf_staff()
+    if err:
+        return err
 
     data = request.get_json() or {}
 
@@ -2193,6 +2304,10 @@ def review_claim(item_id, claim_id):
 
 def return_lost_found_item(item_id):
 
+    user, err = _require_lf_staff()
+    if err:
+        return err
+
     data = request.get_json() or {}
 
     items = load_lost_found_items()
@@ -2250,6 +2365,10 @@ def return_lost_found_item(item_id):
 @app.route('/api/lost-found/<int:item_id>/matches', methods=['GET'])
 
 def get_lost_found_matches(item_id):
+
+    user, err = _require_lf_staff()
+    if err:
+        return err
 
     items = load_lost_found_items()
 
@@ -2361,6 +2480,10 @@ def get_lost_found_matches(item_id):
 
 def upload_lost_found_photo():
 
+    user, err = _require_lf_auth()
+    if err:
+        return err
+
     if 'file' in request.files:
 
         file = request.files['file']
@@ -2429,9 +2552,21 @@ def upload_lost_found_photo():
 
 def get_lost_found_stats():
 
+    user = _resolve_lf_user()
+    is_staff = bool(user and (user.get('role') or '').lower() in _LF_STAFF_ROLES)
     items = load_lost_found_items()
+    if not is_staff:
+        items = [i for i in items if _is_lf_published(i)]
+        return jsonify({
+            'data': {
+                'total': len(items),
+                'lost': len([i for i in items if i.get('type') == 'lost']),
+                'found': len([i for i in items if i.get('type') == 'found']),
+                'returned': len([i for i in items if i.get('status') == 'returned']),
+            }
+        })
 
-    user_id = request.args.get('userId', '2026-STD-0144')
+    user_id = (user.get('id') if user else None) or request.args.get('userId', '2026-STD-0144')
 
     pending_claims = sum(len([c for c in i.get('claims', []) if c.get('status') in ['under_review', 'info_requested']]) for i in items)
 
@@ -3739,6 +3874,161 @@ TRANSCRIPTS_UPLOAD_DIR = os.path.join(ROOT, 'assets', 'uploads', 'transcripts')
 os.makedirs(TRANSCRIPTS_UPLOAD_DIR, exist_ok=True)
 
 
+_DEPT_META = {
+    'english': {'key': 'english', 'label': 'English Language', 'defaultClass': 'Grade 10 — 10A', 'term': 'Semester 2', 'academicYear': '2025–2026', 'campus': 'Sen Sok', 'status': 'Active Enrolled'},
+    'khmer': {'key': 'khmer', 'label': 'Khmer Studies', 'defaultClass': 'Grade 10 — 10A', 'term': 'Semester 2', 'academicYear': '2025–2026', 'campus': 'Sen Sok', 'status': 'Active Enrolled'},
+    'chinese': {'key': 'chinese', 'label': 'Chinese Language', 'defaultClass': 'Grade 10 — Level 2B', 'term': 'Semester 2', 'academicYear': '2025–2026', 'campus': 'Sen Sok', 'status': 'Active Enrolled'},
+    'math': {'key': 'math', 'label': 'Mathematics', 'defaultClass': 'Grade 10 — 10A', 'term': 'Semester 2', 'academicYear': '2025–2026', 'campus': 'Sen Sok', 'status': 'Active Enrolled'},
+    'science': {'key': 'science', 'label': 'Science & STEM', 'defaultClass': 'Grade 10 — 10A', 'term': 'Semester 2', 'academicYear': '2025–2026', 'campus': 'Sen Sok', 'status': 'Active Enrolled'},
+    'social': {'key': 'social', 'label': 'Social Studies & History', 'defaultClass': 'Grade 10 — 10A', 'term': 'Semester 2', 'academicYear': '2025–2026', 'campus': 'Sen Sok', 'status': 'Active Enrolled'},
+    'cs': {'key': 'cs', 'label': 'Computer Science & ICT', 'defaultClass': 'Grade 10 — 10A', 'term': 'Semester 2', 'academicYear': '2025–2026', 'campus': 'Sen Sok', 'status': 'Active Enrolled'},
+}
+
+
+def _normalize_department(raw):
+    val = (raw or '').strip().lower()
+    if not val or val == 'all':
+        return 'all'
+    if 'khmer' in val or val in ('kh', 'khm'):
+        return 'khmer'
+    if 'chinese' in val or 'mandarin' in val or val in ('zh', 'cn', 'hsk'):
+        return 'chinese'
+    if 'english' in val or val in ('en', 'eng', 'esl', 'ielts'):
+        return 'english'
+    if 'math' in val or 'calc' in val:
+        return 'math'
+    if 'sci' in val or 'phys' in val or 'chem' in val or 'bio' in val or 'stem' in val:
+        return 'science'
+    if 'soc' in val or 'hist' in val:
+        return 'social'
+    if val in ('cs', 'ict') or 'computer' in val:
+        return 'cs'
+    return val if val in _DEPT_META else 'english'
+
+
+def _normalize_category(raw, term=''):
+    val = (raw or '').strip().lower()
+    t = (term or '').strip().lower()
+    if val in ('monthly', 'semester', 'annual'):
+        return val
+    if 'month' in val or 'month' in t or any(m in t for m in ('january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december', 'oct', 'nov', 'dec', 'jan', 'feb', 'mar')):
+        return 'monthly'
+    if 'annual' in val or 'year' in val or 'annual' in t or 'full academic year' in t:
+        return 'annual'
+    return 'semester'
+
+
+def _student_enrollments_for(student_id):
+    st = _student(student_id) or {}
+    grade = st.get('grade') or 'Grade 10'
+    cls = st.get('class') or '10A'
+    campus = st.get('campus') or 'Sen Sok'
+    status_raw = (st.get('status') or 'active').lower()
+    enroll_status = 'Active Enrolled' if status_raw == 'active' else status_raw.title()
+    return [
+        {
+            'key': 'english',
+            'department': 'English Language',
+            'currentTerm': 'Semester 2',
+            'academicYear': '2025–2026',
+            'grade': grade,
+            'class': cls,
+            'gradeClass': f"{grade} — {cls}",
+            'campus': campus,
+            'status': enroll_status,
+        },
+        {
+            'key': 'khmer',
+            'department': 'Khmer Studies',
+            'currentTerm': 'Semester 2',
+            'academicYear': '2025–2026',
+            'grade': grade,
+            'class': cls,
+            'gradeClass': f"{grade} — {cls}",
+            'campus': campus,
+            'status': enroll_status,
+        },
+        {
+            'key': 'chinese',
+            'department': 'Chinese Language',
+            'currentTerm': 'Semester 2',
+            'academicYear': '2025–2026',
+            'grade': grade,
+            'class': 'Level 2B' if str(student_id) == '2026-STD-0142' else cls,
+            'gradeClass': f"{grade} — {'Level 2B' if str(student_id) == '2026-STD-0142' else cls}",
+            'campus': campus,
+            'status': enroll_status,
+        },
+    ]
+
+
+def _validate_report_magic_bytes(ext, file_bytes):
+    if not file_bytes:
+        return False, 'Uploaded file is empty (0 bytes).'
+    if ext == 'pdf':
+        if not file_bytes.lstrip().startswith(b'%PDF-'):
+            return False, 'Invalid PDF signature. The file does not appear to be a valid PDF document.'
+        return True, None
+    if ext == 'png':
+        if not file_bytes.startswith(b'\x89PNG\r\n\x1a\n'):
+            return False, 'Invalid PNG signature. The file does not match the PNG format.'
+        return True, None
+    if ext in ('jpg', 'jpeg'):
+        if not file_bytes.startswith(b'\xff\xd8\xff'):
+            return False, 'Invalid JPEG signature. The file does not match the JPEG format.'
+        return True, None
+    if ext == 'webp':
+        if not (file_bytes[:4] == b'RIFF' and len(file_bytes) >= 12 and file_bytes[8:12] == b'WEBP'):
+            return False, 'Invalid WEBP signature. The file does not match the WEBP format.'
+        return True, None
+    return False, f'Unsupported file extension .{ext}.'
+
+
+def _is_transcript_published(t):
+    wf = (t.get('workflow') or '').strip().lower()
+    if wf:
+        return wf == 'published' and bool(t.get('verified', True))
+    st = (t.get('status') or '').strip().lower()
+    return bool(t.get('verified')) and ('release' in st or 'publish' in st or 'certified' in st)
+
+
+def _normalize_transcript_record(t):
+    rec = dict(t)
+    dept_key = _normalize_department(rec.get('department') or rec.get('departmentLabel') or 'english')
+    if dept_key == 'all':
+        dept_key = 'english'
+    dept_label = rec.get('departmentLabel') or _DEPT_META.get(dept_key, {}).get('label') or 'English Language'
+    cat = _normalize_category(rec.get('category'), rec.get('term', ''))
+    term_val = rec.get('term') or 'Semester 1 (2025–2026)'
+    acad_yr = rec.get('academicYear') or '2025–2026'
+    period = rec.get('reportingPeriod') or term_val
+    wf = (rec.get('workflow') or '').strip().lower()
+    if not wf:
+        if rec.get('verified') and ('release' in (rec.get('status') or '').lower() or 'publish' in (rec.get('status') or '').lower() or 'certified' in (rec.get('status') or '').lower()):
+            wf = 'published'
+        elif 'reject' in (rec.get('status') or '').lower():
+            wf = 'rejected'
+        elif 'return' in (rec.get('status') or '').lower() or 'revision' in (rec.get('status') or '').lower():
+            wf = 'needs_revision'
+        elif 'draft' in (rec.get('status') or '').lower():
+            wf = 'draft'
+        else:
+            wf = 'pending_approval'
+    rec['department'] = dept_key
+    rec['departmentLabel'] = dept_label
+    rec['category'] = cat
+    rec['academicYear'] = acad_yr
+    rec['reportingPeriod'] = period
+    rec['campus'] = rec.get('campus') or 'Sen Sok'
+    rec['workflow'] = wf
+    rec['publishedAt'] = rec.get('publishedAt') or rec.get('certifiedAt') or rec.get('uploadedAt')
+    rec['title'] = rec.get('title') or f"{period} Report Card"
+    rec['viewUrl'] = f"/api/academic/transcripts/view/{rec.get('id')}"
+    rec['downloadUrl'] = f"/api/academic/transcripts/download/{rec.get('id')}"
+    # Never expose raw unauthenticated static upload paths to client payloads.
+    rec['fileUrl'] = rec['viewUrl']
+    return rec
+
 
 def load_transcripts():
 
@@ -3750,7 +4040,8 @@ def load_transcripts():
 
         with open(TRANSCRIPTS_FILE, 'r', encoding='utf-8') as f:
 
-            return json.load(f)
+            raw = json.load(f)
+            return [_normalize_transcript_record(item) for item in (raw or []) if isinstance(item, dict)]
 
     except Exception as e:
 
@@ -3801,10 +4092,11 @@ def _resolve_transcript_user():
     user = _academic_user()
 
     if user:
-
+        if user.get('role') == 'student' and str(user.get('id')) == 'STU-2024-089':
+            user['id'] = '2026-STD-0142'
         return user
 
-    token = request.headers.get('X-Auth-Token') or request.form.get('authToken') or request.args.get('token')
+    token = (request.headers.get('X-Auth-Token') or request.cookies.get('ngis_token') or '').strip()
 
     if token:
 
@@ -3826,21 +4118,44 @@ def _resolve_transcript_user():
 
                 return u
 
-    referer = request.headers.get('Referer', '').lower()
-
-    if '/teacher/' in referer:
-
-        return dict(AUTH_USERS['teacher@ngis.edu.kh'])
-
-    if '/student/' in referer:
-
-        u = dict(AUTH_USERS['student@ngis.edu.kh'])
-
-        u['id'] = '2026-STD-0142'
-
-        return u
+        if token.startswith('um-session-'):
+            try:
+                from user_management_api import resolve_store_session
+                u = resolve_store_session(token[len('um-session-'):])
+                if u:
+                    return u
+            except Exception:
+                pass
 
     return None
+
+
+def _can_user_access_transcript(user, target):
+    if not user or not target:
+        return False, 'Authentication required', 401
+    role = (user.get('role') or '').lower()
+    if role in ('admin', 'principal', 'superadmin'):
+        return True, None, 200
+    if role == 'teacher':
+        # Teachers may access same-campus records or records they uploaded.
+        user_campus = (user.get('campus') or 'Sen Sok').strip().lower()
+        rec_campus = (target.get('campus') or 'Sen Sok').strip().lower()
+        if user_campus and rec_campus and user_campus != 'all campuses' and user_campus != rec_campus:
+            return False, 'Cross-campus document access is restricted', 403
+        return True, None, 200
+    if role == 'student':
+        if str(user.get('id')) != str(target.get('studentId')):
+            return False, 'You are not authorized to access another student\'s academic report', 403
+        if not _is_transcript_published(target):
+            return False, 'This academic report has not been published yet', 403
+        return True, None, 200
+    if role == 'parent':
+        if not _parent_can_view(user, target.get('studentId')):
+            return False, 'You are not authorized to access this student\'s academic report', 403
+        if not _is_transcript_published(target):
+            return False, 'This academic report has not been published yet', 403
+        return True, None, 200
+    return False, 'Your role does not have permission to access academic reports', 403
 
 
 
@@ -3852,11 +4167,11 @@ def upload_academic_transcript():
 
     if not user:
 
-        return jsonify({'error': {'code': 'UNAUTHORIZED', 'message': 'Authentication required to upload transcripts'}}), 401
+        return jsonify({'error': {'code': 'UNAUTHORIZED', 'message': 'Authentication required to upload academic reports'}}), 401
 
-    if user.get('role') not in ('teacher', 'admin', 'principal'):
+    if user.get('role') not in ('teacher', 'admin', 'principal', 'superadmin'):
 
-        return jsonify({'error': {'code': 'FORBIDDEN', 'message': 'Only teachers and administrators are permitted to upload and assign transcripts'}}), 403
+        return jsonify({'error': {'code': 'FORBIDDEN', 'message': 'Only teachers and administrators are permitted to upload academic reports'}}), 403
 
 
 
@@ -3896,9 +4211,9 @@ def upload_academic_transcript():
 
         return jsonify({'error': {'code': 'FILE_TOO_LARGE', 'message': f'File size ({_format_bytes(size_bytes)}) exceeds the maximum allowed limit of 15 MB'}}), 400
 
-    if size_bytes == 0:
-
-        return jsonify({'error': {'code': 'EMPTY_FILE', 'message': 'The uploaded file is empty (0 bytes)'}}), 400
+    valid_magic, magic_err = _validate_report_magic_bytes(ext, file_bytes)
+    if not valid_magic:
+        return jsonify({'error': {'code': 'INVALID_FILE_SIGNATURE', 'message': magic_err}}), 400
 
 
 
@@ -3906,59 +4221,68 @@ def upload_academic_transcript():
 
     if not student_id:
 
-        return jsonify({'error': {'code': 'MISSING_STUDENT', 'message': 'Student ID is required to assign this transcript'}}), 400
+        return jsonify({'error': {'code': 'MISSING_STUDENT', 'message': 'Student ID is required to assign this academic report'}}), 400
 
 
 
-    student_name = request.form.get('studentName', '').strip()
+    st_obj = _student(student_id)
+    student_name = request.form.get('studentName', '').strip() or (st_obj.get('name') if st_obj else student_id)
 
-    if not student_name:
-
-        st_obj = _student(student_id)
-
-        student_name = st_obj.get('name') if st_obj else student_id
-
-
-
-    term = request.form.get('term', 'Semester 1 (2025–26)').strip()
-
-    class_grade = request.form.get('classGrade', 'Grade 10A').strip()
-
+    term = request.form.get('term', 'Semester 1 (2025–2026)').strip()
+    class_grade = request.form.get('classGrade', (st_obj.get('class') if st_obj else 'Grade 10A')).strip()
+    dept_key = _normalize_department(request.form.get('department') or 'english')
+    if dept_key == 'all':
+        dept_key = 'english'
+    dept_label = _DEPT_META.get(dept_key, {}).get('label') or request.form.get('departmentLabel') or 'English Language'
+    category = _normalize_category(request.form.get('category'), term)
+    academic_year = (request.form.get('academicYear') or '2025–2026').strip()
+    reporting_period = (request.form.get('reportingPeriod') or term).strip()
+    title = (request.form.get('title') or f"{reporting_period} Official Report").strip()
+    campus = (request.form.get('campus') or (st_obj.get('campus') if st_obj else None) or 'Sen Sok').strip()
     notes = request.form.get('notes', '').strip()
 
+    # Cross-campus guard for teachers
+    user_campus = (user.get('campus') or 'Sen Sok').strip().lower()
+    if user.get('role') == 'teacher' and user_campus not in ('', 'all campuses') and campus.lower() != user_campus:
+        return jsonify({'error': {'code': 'FORBIDDEN', 'message': 'Cross-campus upload is not allowed'}}), 403
 
+    # Workflow gating: teachers submit for Principal review unless system explicitly sets publishImmediately AND user is principal/admin.
+    publish_flag = (request.form.get('publishImmediately') or '').strip().lower() in ('1', 'true', 'yes')
+    if user.get('role') in ('principal', 'admin', 'superadmin') and publish_flag:
+        workflow = 'published'
+        verified = True
+        status_label = 'Published'
+    else:
+        workflow = 'pending_approval'
+        verified = False
+        status_label = 'Pending Principal Approval'
 
     mime = 'application/pdf' if ext == 'pdf' else f'image/{ext if ext != "jpg" else "jpeg"}'
-
-
 
     timestamp = int(datetime.now().timestamp())
 
     clean_student_id = re.sub(r'[^a-zA-Z0-9_\-]', '', student_id)
 
     clean_base = re.sub(r'[^a-zA-Z0-9_\-\.]', '_', orig_name)
+    if not clean_base.lower().endswith(f'.{ext}'):
+        clean_base = f"report.{ext}"
 
-    stored_filename = f"tr_{timestamp}_{clean_student_id}_{clean_base}"
+    stored_filename = f"tr_{timestamp}_{clean_student_id}_{uuid.uuid4().hex[:4]}_{clean_base}"
 
     stored_path = os.path.join(TRANSCRIPTS_UPLOAD_DIR, stored_filename)
-
-
 
     with open(stored_path, 'wb') as f:
 
         f.write(file_bytes)
-
-
 
     transcripts = load_transcripts()
 
     new_id = f"tr_{timestamp}_{uuid.uuid4().hex[:6]}"
 
     uploader_name = user.get('name') or f"{user.get('firstName', '')} {user.get('lastName', '')}".strip() or "Dr. Sarah Jenkins"
+    now_iso = datetime.now().isoformat()
 
-
-
-    record = {
+    record = _normalize_transcript_record({
 
         'id': new_id,
 
@@ -3968,13 +4292,25 @@ def upload_academic_transcript():
 
         'classGrade': class_grade,
 
+        'department': dept_key,
+
+        'departmentLabel': dept_label,
+
+        'category': category,
+
+        'title': title,
+
+        'reportingPeriod': reporting_period,
+
+        'academicYear': academic_year,
+
+        'campus': campus,
+
         'term': term,
 
         'fileName': orig_name,
 
         'storedFileName': stored_filename,
-
-        'fileUrl': f"/assets/uploads/transcripts/{stored_filename}",
 
         'fileType': mime,
 
@@ -3984,27 +4320,52 @@ def upload_academic_transcript():
 
         'uploadedBy': uploader_name,
 
+        'uploadedById': user.get('id'),
+
         'uploadedByRole': user.get('role', 'teacher'),
 
-        'uploadedAt': datetime.now().isoformat(),
+        'uploadedAt': now_iso,
 
-        'status': 'Official Released',
+        'publishedAt': now_iso if workflow == 'published' else None,
 
-        'verified': True,
+        'workflow': workflow,
+
+        'status': status_label,
+
+        'verified': verified,
 
         'notes': notes
 
-    }
+    })
 
-
-
-    updated = [t for t in transcripts if not (t.get('studentId') == student_id and t.get('term') == term)]
+    # Replace existing only if exact same student + department + category + period + year
+    updated = [
+        t for t in transcripts
+        if not (
+            t.get('studentId') == student_id
+            and t.get('department') == dept_key
+            and t.get('category') == category
+            and t.get('reportingPeriod') == reporting_period
+            and t.get('academicYear') == academic_year
+        )
+    ]
 
     updated.insert(0, record)
 
     save_transcripts(updated)
 
-
+    try:
+        ACADEMIC.audit(
+            user.get('id') or 'TCH-2024-042',
+            user.get('role') or 'teacher',
+            'ACADEMIC_REPORT_UPLOADED',
+            'transcript',
+            new_id,
+            f"Uploaded {category} report ({dept_label}) for {student_id} [{workflow}]",
+            {'studentId': student_id, 'department': dept_key, 'category': category, 'workflow': workflow}
+        )
+    except Exception:
+        pass
 
     return jsonify({
 
@@ -4012,10 +4373,122 @@ def upload_academic_transcript():
 
         'data': record,
 
-        'message': f"Official transcript uploaded and assigned to {student_name} ({student_id}) successfully."
+        'message': (
+            f"Academic report uploaded and published for {student_name}."
+            if workflow == 'published'
+            else f"Academic report uploaded for {student_name} and submitted for Principal approval."
+        )
 
     }), 201
 
+
+@app.route('/api/student/academic-reports', methods=['GET'])
+def get_student_academic_reports():
+    user, err = _academic_require(('student', 'parent', 'teacher', 'principal', 'admin', 'superadmin'))
+    if err:
+        return err
+
+    role = (user.get('role') or '').lower()
+    requested_sid = (request.args.get('studentId') or request.args.get('student_id') or '').strip()
+
+    if role == 'student':
+        student_id = user.get('id', '2026-STD-0142')
+        if student_id == 'STU-2024-089':
+            student_id = '2026-STD-0142'
+        if requested_sid and requested_sid not in ('me', student_id, 'STU-2024-089'):
+            return _academic_error('FORBIDDEN', 'Students cannot query another student\'s academic reports', 403)
+    elif role == 'parent':
+        student_id = requested_sid or '2026-STD-0142'
+        if not _parent_can_view(user, student_id):
+            return _academic_error('FORBIDDEN', 'Parent access restricted to linked student enrollments', 403)
+    else:
+        student_id = requested_sid or '2026-STD-0142'
+
+    dept_param = _normalize_department(request.args.get('dept') or request.args.get('department') or 'all')
+    cat_param = (request.args.get('category') or 'all').strip().lower()
+    year_param = (request.args.get('academicYear') or '').strip()
+    search_param = (request.args.get('q') or '').strip().lower()
+
+    enrollments = _student_enrollments_for(student_id)
+    if dept_param != 'all':
+        active_enrollment = next((e for e in enrollments if e['key'] == dept_param), None)
+        if not active_enrollment:
+            meta = _DEPT_META.get(dept_param) or _DEPT_META['english']
+            st_obj = _student(student_id) or {}
+            active_enrollment = {
+                'key': meta['key'],
+                'department': meta['label'],
+                'currentTerm': meta['term'],
+                'academicYear': meta['academicYear'],
+                'grade': st_obj.get('grade') or 'Grade 10',
+                'class': st_obj.get('class') or '10A',
+                'gradeClass': f"{st_obj.get('grade') or 'Grade 10'} — {st_obj.get('class') or '10A'}",
+                'campus': st_obj.get('campus') or 'Sen Sok',
+                'status': 'Active Enrolled',
+            }
+    else:
+        active_enrollment = {
+            'key': 'all',
+            'department': 'All Enrolled Programs',
+            'currentTerm': 'Semester 2',
+            'academicYear': '2025–2026',
+            'grade': enrollments[0]['grade'],
+            'class': enrollments[0]['class'],
+            'gradeClass': enrollments[0]['gradeClass'],
+            'campus': enrollments[0]['campus'],
+            'status': enrollments[0]['status'],
+        }
+
+    all_student_records = [
+        t for t in load_transcripts()
+        if str(t.get('studentId')) == str(student_id) and _is_transcript_published(t)
+    ]
+
+    if dept_param != 'all':
+        dept_records = [t for t in all_student_records if t.get('department') == dept_param]
+    else:
+        dept_records = list(all_student_records)
+
+    counts = {
+        'all': len(dept_records),
+        'monthly': sum(1 for t in dept_records if t.get('category') == 'monthly'),
+        'semester': sum(1 for t in dept_records if t.get('category') == 'semester'),
+        'annual': sum(1 for t in dept_records if t.get('category') == 'annual'),
+    }
+
+    filtered = list(dept_records)
+    if cat_param in ('monthly', 'semester', 'annual'):
+        filtered = [t for t in filtered if t.get('category') == cat_param]
+    if year_param and year_param.lower() != 'all':
+        filtered = [t for t in filtered if (t.get('academicYear') or '').lower() == year_param.lower()]
+    if search_param:
+        filtered = [
+            t for t in filtered
+            if search_param in (t.get('title') or '').lower()
+            or search_param in (t.get('reportingPeriod') or '').lower()
+            or search_param in (t.get('fileName') or '').lower()
+        ]
+
+    # Newest published first
+    filtered.sort(key=lambda x: x.get('publishedAt') or x.get('uploadedAt') or '', reverse=True)
+
+    st_obj = _student(student_id) or {'id': student_id, 'name': 'Nrinphouneta Hok', 'grade': 'Grade 10', 'class': '10A'}
+    return jsonify({
+        'success': True,
+        'student': {
+            'id': st_obj.get('id'),
+            'name': st_obj.get('name'),
+            'grade': st_obj.get('grade'),
+            'class': st_obj.get('class'),
+            'campus': st_obj.get('campus') or 'Sen Sok',
+        },
+        'enrollments': enrollments,
+        'activeDepartment': dept_param,
+        'activeEnrollment': active_enrollment,
+        'counts': counts,
+        'data': filtered,
+        'total': len(filtered),
+    })
 
 
 @app.route('/api/academic/transcripts', methods=['GET'])
@@ -4023,30 +4496,48 @@ def upload_academic_transcript():
 def get_academic_transcripts():
 
     user = _resolve_transcript_user()
+    if not user:
+        return jsonify({'error': {'code': 'UNAUTHORIZED', 'message': 'Authentication required to list academic reports'}}), 401
+
+    role = (user.get('role') or '').lower()
+    if role not in ('student', 'parent', 'teacher', 'principal', 'admin', 'superadmin'):
+        return jsonify({'error': {'code': 'FORBIDDEN', 'message': 'Role not permitted to access academic reports'}}), 403
 
     transcripts = load_transcripts()
 
-    student_id = request.args.get('studentId')
+    student_id = (request.args.get('studentId') or '').strip()
+    term = (request.args.get('term') or '').strip()
+    dept = _normalize_department(request.args.get('department') or request.args.get('dept') or 'all')
+    category = (request.args.get('category') or 'all').strip().lower()
 
-    term = request.args.get('term')
-
-
-
-    if user and user.get('role') == 'student':
-
-        student_id = user.get('id', '2026-STD-0142')
-
-
+    if role == 'student':
+        self_id = user.get('id', '2026-STD-0142')
+        if self_id == 'STU-2024-089':
+            self_id = '2026-STD-0142'
+        if student_id and student_id not in ('me', self_id, 'STU-2024-089'):
+            return jsonify({'error': {'code': 'FORBIDDEN', 'message': 'Students may only access their own published reports'}}), 403
+        student_id = self_id
+        transcripts = [t for t in transcripts if _is_transcript_published(t)]
+    elif role == 'parent':
+        transcripts = [t for t in transcripts if _parent_can_view(user, t.get('studentId')) and _is_transcript_published(t)]
+    elif role == 'teacher':
+        user_campus = (user.get('campus') or 'Sen Sok').strip().lower()
+        if user_campus and user_campus != 'all campuses':
+            transcripts = [t for t in transcripts if (t.get('campus') or 'sen sok').strip().lower() == user_campus]
 
     if student_id:
 
-        transcripts = [t for t in transcripts if t.get('studentId') == student_id]
+        transcripts = [t for t in transcripts if str(t.get('studentId')) == str(student_id)]
 
     if term:
 
         transcripts = [t for t in transcripts if t.get('term') == term]
 
+    if dept and dept != 'all':
+        transcripts = [t for t in transcripts if t.get('department') == dept]
 
+    if category in ('monthly', 'semester', 'annual'):
+        transcripts = [t for t in transcripts if t.get('category') == category]
 
     return jsonify({'success': True, 'data': transcripts, 'total': len(transcripts)})
 
@@ -4057,26 +4548,34 @@ def get_academic_transcripts():
 def get_student_transcript(student_id):
 
     user = _resolve_transcript_user()
+    if not user:
+        return jsonify({'error': {'code': 'UNAUTHORIZED', 'message': 'Authentication required'}}), 401
 
     if student_id == 'STU-2024-089' or student_id == 'me':
 
         student_id = '2026-STD-0142'
 
-    if user and user.get('role') == 'student':
-
-        student_id = user.get('id', '2026-STD-0142')
-
-
+    role = (user.get('role') or '').lower()
+    if role == 'student':
+        self_id = user.get('id', '2026-STD-0142')
+        if self_id == 'STU-2024-089':
+            self_id = '2026-STD-0142'
+        if str(student_id) != str(self_id):
+            return jsonify({'error': {'code': 'FORBIDDEN', 'message': 'Cannot read another student\'s report'}}), 403
+        student_id = self_id
+    elif role == 'parent':
+        if not _parent_can_view(user, student_id):
+            return jsonify({'error': {'code': 'FORBIDDEN', 'message': 'Not linked to this student'}}), 403
 
     transcripts = load_transcripts()
 
-    matching = [t for t in transcripts if t.get('studentId') == student_id]
+    matching = [t for t in transcripts if str(t.get('studentId')) == str(student_id)]
+    if role in ('student', 'parent'):
+        matching = [t for t in matching if _is_transcript_published(t)]
 
     if not matching:
 
         return jsonify({'success': False, 'data': None, 'message': f'No official transcript found for student {student_id}'}), 404
-
-
 
     return jsonify({'success': True, 'data': matching[0]})
 
@@ -4092,7 +4591,7 @@ def delete_academic_transcript(transcript_id):
 
         return jsonify({'error': {'code': 'UNAUTHORIZED', 'message': 'Authentication required'}}), 401
 
-    if user.get('role') not in ('teacher', 'admin', 'principal'):
+    if user.get('role') not in ('teacher', 'admin', 'principal', 'superadmin'):
 
         return jsonify({'error': {'code': 'FORBIDDEN', 'message': 'Only teachers and administrators can delete transcripts'}}), 403
 
@@ -4112,9 +4611,9 @@ def delete_academic_transcript(transcript_id):
 
     if stored_file:
 
-        file_path = os.path.join(TRANSCRIPTS_UPLOAD_DIR, stored_file)
+        file_path = os.path.realpath(os.path.join(TRANSCRIPTS_UPLOAD_DIR, os.path.basename(stored_file)))
 
-        if os.path.exists(file_path):
+        if file_path.startswith(os.path.realpath(TRANSCRIPTS_UPLOAD_DIR)) and os.path.exists(file_path):
 
             try:
 
@@ -4133,40 +4632,62 @@ def delete_academic_transcript(transcript_id):
     return jsonify({'success': True, 'message': 'Transcript removed successfully'})
 
 
+def _serve_transcript_file(transcript_id, as_attachment):
+    user = _resolve_transcript_user()
+    if not user:
+        return jsonify({'error': {'code': 'UNAUTHORIZED', 'message': 'Authentication required to access academic documents'}}), 401
+
+    transcripts = load_transcripts()
+    target = next((t for t in transcripts if t.get('id') == transcript_id), None)
+    if not target:
+        return jsonify({'error': {'code': 'NOT_FOUND', 'message': 'Academic report not found'}}), 404
+
+    allowed, msg, status = _can_user_access_transcript(user, target)
+    if not allowed:
+        try:
+            ACADEMIC.audit(
+                user.get('id') or 'anon',
+                user.get('role') or 'unknown',
+                'ACADEMIC_REPORT_ACCESS_DENIED',
+                'transcript',
+                transcript_id,
+                msg,
+                {'studentId': target.get('studentId'), 'workflow': target.get('workflow')}
+            )
+        except Exception:
+            pass
+        return jsonify({'error': {'code': 'FORBIDDEN' if status == 403 else 'UNAUTHORIZED', 'message': msg}}), status
+
+    stored_file = target.get('storedFileName')
+    if not stored_file:
+        return jsonify({'error': {'code': 'FILE_NOT_FOUND', 'message': 'Report file reference missing'}}), 404
+
+    base_dir = os.path.realpath(TRANSCRIPTS_UPLOAD_DIR)
+    file_path = os.path.realpath(os.path.join(base_dir, os.path.basename(stored_file)))
+    if not file_path.startswith(base_dir) or not os.path.isfile(file_path):
+        return jsonify({'error': {'code': 'FILE_NOT_FOUND', 'message': 'Academic report file is missing from storage'}}), 404
+
+    resp = send_from_directory(
+        TRANSCRIPTS_UPLOAD_DIR,
+        os.path.basename(stored_file),
+        as_attachment=as_attachment,
+        download_name=target.get('fileName', stored_file),
+        mimetype=target.get('fileType') or 'application/pdf'
+    )
+    resp.headers['X-Content-Type-Options'] = 'nosniff'
+    resp.headers['Cache-Control'] = 'private, no-store, max-age=0'
+    return resp
+
+
+@app.route('/api/academic/transcripts/view/<transcript_id>', methods=['GET'])
+def view_academic_transcript(transcript_id):
+    return _serve_transcript_file(transcript_id, as_attachment=False)
+
 
 @app.route('/api/academic/transcripts/download/<transcript_id>', methods=['GET'])
 
 def download_academic_transcript(transcript_id):
-
-    transcripts = load_transcripts()
-
-    target = next((t for t in transcripts if t.get('id') == transcript_id), None)
-
-    if not target:
-
-        return jsonify({'error': {'code': 'NOT_FOUND', 'message': 'Transcript not found'}}), 404
-
-
-
-    user = _resolve_transcript_user()
-
-    if user and user.get('role') == 'student' and user.get('id') != target.get('studentId'):
-
-        return jsonify({'error': {'code': 'FORBIDDEN', 'message': 'Unauthorized to download this transcript'}}), 403
-
-
-
-    stored_file = target.get('storedFileName')
-
-    file_path = os.path.join(TRANSCRIPTS_UPLOAD_DIR, stored_file)
-
-    if not os.path.exists(file_path):
-
-        return jsonify({'error': {'code': 'FILE_NOT_FOUND', 'message': 'Transcript file is missing from storage'}}), 404
-
-
-
-    return send_from_directory(TRANSCRIPTS_UPLOAD_DIR, stored_file, as_attachment=True, download_name=target.get('fileName', stored_file))
+    return _serve_transcript_file(transcript_id, as_attachment=True)
 
 
 
@@ -5590,16 +6111,7 @@ def get_student_dashboard():
 
                     'status': student.get('status', 'active'),
 
-                    'enrollments': student.get('enrollments') or [
-                        {
-                            'department': 'English Department',
-                            'grade': student.get('grade') or 'Grade 10',
-                            'class': student.get('class') or '10A',
-                            'class_id': cls_obj.get('id') if cls_obj else 'cls-10a',
-                            'status': student.get('status', 'active'),
-                            'academic_year': '2025-26'
-                        }
-                    ]
+                    'enrollments': student.get('enrollments') or _student_enrollments_for(student.get('id'))
 
                 },
 
@@ -6774,9 +7286,15 @@ def _grade_submission_groups(pending_only=True):
 
 def _transcript_approval_status(t):
 
-    if t.get('verified'):
-
+    wf = (t.get('workflow') or '').strip().lower()
+    if wf == 'published' or t.get('verified'):
         return 'approved'
+    if wf == 'rejected':
+        return 'rejected'
+    if wf in ('needs_revision', 'returned'):
+        return 'needs_correction'
+    if wf in ('pending_approval', 'draft'):
+        return 'pending'
 
     status = (t.get('status') or '').lower()
 
@@ -6916,7 +7434,7 @@ def build_principal_queue():
 
 
 
-    # 3 · Official transcript certifications (persisted upload records)
+    # 3 · Official academic reports & transcript certifications (persisted upload records)
 
     for t in load_transcripts():
 
@@ -6928,25 +7446,49 @@ def build_principal_queue():
 
             'category': 'Official Document',
 
-            'title': f"Official transcript · {t.get('studentName', t.get('studentId', ''))} ({t.get('term', '')})",
+            'title': f"{t.get('title', 'Official Report')} · {t.get('studentName', t.get('studentId', ''))}",
 
-            'submittedBy': t.get('uploadedBy', 'Registrar'),
+            'submittedBy': t.get('uploadedBy', 'Faculty'),
 
-            'submittedRole': f"Uploaded by {t.get('uploadedByRole', 'faculty')}",
+            'submittedRole': f"Uploaded by {t.get('uploadedByRole', 'teacher')}",
 
             'submittedAt': t.get('uploadedAt'),
 
-            'scope': f"{t.get('studentId', '')} · {t.get('classGrade', '')} · {t.get('fileName', '')}",
+            'scope': f"{t.get('studentId', '')} · {t.get('departmentLabel', 'English Language')} · {t.get('reportingPeriod', t.get('term', ''))}",
 
             'studentId': t.get('studentId'),
 
+            'studentName': t.get('studentName'),
+
+            'classGrade': t.get('classGrade'),
+
+            'departmentLabel': t.get('departmentLabel'),
+
+            'reportCategory': t.get('category'),
+
+            'reportingPeriod': t.get('reportingPeriod'),
+
+            'academicYear': t.get('academicYear'),
+
+            'fileName': t.get('fileName'),
+
+            'fileType': t.get('fileType'),
+
+            'fileSize': t.get('fileSize'),
+
+            'viewUrl': t.get('viewUrl'),
+
+            'downloadUrl': t.get('downloadUrl'),
+
+            'workflow': t.get('workflow'),
+
             'transcriptId': t.get('id'),
 
-            'details': t.get('notes') or 'Uploaded academic transcript awaiting executive certification before release to the student portal.',
+            'details': t.get('notes') or 'Teacher-uploaded official academic report awaiting executive review before release to the student portal.',
 
-            'diffOld': 'Pending executive certification',
+            'diffOld': 'Pending executive review',
 
-            'diffNew': 'Certified & digitally sealed by the Principal',
+            'diffNew': 'Approved & Published to Student Portal',
 
             'status': _transcript_approval_status(t),
 
@@ -7984,7 +8526,11 @@ def handle_principal_approval_action(item_id):
 
             target['verified'] = True
 
-            target['status'] = 'Certified & Released'
+            target['workflow'] = 'published'
+
+            target['status'] = 'Published'
+
+            target['publishedAt'] = now_iso
 
             target['certifiedBy'] = actor_name
 
@@ -7994,11 +8540,15 @@ def handle_principal_approval_action(item_id):
 
             target['verified'] = False
 
+            target['workflow'] = 'rejected'
+
             target['status'] = 'Rejected'
 
         else:
 
             target['verified'] = False
+
+            target['workflow'] = 'needs_revision'
 
             target['status'] = 'Returned for Revision'
 
@@ -9777,6 +10327,11 @@ def catch_all(path):
         return jsonify({'error': {'code': 'NOT_FOUND', 'message': f'API route /{path} not found'}}), 404
 
 
+
+    # Block direct unauthenticated static access to protected student report uploads.
+    norm_path = path.replace('\\', '/').lstrip('/').lower()
+    if norm_path.startswith('assets/uploads/transcripts'):
+        return jsonify({'error': {'code': 'FORBIDDEN', 'message': 'Direct access to protected academic report files is prohibited. Use authenticated document endpoints.'}}), 403
 
     # Check if exact file exists on disk
 

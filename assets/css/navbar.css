@@ -26,12 +26,12 @@ html body {
   left: auto !important;
   right: auto !important;
   z-index: 50;
-  background: transparent !important;
-  background-color: transparent !important;
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
   background-image: none !important;
   border: none !important;
-  border-bottom: none !important;
-  box-shadow: none !important;
+  border-bottom: 1px solid #E1E9E3 !important;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   box-sizing: border-box;
@@ -45,15 +45,15 @@ html body {
 }
 
 @media (min-width: 1025px) {
-  body:has(#sidebar) .ngis-navbar,
-  body.ngis-layout-ready .ngis-navbar,
-  .shell .ngis-navbar {
+  body:has(#sidebar:not(.collapsed)) .ngis-navbar,
+  body.ngis-layout-ready:not(.sidebar-collapsed) .ngis-navbar,
+  .shell:not(:has(#sidebar.collapsed)) .ngis-navbar {
     margin-left: 256px !important;
     width: calc(100% - 256px) !important;
     max-width: calc(100% - 256px) !important;
-    transition: margin-left 240ms cubic-bezier(0.16, 1, 0.3, 1),
-                width 240ms cubic-bezier(0.16, 1, 0.3, 1),
-                max-width 240ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+    transition: margin-left 200ms cubic-bezier(0.16, 1, 0.3, 1),
+                width 200ms cubic-bezier(0.16, 1, 0.3, 1),
+                max-width 200ms cubic-bezier(0.16, 1, 0.3, 1) !important;
   }
 
   body.sidebar-collapsed .ngis-navbar,
@@ -61,9 +61,13 @@ html body {
   body:has(#sidebar.collapsed) .ngis-navbar,
   body:has(.sidebar.collapsed) .ngis-navbar,
   html body.sidebar-collapsed .ngis-navbar {
-    margin-left: 72px !important;
-    width: calc(100% - 72px) !important;
-    max-width: calc(100% - 72px) !important;
+    margin-left: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    transition: margin-left 200ms cubic-bezier(0.16, 1, 0.3, 1),
+                width 200ms cubic-bezier(0.16, 1, 0.3, 1),
+                max-width 200ms cubic-bezier(0.16, 1, 0.3, 1) !important;
   }
 }
 
@@ -76,12 +80,12 @@ html body {
 }
 
 [data-theme="dark"] .ngis-navbar {
-  background: transparent !important;
-  background-color: transparent !important;
+  background: #18241E !important;
+  background-color: #18241E !important;
   background-image: none !important;
   border: none !important;
-  border-bottom: none !important;
-  box-shadow: none !important;
+  border-bottom: 1px solid #29352E !important;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.25) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
@@ -345,38 +349,31 @@ main.main:has(.hero) {
   display: none !important;
 }
 
-/* Sidebar Toggle Button (≡) - Hidden by default on desktop, shown on tablet */
+/* Sidebar Toggle Button (≡) - Accessible toggle across desktop, tablet, and mobile */
 .ngis-nav-btn.ngis-nav-collapse-btn {
-  display: none !important;
+  display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  width: 40px !important;
-  height: 40px !important;
-  min-width: 40px !important;
-  min-height: 40px !important;
-  border-radius: 10px !important;
-  border: none !important;
-  background: transparent !important;
-  color: #1E293B !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--token-border, #E1E9E3) !important;
+  background: #FFFFFF !important;
+  color: var(--token-text, #29352E) !important;
   padding: 0 !important;
-  margin: 0 !important;
+  margin: 0 8px 0 0 !important;
   cursor: pointer !important;
-  transition: background-color 140ms ease !important;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease !important;
   touch-action: manipulation !important;
+  flex-shrink: 0 !important;
 }
 
 [data-theme="dark"] .ngis-nav-btn.ngis-nav-collapse-btn {
+  background: #18241E !important;
+  border-color: #29352E !important;
   color: #F8FAFC !important;
-}
-
-.ngis-nav-btn.ngis-nav-collapse-btn:hover {
-  background: rgba(0, 0, 0, 0.05) !important;
-  color: #176B45 !important;
-}
-
-[data-theme="dark"] .ngis-nav-btn.ngis-nav-collapse-btn:hover {
-  background: rgba(255, 255, 255, 0.08) !important;
-  color: #34D399 !important;
 }
 
 /* ── 3. Center Global Search Pill ─────────────────────────────────────────── */
@@ -390,9 +387,9 @@ main.main:has(.hero) {
   height: 46px !important;
   min-height: 46px !important;
   max-height: 46px !important;
-  background: transparent !important;
-  background-color: transparent !important;
-  border: 1px solid var(--ngis-search-border, #E1E9E3) !important;
+  background: #F7F9F7 !important;
+  background-color: #F7F9F7 !important;
+  border: 1px solid #E1E9E3 !important;
   border-radius: 8px !important;
   padding: 0 14px !important;
   box-sizing: border-box !important;
@@ -402,21 +399,21 @@ main.main:has(.hero) {
 }
 
 [data-theme="dark"] .ngis-nav-search-wrap {
-  background: transparent !important;
-  background-color: transparent !important;
-  border-color: #29352E !important;
-}
-
-.ngis-nav-search-wrap:hover {
-  border-color: #CBD5E1 !important;
+  background: #1F2E26 !important;
+  background-color: #1F2E26 !important;
+  border-color: #2D3A31 !important;
 }
 
 .ngis-nav-search-wrap:focus-within {
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
   border-color: #176B45 !important;
   box-shadow: 0 0 0 3px rgba(23, 107, 69, 0.12) !important;
 }
 
-[data-theme="dark"] .ngis-nav-search-wrap:focus-within {
+[data-theme="dark"] .ngis-nav-search-wrap:focus-within{
+  background: #18241E !important;
+  background-color: #18241E !important;
   border-color: #34D399 !important;
   box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.2) !important;
 }
@@ -507,16 +504,6 @@ input[type="search"].ngis-nav-search-input {
   transition: all 120ms ease !important;
 }
 
-.ngis-nav-search-clear:hover {
-  background: rgba(0, 0, 0, 0.06) !important;
-  color: #1E293B !important;
-}
-
-[data-theme="dark"] .ngis-nav-search-clear:hover {
-  background: rgba(255, 255, 255, 0.1) !important;
-  color: #F8FAFC !important;
-}
-
 .ngis-nav-search-clear svg {
   width: 14px !important;
   height: 14px !important;
@@ -558,18 +545,6 @@ input[type="search"].ngis-nav-search-input {
 
 [data-theme="dark"] .ngis-nav-btn {
   color: #F8FAFC !important;
-}
-
-.ngis-nav-btn:hover {
-  background-color: transparent !important;
-  background: transparent !important;
-  opacity: 0.75 !important;
-}
-
-[data-theme="dark"] .ngis-nav-btn:hover {
-  background-color: transparent !important;
-  background: transparent !important;
-  opacity: 0.8 !important;
 }
 
 .ngis-nav-btn:active {
@@ -616,20 +591,6 @@ input[type="search"].ngis-nav-search-input {
   background-color: transparent !important;
   border: none !important;
   color: #F8FAFC !important;
-}
-
-.ngis-nav-profile-chip:hover {
-  background: transparent !important;
-  background-color: transparent !important;
-  border: none !important;
-  opacity: 0.82 !important;
-}
-
-[data-theme="dark"] .ngis-nav-profile-chip:hover {
-  background: transparent !important;
-  background-color: transparent !important;
-  border: none !important;
-  opacity: 0.82 !important;
 }
 
 .ngis-profile-avatar-wrap {
@@ -867,7 +828,7 @@ input[type="search"].ngis-nav-search-input {
   outline: none !important;
 }
 
-.ngis-mobile-search-input:focus {
+.ngis-mobile-search-input:focus-visible {
   border-color: #176B45 !important;
   background: #FFFFFF !important;
 }
@@ -954,153 +915,191 @@ input[type="search"].ngis-nav-search-input {
   .ngis-nav-mobile-row {
     display: none !important;
   }
-  /* Desktop responsive: no hamburger menu button or divider needed */
+  /* Desktop responsive: keep small sidebar toggle button accessible to collapse/reopen sidebar */
+  html body .ngis-navbar #navSidebarCollapseBtn,
+  html body #navSidebarCollapseBtn,
+  html body .ngis-nav-btn.ngis-nav-collapse-btn,
   .ngis-nav-btn.ngis-nav-collapse-btn,
-  #navSidebarCollapseBtn,
+  #navSidebarCollapseBtn {
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+    border-radius: 8px !important;
+    order: -1 !important;
+    margin-right: 8px !important;
+    cursor: pointer !important;
+    background: #FFFFFF !important;
+    border: 1px solid #E1E9E3 !important;
+    color: #29352E !important;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease !important;
+  }
+  [data-theme="dark"] .ngis-nav-btn.ngis-nav-collapse-btn,
+  [data-theme="dark"] #navSidebarCollapseBtn {
+    background: #18241E !important;
+    border-color: #29352E !important;
+    color: #F8FAFC !important;
+  }
   .ngis-nav-brand-divider {
     display: none !important;
   }
 }
 
-/* ── 6b. Hero Surface Contrast Adaptation (White elements when sitting over green hero banner) ── */
-body:has(#heroBanner) .ngis-navbar,
-body:has(.hero-main) .ngis-navbar,
-body:has(.hero-body) .ngis-navbar,
-body:has(.hero-strip) .ngis-navbar,
-body:has(.hero-subpage-strip) .ngis-navbar,
-.ngis-navbar.ngis-navbar-on-hero {
-  background: #176B45 !important;
-  background-color: #176B45 !important;
-  border-bottom: none !important;
-  box-shadow: none !important;
+/* ════════════════════════════════════════════════════════════════
+   MASTER GLOBAL SIDEBAR TOGGLE & COMPLETELY-HIDDEN ARCHITECTURE
+   When user closes sidebar:
+   - Completely hide it (0px width, translateX(-100%), visibility:hidden, opacity:0).
+   - Do NOT collapse into an icon-only sidebar.
+   - Automatically expand main content and topbar to fill 100% available width.
+   - Smooth 200ms cubic-bezier transition.
+   ════════════════════════════════════════════════════════════════ */
+@media (min-width: 1025px) {
+  /* Completely hide sidebar when closed */
+  html body #sidebar.sidebar.collapsed,
+  html body .sidebar.collapsed,
+  body.sidebar-collapsed #sidebar,
+  body.sidebar-collapsed .sidebar,
+  body:has(#sidebar.collapsed) #sidebar,
+  body:has(.sidebar.collapsed) .sidebar {
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    transform: translateX(-100%) !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    overflow: hidden !important;
+    border: none !important;
+    border-right: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    transition: width 200ms cubic-bezier(0.16, 1, 0.3, 1),
+                transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 200ms cubic-bezier(0.16, 1, 0.3, 1),
+                visibility 200ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+
+  .sidebar.collapsed *,
+  #sidebar.collapsed *,
+  body.sidebar-collapsed #sidebar * {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  /* Full open sidebar on desktop */
+  html body #sidebar.sidebar:not(.collapsed),
+  html body .sidebar:not(.collapsed),
+  body:not(.sidebar-collapsed) #sidebar:not(.collapsed),
+  body:not(.sidebar-collapsed) .sidebar:not(.collapsed) {
+    width: 256px !important;
+    min-width: 256px !important;
+    max-width: 256px !important;
+    transform: translateX(0) !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    border-right: 1px solid var(--token-border, #E1E9E3) !important;
+    transition: width 200ms cubic-bezier(0.16, 1, 0.3, 1),
+                transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 200ms cubic-bezier(0.16, 1, 0.3, 1),
+                visibility 200ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+
+  /* Main content area expands to 100% when sidebar is collapsed */
+  html body .shell > .main.sidebar-collapsed,
+  html body .main.sidebar-collapsed,
+  html body .shell > .main:has(~ #sidebar.collapsed),
+  html body .main:has(~ #sidebar.collapsed),
+  body.sidebar-collapsed .main,
+  body.sidebar-collapsed .shell > .main,
+  body[data-role="admin"].sidebar-collapsed .shell > .main,
+  body[data-role="admin"] .shell > .main.sidebar-collapsed,
+  body[data-portal="admin"].sidebar-collapsed .shell > .main,
+  body[data-portal="admin"] .shell > .main.sidebar-collapsed,
+  body:has(#sidebar.collapsed) .main,
+  body:has(#sidebar.collapsed) .shell > .main,
+  body:has(.sidebar.collapsed) .main,
+  body:has(.sidebar.collapsed) .shell > .main {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    transition: margin-left 200ms cubic-bezier(0.16, 1, 0.3, 1),
+                width 200ms cubic-bezier(0.16, 1, 0.3, 1),
+                max-width 200ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+
+  /* Main content area when sidebar is open */
+  html body .shell > .main:not(.sidebar-collapsed),
+  html body .main:not(.sidebar-collapsed),
+  body:not(.sidebar-collapsed) .main:not(.sidebar-collapsed),
+  body:not(.sidebar-collapsed) .shell > .main:not(.sidebar-collapsed) {
+    margin-left: 256px !important;
+    width: calc(100% - 256px) !important;
+    max-width: calc(100% - 256px) !important;
+    transition: margin-left 200ms cubic-bezier(0.16, 1, 0.3, 1),
+                width 200ms cubic-bezier(0.16, 1, 0.3, 1),
+                max-width 200ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+
+  /* Topbar expands to 100% when sidebar is collapsed */
+  body.sidebar-collapsed .ngis-navbar,
+  body.sidebar-collapse .ngis-navbar,
+  body:has(#sidebar.collapsed) .ngis-navbar,
+  body:has(.sidebar.collapsed) .ngis-navbar,
+  html body.sidebar-collapsed .ngis-navbar,
+  body.sidebar-collapsed .topbar {
+    margin-left: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    transition: margin-left 200ms cubic-bezier(0.16, 1, 0.3, 1),
+                width 200ms cubic-bezier(0.16, 1, 0.3, 1),
+                max-width 200ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+
+  /* Topbar when sidebar is open */
+  body:not(.sidebar-collapsed) .ngis-navbar,
+  body:not(.sidebar-collapsed) .topbar {
+    margin-left: 256px !important;
+    width: calc(100% - 256px) !important;
+    max-width: calc(100% - 256px) !important;
+    transition: margin-left 200ms cubic-bezier(0.16, 1, 0.3, 1),
+                width 200ms cubic-bezier(0.16, 1, 0.3, 1),
+                max-width 200ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+
+  /* Permanently hide old docked expand chevron */
+  .sidebar-expand-btn,
+  body.sidebar-collapsed > .sidebar-expand-btn,
+  .sidebar.collapsed ~ .sidebar-expand-btn {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
 }
 
-body:has(#heroBanner) .ngis-navbar .ngis-nav-brand-title,
-body:has(.hero-main) .ngis-navbar .ngis-nav-brand-title,
-body:has(.hero-body) .ngis-navbar .ngis-nav-brand-title,
-.ngis-navbar.ngis-navbar-on-hero .ngis-nav-brand-title {
-  color: #FFFFFF !important;
+/* ── 6b. Global White Surface Navbar System (Solid #FFFFFF, crisp border, zero transparency bleed) ── */
+.ngis-navbar {
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+  border-bottom: 1px solid #E1E9E3 !important;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04) !important;
 }
 
-body:has(#heroBanner) .ngis-navbar .ngis-nav-brand-sub,
-body:has(.hero-main) .ngis-navbar .ngis-nav-brand-sub,
-body:has(.hero-body) .ngis-navbar .ngis-nav-brand-sub,
-.ngis-navbar.ngis-navbar-on-hero .ngis-nav-brand-sub {
-  color: rgba(255, 255, 255, 0.82) !important;
-}
-
-body:has(#heroBanner) .ngis-navbar .ngis-nav-btn,
-body:has(.hero-main) .ngis-navbar .ngis-nav-btn,
-body:has(.hero-body) .ngis-navbar .ngis-nav-btn,
-.ngis-navbar.ngis-navbar-on-hero .ngis-nav-btn {
-  color: #FFFFFF !important;
-}
-
-body:has(#heroBanner) .ngis-navbar .ngis-profile-name,
-body:has(.hero-main) .ngis-navbar .ngis-profile-name,
-body:has(.hero-body) .ngis-navbar .ngis-profile-name,
-.ngis-navbar.ngis-navbar-on-hero .ngis-profile-name {
-  color: #FFFFFF !important;
-}
-
-body:has(#heroBanner) .ngis-navbar .ngis-profile-role,
-body:has(.hero-main) .ngis-navbar .ngis-profile-role,
-body:has(.hero-body) .ngis-navbar .ngis-profile-role,
-.ngis-navbar.ngis-navbar-on-hero .ngis-profile-role {
-  color: rgba(255, 255, 255, 0.85) !important;
-}
-
-body:has(#heroBanner) .ngis-navbar .ngis-profile-caret,
-body:has(.hero-main) .ngis-navbar .ngis-profile-caret,
-body:has(.hero-body) .ngis-navbar .ngis-profile-caret,
-.ngis-navbar.ngis-navbar-on-hero .ngis-profile-caret {
-  color: rgba(255, 255, 255, 0.85) !important;
-}
-
-body:has(#heroBanner) .ngis-navbar .ngis-nav-search-wrap,
-body:has(.hero-main) .ngis-navbar .ngis-nav-search-wrap,
-body:has(.hero-body) .ngis-navbar .ngis-nav-search-wrap,
-.ngis-navbar.ngis-navbar-on-hero .ngis-nav-search-wrap {
-  background: transparent !important;
-  background-color: transparent !important;
-  border-color: rgba(255, 255, 255, 0.3) !important;
-  box-shadow: none !important;
-}
-
-body:has(#heroBanner) .ngis-navbar .ngis-nav-search-wrap:hover,
-body:has(.hero-main) .ngis-navbar .ngis-nav-search-wrap:hover,
-body:has(.hero-body) .ngis-navbar .ngis-nav-search-wrap:hover,
-.ngis-navbar.ngis-navbar-on-hero .ngis-nav-search-wrap:hover {
-  background: transparent !important;
-  background-color: transparent !important;
-  border-color: rgba(255, 255, 255, 0.55) !important;
-}
-
-body:has(#heroBanner) .ngis-navbar .ngis-nav-search-wrap:focus-within,
-body:has(.hero-main) .ngis-navbar .ngis-nav-search-wrap:focus-within,
-body:has(.hero-body) .ngis-navbar .ngis-nav-search-wrap:focus-within,
-.ngis-navbar.ngis-navbar-on-hero .ngis-nav-search-wrap:focus-within {
-  background: transparent !important;
-  background-color: transparent !important;
-  border-color: rgba(255, 255, 255, 0.8) !important;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.20) !important;
-}
-
-body:has(#heroBanner) .ngis-navbar .ngis-nav-search-kbd,
-body:has(.hero-main) .ngis-navbar .ngis-nav-search-kbd,
-body:has(.hero-body) .ngis-navbar .ngis-nav-search-kbd,
-.ngis-navbar.ngis-navbar-on-hero .ngis-nav-search-kbd {
-  background: transparent !important;
-  background-color: transparent !important;
-  border: 1px solid rgba(255, 255, 255, 0.3) !important;
-  color: rgba(255, 255, 255, 0.85) !important;
-}
-
-body:has(#heroBanner) .ngis-navbar .ngis-nav-search-input,
-body:has(.hero-main) .ngis-navbar .ngis-nav-search-input,
-body:has(.hero-body) .ngis-navbar .ngis-nav-search-input,
-.ngis-navbar.ngis-navbar-on-hero .ngis-nav-search-input,
-.ngis-navbar.ngis-navbar-on-hero input[type="search"].ngis-nav-search-input {
-  color: #FFFFFF !important;
-}
-
-body:has(#heroBanner) .ngis-navbar .ngis-nav-search-input::placeholder,
-body:has(.hero-main) .ngis-navbar .ngis-nav-search-input::placeholder,
-body:has(.hero-body) .ngis-navbar .ngis-nav-search-input::placeholder,
-.ngis-navbar.ngis-navbar-on-hero .ngis-nav-search-input::placeholder,
-.ngis-navbar.ngis-navbar-on-hero input[type="search"].ngis-nav-search-input::placeholder {
-  color: rgba(255, 255, 255, 0.78) !important;
-}
-
-body:has(#heroBanner) .ngis-navbar .ngis-nav-search-icon,
-body:has(.hero-main) .ngis-navbar .ngis-nav-search-icon,
-body:has(.hero-body) .ngis-navbar .ngis-nav-search-icon,
-.ngis-navbar.ngis-navbar-on-hero .ngis-nav-search-icon {
-  color: rgba(255, 255, 255, 0.88) !important;
-}
-
-body:has(#heroBanner) .ngis-navbar .ngis-nav-search-kbd,
-body:has(.hero-main) .ngis-navbar .ngis-nav-search-kbd,
-body:has(.hero-body) .ngis-navbar .ngis-nav-search-kbd,
-.ngis-navbar.ngis-navbar-on-hero .ngis-nav-search-kbd {
-  background: transparent !important;
-  background-color: transparent !important;
-  border-color: rgba(255, 255, 255, 0.3) !important;
-  color: rgba(255, 255, 255, 0.85) !important;
-}
-
-body:has(#heroBanner) .ngis-navbar .ngis-mobile-avatar-btn,
-body:has(.hero-main) .ngis-navbar .ngis-mobile-avatar-btn,
-body:has(.hero-body) .ngis-navbar .ngis-mobile-avatar-btn,
-.ngis-navbar.ngis-navbar-on-hero .ngis-mobile-avatar-btn {
-  border-color: rgba(255, 255, 255, 0.4) !important;
-}
-
-body:has(#heroBanner) .ngis-navbar .ngis-nav-notif-dot,
-body:has(.hero-main) .ngis-navbar .ngis-nav-notif-dot,
-body:has(.hero-body) .ngis-navbar .ngis-nav-notif-dot,
-.ngis-navbar.ngis-navbar-on-hero .ngis-nav-notif-dot {
-  border-color: #176B45 !important;
+[data-theme="dark"] .ngis-navbar {
+  background: #18241E !important;
+  background-color: #18241E !important;
+  background-image: none !important;
+  border-bottom: 1px solid #29352E !important;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.25) !important;
 }
 
 /* ── 7. Floating Dropdown Panels with Upward Caret Pointer ─────────────────── */
@@ -1222,10 +1221,6 @@ body:has(.hero-body) .ngis-navbar .ngis-nav-notif-dot,
   padding: 0 !important;
 }
 
-.ngis-notif-mark-btn:hover {
-  text-decoration: underline !important;
-}
-
 [data-theme="dark"] .ngis-notif-mark-btn {
   color: #34D399 !important;
 }
@@ -1247,14 +1242,6 @@ body:has(.hero-body) .ngis-navbar .ngis-nav-notif-dot,
   background: transparent !important;
   cursor: pointer !important;
   transition: background-color 100ms ease !important;
-}
-
-.ngis-notif-item:hover {
-  background: #F8FAFC !important;
-}
-
-[data-theme="dark"] .ngis-notif-item:hover {
-  background: #1E293B !important;
 }
 
 .ngis-notif-item.unread {
@@ -1369,10 +1356,6 @@ body:has(.hero-body) .ngis-navbar .ngis-nav-notif-dot,
   gap: 4px !important;
 }
 
-.ngis-notif-foot-link:hover {
-  text-decoration: underline !important;
-}
-
 [data-theme="dark"] .ngis-notif-foot-link {
   color: #34D399 !important;
 }
@@ -1427,18 +1410,8 @@ body:has(.hero-body) .ngis-navbar .ngis-nav-notif-dot,
   transition: background-color 100ms ease, color 100ms ease !important;
 }
 
-.ngis-quick-link:hover {
-  background: #F8FAFC !important;
-  color: #176B45 !important;
-}
-
 [data-theme="dark"] .ngis-quick-link {
   color: #F8FAFC !important;
-}
-
-[data-theme="dark"] .ngis-quick-link:hover {
-  background: #1E293B !important;
-  color: #34D399 !important;
 }
 
 .ngis-quick-link-icon {
@@ -1452,16 +1425,8 @@ body:has(.hero-body) .ngis-navbar .ngis-nav-notif-dot,
   background: transparent !important;
 }
 
-.ngis-quick-link:hover .ngis-quick-link-icon {
-  color: #176B45 !important;
-}
-
 [data-theme="dark"] .ngis-quick-link-icon {
   color: #94A3B8 !important;
-}
-
-[data-theme="dark"] .ngis-quick-link:hover .ngis-quick-link-icon {
-  color: #34D399 !important;
 }
 
 /* ── 10. User Profile Menu Panel (Matching Card 4 in Mockup) ───────────────── */
@@ -1560,18 +1525,8 @@ body:has(.hero-body) .ngis-navbar .ngis-nav-notif-dot,
   transition: background-color 100ms ease, color 100ms ease !important;
 }
 
-.ngis-account-link:hover {
-  background: #F8FAFC !important;
-  color: #176B45 !important;
-}
-
 [data-theme="dark"] .ngis-account-link {
   color: #F8FAFC !important;
-}
-
-[data-theme="dark"] .ngis-account-link:hover {
-  background: #1E293B !important;
-  color: #34D399 !important;
 }
 
 .ngis-account-link-icon {
@@ -1585,16 +1540,8 @@ body:has(.hero-body) .ngis-navbar .ngis-nav-notif-dot,
   background: transparent !important;
 }
 
-.ngis-account-link:hover .ngis-account-link-icon {
-  color: #176B45 !important;
-}
-
 [data-theme="dark"] .ngis-account-link-icon {
   color: #94A3B8 !important;
-}
-
-[data-theme="dark"] .ngis-account-link:hover .ngis-account-link-icon {
-  color: #34D399 !important;
 }
 
 .ngis-account-divider {
@@ -1615,16 +1562,10 @@ body:has(.hero-body) .ngis-navbar .ngis-nav-notif-dot,
   color: #DC2626 !important;
 }
 
-.ngis-account-logout-btn:hover {
-  background: #FEF2F2 !important;
-  color: #B91C1C !important;
+/* ── 11. Ensure Sidebar Drawer sits above Navbar when Open on Mobile/Tablet ── */
+body.sidebar-open #sidebar {
+  z-index: 1050 !important;
 }
-
-[data-theme="dark"] .ngis-account-logout-btn:hover {
-  background: rgba(220, 38, 38, 0.15) !important;
-}
-
-/* ── 11. Elevate Navbar when Sidebar is Open on Mobile ─────────────────────── */
 body.sidebar-open .ngis-navbar {
-  z-index: 1005 !important;
+  z-index: 50 !important;
 }

@@ -293,15 +293,15 @@
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0 flex-wrap">
-          <button type="button" id="btnAdminCompareDraft" class="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-xl transition shadow-2xs cursor-pointer flex items-center gap-1.5">
+          <button type="button" id="btnAdminCompareDraft" class="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white  border border-slate-300 rounded-xl transition shadow-2xs cursor-pointer flex items-center gap-1.5">
             <span class="material-symbols-outlined text-[15px] text-slate-500">difference</span>
             <span>Compare Changes</span>
           </button>
-          <button type="button" id="btnAdminRequestRevision" class="px-3 py-1.5 text-xs font-medium text-rose-700 bg-white hover:bg-rose-50 border border-rose-300 rounded-xl transition shadow-2xs cursor-pointer flex items-center gap-1.5">
+          <button type="button" id="btnAdminRequestRevision" class="px-3 py-1.5 text-xs font-medium text-rose-700 bg-white  border border-rose-300 rounded-xl transition shadow-2xs cursor-pointer flex items-center gap-1.5">
             <span class="material-symbols-outlined text-[15px] text-rose-600">feedback</span>
             <span>Request Revision</span>
           </button>
-          <button type="button" id="btnAdminApprovePublish" class="px-3.5 py-1.5 text-xs font-medium text-white bg-[#176B45] hover:bg-[#14532D] rounded-xl transition shadow-2xs cursor-pointer flex items-center gap-1.5">
+          <button type="button" id="btnAdminApprovePublish" class="px-3.5 py-1.5 text-xs font-medium text-white bg-[#176B45]  rounded-xl transition shadow-2xs cursor-pointer flex items-center gap-1.5">
             <span class="material-symbols-outlined text-[15px]">rocket_launch</span>
             <span>Approve Draft</span>
           </button>
@@ -345,7 +345,7 @@
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button type="button" id="btnAdminApprovePublish" class="px-3.5 py-1.5 text-xs font-medium text-white bg-[#176B45] hover:bg-[#14532D] rounded-xl transition shadow-2xs cursor-pointer flex items-center gap-1.5">
+          <button type="button" id="btnAdminApprovePublish" class="px-3.5 py-1.5 text-xs font-medium text-white bg-[#176B45]  rounded-xl transition shadow-2xs cursor-pointer flex items-center gap-1.5">
             <span class="material-symbols-outlined text-[15px]">rocket_launch</span>
             <span>Publish Timetable</span>
           </button>
@@ -368,7 +368,7 @@
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <a href="../principal/principal-timetable-builder.html" class="px-3.5 py-1.5 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition shadow-2xs flex items-center gap-1.5">
+          <a href="../principal/principal-timetable-builder.html" class="px-3.5 py-1.5 text-xs font-medium text-slate-700 bg-white  border border-slate-200 rounded-xl transition shadow-2xs flex items-center gap-1.5">
             <span class="material-symbols-outlined text-[15px] text-slate-500">grid_view</span>
             <span>Open Timetable Builder</span>
           </a>
@@ -526,7 +526,7 @@
               </div>
               <p class="text-sm font-medium text-slate-700">No matching classes found</p>
               <p class="text-xs text-slate-500">There are no classes that match your selected filters. Try clearing your search or status filters.</p>
-              <button type="button" class="btn-clear-filters px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 shadow-xs">
+              <button type="button" class="btn-clear-filters px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg  shadow-xs">
                 Reset Filters
               </button>
             </div>
@@ -557,7 +557,7 @@
           : `<span class="text-xs text-slate-400 font-normal">Unassigned</span>`;
 
         return `
-          <tr class="hover:bg-slate-50/70 border-b border-slate-100 transition-colors" data-class-id="${row.class_id}">
+          <tr class=" border-b border-slate-100 transition-colors" data-class-id="${row.class_id}">
             <!-- Class -->
             <td class="px-4 py-3 whitespace-nowrap">
               <div class="flex items-center gap-2">
@@ -630,7 +630,7 @@
             <td class="px-4 py-3 whitespace-nowrap text-right text-xs">
               <div class="flex items-center justify-end gap-1.5">
                 <button type="button"
-                  class="btn-view-details inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:border-slate-300 shadow-xs transition cursor-pointer"
+                  class="btn-view-details inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg   shadow-xs transition cursor-pointer"
                   data-class-id="${row.class_id}"
                   title="View complete timetable status and read-only schedule">
                   <i class="ph ph-eye text-sm text-slate-500"></i>
@@ -639,7 +639,7 @@
                 ${
                   canRemind
                     ? `<button type="button"
-                        class="btn-send-reminder inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:border-slate-300 shadow-xs transition cursor-pointer"
+                        class="btn-send-reminder inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg   shadow-xs transition cursor-pointer"
                         data-class-id="${row.class_id}"
                         title="Send timetable follow-up reminder">
                         <i class="ph ph-bell text-sm text-amber-600"></i>
@@ -721,7 +721,7 @@
         <td colspan="12" class="px-6 py-8 text-center text-rose-600 text-xs">
           <p class="font-medium">Failed to load monitoring data</p>
           <p class="text-slate-500 mt-1">${msg}</p>
-          <button type="button" class="btn-retry mt-3 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50">
+          <button type="button" class="btn-retry mt-3 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg ">
             Retry Connection
           </button>
         </td>
@@ -837,7 +837,7 @@
             ${info.campus || "Main Campus"} • ${info.department || "General"} • Grade ${info.grade} • ${info.room || "Room —"} • ${info.student_count || 0} students
           </p>
         </div>
-        <button type="button" class="btn-close-modal p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition cursor-pointer">
+        <button type="button" class="btn-close-modal p-1.5 text-slate-400  rounded-lg  transition cursor-pointer">
           <i class="ph ph-x text-lg"></i>
         </button>
       </div>
@@ -847,21 +847,21 @@
         <button type="button" class="tab-btn px-3 py-2.5 font-medium border-b-2 transition cursor-pointer ${
           state.activeTab === "overview"
             ? "border-brand-600 text-brand-700"
-            : "border-transparent text-slate-500 hover:text-slate-800"
+            : "border-transparent text-slate-500 "
         }" data-tab="overview">
           <i class="ph ph-gauge mr-1"></i> Status &amp; Validation
         </button>
         <button type="button" class="tab-btn px-3 py-2.5 font-medium border-b-2 transition cursor-pointer ${
           state.activeTab === "preview"
             ? "border-brand-600 text-brand-700"
-            : "border-transparent text-slate-500 hover:text-slate-800"
+            : "border-transparent text-slate-500 "
         }" data-tab="preview">
           <i class="ph ph-calendar mr-1"></i> Weekly Grid Preview (Read-Only)
         </button>
         <button type="button" class="tab-btn px-3 py-2.5 font-medium border-b-2 transition cursor-pointer ${
           state.activeTab === "history"
             ? "border-brand-600 text-brand-700"
-            : "border-transparent text-slate-500 hover:text-slate-800"
+            : "border-transparent text-slate-500 "
         }" data-tab="history">
           <i class="ph ph-clock-counter-clockwise mr-1"></i> Activity &amp; Audit Log
         </button>
@@ -1041,14 +1041,14 @@
               <button type="button" class="btn-toggle-preview px-2.5 py-1 rounded transition ${
                 state.previewMode === "draft"
                   ? "bg-slate-900 text-white"
-                  : "text-slate-600 hover:text-slate-900"
+                  : "text-slate-600 "
               }" data-mode="draft">
                 Draft (${preview.draft?.length || 0} periods)
               </button>
               <button type="button" class="btn-toggle-preview px-2.5 py-1 rounded transition ${
                 state.previewMode === "published"
                   ? "bg-slate-900 text-white"
-                  : "text-slate-600 hover:text-slate-900"
+                  : "text-slate-600 "
               }" data-mode="published" ${!hasPub ? "disabled title='No published version yet'" : ""}>
                 Published (${preview.published?.length || 0} periods)
               </button>
@@ -1074,7 +1074,7 @@
                   .map((p, idx) => {
                     const isMorningBreak = idx === 4;
                     return `
-                      <tr class="border-b border-slate-100 hover:bg-slate-50/50 ${
+                      <tr class="border-b border-slate-100  ${
                         isMorningBreak ? "border-b-2 border-slate-300" : ""
                       }">
                         <td class="py-2 px-3 font-medium text-slate-700 bg-slate-50/60 border-r border-slate-200 whitespace-nowrap">

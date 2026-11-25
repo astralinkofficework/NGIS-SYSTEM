@@ -195,7 +195,7 @@
 
       // Enter Animation
       requestAnimationFrame(function () {
-        backdrop.classList.add("is-visible");
+        backdrop.classList.add("is-visible", "is-open", "show", "open");
         if (confirmBtn && !isDestructive) {
           confirmBtn.focus();
         } else if (cancelBtn) {
@@ -232,14 +232,24 @@
     var cur = activeDialog;
     activeDialog = null;
 
-    cur.backdrop.classList.remove("is-visible");
+    cur.backdrop.classList.remove("is-visible", "is-open", "show", "open");
     cur.backdrop.classList.add("is-exiting");
 
     setTimeout(function () {
       if (cur.backdrop && cur.backdrop.parentNode) {
         cur.backdrop.parentNode.removeChild(cur.backdrop);
       }
-      document.body.classList.remove("ngis-modal-open");
+      
+      // Only remove modal-open lock if no other modal is currently active
+      var remainingModal = document.querySelector(
+        '#mobileNewRequestModal.is-open, #requestDetailsModal.is-open, .lf-modal-overlay.open, .lf-modal-overlay.show, .modal-overlay.open, .modal-backdrop.open, .srv-modal-backdrop.open, .modal-backdrop.show, .modal-overlay.show'
+      );
+      if (!remainingModal) {
+        document.body.classList.remove("ngis-modal-open");
+        document.body.classList.remove("modal-open");
+        document.documentElement.classList.remove("ngis-modal-open");
+        document.documentElement.classList.remove("modal-open");
+      }
 
       // Restore focus
       if (lastActiveElement && typeof lastActiveElement.focus === "function") {

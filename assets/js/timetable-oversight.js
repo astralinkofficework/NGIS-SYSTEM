@@ -106,7 +106,7 @@
 
         var isLast = idx === stages.length - 1;
 
-        html += '<div class="relative flex-1 min-w-[200px] bg-white border border-[#E1E9E3] hover:border-emerald-600/40 rounded-2xl p-4 transition shadow-sm hover:shadow cursor-pointer group" onclick="TIMETABLE_OVERSIGHT.openStageDrawer(' + stage.step + ')">';
+        html += '<div class="relative flex-1 min-w-[200px] bg-white border border-[#E1E9E3]  rounded-2xl p-4 transition shadow-sm  cursor-pointer group" onclick="TIMETABLE_OVERSIGHT.openStageDrawer(' + stage.step + ')">';
         html += '  <div class="flex items-center justify-between mb-2">';
         html += '    <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-medium border border-emerald-200/60">0' + stage.step + '</span>';
         html += '    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium ' + statusBadgeClass + '">';
@@ -114,15 +114,15 @@
         html += '    </span>';
         html += '  </div>';
 
-        html += '  <h3 class="text-sm font-medium text-slate-800 group-hover:text-emerald-700 transition flex items-center justify-between">';
+        html += '  <h3 class="text-sm font-medium text-slate-800  transition flex items-center justify-between">';
         html += '    <span>' + stage.name + '</span>';
-        html += '    <span class="material-symbols-outlined text-[16px] text-slate-400 group-hover:translate-x-0.5 transition">chevron_right</span>';
+        html += '    <span class="material-symbols-outlined text-[16px] text-slate-400  transition">chevron_right</span>';
         html += '  </h3>';
         html += '  <p class="text-[11px] text-slate-500 font-normal mt-0.5">' + stage.name_kh + '</p>';
 
         html += '  <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-600">';
         html += '    <span class="truncate max-w-[110px]" title="' + stage.responsible.name + '">' + stage.responsible.name.split(' ')[0] + ' (' + stage.responsible.role.split(' ')[0] + ')</span>';
-        html += '    <span class="text-emerald-700 font-medium hover:underline">Details &rarr;</span>';
+        html += '    <span class="text-emerald-700 font-medium ">Details &rarr;</span>';
         html += '  </div>';
         html += '</div>';
 
@@ -290,7 +290,7 @@
 
         var progressPct = Math.round((task.assigned_periods / task.total_periods) * 100);
 
-        html += '<div class="bg-white border border-[#E1E9E3] hover:border-slate-300 rounded-2xl p-4 transition shadow-sm space-y-3">';
+        html += '<div class="bg-white border border-[#E1E9E3]  rounded-2xl p-4 transition shadow-sm space-y-3">';
         html += '  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">';
         html += '    <div class="flex items-center gap-3">';
         html += '      <div class="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 text-slate-700 font-medium text-sm">';
@@ -331,12 +331,12 @@
         html += '    </div>';
 
         html += '    <div class="flex items-center justify-end gap-2 shrink-0 pt-1 md:pt-0">';
-        html += '      <button type="button" onclick="TIMETABLE_OVERSIGHT.previewClass(\'' + task.class_id + '\')" class="px-2.5 py-1.5 rounded-xl border border-[#E1E9E3] hover:bg-slate-50 text-slate-700 text-xs font-medium transition flex items-center gap-1" title="View class schedule">';
+        html += '      <button type="button" onclick="TIMETABLE_OVERSIGHT.previewClass(\'' + task.class_id + '\')" class="px-2.5 py-1.5 rounded-xl border border-[#E1E9E3]  text-slate-700 text-xs font-medium transition flex items-center gap-1" title="View class schedule">';
         html += '        <span class="material-symbols-outlined text-[15px]">visibility</span><span>Preview</span>';
         html += '      </button>';
 
         if (task.status !== 'Completed') {
-          html += '      <button type="button" onclick="TIMETABLE_OVERSIGHT.openReminderModal(\'' + task.id + '\')" class="px-3 py-1.5 rounded-xl bg-[#176B45] hover:bg-[#145939] text-white text-xs font-medium transition shadow-sm flex items-center gap-1.5">';
+          html += '      <button type="button" onclick="TIMETABLE_OVERSIGHT.openReminderModal(\'' + task.id + '\')" class="px-3 py-1.5 rounded-xl bg-[#176B45]  text-white text-xs font-medium transition shadow-sm flex items-center gap-1.5">';
           html += '        <span class="material-symbols-outlined text-[15px]">send</span><span>Send Reminder</span>';
           html += '      </button>';
         } else {
@@ -361,7 +361,7 @@
           if (t === filterName) {
             el.className = 'px-3 py-1.5 rounded-xl bg-[#176B45] text-white text-xs font-medium transition shadow-sm flex items-center gap-1.5';
           } else {
-            el.className = 'px-3 py-1.5 rounded-xl text-slate-600 hover:bg-slate-100 text-xs font-medium transition flex items-center gap-1.5';
+            el.className = 'px-3 py-1.5 rounded-xl text-slate-600  text-xs font-medium transition flex items-center gap-1.5';
           }
         }
       });
@@ -457,7 +457,7 @@
       html += '</tr></thead><tbody>';
 
       periods.forEach(function (p) {
-        html += '<tr class="border-b border-[#E1E9E3]/70 hover:bg-slate-50/50 transition">';
+        html += '<tr class="border-b border-[#E1E9E3]/70  transition">';
         html += '<td class="p-2.5 text-center font-medium text-slate-500 bg-slate-50/80">';
         html += '  <span class="block text-xs text-slate-800">P' + p + '</span>';
         html += '</td>';
@@ -481,7 +481,7 @@
             html += '  <div class="text-[10px] text-slate-500 truncate flex items-center gap-1"><span class="material-symbols-outlined text-[12px] text-slate-400">person</span>' + (cell.teacher_name || tch.name_kh) + '</div>';
             html += '</div>';
           } else {
-            html += '<div class="h-full min-h-[52px] rounded-xl border border-dashed border-slate-200 flex flex-col items-center justify-center text-slate-300 hover:border-amber-300 hover:bg-amber-50/30 transition p-1">';
+            html += '<div class="h-full min-h-[52px] rounded-xl border border-dashed border-slate-200 flex flex-col items-center justify-center text-slate-300   transition p-1">';
             html += '  <span class="material-symbols-outlined text-[14px]">event_busy</span>';
             html += '  <span class="text-[10px] font-normal text-slate-400 mt-0.5">Unscheduled</span>';
             html += '</div>';
@@ -519,7 +519,7 @@
         html += '  <p class="text-[11px] text-slate-500 font-normal">Submitted by ' + item.submitted_by + ' · ' + item.submission_date + '</p>';
         html += '  <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-[11px]">';
         html += '    <span class="text-slate-600 font-medium">' + item.periods_count + ' Lessons Scheduled</span>';
-        html += '    <button onclick="TIMETABLE_OVERSIGHT.previewClass(\'' + item.class_id + '\')" class="text-emerald-700 font-medium hover:underline">Review &rarr;</button>';
+        html += '    <button onclick="TIMETABLE_OVERSIGHT.previewClass(\'' + item.class_id + '\')" class="text-emerald-700 font-medium ">Review &rarr;</button>';
         html += '  </div>';
         html += '</div>';
       });
@@ -638,7 +638,7 @@
       html += '    <h3 class="text-base font-medium text-slate-900 mt-1">' + stage.name + '</h3>';
       html += '    <p class="text-xs text-slate-500 font-normal">' + stage.name_kh + '</p>';
       html += '  </div>';
-      html += '  <button onclick="TIMETABLE_OVERSIGHT.closeDrawer()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">';
+      html += '  <button onclick="TIMETABLE_OVERSIGHT.closeDrawer()" class="p-2 rounded-xl text-slate-400   transition">';
       html += '    <span class="material-symbols-outlined text-[20px]">close</span>';
       html += '  </button>';
       html += '</div>';
@@ -657,7 +657,7 @@
       html += '      </div>';
       html += '    </div>';
       if (stage.status !== 'Completed') {
-        html += '    <button onclick="TIMETABLE_OVERSIGHT.openReminderModalFromStage(' + stage.step + ')" class="px-2.5 py-1.5 rounded-xl bg-[#176B45] text-white text-xs font-medium hover:bg-[#145939] transition flex items-center gap-1">';
+        html += '    <button onclick="TIMETABLE_OVERSIGHT.openReminderModalFromStage(' + stage.step + ')" class="px-2.5 py-1.5 rounded-xl bg-[#176B45] text-white text-xs font-medium  transition flex items-center gap-1">';
         html += '      <span class="material-symbols-outlined text-[14px]">send</span><span>Remind</span>';
         html += '    </button>';
       }

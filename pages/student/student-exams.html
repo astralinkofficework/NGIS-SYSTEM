@@ -1,66 +1,150 @@
 <!doctype html>
-<html lang="en" data-theme="light" class="h-full">
+<html lang="en" data-theme="light">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>NGIS — My Examination Schedule</title>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="description" content="NGIS Student Exam Calendar — Official published examination schedule, room assignments, instructions, and attachments.">
+  <title>NGIS — Exam Calendar</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500&family=Kantumruy+Pro:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Core NGIS Stylesheets -->
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
   <link rel="stylesheet" href="../../assets/css/app.css?v=3.2">
   <link rel="stylesheet" href="../../assets/css/hero.css">
-  <link rel="stylesheet" href="../../assets/css/interactions.css">
-  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/navbar.css?v=2.0">
+  <link rel="stylesheet" href="../../assets/css/ui-states.css">
   <link rel="stylesheet" href="../../assets/css/action-icons.css?v=1.13.2">
   <link rel="stylesheet" href="../../assets/css/ui-cleanup.css">
-  <link rel="stylesheet" href="../../assets/css/exams-simple.css?v=1.2">
-  <script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
-  <script>try{document.documentElement.setAttribute('data-theme','light');localStorage.setItem('ngis-theme','light');}catch(e){}</script>
-</head>
-<body data-role="student" data-portal="student" class="min-h-screen bg-[#F7F9F7] font-sans text-slate-800 antialiased flex flex-col">
-  <main class="main flex-1 min-w-0 flex flex-col">
-    <header id="heroBanner" role="banner"></header>
-    <div id="examsWorkspace" class="subpage-container"></div>
-  </main>
+  <link rel="stylesheet" href="css/student-exams.css?v=3.0">
 
+  <!-- Core Scripts -->
+  <script src="../../assets/js/auth.js"></script>
+  <script src="../../assets/js/protect.js"></script>
+  <script src="_auth-bootstrap.js"></script>
+  <script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
+  <script src="../../assets/js/ui-states.js" defer></script>
+  <script>try{var t=localStorage.getItem('ngis-theme')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+</head>
+
+<body data-role="student" data-portal="student" class="student-dashboard student-exams-page">
+
+  <div class="shell">
+    <main class="main" role="main">
+
+      <!-- Official NGIS Hero Strip (Rendered by js/hero.js with showHeroBody: false) -->
+      <header id="heroBanner" role="banner"></header>
+
+      <!-- Overlapping Exam Calendar Workspace -->
+      <div class="student-exams-workspace" id="examsWorkspace">
+        <section class="exam-cal-card" aria-label="Student Exam Calendar">
+
+          <!-- Header Bar: Heading + Department Selector + Search & Relevant Filters -->
+          <div class="exam-cal-header">
+            <div class="exam-cal-top-row">
+              <div class="exam-cal-heading-group">
+                <h1 class="exam-cal-title">Exam Calendar</h1>
+                <select id="examDeptFilter" class="exam-dept-pill-select" aria-label="Filter by department">
+                  <option value="all">All departments</option>
+                </select>
+              </div>
+
+              <div class="exam-cal-actions">
+                <div class="exam-search-box">
+                  <span class="exam-search-icon" aria-hidden="true">
+                    <span data-ngis-icon="search"></span>
+                  </span>
+                  <input type="text" id="examSearchInput" data-ngis-search-skip="true" autocomplete="off" class="exam-search-input" placeholder="Search exams…" aria-label="Search examinations">
+                  <button type="button" id="examSearchClearBtn" class="exam-search-clear" aria-label="Clear search">
+                    <span data-ngis-icon="close"></span>
+                  </button>
+                </div>
+
+                <select id="examSubjectFilter" class="exam-filter-select" aria-label="Filter by subject">
+                  <option value="all">All Subjects</option>
+                </select>
+
+                <select id="examTypeFilter" class="exam-filter-select" aria-label="Filter by examination type">
+                  <option value="all">All Types</option>
+                </select>
+
+                <select id="examStatusFilter" class="exam-filter-select" aria-label="Filter by examination status">
+                  <option value="all">All Statuses</option>
+                  <option value="upcoming">Upcoming</option>
+                  <option value="completed">Completed</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Month Navigation Row: < Month Year > + Today -->
+            <div class="exam-month-nav-row">
+              <div class="exam-month-switcher">
+                <button type="button" class="exam-nav-arrow" id="examPrevMonthBtn" aria-label="Previous month">
+                  <span data-ngis-icon="back"></span>
+                </button>
+                <div class="exam-month-year-display">
+                  <span id="examActiveMonthLabel">Nov</span>
+                  <select id="examYearSelect" class="exam-year-select" aria-label="Select academic year"></select>
+                </div>
+                <button type="button" class="exam-nav-arrow" id="examNextMonthBtn" aria-label="Next month">
+                  <span data-ngis-icon="chevronRight"></span>
+                </button>
+              </div>
+
+              <div class="exam-nav-right">
+                <button type="button" class="exam-today-btn" id="examTodayBtn">Today</button>
+              </div>
+            </div>
+
+            <!-- Horizontal 12-Month Strip -->
+            <nav class="exam-month-strip" aria-label="Month selection">
+              <div class="exam-month-scroll-track" id="examMonthScroll"></div>
+            </nav>
+          </div>
+
+          <!-- Date-by-Date Schedule Container -->
+          <div id="examScheduleContainer" class="exam-schedule-container" aria-live="polite"></div>
+
+        </section>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- NGIS Page & Hero Config -->
   <script>
     (function () {
       var p = new URLSearchParams(window.location.search);
       var req = (p.get('portal') || p.get('role') || 'student').toLowerCase();
-      if (req === 'editor') req = 'admin';
-      window.PAGE = { role: req, active: 'exams' };
-      var dept = (p.get('dept') || '').toLowerCase();
-      var deptTitles = {
-        english: 'English Literature', math: 'Mathematics', maths: 'Mathematics',
-        science: 'Science', physics: 'Physics', khmer: 'Khmer Literature',
-        chinese: 'Chinese Language', history: 'World History', art: 'Fine Arts', ict: 'ICT'
-      };
-      var deptName = deptTitles[dept] || (dept ? dept.charAt(0).toUpperCase() + dept.slice(1) : '');
-      var label = deptName ? deptName + ' ' : '';
+      window.PAGE = { role: req === 'student' ? 'student' : 'student', active: 'exams' };
+      try {
+        var _saved = JSON.parse(localStorage.getItem('ngis_chat_user') || 'null');
+        if (_saved) window.CURRENT_USER = _saved;
+      } catch (e) {}
+      document.body.classList.add('ready');
+
       window.HERO_CONFIG = {
-        role: req,
-        title: (label || 'My ') + 'Examination Schedule',
-        greeting: deptName
-          ? 'Published ' + deptName + ' examinations for your enrolled classes only.'
-          : 'Your published examination calendar — subject, date and time only.',
+        role: 'student',
+        showHeroBody: false,
+        showHeroStrip: true,
+        title: 'Exam Calendar',
+        greeting: '',
         name: 'Nrinphouneta Hok',
         id: 'Student ID: 2026-STD-0142',
         grade: 'Grade 10',
-        avatar: 'https://images.pexels.com/photos/3785079/pexels-photo-3785079.jpeg?auto=compress&cs=tinysrgb&w=160',
-        avatarSm: 'https://images.pexels.com/photos/3785079/pexels-photo-3785079.jpeg?auto=compress&cs=tinysrgb&w=80',
-        breadcrumbs: deptName
-          ? [{ label: 'Academic Departments', href: 'department.html?dept=' + encodeURIComponent(dept) + '&portal=' + encodeURIComponent(req) }, { label: deptName + ' Examinations' }]
-          : [{ label: 'Examinations' }],
-        homeLink: '../../index.html',
-        signOutLink: '../../index.html',
-        profileLink: 'student-settings.html'
+        avatar: '../../assets/images/dashboard-student-portrait.jpg',
+        avatarSm: '../../assets/images/dashboard-student-portrait.jpg',
+        homeLink: 'student.html',
+        profileLink: 'student-profile.html'
       };
-      document.title = 'NGIS — ' + (label || 'My ') + 'Examination Schedule';
     })();
   </script>
-  <script src="../../assets/js/hero.js"></script>
+
+  <script src="../../assets/js/navbar.js?v=2.0"></script>
+  <script src="js/hero.js"></script>
   <script src="../../assets/js/layout.js"></script>
-  <script src="../../assets/js/exams-simple.js?v=1.3"></script>
+  <script src="js/student-exams.js?v=3.0"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@
  *
  * Core Features:
  *  1. Physical press feedback (scale: 0.97 with spring recovery)
- *  2. Subtle card hover lift (-2.5px, scale: 1.007, soft elevation shadow)
+ *  2. Card hover interactions are intentionally inert (no lift, scale or shadow)
  *  3. Scale-from-0.97 entrances (modals, dropdowns, popovers, context menus)
  *  4. Directional slide animations (sidebars, mobile drawers, bottom sheets)
  *  5. Smooth automatic height transitions for collapsible groups
@@ -226,42 +226,15 @@
     }
   }
 
-  /* ── 5. SUBTLE CARD HOVER LIFT ── */
+  /* ── 5. CARD HOVER LIFT (disabled) ──
+     Hover must never change a card's appearance. The public API is kept as a
+     no-op so existing callers continue to work without visual side effects. */
   function cardHoverEnter(card) {
-    if (!card || prefersReducedMotion() || card.matches(".dept-card, .no-motion, [data-motion='false']")) return;
-    // Strictly disable on touch-only devices
-    if (window.matchMedia && !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-
-    if (window.gsap) {
-      window.gsap.to(card, {
-        y: TOKENS.liftY,
-        scale: TOKENS.scale.cardLift,
-        duration: TOKENS.duration.hover,
-        ease: TOKENS.ease.out,
-        boxShadow: "0 8px 24px -4px rgba(15, 23, 20, 0.08), 0 2px 6px -2px rgba(15, 23, 20, 0.04)",
-        overwrite: "auto"
-      });
-    } else {
-      card.classList.add("ngis-card-lifted");
-    }
+    // Intentionally inert: hover never alters card surface, border or elevation.
   }
 
   function cardHoverLeave(card) {
-    if (!card || prefersReducedMotion() || card.matches(".dept-card, .no-motion, [data-motion='false']")) return;
-
-    if (window.gsap) {
-      window.gsap.to(card, {
-        y: 0,
-        scale: 1.0,
-        duration: TOKENS.duration.hover,
-        ease: TOKENS.ease.out,
-        boxShadow: "",
-        clearProps: "y,scale,boxShadow",
-        overwrite: "auto"
-      });
-    } else {
-      card.classList.remove("ngis-card-lifted");
-    }
+    // Intentionally inert: paired with cardHoverEnter for API compatibility.
   }
 
   /* ── 6. ERROR SHAKE ANIMATION ── */
@@ -577,43 +550,7 @@
       window.addEventListener("pointercancel", onUp);
     }, { passive: true });
 
-    // B. Subtle Card Lift on interactive cards
-    var cardSelector = [
-      ".card-hover",
-      ".hub-card",
-      ".portal-card",
-      ".module-card",
-      ".lesson-card",
-      ".ql-card",
-      ".task-card",
-      ".ann-card",
-      ".exam-card",
-      ".interactive-card",
-      ".sh-card",
-      ".exw-timeline-card",
-      ".exw-roadmap-row",
-      "a[class*='card']:not(.stat-card):not(.telemetry-card)"
-    ].join(", ");
-
-    document.addEventListener("mouseover", function (e) {
-      var card = e.target.closest(cardSelector);
-      if (card && !card._isHovered) {
-        card._isHovered = true;
-        cardHoverEnter(card);
-      }
-    }, { passive: true });
-
-    document.addEventListener("mouseout", function (e) {
-      var card = e.target.closest(cardSelector);
-      if (card && card._isHovered) {
-        var related = e.relatedTarget;
-        if (!related || !card.contains(related)) {
-          card._isHovered = false;
-          cardHoverLeave(card);
-        }
-      }
-    }, { passive: true });
-
+    // B. Card hover lift removed globally — hover is visually inert.
 
     // D. Dropdown / Menu 0.97 Entrance detection
     document.addEventListener("click", function (e) {

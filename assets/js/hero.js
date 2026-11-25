@@ -340,9 +340,9 @@
     isMainPage = false;
   }
   // Pages where hero-body is explicitly forbidden by user directive
-  var NO_HERO_BODY_PAGES = ['student-assignments.html', 'student-timetable.html', 'lessons.html', 'student-calendar.html'];
+  var NO_HERO_BODY_PAGES = ['student-assignments.html', 'student-timetable.html', 'lessons.html', 'lesson-details.html', 'student-calendar.html', 'student-profile.html', 'student-notifications.html'];
   var placeholder = document.getElementById('heroBanner');
-  if (NO_HERO_BODY_PAGES.indexOf(filename) !== -1 || NO_HERO_BODY_PAGES.indexOf(fileOnly) !== -1) {
+  if (C.showHeroBody === false || NO_HERO_BODY_PAGES.indexOf(filename) !== -1 || NO_HERO_BODY_PAGES.indexOf(fileOnly) !== -1) {
     if (placeholder) placeholder.remove();
     return;
   }
@@ -447,7 +447,7 @@
         '<div class="hero-text">' +
           '<div class="hero-date">' + dateStr + '</div>' +
           '<h1 class="hero-title">' + (C.title || 'Welcome to your dashboard') + '</h1>' +
-          '<p class="hero-greeting">' + (C.greeting || 'Hello, ' + firstName + '! Ready for today?') + '</p>' +
+          ((typeof C.greeting === 'string') ? (C.greeting ? '<p class="hero-greeting">' + C.greeting + '</p>' : '') : '<p class="hero-greeting">Hello, ' + firstName + '! Ready for today?</p>') +
         '</div>' +
       '</div>' : (activeRole === 'student' ? '<div class="hero-strip" aria-hidden="true"></div>' : '')) +
 
@@ -622,7 +622,6 @@
     '.hpd-head-title{font-size:13px;font-weight: 400;color:var(--text,#000000);}' +
     '.hpd-head-action{font-size:11px;color:var(--accent,#202F63);font-weight: 400;cursor:pointer;background:none;border:none;padding:0;}' +
     '.hpd-item{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;text-decoration:none;color:inherit;border-bottom:1px solid var(--surface-2,#F3F3F5);transition:background .12s;}' +
-    '.hpd-item:hover{background:var(--surface-2,#F3F3F5);}' +
     '.hpd-notif-ico{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}' +
     '.hpd-notif-ico .mi{font-size:17px;}' +
     '.hpd-notif-body{flex:1;min-width:0;}' +
@@ -640,7 +639,6 @@
     '.hpd-mail-badge{min-width:18px;height:18px;border-radius:99px;background:var(--accent,#202F63);color:#fff;font-size:10px;font-weight: 400;display:flex;align-items:center;justify-content:center;padding:0 4px;flex-shrink:0;}' +
     '.hpd-footer{padding:10px 14px;border-top:1px solid var(--border,#E5E5E8);display:flex;gap:8px;}' +
     '.hpd-footer-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 10px;border-radius:7px;font-size:11px;font-weight: 400;text-decoration:none;background:var(--surface-2,#F3F3F5);color:var(--text,#000000);border:1px solid var(--border,#E5E5E8);transition:background .12s;}' +
-    '.hpd-footer-btn:hover{background:var(--border,#E5E5E8);}' +
     '.hpd-footer-btn .mi{font-size:14px;}' +
     '.hpd-search{width:360px;max-height:70vh;overflow-y:auto;}' +
     '.hpd-search-input-wrap{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border,#E5E5E8);position:sticky;top:0;background:var(--surface,#fff);}' +

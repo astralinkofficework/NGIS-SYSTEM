@@ -136,11 +136,57 @@ tailwind.config = {
 }
 
 /* ════════════════════════════════════════════════════════════════════
-   RESPONSIVE SERVICE REQUEST MODAL (Pixel-Aligned with Design Ref)
+   RESPONSIVE SERVICE REQUEST MODAL (Master Enterprise Modal System)
    ════════════════════════════════════════════════════════════════════ */
+#mobileNewRequestModal,
+#requestDetailsModal {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2100 !important;
+  background: rgba(15, 23, 20, 0.25) !important;
+  background-color: rgba(15, 23, 20, 0.25) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms cubic-bezier(0.16, 1, 0.3, 1), backdrop-filter 200ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+  -webkit-transition: opacity 200ms cubic-bezier(0.16, 1, 0.3, 1), -webkit-backdrop-filter 200ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+[data-theme="dark"] #mobileNewRequestModal,
+[data-theme="dark"] #requestDetailsModal {
+  background: rgba(0, 0, 0, 0.65) !important;
+  background-color: rgba(0, 0, 0, 0.65) !important;
+}
+
+#mobileNewRequestModal.is-open,
+#mobileNewRequestModal.open,
+#mobileNewRequestModal.show,
+#requestDetailsModal.is-open,
+#requestDetailsModal.open,
+#requestDetailsModal.show {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+#mobileNewRequestModal.is-closing,
+#requestDetailsModal.is-closing {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+#mobileNewRequestModal [data-modal-backdrop],
+#mobileNewRequestModal [data-modal-backdrop="true"],
+#requestDetailsModal [data-modal-backdrop],
+#requestDetailsModal [data-modal-backdrop="true"] {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
 #mobileNewRequestModal .srv-request-modal-panel {
   width: 100% !important;
-  max-width: 820px !important;
+  max-width: 800px !important;
   box-sizing: border-box !important;
   background: #FFFFFF !important;
   border: 1px solid #E1E9E3 !important;
@@ -150,35 +196,83 @@ tailwind.config = {
   flex-direction: column !important;
   overflow: hidden !important;
   margin: auto !important;
-  max-height: min(90vh, 760px) !important;
-  animation: srvModalZoomIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  max-height: min(88vh, 740px) !important;
+  max-height: min(88dvh, 740px) !important;
+  transform: scale(0.97) translateY(8px);
+  opacity: 0;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
-@keyframes srvModalZoomIn {
-  from {
-    opacity: 0;
-    transform: scale(0.97) translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
+#mobileNewRequestModal.is-open .srv-request-modal-panel,
+#mobileNewRequestModal.open .srv-request-modal-panel,
+#mobileNewRequestModal.show .srv-request-modal-panel {
+  transform: scale(1) translateY(0) !important;
+  opacity: 1 !important;
 }
 
-@media (max-width: 1279px) {
+#mobileNewRequestModal.is-closing .srv-request-modal-panel {
+  transform: scale(0.97) translateY(6px) !important;
+  opacity: 0 !important;
+}
+
+#requestDetailsModal .srv-details-modal-panel,
+#requestDetailsModal > div:last-child {
+  transform: scale(0.97) translateY(8px);
+  opacity: 0;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+#requestDetailsModal.is-open .srv-details-modal-panel,
+#requestDetailsModal.open .srv-details-modal-panel,
+#requestDetailsModal.show .srv-details-modal-panel,
+#requestDetailsModal.is-open > div:last-child,
+#requestDetailsModal.open > div:last-child,
+#requestDetailsModal.show > div:last-child {
+  transform: scale(1) translateY(0) !important;
+  opacity: 1 !important;
+}
+
+#requestDetailsModal.is-closing .srv-details-modal-panel,
+#requestDetailsModal.is-closing > div:last-child {
+  transform: scale(0.97) translateY(6px) !important;
+  opacity: 0 !important;
+}
+
+#requestDetailsModal header,
+#requestDetailsModal .ngis-card-header,
+#mobileNewRequestModal header,
+#mobileNewRequestModal .sticky.top-0 {
+  display: flex !important;
+  visibility: visible !important;
+  height: auto !important;
+  min-height: auto !important;
+  max-height: none !important;
+  pointer-events: auto !important;
+}
+
+@media (max-width: 1024px) {
   #mobileNewRequestModal .srv-request-modal-panel {
-    max-width: 680px !important;
+    max-width: calc(100% - 48px) !important;
   }
 }
 
 @media (max-width: 767px) {
-  #mobileNewRequestModal .srv-request-modal-panel {
+  #mobileNewRequestModal .srv-request-modal-panel,
+  #requestDetailsModal .srv-details-modal-panel {
     max-width: 100% !important;
     width: 100% !important;
-    border-bottom-left-radius: 0 !important;
-    border-bottom-right-radius: 0 !important;
-    max-height: 92vh !important;
+    border-radius: 20px 20px 0 0 !important;
+    max-height: min(92vh, 92dvh) !important;
     margin: 0 !important;
+    transform: translateY(16px);
+  }
+  #mobileNewRequestModal.is-open .srv-request-modal-panel,
+  #requestDetailsModal.is-open .srv-details-modal-panel {
+    transform: translateY(0) !important;
+  }
+  #mobileNewRequestModal.is-closing .srv-request-modal-panel,
+  #requestDetailsModal.is-closing .srv-details-modal-panel {
+    transform: translateY(16px) !important;
   }
 }
 
@@ -188,10 +282,52 @@ tailwind.config = {
   gap: 12px !important;
 }
 
-@media (max-width: 1279px) {
+@media (max-width: 767px) {
   #mobileNewRequestModal .srv-options-grid {
     grid-template-columns: 1fr !important;
-    gap: 10px !important;
+    gap: 8px !important;
+  }
+}
+
+/* Multi-step directional transitions */
+.srv-step-next {
+  animation: srvStepSlideNext 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.srv-step-prev {
+  animation: srvStepSlidePrev 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes srvStepSlideNext {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes srvStepSlidePrev {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #mobileNewRequestModal .srv-request-modal-panel,
+  #requestDetailsModal > div:last-child,
+  .srv-step-next,
+  .srv-step-prev {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
   }
 }
 
@@ -210,11 +346,6 @@ tailwind.config = {
   min-height: 60px !important;
   box-sizing: border-box !important;
   outline: none !important;
-}
-
-#mobileNewRequestModal .service-opt-btn:hover {
-  border-color: #CBD5E1 !important;
-  background-color: #F8FAFC !important;
 }
 
 #mobileNewRequestModal .service-opt-btn.is-selected {
@@ -284,21 +415,21 @@ tailwind.config = {
   <header id="heroBanner" role="banner"></header>
 
   <!-- ════════ UNIFIED RESPONSIVE SERVICE HUB ════════ -->
-  <div class="sh-unified-view subpage-container max-w-[1400px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col gap-5 sm:gap-6 pb-28 md:pb-12">
+  <div class="sh-unified-view subpage-container max-w-[1400px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col gap-5 sm:gap-6 pb-28 lg:pb-12">
     
     <!-- Hero Search & Action Card -->
     <div class="bg-surface-container-low p-5 sm:p-6 rounded-2xl border border-surface-container-high shadow-sm flex flex-col gap-4">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="flex flex-col gap-1.5">
-          <div class="flex items-center gap-2">
-            <span class="text-[11px] font-medium text-secondary uppercase tracking-wider">ACADEMIC YEAR 2025–26</span>
+          <div class="flex items-center flex-wrap gap-y-1 gap-x-2">
+            <span class="text-[11px] font-medium text-secondary uppercase tracking-wider whitespace-nowrap">ACADEMIC YEAR 2025–26</span>
             <span class="w-1.5 h-1.5 rounded-full bg-outline-variant"></span>
-            <span class="text-[11px] font-medium text-outline">Sensok Campus Student Desk</span>
+            <span class="text-[11px] font-medium text-outline whitespace-nowrap">Sensok Campus Student Desk</span>
           </div>
           <h1 class="text-[20px] sm:text-[24px] md:text-[26px] text-on-surface font-medium leading-tight">What can we help you resolve today?</h1>
         </div>
         <div class="flex items-center gap-2 flex-shrink-0">
-          <button type="button" id="openNewRequestHeroBtn" onclick="openNewRequestModal()" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-primary text-on-primary font-medium text-xs sm:text-[13.5px] shadow-sm hover:opacity-95 active:scale-95 transition-all cursor-pointer">
+          <button type="button" id="openNewRequestHeroBtn" onclick="openNewRequestModal()" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-primary text-on-primary font-medium text-xs sm:text-[13.5px] shadow-sm active:scale-95 transition-all cursor-pointer">
             <span data-ngis-icon="add" class="text-[19px]"></span>
             <span>New Service Request</span>
           </button>
@@ -309,12 +440,12 @@ tailwind.config = {
       <div class="flex items-center gap-3 w-full">
         <div class="ngis-search flex-1">
           <span class="ngis-search-icon" data-ngis-icon="search" aria-hidden="true"></span>
-          <input class="ngis-search-input" id="mobileSearchInput" placeholder="Search forms, official letters, request ID (e.g. SR-1005), status..." type="search" aria-label="Search service requests">
+          <input class="ngis-search-input" id="mobileSearchInput" placeholder="Search requests, documents, or ID..." type="search" aria-label="Search service requests">
           <button type="button" id="mobileClearSearchBtn" class="ngis-search-clear" onclick="clearMobileSearch()" aria-label="Clear search" title="Clear search">
             <span data-ngis-icon="close"></span>
           </button>
         </div>
-        <button type="button" id="mobileFilterToggleBtn" class="h-[46px] px-3.5 rounded-lg border border-[#E1E9E3] bg-white text-on-surface text-[12.5px] font-medium flex items-center gap-2 flex-shrink-0 hover:border-[#176B45] transition-colors cursor-pointer" onclick="toggleQuickFilters()" aria-label="Toggle quick status filter">
+        <button type="button" id="mobileFilterToggleBtn" class="h-[46px] px-3.5 rounded-lg border border-[#E1E9E3] bg-white text-on-surface text-[12.5px] font-medium flex items-center gap-2 flex-shrink-0 transition-colors cursor-pointer" onclick="toggleQuickFilters()" aria-label="Toggle quick status filter">
           <span data-ngis-icon="filter" class="text-[16px]"></span>
           <span class="hidden sm:inline">Filter</span>
         </button>
@@ -335,7 +466,7 @@ tailwind.config = {
             <span id="activeFilterLabel">All</span>
             <span data-ngis-icon="close" class="text-[12px] cursor-pointer" onclick="event.stopPropagation(); resetMobileFilter();"></span>
           </span>
-          <button type="button" id="resetHistoryBtn" onclick="resetMobileFilter()" class="text-[12px] text-secondary font-medium hover:underline flex items-center gap-0.5 cursor-pointer">
+          <button type="button" id="resetHistoryBtn" onclick="resetMobileFilter()" class="text-[12px] text-secondary font-medium flex items-center gap-0.5 cursor-pointer">
             <span id="historyText">See all (5)</span>
             <span data-ngis-icon="chevronRight" class="text-[14px]"></span>
           </button>
@@ -344,7 +475,7 @@ tailwind.config = {
 
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <!-- Open Card -->
-        <div class="filter-stat-card bg-surface-container-lowest rounded-2xl p-4 sm:p-5 border border-surface-container-high shadow-sm flex flex-col justify-between gap-3 cursor-pointer    transition-all" data-filter="open" onclick="filterByStatus('open', this)">
+        <div class="filter-stat-card bg-surface-container-lowest rounded-2xl p-4 sm:p-5 border border-surface-container-high shadow-sm flex flex-col justify-between gap-3 cursor-pointer transition-all" data-filter="open" onclick="filterByStatus('open', this)">
           <div class="flex items-center justify-between">
             <div class="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center text-secondary">
               <span class="material-symbols-outlined text-[22px]">mail</span>
@@ -362,7 +493,7 @@ tailwind.config = {
         </div>
 
         <!-- Pending Card -->
-        <div class="filter-stat-card bg-surface-container-lowest rounded-2xl p-4 sm:p-5 border border-surface-container-high shadow-sm flex flex-col justify-between gap-3 cursor-pointer    transition-all" data-filter="pending" onclick="filterByStatus('pending', this)">
+        <div class="filter-stat-card bg-surface-container-lowest rounded-2xl p-4 sm:p-5 border border-surface-container-high shadow-sm flex flex-col justify-between gap-3 cursor-pointer transition-all" data-filter="pending" onclick="filterByStatus('pending', this)">
           <div class="flex items-center justify-between">
             <div class="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center text-secondary">
               <span class="material-symbols-outlined text-[22px]">assignment_late</span>
@@ -380,7 +511,7 @@ tailwind.config = {
         </div>
 
         <!-- In Progress Card -->
-        <div class="filter-stat-card bg-surface-container-lowest rounded-2xl p-4 sm:p-5 border border-surface-container-high shadow-sm flex flex-col justify-between gap-3 cursor-pointer    transition-all" data-filter="in-progress" onclick="filterByStatus('in-progress', this)">
+        <div class="filter-stat-card bg-surface-container-lowest rounded-2xl p-4 sm:p-5 border border-surface-container-high shadow-sm flex flex-col justify-between gap-3 cursor-pointer transition-all" data-filter="in-progress" onclick="filterByStatus('in-progress', this)">
           <div class="flex items-center justify-between">
             <div class="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center text-secondary">
               <span class="material-symbols-outlined text-[22px]">autorenew</span>
@@ -398,7 +529,7 @@ tailwind.config = {
         </div>
 
         <!-- Completed Card -->
-        <div class="filter-stat-card bg-surface-container-lowest rounded-2xl p-4 sm:p-5 border border-surface-container-high shadow-sm flex flex-col justify-between gap-3 cursor-pointer    transition-all" data-filter="completed" onclick="filterByStatus('completed', this)">
+        <div class="filter-stat-card bg-surface-container-lowest rounded-2xl p-4 sm:p-5 border border-surface-container-high shadow-sm flex flex-col justify-between gap-3 cursor-pointer transition-all" data-filter="completed" onclick="filterByStatus('completed', this)">
           <div class="flex items-center justify-between">
             <div class="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center text-secondary">
               <span class="material-symbols-outlined text-[22px]">check_circle</span>
@@ -430,16 +561,16 @@ tailwind.config = {
             <button type="button" class="category-filter-btn px-3.5 py-1.5 rounded-xl text-[12.5px] font-medium bg-primary text-on-primary transition-all shadow-xs cursor-pointer" data-cat="all" onclick="filterByCategory('all', this)">
               All Requests
             </button>
-            <button type="button" class="category-filter-btn px-3.5 py-1.5 rounded-xl text-[12.5px] font-medium bg-surface-container-low text-on-surface  transition-all cursor-pointer" data-cat="document" onclick="filterByCategory('document', this)">
+            <button type="button" class="category-filter-btn px-3.5 py-1.5 rounded-xl text-[12.5px] font-medium bg-surface-container-low text-on-surface transition-all cursor-pointer" data-cat="document" onclick="filterByCategory('document', this)">
               Documents
             </button>
-            <button type="button" class="category-filter-btn px-3.5 py-1.5 rounded-xl text-[12.5px] font-medium bg-surface-container-low text-on-surface  transition-all cursor-pointer" data-cat="academic" onclick="filterByCategory('academic', this)">
+            <button type="button" class="category-filter-btn px-3.5 py-1.5 rounded-xl text-[12.5px] font-medium bg-surface-container-low text-on-surface transition-all cursor-pointer" data-cat="academic" onclick="filterByCategory('academic', this)">
               Academic
             </button>
-            <button type="button" class="category-filter-btn px-3.5 py-1.5 rounded-xl text-[12.5px] font-medium bg-surface-container-low text-on-surface  transition-all cursor-pointer" data-cat="admin" onclick="filterByCategory('admin', this)">
+            <button type="button" class="category-filter-btn px-3.5 py-1.5 rounded-xl text-[12.5px] font-medium bg-surface-container-low text-on-surface transition-all cursor-pointer" data-cat="admin" onclick="filterByCategory('admin', this)">
               Admin
             </button>
-            <button type="button" class="category-filter-btn px-3.5 py-1.5 rounded-xl text-[12.5px] font-medium bg-surface-container-low text-on-surface  transition-all cursor-pointer" data-cat="support" onclick="filterByCategory('support', this)">
+            <button type="button" class="category-filter-btn px-3.5 py-1.5 rounded-xl text-[12.5px] font-medium bg-surface-container-low text-on-surface transition-all cursor-pointer" data-cat="support" onclick="filterByCategory('support', this)">
               Support
             </button>
           </div>
@@ -456,7 +587,7 @@ tailwind.config = {
               </select>
               <span class="material-symbols-outlined text-[16px] text-outline absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">expand_more</span>
             </div>
-            <button type="button" onclick="openNewRequestModal()" class="inline-flex md:hidden items-center gap-1.5 h-9 px-3.5 rounded-xl bg-primary text-on-primary font-medium text-[12px] shadow-xs  transition-all cursor-pointer">
+            <button type="button" onclick="openNewRequestModal()" class="hidden sm:inline-flex md:hidden items-center gap-1.5 h-9 px-3.5 rounded-xl bg-primary text-on-primary font-medium text-[12px] shadow-xs transition-all cursor-pointer">
               <span data-ngis-icon="add" class="text-[16px]"></span>
               <span>New</span>
             </button>
@@ -467,7 +598,7 @@ tailwind.config = {
         <div class="flex flex-col gap-3.5" id="requestsList">
           
           <!-- Card 1: SR-1005 (Open, Urgent) -->
-          <div class="request-item bg-surface-container-lowest p-4 sm:p-5 rounded-2xl shadow-sm flex flex-col gap-3.5   active:bg-surface-container-low transition-all cursor-pointer border border-surface-container-high/60" data-id="SR-1005" data-status="open" data-category="document" data-text="sr-1005 official transcript document services sensok urgent open awaiting registrar office review" onclick="openRequestDetails('SR-1005')">
+          <div class="request-item bg-surface-container-lowest p-4 sm:p-5 rounded-2xl shadow-sm flex flex-col gap-3.5 active:bg-surface-container-low transition-all cursor-pointer border border-surface-container-high/60" data-id="SR-1005" data-status="open" data-category="document" data-text="sr-1005 official transcript document services sensok urgent open awaiting registrar office review" onclick="openRequestDetails('SR-1005')">
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
                 <div class="w-11 h-11 rounded-xl bg-surface-container-high flex items-center justify-center text-on-surface flex-shrink-0">
@@ -475,7 +606,7 @@ tailwind.config = {
                 </div>
                 <div class="min-w-0">
                   <span class="font-label-sm text-[11px] text-outline tracking-wider block font-medium">SR-1005</span>
-                  <span class="font-headline-md text-[16px] text-on-surface truncate block leading-snug font-medium">Official Transcript</span>
+                  <span class="font-headline-md text-[16px] text-on-surface line-clamp-2 break-words block leading-snug font-medium">Official Transcript</span>
                 </div>
               </div>
               <div class="flex items-center gap-1.5 flex-shrink-0">
@@ -484,10 +615,10 @@ tailwind.config = {
               </div>
             </div>
             
-            <div class="flex items-center justify-between text-on-surface-variant text-[12.5px] pt-0.5">
-              <div class="flex items-center gap-1.5 truncate">
-                <span class="material-symbols-outlined text-[16px] text-outline">description</span>
-                <span class="truncate">Document Services · Sensok Campus</span>
+            <div class="flex items-center justify-between text-on-surface-variant text-[12.5px] pt-0.5 gap-2">
+              <div class="flex items-center flex-wrap gap-1.5 text-[12px] sm:text-[12.5px] min-w-0">
+                <span class="material-symbols-outlined text-[16px] text-outline flex-shrink-0">description</span>
+                <span>Document Services · Sensok Campus</span>
               </div>
               <span class="text-[12px] text-outline flex-shrink-0 font-medium">Jul 07, 2026</span>
             </div>
@@ -516,7 +647,7 @@ tailwind.config = {
           </div>
 
           <!-- Card 2: SR-1002 (In Progress, High) -->
-          <div class="request-item bg-surface-container-lowest p-4 sm:p-5 rounded-2xl shadow-sm flex flex-col gap-3.5   active:bg-surface-container-low transition-all cursor-pointer border border-surface-container-high/60" data-id="SR-1002" data-status="in-progress" data-category="academic" data-text="sr-1002 math advanced placement academic services sensok in progress high faculty evaluation henderson" onclick="openRequestDetails('SR-1002')">
+          <div class="request-item bg-surface-container-lowest p-4 sm:p-5 rounded-2xl shadow-sm flex flex-col gap-3.5 active:bg-surface-container-low transition-all cursor-pointer border border-surface-container-high/60" data-id="SR-1002" data-status="in-progress" data-category="academic" data-text="sr-1002 math advanced placement academic services sensok in progress high faculty evaluation henderson" onclick="openRequestDetails('SR-1002')">
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
                 <div class="w-11 h-11 rounded-xl bg-surface-container-high flex items-center justify-center text-on-surface flex-shrink-0">
@@ -524,7 +655,7 @@ tailwind.config = {
                 </div>
                 <div class="min-w-0">
                   <span class="font-label-sm text-[11px] text-outline tracking-wider block font-medium">SR-1002</span>
-                  <span class="font-headline-md text-[16px] text-on-surface truncate block leading-snug font-medium">Math Advanced Placement</span>
+                  <span class="font-headline-md text-[16px] text-on-surface line-clamp-2 break-words block leading-snug font-medium">Math Advanced Placement</span>
                 </div>
               </div>
               <div class="flex items-center gap-1.5 flex-shrink-0">
@@ -533,10 +664,10 @@ tailwind.config = {
               </div>
             </div>
 
-            <div class="flex items-center justify-between text-on-surface-variant text-[12.5px] pt-0.5">
-              <div class="flex items-center gap-1.5 truncate">
-                <span class="material-symbols-outlined text-[16px] text-outline">domain</span>
-                <span class="truncate">Academic Services · Sensok Campus</span>
+            <div class="flex items-center justify-between text-on-surface-variant text-[12.5px] pt-0.5 gap-2">
+              <div class="flex items-center flex-wrap gap-1.5 text-[12px] sm:text-[12.5px] min-w-0">
+                <span class="material-symbols-outlined text-[16px] text-outline flex-shrink-0">domain</span>
+                <span>Academic Services · Sensok Campus</span>
               </div>
               <span class="text-[12px] text-outline flex-shrink-0 font-medium">Jul 05, 2026</span>
             </div>
@@ -559,7 +690,7 @@ tailwind.config = {
           </div>
 
           <!-- Card 3: SR-1001 (Completed, Normal) -->
-          <div class="request-item bg-surface-container-lowest p-4 sm:p-5 rounded-2xl shadow-sm flex flex-col gap-3.5   active:bg-surface-container-low transition-all cursor-pointer border border-surface-container-high/60" data-id="SR-1001" data-status="completed" data-category="document" data-text="sr-1001 perfect attendance certificate document services sensok completed normal certified download pdf" onclick="openRequestDetails('SR-1001')">
+          <div class="request-item bg-surface-container-lowest p-4 sm:p-5 rounded-2xl shadow-sm flex flex-col gap-3.5 active:bg-surface-container-low transition-all cursor-pointer border border-surface-container-high/60" data-id="SR-1001" data-status="completed" data-category="document" data-text="sr-1001 perfect attendance certificate document services sensok completed normal certified download pdf" onclick="openRequestDetails('SR-1001')">
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
                 <div class="w-11 h-11 rounded-xl bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed flex-shrink-0">
@@ -567,7 +698,7 @@ tailwind.config = {
                 </div>
                 <div class="min-w-0">
                   <span class="font-label-sm text-[11px] text-outline tracking-wider block font-medium">SR-1001</span>
-                  <span class="font-headline-md text-[16px] text-on-surface truncate block leading-snug font-medium">Perfect Attendance Certificate</span>
+                  <span class="font-headline-md text-[16px] text-on-surface line-clamp-2 break-words block leading-snug font-medium">Perfect Attendance Certificate</span>
                 </div>
               </div>
               <div class="flex items-center gap-1.5 flex-shrink-0">
@@ -576,17 +707,17 @@ tailwind.config = {
               </div>
             </div>
 
-            <div class="flex items-center justify-between text-on-surface-variant text-[12.5px] pt-0.5">
-              <div class="flex items-center gap-1.5 truncate">
-                <span class="material-symbols-outlined text-[16px] text-outline">workspace_premium</span>
-                <span class="truncate">Document Services · Sensok Campus</span>
+            <div class="flex items-center justify-between text-on-surface-variant text-[12.5px] pt-0.5 gap-2">
+              <div class="flex items-center flex-wrap gap-1.5 text-[12px] sm:text-[12.5px] min-w-0">
+                <span class="material-symbols-outlined text-[16px] text-outline flex-shrink-0">workspace_premium</span>
+                <span>Document Services · Sensok Campus</span>
               </div>
               <span class="text-[12px] text-outline flex-shrink-0 font-medium">Jun 28, 2026</span>
             </div>
 
             <!-- Instant PDF Action Delight -->
             <div class="flex items-center justify-between pt-1 border-t border-surface-container-high/40">
-              <button type="button" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-secondary-fixed text-on-secondary-fixed text-[12px] font-medium  transition-all shadow-xs " onclick="event.stopPropagation(); downloadCertificateDirect();">
+              <button type="button" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-secondary-fixed text-on-secondary-fixed text-[12px] font-medium transition-all shadow-xs" onclick="event.stopPropagation(); downloadCertificateDirect();">
                 <span data-ngis-icon="download" class="text-[16px]"></span>
                 <span>Download PDF</span>
               </button>
@@ -598,7 +729,7 @@ tailwind.config = {
           </div>
 
           <!-- Card 4: SR-0998 (Open, Normal) -->
-          <div class="request-item bg-surface-container-lowest p-4 sm:p-5 rounded-2xl shadow-sm flex flex-col gap-3.5   active:bg-surface-container-low transition-all cursor-pointer border border-surface-container-high/60" data-id="SR-0998" data-status="open" data-category="admin" data-text="sr-0998 id card replacement student administration sensok open normal biometrics photo approved" onclick="openRequestDetails('SR-0998')">
+          <div class="request-item bg-surface-container-lowest p-4 sm:p-5 rounded-2xl shadow-sm flex flex-col gap-3.5 active:bg-surface-container-low transition-all cursor-pointer border border-surface-container-high/60" data-id="SR-0998" data-status="open" data-category="admin" data-text="sr-0998 id card replacement student administration sensok open normal biometrics photo approved" onclick="openRequestDetails('SR-0998')">
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
                 <div class="w-11 h-11 rounded-xl bg-surface-container-high flex items-center justify-center text-on-surface flex-shrink-0">
@@ -606,7 +737,7 @@ tailwind.config = {
                 </div>
                 <div class="min-w-0">
                   <span class="font-label-sm text-[11px] text-outline tracking-wider block font-medium">SR-0998</span>
-                  <span class="font-headline-md text-[16px] text-on-surface truncate block leading-snug font-medium">ID Card Replacement</span>
+                  <span class="font-headline-md text-[16px] text-on-surface line-clamp-2 break-words block leading-snug font-medium">ID Card Replacement</span>
                 </div>
               </div>
               <div class="flex items-center gap-1.5 flex-shrink-0">
@@ -615,10 +746,10 @@ tailwind.config = {
               </div>
             </div>
 
-            <div class="flex items-center justify-between text-on-surface-variant text-[12.5px] pt-0.5">
-              <div class="flex items-center gap-1.5 truncate">
-                <span class="material-symbols-outlined text-[16px] text-outline">badge</span>
-                <span class="truncate">Student Administration · Sensok Campus</span>
+            <div class="flex items-center justify-between text-on-surface-variant text-[12.5px] pt-0.5 gap-2">
+              <div class="flex items-center flex-wrap gap-1.5 text-[12px] sm:text-[12.5px] min-w-0">
+                <span class="material-symbols-outlined text-[16px] text-outline flex-shrink-0">badge</span>
+                <span>Student Administration · Sensok Campus</span>
               </div>
               <span class="text-[12px] text-outline flex-shrink-0 font-medium">Jun 25, 2026</span>
             </div>
@@ -646,7 +777,7 @@ tailwind.config = {
           </div>
 
           <!-- Card 5: SR-0993 (In Progress, High) -->
-          <div class="request-item bg-surface-container-lowest p-4 sm:p-5 rounded-2xl shadow-sm flex flex-col gap-3.5   active:bg-surface-container-low transition-all cursor-pointer border border-surface-container-high/60" data-id="SR-0993" data-status="in-progress" data-category="academic" data-text="sr-0993 subject change request academic services sensok in progress high dean signature pending" onclick="openRequestDetails('SR-0993')">
+          <div class="request-item bg-surface-container-lowest p-4 sm:p-5 rounded-2xl shadow-sm flex flex-col gap-3.5 active:bg-surface-container-low transition-all cursor-pointer border border-surface-container-high/60" data-id="SR-0993" data-status="in-progress" data-category="academic" data-text="sr-0993 subject change request academic services sensok in progress high dean signature pending" onclick="openRequestDetails('SR-0993')">
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
                 <div class="w-11 h-11 rounded-xl bg-surface-container-high flex items-center justify-center text-on-surface flex-shrink-0">
@@ -654,7 +785,7 @@ tailwind.config = {
                 </div>
                 <div class="min-w-0">
                   <span class="font-label-sm text-[11px] text-outline tracking-wider block font-medium">SR-0993</span>
-                  <span class="font-headline-md text-[16px] text-on-surface truncate block leading-snug font-medium">Subject Change Request</span>
+                  <span class="font-headline-md text-[16px] text-on-surface line-clamp-2 break-words block leading-snug font-medium">Subject Change Request</span>
                 </div>
               </div>
               <div class="flex items-center gap-1.5 flex-shrink-0">
@@ -663,10 +794,10 @@ tailwind.config = {
               </div>
             </div>
 
-            <div class="flex items-center justify-between text-on-surface-variant text-[12.5px] pt-0.5">
-              <div class="flex items-center gap-1.5 truncate">
-                <span class="material-symbols-outlined text-[16px] text-outline">swap_horiz</span>
-                <span class="truncate">Academic Services · Sensok Campus</span>
+            <div class="flex items-center justify-between text-on-surface-variant text-[12.5px] pt-0.5 gap-2">
+              <div class="flex items-center flex-wrap gap-1.5 text-[12px] sm:text-[12.5px] min-w-0">
+                <span class="material-symbols-outlined text-[16px] text-outline flex-shrink-0">swap_horiz</span>
+                <span>Academic Services · Sensok Campus</span>
               </div>
               <span class="text-[12px] text-outline flex-shrink-0 font-medium">Jun 20, 2026</span>
             </div>
@@ -701,7 +832,7 @@ tailwind.config = {
           </div>
           <h3 class="text-[16px] text-on-surface mb-1 font-medium">No requests found</h3>
           <p class="text-[13px] text-on-surface-variant max-w-xs mb-4">We couldn't find any service requests matching your criteria. Try adjusting your search query or reset status filters.</p>
-          <button class="h-10 px-5 rounded-xl bg-primary text-on-primary text-[13px] font-medium shadow-sm  transition-transform cursor-pointer" id="resetFilterBtn" onclick="resetMobileFilter()">
+          <button class="h-10 px-5 rounded-xl bg-primary text-on-primary text-[13px] font-medium shadow-sm transition-transform cursor-pointer" id="resetFilterBtn" onclick="resetMobileFilter()">
             Reset All Filters
           </button>
         </div>
@@ -709,7 +840,7 @@ tailwind.config = {
         <!-- Pagination & Load More -->
         <div class="flex flex-col items-center gap-2 pt-2">
           <span class="text-[12.5px] text-on-surface-variant" id="mobileShowingCount">Showing 5 of 12 requests</span>
-          <button class="w-full sm:w-auto sm:px-8 h-12 rounded-xl bg-surface-container-lowest text-on-surface text-[13px] font-medium shadow-sm border border-surface-container-high/80  transition-all flex items-center justify-center gap-2 cursor-pointer " id="loadMoreBtn" onclick="handleMobileLoadMore()">
+          <button class="w-full sm:w-auto sm:px-8 h-12 rounded-xl bg-surface-container-lowest text-on-surface text-[13px] font-medium shadow-sm border border-surface-container-high/80 transition-all flex items-center justify-center gap-2 cursor-pointer" id="loadMoreBtn" onclick="handleMobileLoadMore()">
             <span>Load More Requests</span>
             <span data-ngis-icon="chevronDown" class="text-[18px]"></span>
           </button>
@@ -727,7 +858,7 @@ tailwind.config = {
           </div>
 
           <nav class="flex flex-col gap-2">
-            <button type="button" onclick="filterByCategory('document')" class="w-full text-left p-3 rounded-xl bg-surface-container-low   transition-all flex items-center gap-3 border border-transparent  cursor-pointer">
+            <button type="button" onclick="filterByCategory('document')" class="w-full text-left p-3 rounded-xl bg-surface-container-low transition-all flex items-center gap-3 border border-transparent cursor-pointer">
               <div class="w-9 h-9 rounded-xl bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center flex-shrink-0">
                 <span class="material-symbols-outlined text-[20px]">description</span>
               </div>
@@ -738,7 +869,7 @@ tailwind.config = {
               <span data-ngis-icon="chevronRight" class="text-[16px] text-outline"></span>
             </button>
 
-            <button type="button" onclick="filterByCategory('academic')" class="w-full text-left p-3 rounded-xl bg-surface-container-low   transition-all flex items-center gap-3 border border-transparent  cursor-pointer">
+            <button type="button" onclick="filterByCategory('academic')" class="w-full text-left p-3 rounded-xl bg-surface-container-low transition-all flex items-center gap-3 border border-transparent cursor-pointer">
               <div class="w-9 h-9 rounded-xl bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center flex-shrink-0">
                 <span class="material-symbols-outlined text-[20px]">menu_book</span>
               </div>
@@ -749,7 +880,7 @@ tailwind.config = {
               <span data-ngis-icon="chevronRight" class="text-[16px] text-outline"></span>
             </button>
 
-            <button type="button" onclick="filterByCategory('admin')" class="w-full text-left p-3 rounded-xl bg-surface-container-low   transition-all flex items-center gap-3 border border-transparent  cursor-pointer">
+            <button type="button" onclick="filterByCategory('admin')" class="w-full text-left p-3 rounded-xl bg-surface-container-low transition-all flex items-center gap-3 border border-transparent cursor-pointer">
               <div class="w-9 h-9 rounded-xl bg-surface-container-high text-on-surface flex items-center justify-center flex-shrink-0">
                 <span class="material-symbols-outlined text-[20px]">person</span>
               </div>
@@ -760,7 +891,7 @@ tailwind.config = {
               <span data-ngis-icon="chevronRight" class="text-[16px] text-outline"></span>
             </button>
 
-            <button type="button" onclick="filterByCategory('support')" class="w-full text-left p-3 rounded-xl bg-surface-container-low   transition-all flex items-center gap-3 border border-transparent  cursor-pointer">
+            <button type="button" onclick="filterByCategory('support')" class="w-full text-left p-3 rounded-xl bg-surface-container-low transition-all flex items-center gap-3 border border-transparent cursor-pointer">
               <div class="w-9 h-9 rounded-xl bg-primary-fixed text-on-primary-fixed flex items-center justify-center flex-shrink-0">
                 <span class="material-symbols-outlined text-[20px]">support_agent</span>
               </div>
@@ -772,7 +903,7 @@ tailwind.config = {
             </button>
           </nav>
 
-          <button type="button" onclick="openNewRequestModal()" class="w-full h-11 rounded-xl bg-primary text-on-primary font-medium text-[13px] shadow-sm   transition-all flex items-center justify-center gap-2 mt-1 cursor-pointer">
+          <button type="button" onclick="openNewRequestModal()" class="w-full h-11 rounded-xl bg-primary text-on-primary font-medium text-[13px] shadow-sm transition-all flex items-center justify-center gap-2 mt-1 cursor-pointer">
             <span data-ngis-icon="add" class="text-[18px]"></span>
             <span>Create Service Request</span>
           </button>
@@ -786,7 +917,7 @@ tailwind.config = {
           </div>
 
           <div class="flex flex-col gap-2.5">
-            <div class="flex items-start gap-3 p-2 rounded-xl  transition-colors">
+            <div class="flex items-start gap-3 p-2 rounded-xl transition-colors">
               <div class="w-8 h-8 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center flex-shrink-0 mt-0.5">
                 <span class="material-symbols-outlined text-[16px]">add</span>
               </div>
@@ -796,7 +927,7 @@ tailwind.config = {
               </div>
             </div>
 
-            <div class="flex items-start gap-3 p-2 rounded-xl  transition-colors">
+            <div class="flex items-start gap-3 p-2 rounded-xl transition-colors">
               <div class="w-8 h-8 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center flex-shrink-0 mt-0.5">
                 <span class="material-symbols-outlined text-[16px]">upload</span>
               </div>
@@ -806,7 +937,7 @@ tailwind.config = {
               </div>
             </div>
 
-            <div class="flex items-start gap-3 p-2 rounded-xl  transition-colors">
+            <div class="flex items-start gap-3 p-2 rounded-xl transition-colors">
               <div class="w-8 h-8 rounded-full bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center flex-shrink-0 mt-0.5">
                 <span class="material-symbols-outlined text-[16px]">refresh</span>
               </div>
@@ -816,7 +947,7 @@ tailwind.config = {
               </div>
             </div>
 
-            <div class="flex items-start gap-3 p-2 rounded-xl  transition-colors">
+            <div class="flex items-start gap-3 p-2 rounded-xl transition-colors">
               <div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center flex-shrink-0 mt-0.5">
                 <span class="material-symbols-outlined text-[16px]">check</span>
               </div>
@@ -839,7 +970,7 @@ tailwind.config = {
               <p class="text-[11.5px] text-on-surface-variant truncate">Contact Sensok Student Desk directly</p>
             </div>
           </div>
-          <a href="javascript:void(0)" onclick="if(window.NGISUI)NGISUI.toast('Messaging is currently in maintenance','info');else alert('Messaging is currently in maintenance');" class="px-3.5 py-1.5 rounded-xl bg-surface-container-lowest text-on-surface text-[12px] font-medium shadow-xs   transition-all flex items-center gap-1 flex-shrink-0">
+          <a href="javascript:void(0)" onclick="if(window.NGISUI)NGISUI.toast('Messaging is currently in maintenance','info');else alert('Messaging is currently in maintenance');" class="px-3.5 py-1.5 rounded-xl bg-surface-container-lowest text-on-surface text-[12px] font-medium shadow-xs transition-all flex items-center gap-1 flex-shrink-0">
             <span>Chat</span>
             <span data-ngis-icon="open" class="text-[14px]"></span>
           </a>
@@ -850,18 +981,18 @@ tailwind.config = {
 </main>
 
 <!-- ════════ FLOATING ACTION BUTTON (MOBILE) ════════ -->
-<button id="fabNewRequestBtn" onclick="openNewRequestModal()" aria-label="New Service Request" class="fixed z-40 w-14 h-14 rounded-full bg-primary text-on-primary shadow-sm border border-slate-200 flex items-center justify-center  transition-transform focus:outline-none " style="bottom: calc(78px + env(safe-area-inset-bottom, 0px)); right: 16px;">
+<button id="fabNewRequestBtn" onclick="openNewRequestModal()" aria-label="New Service Request" class="fixed z-40 w-14 h-14 rounded-full bg-primary text-on-primary shadow-sm border border-slate-200 flex items-center justify-center transition-transform focus:outline-none" style="bottom: calc(78px + env(safe-area-inset-bottom, 0px)); right: 16px;">
   <span data-ngis-icon="add" class="text-[28px]"></span>
 </button>
 
 <!-- ════════ RESPONSIVE REQUEST DETAILS MODAL ════════ -->
 <div id="requestDetailsModal" class="hidden fixed inset-0 z-[2100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/12 transition-opacity" style="z-index: 2100;">
   <div class="absolute inset-0 cursor-pointer" onclick="closeRequestDetailsModal()"></div>
-  <div class="relative w-full max-w-lg sm:max-w-xl md:max-w-2xl bg-white rounded-t-2xl sm:rounded-2xl shadow-xl border border-slate-200 flex flex-col z-[2101] max-h-[92vh] sm:max-h-[88vh] overflow-hidden">
+  <div class="srv-details-modal-panel relative w-full max-w-lg sm:max-w-xl md:max-w-2xl bg-white rounded-t-2xl sm:rounded-2xl shadow-xl border border-slate-200 flex flex-col z-[2101] max-h-[92vh] sm:max-h-[88vh] overflow-hidden">
     <!-- Header -->
-    <header class="sticky top-0 bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 flex items-center justify-between z-20">
+    <header class="ngis-card-header shrink-0 sticky top-0 bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 flex items-center justify-between z-20">
       <div class="flex items-center gap-2.5 min-w-0 flex-1">
-        <button aria-label="Go back" class="w-9 h-9 flex items-center justify-center rounded-full text-on-surface  transition-colors flex-shrink-0 cursor-pointer" onclick="closeRequestDetailsModal()">
+        <button aria-label="Go back" class="w-9 h-9 flex items-center justify-center rounded-full text-on-surface transition-colors flex-shrink-0 cursor-pointer" onclick="closeRequestDetailsModal()">
           <span data-ngis-icon="back" class="text-[22px]"></span>
         </button>
         <div class="flex flex-col min-w-0">
@@ -870,10 +1001,10 @@ tailwind.config = {
         </div>
       </div>
       <div class="flex items-center gap-1.5 flex-shrink-0">
-        <button aria-label="Share options" class="w-8 h-8 flex items-center justify-center rounded-full text-outline   transition-colors cursor-pointer" onclick="shareRequestDetails()">
+        <button aria-label="Share options" class="w-8 h-8 flex items-center justify-center rounded-full text-outline transition-colors cursor-pointer" onclick="shareRequestDetails()">
           <span data-ngis-icon="share" class="text-[20px]"></span>
         </button>
-        <button aria-label="Close" class="w-8 h-8 flex items-center justify-center rounded-full text-outline   transition-colors cursor-pointer" onclick="closeRequestDetailsModal()">
+        <button aria-label="Close" class="w-8 h-8 flex items-center justify-center rounded-full text-outline transition-colors cursor-pointer" onclick="closeRequestDetailsModal()">
           <span data-ngis-icon="close" class="text-[20px]"></span>
         </button>
       </div>
@@ -949,10 +1080,10 @@ tailwind.config = {
           </div>
         </div>
         <div class="flex items-center gap-2 flex-shrink-0">
-          <button aria-label="Chat with officer" class="w-9 h-9 rounded-full bg-surface-container-low text-secondary flex items-center justify-center   transition-transform cursor-pointer" onclick="chatWithOfficer()">
+          <button aria-label="Chat with officer" class="w-9 h-9 rounded-full bg-surface-container-low text-secondary flex items-center justify-center transition-transform cursor-pointer" onclick="chatWithOfficer()">
             <span data-ngis-icon="mail" class="text-[18px]"></span>
           </button>
-          <button aria-label="Call officer" class="w-9 h-9 rounded-full bg-surface-container-low text-on-surface-variant flex items-center justify-center   transition-transform cursor-pointer" onclick="callOfficer()">
+          <button aria-label="Call officer" class="w-9 h-9 rounded-full bg-surface-container-low text-on-surface-variant flex items-center justify-center transition-transform cursor-pointer" onclick="callOfficer()">
             <span data-ngis-icon="phone" class="text-[18px]"></span>
           </button>
         </div>
@@ -972,11 +1103,11 @@ tailwind.config = {
 
     <!-- Sticky Bottom Action Bar inside Modal -->
     <div class="absolute bottom-0 inset-x-0 bg-surface-container-lowest/95 backdrop-blur-md px-4 sm:px-6 py-3.5 border-t border-surface-container-high shadow-sm border border-slate-200 flex items-center gap-3 z-20 pb-safe">
-      <button class="flex-1 h-12 bg-primary text-on-primary rounded-xl text-[13.5px] font-medium flex items-center justify-center gap-2  transition-transform cursor-pointer " onclick="downloadReceipt()">
+      <button class="flex-1 h-12 bg-primary text-on-primary rounded-xl text-[13.5px] font-medium flex items-center justify-center gap-2 transition-transform cursor-pointer" onclick="downloadReceipt()">
         <span data-ngis-icon="download" class="text-[18px]"></span>
         <span>Download Receipt</span>
       </button>
-      <button aria-label="Helpdesk" class="h-12 px-5 bg-surface-container text-on-surface rounded-xl text-[13px] font-medium flex items-center gap-1.5 active:bg-surface-container-high transition-colors cursor-pointer " onclick="contactHelpdesk()">
+      <button aria-label="Helpdesk" class="h-12 px-5 bg-surface-container text-on-surface rounded-xl text-[13px] font-medium flex items-center gap-1.5 active:bg-surface-container-high transition-colors cursor-pointer" onclick="contactHelpdesk()">
         <span data-ngis-icon="info" class="text-[18px] text-secondary"></span>
         <span>Help</span>
       </button>
@@ -999,7 +1130,7 @@ tailwind.config = {
         </h2>
       </div>
       <!-- Working X Close button -->
-      <button type="button" onclick="closeNewRequestModal(false)" class="w-8 h-8 rounded-full bg-transparent hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-700 transition cursor-pointer" aria-label="Close">
+      <button type="button" onclick="closeNewRequestModal(false)" class="w-8 h-8 rounded-full bg-transparent flex items-center justify-center text-slate-400 transition cursor-pointer" aria-label="Close">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
     </div>
@@ -1123,7 +1254,7 @@ tailwind.config = {
               <button type="button" id="srvUrgencyStandard" onclick="setServiceUrgency('standard')" class="p-2.5 rounded-xl border-1.5 border-[#176B45] bg-[#F8FCF9] text-center text-xs font-normal text-[#0F5132] cursor-pointer">
                 Standard (3–5 days)
               </button>
-              <button type="button" id="srvUrgencyUrgent" onclick="setServiceUrgency('urgent')" class="p-2.5 rounded-xl border border-slate-200 bg-white text-center text-xs font-normal text-slate-600 cursor-pointer hover:border-[#176B45]">
+              <button type="button" id="srvUrgencyUrgent" onclick="setServiceUrgency('urgent')" class="p-2.5 rounded-xl border border-slate-200 bg-white text-center text-xs font-normal text-slate-600 cursor-pointer">
                 Urgent (24–48h)
               </button>
             </div>
@@ -1146,7 +1277,7 @@ tailwind.config = {
       <div id="serviceStep3" class="space-y-4 hidden">
         <p class="text-xs text-slate-500 font-normal">Attach any required supporting documentation (e.g., previous transcripts, medical clearance, embassy forms):</p>
         
-        <div id="srvDropzone" class="border-2 border-dashed border-slate-200 hover:border-[#176B45] rounded-2xl p-6 text-center bg-slate-50/50 transition cursor-pointer" onclick="document.getElementById('srvFileInput').click()">
+        <div id="srvDropzone" class="border-2 border-dashed border-slate-200 rounded-2xl p-6 text-center bg-slate-50/50 transition cursor-pointer" onclick="document.getElementById('srvFileInput').click()">
           <input type="file" id="srvFileInput" class="hidden" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx" onchange="handleServiceFile(this.files[0])" />
           <div class="w-10 h-10 rounded-full bg-slate-100 text-[#176B45] flex items-center justify-center mx-auto mb-2">
             <span class="material-symbols-outlined text-[20px]">upload_file</span>
@@ -1163,7 +1294,7 @@ tailwind.config = {
               <div id="srvFileSize" class="text-[11px] text-slate-500">1.2 MB</div>
             </div>
           </div>
-          <button type="button" onclick="removeServiceFile()" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition cursor-pointer" aria-label="Remove attachment">
+          <button type="button" onclick="removeServiceFile()" class="p-1.5 rounded-lg text-rose-600 transition cursor-pointer" aria-label="Remove attachment">
             <span class="material-symbols-outlined text-[18px]">delete</span>
           </button>
         </div>
@@ -1206,19 +1337,19 @@ tailwind.config = {
 
     <!-- Sticky Bottom Bar inside Modal -->
     <div class="sticky bottom-0 bg-white px-5 sm:px-6 py-3.5 border-t border-slate-200 flex items-center justify-between gap-3 z-20 pb-safe">
-      <button type="button" id="srvPrevBtn" onclick="serviceWizardNav(-1)" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-normal transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" disabled>
+      <button type="button" id="srvPrevBtn" onclick="serviceWizardNav(-1)" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-normal transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" disabled>
         Back
       </button>
 
       <div class="flex items-center gap-2.5 ml-auto">
-        <button type="button" id="srvCancelBtn" onclick="closeNewRequestModal(false)" class="px-4 py-2 text-slate-600 hover:text-slate-900 text-xs font-normal transition cursor-pointer">
+        <button type="button" id="srvCancelBtn" onclick="closeNewRequestModal(false)" class="px-4 py-2 text-slate-600 text-xs font-normal transition cursor-pointer">
           Cancel
         </button>
-        <button type="button" id="srvNextBtn" onclick="serviceWizardNav(1)" class="px-5 py-2.5 rounded-xl bg-[#176B45] hover:bg-[#0F5132] text-white text-xs font-normal transition shadow-xs inline-flex items-center gap-1.5 cursor-pointer">
+        <button type="button" id="srvNextBtn" onclick="serviceWizardNav(1)" class="px-5 py-2.5 rounded-xl bg-[#176B45] text-white text-xs font-normal transition shadow-xs inline-flex items-center gap-1.5 cursor-pointer">
           <span>Continue</span>
           <span class="text-[14px]">→</span>
         </button>
-        <button type="button" id="srvSubmitBtn" onclick="submitServiceWizard()" style="display: none !important;" class="px-5 py-2.5 rounded-xl bg-[#176B45] hover:bg-[#0F5132] text-white text-xs font-normal transition shadow-xs items-center gap-1.5 cursor-pointer hidden disabled:opacity-40 disabled:cursor-not-allowed" disabled>
+        <button type="button" id="srvSubmitBtn" onclick="submitServiceWizard()" style="display: none !important;" class="px-5 py-2.5 rounded-xl bg-[#176B45] text-white text-xs font-normal transition shadow-xs items-center gap-1.5 cursor-pointer hidden disabled:opacity-40 disabled:cursor-not-allowed" disabled>
           <span>Submit Request</span>
           <span class="material-symbols-outlined text-[16px]">check</span>
         </button>
@@ -1571,7 +1702,7 @@ function openRequestDetails(reqId) {
             <span class="text-[10.5px] text-on-surface-variant">${f.size} • Verified</span>
           </div>
         </div>
-        <button type="button" aria-label="Download ${f.name}" class="text-on-surface-variant  p-1.5  transition-transform rounded-lg  cursor-pointer" onclick="downloadAttachment('${f.name}')">
+        <button type="button" aria-label="Download ${f.name}" class="text-on-surface-variant p-1.5 transition-transform rounded-lg cursor-pointer" onclick="downloadAttachment('${f.name}')">
           <span data-ngis-icon="download" class="text-[20px]"></span>
         </button>
       `;
@@ -1580,17 +1711,41 @@ function openRequestDetails(reqId) {
     if (fileCount) fileCount.textContent = `${data.files.length} files`;
   }
 
-  modal.classList.remove('hidden');
+  modal.classList.remove('hidden', 'is-closing');
   modal.classList.add('flex');
+  requestAnimationFrame(function() {
+    modal.classList.add('is-open');
+  });
+  document.body.classList.add('modal-open', 'ngis-modal-open');
+  document.documentElement.classList.add('modal-open', 'ngis-modal-open');
   document.body.style.overflow = 'hidden';
+
+  setTimeout(function() {
+    const closeBtn = modal.querySelector('button[aria-label="Close"]') || modal.querySelector('button');
+    if (closeBtn) closeBtn.focus();
+  }, 60);
 }
 
 function closeRequestDetailsModal() {
   const modal = document.getElementById('requestDetailsModal');
-  if (modal) {
+  if (!modal || modal.classList.contains('is-closing')) return;
+
+  modal.classList.remove('is-open');
+  modal.classList.add('is-closing');
+
+  const finalizeClose = function() {
     modal.classList.add('hidden');
-    modal.classList.remove('flex');
+    modal.classList.remove('flex', 'is-closing');
+    document.body.classList.remove('modal-open', 'ngis-modal-open');
+    document.documentElement.classList.remove('modal-open', 'ngis-modal-open');
     document.body.style.overflow = '';
+  };
+
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReducedMotion) {
+    finalizeClose();
+  } else {
+    setTimeout(finalizeClose, 160);
   }
 }
 
@@ -1604,6 +1759,7 @@ var srvSelectedUrgency = 'standard';
 var srvAttachedFile = null;
 var srvIsDirty = false;
 var srvSubmitting = false;
+var srvModalTriggerEl = null;
 
 function resetServiceWizardForm() {
   srvWizardStep = 1;
@@ -1611,7 +1767,6 @@ function resetServiceWizardForm() {
   srvSelectedTitle = 'Certificate of Enrollment';
   srvSelectedUrgency = 'standard';
   srvAttachedFile = null;
-  srvIsDirty = false;
   srvSubmitting = false;
 
   const purposeEl = document.getElementById('srvPurpose');
@@ -1627,7 +1782,7 @@ function resetServiceWizardForm() {
   const confirmCheck = document.getElementById('srvConfirmCheck');
   if (confirmCheck) confirmCheck.checked = false;
 
-  setServiceUrgency('standard');
+  setServiceUrgency('standard', false);
 
   document.querySelectorAll('#mobileNewRequestModal .service-opt-btn').forEach(btn => {
     const isDefault = btn.getAttribute('data-key') === 'enrollment_cert';
@@ -1636,20 +1791,40 @@ function resetServiceWizardForm() {
   });
 
   updateServiceWizardUI();
+
+  // Explicitly keep dirty flag false after resetting form
+  srvIsDirty = false;
 }
 
-function openNewRequestModal() {
+function openNewRequestModal(triggerEl) {
+  srvModalTriggerEl = triggerEl || document.activeElement;
   const modal = document.getElementById('mobileNewRequestModal');
-  if (modal) {
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-    document.body.classList.add('modal-open');
-    document.body.style.overflow = 'hidden';
-    resetServiceWizardForm();
-  }
+  if (!modal) return;
+
+  resetServiceWizardForm();
+
+  modal.classList.remove('hidden', 'is-closing');
+  modal.classList.add('flex');
+  requestAnimationFrame(function() {
+    modal.classList.add('is-open');
+  });
+
+  document.body.classList.add('modal-open', 'ngis-modal-open');
+  document.documentElement.classList.add('modal-open', 'ngis-modal-open');
+  document.body.style.overflow = 'hidden';
+
+  srvIsDirty = false;
+
+  setTimeout(function() {
+    const firstOption = modal.querySelector('.service-opt-btn.is-selected') || modal.querySelector('.service-opt-btn') || modal.querySelector('button');
+    if (firstOption) firstOption.focus();
+  }, 60);
 }
 
 function closeNewRequestModal(force) {
+  const modal = document.getElementById('mobileNewRequestModal');
+  if (!modal || modal.classList.contains('is-closing')) return;
+
   if (!force && srvIsDirty) {
     if (window.NGIS_UX && typeof window.NGIS_UX.confirm === 'function') {
       window.NGIS_UX.confirm({
@@ -1659,7 +1834,13 @@ function closeNewRequestModal(force) {
         cancelLabel: "Keep Editing",
         isDestructive: true
       }).then(function(confirmed) {
-        if (confirmed) closeNewRequestModal(true);
+        if (confirmed) {
+          closeNewRequestModal(true);
+        } else {
+          // Keep Editing: refocus interactive element inside modal
+          const focusTarget = modal.querySelector('button:not([disabled]), input, select, textarea');
+          if (focusTarget) focusTarget.focus();
+        }
       });
       return;
     } else {
@@ -1667,25 +1848,39 @@ function closeNewRequestModal(force) {
       if (!leave) return;
     }
   }
-  const modal = document.getElementById('mobileNewRequestModal');
-  if (modal) {
+
+  modal.classList.remove('is-open');
+  modal.classList.add('is-closing');
+
+  const finalizeClose = function() {
     modal.classList.add('hidden');
-    modal.classList.remove('flex');
-    document.body.classList.remove('modal-open');
+    modal.classList.remove('flex', 'is-closing');
+    document.body.classList.remove('modal-open', 'ngis-modal-open');
+    document.documentElement.classList.remove('modal-open', 'ngis-modal-open');
     document.body.style.overflow = '';
-    srvWizardStep = 1;
+    
+    resetServiceWizardForm();
     srvIsDirty = false;
-    srvAttachedFile = null;
-    srvSubmitting = false;
-    const filePrev = document.getElementById('srvFilePreview');
-    if (filePrev) filePrev.classList.add('hidden');
+
+    if (srvModalTriggerEl && typeof srvModalTriggerEl.focus === 'function') {
+      try { srvModalTriggerEl.focus(); } catch (e) {}
+    }
+  };
+
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReducedMotion) {
+    finalizeClose();
+  } else {
+    setTimeout(finalizeClose, 160);
   }
 }
 
 function selectServiceOption(key, title, clickedBtn) {
+  if (key !== 'enrollment_cert' || srvWizardStep > 1) {
+    srvIsDirty = true;
+  }
   srvSelectedKey = key;
   srvSelectedTitle = title;
-  srvIsDirty = true;
 
   document.querySelectorAll('#mobileNewRequestModal .service-opt-btn').forEach(btn => {
     btn.classList.remove('is-selected');
@@ -1700,9 +1895,11 @@ function selectServiceOption(key, title, clickedBtn) {
   toggleServiceSubmitBtn();
 }
 
-function setServiceUrgency(urgency) {
+function setServiceUrgency(urgency, isUserAction) {
   srvSelectedUrgency = urgency;
-  srvIsDirty = true;
+  if (isUserAction !== false) {
+    srvIsDirty = true;
+  }
   const stdBtn = document.getElementById('srvUrgencyStandard');
   const urgBtn = document.getElementById('srvUrgencyUrgent');
 
@@ -1711,14 +1908,14 @@ function setServiceUrgency(urgency) {
       stdBtn.className = 'p-2.5 rounded-xl border-1.5 border-[#176B45] bg-[#F8FCF9] text-center text-xs font-normal text-[#0F5132] cursor-pointer';
     }
     if (urgBtn) {
-      urgBtn.className = 'p-2.5 rounded-xl border border-slate-200 bg-white text-center text-xs font-normal text-slate-600 cursor-pointer hover:border-[#176B45]';
+      urgBtn.className = 'p-2.5 rounded-xl border border-slate-200 bg-white text-center text-xs font-normal text-slate-600 cursor-pointer ';
     }
   } else {
     if (urgBtn) {
       urgBtn.className = 'p-2.5 rounded-xl border-1.5 border-[#176B45] bg-[#F8FCF9] text-center text-xs font-normal text-[#0F5132] cursor-pointer';
     }
     if (stdBtn) {
-      stdBtn.className = 'p-2.5 rounded-xl border border-slate-200 bg-white text-center text-xs font-normal text-slate-600 cursor-pointer hover:border-[#176B45]';
+      stdBtn.className = 'p-2.5 rounded-xl border border-slate-200 bg-white text-center text-xs font-normal text-slate-600 cursor-pointer ';
     }
   }
 }
@@ -1805,6 +2002,15 @@ function serviceWizardNav(delta) {
   }
 
   srvWizardStep = Math.max(1, Math.min(4, srvWizardStep + delta));
+
+  // Add directional slide animation class
+  const activeStepEl = document.getElementById('serviceStep' + srvWizardStep);
+  if (activeStepEl) {
+    activeStepEl.classList.remove('srv-step-next', 'srv-step-prev');
+    void activeStepEl.offsetWidth; // trigger reflow
+    activeStepEl.classList.add(delta > 0 ? 'srv-step-next' : 'srv-step-prev');
+  }
+
   updateServiceWizardUI();
 }
 
@@ -2152,7 +2358,7 @@ function handleMobileFileSelected(input) {
         </div>
       </div>
       <div class="flex items-center gap-1">
-        <button aria-label="Remove file" class="text-on-surface-variant  p-1 rounded-full transition-colors cursor-pointer" onclick="this.closest('.animate-fadeIn').remove()" type="button">
+        <button aria-label="Remove file" class="text-on-surface-variant p-1 rounded-full transition-colors cursor-pointer" onclick="this.closest('.animate-fadeIn').remove()" type="button">
           <span data-ngis-icon="close" class="text-[18px]"></span>
         </button>
       </div>
@@ -2334,11 +2540,64 @@ function handleMobileLoadMore() {
   }
 }
 
-// Key listeners (Escape closes modals)
-document.addEventListener('keydown', (e) => {
+// Key listeners: Escape to dismiss, Tab focus trapping
+document.addEventListener('keydown', function(e) {
+  // If an alert/confirmation dialog is currently visible, let it handle keys
+  if (document.querySelector('.ngis-dialog-backdrop.is-visible')) return;
+
+  const newReqModal = document.getElementById('mobileNewRequestModal');
+  const detailsModal = document.getElementById('requestDetailsModal');
+
   if (e.key === 'Escape') {
-    closeRequestDetailsModal();
-    closeNewRequestModal();
+    if (newReqModal && newReqModal.classList.contains('is-open')) {
+      e.preventDefault();
+      closeNewRequestModal(false);
+    } else if (detailsModal && detailsModal.classList.contains('is-open')) {
+      e.preventDefault();
+      closeRequestDetailsModal();
+    }
+  } else if (e.key === 'Tab') {
+    const activeModal = (newReqModal && newReqModal.classList.contains('is-open')) ? newReqModal :
+                        (detailsModal && detailsModal.classList.contains('is-open')) ? detailsModal : null;
+    if (activeModal) {
+      const focusables = Array.from(activeModal.querySelectorAll(
+        'button:not([disabled]):not([tabindex="-1"]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )).filter(el => el.offsetWidth > 0 || el.offsetHeight > 0);
+
+      if (focusables.length > 0) {
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && (document.activeElement === first || !activeModal.contains(document.activeElement))) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    }
+  }
+});
+
+// Change listeners to accurately track user modifications (srvIsDirty)
+document.addEventListener('DOMContentLoaded', function() {
+  const detailsEl = document.getElementById('srvDetails');
+  if (detailsEl) {
+    detailsEl.addEventListener('input', function() {
+      if (this.value.trim().length > 0) srvIsDirty = true;
+    });
+  }
+  const purposeEl = document.getElementById('srvPurpose');
+  if (purposeEl) {
+    purposeEl.addEventListener('change', function() {
+      srvIsDirty = true;
+    });
+  }
+  const deliveryEl = document.getElementById('srvDelivery');
+  if (deliveryEl) {
+    deliveryEl.addEventListener('change', function() {
+      srvIsDirty = true;
+    });
   }
 });
 </script>

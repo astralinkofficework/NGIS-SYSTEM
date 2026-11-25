@@ -407,19 +407,19 @@
   function getQuickActionsHtml(role, prefix) {
     if (role === "student") {
       return '' +
-        '<a href="' + prefix + 'pages/student/student-timetable.html" class="ngis-quick-link">' +
+        '<a href="' + prefix + 'pages/student/student-timetable.html" data-dept-target="timetable" class="ngis-quick-link">' +
           '<span class="ngis-quick-link-icon">' + iconSvg("calendar") + '</span>' +
           '<span>View Timetable</span>' +
         '</a>' +
-        '<a href="' + prefix + 'pages/student/student-assignments.html" class="ngis-quick-link">' +
+        '<a href="' + prefix + 'pages/student/student-assignments.html" data-dept-target="assignments" class="ngis-quick-link">' +
           '<span class="ngis-quick-link-icon">' + iconSvg("clipboard") + '</span>' +
           '<span>My Assignments</span>' +
         '</a>' +
-        '<a href="' + prefix + 'pages/student/student-lessons.html" class="ngis-quick-link">' +
+        '<a href="' + prefix + 'pages/shared/lessons.html?portal=student" data-dept-target="elearning" class="ngis-quick-link">' +
           '<span class="ngis-quick-link-icon">' + iconSvg("book") + '</span>' +
           '<span>Lessons & Materials</span>' +
         '</a>' +
-        '<a href="' + prefix + 'pages/student/student-calendar.html" class="ngis-quick-link">' +
+        '<a href="' + prefix + 'pages/student/student-calendar.html" data-dept-target="calendar" class="ngis-quick-link">' +
           '<span class="ngis-quick-link-icon">' + iconSvg("calendar") + '</span>' +
           '<span>Academic Calendar</span>' +
         '</a>';
@@ -544,6 +544,86 @@
     // Align upward triangle caret with center of button
     var caretRight = Math.max(16, Math.min(panelW - 20, btnCenterFromRight - targetRight - 5));
     panel.style.setProperty("--caret-offset-x", caretRight + "px");
+  }
+
+  /**
+   * Shared fallback department selector popup for student quick actions on pages
+   * other than student.html (which defines window.openDeptSelectionModal).
+   */
+  function openFallbackDeptModal(targetKey) {
+    var existing = document.getElementById("ngisQuickDeptModal");
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+
+    var titles = {
+      assignments: "Select Department for Assignments",
+      timetable: "Select Department for Timetable",
+      elearning: "Select Department for Lessons & Materials",
+      calendar: "Select Department for Academic Calendar"
+    };
+
+    function targetHref(deptKey) {
+      var isAll = !deptKey || deptKey === "all";
+      var param = isAll ? "" : "?dept=" + encodeURIComponent(deptKey);
+      if (targetKey === "timetable") return rootPrefix + "pages/student/student-timetable.html" + param;
+      if (targetKey === "calendar") return rootPrefix + "pages/student/student-calendar.html" + param;
+      if (targetKey === "elearning") {
+        var lessonDept = deptKey === "science" ? "physics" : (deptKey === "social" ? "history" : deptKey);
+        return rootPrefix + "pages/shared/lessons.html" + (isAll ? "?portal=student" : "?dept=" + encodeURIComponent(lessonDept) + "&portal=student");
+      }
+      return rootPrefix + "pages/student/student-assignments.html" + param;
+    }
+
+    var depts = [
+      { id: "all", name: "All Enrolled Departments", sub: "View across all subjects" },
+      { id: "math", name: "Mathematics Department", sub: "Advanced Mathematics (Calculus)" },
+      { id: "english", name: "English Department", sub: "English Literature & Composition" },
+      { id: "science", name: "Science & STEM Department", sub: "Physics, Chemistry & Biology Labs" },
+      { id: "khmer", name: "Khmer Studies Department", sub: "Classical Khmer Literature" },
+      { id: "chinese", name: "Chinese Language Department", sub: "Chinese Language (HSK 3)" },
+      { id: "social", name: "Social Studies & History", sub: "World History & Civilizations" },
+      { id: "cs", name: "Computer Science & ICT", sub: "Data Structures & Python" }
+    ];
+
+    var rowsHtml = depts.map(function (d) {
+      return '<a href="' + targetHref(d.id) + '" class="ngis-dept-row" data-dept-id="' + d.id + '">' +
+        '<div class="ngis-dept-row-left">' +
+          '<div class="ngis-dept-row-info">' +
+            '<div class="ngis-dept-row-title">' + d.name + '</div>' +
+            '<div class="ngis-dept-row-sub">' + d.sub + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</a>';
+    }).join("");
+
+    var backdrop = document.createElement("div");
+    backdrop.id = "ngisQuickDeptModal";
+    backdrop.className = "ngis-dept-modal-backdrop is-open";
+    backdrop.setAttribute("role", "dialog");
+    backdrop.setAttribute("aria-modal", "true");
+    backdrop.innerHTML =
+      '<div class="fixed inset-0" style="position:fixed;inset:0;" aria-hidden="true"></div>' +
+      '<div class="ngis-dept-modal-dialog">' +
+        '<div class="ngis-dept-modal-header">' +
+          '<div><h3 class="ngis-dept-modal-title">' + (titles[targetKey] || "Select Department") + '</h3></div>' +
+          '<button type="button" class="ngis-dept-modal-close" aria-label="Close dialog">&times;</button>' +
+        '</div>' +
+        '<div class="ngis-dept-modal-body">' + rowsHtml + '</div>' +
+      '</div>';
+
+    function closeFallback() {
+      if (backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
+      document.removeEventListener("keydown", onEsc);
+    }
+    function onEsc(ev) {
+      if (ev.key === "Escape") closeFallback();
+    }
+    backdrop.addEventListener("click", function (ev) {
+      if (ev.target === backdrop || ev.target.classList.contains("fixed")) closeFallback();
+    });
+    var closeBtn = backdrop.querySelector(".ngis-dept-modal-close");
+    if (closeBtn) closeBtn.addEventListener("click", closeFallback);
+    document.addEventListener("keydown", onEsc);
+    document.body.appendChild(backdrop);
   }
 
   /**
@@ -745,7 +825,11 @@
    */
   function handleSidebarToggle() {
     if (window.innerWidth < 1025) {
-      toggleMobileDrawer();
+      if (typeof window.toggleSidebar === "function") {
+        window.toggleSidebar();
+      } else {
+        toggleMobileDrawer();
+      }
     } else {
       toggleSidebarCollapse();
     }
@@ -753,10 +837,14 @@
 
   function toggleSidebarCollapse() {
     var sidebar = document.getElementById("sidebar");
+    var isCollapsed = sidebar ? sidebar.classList.contains("collapsed") : document.body.classList.contains("sidebar-collapsed");
+    if (typeof window.setSidebarCollapsed === "function") {
+      window.setSidebarCollapsed(!isCollapsed);
+      return;
+    }
     var main = document.querySelector(".main");
     if (!sidebar) return;
 
-    var isCollapsed = sidebar.classList.contains("collapsed");
     var next = !isCollapsed;
 
     if (next) {
@@ -769,7 +857,9 @@
       document.body.classList.remove("sidebar-collapsed");
     }
 
-    try { localStorage.setItem("ngis-sidebar-collapsed", String(next)); } catch (e) {}
+    try {
+      localStorage.setItem("ngis-sidebar-collapsed", next ? "1" : "0");
+    } catch (e) {}
     window.dispatchEvent(new Event("resize"));
   }
 
@@ -875,6 +965,7 @@
     var dCollapseBtn = document.getElementById("navSidebarCollapseBtn");
     if (dCollapseBtn) {
       dCollapseBtn.addEventListener("click", function (e) {
+        if (typeof window.toggleSidebar === "function") return; // Handled by layout.js to prevent double-toggle
         e.stopPropagation();
         handleSidebarToggle();
       });
@@ -909,6 +1000,23 @@
       dQuickBtn.addEventListener("click", function (e) {
         e.stopPropagation();
         toggleQuickPanel(this);
+      });
+    }
+
+    var dQuickPanel = document.getElementById("ngisNavQuickPanel");
+    if (dQuickPanel) {
+      dQuickPanel.addEventListener("click", function (e) {
+        var qLink = e.target.closest("a.ngis-quick-link[data-dept-target]");
+        if (!qLink) return;
+        e.preventDefault();
+        e.stopPropagation();
+        var targetKey = qLink.getAttribute("data-dept-target") || "assignments";
+        closeAllPanels();
+        if (typeof window.openDeptSelectionModal === "function") {
+          window.openDeptSelectionModal(targetKey, qLink);
+        } else {
+          openFallbackDeptModal(targetKey);
+        }
       });
     }
 

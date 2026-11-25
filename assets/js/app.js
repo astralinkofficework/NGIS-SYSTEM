@@ -35,7 +35,6 @@
       .row-sel { background: var(--accent-soft) !important; }
       .tbl tbody tr { cursor: pointer; }
       .tbl th[data-sort] { cursor: pointer; user-select: none; }
-      .tbl th[data-sort]:hover { color: var(--accent); }
       .tbl th[data-sort]::after { content: " ↕"; opacity: .35; font-size: .7em; }
       .tbl th[data-sort].asc::after  { content: " ↑"; opacity: 1; color: var(--accent); }
       .tbl th[data-sort].desc::after { content: " ↓"; opacity: 1; color: var(--accent); }

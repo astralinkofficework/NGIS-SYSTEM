@@ -6,7 +6,14 @@
 
 .profile-v2-page { --pf2-green: #176B45; --pf2-r: 18px; }
 
-/* ── Hero banner (green gradient, compact) ── */
+/* ── Hero banner (hidden when showHeroBody: false, or compact gradient when hero-body present) ── */
+.profile-v2-page #heroBanner:not(:has(.hero-body)) {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
 .profile-v2-page #heroBanner .hero,
 .profile-v2-page .hero.hero-main {
   background: linear-gradient(115deg, #0F5132 0%, #176B45 55%, #1B7A50 100%) !important;
@@ -18,22 +25,23 @@
 .profile-v2-page .hero-greeting { color: rgba(255,255,255,.86) !important; font-weight: 400 !important; }
 .profile-v2-page .hero-date { color: rgba(255,255,255,.72) !important; }
 
-/* ── Page shell & Overlap ── */
-body.profile-v2-page .main > .hero:has(.hero-body) + .subpage-container.pf2-page,
-body.profile-v2-page .main > #heroBanner:has(.hero-body) + .subpage-container.pf2-page,
-body.profile-v2-page .main > .hero + .subpage-container.pf2-page,
-body.profile-v2-page .main > #heroBanner + .subpage-container.pf2-page,
+/* ── Page shell ── */
 body.profile-v2-page .subpage-container.pf2-page,
+body.profile-v2-page .main > .subpage-container.pf2-page,
 .profile-v2-page .subpage-container.pf2-page,
-.main > #heroBanner + .subpage-container.pf2-page,
-.main > .hero.hero-main + .subpage-container.pf2-page {
+.main > .subpage-container.pf2-page {
   width: 100%;
   max-width: 1280px;
-  margin: -72px auto 0 !important; /* desktop: exact ~72px overlap into the green hero (60-80px range) */
-  padding: 0 clamp(16px, 3vw, 32px) 64px !important;
+  margin: 0 auto !important;
+  padding: 20px clamp(16px, 3vw, 32px) 64px !important;
   position: relative !important;
   z-index: 20 !important;
   box-sizing: border-box !important;
+}
+
+body.profile-v2-page:has(.hero-body) .main > .subpage-container.pf2-page {
+  margin: -72px auto 0 !important;
+  padding: 0 clamp(16px, 3vw, 32px) 64px !important;
 }
 
 .pf2-overlap {
@@ -129,7 +137,6 @@ body.profile-v2-page .subpage-container.pf2-page,
   display: inline-flex; align-items: center; justify-content: center;
   cursor: pointer;
 }
-.pf2-avatar-edit:hover { opacity: .9; }
 .pf2-avatar-edit:focus-visible { outline: 2px solid var(--pf2-green); outline-offset: 2px; }
 .pf2-avatar-edit [data-ngis-icon] { width: 13px; height: 13px; }
 .pf2-name { font-size: 19px; font-weight: 500; color: var(--heading); margin: 12px 0 0; }
@@ -192,7 +199,6 @@ body.profile-v2-page .subpage-container.pf2-page,
   cursor: pointer; white-space: nowrap; transition: background .15s, color .15s;
 }
 .pf2-tab [data-ngis-icon] { width: 15px; height: 15px; }
-.pf2-tab:hover { color: var(--heading); }
 .pf2-tab.active { background: var(--surface, #fff); color: var(--pf2-green); box-shadow: 0 1px 3px rgba(16,24,18,.08); }
 .pf2-tab:focus-visible { outline: 2px solid var(--pf2-green); outline-offset: 1px; }
 
@@ -218,13 +224,60 @@ body.profile-v2-page .subpage-container.pf2-page,
   color: var(--text); font-family: inherit; font-size: 13px; font-weight: 400;
   outline: none; transition: border-color .15s, box-shadow .15s;
 }
-.pf2-input:focus { border-color: var(--pf2-green); box-shadow: 0 0 0 2px rgba(23,107,69,.12); }
-.pf2-input-readonly { background: var(--surface-2, #F7F9F7); color: var(--muted); cursor: not-allowed; }
-.pf2-input-wrap { position: relative; }
+.pf2-input:focus-visible { border-color: var(--pf2-green); box-shadow: 0 0 0 2px rgba(23,107,69,.12); }
+input.pf2-input-readonly,
+.pf2-input-readonly,
+input[readonly].pf2-input {
+  background: #F1F5F9 !important;
+  background-color: #F1F5F9 !important;
+  color: #64748B !important;
+  cursor: not-allowed !important;
+  border-color: #E2E8F0 !important;
+  user-select: text;
+}
+[data-theme="dark"] input.pf2-input-readonly,
+[data-theme="dark"] .pf2-input-readonly,
+[data-theme="dark"] input[readonly].pf2-input {
+  background: #1E293B !important;
+  background-color: #1E293B !important;
+  color: #94A3B8 !important;
+  border-color: #334155 !important;
+}
+.pf2-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.pf2-input-wrap .pf2-input-readonly {
+  padding-right: 88px !important;
+}
 .pf2-inline-tag {
-  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
-  font-size: 10px; color: var(--pf2-green);
-  background: var(--primary-soft, #E9F5EE); border-radius: 9999px; padding: 2px 8px;
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #475569;
+  background: #E2E8F0;
+  border-radius: 6px;
+  padding: 3px 8px;
+  line-height: 1;
+  pointer-events: none;
+}
+.pf2-inline-tag svg,
+.pf2-inline-tag [data-ngis-icon] {
+  width: 12px;
+  height: 12px;
+  display: inline-block;
+}
+[data-theme="dark"] .pf2-inline-tag {
+  background: rgba(255, 255, 255, 0.1);
+  color: #94A3B8;
 }
 .pf2-form-foot {
   margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border);
@@ -243,9 +296,7 @@ body.profile-v2-page .subpage-container.pf2-page,
 .pf2-btn:focus-visible { outline: 2px solid var(--pf2-green); outline-offset: 2px; }
 .pf2-btn [data-ngis-icon] { width: 14px; height: 14px; }
 .pf2-btn-primary { background: var(--pf2-green); color: #fff; border-color: var(--pf2-green); }
-.pf2-btn-primary:hover { opacity: .9; }
 .pf2-btn-soft { background: var(--surface-2, #F7F9F7); color: var(--text); border-color: var(--border); }
-.pf2-btn-soft:hover { border-color: var(--pf2-green); color: var(--pf2-green); }
 
 /* ══════════ Metrics ══════════ */
 .pf2-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
@@ -265,7 +316,6 @@ body.profile-v2-page .subpage-container.pf2-page,
   font-size: 11px; color: var(--pf2-green); text-decoration: none; background: none; border: none; padding: 0; cursor: pointer;
   font-family: inherit;
 }
-.pf2-link:hover { text-decoration: underline; }
 .pf2-link [data-ngis-icon] { width: 12px; height: 12px; }
 .pf2-ring {
   width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
@@ -371,10 +421,6 @@ body.profile-v2-page .subpage-container.pf2-page,
   border-radius: 12px;
   padding: 12px 16px;
   transition: border-color .15s, box-shadow .15s;
-}
-.pf2-timeline-card:hover {
-  border-color: rgba(23,107,69,.35);
-  box-shadow: 0 2px 6px rgba(16,24,18,.04);
 }
 .pf2-timeline-head {
   display: flex;
@@ -511,10 +557,6 @@ body.profile-v2-page .subpage-container.pf2-page,
   place-items: center;
   transition: background .15s, color .15s;
 }
-.pf2-modal-close:hover {
-  background: var(--surface-2, #F7F9F7);
-  color: var(--heading, #29352E);
-}
 .pf2-modal-body {
   padding: 18px 20px;
   display: flex;
@@ -614,9 +656,6 @@ body.profile-v2-page .subpage-container.pf2-page,
   color: #DC2626;
   border: 1px solid #FCA5A5;
 }
-.pf2-btn-danger:hover {
-  background: #FEE2E2;
-}
 
 /* ══════════ Responsive ══════════ */
 @media (max-width: 1024px) {
@@ -715,18 +754,15 @@ html[data-theme="dark"] .profile-v2-page .pf2-identity-strip { background: #163A
    Hero overlap & layout — tablet & mobile overrides (placed last for precedence)
    ══════════════════════════════════════════════════════════════ */
 
-/* Tablet: 30–40px overlap, 2-column layout */
+/* Tablet: 2-column layout */
 @media (max-width: 1024px) and (min-width: 769px) {
-  body.profile-v2-page .main > .hero:has(.hero-body) + .subpage-container.pf2-page,
-  body.profile-v2-page .main > #heroBanner:has(.hero-body) + .subpage-container.pf2-page,
-  body.profile-v2-page .main > .hero + .subpage-container.pf2-page,
-  body.profile-v2-page .main > #heroBanner + .subpage-container.pf2-page,
-  body.profile-v2-page .subpage-container.pf2-page,
-  .profile-v2-page .subpage-container.pf2-page,
-  .main > #heroBanner + .subpage-container.pf2-page,
-  .main > .hero.hero-main + .subpage-container.pf2-page {
-    margin-top: -56px !important; /* ~36px net overlap */
+  body.profile-v2-page:has(.hero-body) .main > .subpage-container.pf2-page {
+    margin-top: -36px !important; /* ~36px net overlap when hero-body is present */
     padding: 0 20px 48px !important;
+  }
+  body.profile-v2-page:not(:has(.hero-body)) .subpage-container.pf2-page {
+    margin-top: 0 !important;
+    padding: 16px 20px 48px !important;
   }
   .pf2-grid {
     grid-template-columns: 280px minmax(0, 1fr) !important;
@@ -735,17 +771,16 @@ html[data-theme="dark"] .profile-v2-page .pf2-identity-strip { background: #163A
   .pf2-tab { min-width: 110px; font-size: 11.5px; padding: 7px 10px; }
 }
 
-/* Mobile: 16–24px overlap, single-column stack, 16px side padding */
+/* Mobile: single-column stack, 16px side padding */
 @media (max-width: 768px) {
-  body.profile-v2-page .main > .hero:has(.hero-body) + .subpage-container.pf2-page,
-  body.profile-v2-page .main > #heroBanner:has(.hero-body) + .subpage-container.pf2-page,
-  body.profile-v2-page .main > .hero + .subpage-container.pf2-page,
-  body.profile-v2-page .main > #heroBanner + .subpage-container.pf2-page,
-  body.profile-v2-page .subpage-container.pf2-page,
-  .profile-v2-page .subpage-container.pf2-page,
-  .main > #heroBanner + .subpage-container.pf2-page,
-  .main > .hero.hero-main + .subpage-container.pf2-page {
-    margin-top: -20px !important; /* ~20px net overlap (16-24px target) */
+  body.profile-v2-page:has(.hero-body) .main > .subpage-container.pf2-page {
+    margin-top: -20px !important; /* ~20px net overlap when hero-body is present */
+    padding-inline: 16px !important;
+    padding-bottom: 48px !important;
+  }
+  body.profile-v2-page:not(:has(.hero-body)) .subpage-container.pf2-page {
+    margin-top: 0 !important;
+    padding-top: 12px !important;
     padding-inline: 16px !important;
     padding-bottom: 48px !important;
   }
@@ -791,14 +826,7 @@ html[data-theme="dark"] .profile-v2-page .pf2-identity-strip { background: #163A
 }
 
 @media (max-width: 480px) {
-  body.profile-v2-page .main > .hero:has(.hero-body) + .subpage-container.pf2-page,
-  body.profile-v2-page .main > #heroBanner:has(.hero-body) + .subpage-container.pf2-page,
-  body.profile-v2-page .main > .hero + .subpage-container.pf2-page,
-  body.profile-v2-page .main > #heroBanner + .subpage-container.pf2-page,
-  body.profile-v2-page .subpage-container.pf2-page,
-  .profile-v2-page .subpage-container.pf2-page,
-  .main > #heroBanner + .subpage-container.pf2-page,
-  .main > .hero.hero-main + .subpage-container.pf2-page {
+  body.profile-v2-page .subpage-container.pf2-page {
     padding-inline: 16px !important;
   }
   .pf2-tab { min-width: 95px !important; font-size: 11px !important; padding: 6px 8px !important; }

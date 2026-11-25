@@ -391,10 +391,7 @@
               { id: "departments", label: "All Departments", icon: "grid_view", href: "pages/shared/departments.html?portal=student" },
               { id: "dept-khmer", label: "Khmer Studies", icon: "translate", href: "pages/shared/department.html?id=khmer&portal=student" },
               { id: "dept-english", label: "English Language", icon: "menu_book", href: "pages/shared/department.html?id=english&portal=student" },
-              { id: "dept-chinese", label: "Chinese Language", icon: "public", href: "pages/shared/department.html?id=chinese&portal=student" },
-              { id: "dept-math", label: "Mathematics", icon: "calculate", href: "pages/shared/department.html?id=math&portal=student" },
-              { id: "dept-science", label: "Science & STEM", icon: "science", href: "pages/shared/department.html?id=science&portal=student" },
-              { id: "dept-social", label: "Social Studies", icon: "history_edu", href: "pages/shared/department.html?id=social&portal=student" }
+              { id: "dept-chinese", label: "Chinese Language", icon: "public", href: "pages/shared/department.html?id=chinese&portal=student" }
             ]
           },
 
@@ -559,7 +556,7 @@
 
   let NAV_OVERRIDE = null;
 
-  const NAV_CACHE_KEY = 'ngis-nav-published-v5';
+  const NAV_CACHE_KEY = 'ngis-nav-published-v6';
 
   function sanitizeNavTree(data) {
     if (!data || typeof data !== 'object') return data;
@@ -607,6 +604,7 @@
   try {
     sessionStorage.removeItem('ngis-nav-published');
     sessionStorage.removeItem('ngis-published-nav-cache');
+    sessionStorage.removeItem('ngis-nav-published-v5');
     const cached = sessionStorage.getItem(NAV_CACHE_KEY);
     if (cached) NAV_OVERRIDE = sanitizeNavTree(JSON.parse(cached));
   } catch (e) { /* ignore malformed cache */ }
@@ -1552,9 +1550,18 @@
       : role === 'principal' ? 'pages/principal/principal-services.html'
       : 'pages/admin/admin-services.html';
 
+    let isPreCollapsed = false;
+    try {
+      const v = typeof localStorage !== 'undefined' ? (localStorage.getItem('ngis-' + (role || 'user') + '-sidebar-collapsed') || localStorage.getItem('ngis-sidebar-collapsed')) : null;
+      isPreCollapsed = (v === '1' || v === 'true') && (typeof window !== 'undefined' && window.innerWidth > 1024);
+    } catch (e) {}
+    if (isPreCollapsed && typeof document !== 'undefined') {
+      document.body.classList.add('sidebar-collapsed');
+    }
+
     return el(`
 
-      <aside class="sidebar custom-scrollbar" id="sidebar" role="navigation" aria-label="Main navigation" data-purpose="primary-sidebar" data-portal-role="${esc(role)}">
+      <aside class="sidebar custom-scrollbar ${isPreCollapsed ? 'collapsed' : ''}" id="sidebar" role="navigation" aria-label="Main navigation" data-purpose="primary-sidebar" data-portal-role="${esc(role)}">
 
         <div class="side-brand">
 
@@ -2779,8 +2786,36 @@
      ═══════════════════════════════════════════════════════════ */
   function closeModalElement(modal) {
     if (!modal) return;
-    if (modal.id === "mobileNewRequestModal" && typeof window.closeNewRequestModal === "function" && window.srvIsDirty) {
+    if (modal.id === "mobileNewRequestModal" && typeof window.closeNewRequestModal === "function") {
       window.closeNewRequestModal();
+      return;
+    }
+    if (modal.id === "requestDetailsModal" && typeof window.closeRequestDetailsModal === "function") {
+      window.closeRequestDetailsModal();
+      return;
+    }
+    if (modal.id === "reportModal" && typeof window.closeReportModal === "function") {
+      window.closeReportModal(false);
+      return;
+    }
+    if (modal.id === "detailModal" && typeof window.closeDetailModal === "function") {
+      window.closeDetailModal();
+      return;
+    }
+    if (modal.id === "claimModal" && typeof window.closeClaimModal === "function") {
+      window.closeClaimModal();
+      return;
+    }
+    if (modal.id === "foundModal" && typeof window.closeFoundModal === "function") {
+      window.closeFoundModal();
+      return;
+    }
+    if (modal.id === "matchesModal" && typeof window.closeMatchesModal === "function") {
+      window.closeMatchesModal();
+      return;
+    }
+    if (modal.id === "handoverModal" && typeof window.closeHandoverModal === "function") {
+      window.closeHandoverModal();
       return;
     }
     try {
@@ -2915,7 +2950,7 @@
           </div>
           <h3 class="text-sm font-medium text-slate-900 dark:text-slate-100 mb-1">${title}</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">${message}</p>
-          <button type="button" class="w-full py-2 px-4 rounded-xl bg-[#0F5132] hover:bg-[#0B3D26] text-white text-xs font-normal transition cursor-pointer" data-close-op-modal="true">
+          <button type="button" class="w-full py-2 px-4 rounded-xl bg-[#0F5132]  text-white text-xs font-normal transition cursor-pointer" data-close-op-modal="true">
             Dismiss
           </button>
         </div>
@@ -3150,11 +3185,13 @@
 
       const visible = isDrawerMode() ? sidebar.classList.contains('open') : !sidebar.classList.contains('collapsed');
 
-      document.querySelectorAll("#menuBtn, #htbHamburger, .htb-hamburger, .menu-btn, .hamburger-btn, [data-action='toggle-sidebar']").forEach(btn => {
+      document.querySelectorAll("#menuBtn, #navSidebarCollapseBtn, #htbHamburger, .htb-hamburger, .menu-btn, .hamburger-btn, [data-action='toggle-sidebar']").forEach(btn => {
 
         if (btn.id === 'sidebarCollapseBtn' || btn.id === 'sidebarExpandBtn') return;
 
         btn.setAttribute("aria-expanded", String(visible));
+        btn.setAttribute("title", visible ? "Close navigation" : "Open navigation");
+        btn.setAttribute("aria-label", visible ? "Close navigation" : "Open navigation");
 
       });
 
@@ -3198,6 +3235,11 @@
         }
 
         store.set(COLLAPSED_KEY, '1');
+        store.set('ngis-sidebar-collapsed', '1');
+        try {
+          localStorage.setItem('ngis-sidebar-collapsed', '1');
+          localStorage.setItem(COLLAPSED_KEY, '1');
+        } catch (e) {}
 
       } else {
 
@@ -3225,22 +3267,40 @@
         }
 
         store.set(COLLAPSED_KEY, '0');
+        store.set('ngis-sidebar-collapsed', '0');
+        try {
+          localStorage.setItem('ngis-sidebar-collapsed', '0');
+          localStorage.setItem(COLLAPSED_KEY, '0');
+        } catch (e) {}
 
         setTimeout(() => scrollActiveItemIntoView(false), 160);
 
       }
 
       syncToggleAria();
+      window.dispatchEvent(new Event('resize'));
 
     }
 
-    const savedCollapsed = store.get(COLLAPSED_KEY);
+    window.setSidebarCollapsed = setSidebarCollapsed;
 
-    if (savedCollapsed === '1') {
+    let savedCollapsed = store.get(COLLAPSED_KEY);
+    if (savedCollapsed === null || savedCollapsed === undefined) {
+      savedCollapsed = store.get('ngis-sidebar-collapsed');
+    }
+    try {
+      if (!savedCollapsed) {
+        const raw = localStorage.getItem('ngis-sidebar-collapsed') || localStorage.getItem(COLLAPSED_KEY);
+        if (raw === '1' || raw === 'true') savedCollapsed = '1';
+        else if (raw === '0' || raw === 'false') savedCollapsed = '0';
+      }
+    } catch (e) {}
+
+    if ((savedCollapsed === '1' || savedCollapsed === 'true') && !isDrawerMode()) {
 
       setSidebarCollapsed(true);
 
-    } else {
+    } else if (!isDrawerMode()) {
 
       setSidebarCollapsed(false);
 
@@ -3834,6 +3894,9 @@
       );
 
       if (closeModal) {
+        if (closeModal.hasAttribute("onclick") || typeof closeModal.onclick === "function") {
+          return;
+        }
         e.preventDefault();
         e.stopPropagation();
         const modal = closeModal.closest(

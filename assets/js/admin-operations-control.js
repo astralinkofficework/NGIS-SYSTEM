@@ -109,14 +109,14 @@
 
         // Card Body
         html += '  <div class="ops-card-body">';
-        html += '    <h3 class="ops-card-title group-hover:text-emerald-800 transition">' + card.title + '</h3>';
+        html += '    <h3 class="ops-card-title  transition">' + card.title + '</h3>';
         html += '    <p class="ops-card-desc">' + card.description + '</p>';
         html += '  </div>';
 
         // Card Footer
         html += '  <div class="ops-card-footer">';
         html += '    <span>' + card.action_label + '</span>';
-        html += '    <span class="material-symbols-outlined text-[16px] group-hover:translate-x-0.5 transition">chevron_right</span>';
+        html += '    <span class="material-symbols-outlined text-[16px]  transition">chevron_right</span>';
         html += '  </div>';
 
         html += '</div>';
@@ -203,7 +203,7 @@
           sevBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-50 text-slate-600 border border-slate-200">Low</span>';
         }
 
-        html += '<div class="p-3.5 bg-white border border-[#E1E9E3] hover:border-slate-300 rounded-2xl shadow-xs transition flex flex-col md:flex-row md:items-center justify-between gap-3">';
+        html += '<div class="p-3.5 bg-white border border-[#E1E9E3]  rounded-2xl shadow-xs transition flex flex-col md:flex-row md:items-center justify-between gap-3">';
         html += '  <div class="flex items-start gap-3 min-w-0">';
         html += '    <div class="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 text-slate-700">';
         html += '      <span class="material-symbols-outlined text-[16px]">report_problem</span>';
@@ -219,7 +219,7 @@
         html += '  </div>';
 
         html += '  <div class="flex items-center gap-2 shrink-0 self-end md:self-center">';
-        html += '    <button type="button" onclick="OPS_CONTROL.openReminderModalFromIssue(\'' + issue.id + '\')" class="px-3 py-1.5 rounded-xl bg-[#176B45] hover:bg-[#145939] text-white text-xs font-medium transition shadow-xs flex items-center gap-1.5">';
+        html += '    <button type="button" onclick="OPS_CONTROL.openReminderModalFromIssue(\'' + issue.id + '\')" class="px-3 py-1.5 rounded-xl bg-[#176B45]  text-white text-xs font-medium transition shadow-xs flex items-center gap-1.5">';
         html += '      <span class="material-symbols-outlined text-[14px]">send</span><span>Remind Owner</span>';
         html += '    </button>';
         html += '  </div>';
@@ -267,7 +267,7 @@
         html += '    </div>';
         html += '  </div>';
 
-        html += '  <button type="button" onclick="OPS_CONTROL.openReminderModalDirect(\'' + staff.name + '\', \'' + staff.role + '\', \'' + staff.email + '\')" class="w-full mt-1 px-3 py-1.5 rounded-xl border border-[#E1E9E3] hover:bg-slate-50 text-slate-700 text-xs font-medium transition flex items-center justify-center gap-1.5">';
+        html += '  <button type="button" onclick="OPS_CONTROL.openReminderModalDirect(\'' + staff.name + '\', \'' + staff.role + '\', \'' + staff.email + '\')" class="w-full mt-1 px-3 py-1.5 rounded-xl border border-[#E1E9E3]  text-slate-700 text-xs font-medium transition flex items-center justify-center gap-1.5">';
         html += '    <span class="material-symbols-outlined text-[14px]">send</span><span>Send Action Notice</span>';
         html += '  </button>';
         html += '</div>';
@@ -372,7 +372,7 @@
           html += '  <td class="p-2.5">' + statBadge + '</td>';
           html += '  <td class="p-2.5 text-right">';
           if (isMissing) {
-            html += '<button type="button" onclick="OPS_CONTROL.openReminderModalDirect(\'' + it.teacher + '\', \'Homeroom Teacher\', \'teacher@ngis.edu.kh\', \'Attendance for Class ' + it.class + '\')" class="px-2 py-1 rounded-lg bg-[#176B45] text-white text-[11px] font-medium hover:bg-[#145939]">Notify</button>';
+            html += '<button type="button" onclick="OPS_CONTROL.openReminderModalDirect(\'' + it.teacher + '\', \'Homeroom Teacher\', \'teacher@ngis.edu.kh\', \'Attendance for Class ' + it.class + '\')" class="px-2 py-1 rounded-lg bg-[#176B45] text-white text-[11px] font-medium ">Notify</button>';
           } else {
             html += '<span class="text-slate-400 text-[11px]">Verified</span>';
           }

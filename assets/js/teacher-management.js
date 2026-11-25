@@ -94,7 +94,7 @@
           statusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200">Needs Correction</span>';
         }
 
-        return '<tr class="border-b border-slate-100 hover:bg-slate-50/60 transition-colors">' +
+        return '<tr class="border-b border-slate-100  transition-colors">' +
           '<td class="py-3 px-3 text-xs font-mono text-slate-500">' + esc(item.id) + '</td>' +
           '<td class="py-3 px-3">' +
             '<div class="text-xs font-medium text-slate-800">' + esc(item.teacherName) + '</div>' +
@@ -109,7 +109,7 @@
           '<td class="py-3 px-3 text-xs text-slate-500">' + esc(item.submittedDate) + '</td>' +
           '<td class="py-3 px-3">' + statusBadge + '</td>' +
           '<td class="py-3 px-3 text-right">' +
-            '<button type="button" class="btn-review inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-[#176B45] text-xs font-medium text-slate-700 hover:text-[#176B45] bg-white transition-all cursor-pointer shadow-2xs active:scale-95" data-id="' + esc(item.id) + '">' +
+            '<button type="button" class="btn-review inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200  text-xs font-medium text-slate-700  bg-white transition-all cursor-pointer shadow-2xs active:scale-95" data-id="' + esc(item.id) + '">' +
               '<span class="material-symbols-outlined text-[16px]">visibility</span>' +
               '<span>Review</span>' +
             '</button>' +
@@ -181,13 +181,13 @@
                 '<span class="material-symbols-outlined text-[#176B45]">rule</span>' +
                 '<span class="text-sm font-medium text-slate-800">Review Faculty Update Request</span>' +
               '</div>' +
-              '<button type="button" id="tmCloseModal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"><span class="material-symbols-outlined text-lg">close</span></button>' +
+              '<button type="button" id="tmCloseModal" class="text-slate-400  p-1 rounded-lg  transition-colors cursor-pointer"><span class="material-symbols-outlined text-lg">close</span></button>' +
             '</div>' +
             '<div class="p-5 space-y-4" id="tmModalBody"></div>' +
             '<div class="px-5 py-3.5 border-t border-slate-100 flex items-center justify-end gap-2 bg-slate-50/60">' +
-              '<button type="button" id="btnReject" class="px-3.5 py-1.5 rounded-lg border border-[#F5C2C7] text-[#B02A37] hover:bg-[#FDECEC] text-xs font-medium transition-all cursor-pointer">Reject</button>' +
-              '<button type="button" id="btnCorrection" class="px-3.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-medium transition-all cursor-pointer">Needs Correction</button>' +
-              '<button type="button" id="btnApprove" class="px-4 py-1.5 rounded-lg bg-[#176B45] text-white hover:bg-[#125638] text-xs font-medium transition-all shadow-xs cursor-pointer">Approve & Update Profile</button>' +
+              '<button type="button" id="btnReject" class="px-3.5 py-1.5 rounded-lg border border-[#F5C2C7] text-[#B02A37]  text-xs font-medium transition-all cursor-pointer">Reject</button>' +
+              '<button type="button" id="btnCorrection" class="px-3.5 py-1.5 rounded-lg border border-slate-200 text-slate-700  text-xs font-medium transition-all cursor-pointer">Needs Correction</button>' +
+              '<button type="button" id="btnApprove" class="px-4 py-1.5 rounded-lg bg-[#176B45] text-white  text-xs font-medium transition-all shadow-xs cursor-pointer">Approve & Update Profile</button>' +
             '</div>' +
           '</div>' +
         '</div>';
@@ -253,7 +253,7 @@
                 '<div class="mt-1 flex items-center gap-2 p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700">' +
                   '<span class="material-symbols-outlined text-[#DC3545] text-sm">picture_as_pdf</span>' +
                   '<span class="font-mono flex-1 truncate">' + esc(item.supportingDocument || 'Faculty_Credential_Evidence.pdf') + '</span>' +
-                  '<span class="text-[11px] text-[#176B45] hover:underline cursor-pointer">Preview</span>' +
+                  '<span class="text-[11px] text-[#176B45]  cursor-pointer">Preview</span>' +
                 '</div>' +
               '</div>' +
               '<div>' +
@@ -333,7 +333,7 @@
         var statusLabel = w.status === 'heavy' ? 'High Load' : (w.status === 'light' ? 'Under-allocated' : 'Optimal Capacity');
         var badgeColor = w.status === 'heavy' ? 'bg-[#FEF0E3] text-[#B45309] border-[#FAD1A5]' : (w.status === 'light' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-[#E8F3ED] text-[#176B45] border-[#C8E3D3]');
 
-        return '<div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-2xs hover:border-slate-300 transition-all">' +
+        return '<div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-2xs  transition-all">' +
           '<div class="flex items-center justify-between">' +
             '<div>' +
               '<div class="text-xs font-medium text-slate-800">' + esc(w.teacherName) + '</div>' +
@@ -369,7 +369,7 @@
       });
 
       var rowsHtml = filteredAssignments.map(function (a) {
-        return '<tr class="border-b border-slate-100 hover:bg-slate-50/60 transition-colors">' +
+        return '<tr class="border-b border-slate-100  transition-colors">' +
           '<td class="py-2.5 px-3 text-xs font-mono text-slate-500">' + esc(a.id) + '</td>' +
           '<td class="py-2.5 px-3 text-xs font-medium text-slate-800">' + esc(a.teacherName) + '</td>' +
           '<td class="py-2.5 px-3 text-xs text-slate-600">' + esc(a.department) + '</td>' +
@@ -378,7 +378,7 @@
           '<td class="py-2.5 px-3 text-xs text-slate-700 font-medium">' + esc(a.periodsPerWeek) + ' hrs/wk</td>' +
           '<td class="py-2.5 px-3 text-xs text-slate-500">' + esc(a.room) + '</td>' +
           '<td class="py-2.5 px-3 text-right">' +
-            '<button type="button" class="btn-del-assign text-slate-400 hover:text-[#DC3545] p-1.5 rounded-lg hover:bg-[#FDECEC] transition-colors cursor-pointer" data-id="' + esc(a.id) + '" title="Remove Assignment">' +
+            '<button type="button" class="btn-del-assign text-slate-400  p-1.5 rounded-lg  transition-colors cursor-pointer" data-id="' + esc(a.id) + '" title="Remove Assignment">' +
               '<span class="material-symbols-outlined text-[17px]">delete</span>' +
             '</button>' +
           '</td>' +
@@ -418,7 +418,7 @@
               '<input type="text" id="tmAssignSearch" placeholder="Search teacher, subject, class..." value="' + esc(state.search) + '" class="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#176B45] text-slate-800">' +
             '</div>' +
             '<div class="flex items-center gap-2">' +
-              '<button type="button" id="btnOpenNewAssign" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#176B45] text-white hover:bg-[#125638] text-xs font-medium transition-all shadow-xs cursor-pointer">' +
+              '<button type="button" id="btnOpenNewAssign" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#176B45] text-white  text-xs font-medium transition-all shadow-xs cursor-pointer">' +
                 '<span class="material-symbols-outlined text-sm">add</span>' +
                 '<span>Assign Subject</span>' +
               '</button>' +
@@ -528,7 +528,7 @@
         var isVacant = c.status === 'vacant';
         var badgeColor = isVacant ? 'bg-[#FDECEC] text-[#B02A37] border-[#F5C2C7]' : 'bg-[#E8F3ED] text-[#176B45] border-[#C8E3D3]';
 
-        return '<div class="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs hover:border-slate-300 transition-all flex flex-col justify-between">' +
+        return '<div class="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs  transition-all flex flex-col justify-between">' +
           '<div>' +
             '<div class="flex items-center justify-between mb-2">' +
               '<div class="text-sm font-medium text-slate-900">' + esc(c.className) + '</div>' +
@@ -552,7 +552,7 @@
           '</div>' +
           '<div class="pt-2 border-t border-slate-100 flex items-center justify-between">' +
             '<span class="text-[11px] text-slate-400 font-mono">AY 2025–26</span>' +
-            '<button type="button" class="btn-change-hr px-3 py-1 rounded-lg border border-slate-200 hover:border-[#176B45] text-xs font-medium text-slate-700 hover:text-[#176B45] bg-white transition-all cursor-pointer shadow-2xs active:scale-95" data-class-id="' + esc(c.classId) + '" data-class-name="' + esc(c.className) + '" data-current="' + esc(c.homeroomTeacher) + '">' +
+            '<button type="button" class="btn-change-hr px-3 py-1 rounded-lg border border-slate-200  text-xs font-medium text-slate-700  bg-white transition-all cursor-pointer shadow-2xs active:scale-95" data-class-id="' + esc(c.classId) + '" data-class-name="' + esc(c.className) + '" data-current="' + esc(c.homeroomTeacher) + '">' +
               'Reassign Teacher' +
             '</button>' +
           '</div>' +
@@ -588,7 +588,7 @@
                 '<span class="material-symbols-outlined text-[#176B45]">co_present</span>' +
                 '<span class="text-sm font-medium text-slate-800">Assign Homeroom Teacher</span>' +
               '</div>' +
-              '<button type="button" id="tmCloseHrModal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"><span class="material-symbols-outlined text-lg">close</span></button>' +
+              '<button type="button" id="tmCloseHrModal" class="text-slate-400  p-1 rounded-lg  transition-colors cursor-pointer"><span class="material-symbols-outlined text-lg">close</span></button>' +
             '</div>' +
             '<div class="p-5 space-y-4">' +
               '<div>' +
@@ -609,8 +609,8 @@
               '</div>' +
             '</div>' +
             '<div class="px-5 py-3.5 border-t border-slate-100 flex items-center justify-end gap-2 bg-slate-50/60">' +
-              '<button type="button" id="btnCancelHr" class="px-3.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-medium transition-all cursor-pointer">Cancel</button>' +
-              '<button type="button" id="btnSaveHr" class="px-4 py-1.5 rounded-lg bg-[#176B45] text-white hover:bg-[#125638] text-xs font-medium transition-all shadow-xs cursor-pointer">Confirm Homeroom Assignment</button>' +
+              '<button type="button" id="btnCancelHr" class="px-3.5 py-1.5 rounded-lg border border-slate-200 text-slate-700  text-xs font-medium transition-all cursor-pointer">Cancel</button>' +
+              '<button type="button" id="btnSaveHr" class="px-4 py-1.5 rounded-lg bg-[#176B45] text-white  text-xs font-medium transition-all shadow-xs cursor-pointer">Confirm Homeroom Assignment</button>' +
             '</div>' +
           '</div>' +
         '</div>';
@@ -711,7 +711,7 @@
           statusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-[#FDECEC] text-[#B02A37] border border-[#F5C2C7]">Absent</span>';
         }
 
-        return '<tr class="border-b border-slate-100 hover:bg-slate-50/60 transition-colors">' +
+        return '<tr class="border-b border-slate-100  transition-colors">' +
           '<td class="py-2.5 px-3 text-xs font-mono text-slate-500">' + esc(r.date) + '</td>' +
           '<td class="py-2.5 px-3">' +
             '<div class="text-xs font-medium text-slate-800">' + esc(r.teacherName) + '</div>' +
@@ -759,7 +759,7 @@
                 '<option value="duty">Field Duty</option>' +
                 '<option value="excused">Excused Leave</option>' +
               '</select>' +
-              '<button type="button" class="btn-export-att inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-[#176B45] text-xs font-medium text-slate-700 hover:text-[#176B45] bg-white transition-all cursor-pointer shadow-2xs">' +
+              '<button type="button" class="btn-export-att inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200  text-xs font-medium text-slate-700  bg-white transition-all cursor-pointer shadow-2xs">' +
                 '<span class="material-symbols-outlined text-sm">download</span>' +
                 '<span>Export Report</span>' +
               '</button>' +
@@ -852,7 +852,7 @@
       });
 
       var cardsHtml = filtered.map(function (c) {
-        return '<div class="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs hover:border-[#176B45]/40 transition-all flex flex-col justify-between">' +
+        return '<div class="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs  transition-all flex flex-col justify-between">' +
           '<div>' +
             '<div class="flex items-start justify-between gap-2 mb-2">' +
               '<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-[#FEF0E3] text-[#8F4A07] border border-[#FAD1A5]">' + esc(c.category) + '</span>' +
@@ -868,7 +868,7 @@
               '<span class="material-symbols-outlined text-sm text-[#176B45]">verified</span>' +
               '<span>' + esc(c.issuingAuthority) + '</span>' +
             '</div>' +
-            '<button type="button" class="btn-cert inline-flex items-center gap-1 text-[11px] text-[#176B45] hover:underline font-medium cursor-pointer" data-cert="' + esc(c.certificateRef) + '">' +
+            '<button type="button" class="btn-cert inline-flex items-center gap-1 text-[11px] text-[#176B45]  font-medium cursor-pointer" data-cert="' + esc(c.certificateRef) + '">' +
               '<span class="material-symbols-outlined text-xs">download</span>' +
               '<span>Citation PDF</span>' +
             '</button>' +
@@ -884,7 +884,7 @@
               '<input type="text" id="tmCommSearch" placeholder="Search teacher, award title, category..." value="' + esc(state.search) + '" class="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#176B45] text-slate-800">' +
             '</div>' +
             '<div class="flex items-center gap-2">' +
-              '<button type="button" id="btnIssueAward" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#176B45] text-white hover:bg-[#125638] text-xs font-medium transition-all shadow-xs cursor-pointer">' +
+              '<button type="button" id="btnIssueAward" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#176B45] text-white  text-xs font-medium transition-all shadow-xs cursor-pointer">' +
                 '<span class="material-symbols-outlined text-sm">workspace_premium</span>' +
                 '<span>Record Commendation</span>' +
               '</button>' +
@@ -960,7 +960,7 @@
           statusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-[#FEF0E3] text-[#B45309] border border-[#FAD1A5]">Under Review</span>';
         }
 
-        return '<tr class="border-b border-slate-100 hover:bg-slate-50/60 transition-colors">' +
+        return '<tr class="border-b border-slate-100  transition-colors">' +
           '<td class="py-3 px-3 text-xs font-mono text-slate-700 font-medium">' + esc(r.caseNumber) + '</td>' +
           '<td class="py-3 px-3">' +
             '<div class="text-xs font-medium text-slate-800">' + esc(r.teacherName) + '</div>' +
@@ -994,7 +994,7 @@
                 '<option value="resolved">Resolved</option>' +
               '</select>' +
             '</div>' +
-            '<button type="button" id="btnLogCase" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 text-white hover:bg-slate-700 text-xs font-medium transition-all shadow-xs cursor-pointer">' +
+            '<button type="button" id="btnLogCase" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 text-white  text-xs font-medium transition-all shadow-xs cursor-pointer">' +
               '<span class="material-symbols-outlined text-sm">shield</span>' +
               '<span>Lodge Incident Report</span>' +
             '</button>' +
@@ -1090,7 +1090,7 @@
           statusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-[#FEF0E3] text-[#B45309] border border-[#FAD1A5]">Logged</span>';
         }
 
-        return '<tr class="border-b border-slate-100 hover:bg-slate-50/60 transition-colors">' +
+        return '<tr class="border-b border-slate-100  transition-colors">' +
           '<td class="py-3 px-3 text-xs font-mono text-slate-500">' + esc(r.id) + '</td>' +
           '<td class="py-3 px-3">' +
             '<div class="text-xs font-medium text-slate-800">' + esc(r.teacherName) + '</div>' +
@@ -1108,7 +1108,7 @@
           '<td class="py-3 px-3">' + statusBadge + '</td>' +
           '<td class="py-3 px-3 text-right">' +
             (r.status === 'logged' ?
-              '<button type="button" class="btn-verify-effort px-2 py-1 rounded bg-[#176B45] text-white text-[11px] font-medium hover:bg-[#125638] transition-all cursor-pointer shadow-2xs" data-id="' + esc(r.id) + '">Verify</button>' :
+              '<button type="button" class="btn-verify-effort px-2 py-1 rounded bg-[#176B45] text-white text-[11px] font-medium  transition-all cursor-pointer shadow-2xs" data-id="' + esc(r.id) + '">Verify</button>' :
               '<span class="text-[11px] text-slate-400">' + esc(r.endorsedBy || 'Approved') + '</span>') +
           '</td>' +
         '</tr>';
@@ -1145,7 +1145,7 @@
                 '<option value="department">Department Contributions</option>' +
                 '<option value="training">Training & PD</option>' +
               '</select>' +
-              '<button type="button" id="btnLogEffort" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#176B45] text-white hover:bg-[#125638] text-xs font-medium transition-all shadow-xs cursor-pointer">' +
+              '<button type="button" id="btnLogEffort" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#176B45] text-white  text-xs font-medium transition-all shadow-xs cursor-pointer">' +
                 '<span class="material-symbols-outlined text-sm">add</span>' +
                 '<span>Log Teacher Effort</span>' +
               '</button>' +

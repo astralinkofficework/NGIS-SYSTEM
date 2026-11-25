@@ -1,0 +1,924 @@
+/* ==========================================================================
+   NGIS STUDENT EXAMS — EXACT REFERENCE REDESIGN
+   Scoped exclusively to Student Portal (.student-exams-page)
+   Clean white workspace, pale-lavender sidebar, date-row exam schedule,
+   and signature pastel exam blocks matching the visual reference.
+   ========================================================================== */
+
+/* Outer Viewport Background */
+body.student-exams-body {
+  background-color: #CECCCF !important;
+  color: #0F172A;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+  margin: 0;
+  padding: 24px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Master Frame Container */
+.student-exams-frame {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  background: #FFFFFF;
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 16px 40px -4px rgba(0, 0, 0, 0.1);
+  display: flex;
+  min-height: calc(100vh - 48px);
+  overflow: hidden;
+  position: relative;
+}
+
+@media (max-width: 1024px) {
+  body.student-exams-body {
+    padding: 0;
+    display: block;
+  }
+
+  .student-exams-frame {
+    margin: 0;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+    min-height: 100vh;
+    flex-direction: column;
+  }
+}
+
+/* ==========================================================================
+   SIDEBAR (Pale Lavender / Off-White Reference Style #E9DFEA)
+   ========================================================================== */
+.exams-sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background-color: #E9DFEA;
+  border-right: none;
+  padding: 18px 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 14px;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 100;
+}
+
+.exams-sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-right: 4px;
+}
+
+.exams-sidebar-logo {
+  width: 36px;
+  height: 36px;
+  background: #111827;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+}
+
+.exams-sidebar-collapse-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748B;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+/* Nav Sections & Links */
+.exams-nav-group {
+  margin-bottom: 12px;
+}
+
+.exams-nav-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 4px 6px 10px;
+}
+
+.exams-nav-heading {
+  font-size: 11px;
+  font-weight: 500;
+  color: #8B8290;
+  letter-spacing: 0.01em;
+  margin: 0 0 6px 10px;
+}
+
+.exams-nav-heading-row .exams-nav-heading {
+  margin: 0;
+}
+
+.exams-shortcut-pill {
+  font-size: 9.5px;
+  font-weight: 500;
+  color: #8B8290;
+  background: rgba(255, 255, 255, 0.45);
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-family: inherit;
+}
+
+.exams-nav-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5px;
+}
+
+.exams-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6.5px 12px;
+  border-radius: 9999px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: #2D2735;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.exams-nav-link.active {
+  background: #FFFFFF !important;
+  color: #111827 !important;
+  font-weight: 500 !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.exams-nav-icon {
+  font-size: 18px;
+  color: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.exams-nav-badge {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #111827;
+  color: #FFFFFF;
+  font-size: 10.5px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+}
+
+/* Sidebar Footer / Account Chip */
+.exams-sidebar-footer {
+  padding-top: 10px;
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.exams-account-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+.exams-account-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  object-fit: cover;
+  border: 1px solid #E2E8F0;
+  flex-shrink: 0;
+}
+
+.exams-account-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.exams-account-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: #0F172A;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.exams-account-role {
+  font-size: 11.5px;
+  color: #64748B;
+}
+
+/* ==========================================================================
+   MOBILE TOP APPBAR & DRAWER SUPPORT
+   ========================================================================== */
+.exams-mobile-appbar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: #FFFFFF;
+  border-bottom: 1px solid #ECEEF1;
+  position: sticky;
+  top: 0;
+  z-index: 90;
+}
+
+@media (max-width: 1024px) {
+  .exams-mobile-appbar {
+    display: flex;
+  }
+
+  .exams-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 280px;
+    background: #F4F3F8;
+    transform: translateX(-100%);
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.15);
+    z-index: 200;
+  }
+
+  .exams-sidebar.open {
+    transform: translateX(0);
+  }
+}
+
+.exams-sidebar-scrim {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 20, 0.35);
+  backdrop-filter: blur(4px);
+  z-index: 190;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.exams-sidebar-scrim.open {
+  display: block;
+  opacity: 1;
+}
+
+.exams-hamburger-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1E293B;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+.exams-hamburger-btn:active {
+  transform: scale(0.95);
+}
+
+/* ==========================================================================
+   MAIN WORKSPACE & CALENDAR
+   ========================================================================== */
+.exams-workspace {
+  flex: 1;
+  min-width: 0;
+  background: #FFFFFF;
+  padding: 28px 36px 48px;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 1024px) {
+  .exams-workspace {
+    padding: 20px 20px 40px;
+  }
+}
+
+@media (max-width: 640px) {
+  .exams-workspace {
+    padding: 16px 14px 32px;
+  }
+}
+
+/* Header Area */
+.exams-page-breadcrumb {
+  font-size: 12px;
+  color: #64748B;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.exams-breadcrumb-current {
+  color: #0F172A;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.exams-page-title {
+  font-size: 24px;
+  font-weight: 500;
+  color: #0F172A;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.exams-page-subtitle {
+  font-size: 13px;
+  color: #64748B;
+  margin-top: 6px;
+  margin-bottom: 22px;
+  line-height: 1.45;
+}
+
+.exams-header-divider {
+  height: 1px;
+  background: #F0F1F5;
+  width: 100%;
+  margin-bottom: 24px;
+}
+
+/* Exam Calendar Section Header */
+.exams-calendar-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  position: relative;
+}
+
+.exams-calendar-heading {
+  font-size: 16px;
+  font-weight: 500;
+  color: #0F172A;
+  margin: 0;
+}
+
+.exams-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid #E2E8F0;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #334155;
+  background: #FFFFFF;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.exams-filter-badge {
+  background: #111827;
+  color: #FFFFFF;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  font-weight: 500;
+}
+
+/* Filter Dropdown Popover */
+.exams-filter-popover {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 8px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.1), 0 4px 10px -2px rgba(15, 23, 42, 0.05);
+  padding: 16px;
+  width: 280px;
+  z-index: 80;
+  animation: examsPopIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.exams-filter-popover.open {
+  display: block;
+}
+
+@keyframes examsPopIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.exams-filter-group {
+  margin-bottom: 14px;
+}
+.exams-filter-group:last-child {
+  margin-bottom: 0;
+}
+.exams-filter-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: #64748B;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 6px;
+  display: block;
+}
+.exams-filter-select {
+  width: 100%;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  border: 1px solid #E2E8F0;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #0F172A;
+  outline: none;
+}
+.exams-filter-select:focus-visible {
+  border-color: #111827;
+}
+
+/* Month Selector Carousel */
+.exams-month-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+}
+.exams-month-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.exams-month-nav-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748B;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.exams-month-pill {
+  padding: 6px 16px;
+  border-radius: 9999px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: #64748B;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  user-select: none;
+}
+.exams-month-pill.active {
+  padding: 6px 20px;
+  border-radius: 9999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #FFFFFF !important;
+  background: #111827 !important;
+  box-shadow: 0 2px 6px rgba(17, 24, 39, 0.2);
+}
+
+/* ==========================================================================
+   DATE ROW SCHEDULE (Exact Distinctive Reference Schedule)
+   ========================================================================== */
+.exams-schedule-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.exams-date-row {
+  display: flex;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: 1px solid #F0F1F5;
+  min-height: 52px;
+  transition: background-color 0.15s ease;
+}
+
+.exams-date-left {
+  width: 52px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 6px;
+}
+
+.exams-day-number {
+  font-size: 13.5px;
+  font-weight: 400;
+  color: #111827;
+}
+
+.exams-day-today {
+  width: 25px;
+  height: 25px;
+  border-radius: 9999px;
+  background: #111827;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.exams-date-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-left: 12px;
+}
+
+.exams-row-empty,
+.exams-row-weekend {
+  font-size: 12.5px;
+  color: #94A3B8;
+  font-weight: 400;
+  padding: 8px 0;
+  user-select: none;
+}
+
+/* ==========================================================================
+   PASTEL EXAM BLOCKS (Pixel-Accurate Reference Matching)
+   ========================================================================== */
+.exam-block {
+  width: 248px;
+  min-width: 230px;
+  border-radius: 16px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease;
+  user-select: none;
+}
+
+@media (max-width: 640px) {
+  .exam-block {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+.exam-block:active {
+  transform: translateY(0) scale(0.99);
+}
+
+/* Color Palettes matching exact reference */
+.exam-block.pastel-lavender {
+  background-color: #D1D5FB;
+  border: 1px solid #C3C8F8;
+}
+.exam-block.pastel-yellow {
+  background-color: #FCF1D5;
+  border: 1px solid #F8E8C0;
+}
+.exam-block.pastel-coral {
+  background-color: #FBD8D4;
+  border: 1px solid #F7C7C1;
+}
+.exam-block.pastel-mint {
+  background-color: #D3FCEE;
+  border: 1px solid #BEF6E1;
+}
+.exam-block.pastel-blue {
+  background-color: #D6ECFA;
+  border: 1px solid #C4E3F7;
+}
+
+/* Card Header */
+.exam-block-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.exam-room-badge {
+  background: #FFFFFF;
+  border-radius: 8px;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #0F172A;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  flex-shrink: 0;
+}
+
+.exam-block-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  min-width: 0;
+}
+
+.exam-block-class {
+  font-size: 12px;
+  font-weight: 500;
+  color: #0F172A;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.exam-block-time {
+  font-size: 11px;
+  font-weight: 400;
+  color: #64748B;
+}
+
+/* Middle White Content Box */
+.exam-block-card {
+  background: #FFFFFF;
+  border-radius: 12px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  margin-bottom: 8px;
+}
+
+.exam-subject-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid #E2E8F0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: #475569;
+  flex-shrink: 0;
+  background: #FAFAFA;
+}
+
+.exam-subject-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.exam-subject-title {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #0F172A;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.exam-subject-grade {
+  font-size: 11px;
+  color: #94A3B8;
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Bottom Action Bar */
+.exam-block-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.exam-footer-pill {
+  background: #FFFFFF;
+  border-radius: 9999px;
+  padding: 3px 8px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #0F172A;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.exam-footer-pill.count {
+  color: #475569;
+}
+
+.exam-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #10B981;
+}
+
+.exam-dots-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #64748B;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+  margin-left: auto;
+}
+
+/* ==========================================================================
+   EXAM DETAIL DRAWER (Clean Minimalist Drawer)
+   ========================================================================== */
+.exam-detail-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 420px;
+  max-width: 92vw;
+  background: #FFFFFF;
+  border-left: 1px solid #E2E8F0;
+  box-shadow: -8px 0 32px rgba(15, 23, 42, 0.08);
+  z-index: 300;
+  transform: translateX(100%);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+}
+.exam-detail-drawer.open {
+  transform: translateX(0);
+}
+
+.exam-drawer-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 20, 0.25);
+  backdrop-filter: blur(4px);
+  z-index: 290;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.exam-drawer-scrim.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.exam-drawer-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid #ECEEF1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.exam-drawer-title {
+  font-size: 17px;
+  font-weight: 500;
+  color: #0F172A;
+  margin: 0;
+}
+
+.exam-drawer-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748B;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.exam-drawer-body {
+  padding: 24px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.exam-drawer-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.exam-drawer-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.exam-drawer-info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.exam-drawer-info-k {
+  font-size: 11px;
+  font-weight: 500;
+  color: #64748B;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.exam-drawer-info-v {
+  font-size: 13px;
+  font-weight: 500;
+  color: #0F172A;
+}
+
+.exam-drawer-section-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: #0F172A;
+  margin: 0 0 8px 0;
+}
+
+.exam-drawer-section-text {
+  font-size: 13px;
+  color: #475569;
+  line-height: 1.55;
+  margin: 0;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.exam-drawer-footer {
+  padding: 16px 24px;
+  border-top: 1px solid #ECEEF1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.exam-drawer-btn {
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border: none;
+}
+.exam-drawer-btn-secondary {
+  background: #F1F5F9;
+  color: #334155;
+}
+.exam-drawer-btn-primary {
+  background: #111827;
+  color: #FFFFFF;
+}

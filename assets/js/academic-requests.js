@@ -220,7 +220,7 @@
                 '<p class="text-xs text-slate-500 font-normal mt-0.5">' + (moduleTitles[module] || 'Academic Collaboration') + ' · Sensok Campus</p>' +
               '</div>' +
             '</div>' +
-            '<button type="button" id="audCloseBtn" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 flex items-center justify-center transition cursor-pointer" aria-label="Close drawer">' +
+            '<button type="button" id="audCloseBtn" class="w-8 h-8 rounded-lg text-slate-400   flex items-center justify-center transition cursor-pointer" aria-label="Close drawer">' +
               '<span class="material-symbols-outlined text-lg">close</span>' +
             '</button>' +
           '</div>' +
@@ -259,14 +259,14 @@
 
           '<!-- Drawer Footer Controls -->' +
           '<div class="p-4 border-t border-[#E1E9E3] bg-[#F7F9F7] flex items-center justify-between shrink-0">' +
-            '<button type="button" id="audPrevBtn" class="px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-[#E1E9E3] rounded-xl hover:bg-slate-50 transition cursor-pointer disabled:opacity-40 disabled:pointer-events-none">' +
+            '<button type="button" id="audPrevBtn" class="px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-[#E1E9E3] rounded-xl  transition cursor-pointer disabled:opacity-40 disabled:pointer-events-none">' +
               'Back' +
             '</button>' +
             '<div class="flex items-center gap-2">' +
-              '<button type="button" id="audCancelBtn" class="px-3 py-2 text-xs font-medium text-slate-500 hover:text-slate-700 transition cursor-pointer">' +
+              '<button type="button" id="audCancelBtn" class="px-3 py-2 text-xs font-medium text-slate-500  transition cursor-pointer">' +
                 'Cancel' +
               '</button>' +
-              '<button type="button" id="audNextBtn" class="px-5 py-2 text-xs font-medium text-white bg-[#176B45] hover:bg-[#125536] rounded-xl transition shadow-xs cursor-pointer">' +
+              '<button type="button" id="audNextBtn" class="px-5 py-2 text-xs font-medium text-white bg-[#176B45]  rounded-xl transition shadow-xs cursor-pointer">' +
                 'Next Step' +
               '</button>' +
             '</div>' +
@@ -661,7 +661,7 @@
                 '<p class="text-xs text-slate-500 font-normal mt-0.5">' + req.moduleLabel + ' · Requested by ' + req.requestingPrincipal + '</p>' +
               '</div>' +
             '</div>' +
-            '<button type="button" id="ardCloseBtn" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 flex items-center justify-center transition cursor-pointer">' +
+            '<button type="button" id="ardCloseBtn" class="w-8 h-8 rounded-lg text-slate-400   flex items-center justify-center transition cursor-pointer">' +
               '<span class="material-symbols-outlined text-lg">close</span>' +
             '</button>' +
           '</div>' +
@@ -701,18 +701,18 @@
           '<!-- Admin Action Bar -->' +
           '<div class="p-4 border-t border-[#E1E9E3] bg-[#F7F9F7] flex items-center justify-between shrink-0">' +
             '<div class="flex items-center gap-2">' +
-              '<button type="button" id="btnAdminClarify" class="px-3 py-1.5 text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-lg hover:bg-amber-100 transition cursor-pointer">' +
+              '<button type="button" id="btnAdminClarify" class="px-3 py-1.5 text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-lg  transition cursor-pointer">' +
                 'Request Clarification' +
               '</button>' +
-              '<button type="button" id="btnAdminDecline" class="px-3 py-1.5 text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition cursor-pointer">' +
+              '<button type="button" id="btnAdminDecline" class="px-3 py-1.5 text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg  transition cursor-pointer">' +
                 'Decline' +
               '</button>' +
             '</div>' +
             '<div class="flex items-center gap-2">' +
-              '<button type="button" id="btnAdminAccept" class="px-3.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition cursor-pointer">' +
+              '<button type="button" id="btnAdminAccept" class="px-3.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg  transition cursor-pointer">' +
                 'Accept Request' +
               '</button>' +
-              '<button type="button" id="btnAdminPublish" class="px-4 py-1.5 text-xs font-medium text-white bg-[#176B45] hover:bg-[#125536] rounded-lg transition shadow-xs cursor-pointer">' +
+              '<button type="button" id="btnAdminPublish" class="px-4 py-1.5 text-xs font-medium text-white bg-[#176B45]  rounded-lg transition shadow-xs cursor-pointer">' +
                 'Publish &amp; Complete' +
               '</button>' +
             '</div>' +

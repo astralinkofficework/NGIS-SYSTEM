@@ -89,9 +89,6 @@
   [data-theme="dark"] ::-webkit-scrollbar-thumb {
     background: #334155;
   }
-  ::-webkit-scrollbar-thumb:hover {
-    background: #94A3B8;
-  }
 
   /* Smooth pulse animation */
   .badge-pulse {
@@ -103,12 +100,12 @@
   }
 
   /* Focus ring following NGIS Forest Green palette */
-  .ngis-focus:focus, .ngis-focus:focus-visible {
+  .ngis-focus:focus-visible, .ngis-focus:focus-visible {
     outline: none;
     border-color: #176B45;
     box-shadow: 0 0 0 3px rgba(23, 107, 69, 0.16);
   }
-  [data-theme="dark"] .ngis-focus:focus, [data-theme="dark"] .ngis-focus:focus-visible {
+  [data-theme="dark"] .ngis-focus:focus-visible, [data-theme="dark"] .ngis-focus:focus-visible {
     border-color: #4BB785;
     box-shadow: 0 0 0 3px rgba(75, 183, 133, 0.22);
   }
@@ -116,8 +113,9 @@
   /* Toast Animation */
   #ngisToast {
     transition: opacity 0.25s ease, transform 0.25s ease;
-  }
+  }
 </style>
+
 </head>
 
 <body data-role="admin" data-portal="admin" class="min-h-screen bg-slate-50 dark:bg-slate-950 font-sans text-slate-800 dark:text-slate-200 antialiased flex selection:bg-forest-100 selection:text-forest-800">
@@ -129,7 +127,7 @@
   <header class="mobile-appbar md:hidden flex items-center justify-between px-4 py-3 bg-transparent dark:bg-slate-900 border-none dark:border-slate-800 sticky top-0 z-30 min-h-[44px]">
     <div class="flex items-center gap-3">
       <button type="button" 
-              class="hamburger-btn mobile-hamburger-btn p-2 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition-all flex items-center justify-center min-w-[40px] min-h-[40px]" 
+              class="hamburger-btn mobile-hamburger-btn p-2 rounded-xl text-slate-700 dark:text-slate-300 active:scale-95 transition-all flex items-center justify-center min-w-[40px] min-h-[40px]" 
               data-action="toggle-sidebar" 
               aria-label="Open menu" 
               aria-expanded="false">
@@ -173,14 +171,14 @@
             <i class="bi bi-table text-xs"></i>
             <span>Table View</span>
           </button>
-          <button id="btnViewGrid" type="button" onclick="switchView('grid')" class="px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium" role="tab" aria-selected="false">
+          <button id="btnViewGrid" type="button" onclick="switchView('grid')" class="px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all text-slate-600 dark:text-slate-400 font-medium" role="tab" aria-selected="false">
             <i class="bi bi-grid-3x3-gap text-xs"></i>
             <span>Capacity Grid</span>
           </button>
         </div>
 
         <!-- Primary Action: Assign / Transfer Modal -->
-        <button onclick="openAssignModal()" type="button" class="inline-flex items-center gap-2 px-4 py-2 bg-forest-800 hover:bg-forest-900 dark:bg-forest-700 dark:hover:bg-forest-800 text-white text-xs sm:text-sm font-medium rounded-xl shadow-xs hover:shadow transition duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-forest-800">
+        <button onclick="openAssignModal()" type="button" class="inline-flex items-center gap-2 px-4 py-2 bg-forest-800 dark:bg-forest-700 text-white text-xs sm:text-sm font-medium rounded-xl shadow-xs transition duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-forest-800">
           <i class="bi bi-arrow-left-right text-xs"></i>
           <span>Assign / Transfer Student</span>
         </button>
@@ -296,11 +294,11 @@
 
         <!-- Action Shortcuts -->
         <div class="h-6 w-px bg-slate-200 dark:bg-slate-700 hidden sm:block"></div>
-        <button id="btnExportCsv" type="button" class="px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors flex items-center gap-1.5 shadow-2xs">
+        <button id="btnExportCsv" type="button" class="px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl transition-colors flex items-center gap-1.5 shadow-2xs">
           <i class="bi bi-download text-xs text-slate-500"></i>
           <span>Export CSV</span>
         </button>
-        <button id="btnAutoBalance" type="button" class="px-3 py-2 text-xs font-medium text-forest-800 dark:text-forest-400 bg-forest-50 dark:bg-forest-950/60 border border-forest-200 dark:border-forest-900 rounded-xl hover:bg-forest-100 dark:hover:bg-forest-950 transition-colors flex items-center gap-1.5 shadow-2xs">
+        <button id="btnAutoBalance" type="button" class="px-3 py-2 text-xs font-medium text-forest-800 dark:text-forest-400 bg-forest-50 dark:bg-forest-950/60 border border-forest-200 dark:border-forest-900 rounded-xl transition-colors flex items-center gap-1.5 shadow-2xs">
           <i class="bi bi-lightning-charge-fill text-xs text-forest-600"></i>
           <span>Auto-Balance</span>
         </button>
@@ -341,7 +339,7 @@
           </thead>
           <tbody id="studentTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/80 text-slate-700 dark:text-slate-300">
             <!-- Row 1: Chanthou Kim (8B) -->
-            <tr class="student-row hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors group" data-id="2026-STD-0201" data-name="Chanthou Kim" data-grade="10" data-class="8B" data-status="available">
+            <tr class="student-row transition-colors group" data-id="2026-STD-0201" data-name="Chanthou Kim" data-grade="10" data-class="8B" data-status="available">
               <td class="py-3.5 pl-4 sm:pl-6 pr-3">
                 <input class="student-checkbox rounded border-slate-300 dark:border-slate-700 text-forest-800 focus:ring-forest-800 h-4 w-4 cursor-pointer" type="checkbox">
               </td>
@@ -385,14 +383,14 @@
                 </span>
               </td>
               <td class="py-3.5 pr-4 sm:pr-6 pl-3 text-right">
-                <button onclick="quickTransferStudent('2026-STD-0201', 'Chanthou Kim', '8B')" type="button" class="p-1.5 text-slate-500 hover:text-forest-800 dark:hover:text-forest-400 hover:bg-forest-50 dark:hover:bg-forest-950/60 rounded-lg transition-colors border border-transparent hover:border-forest-200" aria-label="Reassign or Transfer Student">
+                <button onclick="quickTransferStudent('2026-STD-0201', 'Chanthou Kim', '8B')" type="button" class="p-1.5 text-slate-500 rounded-lg transition-colors border border-transparent" aria-label="Reassign or Transfer Student">
                   <i class="bi bi-arrow-left-right text-sm"></i>
                 </button>
               </td>
             </tr>
 
             <!-- Row 2: Vannak Meas (10A - Overcapacity) -->
-            <tr class="student-row hover:bg-rose-50/40 dark:hover:bg-rose-950/30 transition-colors bg-rose-50/15 dark:bg-rose-950/10 group" data-id="2026-STD-0200" data-name="Vannak Meas" data-grade="10" data-class="10A" data-status="over">
+            <tr class="student-row transition-colors bg-rose-50/15 dark:bg-rose-950/10 group" data-id="2026-STD-0200" data-name="Vannak Meas" data-grade="10" data-class="10A" data-status="over">
               <td class="py-3.5 pl-4 sm:pl-6 pr-3">
                 <input class="student-checkbox rounded border-slate-300 dark:border-slate-700 text-forest-800 focus:ring-forest-800 h-4 w-4 cursor-pointer" type="checkbox">
               </td>
@@ -436,7 +434,7 @@
                 </span>
               </td>
               <td class="py-3.5 pr-4 sm:pr-6 pl-3 text-right">
-                <button onclick="quickTransferStudent('2026-STD-0200', 'Vannak Meas', '10A')" type="button" class="px-2.5 py-1 text-xs font-medium text-rose-700 dark:text-rose-400 hover:text-rose-900 hover:bg-rose-100/80 dark:hover:bg-rose-950/60 rounded-lg transition-colors inline-flex items-center gap-1">
+                <button onclick="quickTransferStudent('2026-STD-0200', 'Vannak Meas', '10A')" type="button" class="px-2.5 py-1 text-xs font-medium text-rose-700 dark:text-rose-400 rounded-lg transition-colors inline-flex items-center gap-1">
                   <i class="bi bi-box-arrow-right text-xs"></i>
                   <span>Move</span>
                 </button>
@@ -444,7 +442,7 @@
             </tr>
 
             <!-- Row 3: Nrinphouneta Hok (10A) -->
-            <tr class="student-row hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors group" data-id="2026-STD-0142" data-name="Nrinphouneta Hok" data-grade="10" data-class="10A" data-status="over">
+            <tr class="student-row transition-colors group" data-id="2026-STD-0142" data-name="Nrinphouneta Hok" data-grade="10" data-class="10A" data-status="over">
               <td class="py-3.5 pl-4 sm:pl-6 pr-3">
                 <input class="student-checkbox rounded border-slate-300 dark:border-slate-700 text-forest-800 focus:ring-forest-800 h-4 w-4 cursor-pointer" type="checkbox">
               </td>
@@ -488,14 +486,14 @@
                 </span>
               </td>
               <td class="py-3.5 pr-4 sm:pr-6 pl-3 text-right">
-                <button onclick="quickTransferStudent('2026-STD-0142', 'Nrinphouneta Hok', '10A')" type="button" class="p-1.5 text-slate-500 hover:text-forest-800 dark:hover:text-forest-400 hover:bg-forest-50 dark:hover:bg-forest-950/60 rounded-lg transition-colors" aria-label="Transfer Student">
+                <button onclick="quickTransferStudent('2026-STD-0142', 'Nrinphouneta Hok', '10A')" type="button" class="p-1.5 text-slate-500 rounded-lg transition-colors" aria-label="Transfer Student">
                   <i class="bi bi-arrow-left-right text-sm"></i>
                 </button>
               </td>
             </tr>
 
             <!-- Row 4: Sophea Chan (10A) -->
-            <tr class="student-row hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors group" data-id="2026-STD-0144" data-name="Sophea Chan" data-grade="10" data-class="10A" data-status="over">
+            <tr class="student-row transition-colors group" data-id="2026-STD-0144" data-name="Sophea Chan" data-grade="10" data-class="10A" data-status="over">
               <td class="py-3.5 pl-4 sm:pl-6 pr-3">
                 <input class="student-checkbox rounded border-slate-300 dark:border-slate-700 text-forest-800 focus:ring-forest-800 h-4 w-4 cursor-pointer" type="checkbox">
               </td>
@@ -539,14 +537,14 @@
                 </span>
               </td>
               <td class="py-3.5 pr-4 sm:pr-6 pl-3 text-right">
-                <button onclick="quickTransferStudent('2026-STD-0144', 'Sophea Chan', '10A')" type="button" class="p-1.5 text-slate-500 hover:text-forest-800 dark:hover:text-forest-400 hover:bg-forest-50 dark:hover:bg-forest-950/60 rounded-lg transition-colors" aria-label="Transfer Student">
+                <button onclick="quickTransferStudent('2026-STD-0144', 'Sophea Chan', '10A')" type="button" class="p-1.5 text-slate-500 rounded-lg transition-colors" aria-label="Transfer Student">
                   <i class="bi bi-arrow-left-right text-sm"></i>
                 </button>
               </td>
             </tr>
 
             <!-- Row 5: Virak Heng (10A) -->
-            <tr class="student-row hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors group" data-id="2026-STD-0145" data-name="Virak Heng" data-grade="10" data-class="10A" data-status="over">
+            <tr class="student-row transition-colors group" data-id="2026-STD-0145" data-name="Virak Heng" data-grade="10" data-class="10A" data-status="over">
               <td class="py-3.5 pl-4 sm:pl-6 pr-3">
                 <input class="student-checkbox rounded border-slate-300 dark:border-slate-700 text-forest-800 focus:ring-forest-800 h-4 w-4 cursor-pointer" type="checkbox">
               </td>
@@ -590,14 +588,14 @@
                 </span>
               </td>
               <td class="py-3.5 pr-4 sm:pr-6 pl-3 text-right">
-                <button onclick="quickTransferStudent('2026-STD-0145', 'Virak Heng', '10A')" type="button" class="p-1.5 text-slate-500 hover:text-forest-800 dark:hover:text-forest-400 hover:bg-forest-50 dark:hover:bg-forest-950/60 rounded-lg transition-colors" aria-label="Transfer Student">
+                <button onclick="quickTransferStudent('2026-STD-0145', 'Virak Heng', '10A')" type="button" class="p-1.5 text-slate-500 rounded-lg transition-colors" aria-label="Transfer Student">
                   <i class="bi bi-arrow-left-right text-sm"></i>
                 </button>
               </td>
             </tr>
 
             <!-- Row 6: Kosal Rith Mony (10A) -->
-            <tr class="student-row hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors group" data-id="2026-STD-0148" data-name="Kosal Rith Mony" data-grade="10" data-class="10A" data-status="over">
+            <tr class="student-row transition-colors group" data-id="2026-STD-0148" data-name="Kosal Rith Mony" data-grade="10" data-class="10A" data-status="over">
               <td class="py-3.5 pl-4 sm:pl-6 pr-3">
                 <input class="student-checkbox rounded border-slate-300 dark:border-slate-700 text-forest-800 focus:ring-forest-800 h-4 w-4 cursor-pointer" type="checkbox">
               </td>
@@ -641,14 +639,14 @@
                 </span>
               </td>
               <td class="py-3.5 pr-4 sm:pr-6 pl-3 text-right">
-                <button onclick="quickTransferStudent('2026-STD-0148', 'Kosal Rith Mony', '10A')" type="button" class="p-1.5 text-slate-500 hover:text-forest-800 dark:hover:text-forest-400 hover:bg-forest-50 dark:hover:bg-forest-950/60 rounded-lg transition-colors" aria-label="Transfer Student">
+                <button onclick="quickTransferStudent('2026-STD-0148', 'Kosal Rith Mony', '10A')" type="button" class="p-1.5 text-slate-500 rounded-lg transition-colors" aria-label="Transfer Student">
                   <i class="bi bi-arrow-left-right text-sm"></i>
                 </button>
               </td>
             </tr>
 
             <!-- Row 7: Sreylin Vuth (10A) -->
-            <tr class="student-row hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors group" data-id="2026-STD-0151" data-name="Sreylin Vuth" data-grade="10" data-class="10A" data-status="over">
+            <tr class="student-row transition-colors group" data-id="2026-STD-0151" data-name="Sreylin Vuth" data-grade="10" data-class="10A" data-status="over">
               <td class="py-3.5 pl-4 sm:pl-6 pr-3">
                 <input class="student-checkbox rounded border-slate-300 dark:border-slate-700 text-forest-800 focus:ring-forest-800 h-4 w-4 cursor-pointer" type="checkbox">
               </td>
@@ -692,14 +690,14 @@
                 </span>
               </td>
               <td class="py-3.5 pr-4 sm:pr-6 pl-3 text-right">
-                <button onclick="quickTransferStudent('2026-STD-0151', 'Sreylin Vuth', '10A')" type="button" class="p-1.5 text-slate-500 hover:text-forest-800 dark:hover:text-forest-400 hover:bg-forest-50 dark:hover:bg-forest-950/60 rounded-lg transition-colors" aria-label="Transfer Student">
+                <button onclick="quickTransferStudent('2026-STD-0151', 'Sreylin Vuth', '10A')" type="button" class="p-1.5 text-slate-500 rounded-lg transition-colors" aria-label="Transfer Student">
                   <i class="bi bi-arrow-left-right text-sm"></i>
                 </button>
               </td>
             </tr>
 
             <!-- Row 8: Heng Piseth (10A) -->
-            <tr class="student-row hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors group" data-id="2026-STD-0155" data-name="Heng Piseth" data-grade="10" data-class="10A" data-status="over">
+            <tr class="student-row transition-colors group" data-id="2026-STD-0155" data-name="Heng Piseth" data-grade="10" data-class="10A" data-status="over">
               <td class="py-3.5 pl-4 sm:pl-6 pr-3">
                 <input class="student-checkbox rounded border-slate-300 dark:border-slate-700 text-forest-800 focus:ring-forest-800 h-4 w-4 cursor-pointer" type="checkbox">
               </td>
@@ -743,14 +741,14 @@
                 </span>
               </td>
               <td class="py-3.5 pr-4 sm:pr-6 pl-3 text-right">
-                <button onclick="quickTransferStudent('2026-STD-0155', 'Heng Piseth', '10A')" type="button" class="p-1.5 text-slate-500 hover:text-forest-800 dark:hover:text-forest-400 hover:bg-forest-50 dark:hover:bg-forest-950/60 rounded-lg transition-colors" aria-label="Transfer Student">
+                <button onclick="quickTransferStudent('2026-STD-0155', 'Heng Piseth', '10A')" type="button" class="p-1.5 text-slate-500 rounded-lg transition-colors" aria-label="Transfer Student">
                   <i class="bi bi-arrow-left-right text-sm"></i>
                 </button>
               </td>
             </tr>
 
             <!-- Row 9: Emily Jenkins (10A) -->
-            <tr class="student-row hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors group" data-id="2026-STD-0160" data-name="Emily Jenkins" data-grade="10" data-class="10A" data-status="over">
+            <tr class="student-row transition-colors group" data-id="2026-STD-0160" data-name="Emily Jenkins" data-grade="10" data-class="10A" data-status="over">
               <td class="py-3.5 pl-4 sm:pl-6 pr-3">
                 <input class="student-checkbox rounded border-slate-300 dark:border-slate-700 text-forest-800 focus:ring-forest-800 h-4 w-4 cursor-pointer" type="checkbox">
               </td>
@@ -794,7 +792,7 @@
                 </span>
               </td>
               <td class="py-3.5 pr-4 sm:pr-6 pl-3 text-right">
-                <button onclick="quickTransferStudent('2026-STD-0160', 'Emily Jenkins', '10A')" type="button" class="p-1.5 text-slate-500 hover:text-forest-800 dark:hover:text-forest-400 hover:bg-forest-50 dark:hover:bg-forest-950/60 rounded-lg transition-colors" aria-label="Transfer Student">
+                <button onclick="quickTransferStudent('2026-STD-0160', 'Emily Jenkins', '10A')" type="button" class="p-1.5 text-slate-500 rounded-lg transition-colors" aria-label="Transfer Student">
                   <i class="bi bi-arrow-left-right text-sm"></i>
                 </button>
               </td>
@@ -817,15 +815,15 @@
         </div>
 
         <nav aria-label="Pagination" class="inline-flex items-center -space-x-px rounded-xl shadow-2xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 overflow-hidden">
-          <button class="px-3 py-1.5 border-r border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40" disabled aria-label="Previous page">
+          <button class="px-3 py-1.5 border-r border-slate-200 dark:border-slate-700 text-slate-500 disabled:opacity-40" disabled aria-label="Previous page">
             <i class="bi bi-chevron-left text-xs"></i>
           </button>
           <button class="px-3 py-1.5 bg-forest-800 text-white font-medium text-xs">1</button>
-          <button class="px-3 py-1.5 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 font-medium text-xs">2</button>
-          <button class="px-3 py-1.5 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 font-medium text-xs">3</button>
+          <button class="px-3 py-1.5 text-slate-700 dark:text-slate-300 font-medium text-xs">2</button>
+          <button class="px-3 py-1.5 text-slate-700 dark:text-slate-300 font-medium text-xs">3</button>
           <span class="px-2 py-1.5 text-slate-400 text-xs">…</span>
-          <button class="px-3 py-1.5 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 font-medium text-xs">24</button>
-          <button class="px-3 py-1.5 border-l border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-700" aria-label="Next page">
+          <button class="px-3 py-1.5 text-slate-700 dark:text-slate-300 font-medium text-xs">24</button>
+          <button class="px-3 py-1.5 border-l border-slate-200 dark:border-slate-700 text-slate-500" aria-label="Next page">
             <i class="bi bi-chevron-right text-xs"></i>
           </button>
         </nav>
@@ -848,7 +846,7 @@
       <div id="capacityGridContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3.5">
 
         <!-- Card: Grade 10A (Overcapacity) -->
-        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-rose-300 dark:border-rose-900/80 shadow-2xs transition-all hover:border-rose-400" data-code="10A" data-grade="10">
+        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-rose-300 dark:border-rose-900/80 shadow-2xs transition-all" data-code="10A" data-grade="10">
           <div class="flex justify-between items-start">
             <div class="font-medium text-slate-900 dark:text-white text-sm">Grade 10A</div>
             <span class="text-xs font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/80 px-2 py-0.5 rounded-md border border-rose-200/50">37/35</span>
@@ -860,7 +858,7 @@
         </div>
 
         <!-- Card: Grade 10B -->
-        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all hover:border-forest-600" data-code="10B" data-grade="10">
+        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all" data-code="10B" data-grade="10">
           <div class="flex justify-between items-start">
             <div class="font-medium text-slate-900 dark:text-white text-sm">Grade 10B</div>
             <span class="text-xs font-medium text-slate-600 dark:text-slate-400">17/35</span>
@@ -872,7 +870,7 @@
         </div>
 
         <!-- Card: Grade 11A -->
-        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all hover:border-forest-600" data-code="11A" data-grade="11">
+        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all" data-code="11A" data-grade="11">
           <div class="flex justify-between items-start">
             <div class="font-medium text-slate-900 dark:text-white text-sm">Grade 11A</div>
             <span class="text-xs font-medium text-slate-600 dark:text-slate-400">16/35</span>
@@ -884,7 +882,7 @@
         </div>
 
         <!-- Card: Grade 11B -->
-        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all hover:border-forest-600" data-code="11B" data-grade="11">
+        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all" data-code="11B" data-grade="11">
           <div class="flex justify-between items-start">
             <div class="font-medium text-slate-900 dark:text-white text-sm">Grade 11B</div>
             <span class="text-xs font-medium text-slate-600 dark:text-slate-400">22/35</span>
@@ -896,7 +894,7 @@
         </div>
 
         <!-- Card: Grade 11C -->
-        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all hover:border-forest-600" data-code="11C" data-grade="11">
+        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all" data-code="11C" data-grade="11">
           <div class="flex justify-between items-start">
             <div class="font-medium text-slate-900 dark:text-white text-sm">Grade 11C</div>
             <span class="text-xs font-medium text-slate-600 dark:text-slate-400">4/35</span>
@@ -908,7 +906,7 @@
         </div>
 
         <!-- Card: Grade 12A -->
-        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all hover:border-forest-600" data-code="12A" data-grade="12">
+        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all" data-code="12A" data-grade="12">
           <div class="flex justify-between items-start">
             <div class="font-medium text-slate-900 dark:text-white text-sm">Grade 12A</div>
             <span class="text-xs font-medium text-slate-600 dark:text-slate-400">20/35</span>
@@ -920,7 +918,7 @@
         </div>
 
         <!-- Card: Grade 12B -->
-        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all hover:border-forest-600" data-code="12B" data-grade="12">
+        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all" data-code="12B" data-grade="12">
           <div class="flex justify-between items-start">
             <div class="font-medium text-slate-900 dark:text-white text-sm">Grade 12B</div>
             <span class="text-xs font-medium text-slate-600 dark:text-slate-400">18/35</span>
@@ -932,7 +930,7 @@
         </div>
 
         <!-- Card: Grade 9A -->
-        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all hover:border-forest-600" data-code="9A" data-grade="9">
+        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all" data-code="9A" data-grade="9">
           <div class="flex justify-between items-start">
             <div class="font-medium text-slate-900 dark:text-white text-sm">Grade 9A</div>
             <span class="text-xs font-medium text-slate-600 dark:text-slate-400">17/35</span>
@@ -944,7 +942,7 @@
         </div>
 
         <!-- Card: Grade 9B -->
-        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all hover:border-forest-600" data-code="9B" data-grade="9">
+        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all" data-code="9B" data-grade="9">
           <div class="flex justify-between items-start">
             <div class="font-medium text-slate-900 dark:text-white text-sm">Grade 9B</div>
             <span class="text-xs font-medium text-slate-600 dark:text-slate-400">17/35</span>
@@ -956,7 +954,7 @@
         </div>
 
         <!-- Card: Grade 9C -->
-        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all hover:border-forest-600" data-code="9C" data-grade="9">
+        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all" data-code="9C" data-grade="9">
           <div class="flex justify-between items-start">
             <div class="font-medium text-slate-900 dark:text-white text-sm">Grade 9C</div>
             <span class="text-xs font-medium text-slate-600 dark:text-slate-400">3/35</span>
@@ -968,7 +966,7 @@
         </div>
 
         <!-- Card: Grade 8A -->
-        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all hover:border-forest-600" data-code="8A" data-grade="8">
+        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all" data-code="8A" data-grade="8">
           <div class="flex justify-between items-start">
             <div class="font-medium text-slate-900 dark:text-white text-sm">Grade 8A</div>
             <span class="text-xs font-medium text-slate-600 dark:text-slate-400">17/35</span>
@@ -980,7 +978,7 @@
         </div>
 
         <!-- Card: Grade 8B -->
-        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all hover:border-forest-600" data-code="8B" data-grade="8">
+        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all" data-code="8B" data-grade="8">
           <div class="flex justify-between items-start">
             <div class="font-medium text-slate-900 dark:text-white text-sm">Grade 8B</div>
             <span class="text-xs font-medium text-slate-600 dark:text-slate-400">18/35</span>
@@ -992,7 +990,7 @@
         </div>
 
         <!-- Card: Grade 7A -->
-        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all hover:border-forest-600" data-code="7A" data-grade="7">
+        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all" data-code="7A" data-grade="7">
           <div class="flex justify-between items-start">
             <div class="font-medium text-slate-900 dark:text-white text-sm">Grade 7A</div>
             <span class="text-xs font-medium text-slate-600 dark:text-slate-400">17/35</span>
@@ -1004,7 +1002,7 @@
         </div>
 
         <!-- Card: Grade 7B -->
-        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all hover:border-forest-600" data-code="7B" data-grade="7">
+        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all" data-code="7B" data-grade="7">
           <div class="flex justify-between items-start">
             <div class="font-medium text-slate-900 dark:text-white text-sm">Grade 7B</div>
             <span class="text-xs font-medium text-slate-600 dark:text-slate-400">17/35</span>
@@ -1016,7 +1014,7 @@
         </div>
 
         <!-- Card: Grade 12A (Section 2) -->
-        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all hover:border-forest-600" data-code="12A-2" data-grade="12">
+        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all" data-code="12A-2" data-grade="12">
           <div class="flex justify-between items-start">
             <div class="font-medium text-slate-900 dark:text-white text-sm">Grade 12A · Sec 2</div>
             <span class="text-xs font-medium text-slate-600 dark:text-slate-400">20/35</span>
@@ -1028,7 +1026,7 @@
         </div>
 
         <!-- Card: Grade 12B (Section 2) -->
-        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all hover:border-forest-600" data-code="12B-2" data-grade="12">
+        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all" data-code="12B-2" data-grade="12">
           <div class="flex justify-between items-start">
             <div class="font-medium text-slate-900 dark:text-white text-sm">Grade 12B · Sec 2</div>
             <span class="text-xs font-medium text-slate-600 dark:text-slate-400">18/35</span>
@@ -1040,7 +1038,7 @@
         </div>
 
         <!-- Card: Grade 11A (Section 2) -->
-        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all hover:border-forest-600" data-code="11A-2" data-grade="11">
+        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all" data-code="11A-2" data-grade="11">
           <div class="flex justify-between items-start">
             <div class="font-medium text-slate-900 dark:text-white text-sm">Grade 11A · Sec 2</div>
             <span class="text-xs font-medium text-slate-600 dark:text-slate-400">16/35</span>
@@ -1052,7 +1050,7 @@
         </div>
 
         <!-- Card: Grade 11B (Section 2) -->
-        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all hover:border-forest-600" data-code="11B-2" data-grade="11">
+        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all" data-code="11B-2" data-grade="11">
           <div class="flex justify-between items-start">
             <div class="font-medium text-slate-900 dark:text-white text-sm">Grade 11B · Sec 2</div>
             <span class="text-xs font-medium text-slate-600 dark:text-slate-400">22/35</span>
@@ -1064,7 +1062,7 @@
         </div>
 
         <!-- Card: Grade 10A (Section 2 - Overcapacity) -->
-        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-rose-300 dark:border-rose-900/80 shadow-2xs transition-all hover:border-rose-400" data-code="10A-2" data-grade="10">
+        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-rose-300 dark:border-rose-900/80 shadow-2xs transition-all" data-code="10A-2" data-grade="10">
           <div class="flex justify-between items-start">
             <div class="font-medium text-slate-900 dark:text-white text-sm">Grade 10A · Sec 2</div>
             <span class="text-xs font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/80 px-2 py-0.5 rounded-md border border-rose-200/50">37/35</span>
@@ -1076,7 +1074,7 @@
         </div>
 
         <!-- Card: Grade 10B (Section 2) -->
-        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all hover:border-forest-600" data-code="10B-2" data-grade="10">
+        <div class="class-grid-card bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-all" data-code="10B-2" data-grade="10">
           <div class="flex justify-between items-start">
             <div class="font-medium text-slate-900 dark:text-white text-sm">Grade 10B · Sec 2</div>
             <span class="text-xs font-medium text-slate-600 dark:text-slate-400">17/35</span>
@@ -1112,7 +1110,7 @@
             <p class="text-xs text-slate-500 dark:text-slate-400">Update cohort placement and synchronize academic records.</p>
           </div>
         </div>
-        <button onclick="closeAssignModal()" type="button" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Close dialog">
+        <button onclick="closeAssignModal()" type="button" class="text-slate-400 p-1.5 rounded-lg transition-colors" aria-label="Close dialog">
           <i class="bi bi-x-lg text-sm"></i>
         </button>
       </div>
@@ -1173,10 +1171,10 @@
 
         <!-- Action Buttons -->
         <div class="pt-3 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
-          <button onclick="closeAssignModal()" type="button" class="px-4 py-2 text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-800 rounded-xl transition-colors">
+          <button onclick="closeAssignModal()" type="button" class="px-4 py-2 text-xs font-medium text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 rounded-xl transition-colors">
             Cancel
           </button>
-          <button type="submit" class="px-4 py-2 text-xs font-medium text-white bg-forest-800 hover:bg-forest-900 dark:bg-forest-700 dark:hover:bg-forest-800 rounded-xl shadow-xs transition-colors flex items-center gap-1.5 focus:ring-2 focus:ring-forest-800">
+          <button type="submit" class="px-4 py-2 text-xs font-medium text-white bg-forest-800 dark:bg-forest-700 rounded-xl shadow-xs transition-colors flex items-center gap-1.5 focus:ring-2 focus:ring-forest-800">
             <i class="bi bi-check2 text-xs"></i>
             <span>Confirm &amp; Update Allocation</span>
           </button>
@@ -1241,7 +1239,7 @@ window.HERO_CONFIG = {
       gridView.classList.add('hidden');
 
       btnTable.className = 'px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all text-slate-900 dark:text-white bg-white dark:bg-slate-700 shadow-xs font-medium';
-      btnGrid.className = 'px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium';
+      btnGrid.className = 'px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all text-slate-600 dark:text-slate-400   font-medium';
       btnTable.setAttribute('aria-selected', 'true');
       btnGrid.setAttribute('aria-selected', 'false');
     } else {
@@ -1249,7 +1247,7 @@ window.HERO_CONFIG = {
       gridView.classList.remove('hidden');
 
       btnGrid.className = 'px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all text-slate-900 dark:text-white bg-white dark:bg-slate-700 shadow-xs font-medium';
-      btnTable.className = 'px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium';
+      btnTable.className = 'px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all text-slate-600 dark:text-slate-400   font-medium';
       btnGrid.setAttribute('aria-selected', 'true');
       btnTable.setAttribute('aria-selected', 'false');
     }

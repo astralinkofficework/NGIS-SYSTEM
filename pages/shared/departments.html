@@ -72,18 +72,33 @@ try {
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Department Cards: Completely Static (NO moving box animation) */
+  /* Department Cards: Tactile Interactivity & Lift (matching department.html .hub-card) */
   .dept-card,
-  html body .dept-card,
-  html body .dept-card:hover,
-  html body .dept-card:active,
-  html body .dept-card:focus {
-    transform: none !important;
-    translate: none !important;
-    scale: 1 !important;
-    box-shadow: none !important;
-    transition: border-color 0.15s ease !important;
+  html body .dept-card {
+    border: 1px solid #E1E9E3 !important;
+    border-radius: 16px !important;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease !important;
+    cursor: pointer !important;
   }
+  @media (hover: hover) and (pointer: fine) {
+    .dept-card:active,
+    html body .dept-card:active {
+      transform: translateY(0) scale(0.99) !important;
+      box-shadow: 0 2px 8px -2px rgba(15, 23, 20, 0.06) !important;
+      transition: transform 80ms ease, box-shadow 80ms ease !important;
+    }
+  }
+
+  [data-theme="dark"] .dept-card,
+  [data-theme="dark"] html body .dept-card {
+    border-color: #29352E !important;
+    background-color: #000000 !important;
+  }
+
+  .dept-card .ngis-3d-icon {
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  
 
   /* Hide scrollbar for category tabs */
   .no-scrollbar::-webkit-scrollbar {
@@ -160,7 +175,7 @@ try {
     <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="departments-grid" aria-label="Academic departments list">
 
       <!-- Card 1: English Department -->
-      <article class="dept-card group bg-white dark:bg-black border border-[#E1E9E3] dark:border-[#29352E] rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#176B45]/50 transition-colors flex flex-col justify-between cursor-pointer"
+      <article class="dept-card group bg-white dark:bg-black border border-[#E1E9E3] dark:border-[#29352E] rounded-2xl p-5 sm:p-6 shadow-xs transition-colors flex flex-col justify-between cursor-pointer"
         data-category="languages core"
         data-dept="english"
         tabindex="0"
@@ -177,7 +192,7 @@ try {
           <!-- Department Title & Division -->
           <div class="mb-4">
             <p class="text-[11px] font-normal uppercase tracking-wider text-[#64746A] dark:text-[#8FA095] mb-1">English Language Division</p>
-            <h2 class="text-base sm:text-[17px] font-medium text-[#29352E] dark:text-white group-hover:text-[#176B45] dark:group-hover:text-emerald-400 transition-colors">English Department</h2>
+            <h2 class="text-base sm:text-[17px] font-medium text-[#29352E] dark:text-white dark: transition-colors">English Department</h2>
             <p class="text-xs text-[#64746A] dark:text-[#8FA095] mt-1.5 flex items-center gap-1.5">
               <span class="text-slate-400" data-ngis-icon="user"></span>
               <span>Faculty Chair: Dr. Eleanor Vance</span>
@@ -185,10 +200,9 @@ try {
           </div>
 
           <!-- Student-Specific Enrollment Context Box (Grade 10A) -->
-          <div class="bg-[#F7F9F7] dark:bg-slate-900/60 rounded-xl p-3 border border-[#E1E9E3]/70 dark:border-slate-800 text-xs mb-4">
+          <div class="bg-[#F7F9F7] dark:bg-slate-900/60 rounded-xl p-3 border border-[#E1E9E3]/70 dark:border-slate-800 text-xs">
             <div class="flex items-center justify-between text-[11px] text-[#64746A] dark:text-[#8FA095] mb-1.5 pb-1.5 border-b border-[#E1E9E3]/50 dark:border-slate-800/80">
               <span class="font-medium text-[#29352E] dark:text-slate-200">Your Class: Grade 10A</span>
-              <span class="text-[10.5px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-medium">Enrolled</span>
             </div>
             <div class="truncate text-slate-700 dark:text-slate-300">
               <span class="font-medium text-[#29352E] dark:text-slate-200 block truncate">English Literature</span>
@@ -196,18 +210,10 @@ try {
             </div>
           </div>
         </div>
-
-        <!-- Card Footer Strip with Subtle Arrow -->
-        <div class="pt-3.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-end text-xs">
-          <a href="department.html?id=english&portal=student" class="text-xs font-medium text-[#176B45] dark:text-emerald-400 group-hover:underline flex items-center gap-1 shrink-0" onclick="event.stopPropagation();">
-            <span>Enter Hub</span>
-            <span data-ngis-icon="chevronRight" class="text-[13px] "></span>
-          </a>
-        </div>
       </article>
 
       <!-- Card 2: Khmer Department -->
-      <article class="dept-card group bg-white dark:bg-black border border-[#E1E9E3] dark:border-[#29352E] rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#176B45]/50 transition-colors flex flex-col justify-between cursor-pointer"
+      <article class="dept-card group bg-white dark:bg-black border border-[#E1E9E3] dark:border-[#29352E] rounded-2xl p-5 sm:p-6 shadow-xs transition-colors flex flex-col justify-between cursor-pointer"
         data-category="languages core"
         data-dept="khmer"
         tabindex="0"
@@ -224,7 +230,7 @@ try {
           <!-- Department Title & Division -->
           <div class="mb-4">
             <p class="text-[11px] font-normal uppercase tracking-wider text-[#64746A] dark:text-[#8FA095] mb-1">Khmer Studies Division</p>
-            <h2 class="text-base sm:text-[17px] font-medium text-[#29352E] dark:text-white group-hover:text-[#176B45] dark:group-hover:text-emerald-400 transition-colors">Khmer Department</h2>
+            <h2 class="text-base sm:text-[17px] font-medium text-[#29352E] dark:text-white dark: transition-colors">Khmer Department</h2>
             <p class="text-xs text-[#64746A] dark:text-[#8FA095] mt-1.5 flex items-center gap-1.5">
               <span class="text-slate-400" data-ngis-icon="user"></span>
               <span>Faculty Chair: Lokru Sokha Mean</span>
@@ -232,10 +238,9 @@ try {
           </div>
 
           <!-- Student-Specific Enrollment Context Box (Grade 10A) -->
-          <div class="bg-[#F7F9F7] dark:bg-slate-900/60 rounded-xl p-3 border border-[#E1E9E3]/70 dark:border-slate-800 text-xs mb-4">
+          <div class="bg-[#F7F9F7] dark:bg-slate-900/60 rounded-xl p-3 border border-[#E1E9E3]/70 dark:border-slate-800 text-xs">
             <div class="flex items-center justify-between text-[11px] text-[#64746A] dark:text-[#8FA095] mb-1.5 pb-1.5 border-b border-[#E1E9E3]/50 dark:border-slate-800/80">
               <span class="font-medium text-[#29352E] dark:text-slate-200">Your Class: Grade 10A</span>
-              <span class="text-[10.5px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-medium">Enrolled</span>
             </div>
             <div class="truncate text-slate-700 dark:text-slate-300">
               <span class="font-medium text-[#29352E] dark:text-slate-200 block truncate">Khmer Studies</span>
@@ -243,18 +248,10 @@ try {
             </div>
           </div>
         </div>
-
-        <!-- Card Footer Strip with Subtle Arrow -->
-        <div class="pt-3.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-end text-xs">
-          <a href="department.html?id=khmer&portal=student" class="text-xs font-medium text-[#176B45] dark:text-emerald-400 group-hover:underline flex items-center gap-1 shrink-0" onclick="event.stopPropagation();">
-            <span>Enter Hub</span>
-            <span data-ngis-icon="chevronRight" class="text-[13px] "></span>
-          </a>
-        </div>
       </article>
 
       <!-- Card 3: Chinese Department -->
-      <article class="dept-card group bg-white dark:bg-black border border-[#E1E9E3] dark:border-[#29352E] rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#176B45]/50 transition-colors flex flex-col justify-between cursor-pointer"
+      <article class="dept-card group bg-white dark:bg-black border border-[#E1E9E3] dark:border-[#29352E] rounded-2xl p-5 sm:p-6 shadow-xs transition-colors flex flex-col justify-between cursor-pointer"
         data-category="languages electives"
         data-dept="chinese"
         tabindex="0"
@@ -271,7 +268,7 @@ try {
           <!-- Department Title & Division -->
           <div class="mb-4">
             <p class="text-[11px] font-normal uppercase tracking-wider text-[#64746A] dark:text-[#8FA095] mb-1">Foreign Language Division</p>
-            <h2 class="text-base sm:text-[17px] font-medium text-[#29352E] dark:text-white group-hover:text-[#176B45] dark:group-hover:text-emerald-400 transition-colors">Chinese Department</h2>
+            <h2 class="text-base sm:text-[17px] font-medium text-[#29352E] dark:text-white dark: transition-colors">Chinese Department</h2>
             <p class="text-xs text-[#64746A] dark:text-[#8FA095] mt-1.5 flex items-center gap-1.5">
               <span class="text-slate-400" data-ngis-icon="user"></span>
               <span>Faculty Chair: Prof. Lin Wei</span>
@@ -279,165 +276,15 @@ try {
           </div>
 
           <!-- Student-Specific Enrollment Context Box (Grade 10A) -->
-          <div class="bg-[#F7F9F7] dark:bg-slate-900/60 rounded-xl p-3 border border-[#E1E9E3]/70 dark:border-slate-800 text-xs mb-4">
+          <div class="bg-[#F7F9F7] dark:bg-slate-900/60 rounded-xl p-3 border border-[#E1E9E3]/70 dark:border-slate-800 text-xs">
             <div class="flex items-center justify-between text-[11px] text-[#64746A] dark:text-[#8FA095] mb-1.5 pb-1.5 border-b border-[#E1E9E3]/50 dark:border-slate-800/80">
               <span class="font-medium text-[#29352E] dark:text-slate-200">Your Class: Grade 10A</span>
-              <span class="text-[10.5px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-medium">Enrolled</span>
             </div>
             <div class="truncate text-slate-700 dark:text-slate-300">
               <span class="font-medium text-[#29352E] dark:text-slate-200 block truncate">Chinese Language &amp; Culture</span>
                 <span class="text-[#64746A] dark:text-[#8FA095] block text-[11px] truncate">Prof. Lin Wei · Room 208</span>
             </div>
           </div>
-        </div>
-
-        <!-- Card Footer Strip with Subtle Arrow -->
-        <div class="pt-3.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-end text-xs">
-          <a href="department.html?id=chinese&portal=student" class="text-xs font-medium text-[#176B45] dark:text-emerald-400 group-hover:underline flex items-center gap-1 shrink-0" onclick="event.stopPropagation();">
-            <span>Enter Hub</span>
-            <span data-ngis-icon="chevronRight" class="text-[13px] "></span>
-          </a>
-        </div>
-      </article>
-
-      <!-- Card 4: Mathematics Department -->
-      <article class="dept-card group bg-white dark:bg-black border border-[#E1E9E3] dark:border-[#29352E] rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#176B45]/50 transition-colors flex flex-col justify-between cursor-pointer"
-        data-category="math core"
-        data-dept="math"
-        tabindex="0"
-        role="link"
-        aria-label="Mathematics Department Hub"
-        onclick="if(!event.target.closest('a')) window.location.href='department.html?id=math&portal=student'"
-        onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.location.href='department.html?id=math&portal=student'; }">
-        <div>
-          <!-- Header: Icons8 3D Fluency Icon -->
-          <div class="w-8 h-8 flex items-center justify-center shrink-0 mb-4">
-            <img src="../../assets/images/icons-3d/calculator.png" width="28" height="28" class="ngis-3d-icon" alt="Mathematics" style="background: transparent !important;" loading="lazy">
-          </div>
-
-          <!-- Department Title & Division -->
-          <div class="mb-4">
-            <p class="text-[11px] font-normal uppercase tracking-wider text-[#64746A] dark:text-[#8FA095] mb-1">Mathematics &amp; Computing Division</p>
-            <h2 class="text-base sm:text-[17px] font-medium text-[#29352E] dark:text-white group-hover:text-[#176B45] dark:group-hover:text-emerald-400 transition-colors">Mathematics Department</h2>
-            <p class="text-xs text-[#64746A] dark:text-[#8FA095] mt-1.5 flex items-center gap-1.5">
-              <span class="text-slate-400" data-ngis-icon="user"></span>
-              <span>Faculty Chair: Dr. Robert Thorne</span>
-            </p>
-          </div>
-
-          <!-- Student-Specific Enrollment Context Box (Grade 10A) -->
-          <div class="bg-[#F7F9F7] dark:bg-slate-900/60 rounded-xl p-3 border border-[#E1E9E3]/70 dark:border-slate-800 text-xs mb-4">
-            <div class="flex items-center justify-between text-[11px] text-[#64746A] dark:text-[#8FA095] mb-1.5 pb-1.5 border-b border-[#E1E9E3]/50 dark:border-slate-800/80">
-              <span class="font-medium text-[#29352E] dark:text-slate-200">Your Class: Grade 10A</span>
-              <span class="text-[10.5px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-medium">Enrolled</span>
-            </div>
-            <div class="truncate text-slate-700 dark:text-slate-300">
-              <span class="font-medium text-[#29352E] dark:text-slate-200 block truncate">Advanced Mathematics</span>
-                <span class="text-[#64746A] dark:text-[#8FA095] block text-[11px] truncate">Dr. Sreymom Chea · Room 485</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card Footer Strip with Subtle Arrow -->
-        <div class="pt-3.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-end text-xs">
-          <a href="department.html?id=math&portal=student" class="text-xs font-medium text-[#176B45] dark:text-emerald-400 group-hover:underline flex items-center gap-1 shrink-0" onclick="event.stopPropagation();">
-            <span>Enter Hub</span>
-            <span data-ngis-icon="chevronRight" class="text-[13px] "></span>
-          </a>
-        </div>
-      </article>
-
-      <!-- Card 5: Science & STEM Department -->
-      <article class="dept-card group bg-white dark:bg-black border border-[#E1E9E3] dark:border-[#29352E] rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#176B45]/50 transition-colors flex flex-col justify-between cursor-pointer"
-        data-category="sciences core"
-        data-dept="science"
-        tabindex="0"
-        role="link"
-        aria-label="Science and STEM Department Hub"
-        onclick="if(!event.target.closest('a')) window.location.href='department.html?id=science&portal=student'"
-        onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.location.href='department.html?id=science&portal=student'; }">
-        <div>
-          <!-- Header: Icons8 3D Fluency Icon -->
-          <div class="w-8 h-8 flex items-center justify-center shrink-0 mb-4">
-            <img src="../../assets/images/icons-3d/physics.png" width="28" height="28" class="ngis-3d-icon" alt="Science & STEM" style="background: transparent !important;" loading="lazy">
-          </div>
-
-          <!-- Department Title & Division -->
-          <div class="mb-4">
-            <p class="text-[11px] font-normal uppercase tracking-wider text-[#64746A] dark:text-[#8FA095] mb-1">Natural Sciences &amp; STEM Division</p>
-            <h2 class="text-base sm:text-[17px] font-medium text-[#29352E] dark:text-white group-hover:text-[#176B45] dark:group-hover:text-emerald-400 transition-colors">Science &amp; STEM Department</h2>
-            <p class="text-xs text-[#64746A] dark:text-[#8FA095] mt-1.5 flex items-center gap-1.5">
-              <span class="text-slate-400" data-ngis-icon="user"></span>
-              <span>Faculty Chair: Dr. Sarah Jenkins</span>
-            </p>
-          </div>
-
-          <!-- Student-Specific Enrollment Context Box (Grade 10A) -->
-          <div class="bg-[#F7F9F7] dark:bg-slate-900/60 rounded-xl p-3 border border-[#E1E9E3]/70 dark:border-slate-800 text-xs mb-4">
-            <div class="flex items-center justify-between text-[11px] text-[#64746A] dark:text-[#8FA095] mb-1.5 pb-1.5 border-b border-[#E1E9E3]/50 dark:border-slate-800/80">
-              <span class="font-medium text-[#29352E] dark:text-slate-200">Your Class: Grade 10A</span>
-              <span class="text-[10.5px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-medium">Enrolled</span>
-            </div>
-            <div class="truncate text-slate-700 dark:text-slate-300">
-              <span class="font-medium text-[#29352E] dark:text-slate-200 block truncate">Physics &amp; Lab Science</span>
-                <span class="text-[#64746A] dark:text-[#8FA095] block text-[11px] truncate">Dr. Pov Sophea · Science Lab 1</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card Footer Strip with Subtle Arrow -->
-        <div class="pt-3.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-end text-xs">
-          <a href="department.html?id=science&portal=student" class="text-xs font-medium text-[#176B45] dark:text-emerald-400 group-hover:underline flex items-center gap-1 shrink-0" onclick="event.stopPropagation();">
-            <span>Enter Hub</span>
-            <span data-ngis-icon="chevronRight" class="text-[13px] "></span>
-          </a>
-        </div>
-      </article>
-
-      <!-- Card 6: Social Studies & Humanities -->
-      <article class="dept-card group bg-white dark:bg-black border border-[#E1E9E3] dark:border-[#29352E] rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#176B45]/50 transition-colors flex flex-col justify-between cursor-pointer"
-        data-category="humanities core"
-        data-dept="social"
-        tabindex="0"
-        role="link"
-        aria-label="Social Studies and Humanities Department Hub"
-        onclick="if(!event.target.closest('a')) window.location.href='department.html?id=social&portal=student'"
-        onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.location.href='department.html?id=social&portal=student'; }">
-        <div>
-          <!-- Header: Icons8 3D Fluency Icon -->
-          <div class="w-8 h-8 flex items-center justify-center shrink-0 mb-4">
-            <img src="../../assets/images/icons-3d/compass.png" width="28" height="28" class="ngis-3d-icon" alt="Social Studies" style="background: transparent !important;" loading="lazy">
-          </div>
-
-          <!-- Department Title & Division -->
-          <div class="mb-4">
-            <p class="text-[11px] font-normal uppercase tracking-wider text-[#64746A] dark:text-[#8FA095] mb-1">Humanities &amp; Social Sciences Division</p>
-            <h2 class="text-base sm:text-[17px] font-medium text-[#29352E] dark:text-white group-hover:text-[#176B45] dark:group-hover:text-emerald-400 transition-colors">Social Studies Department</h2>
-            <p class="text-xs text-[#64746A] dark:text-[#8FA095] mt-1.5 flex items-center gap-1.5">
-              <span class="text-slate-400" data-ngis-icon="user"></span>
-              <span>Faculty Chair: Ms. Clara Dupont</span>
-            </p>
-          </div>
-
-          <!-- Student-Specific Enrollment Context Box (Grade 10A) -->
-          <div class="bg-[#F7F9F7] dark:bg-slate-900/60 rounded-xl p-3 border border-[#E1E9E3]/70 dark:border-slate-800 text-xs mb-4">
-            <div class="flex items-center justify-between text-[11px] text-[#64746A] dark:text-[#8FA095] mb-1.5 pb-1.5 border-b border-[#E1E9E3]/50 dark:border-slate-800/80">
-              <span class="font-medium text-[#29352E] dark:text-slate-200">Your Class: Grade 10A</span>
-              <span class="text-[10.5px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-medium">Enrolled</span>
-            </div>
-            <div class="truncate text-slate-700 dark:text-slate-300">
-              <span class="font-medium text-[#29352E] dark:text-slate-200 block truncate">World History &amp; Civics</span>
-                <span class="text-[#64746A] dark:text-[#8FA095] block text-[11px] truncate">Mrs. Vannary Chea · Room 112</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card Footer Strip with Subtle Arrow -->
-        <div class="pt-3.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-end text-xs">
-          <a href="department.html?id=social&portal=student" class="text-xs font-medium text-[#176B45] dark:text-emerald-400 group-hover:underline flex items-center gap-1 shrink-0" onclick="event.stopPropagation();">
-            <span>Enter Hub</span>
-            <span data-ngis-icon="chevronRight" class="text-[13px] "></span>
-          </a>
         </div>
       </article>
 
@@ -448,33 +295,12 @@ try {
         </div>
         <h3 class="text-sm font-medium text-[#29352E] dark:text-white mb-1">No departments match your filter</h3>
         <p class="text-xs text-[#64746A] dark:text-[#8FA095] max-w-sm mx-auto mb-4">No academic departments, faculty leads, or enrolled subjects matched your query.</p>
-        <button id="dept-reset-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-[#176B45] text-xs font-medium text-white hover:bg-[#0F5132] transition-colors shadow-xs">
+        <button id="dept-reset-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-[#176B45] text-xs font-medium text-white transition-colors shadow-xs">
           Reset Filters
         </button>
       </div>
 
     </section>
-
-    <!-- Clean, Minimalist Quick Advisor Strip -->
-    <div class="bg-white dark:bg-black border border-[#E1E9E3] dark:border-[#29352E] rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xs">
-      <div class="flex items-center gap-3.5">
-        <div class="w-9 h-9 flex items-center justify-center shrink-0">
-          <img src="../../assets/images/icons-3d/chat.png" width="28" height="28" class="ngis-3d-icon" alt="Advisory" style="background: transparent !important;">
-        </div>
-        <div>
-          <h3 class="text-xs sm:text-[13px] font-medium text-[#29352E] dark:text-white">Need academic advisory or course guidance?</h3>
-          <p class="text-[11px] sm:text-xs text-[#64746A] dark:text-[#8FA095]">Schedule consultation with your department counselor or view the course catalog.</p>
-        </div>
-      </div>
-      <div class="flex items-center gap-2.5 shrink-0 w-full sm:w-auto justify-end">
-        <a class="px-3.5 py-1.5 rounded-lg border border-[#E1E9E3] dark:border-[#29352E] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-[#F7F9F7] dark:hover:bg-slate-900 transition-colors" href="javascript:void(0)" onclick="if(window.NGISUI)NGISUI.toast('Academic Advisory consultations available Mon-Fri 08:00-16:00','info');else alert('Academic Advisory consultations available Mon-Fri 08:00-16:00');">
-          Advisory FAQ
-        </a>
-        <a class="px-3.5 py-1.5 rounded-lg bg-[#176B45] text-xs font-medium text-white hover:bg-[#0F5132] transition-colors shadow-xs" href="../student/student-services.html">
-          Request Guidance
-        </a>
-      </div>
-    </div>
 
   </div><!-- /subpage-container -->
 </main>
@@ -646,7 +472,7 @@ try {
       { icon: 'emoji_events', text: 'GPA: 3.87 / 4.00' }
     ],
     title: 'Academic Departments',
-    greeting: 'Overview of academic programs, faculty leads, and your semester progress.',
+    greeting: '',
     breadcrumbs: [{ label: 'Academic Divisions' }]
   };
   // Top-bar persona follows the active portal; hero.js role defaults supply the

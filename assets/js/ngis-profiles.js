@@ -108,7 +108,7 @@
       $('#cfReasonError', m).style.display = 'none';
       $('#cfOk', m).textContent = opts.confirmLabel || 'Confirm';
       $('#cfOk').className = 'px-4 py-2 rounded-lg font-medium text-sm shadow-sm transition cursor-pointer ' +
-        (opts.danger ? 'bg-[#B3261E] text-white hover:bg-[#8c1d17]' : 'bg-[#176B45] text-white hover:bg-[#125638]');
+        (opts.danger ? 'bg-[#B3261E] text-white ' : 'bg-[#176B45] text-white ');
       m.classList.remove('hidden');
       if (opts.requireReason) setTimeout(function () { $('#cfReason').focus(); }, 60);
     });
@@ -213,8 +213,8 @@
   }
 
   /* ---------- shell ---------- */
-  var BTN_SECONDARY = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-slate-200/90 bg-white text-slate-700 text-xs font-medium hover:bg-slate-50 hover:border-slate-300 transition-all shadow-xs cursor-pointer min-h-[40px]';
-  var BTN_PRIMARY = 'inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#176B45] text-white text-xs font-medium hover:bg-[#125638] transition-all shadow-xs active:scale-[0.98] cursor-pointer min-h-[40px]';
+  var BTN_SECONDARY = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-slate-200/90 bg-white text-slate-700 text-xs font-medium   transition-all shadow-xs cursor-pointer min-h-[40px]';
+  var BTN_PRIMARY = 'inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#176B45] text-white text-xs font-medium  transition-all shadow-xs active:scale-[0.98] cursor-pointer min-h-[40px]';
   var SELECT_CLS = 'w-full text-xs py-2.5 pl-3 pr-8 rounded-lg border border-[#E1E9E3] bg-white text-slate-700 font-medium focus:ring-1 focus:ring-[#176B45] focus:border-[#176B45] cursor-pointer min-h-[40px] appearance-none transition-colors !bg-none';
 
   function renderShell() {
@@ -271,7 +271,7 @@
       '          </select>',
       '          <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></span>',
       '        </div>',
-      '        <button type="button" id="btnResetFilters" class="px-3.5 py-2 rounded-lg border border-[#E1E9E3] bg-white text-slate-700 text-xs font-medium hover:bg-slate-50 hover:border-slate-300 transition-all shadow-xs cursor-pointer min-h-[40px] flex items-center justify-center gap-1.5">',
+      '        <button type="button" id="btnResetFilters" class="px-3.5 py-2 rounded-lg border border-[#E1E9E3] bg-white text-slate-700 text-xs font-medium   transition-all shadow-xs cursor-pointer min-h-[40px] flex items-center justify-center gap-1.5">',
       '          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>',
       '          <span>Reset</span>',
       '        </button>',
@@ -634,7 +634,7 @@
   function chip(label, resetKey, tone) {
     return '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full ' + tone + ' text-xs font-medium">' +
       '<span class="w-1.5 h-1.5 rounded-full bg-current opacity-70"></span>' + esc(label) +
-      '<button class="hover:opacity-70 leading-none cursor-pointer" type="button" data-chip-reset="' + resetKey + '"><span class="material-symbols-outlined text-[11px]">close</span></button></span>';
+      '<button class=" leading-none cursor-pointer" type="button" data-chip-reset="' + resetKey + '"><span class="material-symbols-outlined text-[11px]">close</span></button></span>';
   }
   function renderChips() {
     var box = $id('filterChips');
@@ -645,7 +645,7 @@
     if (state.dept !== 'ALL') html += chip((IS_TEACHER ? 'Dept: ' : 'Grade: ') + state.dept, 'dept', 'bg-[#E8F3ED] text-[#204F3A] border border-[#c4dece]');
     if (state.status !== 'ALL') html += chip('Status: ' + state.status, 'status', 'bg-slate-50 text-slate-600 border border-slate-200');
     if (state.search || state.dept !== 'ALL' || state.status !== 'ALL') {
-      html += '<button class="text-xs text-slate-600 hover:underline ml-1 cursor-pointer font-medium" type="button" data-chip-reset="all">Reset all filters</button>';
+      html += '<button class="text-xs text-slate-600  ml-1 cursor-pointer font-medium" type="button" data-chip-reset="all">Reset all filters</button>';
     } else {
       html += '<span class="text-[#94a3b8] ml-1 text-xs font-medium">None applied</span>';
     }
@@ -668,14 +668,14 @@
   }
 
   function actionBtn(act, id, icon, label) {
-    return '<button type="button" data-act="' + act + '" data-id="' + esc(id) + '" title="' + esc(label) + '" aria-label="' + esc(label) + '" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-[#E8F3ED] text-slate-600 flex items-center justify-center transition-colors cursor-pointer"><span class="material-symbols-outlined text-[16px] text-slate-700">' + icon + '</span></button>';
+    return '<button type="button" data-act="' + act + '" data-id="' + esc(id) + '" title="' + esc(label) + '" aria-label="' + esc(label) + '" class="w-8 h-8 rounded-lg bg-slate-100  text-slate-600 flex items-center justify-center transition-colors cursor-pointer"><span class="material-symbols-outlined text-[16px] text-slate-700">' + icon + '</span></button>';
   }
 
   function nameCell(r) {
     return '<div class="flex items-center gap-2.5">' +
       '<div class="w-7 h-7 rounded-full bg-[#E8F3ED] text-[#176B45] flex items-center justify-center font-medium text-xs shrink-0">' + esc(initials(r.name)) + '</div>' +
       '<div class="flex flex-col min-w-0">' +
-      '<span data-act="view" data-id="' + esc(r.id) + '" class="font-medium text-sm text-slate-900 hover:text-[#176B45] cursor-pointer truncate leading-tight">' + esc(r.name) + '</span>' +
+      '<span data-act="view" data-id="' + esc(r.id) + '" class="font-medium text-sm text-slate-900  cursor-pointer truncate leading-tight">' + esc(r.name) + '</span>' +
       '<span class="text-[11px] text-slate-500">' + esc(r.id) + (IS_TEACHER ? ' · ' + esc(r.role || 'Faculty') : ' · ' + esc(r.class || r.grade || 'Student')) + '</span>' +
       '</div></div>';
   }
@@ -713,18 +713,18 @@
     }
 
     var actions = '<div class="inline-flex items-center gap-1.5">' +
-      '<button type="button" data-act="view" data-id="' + esc(r.id) + '" class="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 border border-slate-200/70 rounded-lg hover:bg-[#176B45] hover:text-white hover:border-[#176B45] transition-colors cursor-pointer min-h-[32px]">' +
+      '<button type="button" data-act="view" data-id="' + esc(r.id) + '" class="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 border border-slate-200/70 rounded-lg    transition-colors cursor-pointer min-h-[32px]">' +
         'Profile' +
       '</button>' +
-      '<button type="button" data-act="edit" data-id="' + esc(r.id) + '" class="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 border border-slate-200/70 rounded-lg hover:bg-[#176B45] hover:text-white hover:border-[#176B45] transition-colors cursor-pointer min-h-[32px]">' +
+      '<button type="button" data-act="edit" data-id="' + esc(r.id) + '" class="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 border border-slate-200/70 rounded-lg    transition-colors cursor-pointer min-h-[32px]">' +
         'Edit' +
       '</button>' +
-      '<button type="button" data-act="toggle" data-id="' + esc(r.id) + '" title="' + (isActive ? 'Deactivate record' : 'Activate record') + '" class="p-1 text-slate-400 hover:text-slate-700 rounded transition-colors cursor-pointer min-h-[32px] min-w-[32px] flex items-center justify-center" aria-label="Toggle status">' +
+      '<button type="button" data-act="toggle" data-id="' + esc(r.id) + '" title="' + (isActive ? 'Deactivate record' : 'Activate record') + '" class="p-1 text-slate-400  rounded transition-colors cursor-pointer min-h-[32px] min-w-[32px] flex items-center justify-center" aria-label="Toggle status">' +
         '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" fill="currentColor"></circle><circle cx="12" cy="5" r="1" fill="currentColor"></circle><circle cx="12" cy="19" r="1" fill="currentColor"></circle></svg>' +
       '</button>' +
     '</div>';
 
-    return '<tr class="transition-colors group hover:bg-slate-50/50" data-id="' + esc(r.id) + '">' +
+    return '<tr class="transition-colors group " data-id="' + esc(r.id) + '">' +
       '<td class="py-3.5 pl-4 pr-2 align-middle"><input class="row-checkbox rounded border-slate-300 text-[#176B45] focus:ring-[#176B45]/20 focus:ring-offset-0 cursor-pointer accent-[#176B45]" type="checkbox" data-id="' + esc(r.id) + '"></td>' +
       '<td class="py-3.5 px-4 align-middle">' + nameCell(r) + '</td>' +
       '<td class="py-3.5 px-4 align-middle"><span class="px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-slate-100 text-slate-700 border border-slate-200/80">' + esc(teacherCode) + '</span></td>' +
@@ -868,7 +868,7 @@
       '      <span class="w-2.5 h-2.5 rounded-full bg-[#176B45]"></span>',
       '      <h3 class="text-sm font-medium text-slate-900">Register New Faculty Member</h3>',
       '    </div>',
-      '    <button type="button" id="btnCancelNewTeacher" class="text-slate-400 hover:text-slate-600 cursor-pointer p-1 rounded-lg hover:bg-slate-100">',
+      '    <button type="button" id="btnCancelNewTeacher" class="text-slate-400  cursor-pointer p-1 rounded-lg ">',
       '      <span class="material-symbols-outlined text-[18px]">close</span>',
       '    </button>',
       '  </div>',
@@ -914,8 +914,8 @@
       '  <div class="flex items-center justify-between pt-3 border-t border-slate-200">',
       '    <span class="text-xs text-rose-600 font-medium" id="newTeacherError"></span>',
       '    <div class="flex items-center gap-2">',
-      '      <button type="button" id="btnDiscardNewTeacher" class="px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-[#E1E9E3] rounded-lg hover:bg-slate-50 cursor-pointer">Cancel</button>',
-      '      <button type="button" id="btnSubmitNewTeacher" class="px-5 py-2 text-xs font-medium text-white bg-[#176B45] hover:bg-[#125638] rounded-lg shadow-xs cursor-pointer flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">person_add</span><span>Register Teacher</span></button>',
+      '      <button type="button" id="btnDiscardNewTeacher" class="px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-[#E1E9E3] rounded-lg  cursor-pointer">Cancel</button>',
+      '      <button type="button" id="btnSubmitNewTeacher" class="px-5 py-2 text-xs font-medium text-white bg-[#176B45]  rounded-lg shadow-xs cursor-pointer flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">person_add</span><span>Register Teacher</span></button>',
       '    </div>',
       '  </div>',
       '</div>'
@@ -1016,13 +1016,13 @@
       renderPager(); return;
     }
     if (state.error) {
-      body.innerHTML = '<tr><td colspan="' + colSpanCount + '" class="py-12 text-center text-rose-600"><div class="flex flex-col items-center justify-center gap-2.5"><span class="material-symbols-outlined text-4xl text-[#B3261E] opacity-70">cloud_off</span><p class="font-medium text-sm text-[#B3261E]">' + esc(state.error) + '</p><button type="button" class="mt-2 px-3.5 py-1.5 rounded-lg bg-[#176B45] text-white hover:bg-[#125638] text-xs font-medium transition cursor-pointer" id="btnRetryLoad">Retry</button></div></td></tr>';
+      body.innerHTML = '<tr><td colspan="' + colSpanCount + '" class="py-12 text-center text-rose-600"><div class="flex flex-col items-center justify-center gap-2.5"><span class="material-symbols-outlined text-4xl text-[#B3261E] opacity-70">cloud_off</span><p class="font-medium text-sm text-[#B3261E]">' + esc(state.error) + '</p><button type="button" class="mt-2 px-3.5 py-1.5 rounded-lg bg-[#176B45] text-white  text-xs font-medium transition cursor-pointer" id="btnRetryLoad">Retry</button></div></td></tr>';
       var rb = $id('btnRetryLoad');
       if (rb) rb.addEventListener('click', loadDirectory);
       renderPager(); return;
     }
     if (!state.filtered.length) {
-      body.innerHTML = '<tr><td colspan="' + colSpanCount + '" class="py-12 text-center text-slate-500"><div class="flex flex-col items-center justify-center gap-2"><span class="material-symbols-outlined text-4xl text-[#94a3b8] opacity-40">person_search</span><p class="font-medium text-sm">No ' + PLURAL_LABEL.toLowerCase() + ' match your active filters</p><button type="button" class="text-xs text-slate-600 hover:underline mt-1 font-medium cursor-pointer" id="emptyReset">Reset Filters</button></div></td></tr>';
+      body.innerHTML = '<tr><td colspan="' + colSpanCount + '" class="py-12 text-center text-slate-500"><div class="flex flex-col items-center justify-center gap-2"><span class="material-symbols-outlined text-4xl text-[#94a3b8] opacity-40">person_search</span><p class="font-medium text-sm">No ' + PLURAL_LABEL.toLowerCase() + ' match your active filters</p><button type="button" class="text-xs text-slate-600  mt-1 font-medium cursor-pointer" id="emptyReset">Reset Filters</button></div></td></tr>';
       var er = $id('emptyReset');
       if (er) er.addEventListener('click', resetAllFilters);
       renderPager(); return;
@@ -1035,17 +1035,17 @@
       body.innerHTML = pageRows.map(function (r) {
         var isActive2 = String(r.status || '').toLowerCase() === 'active';
         var actions2 = '<div class="inline-flex items-center gap-1.5">' +
-          '<button type="button" data-act="view" data-id="' + esc(r.id) + '" class="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 border border-slate-200/70 rounded-lg hover:bg-[#176B45] hover:text-white hover:border-[#176B45] transition-colors cursor-pointer min-h-[32px]">' +
+          '<button type="button" data-act="view" data-id="' + esc(r.id) + '" class="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 border border-slate-200/70 rounded-lg    transition-colors cursor-pointer min-h-[32px]">' +
             'Profile' +
           '</button>' +
-          '<button type="button" data-act="edit" data-id="' + esc(r.id) + '" class="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 border border-slate-200/70 rounded-lg hover:bg-[#176B45] hover:text-white hover:border-[#176B45] transition-colors cursor-pointer min-h-[32px]">' +
+          '<button type="button" data-act="edit" data-id="' + esc(r.id) + '" class="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 border border-slate-200/70 rounded-lg    transition-colors cursor-pointer min-h-[32px]">' +
             'Edit' +
           '</button>' +
-          '<button type="button" data-act="toggle" data-id="' + esc(r.id) + '" title="' + (isActive2 ? 'Deactivate record' : 'Activate record') + '" class="p-1 text-slate-400 hover:text-slate-700 rounded transition-colors cursor-pointer min-h-[32px] min-w-[32px] flex items-center justify-center" aria-label="Toggle status">' +
+          '<button type="button" data-act="toggle" data-id="' + esc(r.id) + '" title="' + (isActive2 ? 'Deactivate record' : 'Activate record') + '" class="p-1 text-slate-400  rounded transition-colors cursor-pointer min-h-[32px] min-w-[32px] flex items-center justify-center" aria-label="Toggle status">' +
             '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" fill="currentColor"></circle><circle cx="12" cy="5" r="1" fill="currentColor"></circle><circle cx="12" cy="19" r="1" fill="currentColor"></circle></svg>' +
           '</button>' +
           '</div>';
-        return '<tr class="transition-colors group hover:bg-slate-50/50" data-id="' + esc(r.id) + '"><td class="py-3.5 pl-4 pr-2 align-middle"><input class="row-checkbox rounded border-slate-300 text-[#176B45] focus:ring-[#176B45]/20 focus:ring-offset-0 cursor-pointer accent-[#176B45]" type="checkbox" data-id="' + esc(r.id) + '"></td>' +
+        return '<tr class="transition-colors group " data-id="' + esc(r.id) + '"><td class="py-3.5 pl-4 pr-2 align-middle"><input class="row-checkbox rounded border-slate-300 text-[#176B45] focus:ring-[#176B45]/20 focus:ring-offset-0 cursor-pointer accent-[#176B45]" type="checkbox" data-id="' + esc(r.id) + '"></td>' +
           '<td class="py-3.5 px-4 align-middle">' + nameCell(r) + '</td>' +
           '<td class="py-3.5 px-4 align-middle"><div class="font-medium text-sm text-slate-900">' + esc(r.grade || '—') + '</div><div class="text-[11px] text-slate-500">' + esc(r.class || '—') + '</div></td>' +
           '<td class="py-3.5 px-4 align-middle font-medium text-sm text-slate-800">' + esc(r.advisor || '—') + '</td>' +
@@ -1072,13 +1072,13 @@
       else if (nums[nums.length - 1] !== '…') nums.push('…');
     }
     ctr.innerHTML =
-      '<button type="button" class="px-3 py-1.5 rounded border border-[#E1E9E3] text-slate-700 text-xs font-medium hover:bg-[#F7F9F7] hover:border-slate-300 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer" data-page="' + (state.page - 1) + '"' + (state.page <= 1 ? ' disabled' : '') + '><span class="material-symbols-outlined text-[16px] text-slate-400">chevron_left</span><span class="hidden sm:inline">Previous</span></button>' +
+      '<button type="button" class="px-3 py-1.5 rounded border border-[#E1E9E3] text-slate-700 text-xs font-medium   transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer" data-page="' + (state.page - 1) + '"' + (state.page <= 1 ? ' disabled' : '') + '><span class="material-symbols-outlined text-[16px] text-slate-400">chevron_left</span><span class="hidden sm:inline">Previous</span></button>' +
       nums.map(function (n) {
         if (n === '…') return '<span class="px-1 text-slate-600 text-xs font-medium">…</span>';
         var on = n === state.page;
-        return '<button type="button" class="w-8 h-8 rounded-lg font-medium text-sm flex items-center justify-center transition-all cursor-pointer ' + (on ? 'bg-[#176B45] text-white' : 'bg-white border border-[#E1E9E3] text-slate-700 hover:bg-[#F7F9F7]') + '" data-page="' + n + '">' + n + '</button>';
+        return '<button type="button" class="w-8 h-8 rounded-lg font-medium text-sm flex items-center justify-center transition-all cursor-pointer ' + (on ? 'bg-[#176B45] text-white' : 'bg-white border border-[#E1E9E3] text-slate-700 ') + '" data-page="' + n + '">' + n + '</button>';
       }).join('') +
-      '<button type="button" class="px-3 py-1.5 rounded border border-[#E1E9E3] text-slate-700 text-xs font-medium hover:bg-[#F7F9F7] hover:border-slate-300 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer" data-page="' + (state.page + 1) + '"' + (state.page >= pages ? ' disabled' : '') + '><span class="hidden sm:inline">Next</span><span class="material-symbols-outlined text-[16px] text-slate-400">chevron_right</span></button>';
+      '<button type="button" class="px-3 py-1.5 rounded border border-[#E1E9E3] text-slate-700 text-xs font-medium   transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer" data-page="' + (state.page + 1) + '"' + (state.page >= pages ? ' disabled' : '') + '><span class="hidden sm:inline">Next</span><span class="material-symbols-outlined text-[16px] text-slate-400">chevron_right</span></button>';
   }
 
   function deepLink() {
@@ -1147,8 +1147,8 @@
             '</div>' +
           '</div>' +
           '<div class="flex items-center gap-2 shrink-0">' +
-            (p && !err ? '<button type="button" id="pfEditBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-[#E1E9E3] rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-colors shadow-2xs active:scale-95 cursor-pointer" title="Edit Student Record"><span class="material-symbols-outlined text-[16px] text-slate-500">edit</span><span class="hidden sm:inline">Edit Record</span></button>' : '') +
-            '<button type="button" onclick="window.__ngisCloseProfile()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer active:scale-95" aria-label="Close dialog"><span class="material-symbols-outlined text-[20px]">close</span></button>' +
+            (p && !err ? '<button type="button" id="pfEditBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-[#E1E9E3] rounded-xl   transition-colors shadow-2xs active:scale-95 cursor-pointer" title="Edit Student Record"><span class="material-symbols-outlined text-[16px] text-slate-500">edit</span><span class="hidden sm:inline">Edit Record</span></button>' : '') +
+            '<button type="button" onclick="window.__ngisCloseProfile()" class="p-1.5 rounded-xl text-slate-400   transition-colors cursor-pointer active:scale-95" aria-label="Close dialog"><span class="material-symbols-outlined text-[20px]">close</span></button>' +
           '</div>' +
         '</div>' +
         (p && !err ? (
@@ -1157,7 +1157,7 @@
           TABS.map(function (t, i) {
             var isActive = i === state.tab;
             return '<button type="button" class="tab-button shrink-0 text-xs sm:text-[13px] px-1.5 sm:px-2 pb-2.5 sm:pb-3 border-b-2 whitespace-nowrap transition-colors focus:outline-none cursor-pointer ' +
-              (isActive ? 'border-[#176B45] text-[#176B45] font-medium' : 'border-transparent text-slate-500 font-normal hover:text-slate-700 hover:border-slate-300') +
+              (isActive ? 'border-[#176B45] text-[#176B45] font-medium' : 'border-transparent text-slate-500 font-normal  ') +
               '" data-tab="' + i + '">' + esc(t) +
               (i === DOCS_TAB_INDEX ? ' <span class="text-[11px] text-slate-400 font-normal ml-0.5" id="docsCountChip">' + ((p.documents || []).length) + '</span>' : '') +
               '</button>';
@@ -1185,10 +1185,10 @@
           '<span>All records are read live from the NGIS academic store.</span>' +
         '</div>' +
         '<div class="flex items-center gap-2.5 self-end sm:self-auto">' +
-          '<button type="button" onclick="window.print()" class="px-3.5 py-2 font-medium text-slate-700 bg-white border border-[#E1E9E3] rounded-xl hover:bg-slate-50 hover:text-slate-900 transition-colors shadow-2xs active:scale-95 cursor-pointer">' +
+          '<button type="button" onclick="window.print()" class="px-3.5 py-2 font-medium text-slate-700 bg-white border border-[#E1E9E3] rounded-xl   transition-colors shadow-2xs active:scale-95 cursor-pointer">' +
             'Print Summary' +
           '</button>' +
-          '<button type="button" onclick="window.__ngisCloseProfile()" class="px-5 py-2 font-medium text-white bg-[#176B45] hover:bg-[#125638] rounded-xl transition-colors shadow-xs active:scale-95 cursor-pointer">' +
+          '<button type="button" onclick="window.__ngisCloseProfile()" class="px-5 py-2 font-medium text-white bg-[#176B45]  rounded-xl transition-colors shadow-xs active:scale-95 cursor-pointer">' +
             'Close' +
           '</button>' +
         '</div>' +
@@ -1225,7 +1225,7 @@
     if (IS_TEACHER) {
       if (i === 0) return '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-y-4 gap-x-6 bg-slate-50/60 p-4 sm:p-5 rounded-2xl border border-slate-100">' +
         cell('Full name', esc(p.name)) + cell('Educator ID', esc(p.id)) + cell('Role', esc(p.role || 'Faculty')) +
-        cell('Email', '<a class="text-[#176B45] hover:underline break-all" href="mailto:' + esc(p.email) + '">' + dash(p.email) + '</a>') +
+        cell('Email', '<a class="text-[#176B45]  break-all" href="mailto:' + esc(p.email) + '">' + dash(p.email) + '</a>') +
         cell('Phone', dash(p.phone)) + cell('Languages', chips(p.languages)) + '</div>';
       if (i === 1) return '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-y-4 gap-x-6 bg-slate-50/60 p-4 sm:p-5 rounded-2xl border border-slate-100">' +
         cell('Department', dash(p.department)) + cell('Primary subject', dash(p.subject)) +
@@ -1322,7 +1322,7 @@
           var cName = en.class || en.class_id || '—';
           var yName = en.academic_year || '—';
           var st = en.status || 'active';
-          return '<tr class="hover:bg-slate-50/50 transition-colors">' +
+          return '<tr class=" transition-colors">' +
             '<td class="py-3 px-4 font-medium text-slate-900">' + esc(dName) + '</td>' +
             '<td class="py-3 px-4 text-slate-600">' + esc(gName) + '</td>' +
             '<td class="py-3 px-4 font-mono font-medium text-[#176B45]">' + esc(cName) + '</td>' +
@@ -1372,7 +1372,7 @@
           var subRows = subjNames.map(function (name) {
             var agg = subjAgg[name];
             var avg = agg.sum / agg.n;
-            return '<tr class="hover:bg-slate-50/50 transition-colors">' +
+            return '<tr class=" transition-colors">' +
               '<td class="py-3 px-4 font-medium text-slate-900">' + esc(name) + '</td>' +
               '<td class="py-3 px-4 text-slate-500">' + agg.n + (agg.n === 1 ? ' assessment' : ' assessments') + '</td>' +
               '<td class="py-3 px-4 text-slate-500">' + num(agg.best, 1) + '%</td>' +
@@ -1410,7 +1410,7 @@
                 '<div><p class="font-medium text-slate-800">' + esc(t.term || t.title || 'Official Transcript') + '</p>' +
                 '<p class="text-slate-400 text-[11px] font-normal">' + esc(t.fileName || 'Transcript record') + (t.generatedAt || t.createdAt ? ' • ' + esc(fmtDT(t.generatedAt || t.createdAt)) : '') + '</p></div>' +
               '</div>' +
-              (t.fileUrl ? '<a class="font-medium text-[#176B45] hover:text-[#125638] inline-flex items-center gap-1.5 hover:underline" href="' + esc(t.fileUrl) + '" target="_blank" rel="noopener">Download Official Copy <span class="material-symbols-outlined text-[15px]">download</span></a>' : '<span class="text-slate-400">No file attached</span>') +
+              (t.fileUrl ? '<a class="font-medium text-[#176B45]  inline-flex items-center gap-1.5 " href="' + esc(t.fileUrl) + '" target="_blank" rel="noopener">Download Official Copy <span class="material-symbols-outlined text-[15px]">download</span></a>' : '<span class="text-slate-400">No file attached</span>') +
             '</div>';
           }).join('');
           transcriptSection = '<div>' +
@@ -1457,7 +1457,7 @@
           var logRows = attRecords.map(function (lg) {
             var st = String(lg.status || '').toLowerCase();
             var sty = STATUS_STYLES[st] || STATUS_STYLES.present;
-            return '<tr class="hover:bg-slate-50/50 transition-colors">' +
+            return '<tr class=" transition-colors">' +
               '<td class="py-3 px-4 font-mono font-medium text-slate-900">' + esc(lg.attendance_date || lg.date || '—') + '</td>' +
               '<td class="py-3 px-4 text-slate-600">' + esc((lg.session === 'daily' ? 'Daily Session' : (lg.session || '—'))) + '</td>' +
               '<td class="py-3 px-4 text-slate-400">' + esc(lg.recorded_by || lg.source || '—') + '</td>' +
@@ -1533,7 +1533,7 @@
           var stCls = (st === 'completed' || st === 'approved') ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
             : (st === 'rejected') ? 'bg-rose-50 text-rose-700 border-rose-200'
             : 'bg-amber-50 text-amber-800 border-amber-200';
-          return '<tr class="hover:bg-slate-50/50 transition-colors">' +
+          return '<tr class=" transition-colors">' +
             '<td class="py-3 px-4 font-medium text-slate-900 max-w-[220px] truncate" title="' + esc(r.title || r.type || '') + '">' + esc(r.title || r.type || '—') + '</td>' +
             '<td class="py-3 px-4 text-slate-600 capitalize">' + esc(String(r.category || '').replace(/_/g, ' ') || '—') + '</td>' +
             '<td class="py-3 px-4 text-slate-500">' + esc(fmtDT(r.date || r.createdAt)) + '</td>' +
@@ -1568,15 +1568,15 @@
               '<h3 class="text-xs font-medium uppercase tracking-wider text-slate-500">Available Support Services</h3>' +
             '</div>' +
             '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">' +
-              '<div class="p-3.5 border border-slate-200 rounded-xl bg-white hover:border-slate-300 transition-colors flex items-start gap-3">' +
+              '<div class="p-3.5 border border-slate-200 rounded-xl bg-white  transition-colors flex items-start gap-3">' +
                 '<div class="w-8 h-8 text-emerald-700 flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-lg">psychology</span></div>' +
                 '<div><p class="text-xs font-medium text-slate-900">Academic Guidance</p><p class="text-[11px] text-slate-400 mt-0.5 font-normal">Tutoring &amp; course advisement</p></div>' +
               '</div>' +
-              '<div class="p-3.5 border border-slate-200 rounded-xl bg-white hover:border-slate-300 transition-colors flex items-start gap-3">' +
+              '<div class="p-3.5 border border-slate-200 rounded-xl bg-white  transition-colors flex items-start gap-3">' +
                 '<div class="w-8 h-8 text-sky-700 flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-lg">medical_services</span></div>' +
                 '<div><p class="text-xs font-medium text-slate-900">Health &amp; Wellness</p><p class="text-[11px] text-slate-400 mt-0.5 font-normal">Nurse pass &amp; care plans</p></div>' +
               '</div>' +
-              '<div class="p-3.5 border border-slate-200 rounded-xl bg-white hover:border-slate-300 transition-colors flex items-start gap-3">' +
+              '<div class="p-3.5 border border-slate-200 rounded-xl bg-white  transition-colors flex items-start gap-3">' +
                 '<div class="w-8 h-8 text-slate-700 flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-lg">directions_bus</span></div>' +
                 '<div><p class="text-xs font-medium text-slate-900">Transportation &amp; Boarding</p><p class="text-[11px] text-slate-400 mt-0.5 font-normal">Bus route &amp; campus shuttle</p></div>' +
               '</div>' +
@@ -1602,7 +1602,7 @@
             var isCurrent = String(ls.id) === String(p.id);
             var lsName = ls.name || ls.studentName || '—';
             var lsMeta = 'ID: ' + esc(ls.id || '—') + (ls.class ? ' • Section ' + esc(ls.class) : '') + (ls.grade ? ' • ' + esc(ls.grade) : '');
-            return '<div class="p-3.5 flex items-center justify-between hover:bg-slate-50/50 transition-colors">' +
+            return '<div class="p-3.5 flex items-center justify-between  transition-colors">' +
               '<div class="flex items-center gap-3">' +
                 '<div class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-medium text-xs flex items-center justify-center shrink-0">' + esc(initials(lsName)) + '</div>' +
                 '<div><p class="text-xs font-medium text-slate-900">' + esc(lsName) + (isCurrent ? ' (Current Student)' : '') + '</p><p class="text-[11px] text-slate-500 font-normal">' + lsMeta + '</p></div>' +
@@ -1620,7 +1620,7 @@
                 cell('Relationship', valOrNot(gRel)) +
                 '<div><p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Email Address</p>' +
                 (gEmail
-                  ? '<a class="text-sm font-medium text-[#176B45] hover:underline block truncate mt-1" href="mailto:' + esc(gEmail) + '" title="' + esc(gEmail) + '">' + esc(gEmail) + '</a>'
+                  ? '<a class="text-sm font-medium text-[#176B45]  block truncate mt-1" href="mailto:' + esc(gEmail) + '" title="' + esc(gEmail) + '">' + esc(gEmail) + '</a>'
                   : notRec) + '</div>' +
                 '<div><p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Phone (Primary)</p>' +
                 '<div class="mt-1">' + (gPhone ? '<span class="text-sm font-medium text-slate-900">' + esc(gPhone) + '</span>' : notRec) + '</div></div>' +
@@ -1646,7 +1646,7 @@
       var acts = (p.activity || []).map(function (a) {
         var actor = '';
         try { actor = (JSON.parse(a.metadata_json || '{}').actorName) || a.actor_id || ''; } catch (e) { actor = a.actor_id || ''; }
-        return '<tr class="hover:bg-slate-50/50 transition-colors">' +
+        return '<tr class=" transition-colors">' +
           '<td class="py-3 px-4"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F7F9F7] border border-[#E1E9E3] text-xs font-medium text-slate-700">' + esc(String(a.action || '').replace(/_/g, ' ')) + '</span></td>' +
           '<td class="py-3 px-4 text-slate-700">' + esc(a.reason || '—') + '</td>' +
           '<td class="py-3 px-4 text-slate-600">' + esc(actor) + '</td>' +
@@ -1678,9 +1678,9 @@
     var rows = (p.documents || []).map(function (d) {
       return '<tr>' + td('<div class="flex flex-col min-w-0"><span class="font-medium text-sm text-slate-800">' + esc(d.fileName) + '</span><span class="block text-[11px] text-slate-500 mt-0.5">' + esc(d.category) + ' · ' + esc(d.sizeKB) + ' KB · by ' + esc(d.uploadedByName || d.uploadedBy) + '</span>' + (d.note ? '<span class="block text-[11px] text-slate-500 mt-0.5">' + esc(d.note) + '</span>' : '')) + '</td>' +
         td(esc(fmtDT(d.uploadedAt)), 'text-slate-600') +
-        td('<div class="flex items-center gap-1 justify-end"><a href="' + esc(d.fileUrl) + '" target="_blank" rel="noopener" class="w-8 h-8 rounded-lg bg-[#F7F9F7] hover:bg-[#E8F3ED] text-slate-600 flex items-center justify-center transition-colors" title="Open document"><span class="material-symbols-outlined text-[16px]">open_in_new</span></a>' +
-          '<a href="' + esc(d.fileUrl) + '" download="' + esc(d.fileName) + '" class="w-8 h-8 rounded-lg bg-[#F7F9F7] hover:bg-[#E8F3ED] text-slate-600 flex items-center justify-center transition-colors" title="Download document"><span class="material-symbols-outlined text-[16px]">download</span></a>' +
-          '<button type="button" data-doc-del="' + esc(d.id) + '" class="w-8 h-8 rounded-lg bg-[#F7F9F7] hover:bg-[#ffdad6] hover:text-[#93000a] text-slate-600 flex items-center justify-center transition-colors cursor-pointer" title="Delete document"><span class="material-symbols-outlined text-[16px]">delete</span></button></div></tr>');
+        td('<div class="flex items-center gap-1 justify-end"><a href="' + esc(d.fileUrl) + '" target="_blank" rel="noopener" class="w-8 h-8 rounded-lg bg-[#F7F9F7]  text-slate-600 flex items-center justify-center transition-colors" title="Open document"><span class="material-symbols-outlined text-[16px]">open_in_new</span></a>' +
+          '<a href="' + esc(d.fileUrl) + '" download="' + esc(d.fileName) + '" class="w-8 h-8 rounded-lg bg-[#F7F9F7]  text-slate-600 flex items-center justify-center transition-colors" title="Download document"><span class="material-symbols-outlined text-[16px]">download</span></a>' +
+          '<button type="button" data-doc-del="' + esc(d.id) + '" class="w-8 h-8 rounded-lg bg-[#F7F9F7]   text-slate-600 flex items-center justify-center transition-colors cursor-pointer" title="Delete document"><span class="material-symbols-outlined text-[16px]">delete</span></button></div></tr>');
     });
     return '<div class="flex items-center justify-between mb-3"><h4 class="text-[11px] font-medium uppercase tracking-wider text-slate-600">Official Documents</h4>' +
       '<span class="text-xs text-slate-500 font-medium">PDF, PNG, JPG or WEBP · max 5 MB</span></div>' +
@@ -1694,7 +1694,7 @@
       '<div class="mb-3"><label class="block text-[10px] font-medium uppercase tracking-wider text-slate-500 mb-1" for="docNote">Note (optional)</label><input type="text" id="docNote" maxlength="240" placeholder="e.g. Signed contract for AY 2026-27" class="w-full text-xs py-2 pl-3 pr-4 rounded-lg border border-[#E1E9E3] bg-white text-slate-700 focus:ring-1 focus:ring-[#176B45] focus:border-[#176B45]"></div>' +
       '<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">' +
       '<span class="text-xs text-slate-500 font-medium">Uploads are stored on the school server and recorded in the audit trail.</span>' +
-      '<button type="button" id="docUploadBtn" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#176B45] text-white text-xs font-medium shadow-sm hover:bg-[#125638] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-wait min-h-[40px]"><span class="material-symbols-outlined text-[16px]">upload_file</span><span>Upload Document</span></button>' +
+      '<button type="button" id="docUploadBtn" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#176B45] text-white text-xs font-medium shadow-sm  transition-all cursor-pointer disabled:opacity-50 disabled:cursor-wait min-h-[40px]"><span class="material-symbols-outlined text-[16px]">upload_file</span><span>Upload Document</span></button>' +
       '</div></div>';
   }
 
@@ -1934,7 +1934,7 @@
       '  <div class="w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden max-h-[90vh] flex flex-col relative animate-fade-in" style="z-index: 2101 !important;">',
       '    <div class="px-6 sm:px-7 pt-6 pb-5 border-b border-[#E1E9E3] flex items-center justify-between">',
       '      <div class="flex items-center gap-2"><span class="material-symbols-outlined text-slate-400 text-[18px]">edit_note</span><h3 class="text-base font-medium text-slate-900" id="formTitle">Edit Record</h3></div>',
-      '      <button type="button" onclick="window.__ngisCloseForm()" class="text-slate-400 hover:text-slate-600 rounded-lg p-1.5 hover:bg-slate-100 transition-colors cursor-pointer min-h-[36px] min-w-[36px] flex items-center justify-center" aria-label="Close modal">',
+      '      <button type="button" onclick="window.__ngisCloseForm()" class="text-slate-400  rounded-lg p-1.5  transition-colors cursor-pointer min-h-[36px] min-w-[36px] flex items-center justify-center" aria-label="Close modal">',
       '        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>',
       '      </button>',
       '    </div>',
@@ -1942,8 +1942,8 @@
       '    <div class="px-6 sm:px-7 py-4 border-t border-[#E1E9E3] bg-[#F7F9F7]/50 flex items-center justify-between gap-2">',
       '      <span class="text-xs text-[#B3261E] font-medium" id="formError"></span>',
       '      <div class="flex items-center gap-2 ml-auto">',
-      '        <button type="button" onclick="window.__ngisCloseForm()" class="px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-[#E1E9E3] rounded-lg hover:bg-[#F7F9F7] transition-all cursor-pointer min-h-[40px]">Cancel</button>',
-      '        <button type="button" id="formSaveBtn" class="px-4 py-2 text-xs font-medium text-white bg-[#176B45] hover:bg-[#125638] rounded-lg shadow-xs active:scale-95 transition-all cursor-pointer min-h-[40px] flex items-center justify-center gap-2"><span class="material-symbols-outlined text-[16px]">save</span><span>Save</span></button>',
+      '        <button type="button" onclick="window.__ngisCloseForm()" class="px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-[#E1E9E3] rounded-lg  transition-all cursor-pointer min-h-[40px]">Cancel</button>',
+      '        <button type="button" id="formSaveBtn" class="px-4 py-2 text-xs font-medium text-white bg-[#176B45]  rounded-lg shadow-xs active:scale-95 transition-all cursor-pointer min-h-[40px] flex items-center justify-center gap-2"><span class="material-symbols-outlined text-[16px]">save</span><span>Save</span></button>',
       '      </div>',
       '    </div>',
       '  </div>',
@@ -1959,7 +1959,7 @@
       '          <p class="text-[11px] text-slate-500 mt-0.5">Copy columns from Excel or Google Sheets (Name, Subject, Department, Email, Code, Workload) and paste below</p>',
       '        </div>',
       '      </div>',
-      '      <button type="button" onclick="window.__ngisCloseExcelModal()" class="text-slate-400 hover:text-slate-600 rounded-lg p-1.5 hover:bg-slate-100 transition-colors cursor-pointer" aria-label="Close modal">',
+      '      <button type="button" onclick="window.__ngisCloseExcelModal()" class="text-slate-400  rounded-lg p-1.5  transition-colors cursor-pointer" aria-label="Close modal">',
       '        <span class="material-symbols-outlined text-[20px]">close</span>',
       '      </button>',
       '    </div>',
@@ -1986,8 +1986,8 @@
       '    <div class="px-6 py-4 border-t border-[#E1E9E3] bg-[#F7F9F7]/50 flex items-center justify-between gap-2">',
       '      <span class="text-xs text-rose-600 font-medium" id="excelImportError"></span>',
       '      <div class="flex items-center gap-2 ml-auto">',
-      '        <button type="button" onclick="window.__ngisCloseExcelModal()" class="px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-[#E1E9E3] rounded-lg hover:bg-[#F7F9F7] transition-all cursor-pointer">Cancel</button>',
-      '        <button type="button" id="btnExecuteExcelImport" disabled class="px-5 py-2 text-xs font-medium text-white bg-[#176B45] hover:bg-[#125638] disabled:opacity-40 disabled:cursor-not-allowed rounded-lg shadow-xs transition-all cursor-pointer flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">file_download</span><span>Import Records</span></button>',
+      '        <button type="button" onclick="window.__ngisCloseExcelModal()" class="px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-[#E1E9E3] rounded-lg  transition-all cursor-pointer">Cancel</button>',
+      '        <button type="button" id="btnExecuteExcelImport" disabled class="px-5 py-2 text-xs font-medium text-white bg-[#176B45]  disabled:opacity-40 disabled:cursor-not-allowed rounded-lg shadow-xs transition-all cursor-pointer flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">file_download</span><span>Import Records</span></button>',
       '      </div>',
       '    </div>',
       '  </div>',
@@ -2003,8 +2003,8 @@
       '      <span class="text-[11px] text-[#B3261E] hidden" id="cfReasonError">A reason is required before this action can be confirmed.</span>',
       '    </div>',
       '    <div class="flex items-center justify-end gap-2">',
-      '      <button type="button" id="cfCancel" class="px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-[#E1E9E3] rounded-lg hover:bg-[#F7F9F7] transition-all cursor-pointer min-h-[40px]">Cancel</button>',
-      '      <button type="button" id="cfOk" class="px-4 py-2 text-xs font-medium text-white bg-[#176B45] hover:bg-[#125638] rounded-lg shadow-xs transition-all cursor-pointer min-h-[40px]">Confirm</button>',
+      '      <button type="button" id="cfCancel" class="px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-[#E1E9E3] rounded-lg  transition-all cursor-pointer min-h-[40px]">Cancel</button>',
+      '      <button type="button" id="cfOk" class="px-4 py-2 text-xs font-medium text-white bg-[#176B45]  rounded-lg shadow-xs transition-all cursor-pointer min-h-[40px]">Confirm</button>',
       '    </div>',
       '  </div>',
       '</div>',

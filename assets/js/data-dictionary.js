@@ -127,7 +127,7 @@
       var secTabsHtml = secKeys.map(function (k) {
         var isAct = k === state.section;
         return '<button type="button" class="btn-sec-tab px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ' +
-          (isAct ? 'bg-[#176B45] text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100') +
+          (isAct ? 'bg-[#176B45] text-white shadow-2xs' : 'text-slate-600  ') +
           '" data-section="' + k + '">' +
           esc(secLabels[k]) +
         '</button>';
@@ -140,7 +140,7 @@
         var count = (state.tables[tk] || []).length;
         var label = TABLE_PRETTY_NAMES[tk] || tk;
         return '<button type="button" class="btn-table-pill flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer border ' +
-          (isAct ? 'bg-emerald-50 text-[#176B45] border-emerald-300 shadow-2xs' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300') +
+          (isAct ? 'bg-emerald-50 text-[#176B45] border-emerald-300 shadow-2xs' : 'bg-white text-slate-600 border-slate-200 ') +
           '" data-table="' + tk + '">' +
           '<span>' + esc(label) + '</span>' +
           '<span class="text-[10px] px-1.5 py-0.2 rounded-full ' + (isAct ? 'bg-[#176B45] text-white' : 'bg-slate-100 text-slate-500') + '">' + count + '</span>' +
@@ -184,10 +184,10 @@
           return '<td class="py-2.5 px-3 text-xs text-slate-700">' + cellContent + '</td>';
         }).join('');
 
-        return '<tr class="border-b border-slate-100 hover:bg-slate-50/60 transition-colors">' +
+        return '<tr class="border-b border-slate-100  transition-colors">' +
           tds +
           '<td class="py-2.5 px-3 text-right">' +
-            '<button type="button" class="btn-edit-item p-1.5 rounded-lg text-slate-400 hover:text-[#176B45] hover:bg-emerald-50 transition-colors cursor-pointer" data-id="' + esc(item.id) + '" title="Edit Entry">' +
+            '<button type="button" class="btn-edit-item p-1.5 rounded-lg text-slate-400   transition-colors cursor-pointer" data-id="' + esc(item.id) + '" title="Edit Entry">' +
               '<span class="material-symbols-outlined text-[16px]">edit</span>' +
             '</button>' +
           '</td>' +
@@ -224,11 +224,11 @@
               '<input type="text" id="tmDictSearch" placeholder="Filter definitions across all fields..." value="' + esc(state.search) + '" class="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#176B45] text-slate-800">' +
             '</div>' +
             '<div class="flex items-center gap-2">' +
-              '<button type="button" id="btnExportDict" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-[#176B45] text-xs font-medium text-slate-700 hover:text-[#176B45] bg-white transition-all cursor-pointer shadow-2xs">' +
+              '<button type="button" id="btnExportDict" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200  text-xs font-medium text-slate-700  bg-white transition-all cursor-pointer shadow-2xs">' +
                 '<span class="material-symbols-outlined text-sm">download</span>' +
                 '<span>Export CSV</span>' +
               '</button>' +
-              '<button type="button" id="btnAddNewEntry" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#176B45] text-white hover:bg-[#125638] text-xs font-medium transition-all shadow-xs cursor-pointer">' +
+              '<button type="button" id="btnAddNewEntry" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#176B45] text-white  text-xs font-medium transition-all shadow-xs cursor-pointer">' +
                 '<span class="material-symbols-outlined text-sm">add</span>' +
                 '<span>Add Definition</span>' +
               '</button>' +
@@ -269,12 +269,12 @@
                 '<span class="material-symbols-outlined text-[#176B45]">post_add</span>' +
                 '<span class="text-sm font-medium text-slate-800" id="tmModalTitle">New Dictionary Definition</span>' +
               '</div>' +
-              '<button type="button" id="tmCloseDictModal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"><span class="material-symbols-outlined text-lg">close</span></button>' +
+              '<button type="button" id="tmCloseDictModal" class="text-slate-400  p-1 rounded-lg  transition-colors cursor-pointer"><span class="material-symbols-outlined text-lg">close</span></button>' +
             '</div>' +
             '<div class="p-5 space-y-3" id="tmModalForm"></div>' +
             '<div class="px-5 py-3.5 border-t border-slate-100 flex items-center justify-end gap-2 bg-slate-50/60">' +
-              '<button type="button" id="btnCancelDict" class="px-3.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-medium transition-all cursor-pointer">Cancel</button>' +
-              '<button type="button" id="btnSaveDict" class="px-4 py-1.5 rounded-lg bg-[#176B45] text-white hover:bg-[#125638] text-xs font-medium transition-all shadow-xs cursor-pointer">Save Definition</button>' +
+              '<button type="button" id="btnCancelDict" class="px-3.5 py-1.5 rounded-lg border border-slate-200 text-slate-700  text-xs font-medium transition-all cursor-pointer">Cancel</button>' +
+              '<button type="button" id="btnSaveDict" class="px-4 py-1.5 rounded-lg bg-[#176B45] text-white  text-xs font-medium transition-all shadow-xs cursor-pointer">Save Definition</button>' +
             '</div>' +
           '</div>' +
         '</div>';

@@ -215,7 +215,7 @@
               '<span class="material-symbols-outlined text-[#DC3545] text-[22px]">warning</span>' +
               '<h2 class="text-sm font-medium text-slate-800 dark:text-slate-100">Reject Student Update Amendment</h2>' +
             '</div>' +
-            '<button type="button" id="closeRejectModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">' +
+            '<button type="button" id="closeRejectModalBtn" class="p-1.5 rounded-lg text-slate-400     transition-colors">' +
               '<span class="material-symbols-outlined text-[20px]">close</span>' +
             '</button>' +
           '</div>' +
@@ -236,10 +236,10 @@
             '</div>' +
           '</div>' +
           '<div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60">' +
-            '<button type="button" id="cancelRejectBtn" class="px-4 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 text-xs font-medium transition-colors">' +
+            '<button type="button" id="cancelRejectBtn" class="px-4 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300  text-xs font-medium transition-colors">' +
               'Cancel' +
             '</button>' +
-            '<button type="button" id="confirmRejectBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#DC3545] hover:bg-[#B02A37] text-white text-xs font-medium shadow-xs transition-all">' +
+            '<button type="button" id="confirmRejectBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#DC3545]  text-white text-xs font-medium shadow-xs transition-all">' +
               '<span class="material-symbols-outlined text-[18px]">block</span>' +
               '<span>Confirm Rejection</span>' +
             '</button>' +
@@ -323,7 +323,7 @@
               '<span class="material-symbols-outlined text-[#176B45]">verified_user</span>' +
               '<h3 class="text-sm font-medium text-slate-800 dark:text-slate-100">Review Profile Amendment Diff</h3>' +
             '</div>' +
-            '<button type="button" id="closeVerifyModal" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">' +
+            '<button type="button" id="closeVerifyModal" class="text-slate-400   p-1 rounded-lg   cursor-pointer">' +
               '<span class="material-symbols-outlined text-lg">close</span>' +
             '</button>' +
           '</div>' +
@@ -359,14 +359,14 @@
             '</div>' +
           '</div>' +
           '<div class="px-6 py-3.5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">' +
-            '<button type="button" id="btnRejectUpdateModal" class="px-3.5 py-2 rounded-lg border border-[#F5C2C7] dark:border-[#B02A37] text-[#B02A37] dark:text-rose-400 hover:bg-[#FDECEC] dark:hover:bg-rose-950/40 text-xs font-medium cursor-pointer transition-colors">' +
+            '<button type="button" id="btnRejectUpdateModal" class="px-3.5 py-2 rounded-lg border border-[#F5C2C7] dark:border-[#B02A37] text-[#B02A37] dark:text-rose-400   text-xs font-medium cursor-pointer transition-colors">' +
               'Reject Request' +
             '</button>' +
             '<div class="flex items-center gap-2">' +
-              '<button type="button" id="btnCorrectionUpdate" class="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 text-slate-700 dark:text-slate-300 text-xs font-medium cursor-pointer transition-colors">' +
+              '<button type="button" id="btnCorrectionUpdate" class="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800  text-slate-700 dark:text-slate-300 text-xs font-medium cursor-pointer transition-colors">' +
                 'Request Correction' +
               '</button>' +
-              '<button type="button" id="btnApproveUpdateModal" class="px-4 py-2 rounded-lg bg-[#176B45] hover:bg-[#125638] text-white text-xs font-medium cursor-pointer transition-colors shadow-xs">' +
+              '<button type="button" id="btnApproveUpdateModal" class="px-4 py-2 rounded-lg bg-[#176B45]  text-white text-xs font-medium cursor-pointer transition-colors shadow-xs">' +
                 'Approve &amp; Sync Ledger' +
               '</button>' +
             '</div>' +
@@ -484,7 +484,7 @@
 
           // Quick Header CTAs
           '<div class="flex items-center gap-3 self-start lg:self-center">' +
-            '<button type="button" id="exportAuditLedgerBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#1c2420] border border-slate-200/80 dark:border-slate-800 shadow-xs hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-200 text-xs font-medium transition-all active:scale-95">' +
+            '<button type="button" id="exportAuditLedgerBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#1c2420] border border-slate-200/80 dark:border-slate-800 shadow-xs   text-slate-700 dark:text-slate-200 text-xs font-medium transition-all active:scale-95">' +
               '<span class="material-symbols-outlined text-[18px] text-slate-500">file_download</span>' +
               '<span>Export Audit Ledger</span>' +
             '</button>' +
@@ -612,7 +612,7 @@
               '</div>' +
 
               // Reset Filter Button
-              '<button type="button" id="resetFiltersBtn" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 transition-colors" title="Reset Filters">' +
+              '<button type="button" id="resetFiltersBtn" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-slate-500    transition-colors" title="Reset Filters">' +
                 '<span class="material-symbols-outlined text-[18px]">filter_alt_off</span>' +
               '</button>' +
             '</div>' +
@@ -620,16 +620,16 @@
 
           // Active State Pill Switcher
           '<div class="flex items-center gap-2 pt-1 overflow-x-auto text-xs">' +
-            '<button type="button" class="tab-pill px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ' + (state.activeTab === 'all' ? 'bg-[#176B45] text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200') + '" data-tab="all">' +
+            '<button type="button" class="tab-pill px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ' + (state.activeTab === 'all' ? 'bg-[#176B45] text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 ') + '" data-tab="all">' +
               'All Submissions <span class="ml-1 opacity-80">(' + totalCount + ')</span>' +
             '</button>' +
-            '<button type="button" class="tab-pill px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ' + (state.activeTab === 'pending' ? 'bg-[#176B45] text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200') + '" data-tab="pending">' +
+            '<button type="button" class="tab-pill px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ' + (state.activeTab === 'pending' ? 'bg-[#176B45] text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 ') + '" data-tab="pending">' +
               'Pending Review <span class="ml-1 px-1.5 py-0.2 rounded-full bg-[#F28C28] text-white font-medium">' + pendingCount + '</span>' +
             '</button>' +
-            '<button type="button" class="tab-pill px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ' + (state.activeTab === 'approved' ? 'bg-[#176B45] text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200') + '" data-tab="approved">' +
+            '<button type="button" class="tab-pill px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ' + (state.activeTab === 'approved' ? 'bg-[#176B45] text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 ') + '" data-tab="approved">' +
               'Approved &amp; Ledger Synced <span class="ml-1 text-[#176B45] dark:text-emerald-400 font-medium">' + approvedCount + '</span>' +
             '</button>' +
-            '<button type="button" class="tab-pill px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ' + (state.activeTab === 'flagged' ? 'bg-[#176B45] text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200') + '" data-tab="flagged">' +
+            '<button type="button" class="tab-pill px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ' + (state.activeTab === 'flagged' ? 'bg-[#176B45] text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 ') + '" data-tab="flagged">' +
               'Flagged Discrepancies <span class="ml-1 opacity-70">0</span>' +
             '</button>' +
           '</div>' +
@@ -665,7 +665,7 @@
           '<div class="flex flex-col items-center justify-center gap-2">' +
             '<span class="material-symbols-outlined text-[36px] text-slate-300">folder_off</span>' +
             '<p class="text-xs font-medium">No student profile update requests match the selected filters.</p>' +
-            '<button type="button" id="emptyClearBtn" class="mt-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium hover:bg-slate-200 transition-colors">Clear Filters</button>' +
+            '<button type="button" id="emptyClearBtn" class="mt-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium  transition-colors">Clear Filters</button>' +
           '</div>' +
         '</td></tr>';
       } else {
@@ -701,13 +701,13 @@
 
           // Action Buttons
           var actionsHtml = '<div class="inline-flex items-center gap-1.5 justify-end">' +
-            '<button type="button" class="btn-diff-view inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium transition-colors" data-id="' + escapeHtml(r.id) + '" title="View diff details">' +
+            '<button type="button" class="btn-diff-view inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800   text-slate-700 dark:text-slate-200 text-xs font-medium transition-colors" data-id="' + escapeHtml(r.id) + '" title="View diff details">' +
               '<span class="material-symbols-outlined text-[16px] text-slate-400">visibility</span>' +
               '<span>View</span>' +
             '</button>';
 
           if (r.status === 'approved') {
-            actionsHtml += '<button type="button" class="btn-diff-reject inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-[#FDECEC] hover:text-[#B02A37] text-slate-400 text-xs font-medium transition-colors opacity-70" data-id="' + escapeHtml(r.id) + '" title="Reject amendment">' +
+            actionsHtml += '<button type="button" class="btn-diff-reject inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800   text-slate-400 text-xs font-medium transition-colors opacity-70" data-id="' + escapeHtml(r.id) + '" title="Reject amendment">' +
               '<span class="material-symbols-outlined text-[16px]">close</span>' +
               '<span>Reject</span>' +
             '</button>' +
@@ -721,11 +721,11 @@
               '<span>Rejected</span>' +
             '</button>';
           } else {
-            actionsHtml += '<button type="button" class="btn-diff-reject inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-[#FDECEC] hover:text-[#B02A37] text-slate-500 text-xs font-medium transition-colors" data-id="' + escapeHtml(r.id) + '" title="Reject request">' +
+            actionsHtml += '<button type="button" class="btn-diff-reject inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800   text-slate-500 text-xs font-medium transition-colors" data-id="' + escapeHtml(r.id) + '" title="Reject request">' +
               '<span class="material-symbols-outlined text-[16px]">close</span>' +
               '<span>Reject</span>' +
             '</button>' +
-            '<button type="button" class="btn-direct-approve inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#176B45] hover:bg-[#125638] text-white text-xs font-medium shadow-xs transition-all" data-id="' + escapeHtml(r.id) + '" title="Approve amendment">' +
+            '<button type="button" class="btn-direct-approve inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#176B45]  text-white text-xs font-medium shadow-xs transition-all" data-id="' + escapeHtml(r.id) + '" title="Approve amendment">' +
               '<span class="material-symbols-outlined text-[16px]">check</span>' +
               '<span>Approve</span>' +
             '</button>';
@@ -736,7 +736,7 @@
           var isMedical = r.field && r.field.indexOf('Medical') !== -1;
           var proposedDisplayClass = isMedical ? 'font-medium text-[#B02A37] dark:text-rose-400 bg-[#FDECEC] dark:bg-rose-950/40 px-1.5 py-0.5 rounded text-xs' : 'font-medium text-[#176B45] dark:text-emerald-400 bg-[#E8F3ED] dark:bg-emerald-950/40 px-1.5 py-0.5 rounded text-xs';
 
-          html += '<tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors group ' + (isChecked ? 'bg-[#E8F3ED]/20 dark:bg-emerald-950/20' : '') + '">' +
+          html += '<tr class="  transition-colors group ' + (isChecked ? 'bg-[#E8F3ED]/20 dark:bg-emerald-950/20' : '') + '">' +
             // Checkbox
             '<td class="py-4 px-4 text-center">' +
               '<input type="checkbox" class="verify-row-check rounded text-[#176B45] focus:ring-0 cursor-pointer" data-id="' + escapeHtml(r.id) + '" ' + (isChecked ? 'checked' : '') + ' aria-label="Select request ' + escapeHtml(r.id) + '">' +
@@ -755,7 +755,7 @@
                   escapeHtml(initials) +
                 '</div>' +
                 '<div class="flex flex-col min-w-0">' +
-                  '<div class="font-medium text-slate-800 dark:text-slate-100 group-hover:text-[#176B45] transition-colors truncate">' +
+                  '<div class="font-medium text-slate-800 dark:text-slate-100  transition-colors truncate">' +
                     escapeHtml(r.studentName) +
                   '</div>' +
                   '<div class="flex items-center gap-1.5 text-[11px] text-slate-400 font-mono">' +
@@ -817,7 +817,7 @@
 
       var totalPages = Math.ceil(totalFiltered / pageSize) || 1;
       var prevDisabled = state.currentPage <= 1;
-      html += '<button type="button" id="verifyPrevPage" ' + (prevDisabled ? 'disabled' : '') + ' class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-medium ' + (prevDisabled ? 'opacity-50 cursor-not-allowed bg-slate-100 dark:bg-slate-800' : 'hover:bg-slate-50 dark:hover:bg-slate-800 bg-white dark:bg-slate-800') + ' transition-colors">' +
+      html += '<button type="button" id="verifyPrevPage" ' + (prevDisabled ? 'disabled' : '') + ' class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-medium ' + (prevDisabled ? 'opacity-50 cursor-not-allowed bg-slate-100 dark:bg-slate-800' : '  bg-white dark:bg-slate-800') + ' transition-colors">' +
         'Previous' +
       '</button>';
 
@@ -825,12 +825,12 @@
         if (p === state.currentPage) {
           html += '<span class="w-8 h-8 rounded-lg bg-[#176B45] text-white text-xs font-medium flex items-center justify-center shadow-xs">' + p + '</span>';
         } else {
-          html += '<button type="button" class="verify-page-btn w-8 h-8 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 text-xs font-medium flex items-center justify-center transition-colors" data-page="' + p + '">' + p + '</button>';
+          html += '<button type="button" class="verify-page-btn w-8 h-8 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300  text-xs font-medium flex items-center justify-center transition-colors" data-page="' + p + '">' + p + '</button>';
         }
       }
 
       var nextDisabled = state.currentPage >= totalPages;
-      html += '<button type="button" id="verifyNextPage" ' + (nextDisabled ? 'disabled' : '') + ' class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-medium ' + (nextDisabled ? 'opacity-50 cursor-not-allowed bg-slate-100 dark:bg-slate-800' : 'hover:bg-slate-50 dark:hover:bg-slate-800 bg-white dark:bg-slate-800') + ' transition-colors">' +
+      html += '<button type="button" id="verifyNextPage" ' + (nextDisabled ? 'disabled' : '') + ' class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-medium ' + (nextDisabled ? 'opacity-50 cursor-not-allowed bg-slate-100 dark:bg-slate-800' : '  bg-white dark:bg-slate-800') + ' transition-colors">' +
         'Next' +
       '</button></div></div>' +
 
@@ -1080,7 +1080,7 @@
       state.classes.forEach(function (c) {
         var pct = Math.round((c.enrolled / c.capacity) * 100);
         var isSelected = state.selectedClass.toLowerCase() === c.code.toLowerCase();
-        html += '<div class="class-card p-3.5 rounded-xl border transition-all cursor-pointer ' + (isSelected ? 'border-[#176B45] bg-[#E8F3ED]/30 ring-1 ring-[#176B45]' : 'border-slate-200/80 bg-white hover:border-slate-300') + '" data-code="' + c.code + '">' +
+        html += '<div class="class-card p-3.5 rounded-xl border transition-all cursor-pointer ' + (isSelected ? 'border-[#176B45] bg-[#E8F3ED]/30 ring-1 ring-[#176B45]' : 'border-slate-200/80 bg-white ') + '" data-code="' + c.code + '">' +
           '<div class="flex items-center justify-between">' +
             '<span class="text-xs font-medium text-slate-800">' + c.name + '</span>' +
             '<span class="text-[10px] px-1.5 py-0.2 rounded font-medium ' + (c.isFull ? 'bg-rose-100 text-[#B02A37]' : 'bg-slate-100 text-slate-600') + '">' + c.enrolled + '/' + c.capacity + '</span>' +
@@ -1106,7 +1106,7 @@
         html += '<option value="' + c.code + '"' + (state.selectedClass.toLowerCase() === c.code.toLowerCase() ? ' selected' : '') + '>' + c.name + ' (' + c.enrolled + ')</option>';
       });
       html += '</select>' +
-          '<button type="button" id="btnOpenTransferModal" class="px-4 py-2 rounded-lg bg-[#176B45] hover:bg-[#125638] text-white text-xs font-medium min-h-[38px] flex items-center gap-1.5 cursor-pointer shadow-xs">' +
+          '<button type="button" id="btnOpenTransferModal" class="px-4 py-2 rounded-lg bg-[#176B45]  text-white text-xs font-medium min-h-[38px] flex items-center gap-1.5 cursor-pointer shadow-xs">' +
             '<span class="material-symbols-outlined text-base">swap_horiz</span><span>Assign / Transfer Student</span>' +
           '</button>' +
         '</div>' +
@@ -1129,7 +1129,7 @@
           '<tbody class="divide-y divide-slate-100 text-slate-700">';
 
       filteredStudents.forEach(function (s) {
-        html += '<tr class="hover:bg-slate-50/60 transition-colors">' +
+        html += '<tr class=" transition-colors">' +
           '<td class="px-4 py-3 font-mono text-[11px] text-slate-500">' + s.id + '</td>' +
           '<td class="px-4 py-3 font-medium text-slate-800">' + s.name + '</td>' +
           '<td class="px-4 py-3 text-slate-600">' + s.grade + '</td>' +
@@ -1137,7 +1137,7 @@
           '<td class="px-4 py-3 text-slate-500">' + (s.advisor || '—') + '</td>' +
           '<td class="px-4 py-3 font-medium text-slate-800">' + s.gpa + '</td>' +
           '<td class="px-4 py-3 text-right">' +
-            '<button type="button" class="btn-single-transfer p-1.5 text-slate-500 hover:text-[#176B45] hover:bg-[#E8F3ED] rounded-lg transition-colors cursor-pointer" data-id="' + s.id + '" title="Transfer Class">' +
+            '<button type="button" class="btn-single-transfer p-1.5 text-slate-500   rounded-lg transition-colors cursor-pointer" data-id="' + s.id + '" title="Transfer Class">' +
               '<span class="material-symbols-outlined text-lg">drive_file_move</span>' +
             '</button>' +
           '</td>' +
@@ -1194,7 +1194,7 @@
             '<span class="material-symbols-outlined text-[#176B45]">swap_horiz</span>' +
             '<h3 class="text-sm font-medium text-slate-800">Student Class Placement &amp; Transfer</h3>' +
           '</div>' +
-          '<button type="button" id="closeAssignModal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer"><span class="material-symbols-outlined text-lg">close</span></button>' +
+          '<button type="button" id="closeAssignModal" class="text-slate-400  p-1 rounded-lg cursor-pointer"><span class="material-symbols-outlined text-lg">close</span></button>' +
         '</div>' +
         '<div class="p-6 space-y-4 text-xs">' +
           '<div>' +
@@ -1224,7 +1224,7 @@
         '</div>' +
         '<div class="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">' +
           '<button type="button" id="btnCancelAssign" class="px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-medium cursor-pointer">Cancel</button>' +
-          '<button type="button" id="btnConfirmAssign" class="px-4 py-2 rounded-lg bg-[#176B45] hover:bg-[#125638] text-white text-xs font-medium cursor-pointer">Confirm Placement</button>' +
+          '<button type="button" id="btnConfirmAssign" class="px-4 py-2 rounded-lg bg-[#176B45]  text-white text-xs font-medium cursor-pointer">Confirm Placement</button>' +
         '</div>' +
       '</div>';
 
@@ -1301,7 +1301,7 @@
               '<option value="active">Active Only</option>' +
               '<option value="under_review">Under Review</option>' +
             '</select>' +
-            '<button type="button" id="btnNewExemption" class="px-4 py-2 rounded-lg bg-[#176B45] hover:bg-[#125638] text-white text-xs font-medium min-h-[38px] flex items-center gap-1.5 cursor-pointer shadow-xs">' +
+            '<button type="button" id="btnNewExemption" class="px-4 py-2 rounded-lg bg-[#176B45]  text-white text-xs font-medium min-h-[38px] flex items-center gap-1.5 cursor-pointer shadow-xs">' +
               '<span class="material-symbols-outlined text-base">add</span><span>Declare Exemption</span>' +
             '</button>' +
           '</div>' +
@@ -1326,7 +1326,7 @@
           '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-[#E8F3ED] text-[#176B45] border border-[#C8E3D3]">Active Exemption</span>' :
           '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-[#FEF0E3] text-[#B45309] border border-[#FAD1A5]">Under Review</span>';
 
-        html += '<tr class="hover:bg-slate-50/60 transition-colors">' +
+        html += '<tr class=" transition-colors">' +
           '<td class="px-4 py-3 font-mono text-[11px] text-slate-500">' + e.id + '</td>' +
           '<td class="px-4 py-3"><div class="font-medium text-slate-800">' + e.studentName + '</div><div class="text-[11px] text-slate-400 font-mono">' + e.studentId + '</div></td>' +
           '<td class="px-4 py-3 font-medium text-slate-800">' + e.subject + '</td>' +
@@ -1363,7 +1363,7 @@
       modal.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200/80 shadow-xl max-w-md w-full p-6 space-y-4 text-xs">' +
         '<div class="flex items-center justify-between border-b pb-3">' +
           '<h3 class="font-medium text-sm text-slate-800">Declare Authorized Exemption</h3>' +
-          '<button type="button" id="closeExmModal" class="text-slate-400 hover:text-slate-600 cursor-pointer"><span class="material-symbols-outlined text-lg">close</span></button>' +
+          '<button type="button" id="closeExmModal" class="text-slate-400  cursor-pointer"><span class="material-symbols-outlined text-lg">close</span></button>' +
         '</div>' +
         '<div><label class="block text-slate-500 mb-1">Student ID / Name</label><input type="text" id="modalExmStudent" value="2026-STD-0142 (Nrinphouneta Hok)" class="w-full p-2.5 border rounded-lg"></div>' +
         '<div><label class="block text-slate-500 mb-1">Exempted Subject</label><select id="modalExmSubject" class="w-full p-2.5 border rounded-lg bg-white"><option>Physical Education</option><option>Khmer Literature & History</option><option>Introductory ICT</option><option>Swimming</option></select></div>' +
@@ -1486,7 +1486,7 @@
             '<tbody class="divide-y divide-slate-100">';
 
       state.data.forEach(function (r) {
-        html += '<tr class="hover:bg-slate-50/60">' +
+        html += '<tr class="">' +
           '<td class="px-4 py-3 font-medium text-slate-800">#' + r.classRank + '</td>' +
           '<td class="px-4 py-3 font-medium text-slate-800">' + r.studentName + '</td>' +
           '<td class="px-4 py-3 font-mono text-[11px] text-slate-400">' + r.studentId + '</td>' +
@@ -1545,7 +1545,7 @@
               '<tbody class="divide-y divide-slate-100">';
 
         records.forEach(function (r) {
-          html += '<tr class="hover:bg-slate-50/60">' +
+          html += '<tr class="">' +
             '<td class="px-4 py-3 font-medium text-slate-800">#' + r.rank + '</td>' +
             '<td class="px-4 py-3 font-medium text-slate-800">' + r.studentName + '</td>' +
             '<td class="px-4 py-3">' + r.class + '</td>' +
@@ -1601,7 +1601,7 @@
             return '<div class="text-[11px] text-[#B02A37] font-medium">' + s.subject + ': ' + s.score + '% (' + s.grade + ')</div>';
           }).join('');
 
-          html += '<tr class="hover:bg-slate-50/60">' +
+          html += '<tr class="">' +
             '<td class="px-4 py-3"><div class="font-medium text-slate-800">' + f.studentName + '</div><div class="text-[11px] text-slate-400 font-mono">' + f.studentId + '</div></td>' +
             '<td class="px-4 py-3">' + f.class + '</td>' +
             '<td class="px-4 py-3 font-medium text-[#B02A37]">' + f.gpa + '</td>' +
@@ -1789,7 +1789,7 @@
                 '</div>' +
               '</div>' +
             '</div>' +
-            '<button type="button" id="closeAbsenceLogModal" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">' +
+            '<button type="button" id="closeAbsenceLogModal" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400    transition-colors">' +
               '<span class="material-symbols-outlined text-[20px]">close</span>' +
             '</button>' +
           '</div>' +
@@ -1836,7 +1836,7 @@
 
       logs.forEach(function (log) {
         var isUnexcused = log.category.indexOf('Truancy') !== -1 || log.category.indexOf('Unexcused') !== -1;
-        modalHtml += '<tr class="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">' +
+        modalHtml += '<tr class=" ">' +
           '<td class="px-3.5 py-2.5 font-medium">' + escapeHtml(log.date) + '</td>' +
           '<td class="px-3.5 py-2.5 text-slate-500">' + escapeHtml(log.session) + '</td>' +
           '<td class="px-3.5 py-2.5">' +
@@ -1853,11 +1853,11 @@
 
           // Footer
           '<div class="px-6 py-3.5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">' +
-            '<button type="button" id="modalContactGuardianBtn" class="px-3 py-1.5 rounded-lg bg-[#E8F3ED] dark:bg-emerald-950/40 text-[#176B45] dark:text-emerald-400 hover:bg-[#E8F3ED] dark:hover:bg-emerald-900/50 text-xs font-medium flex items-center gap-1.5 transition-colors">' +
+            '<button type="button" id="modalContactGuardianBtn" class="px-3 py-1.5 rounded-lg bg-[#E8F3ED] dark:bg-emerald-950/40 text-[#176B45] dark:text-emerald-400   text-xs font-medium flex items-center gap-1.5 transition-colors">' +
               '<span class="material-symbols-outlined text-[16px]">outgoing_mail</span>' +
               '<span>Dispatch Notice</span>' +
             '</button>' +
-            '<button type="button" id="modalCloseActionBtn" class="px-4 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-xs font-medium transition-colors">' +
+            '<button type="button" id="modalCloseActionBtn" class="px-4 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200   text-xs font-medium transition-colors">' +
               'Close' +
             '</button>' +
           '</div>' +
@@ -1909,7 +1909,7 @@
               '<span class="material-symbols-outlined text-[20px] text-[#176B45]">contact_phone</span>' +
               '<h3 class="text-sm font-medium text-slate-800 dark:text-slate-100">Guardian Contact &amp; Intervention</h3>' +
             '</div>' +
-            '<button type="button" id="closeGuardianModal" class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">' +
+            '<button type="button" id="closeGuardianModal" class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400    transition-colors">' +
               '<span class="material-symbols-outlined text-[18px]">close</span>' +
             '</button>' +
           '</div>' +
@@ -1954,10 +1954,10 @@
           '</div>' +
 
           '<div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2">' +
-            '<button type="button" id="cancelGuardianModal" class="px-3.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 text-xs font-medium transition-colors">' +
+            '<button type="button" id="cancelGuardianModal" class="px-3.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200  text-xs font-medium transition-colors">' +
               'Cancel' +
             '</button>' +
-            '<button type="button" id="confirmDispatchNotice" class="px-4 py-1.5 rounded-lg bg-[#176B45] hover:bg-[#14532D] text-white text-xs font-medium shadow-xs transition-colors flex items-center gap-1.5">' +
+            '<button type="button" id="confirmDispatchNotice" class="px-4 py-1.5 rounded-lg bg-[#176B45]  text-white text-xs font-medium shadow-xs transition-colors flex items-center gap-1.5">' +
               '<span class="material-symbols-outlined text-[16px]">send</span>' +
               '<span>Dispatch Notice</span>' +
             '</button>' +
@@ -2046,7 +2046,7 @@
             '</div>' +
 
             // Export CSV Button
-            '<button type="button" id="exportRiskCsvBtn" class="h-10 px-4 rounded-xl bg-white dark:bg-[#1c2420] border border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-200 shadow-xs hover:bg-slate-50 dark:hover:bg-slate-800/60 active:scale-95 transition-all flex items-center gap-2 text-xs font-medium">' +
+            '<button type="button" id="exportRiskCsvBtn" class="h-10 px-4 rounded-xl bg-white dark:bg-[#1c2420] border border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-200 shadow-xs   active:scale-95 transition-all flex items-center gap-2 text-xs font-medium">' +
               '<span class="material-symbols-outlined text-[18px] text-slate-500">download</span>' +
               '<span>Export Risk Audit (.CSV)</span>' +
             '</button>' +
@@ -2211,7 +2211,7 @@
                 '</div>' +
                 '<span class="text-xs text-slate-400 mt-0.5">Verification status &amp; root causes breakdown</span>' +
               '</div>' +
-              '<span class="material-symbols-outlined text-slate-400 cursor-pointer hover:text-slate-600 text-[18px]" title="Detailed breakdown of documented leaves versus unexcused incidents">info</span>' +
+              '<span class="material-symbols-outlined text-slate-400 cursor-pointer  text-[18px]" title="Detailed breakdown of documented leaves versus unexcused incidents">info</span>' +
             '</div>' +
 
             '<div class="flex flex-col gap-3">' +
@@ -2319,7 +2319,7 @@
               '</div>' +
 
               // Reset Filter Button
-              '<button type="button" id="resetFiltersBtn" class="w-10 h-10 flex items-center justify-center rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors" title="Reset all filters">' +
+              '<button type="button" id="resetFiltersBtn" class="w-10 h-10 flex items-center justify-center rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500     transition-colors" title="Reset all filters">' +
                 '<span class="material-symbols-outlined text-[18px]">restart_alt</span>' +
               '</button>' +
             '</div>' +
@@ -2335,11 +2335,11 @@
             '</div>' +
             '<div id="selectionBatchActions" class="hidden flex items-center gap-2">' +
               '<span class="text-xs text-slate-500 font-medium" id="selectedCountBadge">0 selected</span>' +
-              '<button type="button" id="batchNotifyBtn" class="px-3 py-1 rounded-lg bg-[#176B45] text-white text-xs font-medium hover:bg-[#14532D] transition-colors flex items-center gap-1">' +
+              '<button type="button" id="batchNotifyBtn" class="px-3 py-1 rounded-lg bg-[#176B45] text-white text-xs font-medium  transition-colors flex items-center gap-1">' +
                 '<span class="material-symbols-outlined text-[15px]">outgoing_mail</span>' +
                 '<span>Dispatch Notices</span>' +
               '</button>' +
-              '<button type="button" id="clearSelectionBtn" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-medium hover:bg-slate-200 transition-colors">' +
+              '<button type="button" id="clearSelectionBtn" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-medium  transition-colors">' +
                 'Deselect' +
               '</button>' +
             '</div>' +
@@ -2405,7 +2405,7 @@
         tableContainer.innerHTML = '<div class="py-16 text-center text-slate-400 flex flex-col items-center justify-center gap-2">' +
           '<span class="material-symbols-outlined text-[36px] text-slate-300">manage_search</span>' +
           '<p class="text-xs font-medium">No student attendance records match the selected criteria.</p>' +
-          '<button type="button" id="emptyStateResetBtn" class="mt-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium hover:bg-slate-200 transition-colors">Clear All Filters</button>' +
+          '<button type="button" id="emptyStateResetBtn" class="mt-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium  transition-colors">Clear All Filters</button>' +
         '</div>';
         footerContainer.innerHTML = '';
         var emptyReset = document.getElementById('emptyStateResetBtn');
@@ -2479,7 +2479,7 @@
           '</div>';
         }
 
-        tableHtml += '<tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors group">' +
+        tableHtml += '<tr class="  transition-colors group">' +
           '<td class="py-3.5 px-4 text-center">' +
             '<input type="checkbox" class="student-row-check rounded text-[#176B45] focus:ring-0 cursor-pointer" data-id="' + escapeHtml(s.studentId) + '" ' + (isChecked ? 'checked' : '') + '>' +
           '</td>' +
@@ -2489,7 +2489,7 @@
                 escapeHtml(s.initials || 'ST') +
               '</div>' +
               '<div class="flex flex-col">' +
-                '<span class="font-medium text-slate-800 dark:text-slate-100 group-hover:text-[#176B45] transition-colors">' +
+                '<span class="font-medium text-slate-800 dark:text-slate-100  transition-colors">' +
                   escapeHtml(s.studentName) +
                 '</span>' +
                 '<span class="text-[11px] text-slate-400 font-mono">' + escapeHtml(s.studentId) + '</span>' +
@@ -2511,10 +2511,10 @@
           '<td class="py-3.5 px-4">' + noticeCol + '</td>' +
           '<td class="py-3.5 px-4 text-right">' +
             '<div class="flex items-center justify-end gap-1.5">' +
-              '<button type="button" class="btn-view-log px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium transition-colors" data-id="' + escapeHtml(s.studentId) + '">' +
+              '<button type="button" class="btn-view-log px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800   text-slate-700 dark:text-slate-200 text-xs font-medium transition-colors" data-id="' + escapeHtml(s.studentId) + '">' +
                 'View Log' +
               '</button>' +
-              '<button type="button" class="btn-contact-guardian w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-[#176B45] hover:bg-[#E8F3ED] dark:hover:bg-emerald-950/40 transition-colors" data-id="' + escapeHtml(s.studentId) + '" title="Contact Guardian">' +
+              '<button type="button" class="btn-contact-guardian w-8 h-8 rounded-lg flex items-center justify-center text-slate-400    transition-colors" data-id="' + escapeHtml(s.studentId) + '" title="Contact Guardian">' +
                 '<span class="material-symbols-outlined text-[18px]">contact_phone</span>' +
               '</button>' +
             '</div>' +
@@ -2536,7 +2536,7 @@
 
       // Previous button
       var prevDisabled = state.currentPage <= 1;
-      footerHtml += '<button type="button" id="prevPageBtn" ' + (prevDisabled ? 'disabled' : '') + ' class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-medium ' + (prevDisabled ? 'opacity-50 cursor-not-allowed bg-slate-50 dark:bg-slate-800/40' : 'hover:bg-slate-50 dark:hover:bg-slate-800 bg-white dark:bg-slate-800') + ' flex items-center gap-1 transition-colors">' +
+      footerHtml += '<button type="button" id="prevPageBtn" ' + (prevDisabled ? 'disabled' : '') + ' class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-medium ' + (prevDisabled ? 'opacity-50 cursor-not-allowed bg-slate-50 dark:bg-slate-800/40' : '  bg-white dark:bg-slate-800') + ' flex items-center gap-1 transition-colors">' +
         '<span class="material-symbols-outlined text-[16px]">chevron_left</span> Previous' +
       '</button>';
 
@@ -2545,13 +2545,13 @@
         if (p === state.currentPage) {
           footerHtml += '<button type="button" class="w-8 h-8 rounded-lg bg-[#176B45] text-white text-xs font-medium flex items-center justify-center shadow-xs">' + p + '</button>';
         } else {
-          footerHtml += '<button type="button" class="page-num-btn w-8 h-8 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-medium flex items-center justify-center transition-colors" data-page="' + p + '">' + p + '</button>';
+          footerHtml += '<button type="button" class="page-num-btn w-8 h-8 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300   text-xs font-medium flex items-center justify-center transition-colors" data-page="' + p + '">' + p + '</button>';
         }
       }
 
       // Next button
       var nextDisabled = state.currentPage >= totalPages;
-      footerHtml += '<button type="button" id="nextPageBtn" ' + (nextDisabled ? 'disabled' : '') + ' class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-medium ' + (nextDisabled ? 'opacity-50 cursor-not-allowed bg-slate-50 dark:bg-slate-800/40' : 'hover:bg-slate-50 dark:hover:bg-slate-800 bg-white dark:bg-slate-800') + ' flex items-center gap-1 transition-colors">' +
+      footerHtml += '<button type="button" id="nextPageBtn" ' + (nextDisabled ? 'disabled' : '') + ' class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-medium ' + (nextDisabled ? 'opacity-50 cursor-not-allowed bg-slate-50 dark:bg-slate-800/40' : '  bg-white dark:bg-slate-800') + ' flex items-center gap-1 transition-colors">' +
         'Next <span class="material-symbols-outlined text-[16px]">chevron_right</span>' +
       '</button></div>';
 
@@ -2837,7 +2837,7 @@
               '<span class="px-2 py-0.5 rounded text-[11px] font-medium bg-[#E8F3ED] text-[#176B45] border border-[#C8E3D3]">Approved & Enrolled</span>' :
               (r.status === 'missing_docs' ? '<span class="px-2 py-0.5 rounded text-[11px] font-medium bg-[#FEF0E3] text-[#B45309] border border-[#FAD1A5]">Missing Docs</span>' : '<span class="px-2 py-0.5 rounded text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200">Pending Review</span>');
 
-            html += '<tr class="hover:bg-slate-50/60">' +
+            html += '<tr class="">' +
               '<td class="px-4 py-3 font-mono text-[11px] text-slate-500">' + r.id + '</td>' +
               '<td class="px-4 py-3"><div class="font-medium text-slate-800">' + r.applicantName + '</div><div class="text-[11px] text-slate-400">DOB: ' + r.dob + '</div></td>' +
               '<td class="px-4 py-3 font-medium text-slate-700">' + r.appliedGrade + '</td>' +
@@ -2847,7 +2847,7 @@
               '<td class="px-4 py-3">' + statusBadge + '</td>' +
               '<td class="px-4 py-3 text-right">' +
                 (r.status === 'pending' ?
-                  '<button type="button" class="btn-approve-reg px-3 py-1.5 rounded-lg bg-[#176B45] text-white hover:bg-[#125638] font-medium text-xs cursor-pointer" data-id="' + r.id + '">Approve &amp; Assign ID</button>' :
+                  '<button type="button" class="btn-approve-reg px-3 py-1.5 rounded-lg bg-[#176B45] text-white  font-medium text-xs cursor-pointer" data-id="' + r.id + '">Approve &amp; Assign ID</button>' :
                   '<span class="text-slate-400 font-mono text-[11px]">' + (r.assignedStudentId || 'Processed') + '</span>') +
               '</td>' +
             '</tr>';
@@ -2894,7 +2894,7 @@
           var html = '<div class="space-y-6">' +
             '<div class="flex items-center justify-between bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-xs">' +
               '<span class="text-xs font-medium text-slate-700">Official Student Achievement &amp; Honor Registry</span>' +
-              '<button type="button" id="btnNewCommendation" class="px-4 py-2 rounded-lg bg-[#176B45] text-white hover:bg-[#125638] text-xs font-medium cursor-pointer shadow-xs">+ Nominate / Issue Citation</button>' +
+              '<button type="button" id="btnNewCommendation" class="px-4 py-2 rounded-lg bg-[#176B45] text-white  text-xs font-medium cursor-pointer shadow-xs">+ Nominate / Issue Citation</button>' +
             '</div>' +
             '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">';
 
@@ -2962,7 +2962,7 @@
                 '<span class="material-symbols-outlined text-amber-400">lock</span>' +
                 '<span class="font-medium">CONFIDENTIAL STUDENT DISCIPLINARY LEDGER</span>' +
               '</div>' +
-              '<button type="button" id="btnLogIncident" class="px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium cursor-pointer">+ Log Disciplinary Incident</button>' +
+              '<button type="button" id="btnLogIncident" class="px-3.5 py-1.5 rounded-lg bg-white/10  text-white text-xs font-medium cursor-pointer">+ Log Disciplinary Incident</button>' +
             '</div>' +
             '<div class="bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden">' +
               '<div class="overflow-x-auto"><table class="w-full text-left text-xs">' +
@@ -2985,7 +2985,7 @@
               '<span class="px-2 py-0.5 rounded text-[11px] bg-slate-100 text-slate-700">Minor</span>' :
               '<span class="px-2 py-0.5 rounded text-[11px] bg-[#FEF0E3] text-[#8F4A07] font-medium">Moderate</span>';
 
-            html += '<tr class="hover:bg-slate-50/60">' +
+            html += '<tr class="">' +
               '<td class="px-4 py-3 font-mono text-[11px] text-slate-500">' + d.id + '</td>' +
               '<td class="px-4 py-3 text-slate-500">' + d.incidentDate + '</td>' +
               '<td class="px-4 py-3"><div class="font-medium text-slate-800">' + d.studentName + '</div><div class="text-[11px] text-slate-400 font-mono">' + d.studentId + ' · ' + d.class + '</div></td>' +
@@ -2995,7 +2995,7 @@
               '<td class="px-4 py-3">' + (d.status === 'resolved' ? '<span class="text-[#176B45] font-medium">Resolved</span>' : '<span class="text-[#D9741A] font-medium">Under Review</span>') + '</td>' +
               '<td class="px-4 py-3 text-right">' +
                 (d.status !== 'resolved' ?
-                  '<button type="button" class="btn-resolve px-2.5 py-1 rounded bg-[#176B45] text-white hover:bg-[#125638] font-medium text-[11px] cursor-pointer" data-id="' + d.id + '">Adjudicate</button>' :
+                  '<button type="button" class="btn-resolve px-2.5 py-1 rounded bg-[#176B45] text-white  font-medium text-[11px] cursor-pointer" data-id="' + d.id + '">Adjudicate</button>' :
                   '<span class="text-slate-400 text-[11px]">Closed</span>') +
               '</td>' +
             '</tr>';

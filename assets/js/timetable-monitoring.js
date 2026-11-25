@@ -157,8 +157,8 @@
       if (r.published) pubBits.push('v' + r.published_version);
       if (r.update_in_draft) pubBits.push('<span class="text-teal-700">update in draft</span>');
       var gradeDisplay = r.grade && r.section ? 'Grade ' + r.grade + ' - ' + r.section : (r.class_display || '');
-      return '<tr class="hover:bg-slate-50/80 transition group border-b border-slate-100">' +
-        '<td class="py-3 pl-4 sm:pl-6 pr-4 sticky-col-first bg-white group-hover:bg-slate-50/80 transition border-r sm:border-r-0 border-slate-100">' +
+      return '<tr class=" transition group border-b border-slate-100">' +
+        '<td class="py-3 pl-4 sm:pl-6 pr-4 sticky-col-first bg-white  transition border-r sm:border-r-0 border-slate-100">' +
           '<div class="flex items-center gap-2.5">' +
             '<div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-medium flex items-center justify-center text-xs shrink-0">' +
               esc(r.class_display) +
@@ -183,9 +183,9 @@
         '<td class="px-4 py-3 text-xs text-slate-600 hidden lg:table-cell">' + esc(r.published_by) + '</td>' +
         '<td class="px-4 py-3 text-[11px] text-slate-500 hidden lg:table-cell">' + fmtDate(r.published_at) + '</td>' +
         '<td class="pr-4 sm:pr-6 pl-4 py-3 text-right"><div class="inline-flex items-center justify-end gap-1">' +
-          '<button type="button" data-act="view" data-class="' + esc(r.class_id) + '" title="View Schedule" class="p-1.5 rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition border border-transparent hover:border-emerald-200 active:scale-95">' +
+          '<button type="button" data-act="view" data-class="' + esc(r.class_id) + '" title="View Schedule" class="p-1.5 rounded-lg text-slate-500   transition border border-transparent  active:scale-95">' +
             '<span class="material-symbols-outlined text-[16px]">visibility</span></button>' +
-          '<button type="button" data-act="remind" data-class="' + esc(r.class_id) + '" title="Send Reminder" class="p-1.5 rounded-lg text-slate-500 hover:text-amber-700 hover:bg-amber-50 transition border border-transparent hover:border-amber-200 active:scale-95">' +
+          '<button type="button" data-act="remind" data-class="' + esc(r.class_id) + '" title="Send Reminder" class="p-1.5 rounded-lg text-slate-500   transition border border-transparent  active:scale-95">' +
             '<span class="material-symbols-outlined text-[16px]">notifications_active</span></button>' +
         '</div></td></tr>';
     }).join('');
@@ -282,15 +282,15 @@
           '</div>' +
         '</div>' +
         '<div class="flex items-center gap-2 shrink-0 flex-wrap">' +
-          '<button type="button" id="btnAdminCompareDraft" class="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-xl transition shadow-2xs cursor-pointer flex items-center gap-1.5">' +
+          '<button type="button" id="btnAdminCompareDraft" class="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white  border border-slate-300 rounded-xl transition shadow-2xs cursor-pointer flex items-center gap-1.5">' +
             '<span class="material-symbols-outlined text-[15px] text-slate-500">difference</span>' +
             '<span>Compare Changes</span>' +
           '</button>' +
-          '<button type="button" id="btnAdminRequestRevision" class="px-3 py-1.5 text-xs font-medium text-rose-700 bg-white hover:bg-rose-50 border border-rose-300 rounded-xl transition shadow-2xs cursor-pointer flex items-center gap-1.5">' +
+          '<button type="button" id="btnAdminRequestRevision" class="px-3 py-1.5 text-xs font-medium text-rose-700 bg-white  border border-rose-300 rounded-xl transition shadow-2xs cursor-pointer flex items-center gap-1.5">' +
             '<span class="material-symbols-outlined text-[15px] text-rose-600">feedback</span>' +
             '<span>Request Revision</span>' +
           '</button>' +
-          '<button type="button" id="btnAdminApprovePublish" class="px-3.5 py-1.5 text-xs font-medium text-white bg-[#176B45] hover:bg-[#14532D] rounded-xl transition shadow-2xs cursor-pointer flex items-center gap-1.5">' +
+          '<button type="button" id="btnAdminApprovePublish" class="px-3.5 py-1.5 text-xs font-medium text-white bg-[#176B45]  rounded-xl transition shadow-2xs cursor-pointer flex items-center gap-1.5">' +
             '<span class="material-symbols-outlined text-[15px]">rocket_launch</span>' +
             '<span>Approve &amp; Publish</span>' +
           '</button>' +
@@ -333,7 +333,7 @@
           '</div>' +
         '</div>' +
         '<div class="flex items-center gap-2 shrink-0">' +
-          '<button type="button" id="btnAdminApprovePublish" class="px-3.5 py-1.5 text-xs font-medium text-white bg-[#176B45] hover:bg-[#14532D] rounded-xl transition shadow-2xs cursor-pointer flex items-center gap-1.5">' +
+          '<button type="button" id="btnAdminApprovePublish" class="px-3.5 py-1.5 text-xs font-medium text-white bg-[#176B45]  rounded-xl transition shadow-2xs cursor-pointer flex items-center gap-1.5">' +
             '<span class="material-symbols-outlined text-[15px]">rocket_launch</span>' +
             '<span>Publish Timetable</span>' +
           '</button>' +
@@ -356,7 +356,7 @@
           '</div>' +
         '</div>' +
         '<div class="flex items-center gap-2 shrink-0">' +
-          '<a href="../principal/principal-timetable-builder.html" class="px-3.5 py-1.5 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition shadow-2xs flex items-center gap-1.5">' +
+          '<a href="../principal/principal-timetable-builder.html" class="px-3.5 py-1.5 text-xs font-medium text-slate-700 bg-white  border border-slate-200 rounded-xl transition shadow-2xs flex items-center gap-1.5">' +
             '<span class="material-symbols-outlined text-[15px] text-slate-500">grid_view</span>' +
             '<span>Open Timetable Builder</span>' +
           '</a>' +
@@ -461,7 +461,7 @@
     html += '</tr></thead><tbody class="divide-y divide-slate-100">';
     shifts.forEach(function (shiftObj) {
       periods.forEach(function (p) {
-        html += '<tr class="hover:bg-slate-50/50 transition">';
+        html += '<tr class=" transition">';
         html += '<td class="px-3 py-2 border-r border-slate-200 text-slate-500 whitespace-nowrap text-[11px] font-medium bg-slate-50/60">' + esc(shiftObj.label) + ' P' + p + '</td>';
         days.forEach(function (day) {
           var khmerDay = day.split(' ')[0];
@@ -580,8 +580,8 @@
         '<div class="flex items-center justify-between gap-3 flex-wrap mb-3">' +
           '<h4 class="text-xs font-medium text-slate-800 flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-slate-500">calendar_view_week</span>Timetable Matrix Preview (Read-Only)</h4>' +
           '<div class="inline-flex rounded-lg border border-slate-200 overflow-hidden text-[11px]">' +
-            '<button type="button" data-act="preview-draft" class="px-3 py-1 font-medium transition ' + (state.previewMode === 'draft' ? 'bg-amber-500 text-white' : 'bg-white text-slate-600 hover:bg-slate-50') + '">Draft (' + draftCount + ')</button>' +
-            '<button type="button" data-act="preview-published" class="px-3 py-1 font-medium transition border-l border-slate-200 ' + (state.previewMode === 'published' ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-50') + '">Published (' + pubCount + ')</button>' +
+            '<button type="button" data-act="preview-draft" class="px-3 py-1 font-medium transition ' + (state.previewMode === 'draft' ? 'bg-amber-500 text-white' : 'bg-white text-slate-600 ') + '">Draft (' + draftCount + ')</button>' +
+            '<button type="button" data-act="preview-published" class="px-3 py-1 font-medium transition border-l border-slate-200 ' + (state.previewMode === 'published' ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600 ') + '">Published (' + pubCount + ')</button>' +
           '</div>' +
         '</div>' +
         previewGrid(state.previewMode === 'published' ? d.preview.published : d.preview.draft) +

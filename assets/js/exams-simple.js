@@ -586,7 +586,7 @@
       if (e.conflict) time += '<span class="exw-secondary" style="color:#B91C1C">' + esc(e.conflict_message) + '</span>';
       var correction = (ROLE === 'teacher' && e.correction_notes)
         ? '<span class="exw-secondary">Requested: ' + esc(e.correction_notes) + '</span>' : '';
-      return '<tr class="transition-colors hover:bg-slate-50 cursor-pointer" data-id="' + esc(e.id) + '" onclick="if(!event.target.closest(\'button, a, input\')) { document.querySelectorAll(\'.exw-table tr\').forEach(function(r) { r.classList.remove(\'selected-row\'); }); this.classList.add(\'selected-row\'); }">' +
+      return '<tr class="transition-colors  cursor-pointer" data-id="' + esc(e.id) + '" onclick="if(!event.target.closest(\'button, a, input\')) { document.querySelectorAll(\'.exw-table tr\').forEach(function(r) { r.classList.remove(\'selected-row\'); }); this.classList.add(\'selected-row\'); }">' +
         '<td data-label="Subject"><span class="exw-subject-cell">' + esc(e.subject) + '</span>' +
           '<span class="exw-secondary">' + esc(e.exam_type_label) + '</span></td>' +
         '<td data-label="Class">' + esc(e.classes.join(', ')) + '</td>' +

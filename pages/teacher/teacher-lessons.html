@@ -153,7 +153,7 @@ select, input[type="text"]:not(.ngis-search-input):not(.sb-search-input):not(.ht
   border-radius: 8px !important;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-select:focus, input[type="text"]:not(.ngis-search-input):not(.sb-search-input):not(.htb-search-input):focus, input[type="search"]:not(.ngis-search-input):not(.sb-search-input):not(.htb-search-input):focus {
+select:focus-visible, input[type="text"]:not(.ngis-search-input):not(.sb-search-input):not(.htb-search-input):focus-visible, input[type="search"]:not(.ngis-search-input):not(.sb-search-input):not(.htb-search-input):focus-visible {
   border-color: #176B45 !important;
   box-shadow: 0 0 0 3px rgba(23, 107, 69, 0.12) !important;
   background-color: #ffffff !important;
@@ -162,11 +162,9 @@ select:focus, input[type="text"]:not(.ngis-search-input):not(.sb-search-input):n
 /* Metric Strip Cards */
 .metric-box {
   transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-.metric-box:hover {
-  transform: none !important;
-}
+}
 </style>
+
 
 <!-- Enforce Light Mode -->
 <script>
@@ -197,7 +195,7 @@ try {
        ═══════════════════════════════════════════════════════════════════ -->
   <header class="lg:hidden bg-transparent border-none px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-xs no-print">
     <div class="flex items-center gap-3 min-w-0">
-      <button type="button" class="hamburger-btn mobile-hamburger-btn p-1.5 -ml-1 text-slate-700 hover:bg-slate-100 rounded-lg active:scale-95 transition flex items-center justify-center min-w-[38px] min-h-[38px]" data-action="toggle-sidebar" aria-label="Open menu" aria-expanded="false">
+      <button type="button" class="hamburger-btn mobile-hamburger-btn p-1.5 -ml-1 text-slate-700 rounded-lg active:scale-95 transition flex items-center justify-center min-w-[38px] min-h-[38px]" data-action="toggle-sidebar" aria-label="Open menu" aria-expanded="false">
         <i class="ph-bold ph-list text-xl"></i>
       </button>
       <div class="min-w-0 truncate">
@@ -206,7 +204,7 @@ try {
     </div>
 
     <div class="flex items-center gap-2 flex-shrink-0">
-      <button type="button" onclick="exportLessonsCSV()" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition" aria-label="Export CSV">
+      <button type="button" onclick="exportLessonsCSV()" class="p-2 rounded-lg text-slate-600 transition" aria-label="Export CSV">
         <span data-ngis-icon="download" class="text-[20px]"></span>
       </button>
       <button type="button" onclick="openUploadModal()" class="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary font-medium text-xs shadow-xs active:scale-95 transition flex items-center gap-1.5" aria-label="Upload Lesson">
@@ -234,11 +232,11 @@ try {
 
       <!-- Right Quick Tools -->
       <div class="flex items-center gap-space-xs">
-        <button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-label-md text-label-md hover:bg-surface-container-low transition-colors shadow-xs active:scale-95" type="button" onclick="exportLessonsCSV()">
+        <button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-label-md text-label-md transition-colors shadow-xs active:scale-95" type="button" onclick="exportLessonsCSV()">
           <span data-ngis-icon="download" class="text-[18px] text-outline"></span>
           <span>Export</span>
         </button>
-        <button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors shadow-xs active:scale-95" id="openUploadBtn" type="button" onclick="openUploadModal()">
+        <button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md transition-colors shadow-xs active:scale-95" id="openUploadBtn" type="button" onclick="openUploadModal()">
           <span data-ngis-icon="add" class="text-[18px]"></span>
           <span>Upload Lesson</span>
         </button>
@@ -334,7 +332,7 @@ try {
           <span class="material-symbols-outlined pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-outline text-[16px]">expand_more</span>
         </div>
 
-        <button class="px-2.5 py-1.5 text-label-sm font-label-sm text-outline hover:text-on-surface rounded-lg hover:bg-surface-container-low transition-colors" id="resetFilters" type="button">Reset</button>
+        <button class="px-2.5 py-1.5 text-label-sm font-label-sm text-outline rounded-lg transition-colors" id="resetFilters" type="button">Reset</button>
       </div>
     </div>
 
@@ -373,11 +371,11 @@ try {
           </span>
         </div>
         <div class="flex items-center gap-1.5">
-          <button class="inline-flex items-center justify-center px-2 py-0.5 text-label-sm font-label-sm text-outline hover:text-on-surface rounded border border-outline-variant disabled:opacity-40 disabled:cursor-not-allowed" disabled type="button">
+          <button class="inline-flex items-center justify-center px-2 py-0.5 text-label-sm font-label-sm text-outline rounded border border-outline-variant disabled:opacity-40 disabled:cursor-not-allowed" disabled type="button">
             Previous
           </button>
           <span class="w-6 h-6 flex items-center justify-center rounded bg-primary-container text-on-primary font-label-sm text-label-sm font-medium">1</span>
-          <button class="inline-flex items-center justify-center px-2 py-0.5 text-label-sm font-label-sm text-outline hover:text-on-surface rounded border border-outline-variant disabled:opacity-40 disabled:cursor-not-allowed" disabled type="button">Next Page</button>
+          <button class="inline-flex items-center justify-center px-2 py-0.5 text-label-sm font-label-sm text-outline rounded border border-outline-variant disabled:opacity-40 disabled:cursor-not-allowed" disabled type="button">Next Page</button>
         </div>
       </div>
     </div>
@@ -400,7 +398,7 @@ try {
         <h3 class="font-headline-md text-headline-md text-primary mt-1 font-medium">Upload Lesson for Class</h3>
         <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Publish new curriculum handouts, slides, or problem sets for student access</p>
       </div>
-      <button type="button" onclick="closeUploadModal()" class="w-8 h-8 rounded-lg border border-outline-variant/60 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" id="closeUploadBtn" aria-label="Close dialog">
+      <button type="button" onclick="closeUploadModal()" class="w-8 h-8 rounded-lg border border-outline-variant/60 flex items-center justify-center text-on-surface-variant transition-colors" id="closeUploadBtn" aria-label="Close dialog">
         <span data-ngis-icon="close" class="text-[18px]"></span>
       </button>
     </div>
@@ -449,15 +447,15 @@ try {
             <input checked class="text-primary-container focus:ring-primary-container" name="resource_format" type="radio" value="pdf"/>
             <span class="font-label-sm text-label-sm text-primary font-medium">PDF Doc</span>
           </label>
-          <label class="flex items-center gap-2 p-2 rounded-lg border border-outline-variant/60 hover:bg-surface-container-low cursor-pointer transition-colors">
+          <label class="flex items-center gap-2 p-2 rounded-lg border border-outline-variant/60 cursor-pointer transition-colors">
             <input class="text-primary-container focus:ring-primary-container" name="resource_format" type="radio" value="deck"/>
             <span class="font-body-sm text-body-sm text-on-surface font-normal">Presentation Slide</span>
           </label>
-          <label class="flex items-center gap-2 p-2 rounded-lg border border-outline-variant/60 hover:bg-surface-container-low cursor-pointer transition-colors">
+          <label class="flex items-center gap-2 p-2 rounded-lg border border-outline-variant/60 cursor-pointer transition-colors">
             <input class="text-primary-container focus:ring-primary-container" name="resource_format" type="radio" value="doc"/>
             <span class="font-body-sm text-body-sm text-on-surface font-normal">Worksheet</span>
           </label>
-          <label class="flex items-center gap-2 p-2 rounded-lg border border-outline-variant/60 hover:bg-surface-container-low cursor-pointer transition-colors">
+          <label class="flex items-center gap-2 p-2 rounded-lg border border-outline-variant/60 cursor-pointer transition-colors">
             <input class="text-primary-container focus:ring-primary-container" name="resource_format" type="radio" value="video"/>
             <span class="font-body-sm text-body-sm text-on-surface font-normal">Video Lecture</span>
           </label>
@@ -472,7 +470,7 @@ try {
           </label>
           <span class="text-xs text-outline font-normal" id="uploadFileCount">0 files attached</span>
         </div>
-        <div id="lessonDropzone" onclick="document.getElementById('lessonFileInput').click()" class="p-4 border-2 border-dashed border-outline-variant rounded-xl bg-surface-container-low/50 hover:bg-surface-container-low text-center cursor-pointer flex flex-col items-center justify-center transition-colors">
+        <div id="lessonDropzone" onclick="document.getElementById('lessonFileInput').click()" class="p-4 border-2 border-dashed border-outline-variant rounded-xl bg-surface-container-low/50 text-center cursor-pointer flex flex-col items-center justify-center transition-colors">
           <input type="file" id="lessonFileInput" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip" class="hidden" onchange="handleLessonFilesSelect(this.files)" />
           <div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary-container mb-2">
             <span class="material-symbols-outlined text-[22px]">cloud_upload</span>
@@ -489,10 +487,10 @@ try {
       <div class="pt-4 border-t border-outline-variant/60 flex items-center justify-between gap-space-sm">
         <span class="font-body-sm text-[11px] text-outline">Verified Academic Dispatch</span>
         <div class="flex items-center gap-space-sm">
-          <button onclick="closeUploadModal()" class="px-space-md py-2 rounded-lg border border-outline-variant/70 bg-surface-container-lowest font-label-md text-label-md text-on-surface hover:bg-surface-container transition-colors" id="cancelUploadBtn" type="button">
+          <button onclick="closeUploadModal()" class="px-space-md py-2 rounded-lg border border-outline-variant/70 bg-surface-container-lowest font-label-md text-label-md text-on-surface transition-colors" id="cancelUploadBtn" type="button">
             Cancel
           </button>
-          <button class="px-space-lg py-2 rounded-lg bg-primary-container hover:bg-primary font-headline-sm text-label-md text-on-primary flex items-center gap-1.5 transition-colors shadow-xs font-medium" type="submit">
+          <button class="px-space-lg py-2 rounded-lg bg-primary-container font-headline-sm text-label-md text-on-primary flex items-center gap-1.5 transition-colors shadow-xs font-medium" type="submit">
             <span data-ngis-icon="check" class="text-[18px]"></span>
             <span>Publish Lesson</span>
           </button>
@@ -512,7 +510,7 @@ try {
         <span class="material-symbols-outlined text-primary text-[22px]">visibility</span>
         <h3 class="text-base font-medium text-on-surface" id="previewTitle">Document Preview</h3>
       </div>
-      <button type="button" class="w-8 h-8 rounded-lg border border-outline-variant/60 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" onclick="closePreviewModal()">
+      <button type="button" class="w-8 h-8 rounded-lg border border-outline-variant/60 flex items-center justify-center text-on-surface-variant transition-colors" onclick="closePreviewModal()">
         <span data-ngis-icon="close" class="text-[18px]"></span>
       </button>
     </div>
@@ -541,7 +539,7 @@ try {
     </div>
     <div class="p-space-md border-t border-outline-variant/60 bg-surface-container-low flex justify-end gap-2">
       <button type="button" class="px-4 py-2 rounded-lg border border-outline-variant/70 bg-surface-container-lowest text-xs font-medium" onclick="closePreviewModal()">Close</button>
-      <button type="button" class="px-4 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-medium hover:bg-primary transition-colors flex items-center gap-1.5" onclick="downloadPreviewDoc()">
+      <button type="button" class="px-4 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-medium transition-colors flex items-center gap-1.5" onclick="downloadPreviewDoc()">
         <span data-ngis-icon="download" class="text-[16px]"></span> Download
       </button>
     </div>
@@ -695,7 +693,7 @@ window.HERO_CONFIG = {
 
       return `
         <tr class="transition-colors group" data-cohort="${esc(m.cohort)}" data-format="${esc(m.format)}" data-title="${esc(m.title.toLowerCase())}">
-          <td class="px-3 py-2 text-center border-r border-outline-variant bg-surface-container-lowest ">
+          <td class="px-3 py-2 text-center border-r border-outline-variant bg-surface-container-lowest">
             <input class="row-checkbox rounded border-outline-variant text-primary focus:ring-0 cursor-pointer" type="checkbox">
           </td>
           <td class="px-3 py-2 text-center font-label-md text-label-md text-outline border-r border-outline-variant font-mono">
@@ -707,7 +705,7 @@ window.HERO_CONFIG = {
                 <span class="material-symbols-outlined text-[16px]">${icon}</span>
               </div>
               <div class="min-w-0">
-                <div class="font-headline-sm text-[13px] leading-tight text-on-surface font-medium truncate hover:text-primary transition-colors cursor-pointer" onclick="previewLessonById(${m.id})">
+                <div class="font-headline-sm text-[13px] leading-tight text-on-surface font-medium truncate transition-colors cursor-pointer" onclick="previewLessonById(${m.id})">
                   ${esc(m.title)}
                 </div>
                 <div class="font-body-sm text-[11px] text-outline truncate mt-0.5">
@@ -850,7 +848,7 @@ window.HERO_CONFIG = {
             <span class="font-mono font-medium truncate max-w-[280px]">${esc(file.name)}</span>
             <span class="text-outline shrink-0">· ${file.size}</span>
           </div>
-          <button type="button" onclick="removeAttachedFile(${idx})" class="w-6 h-6 rounded flex items-center justify-center text-outline hover:text-error hover:bg-error-container/20 transition-colors" aria-label="Remove ${esc(file.name)}">
+          <button type="button" onclick="removeAttachedFile(${idx})" class="w-6 h-6 rounded flex items-center justify-center text-outline transition-colors" aria-label="Remove ${esc(file.name)}">
             <span class="material-symbols-outlined text-[16px]">close</span>
           </button>
         </div>
