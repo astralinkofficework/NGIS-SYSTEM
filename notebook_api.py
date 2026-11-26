@@ -158,9 +158,137 @@ def init_notebook_schema() -> None:
         conn = _get_conn()
         try:
             conn.executescript(SCHEMA_SQL)
+            _migrate_notebook_schema(conn)
             conn.commit()
         finally:
             conn.close()
+
+
+import json as _nb_json
+
+
+def _ensure_column(conn: sqlite3.Connection, table: str, column: str, definition: str) -> None:
+    cols = {r["name"] for r in conn.execute(f"PRAGMA table_info({table})").fetchall()}
+    if column not in cols:
+        conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+
+
+def _migrate_notebook_schema(conn: sqlite3.Connection) -> None:
+    _ensure_column(conn, "notebook_items", "tabs_json", "TEXT NOT NULL DEFAULT ''")
+    _ensure_column(conn, "notebook_items", "active_tab_id", "TEXT NOT NULL DEFAULT ''")
+    _ensure_column(conn, "notebook_revisions", "tabs_json", "TEXT NOT NULL DEFAULT ''")
+    _ensure_column(conn, "notebook_revisions", "active_tab_id", "TEXT NOT NULL DEFAULT ''")
+    _ensure_column(conn, "notebook_settings", "per_page", "INTEGER NOT NULL DEFAULT 12")
+
+
+def _sanitize_tabs_payload(
+    raw_tabs: Any,
+    fallback_html: str = "<p><br></p>",
+    fallback_active_id: str = "",
+) -> tuple[list[dict[str, str]], str, str, str, int]:
+    """Normalize and sanitize document tabs while keeping active HTML and combined search text."""
+    entries = raw_tabs if isinstance(raw_tabs, list) and len(raw_tabs) > 0 else [
+        {"id": fallback_active_id or "tab-1", "title": "Tab 1", "content_html": fallback_html or "<p><br></p>"}
+    ]
+    sanitized: list[dict[str, str]] = []
+    seen_ids: set[str] = set()
+    for idx, entry in enumerate(entries[:30]):
+        if not isinstance(entry, dict):
+            continue
+        raw_id = re.sub(r"[^a-zA-Z0-9_-]", "", str(entry.get("id") or "").strip())[:40]
+        if not raw_id or raw_id in seen_ids:
+            raw_id = f"tab-{idx + 1}"
+            while raw_id in seen_ids:
+                raw_id = f"tab-{idx + 1}-{uuid.uuid4().hex[:4]}"
+        seen_ids.add(raw_id)
+        title = str(entry.get("title") or f"Tab {idx + 1}").strip()[:80] or f"Tab {idx + 1}"
+        c_html, c_text = sanitize_notebook_html(str(entry.get("content_html") or "<p><br></p>"))
+        sanitized.append({
+            "id": raw_id,
+            "title": title,
+            "content_html": c_html,
+            "content_text": c_text,
+        })
+
+    if not sanitized:
+        c_html, c_text = sanitize_notebook_html(fallback_html or "<p><br></p>")
+        sanitized = [{"id": "tab-1", "title": "Tab 1", "content_html": c_html, "content_text": c_text}]
+
+    active_id = str(fallback_active_id or "").strip()
+    active_tab = next((t for t in sanitized if t["id"] == active_id), sanitized[0])
+    active_id = active_tab["id"]
+    primary_html = active_tab["content_html"]
+    combined_text = "\n\n".join(t["content_text"] for t in sanitized if t["content_text"]).strip()
+    size_bytes = (
+        len(_nb_json.dumps(sanitized, ensure_ascii=False).encode("utf-8"))
+        if len(sanitized) > 1
+        else len(primary_html.encode("utf-8"))
+    )
+    return sanitized, active_id, primary_html, combined_text, size_bytes
+
+
+def _parse_item_tabs(row: sqlite3.Row, include_content: bool = False) -> tuple[list[dict[str, str]], str]:
+    keys = row.keys() if hasattr(row, "keys") else ()
+    raw_json = row["tabs_json"] if "tabs_json" in keys else ""
+    saved_active = (row["active_tab_id"] if "active_tab_id" in keys else "") or ""
+    parsed: list[dict[str, str]] = []
+    if raw_json:
+        try:
+            loaded = _nb_json.loads(raw_json)
+            if isinstance(loaded, list):
+                for idx, entry in enumerate(loaded):
+                    if not isinstance(entry, dict):
+                        continue
+                    tid = str(entry.get("id") or f"tab-{idx + 1}")
+                    tname = str(entry.get("title") or f"Tab {idx + 1}")
+                    th = str(entry.get("content_html") or "<p><br></p>")
+                    tt = str(entry.get("content_text") or "")
+                    tab_obj: dict[str, str] = {"id": tid, "title": tname}
+                    if include_content:
+                        tab_obj["content_html"] = th
+                        tab_obj["content_text"] = tt
+                    parsed.append(tab_obj)
+        except Exception:
+            parsed = []
+
+    if not parsed:
+        tab_obj = {"id": saved_active or "tab-1", "title": "Tab 1"}
+        if include_content:
+            tab_obj["content_html"] = row["content_html"] or "<p><br></p>"
+            tab_obj["content_text"] = row["content_text"] or ""
+        parsed = [tab_obj]
+
+    active_id = saved_active if any(t["id"] == saved_active for t in parsed) else parsed[0]["id"]
+    return parsed, active_id
+
+
+def _enrich_item_tabs(data: dict[str, Any], row: sqlite3.Row, include_content: bool = False) -> dict[str, Any]:
+    if data.get("item_type") == "document":
+        tabs, active_id = _parse_item_tabs(row, include_content=include_content)
+        data["tab_count"] = len(tabs)
+        data["active_tab_id"] = active_id
+        if include_content:
+            data["tabs"] = tabs
+            active_tab = next((t for t in tabs if t["id"] == active_id), tabs[0])
+            data["content_html"] = active_tab.get("content_html", data.get("content_html", "<p><br></p>"))
+            if not data.get("content_text"):
+                data["content_text"] = active_tab.get("content_text", "")
+    return data
+
+
+def _compute_pagination(total_items: int, page: int, per_page: int) -> dict[str, Any]:
+    safe_total = max(0, int(total_items))
+    safe_per = max(1, min(48, int(per_page)))
+    total_pages = max(1, (safe_total + safe_per - 1) // safe_per)
+    safe_page = max(1, min(int(page), total_pages))
+    return {
+        "page": safe_page,
+        "per_page": safe_per,
+        "total_items": safe_total,
+        "total_pages": total_pages,
+        "has_prev": safe_page > 1,
+        "has_next": safe_page < total_pages,
+    }
 
 
 def _get_limits() -> tuple[int, int]:
@@ -764,7 +892,7 @@ def api_notebook_bootstrap():
         try:
             _ensure_student_notebooks(conn, student_id, ctx)
             prefs = conn.execute(
-                "SELECT view_mode, sort_by, sort_dir FROM notebook_settings WHERE owner_id = ?",
+                "SELECT view_mode, sort_by, sort_dir, per_page FROM notebook_settings WHERE owner_id = ?",
                 (student_id,),
             ).fetchone()
             nb_rows = conn.execute(
@@ -812,6 +940,7 @@ def api_notebook_bootstrap():
                         "view_mode": prefs["view_mode"] if prefs else "grid",
                         "sort_by": prefs["sort_by"] if prefs else "updated_at",
                         "sort_dir": prefs["sort_dir"] if prefs else "desc",
+                        "per_page": int(prefs["per_page"] or 12) if prefs else 12,
                     },
                     "counts": {
                         "active": int((counts_row["active_items"] or 0) if counts_row else 0),
@@ -842,6 +971,8 @@ def api_notebook_browse():
     filter_starred = (request.args.get("starred") or "").strip().lower()
     sort_by = (request.args.get("sort") or "updated_at").strip().lower()
     sort_dir = "asc" if (request.args.get("dir") or "desc").strip().lower() == "asc" else "desc"
+    req_page = request.args.get("page", default=1, type=int) or 1
+    req_per_page = request.args.get("per_page", type=int)
 
     sort_col_map = {
         "name": "LOWER(title)",
@@ -985,12 +1116,44 @@ def api_notebook_browse():
             elif view == "notebooks":
                 itm_where.append("1 = 0")
 
-            limit_clause = " LIMIT 40" if view in ("home", "recent") and not search_mode and not folder_id else ""
-            itm_rows = conn.execute(
-                f"SELECT * FROM notebook_items WHERE {' AND '.join(itm_where)} ORDER BY {item_order}{limit_clause}",
+            # Pagination (items only; folders are always fully returned).
+            # Home root uses compact mode (up to 24 recent items + Show More/Less in UI).
+            # Collection views (Drive, Subject folders, Recent, Starred, Trash, Search) use server-side page/per_page.
+            pref_row = conn.execute("SELECT per_page FROM notebook_settings WHERE owner_id = ?", (student_id,)).fetchone()
+            saved_per = int(pref_row["per_page"] or 12) if pref_row else 12
+            per_page = max(6, min(48, int(req_per_page if req_per_page is not None else saved_per)))
+
+            total_row = conn.execute(
+                f"SELECT COUNT(*) AS c FROM notebook_items WHERE {' AND '.join(itm_where)}",
                 itm_params,
-            ).fetchall()
-            items = [_serialize_item(r, folder_names=folder_names, include_content=False) for r in itm_rows]
+            ).fetchone()
+            total_items = int(total_row["c"] or 0) if total_row else 0
+
+            is_home_compact = (view == "home" and not search_mode and not folder_id and not request.args.get("page"))
+            if is_home_compact:
+                home_limit = 24
+                itm_rows = conn.execute(
+                    f"SELECT * FROM notebook_items WHERE {' AND '.join(itm_where)} ORDER BY {item_order} LIMIT ?",
+                    [*itm_params, home_limit],
+                ).fetchall()
+                pagination_meta = _compute_pagination(total_items, 1, home_limit)
+                pagination_meta["total"] = total_items
+                pagination_meta["pages_total"] = pagination_meta["total_pages"]
+                pagination_meta["mode"] = "compact"
+            else:
+                pagination_meta = _compute_pagination(total_items, req_page, per_page)
+                pagination_meta["total"] = total_items
+                pagination_meta["pages_total"] = pagination_meta["total_pages"]
+                pagination_meta["mode"] = "paged"
+                offset = (pagination_meta["page"] - 1) * pagination_meta["per_page"]
+                itm_rows = conn.execute(
+                    f"SELECT * FROM notebook_items WHERE {' AND '.join(itm_where)} ORDER BY {item_order} LIMIT ? OFFSET ?",
+                    [*itm_params, pagination_meta["per_page"], offset],
+                ).fetchall()
+            items = [
+                _enrich_item_tabs(_serialize_item(r, folder_names=folder_names, include_content=False), r, include_content=False)
+                for r in itm_rows
+            ]
 
             # Build full folder tree list for Move dialog (excluding trashed)
             tree_rows = conn.execute(
@@ -1017,6 +1180,7 @@ def api_notebook_browse():
                     "breadcrumbs": breadcrumbs,
                     "folders": folders,
                     "items": items,
+                    "pagination": pagination_meta,
                     "folder_tree": folder_tree,
                     "storage": _storage_summary(conn, student_id),
                 },
@@ -1037,6 +1201,7 @@ def api_notebook_preferences():
     view_mode = body.get("view_mode")
     sort_by = body.get("sort_by")
     sort_dir = body.get("sort_dir")
+    per_page = body.get("per_page")
     now = _now_iso()
 
     with _LOCK:
@@ -1046,25 +1211,31 @@ def api_notebook_preferences():
             cur_vm = row["view_mode"] if row else "grid"
             cur_sb = row["sort_by"] if row else "updated_at"
             cur_sd = row["sort_dir"] if row else "desc"
+            cur_pp = int(row["per_page"] or 12) if row else 12
             if view_mode in ("grid", "list"):
                 cur_vm = view_mode
             if sort_by in ("updated_at", "created_at", "name", "title", "type", "size"):
                 cur_sb = sort_by
             if sort_dir in ("asc", "desc"):
                 cur_sd = sort_dir
+            if per_page is not None:
+                try:
+                    cur_pp = max(6, min(48, int(per_page)))
+                except (TypeError, ValueError):
+                    pass
 
             if row:
                 conn.execute(
-                    "UPDATE notebook_settings SET view_mode = ?, sort_by = ?, sort_dir = ?, updated_at = ? WHERE owner_id = ?",
-                    (cur_vm, cur_sb, cur_sd, now, student_id),
+                    "UPDATE notebook_settings SET view_mode = ?, sort_by = ?, sort_dir = ?, per_page = ?, updated_at = ? WHERE owner_id = ?",
+                    (cur_vm, cur_sb, cur_sd, cur_pp, now, student_id),
                 )
             else:
                 conn.execute(
-                    "INSERT INTO notebook_settings (owner_id, view_mode, sort_by, sort_dir, notebooks_seeded, updated_at) VALUES (?, ?, ?, ?, 0, ?)",
-                    (student_id, cur_vm, cur_sb, cur_sd, now),
+                    "INSERT INTO notebook_settings (owner_id, view_mode, sort_by, sort_dir, per_page, notebooks_seeded, updated_at) VALUES (?, ?, ?, ?, ?, 0, ?)",
+                    (student_id, cur_vm, cur_sb, cur_sd, cur_pp, now),
                 )
             conn.commit()
-            return jsonify({"success": True, "data": {"view_mode": cur_vm, "sort_by": cur_sb, "sort_dir": cur_sd}})
+            return jsonify({"success": True, "data": {"view_mode": cur_vm, "sort_by": cur_sb, "sort_dir": cur_sd, "per_page": cur_pp}})
         finally:
             conn.close()
 
@@ -1304,8 +1475,12 @@ def api_create_document():
     department = str(body.get("department") or "").strip()[:80]
     page_mode = "continuous" if body.get("page_mode") == "continuous" else "page"
     raw_html = body.get("content_html") or "<p><br></p>"
-    clean_html, plain_text = sanitize_notebook_html(raw_html)
-    size_bytes = len(clean_html.encode("utf-8"))
+    sanitized_tabs, active_tab_id, clean_html, plain_text, size_bytes = _sanitize_tabs_payload(
+        body.get("tabs"),
+        fallback_html=raw_html,
+        fallback_active_id=str(body.get("active_tab_id") or ""),
+    )
+    tabs_json = _nb_json.dumps(sanitized_tabs, ensure_ascii=False)
 
     with _LOCK:
         conn = _get_conn()
@@ -1334,23 +1509,24 @@ def api_create_document():
                 """
                 INSERT INTO notebook_items
                   (id, owner_id, folder_id, item_type, title, mime_type, file_ext, size_bytes, storage_key,
-                   content_html, content_text, page_mode, subject_key, department, revision, is_starred, is_trashed,
+                   content_html, content_text, tabs_json, active_tab_id, page_mode, subject_key, department, revision, is_starred, is_trashed,
                    last_opened_at, created_at, updated_at)
-                VALUES (?, ?, ?, 'document', ?, 'application/vnd.ngis-doc', 'ngdoc', ?, '', ?, ?, ?, ?, ?, 1, 0, 0, ?, ?, ?)
+                VALUES (?, ?, ?, 'document', ?, 'application/vnd.ngis-doc', 'ngdoc', ?, '', ?, ?, ?, ?, ?, ?, ?, 1, 0, 0, ?, ?, ?)
                 """,
-                (doc_id, student_id, folder_id, unique_title, size_bytes, clean_html, plain_text, page_mode, subject_key, department, now, now, now),
+                (doc_id, student_id, folder_id, unique_title, size_bytes, clean_html, plain_text, tabs_json, active_tab_id, page_mode, subject_key, department, now, now, now),
             )
             conn.execute(
                 """
-                INSERT INTO notebook_revisions (id, item_id, owner_id, revision, title, content_html, content_text, size_bytes, created_at)
-                VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?)
+                INSERT INTO notebook_revisions (id, item_id, owner_id, revision, title, content_html, content_text, tabs_json, active_tab_id, size_bytes, created_at)
+                VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (f"nb-rev-{uuid.uuid4().hex[:12]}", doc_id, student_id, unique_title, clean_html, plain_text, size_bytes, now),
+                (f"nb-rev-{uuid.uuid4().hex[:12]}", doc_id, student_id, unique_title, clean_html, plain_text, tabs_json, active_tab_id, size_bytes, now),
             )
             conn.commit()
             row = conn.execute("SELECT * FROM notebook_items WHERE id = ?", (doc_id,)).fetchone()
             folder_names = {r["id"]: r["name"] for r in conn.execute("SELECT id, name FROM notebook_folders WHERE owner_id = ?", (student_id,)).fetchall()}
-            return jsonify({"success": True, "data": _serialize_item(row, folder_names=folder_names, include_content=True)}), 201
+            resp_data = _enrich_item_tabs(_serialize_item(row, folder_names=folder_names, include_content=True), row, include_content=True)
+            return jsonify({"success": True, "data": resp_data}), 201
         finally:
             conn.close()
 
@@ -1375,7 +1551,7 @@ def api_get_item(item_id: str):
             row = conn.execute("SELECT * FROM notebook_items WHERE id = ?", (item_id,)).fetchone()
 
             folder_names = {r["id"]: r["name"] for r in conn.execute("SELECT id, name FROM notebook_folders WHERE owner_id = ?", (student_id,)).fetchall()}
-            data = _serialize_item(row, folder_names=folder_names, include_content=True)
+            data = _enrich_item_tabs(_serialize_item(row, folder_names=folder_names, include_content=True), row, include_content=True)
             data["breadcrumbs"] = _folder_breadcrumbs(conn, student_id, row["folder_id"])
             data["storage"] = _storage_summary(conn, student_id)
             return jsonify({"success": True, "data": data})
@@ -1445,12 +1621,35 @@ def api_update_item(item_id: str):
 
             clean_html = row["content_html"]
             plain_text = row["content_text"]
+            row_keys = row.keys() if hasattr(row, "keys") else ()
+            tabs_json = row["tabs_json"] if "tabs_json" in row_keys else ""
+            active_tab_id = (row["active_tab_id"] if "active_tab_id" in row_keys else "") or "tab-1"
             size_bytes = int(row["size_bytes"] or 0)
             content_changed = False
 
-            if row["item_type"] == "document" and "content_html" in body:
-                raw_html = body.get("content_html")
-                cand_html, cand_text = sanitize_notebook_html(raw_html or "")
+            if row["item_type"] == "document" and ("tabs" in body or "content_html" in body or "active_tab_id" in body):
+                existing_tabs, cur_active = _parse_item_tabs(row, include_content=True)
+                req_active = str(body.get("active_tab_id") or cur_active or "tab-1").strip()
+                if "tabs" in body and isinstance(body.get("tabs"), list) and len(body.get("tabs")) > 0:
+                    raw_tabs = body.get("tabs")
+                    fallback_h = "<p><br></p>"
+                else:
+                    raw_html = body.get("content_html") if "content_html" in body else row["content_html"]
+                    raw_tabs = []
+                    replaced = False
+                    for t in existing_tabs:
+                        if t["id"] == req_active:
+                            raw_tabs.append({"id": t["id"], "title": t["title"], "content_html": raw_html or "<p><br></p>"})
+                            replaced = True
+                        else:
+                            raw_tabs.append(t)
+                    if not replaced:
+                        raw_tabs.append({"id": req_active, "title": "Tab 1", "content_html": raw_html or "<p><br></p>"})
+                    fallback_h = raw_html or "<p><br></p>"
+
+                sanitized_tabs, next_active, cand_html, cand_text, new_size = _sanitize_tabs_payload(
+                    raw_tabs, fallback_html=fallback_h, fallback_active_id=req_active
+                )
                 # Guard against accidental empty wipe over substantive document unless explicitly allowed
                 if len(row["content_text"] or "") > 120 and len(cand_text) == 0 and not body.get("allow_empty"):
                     return jsonify({
@@ -1460,29 +1659,31 @@ def api_update_item(item_id: str):
                         }
                     }), 409
 
-                new_size = len(cand_html.encode("utf-8"))
                 quota, _ = _get_limits()
                 storage = _storage_summary(conn, student_id)
                 if storage["used_bytes"] - size_bytes + new_size > quota:
                     return jsonify({"error": {"code": "QUOTA_EXCEEDED", "message": "Storage quota exceeded."}}), 413
 
-                if cand_html != row["content_html"] or title != row["title"]:
+                next_tabs_json = _nb_json.dumps(sanitized_tabs, ensure_ascii=False)
+                if cand_html != row["content_html"] or next_tabs_json != tabs_json or title != row["title"] or next_active != active_tab_id:
                     content_changed = True
                 clean_html = cand_html
                 plain_text = cand_text
+                tabs_json = next_tabs_json
+                active_tab_id = next_active
                 size_bytes = new_size
 
             now = _now_iso()
-            next_rev = current_rev + 1 if content_changed or "content_html" in body else current_rev
+            next_rev = current_rev + 1 if content_changed or "content_html" in body or "tabs" in body else current_rev
             conn.execute(
                 """
                 UPDATE notebook_items
                 SET title = ?, folder_id = ?, subject_key = ?, department = ?, page_mode = ?,
-                    content_html = ?, content_text = ?, size_bytes = ?, is_starred = ?,
+                    content_html = ?, content_text = ?, tabs_json = ?, active_tab_id = ?, size_bytes = ?, is_starred = ?,
                     revision = ?, updated_at = ?
                 WHERE id = ? AND owner_id = ?
                 """,
-                (title, folder_id, subject_key, department, page_mode, clean_html, plain_text, size_bytes, is_starred, next_rev, now, item_id, student_id),
+                (title, folder_id, subject_key, department, page_mode, clean_html, plain_text, tabs_json, active_tab_id, size_bytes, is_starred, next_rev, now, item_id, student_id),
             )
 
             # Create meaningful revision snapshot (every explicit checkpoint or >= 45s / major length delta)
@@ -1507,10 +1708,10 @@ def api_update_item(item_id: str):
                 if should_snapshot:
                     conn.execute(
                         """
-                        INSERT INTO notebook_revisions (id, item_id, owner_id, revision, title, content_html, content_text, size_bytes, created_at)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        INSERT INTO notebook_revisions (id, item_id, owner_id, revision, title, content_html, content_text, tabs_json, active_tab_id, size_bytes, created_at)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         """,
-                        (f"nb-rev-{uuid.uuid4().hex[:12]}", item_id, student_id, next_rev, title, clean_html, plain_text, size_bytes, now),
+                        (f"nb-rev-{uuid.uuid4().hex[:12]}", item_id, student_id, next_rev, title, clean_html, plain_text, tabs_json, active_tab_id, size_bytes, now),
                     )
                     # Prune older revisions beyond retention cap
                     conn.execute(
@@ -1526,7 +1727,7 @@ def api_update_item(item_id: str):
             conn.commit()
             updated = conn.execute("SELECT * FROM notebook_items WHERE id = ?", (item_id,)).fetchone()
             folder_names = {r["id"]: r["name"] for r in conn.execute("SELECT id, name FROM notebook_folders WHERE owner_id = ?", (student_id,)).fetchall()}
-            resp_data = _serialize_item(updated, folder_names=folder_names, include_content=False)
+            resp_data = _enrich_item_tabs(_serialize_item(updated, folder_names=folder_names, include_content=False), updated, include_content=False)
             resp_data["storage"] = _storage_summary(conn, student_id)
             return jsonify({"success": True, "data": resp_data})
         finally:
@@ -1569,29 +1770,33 @@ def api_duplicate_item(item_id: str):
                 shutil.copy2(src, dst)
 
             now = _now_iso()
+            row_keys = row.keys() if hasattr(row, "keys") else ()
+            copy_tabs_json = row["tabs_json"] if "tabs_json" in row_keys else ""
+            copy_active_tab = row["active_tab_id"] if "active_tab_id" in row_keys else ""
             conn.execute(
                 """
                 INSERT INTO notebook_items
                   (id, owner_id, folder_id, item_type, title, mime_type, file_ext, size_bytes, storage_key,
-                   content_html, content_text, page_mode, subject_key, department, revision, is_starred, is_trashed,
+                   content_html, content_text, tabs_json, active_tab_id, page_mode, subject_key, department, revision, is_starred, is_trashed,
                    last_opened_at, created_at, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, 0, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, 0, ?, ?, ?)
                 """,
                 (
                     new_id, student_id, row["folder_id"], row["item_type"], copy_title, row["mime_type"],
                     row["file_ext"], size_bytes, new_storage_key, row["content_html"], row["content_text"],
-                    row["page_mode"], row["subject_key"], row["department"], now, now, now,
+                    copy_tabs_json, copy_active_tab, row["page_mode"], row["subject_key"], row["department"], now, now, now,
                 ),
             )
             if row["item_type"] == "document":
                 conn.execute(
-                    "INSERT INTO notebook_revisions (id, item_id, owner_id, revision, title, content_html, content_text, size_bytes, created_at) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?)",
-                    (f"nb-rev-{uuid.uuid4().hex[:12]}", new_id, student_id, copy_title, row["content_html"], row["content_text"], size_bytes, now),
+                    "INSERT INTO notebook_revisions (id, item_id, owner_id, revision, title, content_html, content_text, tabs_json, active_tab_id, size_bytes, created_at) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?)",
+                    (f"nb-rev-{uuid.uuid4().hex[:12]}", new_id, student_id, copy_title, row["content_html"], row["content_text"], copy_tabs_json, copy_active_tab, size_bytes, now),
                 )
             conn.commit()
             created = conn.execute("SELECT * FROM notebook_items WHERE id = ?", (new_id,)).fetchone()
             folder_names = {r["id"]: r["name"] for r in conn.execute("SELECT id, name FROM notebook_folders WHERE owner_id = ?", (student_id,)).fetchall()}
-            return jsonify({"success": True, "data": _serialize_item(created, folder_names=folder_names)}), 201
+            resp_data = _enrich_item_tabs(_serialize_item(created, folder_names=folder_names), created, include_content=False)
+            return jsonify({"success": True, "data": resp_data}), 201
         finally:
             conn.close()
 
@@ -1750,25 +1955,31 @@ def api_restore_revision(item_id: str, rev_id: str):
             now = _now_iso()
             # Snapshot current state first so restoring never silently destroys current edits
             cur_rev_num = int(item["revision"] or 1)
+            item_keys = item.keys() if hasattr(item, "keys") else ()
+            rev_keys = rev.keys() if hasattr(rev, "keys") else ()
+            cur_tabs_json = item["tabs_json"] if "tabs_json" in item_keys else ""
+            cur_active_tab = item["active_tab_id"] if "active_tab_id" in item_keys else ""
+            rev_tabs_json = rev["tabs_json"] if "tabs_json" in rev_keys else ""
+            rev_active_tab = rev["active_tab_id"] if "active_tab_id" in rev_keys else ""
             conn.execute(
                 """
-                INSERT INTO notebook_revisions (id, item_id, owner_id, revision, title, content_html, content_text, size_bytes, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO notebook_revisions (id, item_id, owner_id, revision, title, content_html, content_text, tabs_json, active_tab_id, size_bytes, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (f"nb-rev-{uuid.uuid4().hex[:12]}", item_id, student_id, cur_rev_num, item["title"], item["content_html"], item["content_text"], int(item["size_bytes"] or 0), now),
+                (f"nb-rev-{uuid.uuid4().hex[:12]}", item_id, student_id, cur_rev_num, item["title"], item["content_html"], item["content_text"], cur_tabs_json, cur_active_tab, int(item["size_bytes"] or 0), now),
             )
             new_rev_num = cur_rev_num + 1
             conn.execute(
                 """
                 UPDATE notebook_items
-                SET title = ?, content_html = ?, content_text = ?, size_bytes = ?, revision = ?, updated_at = ?
+                SET title = ?, content_html = ?, content_text = ?, tabs_json = ?, active_tab_id = ?, size_bytes = ?, revision = ?, updated_at = ?
                 WHERE id = ? AND owner_id = ?
                 """,
-                (rev["title"], rev["content_html"], rev["content_text"], int(rev["size_bytes"] or 0), new_rev_num, now, item_id, student_id),
+                (rev["title"], rev["content_html"], rev["content_text"], rev_tabs_json, rev_active_tab, int(rev["size_bytes"] or 0), new_rev_num, now, item_id, student_id),
             )
             conn.commit()
             updated = conn.execute("SELECT * FROM notebook_items WHERE id = ?", (item_id,)).fetchone()
-            return jsonify({"success": True, "data": _serialize_item(updated, include_content=True)})
+            return jsonify({"success": True, "data": _enrich_item_tabs(_serialize_item(updated, include_content=True), updated, include_content=True)})
         finally:
             conn.close()
 
@@ -2257,8 +2468,24 @@ def api_export_document(item_id: str):
             if not row or row["item_type"] != "document":
                 return jsonify({"error": {"code": "NOT_FOUND", "message": "Native document not found."}}), 404
             title = row["title"] or "Document"
-            body_html = _inline_private_images_for_pdf(conn, student_id, row["content_html"] or "<p></p>")
-            plain_text = row["content_text"] or ""
+            tab_id_param = (request.args.get("tab_id") or "").strip()
+            tabs, _ = _parse_item_tabs(row, include_content=True)
+            if tab_id_param:
+                matched = [t for t in tabs if t["id"] == tab_id_param]
+                if matched:
+                    tabs = matched
+            if len(tabs) > 1:
+                stitched_html = "\n<hr>\n".join(
+                    f'<section class="nb-export-tab"><h2>{html.escape(t["title"])}</h2>\n{t["content_html"] or "<p></p>"}</section>'
+                    for t in tabs
+                )
+                plain_text = "\n\n".join(
+                    f"## {t['title']}\n{t.get('content_text', '')}" for t in tabs
+                ).strip()
+            else:
+                stitched_html = (tabs[0].get("content_html") if tabs else row["content_html"]) or "<p></p>"
+                plain_text = (tabs[0].get("content_text") if tabs else row["content_text"]) or ""
+            body_html = _inline_private_images_for_pdf(conn, student_id, stitched_html)
         finally:
             conn.close()
 

@@ -16,11 +16,82 @@
     filterType: "",
     filterSubject: "",
     filterDate: "",
+    page: 1,              // server-side pagination page (paginated collections)
+    perPage: 12,          // items per page (configurable, synced with backend prefs)
+    pagination: null,     // { page, per_page, total, pages_total } from backend
+    expanded: {},         // Show More expansion state per section key
     bootstrap: null,
     browse: null,
     selectedId: null,
     uploads: []           // active upload tasks { id, name, progress, status, xhr, retryFn }
   };
+
+  var SHOWMORE_INITIAL_ROWS = 2;   // complete rows revealed initially per section
+  var SHOWMORE_LIST_INITIAL = 10;  // initial rows in list (table) view
+  var _progressEl = null;
+  var _progressTimer = null;
+  var _gridResizeObserver = null;
+  var _resizeRaf = 0;
+
+  /* ── Top Navigation Progress Bar (uses global NGISProgress when mounted) */
+  function startTopProgress() {
+    if (window.NGISProgress && typeof window.NGISProgress.start === "function") {
+      window.NGISProgress.start();
+      return;
+    }
+    if (!_progressEl) {
+      _progressEl = document.createElement("div");
+      _progressEl.className = "nb-top-progress";
+      document.body.appendChild(_progressEl);
+    }
+    clearTimeout(_progressTimer);
+    _progressEl.classList.remove("done");
+    _progressEl.classList.add("active");
+  }
+
+  function stopTopProgress() {
+    if (window.NGISProgress && typeof window.NGISProgress.complete === "function") {
+      window.NGISProgress.complete();
+      return;
+    }
+    if (!_progressEl) return;
+    _progressEl.classList.add("done");
+    _progressTimer = setTimeout(function () {
+      _progressEl.classList.remove("active", "done");
+    }, 320);
+  }
+
+  function isHomeRoot() {
+    return state.view === "home" && !state.folderId && !state.q &&
+      !state.filterType && !state.filterSubject && !state.filterDate;
+  }
+
+  function isNotebooksRoot() {
+    return state.view === "notebooks" && !state.folderId && !state.q;
+  }
+
+  // Compact homepage sections use Show More/Show Less; larger collections
+  // (drive folders, trash, starred, recent, search) use server pagination.
+  function usesPagination() {
+    return !isHomeRoot() && !isNotebooksRoot();
+  }
+
+  function resetPagination() {
+    state.page = 1;
+    state.expanded = {};
+  }
+
+  function skeletonHtml() {
+    var cards = "";
+    for (var i = 0; i < 8; i++) cards += '<div class="nb-skel-card"></div>';
+    return (
+      '<div class="nb-skel-wrap" aria-hidden="true">' +
+        '<div class="nb-skel-row"></div>' +
+        '<div class="nb-skel-row short"></div>' +
+        '<div class="nb-skel-grid">' + cards + "</div>" +
+      "</div>"
+    );
+  }
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -191,6 +262,7 @@
         state.viewMode = res.data.preferences.view_mode || "grid";
         state.sortBy = res.data.preferences.sort_by || "updated_at";
         state.sortDir = res.data.preferences.sort_dir || "desc";
+        state.perPage = Number(res.data.preferences.per_page || 12) || 12;
         state._prefsLoaded = true;
       }
     }
@@ -259,23 +331,34 @@
     }
   }
 
-  async function refreshDrive() {
-    await loadBootstrap();
-    var p = new URLSearchParams();
-    p.set("view", state.view);
-    if (state.folderId) p.set("folder_id", state.folderId);
-    if (state.q) p.set("q", state.q);
-    if (state.filterType) p.set("type", state.filterType);
-    if (state.filterSubject) p.set("subject", state.filterSubject);
-    if (state.filterDate) p.set("date_range", state.filterDate);
-    if (state.view === "starred") p.set("starred", "1");
-    p.set("sort", state.sortBy);
-    p.set("dir", state.sortDir);
-
+  async function refreshDrive(opts) {
     var container = document.getElementById("nbBrowseContent");
+    // Skeleton only when there is nothing meaningful to keep visible
+    // (first load or an explicit view switch), not on every filter keystroke.
+    if (container && (opts && opts.skeleton)) {
+      container.innerHTML = skeletonHtml();
+    }
+    startTopProgress();
     try {
+      await loadBootstrap();
+      var p = new URLSearchParams();
+      p.set("view", state.view);
+      if (state.folderId) p.set("folder_id", state.folderId);
+      if (state.q) p.set("q", state.q);
+      if (state.filterType) p.set("type", state.filterType);
+      if (state.filterSubject) p.set("subject", state.filterSubject);
+      if (state.filterDate) p.set("date_range", state.filterDate);
+      if (state.view === "starred") p.set("starred", "1");
+      p.set("sort", state.sortBy);
+      p.set("dir", state.sortDir);
+      if (usesPagination()) {
+        p.set("page", String(state.page));
+        p.set("per_page", String(state.perPage));
+      }
+
       var res = await api("/api/notebook/browse?" + p.toString());
       state.browse = res.data;
+      state.pagination = (res.data && res.data.pagination) || null;
       renderBreadcrumbs();
       renderBrowseView();
     } catch (err) {
@@ -289,6 +372,8 @@
         var rb = container.querySelector("#nbRetryLoadBtn");
         if (rb) rb.addEventListener("click", refreshDrive);
       }
+    } finally {
+      stopTopProgress();
     }
   }
 
@@ -335,42 +420,42 @@
 
     var folders = state.browse.folders || [];
     var items = state.browse.items || [];
-    var isHome = state.view === "home" && !state.folderId && !state.q && !state.filterType && !state.filterSubject && !state.filterDate;
+    var isHome = isHomeRoot();
     var notebooks = (state.bootstrap && state.bootstrap.notebooks) || [];
     var html = "";
 
     if (isHome && notebooks.length) {
       html +=
-        '<section class="nb-sec">' +
+        '<section class="nb-sec" data-nbsec="notebooks">' +
           '<div class="nb-sec-head">' +
             '<h2 class="nb-sec-title">Subject Notebooks</h2>' +
-            '<span class="nb-sec-meta">' + notebooks.length + ' notebooks synced with your enrollment</span>' +
+            '<span class="nb-sec-meta" data-nbsec-meta>' + notebooks.length + ' notebooks synced with your enrollment</span>' +
           "</div>" +
-          '<div class="nb-notebooks-grid">' +
+          '<div class="nb-notebooks-grid" data-nbsec-grid>' +
             notebooks.map(renderNotebookCard).join("") +
           "</div>" +
         "</section>";
     } else if (state.view === "notebooks" && !state.folderId) {
       if (folders.length) {
         html +=
-          '<section class="nb-sec">' +
+          '<section class="nb-sec" data-nbsec="notebookpages">' +
             '<div class="nb-sec-head">' +
               '<h2 class="nb-sec-title">Subject &amp; Personal Notebooks</h2>' +
-              '<span class="nb-sec-meta">' + folders.length + " notebooks</span>" +
+              '<span class="nb-sec-meta" data-nbsec-meta>' + folders.length + " notebooks</span>" +
             "</div>" +
-            '<div class="nb-notebooks-grid">' +
+            '<div class="nb-notebooks-grid" data-nbsec-grid>' +
               folders.map(renderNotebookCard).join("") +
             "</div>" +
           "</section>";
       }
     } else if (folders.length) {
       html +=
-        '<section class="nb-sec">' +
+        '<section class="nb-sec" data-nbsec="folders">' +
           '<div class="nb-sec-head">' +
             '<h2 class="nb-sec-title">Folders</h2>' +
-            '<span class="nb-sec-meta">' + folders.length + "</span>" +
+            '<span class="nb-sec-meta" data-nbsec-meta>' + folders.length + "</span>" +
           "</div>" +
-          '<div class="nb-folders-grid">' +
+          '<div class="nb-folders-grid" data-nbsec-grid>' +
             folders.map(renderFolderCard).join("") +
           "</div>" +
         "</section>";
@@ -380,13 +465,16 @@
     var showItemsSection = state.view !== "notebooks" || Boolean(state.folderId) || Boolean(state.q);
     if (showItemsSection && items.length) {
       var titleLbl = isHome ? "Recent & Saved Files" : (state.view === "trash" ? "Deleted Items" : "Files & Documents");
+      var totalLbl = state.pagination ? state.pagination.total : items.length;
       html +=
-        '<section class="nb-sec">' +
+        '<section class="nb-sec" data-nbsec="files">' +
           '<div class="nb-sec-head">' +
             '<h2 class="nb-sec-title">' + titleLbl + "</h2>" +
-            '<span class="nb-sec-meta">' + items.length + " items</span>" +
+            '<span class="nb-sec-meta" data-nbsec-meta>' + totalLbl + (totalLbl === 1 ? " item" : " items") + "</span>" +
           "</div>" +
-          (state.viewMode === "list" ? renderItemsList(items) : '<div class="nb-files-grid">' + items.map(renderFileCard).join("") + "</div>") +
+          (state.viewMode === "list"
+            ? renderItemsList(items)
+            : '<div class="nb-files-grid" data-nbsec-grid>' + items.map(renderFileCard).join("") + "</div>") +
         "</section>";
     }
 
@@ -407,9 +495,198 @@
         "</div>";
     }
 
+    // Server-side pagination footer (large collections only; never mixed with Show More/Less)
+    if (usesPagination() && state.pagination && Number(state.pagination.total || 0) > 0) {
+      html += renderPaginationHtml(state.pagination);
+    }
+
     root.innerHTML = html;
     if (window.NGIS && typeof window.NGIS.hydrate === "function") window.NGIS.hydrate(root);
     bindWorkspaceItems();
+    applyShowMore();
+    bindPagination();
+    observeGridResize();
+  }
+
+  function observeGridResize() {
+    var root = document.getElementById("nbBrowseContent");
+    if (!root || _gridResizeObserver || typeof ResizeObserver !== "function") return;
+    _gridResizeObserver = new ResizeObserver(function () {
+      if (usesPagination()) return;
+      cancelAnimationFrame(_resizeRaf);
+      _resizeRaf = requestAnimationFrame(function () {
+        applyShowMore();
+      });
+    });
+    _gridResizeObserver.observe(root);
+  }
+
+  /* ── Show More / Show Less (compact homepage sections) ───────────────── */
+  function gridColumns(el) {
+    if (!el) return 4;
+    try {
+      var cols = getComputedStyle(el).gridTemplateColumns.split(" ").filter(Boolean).length;
+      return cols > 0 ? cols : 4;
+    } catch (_) { return 4; }
+  }
+
+  function applyShowMore() {
+    var root = document.getElementById("nbBrowseContent");
+    if (!root) return;
+    var pagedView = usesPagination();
+
+    root.querySelectorAll("[data-nbsec]").forEach(function (sec) {
+      var key = sec.getAttribute("data-nbsec");
+      // Remove any control bar left by a previous pass so re-runs never stack duplicates
+      sec.querySelectorAll(".nb-showmore-bar").forEach(function (old) { old.remove(); });
+      // Never mix pagination and Show More/Show Less in the files collection on paginated views
+      if (pagedView && key === "files") return;
+      var grid = sec.querySelector("[data-nbsec-grid]");
+      var table = sec.querySelector(".nb-list-table tbody");
+      var metaEl = sec.querySelector("[data-nbsec-meta]");
+      var isList = Boolean(table);
+      var children = isList
+        ? Array.prototype.slice.call(table.children)
+        : (grid ? Array.prototype.slice.call(grid.children) : []);
+      var total = children.length;
+      if (!total) return;
+
+      var perRow = isList ? SHOWMORE_LIST_INITIAL : Math.max(1, gridColumns(grid));
+      var visible = state.expanded[key] ? total : Math.min(total, perRow * SHOWMORE_INITIAL_ROWS);
+
+      // Collapse beyond the initial rows (or expand everything if remembered)
+      children.forEach(function (child, idx) {
+        var hidden = idx >= visible;
+        child.classList.toggle("nb-sm-hidden", hidden);
+        if (!hidden && !isList) child.classList.add("nb-sm-reveal");
+      });
+
+      // Real visible/total counts
+      if (metaEl) {
+        if (visible < total) {
+          var baseLabel = metaEl.getAttribute("data-base-label");
+          if (!baseLabel) {
+            baseLabel = metaEl.textContent;
+            metaEl.setAttribute("data-base-label", baseLabel);
+          }
+          metaEl.textContent = "Showing " + visible + " of " + total;
+        } else if (metaEl.getAttribute("data-base-label")) {
+          metaEl.textContent = metaEl.getAttribute("data-base-label");
+        }
+      }
+
+      // Controls only when content does not already fit
+      if (total <= visible && !state.expanded[key]) return;
+
+      var bar = document.createElement("div");
+      bar.className = "nb-showmore-bar";
+      var hiddenCount = total - visible;
+      var moreBtn = document.createElement("button");
+      moreBtn.type = "button";
+      moreBtn.className = "nb-showmore-btn" + (state.expanded[key] ? " is-expanded" : "");
+      moreBtn.setAttribute("aria-expanded", state.expanded[key] ? "true" : "false");
+      moreBtn.innerHTML =
+        '<span class="nb-sm-label">' +
+          (state.expanded[key]
+            ? "Show Less"
+            : "Show More (" + hiddenCount + " more of " + total + ")") +
+        "</span>" +
+        '<span data-ngis-icon="' + (state.expanded[key] ? "chevronUp" : "chevronDown") + '"></span>';
+      moreBtn.addEventListener("click", function () {
+        state.expanded[key] = !state.expanded[key];
+        // Collapse back to the anchor position without scroll jumps
+        if (!state.expanded[key]) {
+          var anchor = children[Math.min(perRow * SHOWMORE_INITIAL_ROWS, total) - 1];
+          var secTop = sec.getBoundingClientRect().top;
+          var anchorVisible = anchor && anchor.getBoundingClientRect().bottom > secTop;
+          applyShowMore();
+          if (anchorVisible && sec.getBoundingClientRect().top < 0) {
+            sec.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        } else {
+          applyShowMore();
+        }
+        if (window.NGIS && typeof window.NGIS.hydrate === "function") window.NGIS.hydrate(sec);
+      });
+      bar.appendChild(moreBtn);
+      (isList ? table.parentElement.parentElement : grid).insertAdjacentElement("afterend", bar);
+    });
+
+    if (window.NGIS && typeof window.NGIS.hydrate === "function") window.NGIS.hydrate(root);
+  }
+
+  /* ── Pagination Footer (large collections) ───────────────────────────── */
+  function renderPaginationHtml(pg) {
+    function pageBtn(label, target, extraCls, disabled, ariaLabel) {
+      return '<button type="button" class="nb-page-btn ' + extraCls + '" data-goto-page="' + target + '"' +
+        (disabled ? " disabled" : "") + ' aria-label="' + esc(ariaLabel) + '">' + label + "</button>";
+    }
+    var start = Math.max(1, pg.page - 2);
+    var end = Math.min(pg.pages_total, start + 4);
+    start = Math.max(1, end - 4);
+    var numbers = "";
+    if (start > 1) {
+      numbers += pageBtn("1", 1, "", false, "Go to page 1");
+      if (start > 2) numbers += '<span class="nb-page-ellipsis">&hellip;</span>';
+    }
+    for (var p = start; p <= end; p++) {
+      numbers += pageBtn(String(p), p, p === pg.page ? " current" : "", false, "Go to page " + p);
+    }
+    if (end < pg.pages_total) {
+      if (end < pg.pages_total - 1) numbers += '<span class="nb-page-ellipsis">&hellip;</span>';
+      numbers += pageBtn(String(pg.pages_total), pg.pages_total, "", false, "Go to page " + pg.pages_total);
+    }
+
+    var from = pg.total === 0 ? 0 : (pg.page - 1) * pg.per_page + 1;
+    var to = Math.min(pg.page * pg.per_page, pg.total);
+    var perOpts = [6, 12, 24, 36, 48].map(function (n) {
+      return '<option value="' + n + '"' + (n === pg.per_page ? " selected" : "") + ">" + n + " / page</option>";
+    }).join("");
+
+    return (
+      '<nav class="nb-pagination" role="navigation" aria-label="Documents pagination">' +
+        '<span class="nb-page-info">Showing ' + from + "&ndash;" + to + " of " + pg.total + (pg.total === 1 ? " document" : " documents") + ' · Page ' + pg.page + " of " + pg.pages_total + "</span>" +
+        '<div class="nb-page-controls">' +
+          '<select class="nb-select nb-perpage-select" aria-label="Items per page">' + perOpts + "</select>" +
+          pageBtn(iconHtml("back") + '<span>Previous</span>', pg.page - 1, " nav-text", pg.page <= 1, "Previous page") +
+          numbers +
+          pageBtn('<span>Next</span>' + iconHtml("back"), pg.page + 1, " nav-text flip", pg.page >= pg.pages_total, "Next page") +
+        "</div>" +
+      "</nav>"
+    );
+  }
+
+  function bindPagination() {
+    var root = document.getElementById("nbBrowseContent");
+    if (!root) return;
+    var nav = root.querySelector(".nb-pagination");
+    if (!nav) return;
+
+    nav.querySelectorAll("[data-goto-page]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var target = Number(btn.getAttribute("data-goto-page"));
+        if (!target || target === state.page) return;
+        goToPage(target);
+      });
+    });
+    var perSel = nav.querySelector(".nb-perpage-select");
+    if (perSel) {
+      perSel.addEventListener("change", async function () {
+        state.perPage = Number(perSel.value) || 12;
+        goToPage(1);
+        try { await api("/api/notebook/preferences", { method: "PATCH", body: JSON.stringify({ per_page: state.perPage }) }); } catch (_) {}
+      });
+    }
+  }
+
+  function goToPage(page) {
+    state.page = Math.max(1, page);
+    var main = document.querySelector(".nb-main");
+    if (main) {
+      var top = main.getBoundingClientRect().top;
+      if (top < -40) main.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    refreshDrive({ skeleton: false });
   }
 
   function renderNotebookCard(nb) {
@@ -526,6 +803,7 @@
         state.folderId = fid;
         if (state.view === "home") state.view = "drive";
         syncRailHighlight();
+        resetPagination();
         refreshDrive();
       });
       el.addEventListener("contextmenu", function (e) {
@@ -643,7 +921,7 @@
       entries.push("---");
       entries.push({ idx: idx++, label: "Delete Permanently", icon: "delete", danger: true, run: function () { permanentDeleteFolder(f); } });
     } else {
-      entries.push({ idx: idx++, label: "Open", icon: "folder", run: function () { state.folderId = f.id; if (state.view === "home") state.view = "drive"; syncRailHighlight(); refreshDrive(); } });
+      entries.push({ idx: idx++, label: "Open", icon: "folder", run: function () { state.folderId = f.id; if (state.view === "home") state.view = "drive"; syncRailHighlight(); resetPagination(); refreshDrive(); } });
       entries.push({ idx: idx++, label: "Rename", icon: "edit", run: function () { renameFolderModal(f); } });
       entries.push({ idx: idx++, label: "Move to Folder", icon: "folder", run: function () { moveDialog("folder", f); } });
       entries.push({ idx: idx++, label: f.is_starred ? "Remove Star" : "Add to Starred", icon: "star", run: function () { toggleStarFolder(f); } });
@@ -1224,7 +1502,8 @@
         state.folderId = null;
         syncRailHighlight();
         closeMobileDrawer();
-        refreshDrive();
+        resetPagination();
+        refreshDrive({ skeleton: true });
       });
     });
 
@@ -1245,22 +1524,27 @@
       state.q = sInp.value.trim();
       sClr.classList.toggle("hidden", !state.q);
       clearTimeout(searchTimer);
-      searchTimer = setTimeout(refreshDrive, 240);
+      searchTimer = setTimeout(function () {
+        resetPagination();
+        refreshDrive();
+      }, 240);
     });
     sClr.addEventListener("click", function () {
       sInp.value = "";
       state.q = "";
       sClr.classList.add("hidden");
+      resetPagination();
       refreshDrive();
     });
 
-    document.getElementById("nbFilterType").addEventListener("change", function (e) { state.filterType = e.target.value; refreshDrive(); });
-    document.getElementById("nbFilterSubject").addEventListener("change", function (e) { state.filterSubject = e.target.value; refreshDrive(); });
-    document.getElementById("nbFilterDate").addEventListener("change", function (e) { state.filterDate = e.target.value; refreshDrive(); });
+    document.getElementById("nbFilterType").addEventListener("change", function (e) { state.filterType = e.target.value; resetPagination(); refreshDrive(); });
+    document.getElementById("nbFilterSubject").addEventListener("change", function (e) { state.filterSubject = e.target.value; resetPagination(); refreshDrive(); });
+    document.getElementById("nbFilterDate").addEventListener("change", function (e) { state.filterDate = e.target.value; resetPagination(); refreshDrive(); });
     document.getElementById("nbSortBy").addEventListener("change", async function (e) {
       var parts = e.target.value.split(":");
       state.sortBy = parts[0] || "updated_at";
       state.sortDir = parts[1] || "desc";
+      resetPagination();
       refreshDrive();
       try { await api("/api/notebook/preferences", { method: "PATCH", body: JSON.stringify({ sort_by: state.sortBy, sort_dir: state.sortDir }) }); } catch (_) {}
     });
@@ -1274,9 +1558,11 @@
       var cidBtn = e.target.closest("[data-crumb-id]");
       if (rootBtn) {
         state.folderId = null;
+        resetPagination();
         refreshDrive();
       } else if (cidBtn) {
         state.folderId = cidBtn.getAttribute("data-crumb-id");
+        resetPagination();
         refreshDrive();
       }
     });
@@ -1317,7 +1603,7 @@
       syncRailHighlight();
     }
 
-    await refreshDrive();
+    await refreshDrive({ skeleton: true });
 
     if (itemParam) {
       openItemAction(itemParam);

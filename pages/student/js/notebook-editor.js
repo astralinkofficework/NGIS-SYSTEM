@@ -21,7 +21,11 @@
     fullscreen: false,
     undoStack: [],
     redoStack: [],
-    blobUrls: []
+    blobUrls: [],
+    tabs: [],
+    activeTabId: null,
+    sectionTabs: [],
+    activeSectionTabId: "tab-1"
   };
 
   function el(id) { return document.getElementById(id); }
@@ -745,6 +749,7 @@
     saveLocalDraft();
     refreshOutline();
     syncToolbarState();
+    updateStatusBar();
 
     if (!navigator.onLine) {
       setSaveStatus("Offline — changes pending", true);
@@ -769,12 +774,20 @@
 
     ed.isSaving = true;
     setSaveStatus("Saving...", false);
+    if (forceCheckpoint && window.NGISProgress && typeof window.NGISProgress.start === "function") {
+      window.NGISProgress.start();
+    }
+    syncActiveSectionTabHtml();
     var docId = ed.doc.id;
     var titleVal = (el("nbDocTitleInput").value || "").trim() || "Untitled Document";
     var htmlVal = serializeEditorHtml();
     var payload = {
       title: titleVal,
       content_html: htmlVal,
+      tabs: ed.sectionTabs.map(function (t) {
+        return { id: t.id, title: t.title, content_html: t.content_html || "<p><br></p>" };
+      }),
+      active_tab_id: ed.activeSectionTabId || "tab-1",
       page_mode: el("nbDocSurface").classList.contains("continuous-mode") ? "continuous" : "page",
       expected_revision: ed.doc.revision,
       create_checkpoint: Boolean(forceCheckpoint)
@@ -803,6 +816,9 @@
       }
     } finally {
       ed.isSaving = false;
+      if (forceCheckpoint && window.NGISProgress && typeof window.NGISProgress.complete === "function") {
+        window.NGISProgress.complete();
+      }
       if (ed.pendingResave) {
         ed.pendingResave = false;
         saveDocument(false);
@@ -938,6 +954,252 @@
     });
   }
 
+  /* ── Functional Zoom (toolbar select + menu actions stay in sync) ────── */
+  var ZOOM_STEPS = [0.75, 0.9, 1, 1.15, 1.25, 1.5];
+
+  function updateOutlineVisibility(open) {
+    ed.outlineOpen = Boolean(open);
+    var panel = el("nbOutlinePanel");
+    var scrim = el("nbOutlineScrim");
+    var showScrim = Boolean(ed.outlineOpen && window.innerWidth <= 900);
+    if (panel) panel.classList.toggle("hidden", !ed.outlineOpen);
+    if (scrim) {
+      scrim.hidden = !showScrim;
+      scrim.classList.toggle("open", showScrim);
+    }
+  }
+
+  function syncPageModeUi() {
+    var surface = el("nbDocSurface");
+    var stage = el("nbCanvasStage");
+    var ruler = el("nbCanvasRuler");
+    var btn = el("nbPageModeBtn");
+    var lbl = el("nbPageModeLabel");
+    var isCont = Boolean(surface && surface.classList.contains("continuous-mode"));
+    if (stage) stage.classList.toggle("continuous-mode", isCont);
+    if (ruler) ruler.hidden = isCont;
+    if (btn) btn.classList.toggle("active", !isCont);
+    if (lbl) lbl.textContent = isCont ? "Continuous" : "Page";
+    updateStatusBar();
+  }
+
+  function updateStatusBar() {
+    var surface = el("nbDocSurface");
+    var txt = surface ? (surface.innerText || "").trim() : "";
+    var words = txt ? txt.split(/\s+/).filter(Boolean).length : 0;
+    var activeTab = ed.sectionTabs.find(function (t) { return t.id === ed.activeSectionTabId; });
+    var tabEl = el("nbStatusTabName");
+    var wordEl = el("nbStatusWords");
+    var modeEl = el("nbStatusMode");
+    var zoomEl = el("nbStatusZoom");
+    if (tabEl) tabEl.textContent = activeTab ? activeTab.title : "Tab 1";
+    if (wordEl) wordEl.textContent = words + (words === 1 ? " word" : " words");
+    if (modeEl) modeEl.textContent = surface && surface.classList.contains("continuous-mode") ? "Continuous Notes" : "A4 Page";
+    if (zoomEl) zoomEl.textContent = Math.round((ed.zoom || 1) * 100) + "%";
+  }
+
+  function setZoom(z) {
+    var stage = el("nbCanvasStage") || el("nbDocSurface");
+    if (!stage) return;
+    ed.zoom = Math.max(0.75, Math.min(1.5, Number(z) || 1));
+    stage.style.zoom = ed.zoom;
+    var sel = el("nbZoomSelect");
+    if (sel) {
+      var closest = ZOOM_STEPS.reduce(function (a, b) {
+        return Math.abs(b - ed.zoom) < Math.abs(a - ed.zoom) ? b : a;
+      });
+      sel.value = String(closest);
+    }
+    updateStatusBar();
+  }
+
+  /* ── In-Document Section Tabs (Google Docs style left sidebar) ───────── */
+  function syncActiveSectionTabHtml() {
+    if (!ed.sectionTabs.length) return;
+    var htmlNow = serializeEditorHtml();
+    var target = ed.sectionTabs.find(function (t) { return t.id === ed.activeSectionTabId; }) || ed.sectionTabs[0];
+    if (target) {
+      target.content_html = htmlNow;
+      ed.activeSectionTabId = target.id;
+    }
+  }
+
+  function renderSectionTabs() {
+    var box = el("nbSectionTabsList");
+    if (!box) return;
+    var docSvg = (window.NGIS && typeof window.NGIS.icon === "function") ? window.NGIS.icon("documents") : "";
+    var moreSvg = (window.NGIS && typeof window.NGIS.icon === "function") ? window.NGIS.icon("more") : "&vellip;";
+    box.innerHTML = ed.sectionTabs.map(function (t) {
+      var isAct = t.id === ed.activeSectionTabId;
+      return (
+        '<div class="nb-section-tab-row' + (isAct ? " active" : "") + '" data-sec-tab="' + esc(t.id) + '" role="tab" tabindex="0" aria-selected="' + (isAct ? "true" : "false") + '">' +
+          '<span class="nb-sec-tab-icon">' + docSvg + "</span>" +
+          '<span class="nb-sec-tab-title">' + esc(t.title) + "</span>" +
+          '<button type="button" class="nb-sec-tab-more" data-sec-tab-menu="' + esc(t.id) + '" aria-label="Tab options">' + moreSvg + "</button>" +
+        "</div>"
+      );
+    }).join("");
+  }
+
+  async function switchSectionTab(tabId) {
+    if (!tabId || tabId === ed.activeSectionTabId) return;
+    syncActiveSectionTabHtml();
+    var nextTab = ed.sectionTabs.find(function (t) { return t.id === tabId; });
+    if (!nextTab) return;
+    ed.activeSectionTabId = nextTab.id;
+    var surface = el("nbDocSurface");
+    revokeBlobUrls();
+    surface.innerHTML = nextTab.content_html || "<p><br></p>";
+    ed.undoStack = [surface.innerHTML];
+    ed.redoStack = [];
+    renderSectionTabs();
+    await hydratePrivateImages();
+    refreshOutline();
+    updateStatusBar();
+    saveDocument(false);
+  }
+
+  function addSectionTab() {
+    syncActiveSectionTabHtml();
+    var idx = ed.sectionTabs.length + 1;
+    var candidateId = "tab-" + Date.now().toString(36).slice(-4) + "-" + idx;
+    var newTab = {
+      id: candidateId,
+      title: "Tab " + idx,
+      content_html: "<p><br></p>"
+    };
+    ed.sectionTabs.push(newTab);
+    ed.activeSectionTabId = newTab.id;
+    var surface = el("nbDocSurface");
+    revokeBlobUrls();
+    surface.innerHTML = "<p><br></p>";
+    ed.undoStack = [surface.innerHTML];
+    ed.redoStack = [];
+    renderSectionTabs();
+    refreshOutline();
+    updateStatusBar();
+    saveDocument(true);
+    setTimeout(function () { surface.focus(); }, 30);
+  }
+
+  function openSectionTabMenuModal(tabId) {
+    var tab = ed.sectionTabs.find(function (t) { return t.id === tabId; });
+    if (!tab) return;
+    var canDelete = ed.sectionTabs.length > 1;
+    window.NGISNotebookDrive.openModal({
+      title: "Tab Options — " + tab.title,
+      confirmLabel: "Save Name",
+      renderBody: function (body, closeFn) {
+        body.innerHTML =
+          '<div><label class="nb-field-label" for="nbSecTabTitleInp">Tab name</label>' +
+          '<input type="text" id="nbSecTabTitleInp" class="nb-input" maxlength="80" value="' + esc(tab.title) + '"></div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:4px;">' +
+            '<button type="button" class="btn btn-secondary btn-sm" id="nbSecTabDupBtn">Duplicate tab</button>' +
+            (canDelete ? '<button type="button" class="btn btn-danger btn-sm" id="nbSecTabDelBtn">Delete tab</button>' : "") +
+          "</div>";
+
+        body.querySelector("#nbSecTabDupBtn").addEventListener("click", function () {
+          syncActiveSectionTabHtml();
+          var copy = {
+            id: "tab-" + Date.now().toString(36).slice(-4),
+            title: (tab.title + " Copy").slice(0, 80),
+            content_html: tab.content_html || "<p><br></p>"
+          };
+          ed.sectionTabs.push(copy);
+          renderSectionTabs();
+          saveDocument(true);
+          closeFn();
+          switchSectionTab(copy.id);
+        });
+
+        var delBtn = body.querySelector("#nbSecTabDelBtn");
+        if (delBtn) {
+          delBtn.addEventListener("click", function () {
+            if (ed.sectionTabs.length <= 1) return;
+            var remIdx = ed.sectionTabs.findIndex(function (x) { return x.id === tab.id; });
+            ed.sectionTabs = ed.sectionTabs.filter(function (x) { return x.id !== tab.id; });
+            if (ed.activeSectionTabId === tab.id) {
+              var fallback = ed.sectionTabs[Math.max(0, remIdx - 1)] || ed.sectionTabs[0];
+              ed.activeSectionTabId = fallback.id;
+              el("nbDocSurface").innerHTML = fallback.content_html || "<p><br></p>";
+              refreshOutline();
+            }
+            renderSectionTabs();
+            updateStatusBar();
+            saveDocument(true);
+            closeFn();
+          });
+        }
+      },
+      onConfirm: function (body) {
+        var nextName = (body.querySelector("#nbSecTabTitleInp").value || "").trim().slice(0, 80);
+        if (!nextName) return false;
+        tab.title = nextName;
+        renderSectionTabs();
+        updateStatusBar();
+        saveDocument(true);
+      }
+    });
+  }
+
+  /* ── Document Tabs (switch between open documents without a reload) ──── */
+  function upsertTab(docId, title) {
+    var existing = null;
+    for (var i = 0; i < ed.tabs.length; i++) {
+      if (ed.tabs[i].id === docId) { existing = ed.tabs[i]; break; }
+    }
+    if (existing) {
+      existing.title = title || existing.title;
+    } else {
+      ed.tabs.push({ id: docId, title: title || "Untitled Document" });
+    }
+    ed.activeTabId = docId;
+    renderTabs();
+  }
+
+  function renderTabs() {
+    var bar = el("nbDocTabs");
+    if (!bar) return;
+    bar.hidden = ed.tabs.length <= 1;
+    bar.innerHTML = ed.tabs.map(function (t) {
+      var active = t.id === ed.activeTabId;
+      return (
+        '<div class="nb-doc-tab' + (active ? " active" : "") + '" data-tab-id="' + esc(t.id) + '" role="tab" tabindex="0" aria-selected="' + (active ? "true" : "false") + '" title="' + esc(t.title) + '">' +
+          '<span class="nb-doc-tab-label">' + esc(t.title) + "</span>" +
+          '<button type="button" class="nb-doc-tab-close" data-tab-close="' + esc(t.id) + '" aria-label="Close tab">&times;</button>' +
+        "</div>"
+      );
+    }).join("");
+  }
+
+  async function switchTab(docId) {
+    if (docId === ed.activeTabId || !ed.isOpen) return;
+    if (ed.dirty) {
+      clearTimeout(ed.saveTimer);
+      await saveDocument(false);
+    }
+    await openDocument(docId, { keepTabs: true });
+  }
+
+  async function closeTab(docId) {
+    var idx = -1;
+    for (var i = 0; i < ed.tabs.length; i++) {
+      if (ed.tabs[i].id === docId) { idx = i; break; }
+    }
+    if (idx === -1) return;
+    ed.tabs.splice(idx, 1);
+    if (ed.activeTabId === docId) {
+      if (ed.tabs.length) {
+        var next = ed.tabs[Math.max(0, idx - 1)];
+        await openDocument(next.id, { keepTabs: true });
+      } else {
+        await closeEditor();
+      }
+    } else {
+      renderTabs();
+    }
+  }
+
   /* ── Open & Close Editor Lifecycle ───────────────────────────────────── */
   async function applyDocToEditor(docData) {
     revokeBlobUrls();
@@ -948,10 +1210,23 @@
     var starBtn = el("nbEdStarBtn");
     if (starBtn) starBtn.classList.toggle("is-starred", Boolean(docData.is_starred));
 
+    var rawTabs = Array.isArray(docData.tabs) && docData.tabs.length
+      ? docData.tabs
+      : [{ id: docData.active_tab_id || "tab-1", title: "Tab 1", content_html: docData.content_html || "<p><br></p>" }];
+    ed.sectionTabs = rawTabs.map(function (t, i) {
+      return {
+        id: t.id || ("tab-" + (i + 1)),
+        title: t.title || ("Tab " + (i + 1)),
+        content_html: t.content_html || "<p><br></p>"
+      };
+    });
+    var activeTab = ed.sectionTabs.find(function (t) { return t.id === docData.active_tab_id; }) || ed.sectionTabs[0];
+    ed.activeSectionTabId = activeTab.id;
+
     var surface = el("nbDocSurface");
     var mode = docData.page_mode === "continuous" ? "continuous" : "page";
     surface.classList.toggle("continuous-mode", mode === "continuous");
-    surface.innerHTML = docData.content_html || "<p><br></p>";
+    surface.innerHTML = activeTab.content_html || docData.content_html || "<p><br></p>";
 
     // Check if there is an unsaved local recovery draft newer than current edit
     try {
@@ -960,6 +1235,7 @@
         var dObj = JSON.parse(rawDraft);
         if (dObj && dObj.revision === docData.revision && dObj.content_html && dObj.content_html !== surface.innerHTML) {
           surface.innerHTML = dObj.content_html;
+          activeTab.content_html = dObj.content_html;
           if (dObj.title) el("nbDocTitleInput").value = dObj.title;
           setSaveStatus("Recovered local unsaved draft — Saving...", false);
           ed.dirty = true;
@@ -970,14 +1246,19 @@
 
     ed.undoStack = [surface.innerHTML];
     ed.redoStack = [];
+    renderSectionTabs();
     await hydratePrivateImages();
     refreshOutline();
+    syncPageModeUi();
   }
 
-  async function openDocument(docId) {
+  async function openDocument(docId, opts) {
+    if (window.NGISProgress && typeof window.NGISProgress.start === "function") window.NGISProgress.start();
     try {
       var res = await api("/api/notebook/items/" + encodeURIComponent(docId));
       if (!res || !res.data) return;
+
+      if (!ed.isOpen) ed.tabs = []; // fresh session starts a new tab set
 
       el("nbDriveWorkspace").style.display = "none";
       el("nbEditorWorkspace").classList.add("active");
@@ -988,9 +1269,9 @@
       setSaveStatus("All changes saved", false);
 
       await applyDocToEditor(res.data);
+      upsertTab(docId, res.data.title);
 
-      var outlinePanel = el("nbOutlinePanel");
-      if (outlinePanel) outlinePanel.classList.toggle("hidden", !ed.outlineOpen);
+      updateOutlineVisibility(window.innerWidth > 900);
 
       if (window.NGIS && typeof window.NGIS.hydrate === "function") {
         window.NGIS.hydrate(el("nbEditorWorkspace"));
@@ -998,6 +1279,8 @@
       setTimeout(function () { el("nbDocSurface").focus(); }, 40);
     } catch (err) {
       toast(err.message || "Unable to open document.", "error");
+    } finally {
+      if (window.NGISProgress && typeof window.NGISProgress.complete === "function") window.NGISProgress.complete();
     }
   }
 
@@ -1008,6 +1291,9 @@
     }
     ed.isOpen = false;
     ed.fullscreen = false;
+    ed.tabs = [];
+    ed.activeTabId = null;
+    renderTabs();
     document.body.classList.remove("nb-editor-active");
     el("nbEditorWorkspace").classList.remove("active", "fullscreen");
     el("nbDriveWorkspace").style.display = "";
@@ -1035,6 +1321,27 @@
 
     el("nbEdBackBtn").addEventListener("click", closeEditor);
 
+    // Document tabs: open documents switch instantly, no page reload
+    var tabBar = el("nbDocTabs");
+    if (tabBar) {
+      tabBar.addEventListener("click", function (e) {
+        var closeBtn = e.target.closest("[data-tab-close]");
+        if (closeBtn) {
+          e.stopPropagation();
+          closeTab(closeBtn.getAttribute("data-tab-close"));
+          return;
+        }
+        var tab = e.target.closest("[data-tab-id]");
+        if (tab) switchTab(tab.getAttribute("data-tab-id"));
+      });
+      tabBar.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          var tab = e.target.closest("[data-tab-id]");
+          if (tab) switchTab(tab.getAttribute("data-tab-id"));
+        }
+      });
+    }
+
     el("nbDocTitleInput").addEventListener("input", function () {
       ed.dirty = true;
       saveLocalDraft();
@@ -1059,13 +1366,44 @@
     });
 
     el("nbEdOutlineToggleBtn").addEventListener("click", function () {
-      ed.outlineOpen = !ed.outlineOpen;
-      el("nbOutlinePanel").classList.toggle("hidden", !ed.outlineOpen);
+      updateOutlineVisibility(!ed.outlineOpen);
     });
     el("nbOutlineCloseBtn").addEventListener("click", function () {
-      ed.outlineOpen = false;
-      el("nbOutlinePanel").classList.add("hidden");
+      updateOutlineVisibility(false);
     });
+    var outlineScrim = el("nbOutlineScrim");
+    if (outlineScrim) {
+      outlineScrim.addEventListener("click", function () { updateOutlineVisibility(false); });
+    }
+    var addSecBtn = el("nbSectionTabAddBtn");
+    if (addSecBtn) addSecBtn.addEventListener("click", addSectionTab);
+    var secTabsList = el("nbSectionTabsList");
+    if (secTabsList) {
+      secTabsList.addEventListener("click", function (e) {
+        var menuBtn = e.target.closest("[data-sec-tab-menu]");
+        if (menuBtn) {
+          e.stopPropagation();
+          openSectionTabMenuModal(menuBtn.getAttribute("data-sec-tab-menu"));
+          return;
+        }
+        var row = e.target.closest("[data-sec-tab]");
+        if (row) switchSectionTab(row.getAttribute("data-sec-tab"));
+      });
+      secTabsList.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          var row = e.target.closest("[data-sec-tab]");
+          if (row) switchSectionTab(row.getAttribute("data-sec-tab"));
+        }
+      });
+    }
+    var pageModeBtn = el("nbPageModeBtn");
+    if (pageModeBtn) {
+      pageModeBtn.addEventListener("click", function () {
+        surface.classList.toggle("continuous-mode");
+        syncPageModeUi();
+        onEditorMutated();
+      });
+    }
 
     el("nbEdFullscreenBtn").addEventListener("click", function () {
       ed.fullscreen = !ed.fullscreen;
@@ -1137,8 +1475,27 @@
     el("nbBlockSelect").addEventListener("change", function (e) { setBlockType(e.target.value); });
     el("nbFontSelect").addEventListener("change", function (e) { applyInlineStyle("fontFamily", e.target.value); });
     el("nbFontSizeSelect").addEventListener("change", function (e) { applyInlineStyle("fontSize", e.target.value); });
-    el("nbTextColorPicker").addEventListener("input", function (e) { applyInlineStyle("color", e.target.value); });
-    el("nbBgColorPicker").addEventListener("input", function (e) { applyInlineStyle("backgroundColor", e.target.value); });
+    function stepFontSize(delta) {
+      var selEl = el("nbFontSizeSelect");
+      if (!selEl) return;
+      var nextIdx = Math.max(0, Math.min(selEl.options.length - 1, selEl.selectedIndex + delta));
+      selEl.selectedIndex = nextIdx;
+      applyInlineStyle("fontSize", selEl.value);
+    }
+    var fDec = el("nbFontSizeDec");
+    var fInc = el("nbFontSizeInc");
+    if (fDec) fDec.addEventListener("click", function () { stepFontSize(-1); });
+    if (fInc) fInc.addEventListener("click", function () { stepFontSize(1); });
+    el("nbTextColorPicker").addEventListener("input", function (e) {
+      var bar = el("nbTextColorBar");
+      if (bar) bar.style.background = e.target.value;
+      applyInlineStyle("color", e.target.value);
+    });
+    el("nbBgColorPicker").addEventListener("input", function (e) {
+      var bar = el("nbBgColorBar");
+      if (bar) bar.style.background = e.target.value;
+      applyInlineStyle("backgroundColor", e.target.value);
+    });
     el("nbAlignSelect").addEventListener("change", function (e) {
       pushUndoSnapshot();
       restoreSelection();
@@ -1152,8 +1509,7 @@
       onEditorMutated();
     });
     el("nbZoomSelect").addEventListener("change", function (e) {
-      ed.zoom = parseFloat(e.target.value) || 1;
-      surface.style.zoom = ed.zoom;
+      setZoom(parseFloat(e.target.value) || 1);
     });
 
     // Editor actions (Menus + Toolbar)
@@ -1219,19 +1575,18 @@
           saveSelection();
         }
         else if (act === "find-replace") openFindReplaceModal();
-        else if (act === "mode-page") { surface.classList.remove("continuous-mode"); onEditorMutated(); }
-        else if (act === "mode-continuous") { surface.classList.add("continuous-mode"); onEditorMutated(); }
+        else if (act === "mode-page") { surface.classList.remove("continuous-mode"); syncPageModeUi(); onEditorMutated(); }
+        else if (act === "mode-continuous") { surface.classList.add("continuous-mode"); syncPageModeUi(); onEditorMutated(); }
         else if (act === "outline") {
-          ed.outlineOpen = !ed.outlineOpen;
-          el("nbOutlinePanel").classList.toggle("hidden", !ed.outlineOpen);
+          updateOutlineVisibility(!ed.outlineOpen);
         }
         else if (act === "zoom-in") {
-          ed.zoom = Math.min(1.5, Number((ed.zoom + 0.1).toFixed(2)));
-          surface.style.zoom = ed.zoom;
+          var zi = ZOOM_STEPS.find(function (z) { return z > ed.zoom + 0.001; });
+          setZoom(zi || ZOOM_STEPS[ZOOM_STEPS.length - 1]);
         }
         else if (act === "zoom-out") {
-          ed.zoom = Math.max(0.75, Number((ed.zoom - 0.1).toFixed(2)));
-          surface.style.zoom = ed.zoom;
+          var smaller = ZOOM_STEPS.filter(function (z) { return z < ed.zoom - 0.001; });
+          setZoom(smaller.length ? smaller[smaller.length - 1] : ZOOM_STEPS[0]);
         }
         else if (act === "fullscreen") {
           ed.fullscreen = !ed.fullscreen;
@@ -1314,6 +1669,24 @@
       }
     });
 
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", function () {
+        var ws = el("nbEditorWorkspace");
+        if (!ws || !ed.isOpen || window.innerWidth > 900) {
+          if (ws) ws.style.maxHeight = "";
+          return;
+        }
+        ws.style.maxHeight = Math.max(280, Math.round(window.visualViewport.height - 16)) + "px";
+      });
+    }
+    var _lastNarrow = window.innerWidth <= 900;
+    window.addEventListener("resize", function () {
+      var nowNarrow = window.innerWidth <= 900;
+      if (nowNarrow !== _lastNarrow) {
+        _lastNarrow = nowNarrow;
+        if (ed.isOpen) updateOutlineVisibility(!nowNarrow);
+      }
+    });
     window.addEventListener("online", function () {
       if (ed.isOpen && ed.dirty) saveDocument(false);
     });
@@ -1322,6 +1695,7 @@
     });
     window.addEventListener("beforeunload", function (e) {
       if (ed.isOpen && ed.dirty && ed.doc) {
+        syncActiveSectionTabHtml();
         saveLocalDraft();
         try {
           fetch("/api/notebook/items/" + encodeURIComponent(ed.doc.id), {
@@ -1331,6 +1705,10 @@
             body: JSON.stringify({
               title: (el("nbDocTitleInput").value || "").trim() || ed.doc.title,
               content_html: serializeEditorHtml(),
+              tabs: ed.sectionTabs.map(function (t) {
+                return { id: t.id, title: t.title, content_html: t.content_html || "<p><br></p>" };
+              }),
+              active_tab_id: ed.activeSectionTabId || "tab-1",
               expected_revision: ed.doc.revision
             })
           });

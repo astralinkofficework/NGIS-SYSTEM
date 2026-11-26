@@ -169,7 +169,6 @@
   var capturingScope = false;
   var routeGeneration = 0;
   var unsavedGuards = [];
-  var scriptTextCache = typeof Map !== "undefined" ? new Map() : null;
   var scrollMemory = typeof Map !== "undefined" ? new Map() : null;
 
   function createEmptyScope() {
@@ -183,8 +182,7 @@
       intervals: [],
       timeouts: [],
       abortControllers: [],
-      pageNodes: [],
-      pageStyles: []
+      disposers: []
     };
   }
 
@@ -250,33 +248,6 @@
     };
   }
 
-  function isSharedShellStyle(hrefOrNode) {
-    if (!hrefOrNode) return false;
-    var raw = typeof hrefOrNode === "string"
-      ? hrefOrNode
-      : (hrefOrNode.getAttribute && (hrefOrNode.getAttribute("href") || "")) || "";
-    var low = raw.toLowerCase();
-    return (
-      low.indexOf("fonts.googleapis.com") !== -1 ||
-      low.indexOf("@phosphor-icons/web") !== -1 ||
-      low.indexOf("assets/css/app.css") !== -1 ||
-      low.indexOf("assets/css/mvp-redesign.css") !== -1 ||
-      low.indexOf("assets/css/design-tokens.css") !== -1 ||
-      low.indexOf("assets/css/design-system.css") !== -1 ||
-      low.indexOf("assets/css/shared-components.css") !== -1 ||
-      low.indexOf("assets/css/navbar.css") !== -1 ||
-      low.indexOf("assets/css/hero.css") !== -1 ||
-      low.indexOf("assets/css/ui-states.css") !== -1 ||
-      low.indexOf("assets/css/ui-cleanup.css") !== -1 ||
-      low.indexOf("assets/css/ngis-search.css") !== -1 ||
-      low.indexOf("assets/css/semantic-states.css") !== -1 ||
-      low.indexOf("assets/css/sticky-layout.css") !== -1 ||
-      low.indexOf("assets/css/smart-disclosure.css") !== -1 ||
-      low.indexOf("assets/css/action-icons.css") !== -1 ||
-      low.indexOf("assets/css/interactions.css") !== -1
-    );
-  }
-
   function isSharedShellScript(src) {
     if (!src) return false;
     var low = String(src).toLowerCase().split("?")[0];
@@ -285,7 +256,6 @@
       low.indexOf("assets/js/navbar.js") !== -1 ||
       low.indexOf("assets/js/chip-nav.js") !== -1 ||
       low.indexOf("assets/js/auth.js") !== -1 ||
-      low.indexOf("assets/js/protect.js") !== -1 ||
       low.indexOf("_auth-bootstrap.js") !== -1 ||
       low.indexOf("assets/js/motion.js") !== -1 ||
       low.indexOf("assets/js/ngis-router.js") !== -1 ||
@@ -332,8 +302,9 @@
     initialArtifactsMarked = true;
     // Mark non-shared stylesheets/styles & detached body modals present on first load
     Array.prototype.forEach.call(document.head.querySelectorAll('link[rel="stylesheet"], style'), function (node) {
-      if (node.tagName === "STYLE" && (node.id === "ngis-app-css" || node.getAttribute("data-ngis-shell"))) return;
-      if (node.tagName === "LINK" && isSharedShellStyle(node)) return;
+      if (node.hasAttribute("data-ngis-shell")) return;
+      if (node.tagName === "STYLE" && (node.id === "ngis-app-css" ||
+        (!node.id && node.textContent.includes("--tw-border-spacing-x")))) return;
       if (!node.hasAttribute("data-ngis-page-style")) {
         node.setAttribute("data-ngis-page-style", "1");
         if (node.tagName === "LINK" && node.href) {
@@ -361,11 +332,14 @@
     });
   }
 
-  function teardownCurrentPage(nextKeptHrefs) {
+  function teardownCurrentPage() {
     markInitialPageOwnedArtifacts();
     routeGeneration++;
     unsavedGuards = [];
     if (currentScope) {
+      currentScope.disposers.forEach(function (dispose) {
+        try { dispose(); } catch (err) { console.error("[NGISRouter] Page cleanup failed:", err); }
+      });
       currentScope.abortControllers.forEach(function (ctrl) {
         try { ctrl.abort(); } catch (_) {}
       });
@@ -390,9 +364,6 @@
 
     // Remove non-shared <style> and unshared <link> stylesheets not needed by destination
     Array.prototype.forEach.call(document.querySelectorAll("[data-ngis-page-style='1']"), function (node) {
-      if (node.tagName === "LINK" && nextKeptHrefs && nextKeptHrefs[node.getAttribute("data-ngis-href") || node.href]) {
-        return;
-      }
       if (node.parentNode) node.parentNode.removeChild(node);
     });
 
@@ -422,6 +393,29 @@
         seen[id] = true;
         names.push(id);
       }
+    }
+
+    function regexEnd(start) {
+      var previous = start - 1;
+      while (previous >= 0 && /\s/.test(code[previous])) previous--;
+      var prefix = code.slice(Math.max(0, previous - 12), previous + 1);
+      if (previous >= 0 && !/[=(:,;!?&|{}\[+*%^~<>-]$/.test(prefix) &&
+        !/\b(?:return|throw|case|yield|typeof|void)$/.test(prefix)) return start;
+
+      var inClass = false;
+      for (var cursor = start + 1; cursor < n; cursor++) {
+        var char = code[cursor];
+        if (char === "\n" || char === "\r") break;
+        if (char === "\\") { cursor++; continue; }
+        if (char === "[") inClass = true;
+        if (char === "]") inClass = false;
+        if (char === "/" && !inClass) {
+          cursor++;
+          while (cursor < n && /[a-z]/i.test(code[cursor])) cursor++;
+          return cursor;
+        }
+      }
+      return start;
     }
 
     while (i < n) {
@@ -467,6 +461,10 @@
       // mode === "code"
       if (ch === "/" && next === "/") { mode = "line"; i += 2; continue; }
       if (ch === "/" && next === "*") { mode = "block"; i += 2; continue; }
+      if (ch === "/") {
+        var end = regexEnd(i);
+        if (end > i) { i = end; continue; }
+      }
       if (ch === "'") { mode = "sq"; i++; continue; }
       if (ch === '"') { mode = "dq"; i++; continue; }
       if (ch === "`") { mode = "tpl"; i++; continue; }
@@ -493,6 +491,7 @@
           var fnM = slice.match(/^(?:async\s+)?function\s*\*?\s*([A-Za-z_$][\w$]*)\s*\(/);
           if (fnM) {
             pushName(fnM[1]);
+            paren++;
             i += fnM[0].length;
             continue;
           }
@@ -523,47 +522,55 @@
       return "try { if (typeof " + id + " !== 'undefined') window." + id + " = " + id + "; } catch (_e) {}";
     }).join("\n");
     var wrapped = clean + "\n;" + exportLines + "\n//# sourceURL=" + (sourceLabel || "ngis-spa-inline.js");
+    var run;
     try {
-      var fn = new Function(wrapped);
-      fn.call(window);
-    } catch (err) {
-      // Fallback: try global indirect eval if script relies on non-function grammar edge case
-      console.warn("[NGISRouter] Scoped exec fallback for", sourceLabel, err);
-      try {
-        (0, eval)(clean + "\n//# sourceURL=" + (sourceLabel || "ngis-spa-eval.js"));
-      } catch (err2) {
-        console.error("[NGISRouter] Page script error in", sourceLabel, err2);
+      run = new Function(wrapped);
+    } catch (parseError) {
+      console.error("[NGISRouter] Could not compile page script:", sourceLabel, parseError);
+      return;
+    }
+    try {
+      run.call(window);
+    } catch (executionError) {
+      console.error("[NGISRouter] Page script failed:", sourceLabel, executionError);
+    }
+  }
+
+  function fetchScriptText(url, signal) {
+    return origFetch(url, { credentials: "same-origin", signal: signal }).then(function (response) {
+      if (!response.ok) throw new Error("Failed loading script: " + url + " (" + response.status + ")");
+      return response.text();
+    });
+  }
+
+  var pendingVendors = new Map();
+  function loadExternalTagOnce(src, alreadyAvailable) {
+    if (alreadyAvailable && alreadyAvailable()) return Promise.resolve();
+    if (pendingVendors.has(src)) return pendingVendors.get(src);
+    var script = Array.from(document.scripts).find(function (node) { return node.src === src; });
+    var created = !script;
+    if (!created && document.readyState === "complete") return Promise.resolve();
+    if (created) {
+      script = document.createElement("script");
+      script.src = src;
+      script.async = false;
+    }
+    var loading = new Promise(function (resolve) {
+      function finish() {
+        origClearTimeout(timeout);
+        script.removeEventListener("load", finish);
+        script.removeEventListener("error", finish);
+        resolve();
       }
-    }
-  }
-
-  function fetchScriptText(url) {
-    if (scriptTextCache && scriptTextCache.has(url)) {
-      return Promise.resolve(scriptTextCache.get(url));
-    }
-    return fetch(url, { credentials: "same-origin" }).then(function (r) {
-      if (!r.ok) throw new Error("Failed loading script: " + url + " (" + r.status + ")");
-      return r.text();
-    }).then(function (txt) {
-      if (scriptTextCache) scriptTextCache.set(url, txt);
-      return txt;
+      var timeout = origSetTimeout(finish, 8000);
+      script.addEventListener("load", finish);
+      script.addEventListener("error", finish);
+      if (created) document.head.appendChild(script);
     });
+    pendingVendors.set(src, loading);
+    return loading;
   }
 
-  function loadExternalTagOnce(src, globalCheckFn) {
-    if (globalCheckFn && globalCheckFn()) return Promise.resolve();
-    if (document.querySelector('script[src="' + src + '"]')) return Promise.resolve();
-    return new Promise(function (resolve) {
-      var s = document.createElement("script");
-      s.src = src;
-      s.async = false;
-      s.onload = function () { resolve(); };
-      s.onerror = function () { resolve(); };
-      document.head.appendChild(s);
-    });
-  }
-
-  /* ── 4. UNSAVED CHANGES GUARD ────────────────────────────────────────── */
   function checkUnsavedChanges() {
     // 1. Registered custom guards
     for (var i = 0; i < unsavedGuards.length; i++) {
@@ -689,6 +696,8 @@
   /* ── 6. NAVIGATION ENGINE ────────────────────────────────────────────── */
   var navCounter = 0;
   var activeAbort = null;
+  var pendingUrl = null;
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   var currentHistoryKey = "init-" + Date.now();
 
   try {
@@ -724,7 +733,7 @@
 
   function fetchDestinationHtml(targetUrl, signal, hopCount) {
     hopCount = hopCount || 0;
-    return fetch(targetUrl, {
+    return origFetch(targetUrl, {
       method: "GET",
       credentials: "same-origin",
       headers: buildAuthHeaders(),
@@ -732,6 +741,7 @@
     }).then(function (resp) {
       var finalUrl = resp.url || targetUrl;
       var parsedFinal = new URL(finalUrl, window.location.href);
+      if (resp.status >= 500 || resp.status === 429) throw new Error("Page request failed: HTTP " + resp.status);
       if (!resp.ok || isExcludedPath(parsedFinal)) {
         return { fallbackUrl: finalUrl };
       }
@@ -756,72 +766,84 @@
     });
   }
 
-  function preloadPageStyles(doc, finalUrl) {
-    var keptHrefs = {};
-    var promises = [];
-    var newStyleNodes = [];
-    var existingLinks = {};
-
-    Array.prototype.forEach.call(document.head.querySelectorAll('link[rel="stylesheet"]'), function (l) {
-      if (l.href) existingLinks[l.href] = l;
-    });
-
-    // Collect <link rel="stylesheet"> & <style> from destination <head> and <body>
-    var styleEls = doc.querySelectorAll('head link[rel="stylesheet"], head style, body style');
-    Array.prototype.forEach.call(styleEls, function (node) {
-      if (node.tagName === "LINK") {
-        var rawHref = node.getAttribute("href");
-        if (!rawHref) return;
-        var absHref;
-        try { absHref = new URL(rawHref, finalUrl).href; } catch (_) { return; }
-        if (isSharedShellStyle(absHref)) return;
-        keptHrefs[absHref] = true;
-        if (existingLinks[absHref]) {
-          // Keep existing stylesheet mounted to prevent FOUC
-          existingLinks[absHref].setAttribute("data-ngis-page-style", "1");
-          existingLinks[absHref].setAttribute("data-ngis-href", absHref);
-          return;
-        }
-        var link = document.createElement("link");
-        link.rel = "stylesheet";
-        link.href = absHref;
-        link.setAttribute("data-ngis-page-style", "1");
-        link.setAttribute("data-ngis-href", absHref);
-        newStyleNodes.push(link);
-        promises.push(new Promise(function (resolve) {
-          var settled = false;
-          var done = function () { if (!settled) { settled = true; resolve(); } };
-          link.onload = done;
-          link.onerror = done;
-          origSetTimeout(done, 1200);
-        }));
-        var anchorLink = document.head.querySelector('link[href*="interactions.css"]');
-        if (anchorLink && anchorLink.parentNode === document.head) {
-          document.head.insertBefore(link, anchorLink);
-        } else {
-          document.head.appendChild(link);
-        }
-      } else if (node.tagName === "STYLE") {
-        var txt = node.textContent || "";
-        if (!txt.trim()) return;
-        var st = document.createElement("style");
-        st.textContent = txt;
-        st.setAttribute("data-ngis-page-style", "1");
-        newStyleNodes.push(st);
-        var anchor = document.head.querySelector('link[href*="interactions.css"]');
-        if (anchor && anchor.parentNode === document.head) {
-          document.head.insertBefore(st, anchor);
-        } else {
-          document.head.appendChild(st);
-        }
+  function preparePageStyles(doc, finalUrl, signal) {
+    var pending = [];
+    var styles = [];
+    var shellStyles = Array.from(document.head.querySelectorAll('link[rel="stylesheet"][data-ngis-shell]'));
+    var fixedShell = /\/(?:ui-cleanup|interactions)\.css$/;
+    var declaredPaths = new Set();
+    function stylesheetKey(url) {
+      var parsed = new URL(url);
+      return parsed.origin + parsed.pathname;
+    }
+    shellStyles.forEach(function (node) {
+      if (!node.hasAttribute("data-ngis-shell-media")) {
+        node.setAttribute("data-ngis-shell-media", node.getAttribute("media") || "");
       }
     });
-
-    // Never detach/re-attach interactions.css (re-appending forces browser CSS re-parse)
-    var cssWait = promises.length ? Promise.all(promises) : Promise.resolve();
-    return cssWait.then(function () {
-      return { keptHrefs: keptHrefs, newStyleNodes: newStyleNodes };
+    // Content-local styles move with their owning nodes. Stage document-level
+    // styles in destination order without changing the current page's cascade.
+    var declarations = doc.querySelectorAll('head link[rel="stylesheet"], head style, body > link[rel="stylesheet"], body > style');
+    declarations.forEach(function (source) {
+      if (source.tagName === "LINK") {
+        var path = stylesheetKey(new URL(source.getAttribute("href"), finalUrl).href);
+        if (fixedShell.test(path) && shellStyles.some(function (link) { return stylesheetKey(link.href) === path; })) return;
+        declaredPaths.add(path);
+      }
+      var node = document.importNode(source, true);
+      var media = node.getAttribute("media");
+      styles.push({ node: node, media: media });
+      node.setAttribute("media", "not all");
+      if (node.tagName !== "LINK") {
+        document.head.appendChild(node);
+        return;
+      }
+      node.href = new URL(source.getAttribute("href"), finalUrl).href;
+      node.removeAttribute("title");
+      pending.push(new Promise(function (resolve, reject) {
+        function finish(error) {
+          origClearTimeout(timeout);
+          node.onload = node.onerror = null;
+          if (signal) signal.removeEventListener("abort", abort);
+          if (error) reject(error);
+          else resolve();
+        }
+        function abort() { finish(new DOMException("Navigation cancelled", "AbortError")); }
+        var timeout = origSetTimeout(function () {
+          finish(new Error("Stylesheet timed out: " + node.href));
+        }, 8000);
+        node.onload = function () { finish(); };
+        node.onerror = function () {
+          // External fonts and legacy icon fonts are optional enhancements.
+          finish(new URL(node.href).origin === location.origin
+            ? new Error("Stylesheet failed: " + node.href) : null);
+        };
+        if (signal && signal.aborted) return abort();
+        if (signal) signal.addEventListener("abort", abort, { once: true });
+        document.head.appendChild(node);
+      }));
     });
+
+    return {
+      ready: Promise.all(pending),
+      discard: function () { styles.forEach(function (style) { style.node.remove(); }); },
+      mount: function () {
+        shellStyles.forEach(function (node) {
+          var key = stylesheetKey(node.href);
+          if (!fixedShell.test(key) && declaredPaths.has(key)) node.media = "not all";
+          else node.media = node.getAttribute("data-ngis-shell-media");
+        });
+        styles.forEach(function (style) {
+          style.node.setAttribute("data-ngis-page-style", "1");
+          if (style.media === null) style.node.removeAttribute("media");
+          else style.node.setAttribute("media", style.media);
+        });
+        // Direct startup places these overrides after page declarations.
+        shellStyles.filter(function (node) {
+          return fixedShell.test(stylesheetKey(node.href));
+        }).forEach(function (node) { document.head.appendChild(node); });
+      }
+    };
   }
 
   function ensureDestinationVendors(doc, finalUrl) {
@@ -848,6 +870,7 @@
 
   function collectPageScripts(doc, finalUrl) {
     var list = [];
+    var deferred = [];
     Array.prototype.forEach.call(doc.querySelectorAll("script"), function (sc) {
       var type = (sc.getAttribute("type") || "").trim().toLowerCase();
       if (type && type !== "text/javascript" && type !== "application/javascript") return;
@@ -856,7 +879,7 @@
         var absSrc;
         try { absSrc = new URL(rawSrc, finalUrl).href; } catch (_) { return; }
         if (isSharedShellScript(absSrc)) return;
-        list.push({ kind: "external", src: absSrc });
+        (sc.hasAttribute("defer") ? deferred : list).push({ kind: "external", src: absSrc });
       } else {
         var code = sc.textContent || "";
         if (!code.trim()) return;
@@ -865,14 +888,17 @@
         list.push({ kind: "inline", code: code, id: sc.id || "" });
       }
     });
-    return list;
+    return list.concat(deferred);
   }
 
-  function applyEntranceTransition(mainEl) {
-    if (!mainEl) return;
-    mainEl.classList.remove("ngis-spa-enter");
-    void mainEl.offsetWidth;
-    mainEl.classList.add("ngis-spa-enter");
+  function importPageContent(source) {
+    var content = document.importNode(source, true);
+    // Scripts are initialized in document order by the lifecycle, never by insertion.
+    content.querySelectorAll("script").forEach(function (script) {
+      var type = script.getAttribute("type");
+      if (!type || /^(?:text|application)\/javascript$|^module$/i.test(type.trim())) script.remove();
+    });
+    return content;
   }
 
   function syncShellBodyState(destBody, resolvedPortal) {
@@ -910,6 +936,23 @@
     window.scrollTo(0, 0);
   }
 
+  function showNavigationError(url) {
+    var status = document.getElementById("ngisNavigationError");
+    if (status) status.remove();
+    status = document.createElement("p");
+    status.id = "ngisNavigationError";
+    status.setAttribute("data-ngis-page-node", "1");
+    status.setAttribute("role", "alert");
+    status.textContent = "Could not load this page. ";
+    var retry = document.createElement("a");
+    retry.href = url;
+    retry.textContent = "Retry";
+    status.appendChild(retry);
+    var content = document.querySelector(".shell > .main, .shell > main, main, .main");
+    if (content) content.prepend(status);
+    else document.body.prepend(status);
+  }
+
   function navigate(targetUrl, options) {
     options = options || {};
     var resolvedUrl;
@@ -942,6 +985,8 @@
       }
     }
 
+    if (!options.isPopState && activeAbort && pendingUrl === resolvedUrl) return Promise.resolve(false);
+
     // Cancel any previous outdated navigation fetch immediately
     if (activeAbort) {
       try { activeAbort.abort(); } catch (_) {}
@@ -951,8 +996,20 @@
     var navId = ++navCounter;
     var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
     activeAbort = controller;
+    pendingUrl = resolvedUrl;
+    if (progressState.visible) progressReset();
+    var stagedStyles;
+    var timedOut = false;
+    var requestTimeout = controller && origSetTimeout(function () {
+      timedOut = true;
+      controller.abort();
+    }, 15000);
+    document.dispatchEvent(new CustomEvent("ngis:before-navigate", { detail: { url: resolvedUrl } }));
+    var committed = false;
 
-    progressStart(navId);
+    var progressDelay = origSetTimeout(function () {
+      if (navId === navCounter) progressStart(navId);
+    }, 160);
 
     // Close mobile sidebar drawer & open panels right on navigation start
     try {
@@ -994,21 +1051,37 @@
           }
         }
 
-        // Load destination CSS + CDN dependencies BEFORE swapping DOM (zero white flash / FOUC)
-        return Promise.all([
-          preloadPageStyles(doc, finalUrl),
-          ensureDestinationVendors(doc, finalUrl)
-        ]).then(function (preloaded) {
-          if (navId !== navCounter) return false;
-          var styleInfo = preloaded[0] || { keptHrefs: {} };
+        var liveMain = document.querySelector(".shell > .main, .shell > main") || document.querySelector(".main, main#main, main");
+        var destMain = doc.querySelector(".main, main#main, main");
+        if (!liveMain || !destMain) {
+          progressReset(navId);
+          window.location.assign(finalUrl);
+          return false;
+        }
 
-          var liveMain = document.querySelector(".shell > .main, .shell > main, .shell > :first-child") || document.querySelector(".main, main#main, main");
-          var destMain = doc.querySelector(".main, main#main, main");
-          if (!liveMain || !destMain) {
-            progressReset(navId);
-            window.location.assign(finalUrl);
-            return false;
+        markInitialPageOwnedArtifacts();
+        var signal = controller ? controller.signal : undefined;
+        stagedStyles = preparePageStyles(doc, finalUrl, signal);
+        var pageScripts = collectPageScripts(doc, finalUrl);
+        var scriptsReady = Promise.all(pageScripts.map(function (item) {
+          if (item.kind === "external") {
+            return fetchScriptText(item.src, signal).then(function (code) {
+              return { code: code, label: item.src };
+            });
           }
+          return { code: item.code, label: item.id || (parsedFinal.pathname + "#inline") };
+        }));
+
+        return Promise.all([stagedStyles.ready, ensureDestinationVendors(doc, finalUrl), scriptsReady])
+          .then(function (prepared) {
+          if (navId !== navCounter) return false;
+          var resolvedScripts = prepared[2];
+          var importedMain = importPageContent(destMain);
+          var detached = Array.from(doc.body.children).filter(function (child) {
+            if (child === destMain || child.contains(destMain)) return false;
+            if (child.matches('script, style, link[rel="stylesheet"], .toast-wrap')) return false;
+            return !SHELL_ROOT_IDS[child.id];
+          }).map(importPageContent);
 
           // Save current scroll position into previous history entry
           if (!options.isPopState) {
@@ -1016,11 +1089,10 @@
           }
 
           // Tear down previous page listeners, timers, detached modals, and unneeded page styles
-          teardownCurrentPage(styleInfo.keptHrefs);
+          document.dispatchEvent(new CustomEvent("ngis:page-destroy", { detail: { nextUrl: finalUrl } }));
 
           // Update URL via History API before script execution so relative paths resolve cleanly
           var newTitle = (doc.title || "").trim() || document.title;
-          document.title = newTitle;
 
           if (!options.isPopState) {
             currentHistoryKey = "ngis-" + navId + "-" + Date.now();
@@ -1034,125 +1106,122 @@
             currentHistoryKey = options.popHistoryKey || currentHistoryKey;
           }
 
-          // Prepare destination scripts cleanly BEFORE resetting transient globals
-          var pageScripts = collectPageScripts(doc, finalUrl);
-          return Promise.all(pageScripts.map(function (item) {
-            if (item.kind === "external") {
-              return fetchScriptText(item.src).then(function (txt) {
-                return { kind: "inline", code: txt, label: item.src };
-              });
-            }
-            return Promise.resolve({ kind: "inline", code: item.code, label: item.id || (parsedFinal.pathname + "#inline") });
-          })).then(function (resolvedScripts) {
-            if (navId !== navCounter) return false;
+          teardownCurrentPage();
+          stagedStyles.mount();
+          committed = true;
+          document.title = newTitle;
 
-            // Update <body> classes / attributes cleanly
-            var activePortal = (window.NGISLayout && window.NGISLayout.getPortalRole)
-              ? window.NGISLayout.getPortalRole()
-              : (document.body.getAttribute("data-role") || "student");
-            syncShellBodyState(doc.body, activePortal);
+          // Update <body> classes / attributes cleanly
+          var activePortal = (window.NGISLayout && window.NGISLayout.getPortalRole)
+            ? window.NGISLayout.getPortalRole()
+            : (document.body.getAttribute("data-role") || "student");
+          syncShellBodyState(doc.body, activePortal);
 
-            // Swap .shell content container cleanly (preserves exact tagName <main> or <div>)
-            var destMainClass = (destMain.className || "main").trim();
-            var sidebarEl = document.getElementById("sidebar");
-            var isRailCollapsed = Boolean(sidebarEl && sidebarEl.classList.contains("collapsed") && window.innerWidth > 1024);
-            if (liveMain.tagName !== destMain.tagName && liveMain.parentNode) {
-              var replacedMain = document.createElement(destMain.tagName.toLowerCase());
-              replacedMain.className = destMainClass;
-              if (destMain.id) replacedMain.id = destMain.id;
-              if (isRailCollapsed) replacedMain.classList.add("sidebar-collapsed");
-              replacedMain.innerHTML = destMain.innerHTML;
-              liveMain.parentNode.replaceChild(replacedMain, liveMain);
-              liveMain = replacedMain;
-            } else {
-              liveMain.className = destMainClass;
-              if (isRailCollapsed) liveMain.classList.add("sidebar-collapsed");
-              if (destMain.id) liveMain.id = destMain.id;
-              else liveMain.removeAttribute("id");
-              liveMain.innerHTML = destMain.innerHTML;
-            }
+          // Import the full main element so page-specific ARIA and data
+          // attributes survive navigation along with its children.
+          var sidebarEl = document.getElementById("sidebar");
+          if (sidebarEl && sidebarEl.classList.contains("collapsed") && window.innerWidth > 1024) {
+            importedMain.classList.add("sidebar-collapsed");
+          }
+          liveMain.replaceWith(importedMain);
+          liveMain = importedMain;
 
-            // Mount destination detached modals/drawers placed outside </main>
-            Array.prototype.forEach.call(doc.body.children, function (child) {
-              if (!child || child.nodeType !== 1) return;
-              if (child === destMain || child.tagName === "SCRIPT" || child.tagName === "STYLE") return;
-              if (child.classList.contains("toast-wrap") || SHELL_ROOT_IDS[child.id]) return;
-              var imported = document.importNode(child, true);
-              imported.setAttribute("data-ngis-page-node", "1");
-              document.body.appendChild(imported);
+          // Mount destination detached modals/drawers placed outside </main>
+          detached.forEach(function (child) {
+            child.setAttribute("data-ngis-page-node", "1");
+            document.body.appendChild(child);
+          });
+
+          // Execute destination page scripts inside lifecycle scope
+          window.PAGE = undefined;
+          window.HERO_CONFIG = undefined;
+          currentScope = createEmptyScope();
+          capturingScope = true;
+
+          try {
+            resolvedScripts.forEach(function (sc) {
+              executeScopedCode(sc.code, sc.label);
             });
 
-            applyEntranceTransition(liveMain);
+            // Flush page DOMContentLoaded & load callbacks cleanly inside scope
+            var readyList = currentScope.readyCallbacks.slice();
+            currentScope.readyCallbacks = [];
+            readyList.forEach(function (fn) {
+              try { fn.call(document, new Event("DOMContentLoaded")); } catch (err) { console.error("[NGISRouter] DOMContentLoaded hook error:", err); }
+            });
 
-            // Execute destination page scripts inside lifecycle scope
-            window.PAGE = undefined;
-            window.HERO_CONFIG = undefined;
-            currentScope = createEmptyScope();
-            capturingScope = true;
+            var loadList = currentScope.loadCallbacks.slice();
+            currentScope.loadCallbacks = [];
+            loadList.forEach(function (fn) {
+              try { fn.call(window, new Event("load")); } catch (err) { console.error("[NGISRouter] Load hook error:", err); }
+            });
+          } finally {
+            capturingScope = false;
+          }
 
-            try {
-              resolvedScripts.forEach(function (sc) {
-                executeScopedCode(sc.code, sc.label);
-              });
+          // Re-wire shared interactive layers without duplicating shell listeners
+          try {
+            if (typeof window.NGISAppInit === "function") window.NGISAppInit();
+            if (window.NGIS && typeof window.NGIS.hydrate === "function") window.NGIS.hydrate(liveMain);
+            if (window.NGIS3D && typeof window.NGIS3D.hydrate === "function") window.NGIS3D.hydrate(liveMain);
+            if (window.NGISLayout && typeof window.NGISLayout.syncRoute === "function") window.NGISLayout.syncRoute(finalUrl, window.PAGE);
+            if (window.NGISChipNav && typeof window.NGISChipNav.syncRoute === "function") window.NGISChipNav.syncRoute(finalUrl, window.PAGE);
+            if (window.NGIS_NAVBAR && typeof window.NGIS_NAVBAR.syncRoute === "function") window.NGIS_NAVBAR.syncRoute(finalUrl, window.PAGE);
+            if (window.NGIS_SIDEBAR && typeof window.NGIS_SIDEBAR.gateCurrentPage === "function") window.NGIS_SIDEBAR.gateCurrentPage();
+          } catch (syncErr) {
+            console.warn("[NGISRouter] Shell sync warning:", syncErr);
+          }
 
-              // Flush page DOMContentLoaded & load callbacks cleanly inside scope
-              var readyList = currentScope.readyCallbacks.slice();
-              currentScope.readyCallbacks = [];
-              readyList.forEach(function (fn) {
-                try { fn.call(document, new Event("DOMContentLoaded")); } catch (err) { console.error("[NGISRouter] DOMContentLoaded hook error:", err); }
-              });
+          document.dispatchEvent(new CustomEvent("ngis:page-ready", { detail: { url: finalUrl, main: liveMain } }));
+          restoreScrollPosition(parsedFinal, options);
+          if (progressState.activeToken === navId) progressComplete(navId);
 
-              var loadList = currentScope.loadCallbacks.slice();
-              currentScope.loadCallbacks = [];
-              loadList.forEach(function (fn) {
-                try { fn.call(window, new Event("load")); } catch (err) { console.error("[NGISRouter] Load hook error:", err); }
-              });
-            } finally {
-              capturingScope = false;
-            }
-
-            // Re-wire shared interactive layers without duplicating shell listeners
-            try {
-              if (typeof window.NGISAppInit === "function") window.NGISAppInit();
-              if (window.NGIS && typeof window.NGIS.hydrate === "function") window.NGIS.hydrate(liveMain);
-              if (window.NGIS3D && typeof window.NGIS3D.hydrate === "function") window.NGIS3D.hydrate(liveMain);
-              if (window.NGISLayout && typeof window.NGISLayout.syncRoute === "function") window.NGISLayout.syncRoute(finalUrl, window.PAGE);
-              if (window.NGISChipNav && typeof window.NGISChipNav.syncRoute === "function") window.NGISChipNav.syncRoute(finalUrl, window.PAGE);
-              if (window.NGIS_NAVBAR && typeof window.NGIS_NAVBAR.syncRoute === "function") window.NGIS_NAVBAR.syncRoute(finalUrl, window.PAGE);
-              if (window.NGIS_SIDEBAR && typeof window.NGIS_SIDEBAR.gateCurrentPage === "function") window.NGIS_SIDEBAR.gateCurrentPage();
-            } catch (syncErr) {
-              console.warn("[NGISRouter] Shell sync warning:", syncErr);
-            }
-
-            restoreScrollPosition(parsedFinal, options);
-            progressComplete(navId);
-
-            try {
-              document.dispatchEvent(new CustomEvent("ngis:navigated", { detail: { url: finalUrl, title: newTitle } }));
-            } catch (_) {}
-            return true;
-          });
+          try {
+            document.dispatchEvent(new CustomEvent("ngis:navigated", { detail: { url: finalUrl, title: newTitle } }));
+          } catch (_) {}
+          return true;
         });
       })
       .catch(function (err) {
-        if (err && err.name === "AbortError") {
+        if (err && err.name === "AbortError" && !timedOut) {
           // Newer navigation already took over progress bar
           return false;
         }
         if (navId === navCounter) {
           progressReset(navId);
-          window.location.assign(resolvedUrl);
+          console.error("[NGISRouter] Navigation failed:", err);
+          if (committed || options.isPopState) {
+            window.location.assign(resolvedUrl);
+          } else {
+            showNavigationError(resolvedUrl);
+          }
         }
         return false;
       })
       .finally(function () {
-        if (activeAbort === controller) activeAbort = null;
+        origClearTimeout(progressDelay);
+        if (requestTimeout) origClearTimeout(requestTimeout);
+        if (stagedStyles && !committed) stagedStyles.discard();
+        if (activeAbort === controller) {
+          activeAbort = null;
+          pendingUrl = null;
+        }
       });
   }
 
   /* ── 7. CLICK DELEGATION & HISTORY POPSTATE ──────────────────────────── */
   function attachRouterEvents() {
     ensureProgressDom();
+
+    function announceInitialPage() {
+      if (navCounter) return;
+      var main = document.querySelector(".shell > .main, .shell > main, .main, main");
+      if (main) document.dispatchEvent(new CustomEvent("ngis:page-ready", {
+        detail: { url: window.location.href, main: main }
+      }));
+    }
+    if (document.readyState === "complete") announceInitialPage();
+    else origWinAdd("load", announceInitialPage, { once: true });
 
     origDocAdd("click", function (e) {
       var anchor = e.target && e.target.closest ? e.target.closest("a[href]") : null;
@@ -1173,9 +1242,10 @@
       if (curNoHash === nextNoHash) return;
 
       var st = e.state || {};
-      var savedY = typeof st.scrollY === "number"
-        ? st.scrollY
-        : (scrollMemory && st.key && scrollMemory.has(st.key) ? scrollMemory.get(st.key) : 0);
+      if (scrollMemory) scrollMemory.set(currentHistoryKey, window.scrollY || 0);
+      var savedY = scrollMemory && st.key && scrollMemory.has(st.key)
+        ? scrollMemory.get(st.key)
+        : (typeof st.scrollY === "number" ? st.scrollY : 0);
 
       navigate(nextHref, {
         isPopState: true,
@@ -1201,6 +1271,11 @@
     canIntercept: canInterceptAnchor,
     registerUnsavedGuard: function (fn) {
       if (typeof fn === "function" && unsavedGuards.indexOf(fn) === -1) unsavedGuards.push(fn);
+    },
+    registerCleanup: function (dispose) {
+      if (typeof dispose !== "function") return;
+      if (!currentScope) currentScope = createEmptyScope();
+      currentScope.disposers.push(dispose);
     },
     hasUnsavedChanges: function () { return Boolean(checkUnsavedChanges()); },
     getProgress: function () { return window.NGISProgress; }

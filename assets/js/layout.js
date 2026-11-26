@@ -41,12 +41,14 @@
       if (!document.querySelector('link[href*="family=Plus+Jakarta+Sans"]')) {
         const _fLink = document.createElement("link");
         _fLink.rel = "stylesheet";
+        _fLink.setAttribute("data-ngis-shell", "");
         _fLink.href = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap";
         document.head.appendChild(_fLink);
       }
       if (!document.querySelector('link[href*="family=Material+Symbols+Outlined"]')) {
         const _mLink = document.createElement("link");
         _mLink.rel = "stylesheet";
+        _mLink.setAttribute("data-ngis-shell", "");
         _mLink.href = "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0";
         document.head.appendChild(_mLink);
       }
@@ -67,6 +69,7 @@
         if (!document.querySelector('link[href*="action-icons.css"]')) {
           const _l = document.createElement("link");
           _l.rel = "stylesheet";
+          _l.setAttribute("data-ngis-shell", "");
           _l.href = _root + "assets/css/action-icons.css?v=1.13.2";
           document.head.appendChild(_l);
         }
@@ -119,10 +122,12 @@
         if (!_existingInt.getAttribute('href').includes('v=3.0')) {
           _existingInt.href = _root + "assets/css/interactions.css?v=3.0";
         }
+        _existingInt.setAttribute("data-ngis-shell", "");
         document.head.appendChild(_existingInt);
       } else {
         const _intLink = document.createElement("link");
         _intLink.rel = "stylesheet";
+        _intLink.setAttribute("data-ngis-shell", "");
         _intLink.href = _root + "assets/css/interactions.css?v=3.0";
         document.head.appendChild(_intLink);
       }
@@ -134,13 +139,14 @@
       }
       if (!window.__NGIS_ROUTER_INITIALIZED__ && !document.querySelector('script[src*="ngis-router.js"]')) {
         const _routerScript = document.createElement("script");
-        _routerScript.src = _root + "assets/js/ngis-router.js?v=1.0";
+        _routerScript.src = _root + "assets/js/ngis-router.js?v=1.1";
         _routerScript.defer = true;
         document.head.appendChild(_routerScript);
       }
       if (!document.querySelector('link[href*="navbar.css"]')) {
         const _navbarLink = document.createElement("link");
         _navbarLink.rel = "stylesheet";
+        _navbarLink.setAttribute("data-ngis-shell", "");
         _navbarLink.href = _root + "assets/css/navbar.css?v=2.0";
         document.head.appendChild(_navbarLink);
       }
@@ -4141,6 +4147,7 @@
     if (!document.querySelector('link[href*="ui-states.css"]')) {
       const lu = document.createElement("link");
       lu.rel = "stylesheet";
+      lu.setAttribute("data-ngis-shell", "");
       lu.href = _P + "assets/css/ui-states.css";
       document.head.appendChild(lu);
     }
@@ -4151,16 +4158,16 @@
       cleanupLink = document.createElement("link");
       cleanupLink.rel = "stylesheet";
       cleanupLink.href = _P + "assets/css/ui-cleanup.css";
-      document.head.appendChild(cleanupLink);
-    } else {
-      document.head.appendChild(cleanupLink);
     }
+    cleanupLink.setAttribute("data-ngis-shell", "");
+    document.head.appendChild(cleanupLink);
 
     /* Shared search system must load AFTER ui-cleanup/shared-components so the
        single .ngis-search pattern wins by source order, not page-level hacks. */
     if (!document.querySelector('link[href*="ngis-search.css"]')) {
       const searchCss = document.createElement("link");
       searchCss.rel = "stylesheet";
+      searchCss.setAttribute("data-ngis-shell", "");
       searchCss.href = _P + "assets/css/ngis-search.css";
       document.head.appendChild(searchCss);
     }
@@ -4169,6 +4176,7 @@
     if (!document.querySelector('link[href*="semantic-states.css"]')) {
       const lss = document.createElement("link");
       lss.rel = "stylesheet";
+      lss.setAttribute("data-ngis-shell", "");
       lss.href = _P + "assets/css/semantic-states.css";
       document.head.appendChild(lss);
     }
@@ -4178,6 +4186,7 @@
     if (!document.querySelector('link[href*="sticky-layout.css"]')) {
       const stickyCss = document.createElement("link");
       stickyCss.rel = "stylesheet";
+      stickyCss.setAttribute("data-ngis-shell", "");
       stickyCss.href = _P + "assets/css/sticky-layout.css";
       document.head.appendChild(stickyCss);
     }
@@ -4189,13 +4198,11 @@
       intCss = document.createElement("link");
       intCss.rel = "stylesheet";
       intCss.href = _P + "assets/css/interactions.css?v=3.0";
-      document.head.appendChild(intCss);
-    } else {
-      if (!(intCss.getAttribute("href") || "").includes("v=3.0")) {
-        intCss.href = _P + "assets/css/interactions.css?v=3.0";
-      }
-      document.head.appendChild(intCss);
+    } else if (!(intCss.getAttribute("href") || "").includes("v=3.0")) {
+      intCss.href = _P + "assets/css/interactions.css?v=3.0";
     }
+    intCss.setAttribute("data-ngis-shell", "");
+    document.head.appendChild(intCss);
 
     const sharedComponents = [
       "assets/js/ngis-copy.js",

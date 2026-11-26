@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="../../assets/css/design-system.css">
   <link rel="stylesheet" href="../../assets/css/action-icons.css?v=1.13.2">
   <link rel="stylesheet" href="../../assets/css/ui-cleanup.css">
-  <link rel="stylesheet" href="css/notebook.css?v=1.0">
+  <link rel="stylesheet" href="css/notebook.css?v=1.2">
 
   <script>try{document.documentElement.setAttribute('data-theme','light');localStorage.setItem('ngis-theme','light');}catch(e){}</script>
   <script src="../../assets/js/auth.js"></script>
@@ -228,9 +228,13 @@
           <button type="button" class="nb-ed-icon-btn" id="nbEdStarBtn" aria-label="Star document" title="Star document">
             <span data-ngis-icon="star"></span>
           </button>
-          <button type="button" class="nb-ed-icon-btn" id="nbEdOutlineToggleBtn" aria-label="Toggle document outline" title="Document outline">
+          <button type="button" class="nb-ed-icon-btn" id="nbPageModeBtn" aria-label="Toggle page layout mode" title="Switch A4 Page / Continuous mode">
+            <span data-ngis-icon="documents"></span>
+            <span class="hidden md:inline" id="nbPageModeLabel">Page</span>
+          </button>
+          <button type="button" class="nb-ed-icon-btn" id="nbEdOutlineToggleBtn" aria-label="Toggle document tabs and outline" title="Document tabs &amp; outline">
             <span data-ngis-icon="list"></span>
-            <span class="hidden sm:inline">Outline</span>
+            <span class="hidden sm:inline">Tabs &amp; Outline</span>
           </button>
           <button type="button" class="nb-ed-icon-btn" id="nbEdFullscreenBtn" aria-label="Toggle fullscreen" title="Distraction-free fullscreen">
             <span data-ngis-icon="fullscreen"></span>
@@ -263,6 +267,9 @@
           </div>
         </div>
       </header>
+
+      <!-- Document Tabs (open documents, instant switching) -->
+      <div class="nb-doc-tabs" id="nbDocTabs" role="tablist" aria-label="Open documents" hidden></div>
 
       <!-- Document Menu Bar: File · Edit · View · Insert · Format · Tools -->
       <nav class="nb-menubar" id="nbMenubar" aria-label="Document menus">
@@ -350,6 +357,7 @@
       <div class="nb-toolbar" id="nbFormatToolbar" role="toolbar" aria-label="Formatting toolbar">
         <button type="button" class="nb-tb-btn" data-ed-act="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><span data-ngis-icon="back"></span></button>
         <button type="button" class="nb-tb-btn" data-ed-act="redo" title="Redo (Ctrl+Y)" aria-label="Redo"><span data-ngis-icon="refresh"></span></button>
+        <button type="button" class="nb-tb-btn" data-export="print" title="Print (Ctrl+P)" aria-label="Print document"><span data-ngis-icon="print"></span></button>
         <select id="nbZoomSelect" class="nb-tb-select" aria-label="Zoom">
           <option value="0.75">75%</option>
           <option value="0.9">90%</option>
@@ -369,19 +377,27 @@
           <option value="pre">Code block</option>
         </select>
         <select id="nbFontSelect" class="nb-tb-select" aria-label="Font family">
-          <option value="'Plus Jakarta Sans', 'Kantumruy Pro', sans-serif">Plus Jakarta / Khmer</option>
-          <option value="'Kantumruy Pro', sans-serif">Kantumruy Pro (Khmer)</option>
+          <option value="'Plus Jakarta Sans', 'Kantumruy Pro', sans-serif">Plus Jakarta</option>
+          <option value="'Kantumruy Pro', sans-serif">Kantumruy (Khmer)</option>
           <option value="'Inter', sans-serif">Inter</option>
           <option value="Georgia, serif">Georgia Serif</option>
           <option value="Consolas, monospace">Monospace</option>
         </select>
-        <select id="nbFontSizeSelect" class="nb-tb-select" aria-label="Font size">
-          <option value="13px">13</option>
-          <option value="15px" selected>15</option>
-          <option value="17px">17</option>
-          <option value="20px">20</option>
-          <option value="24px">24</option>
-        </select>
+        <div class="nb-fsize-stepper" role="group" aria-label="Font size">
+          <button type="button" class="nb-fsize-step" id="nbFontSizeDec" title="Decrease font size" aria-label="Decrease font size">&minus;</button>
+          <select id="nbFontSizeSelect" class="nb-fsize-select" aria-label="Font size">
+            <option value="11px">11</option>
+            <option value="12px">12</option>
+            <option value="13px">13</option>
+            <option value="14px">14</option>
+            <option value="15px" selected>15</option>
+            <option value="17px">17</option>
+            <option value="20px">20</option>
+            <option value="24px">24</option>
+            <option value="30px">30</option>
+          </select>
+          <button type="button" class="nb-fsize-step" id="nbFontSizeInc" title="Increase font size" aria-label="Increase font size">+</button>
+        </div>
         <span class="nb-tb-sep"></span>
 
         <button type="button" class="nb-tb-btn" data-inline="strong" title="Bold (Ctrl+B)" aria-label="Bold"><strong style="font-weight:500;">B</strong></button>
@@ -391,13 +407,13 @@
         <button type="button" class="nb-tb-btn" data-inline="sup" title="Superscript" aria-label="Superscript">x<sup>2</sup></button>
         <button type="button" class="nb-tb-btn" data-inline="sub" title="Subscript" aria-label="Subscript">x<sub>2</sub></button>
 
-        <label title="Text color" style="display:inline-flex;align-items:center;gap:2px;cursor:pointer;padding:0 3px;">
-          <span style="font-size:12px;">A</span>
-          <input type="color" id="nbTextColorPicker" class="nb-tb-color" value="#29352E" aria-label="Text color">
+        <label class="nb-tb-color-btn" title="Text color">
+          <span class="nb-tb-color-glyph">A<span class="nb-tb-color-bar" id="nbTextColorBar" style="background:#29352E;"></span></span>
+          <input type="color" id="nbTextColorPicker" class="nb-tb-color-input" value="#29352E" aria-label="Text color">
         </label>
-        <label title="Highlight color" style="display:inline-flex;align-items:center;gap:2px;cursor:pointer;padding:0 3px;">
-          <span style="font-size:12px;">H</span>
-          <input type="color" id="nbBgColorPicker" class="nb-tb-color" value="#FEF08A" aria-label="Highlight color">
+        <label class="nb-tb-color-btn" title="Highlight color">
+          <span class="nb-tb-color-glyph">H<span class="nb-tb-color-bar" id="nbBgColorBar" style="background:#FEF08A;"></span></span>
+          <input type="color" id="nbBgColorPicker" class="nb-tb-color-input" value="#FEF08A" aria-label="Highlight color">
         </label>
         <span class="nb-tb-sep"></span>
 
@@ -431,24 +447,45 @@
         <input type="file" id="nbEditorAttachInput" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.docx,.pptx,.xlsx" hidden>
       </div>
 
-      <!-- Outline + Writing Canvas -->
+      <!-- Document Tabs + Outline + Writing Canvas -->
       <div class="nb-editor-body">
-        <aside class="nb-outline-panel" id="nbOutlinePanel" aria-label="Document outline">
+        <div class="nb-outline-scrim" id="nbOutlineScrim" hidden></div>
+        <aside class="nb-outline-panel" id="nbOutlinePanel" aria-label="Document tabs and outline">
           <div class="nb-outline-head">
-            <span>Document Outline</span>
-            <button type="button" class="nb-kebab-btn" id="nbOutlineCloseBtn" aria-label="Hide outline">&times;</button>
+            <button type="button" class="nb-kebab-btn" id="nbOutlineCloseBtn" aria-label="Hide document panel" title="Hide tabs &amp; outline">&larr;</button>
+            <span style="flex:1;">Document tabs</span>
+            <button type="button" class="nb-kebab-btn" id="nbSectionTabAddBtn" aria-label="Add document tab" title="Add document tab">+</button>
           </div>
+          <div class="nb-section-tabs-list" id="nbSectionTabsList" role="tablist" aria-label="Document section tabs"></div>
+          <div class="nb-outline-subhead">Outline</div>
           <div class="nb-outline-list" id="nbOutlineList">
-            <span class="nb-sec-meta">Add headings (H1–H3) to build an outline.</span>
+            <span class="nb-sec-meta">Headings you add to the document will appear here.</span>
           </div>
         </aside>
 
         <div class="nb-canvas-scroll" id="nbCanvasScroll">
-          <div id="nbDocSurface" class="nb-canvas-surface" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Document editor canvas">
-            <p><br></p>
+          <div class="nb-canvas-stage" id="nbCanvasStage">
+            <div class="nb-canvas-ruler" id="nbCanvasRuler" aria-hidden="true">
+              <div class="nb-ruler-marks">
+                <span></span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+              </div>
+            </div>
+            <div id="nbDocSurface" class="nb-canvas-surface" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Document editor canvas">
+              <p><br></p>
+            </div>
           </div>
         </div>
       </div>
+
+      <footer class="nb-ed-statusbar" id="nbEdStatusbar">
+        <span id="nbStatusTabName">Tab 1</span>
+        <span class="nb-status-sep">&middot;</span>
+        <span id="nbStatusWords">0 words</span>
+        <span class="nb-status-sep">&middot;</span>
+        <span id="nbStatusMode">A4 Page</span>
+        <span class="nb-status-sep">&middot;</span>
+        <span id="nbStatusZoom">100%</span>
+      </footer>
     </section>
 
     <div class="nb-footer-note">
@@ -474,7 +511,7 @@
 <script src="../../assets/js/layout.js"></script>
 <script src="js/notebook-math.js?v=1.0"></script>
 <script src="js/notebook-preview.js?v=1.0"></script>
-<script src="js/notebook-drive.js?v=1.0"></script>
-<script src="js/notebook-editor.js?v=1.0"></script>
+<script src="js/notebook-drive.js?v=1.3"></script>
+<script src="js/notebook-editor.js?v=1.2"></script>
 </body>
 </html>
