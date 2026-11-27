@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#29352E">
+  <title>NGIS — Student Profile | Teacher Portal</title>
+
+  <!-- Framework Stylesheets -->
+  <link rel="stylesheet" href="../../assets/css/app.css?v=3.2">
+  <link rel="stylesheet" href="../../assets/css/hero.css">
+  <link rel="stylesheet" href="../../assets/css/interactions.css">
+  <link rel="stylesheet" href="../../assets/css/ui-states.css">
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/action-icons.css?v=1.13.2">
+
+  <!-- Master Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Core Scripts -->
+  <script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      corePlugins: { preflight: false },
+      theme: {
+        extend: {
+          colors: {
+            brand: '#176B45',
+            'brand-dark': '#0F5132',
+            'brand-light': '#E8F3ED'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Strict Typography Constraint: NO BOLD FONTS (AGENTS.md) */
+    body, h1, h2, h3, h4, h5, h6, b, strong, th, td, button, span, div, input, select {
+      font-weight: 400;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+    .font-medium, h1, h2, h3, th, .btn-primary, [class*="font-medium"] {
+      font-weight: 500 !important;
+    }
+    
+    .profile-card {
+      background: #FFFFFF;
+      border: 1px solid #E1E9E3;
+      border-radius: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+      transition: all 0.2s ease;
+    }
+    .profile-card:hover {
+      border-color: #CDD8D0;
+    }
+
+    .tab-btn {
+      padding: 10px 18px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #64746A;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s ease;
+      background: transparent;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      color: #176B45;
+      border-bottom-color: #176B45;
+    }
+    .tab-btn:hover:not(.active) {
+      color: #29352E;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid #F0F4F1;
+      font-size: 13.5px;
+    }
+    .info-row:last-child {
+      border-bottom: none;
+    }
+    .info-label {
+      color: #64746A;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .info-val {
+      color: #29352E;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body data-portal="teacher" data-role="teacher" class="bg-[#F7F9F7] text-[#29352E] antialiased min-h-screen">
+
+<main class="main">
+  <!-- Desktop Institutional Hero Topbar -->
+  <header id="heroBanner" role="banner"></header>
+
+  <!-- Mobile Appbar with Accessible Hamburger Menu (AGENTS.md Requirement) -->
+  <header class="lg:hidden bg-white border-b border-[#E1E9E3] px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-xs">
+    <div class="flex items-center gap-3 min-w-0">
+      <button type="button" class="hamburger-btn mobile-hamburger-btn p-2 -ml-1 text-[#29352E] rounded-lg active:scale-95 transition flex items-center justify-center min-w-[38px] min-h-[38px]" data-action="toggle-sidebar" aria-label="Open menu" aria-expanded="false" title="Open navigation">
+        <span data-ngis-icon="menu"></span>
+      </button>
+      <div class="min-w-0 truncate">
+        <h1 class="text-sm font-medium text-[#29352E] leading-tight truncate" id="mobilePageTitle">Student Profile</h1>
+        <p class="text-[11px] text-[#64746A] leading-none mt-0.5 truncate" id="mobileStudentName">Grade 10-A • Sokha Meas</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="teacher-roster.html" class="p-2 text-[#176B45] hover:bg-[#E8F3ED] rounded-lg transition" title="Back to Roster">
+        <span data-ngis-icon="back"></span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Workspace Page Container -->
+  <div class="page p-4 lg:p-8 max-w-[1400px] mx-auto flex flex-col gap-5 pb-24 lg:pb-12">
+
+    <!-- ══════════════════════════════════════════════════════════════
+         COMPACT DETAIL-PAGE HEADER (Master MVP Standard)
+         Matches exact specification:
+         ← Student Roster > Student Profile
+         Icon pill, Title, Subtitle
+         ══════════════════════════════════════════════════════════════ -->
+    <div class="ngis-compact-header anim-fade" role="region" aria-label="Student Profile Header">
+      <nav class="ngis-compact-breadcrumbs" aria-label="Breadcrumb navigation">
+        <a href="teacher-roster.html" class="ngis-compact-back-link" aria-label="Go back to Student Roster">
+          <span class="ngis-compact-back-arrow" aria-hidden="true">&larr;</span>
+          <span>Student Roster</span>
+        </a>
+        <span class="ngis-compact-sep" aria-hidden="true">&gt;</span>
+        <span class="ngis-compact-cur" id="breadcrumbStudentName">Student Profile</span>
+      </nav>
+      <div class="ngis-compact-header-body">
+        <div class="ngis-compact-header-icon" aria-hidden="true">
+          <span data-ngis-icon="user"></span>
+        </div>
+        <div class="ngis-compact-header-text">
+          <h1 class="ngis-compact-header-title" id="pageHeaderTitle">Student Profile</h1>
+          <p class="ngis-compact-header-subtitle">Personal information and academic records</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Student Dossier Hero Card & Summary Deck -->
+    <div class="profile-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="flex items-center gap-5">
+        <div class="relative">
+          <img id="studentAvatar" src="https://images.pexels.com/photos/1462630/pexels-photo-1462630.jpeg?auto=compress&cs=tinysrgb&w=160" alt="Student Avatar" class="w-20 h-20 rounded-full object-cover border-2 border-white shadow-sm">
+          <span class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-[#176B45] border-2 border-white" title="Active Enrollment"></span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h2 class="text-xl md:text-2xl font-medium text-[#29352E]" id="studentFullName">Sokha Meas</h2>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#E8F3ED] text-[#176B45]" id="studentCohortBadge">Grade 10-A</span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700" id="studentTagBadge">Class Rep</span>
+          </div>
+          <p class="text-xs md:text-sm text-[#64746A] mt-1" id="studentMetaLine">ID: <span id="studentIdText">STD-2026-0142</span> &bull; Enrolled: Sep 2023 &bull; Advisor: Dr. Sarah Jenkins</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4 border-t md:border-t-0 md:border-l border-[#E1E9E3] pt-4 md:pt-0 md:pl-6">
+        <div class="text-center">
+          <div class="text-2xl font-medium text-[#176B45]" id="statGpa">3.88</div>
+          <div class="text-xs text-[#64746A] uppercase tracking-wider mt-0.5">Cumulative GPA</div>
+        </div>
+        <div class="w-px h-10 bg-[#E1E9E3]"></div>
+        <div class="text-center">
+          <div class="text-2xl font-medium text-[#29352E]" id="statAttendance">97.2%</div>
+          <div class="text-xs text-[#64746A] uppercase tracking-wider mt-0.5">Attendance</div>
+        </div>
+        <div class="w-px h-10 bg-[#E1E9E3]"></div>
+        <div class="text-center">
+          <div class="text-2xl font-medium text-[#29352E]" id="statTasks">48/50</div>
+          <div class="text-xs text-[#64746A] uppercase tracking-wider mt-0.5">Tasks Done</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="border-b border-[#E1E9E3] flex gap-2 overflow-x-auto no-scrollbar">
+      <button type="button" class="tab-btn active" onclick="switchProfileTab('personal', this)">
+        Personal & Contact
+      </button>
+      <button type="button" class="tab-btn" onclick="switchProfileTab('academic', this)">
+        Academic & Grades
+      </button>
+      <button type="button" class="tab-btn" onclick="switchProfileTab('attendance', this)">
+        Attendance Log
+      </button>
+      <button type="button" class="tab-btn" onclick="switchProfileTab('notes', this)">
+        Teacher Observations
+      </button>
+    </div>
+
+    <!-- Tab 1: Personal & Guardian Information -->
+    <div id="tabPersonal" class="grid grid-cols-1 md:grid-cols-2 gap-5 anim-fade">
+      <!-- General Details -->
+      <div class="profile-card p-5">
+        <h3 class="text-base font-medium text-[#29352E] mb-3 flex items-center gap-2">
+          <span data-ngis-icon="user" class="text-[#176B45]"></span>
+          <span>Personal Information</span>
+        </h3>
+        <div class="info-row">
+          <span class="info-label">Full Legal Name</span>
+          <span class="info-val" id="infoLegalName">Sokha Meas</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Date of Birth</span>
+          <span class="info-val" id="infoDob">March 14, 2008</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Gender</span>
+          <span class="info-val" id="infoGender">Female</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">School Email</span>
+          <span class="info-val" id="infoEmail">sokha.meas@student.ngis.edu.kh</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Primary Language</span>
+          <span class="info-val">Khmer (Native) &bull; English (Fluent)</span>
+        </div>
+      </div>
+
+      <!-- Guardian & Emergency Contact -->
+      <div class="profile-card p-5">
+        <h3 class="text-base font-medium text-[#29352E] mb-3 flex items-center gap-2">
+          <span data-ngis-icon="home" class="text-[#176B45]"></span>
+          <span>Guardian & Emergency Contact</span>
+        </h3>
+        <div class="info-row">
+          <span class="info-label">Primary Guardian</span>
+          <span class="info-val" id="infoParent">Meas Visal (Father)</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Guardian Phone</span>
+          <span class="info-val" id="infoPhone">+855 12 884 921</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Guardian Email</span>
+          <span class="info-val" id="infoParentEmail">visal.meas@gmail.com</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Residential Address</span>
+          <span class="info-val text-right">#42, St. 214, Daun Penh, Phnom Penh</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Emergency Authorized</span>
+          <span class="info-val text-[#176B45]">Yes &bull; Full Medical Release</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Academic & Grades (Hidden by default) -->
+    <div id="tabAcademic" class="profile-card p-5 hidden anim-fade">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-medium text-[#29352E] flex items-center gap-2">
+          <span data-ngis-icon="grades" class="text-[#176B45]"></span>
+          <span>Current Term Academic Courses & Evaluation</span>
+        </h3>
+        <span class="text-xs text-[#64746A]">Academic Year 2024–2025 &bull; Semester 1</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="border-b border-[#E1E9E3] text-[#64746A] text-xs uppercase tracking-wider">
+              <th class="py-3 px-3 font-medium">Subject</th>
+              <th class="py-3 px-3 font-medium">Instructor</th>
+              <th class="py-3 px-3 font-medium text-center">Score</th>
+              <th class="py-3 px-3 font-medium text-center">Grade</th>
+              <th class="py-3 px-3 font-medium">Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#F0F4F1]">
+            <tr>
+              <td class="py-3 px-3 font-medium text-[#29352E]">Advanced Mathematics</td>
+              <td class="py-3 px-3 text-[#64746A]">Dr. Sarah Jenkins</td>
+              <td class="py-3 px-3 text-center font-medium text-[#176B45]">94%</td>
+              <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded bg-[#E8F3ED] text-[#176B45] text-xs font-medium">A</span></td>
+              <td class="py-3 px-3 text-xs text-slate-600">On Track</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-3 font-medium text-[#29352E]">Physics & Laboratory</td>
+              <td class="py-3 px-3 text-[#64746A]">Prof. Khem Sary</td>
+              <td class="py-3 px-3 text-center font-medium text-[#176B45]">91%</td>
+              <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded bg-[#E8F3ED] text-[#176B45] text-xs font-medium">A-</span></td>
+              <td class="py-3 px-3 text-xs text-slate-600">On Track</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-3 font-medium text-[#29352E]">English Literature</td>
+              <td class="py-3 px-3 text-[#64746A]">Ms. Eleanor Vance</td>
+              <td class="py-3 px-3 text-center font-medium text-[#176B45]">96%</td>
+              <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded bg-[#E8F3ED] text-[#176B45] text-xs font-medium">A+</span></td>
+              <td class="py-3 px-3 text-xs text-slate-600">Exceptional</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-3 font-medium text-[#29352E]">Khmer Language & Culture</td>
+              <td class="py-3 px-3 text-[#64746A]">Mr. Sovann Cheat</td>
+              <td class="py-3 px-3 text-center font-medium text-[#176B45]">92%</td>
+              <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded bg-[#E8F3ED] text-[#176B45] text-xs font-medium">A</span></td>
+              <td class="py-3 px-3 text-xs text-slate-600">On Track</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab 3: Attendance Log (Hidden by default) -->
+    <div id="tabAttendance" class="profile-card p-5 hidden anim-fade">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-medium text-[#29352E] flex items-center gap-2">
+          <span data-ngis-icon="attendance" class="text-[#176B45]"></span>
+          <span>Attendance Record Summary</span>
+        </h3>
+        <span class="text-xs text-[#176B45] font-medium bg-[#E8F3ED] px-2.5 py-1 rounded-full">Overall: 97.2% Present</span>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+        <div class="p-3 bg-[#F7F9F7] rounded-xl border border-[#E1E9E3] text-center">
+          <div class="text-xl font-medium text-[#176B45]">68</div>
+          <div class="text-xs text-[#64746A]">Present Days</div>
+        </div>
+        <div class="p-3 bg-[#F7F9F7] rounded-xl border border-[#E1E9E3] text-center">
+          <div class="text-xl font-medium text-amber-600">2</div>
+          <div class="text-xs text-[#64746A]">Tardy / Late</div>
+        </div>
+        <div class="p-3 bg-[#F7F9F7] rounded-xl border border-[#E1E9E3] text-center">
+          <div class="text-xl font-medium text-blue-600">1</div>
+          <div class="text-xs text-[#64746A]">Excused Absence</div>
+        </div>
+        <div class="p-3 bg-[#F7F9F7] rounded-xl border border-[#E1E9E3] text-center">
+          <div class="text-xl font-medium text-slate-600">0</div>
+          <div class="text-xs text-[#64746A]">Unexcused</div>
+        </div>
+      </div>
+
+      <p class="text-xs text-[#64746A]">Full daily timestamp logs can be inspected on the <a href="teacher-attendance.html" class="text-[#176B45] underline font-medium">Class Attendance Matrix</a>.</p>
+    </div>
+
+    <!-- Tab 4: Teacher Observations (Hidden by default) -->
+    <div id="tabNotes" class="profile-card p-5 hidden anim-fade">
+      <h3 class="text-base font-medium text-[#29352E] mb-3 flex items-center gap-2">
+        <span data-ngis-icon="edit" class="text-[#176B45]"></span>
+        <span>Faculty Behavioral & Academic Notes</span>
+      </h3>
+      <div class="space-y-3 mb-5">
+        <div class="p-3.5 bg-[#F7F9F7] rounded-xl border border-[#E1E9E3]">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-medium text-[#29352E]">Dr. Sarah Jenkins &bull; Mathematics</span>
+            <span class="text-[11px] text-[#64746A]">Nov 18, 2024</span>
+          </div>
+          <p class="text-xs text-[#29352E] leading-relaxed">Exhibits exceptional mastery of quadratic formulations and actively mentors peers during group problem-solving workshops. Highly recommended for the National Mathematics Olympiad squad.</p>
+        </div>
+        <div class="p-3.5 bg-[#F7F9F7] rounded-xl border border-[#E1E9E3]">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-medium text-[#29352E]">Prof. Khem Sary &bull; Physics</span>
+            <span class="text-[11px] text-[#64746A]">Oct 30, 2024</span>
+          </div>
+          <p class="text-xs text-[#29352E] leading-relaxed">Outstanding lab report on projectile trajectories. Thorough data collection and disciplined laboratory safety protocol adherence.</p>
+        </div>
+      </div>
+
+      <!-- Add Note Input -->
+      <div class="flex gap-2">
+        <input type="text" placeholder="Add confidential faculty observation..." class="flex-1 bg-white border border-[#E1E9E3] rounded-lg px-3 py-2 text-xs text-[#29352E] focus:outline-none focus:border-[#176B45]">
+        <button type="button" class="btn-primary px-4 py-2 rounded-lg bg-[#176B45] text-white text-xs font-medium hover:bg-[#0F5132] transition">Add Note</button>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- Unified Layout Engine & Dynamic Data Ingestion -->
+<script>
+  window.HERO_CONFIG = {
+    role: 'teacher',
+    showHeroBody: false,
+    title: 'Student Profile',
+    breadcrumbs: [
+      { label: 'Student Roster', href: 'teacher-roster.html' },
+      { label: 'Student Profile' }
+    ]
+  };
+
+  // Student Mock Database
+  const STUDENTS_DATA = {
+    'STD-0142': {
+      name: 'Sokha Meas',
+      cohort: 'Grade 10-A',
+      tag: 'Class Representative',
+      avatar: 'https://images.pexels.com/photos/1462630/pexels-photo-1462630.jpeg?auto=compress&cs=tinysrgb&w=160',
+      gpa: '3.88',
+      attendance: '97.2%',
+      tasks: '48/50',
+      email: 'sokha.meas@student.ngis.edu.kh',
+      dob: 'March 14, 2008',
+      parent: 'Meas Visal (Father)',
+      phone: '+855 12 884 921'
+    },
+    'STD-0143': {
+      name: 'Narin Phouneta',
+      cohort: 'Grade 10-A',
+      tag: 'STEM Scholar',
+      avatar: 'https://images.pexels.com/photos/3785079/pexels-photo-3785079.jpeg?auto=compress&cs=tinysrgb&w=160',
+      gpa: '3.94',
+      attendance: '98.5%',
+      tasks: '50/50',
+      email: 'narin.phouneta@student.ngis.edu.kh',
+      dob: 'June 22, 2008',
+      parent: 'Phouneta Sok (Mother)',
+      phone: '+855 12 334 112'
+    },
+    'STD-0144': {
+      name: 'Channary Kim',
+      cohort: 'Grade 10-A',
+      tag: 'Peer Tutor',
+      avatar: 'https://images.pexels.com/photos/1181686/pexels-photo-1181686.jpeg?auto=compress&cs=tinysrgb&w=160',
+      gpa: '3.75',
+      attendance: '95.8%',
+      tasks: '46/50',
+      email: 'channary.kim@student.ngis.edu.kh',
+      dob: 'November 5, 2008',
+      parent: 'Kim Sopheap (Father)',
+      phone: '+855 98 442 199'
+    }
+  };
+
+  function initStudentData() {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id') || 'STD-0142';
+    const s = STUDENTS_DATA[id] || STUDENTS_DATA['STD-0142'];
+
+    // Update Header and DOM
+    document.title = 'NGIS — ' + s.name + ' | Student Profile';
+    const headerTitle = document.getElementById('pageHeaderTitle');
+    const headerBreadcrumb = document.getElementById('breadcrumbStudentName');
+    const mobileTitle = document.getElementById('mobileStudentName');
+
+    if (headerBreadcrumb) headerBreadcrumb.textContent = s.name;
+    if (mobileTitle) mobileTitle.textContent = s.cohort + ' • ' + s.name;
+
+    const nameEl = document.getElementById('studentFullName');
+    const legalNameEl = document.getElementById('infoLegalName');
+    const cohortBadge = document.getElementById('studentCohortBadge');
+    const tagBadge = document.getElementById('studentTagBadge');
+    const avatarEl = document.getElementById('studentAvatar');
+    const idEl = document.getElementById('studentIdText');
+    const gpaEl = document.getElementById('statGpa');
+    const attEl = document.getElementById('statAttendance');
+    const taskEl = document.getElementById('statTasks');
+    const emailEl = document.getElementById('infoEmail');
+    const dobEl = document.getElementById('infoDob');
+    const parentEl = document.getElementById('infoParent');
+    const phoneEl = document.getElementById('infoPhone');
+
+    if (nameEl) nameEl.textContent = s.name;
+    if (legalNameEl) legalNameEl.textContent = s.name;
+    if (cohortBadge) cohortBadge.textContent = s.cohort;
+    if (tagBadge) tagBadge.textContent = s.tag;
+    if (avatarEl && s.avatar) avatarEl.src = s.avatar;
+    if (idEl) idEl.textContent = id;
+    if (gpaEl) gpaEl.textContent = s.gpa;
+    if (attEl) attEl.textContent = s.attendance;
+    if (taskEl) taskEl.textContent = s.tasks;
+    if (emailEl) emailEl.textContent = s.email;
+    if (dobEl) dobEl.textContent = s.dob;
+    if (parentEl) parentEl.textContent = s.parent;
+    if (phoneEl) phoneEl.textContent = s.phone;
+  }
+
+  function switchProfileTab(tabId, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const tabs = ['tabPersonal', 'tabAcademic', 'tabAttendance', 'tabNotes'];
+    tabs.forEach(t => {
+      const el = document.getElementById(t);
+      if (el) el.classList.add('hidden');
+    });
+
+    const activeEl = document.getElementById('tab' + tabId.charAt(0).toUpperCase() + tabId.slice(1));
+    if (activeEl) activeEl.classList.remove('hidden');
+  }
+
+  document.addEventListener('DOMContentLoaded', initStudentData);
+</script>
+
+<script src="../../assets/js/hero.js"></script>
+<script src="../../assets/js/layout.js?v=3.0"></script>
+</body>
+</html>

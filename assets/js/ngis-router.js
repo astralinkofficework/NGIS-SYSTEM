@@ -1481,8 +1481,10 @@
     hasUnsavedChanges: function () { return Boolean(checkUnsavedChanges()); },
     getProgress: function () { return window.NGISProgress; }
   };
+  window.NGISNav = window.NGISRouter;
   if (!window.NGIS) window.NGIS = {};
   window.NGIS.router = window.NGISRouter;
+  window.NGIS.nav = window.NGISNav;
   window.NGIS.progress = window.NGISProgress;
 
 })(window, document);

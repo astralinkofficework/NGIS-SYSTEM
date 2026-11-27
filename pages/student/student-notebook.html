@@ -115,17 +115,6 @@
             <span class="nb-rail-count" id="nbCountTrash">0</span>
           </button>
         </nav>
-
-        <div class="nb-storage-box" aria-label="Personal Drive Storage">
-          <div class="nb-storage-head">
-            <span>Storage</span>
-            <span id="nbStoragePct">0%</span>
-          </div>
-          <div class="nb-storage-track">
-            <div class="nb-storage-fill" id="nbStorageFill"></div>
-          </div>
-          <div class="nb-storage-sub" id="nbStorageLabel">0 MB of 250 MB used</div>
-        </div>
       </aside>
 
       <!-- Main Drive Canvas -->
@@ -203,67 +192,173 @@
 
     <!-- ═══════════════ PART II: GOOGLE DOCS-INSPIRED DOCUMENT EDITOR ═══════════════ -->
     <section class="nb-editor-workspace" id="nbEditorWorkspace" aria-label="Document Editor">
-      <!-- Compact Editor Topbar -->
+      <!-- Google Docs-Inspired Two-Row Header: Title, Status, Menus & Share -->
       <header class="nb-doc-topbar">
-        <div class="nb-doc-top-left">
-          <button type="button" class="nb-back-btn" id="nbEdBackBtn" title="Back to Notebook">
+        <div class="nb-doc-topbar-left">
+          <button type="button" class="nb-back-btn" id="nbEdBackBtn" title="Back to Notebook Drive" aria-label="Back to Drive">
             <span data-ngis-icon="back"></span>
-            <span>Back</span>
+            <span class="nb-back-label">Back</span>
           </button>
-          <span data-ngis-icon="documents" aria-hidden="true" style="color:#176B45;"></span>
-          <div class="nb-doc-title-stack">
-            <input type="text" id="nbDocTitleInput" class="nb-doc-title-input" value="Untitled Document" aria-label="Document title">
-            <div class="nb-doc-loc-row">
-              <span id="nbDocLocationLabel">My Drive</span>
-              <span>&middot;</span>
+          
+          <a href="javascript:void(0)" class="nb-doc-logo" title="NGIS Student Document" aria-label="Document">
+            <span data-ngis-icon="documents"></span>
+          </a>
+
+          <div class="nb-doc-meta-stack">
+            <!-- Row 1: Document Title, Star & Save Status -->
+            <div class="nb-doc-title-row">
+              <input type="text" id="nbDocTitleInput" class="nb-doc-title-input" value="Untitled document" aria-label="Document title" spellcheck="false">
+              <button type="button" class="nb-doc-star-btn" id="nbEdStarBtn" aria-label="Star document" title="Star document">
+                <span data-ngis-icon="star"></span>
+              </button>
               <span class="nb-save-status" id="nbSaveStatus" role="status">
+                <span data-ngis-icon="checkCircle" class="nb-save-icon"></span>
                 <span id="nbSaveStatusText">All changes saved</span>
                 <button type="button" class="nb-save-retry-btn" id="nbSaveRetryBtn" hidden>Retry</button>
               </span>
             </div>
+
+            <!-- Row 2: Comprehensive Menubar -->
+            <nav class="nb-menubar" id="nbMenubar" aria-label="Document menus">
+              <div class="nb-menubar-item">
+                <button type="button" class="nb-menubar-trigger" data-menu="file">File</button>
+                <div class="nb-dropdown-menu" data-menu-panel="file" role="menu">
+                  <button type="button" class="nb-menu-item" data-ed-act="new-doc" role="menuitem"><span data-ngis-icon="edit"></span><span>New document</span><span class="nb-menu-shortcut">Ctrl+N</span></button>
+                  <button type="button" class="nb-menu-item" data-ed-act="duplicate" role="menuitem"><span data-ngis-icon="copy"></span><span>Make a copy</span></button>
+                  <button type="button" class="nb-menu-item" data-ed-act="rename" role="menuitem"><span data-ngis-icon="edit"></span><span>Rename</span></button>
+                  <div class="nb-menu-divider"></div>
+                  <button type="button" class="nb-menu-item" data-export="pdf" role="menuitem"><span data-ngis-icon="download"></span><span>Download as PDF (.pdf)</span></button>
+                  <button type="button" class="nb-menu-item" data-export="docx" role="menuitem"><span data-ngis-icon="documents"></span><span>Download as Word (.docx)</span></button>
+                  <button type="button" class="nb-menu-item" data-export="txt" role="menuitem"><span data-ngis-icon="file"></span><span>Download as Plain Text (.txt)</span></button>
+                  <div class="nb-menu-divider"></div>
+                  <button type="button" class="nb-menu-item" data-ed-act="history" role="menuitem"><span data-ngis-icon="clock"></span><span>Version history</span></button>
+                  <button type="button" class="nb-menu-item" data-ed-act="move" role="menuitem"><span data-ngis-icon="folder"></span><span>Move to folder</span></button>
+                  <button type="button" class="nb-menu-item danger" data-ed-act="trash" role="menuitem"><span data-ngis-icon="delete"></span><span>Move to trash</span></button>
+                  <div class="nb-menu-divider"></div>
+                  <button type="button" class="nb-menu-item" data-export="print" role="menuitem"><span data-ngis-icon="print"></span><span>Print</span><span class="nb-menu-shortcut">Ctrl+P</span></button>
+                </div>
+              </div>
+
+              <div class="nb-menubar-item">
+                <button type="button" class="nb-menubar-trigger" data-menu="edit">Edit</button>
+                <div class="nb-dropdown-menu" data-menu-panel="edit" role="menu">
+                  <button type="button" class="nb-menu-item" data-ed-act="undo" role="menuitem"><span data-ngis-icon="back"></span><span>Undo</span><span class="nb-menu-shortcut">Ctrl+Z</span></button>
+                  <button type="button" class="nb-menu-item" data-ed-act="redo" role="menuitem"><span data-ngis-icon="refresh"></span><span>Redo</span><span class="nb-menu-shortcut">Ctrl+Y</span></button>
+                  <div class="nb-menu-divider"></div>
+                  <button type="button" class="nb-menu-item" data-ed-act="cut" role="menuitem"><span data-ngis-icon="edit"></span><span>Cut</span><span class="nb-menu-shortcut">Ctrl+X</span></button>
+                  <button type="button" class="nb-menu-item" data-ed-act="copy" role="menuitem"><span data-ngis-icon="copy"></span><span>Copy</span><span class="nb-menu-shortcut">Ctrl+C</span></button>
+                  <button type="button" class="nb-menu-item" data-ed-act="paste" role="menuitem"><span data-ngis-icon="documents"></span><span>Paste</span><span class="nb-menu-shortcut">Ctrl+V</span></button>
+                  <div class="nb-menu-divider"></div>
+                  <button type="button" class="nb-menu-item" data-ed-act="select-all" role="menuitem"><span data-ngis-icon="checkCircle"></span><span>Select all</span><span class="nb-menu-shortcut">Ctrl+A</span></button>
+                  <button type="button" class="nb-menu-item" data-ed-act="find-replace" role="menuitem"><span data-ngis-icon="search"></span><span>Find and replace</span><span class="nb-menu-shortcut">Ctrl+H</span></button>
+                </div>
+              </div>
+
+              <div class="nb-menubar-item">
+                <button type="button" class="nb-menubar-trigger" data-menu="view">View</button>
+                <div class="nb-dropdown-menu" data-menu-panel="view" role="menu">
+                  <button type="button" class="nb-menu-item" data-ed-act="mode-page" role="menuitem"><span data-ngis-icon="documents"></span><span>Page layout (A4)</span></button>
+                  <button type="button" class="nb-menu-item" data-ed-act="mode-continuous" role="menuitem"><span data-ngis-icon="book"></span><span>Continuous notes</span></button>
+                  <div class="nb-menu-divider"></div>
+                  <button type="button" class="nb-menu-item" data-ed-act="toggle-ruler" role="menuitem"><span data-ngis-icon="grid"></span><span>Show ruler</span></button>
+                  <button type="button" class="nb-menu-item" data-ed-act="outline" role="menuitem"><span data-ngis-icon="list"></span><span>Show tabs &amp; outline</span></button>
+                  <div class="nb-menu-divider"></div>
+                  <button type="button" class="nb-menu-item" data-ed-act="zoom-in" role="menuitem"><span data-ngis-icon="add"></span><span>Zoom in</span></button>
+                  <button type="button" class="nb-menu-item" data-ed-act="zoom-out" role="menuitem"><span data-ngis-icon="close"></span><span>Zoom out</span></button>
+                  <button type="button" class="nb-menu-item" data-ed-act="fullscreen" role="menuitem"><span data-ngis-icon="fullscreen"></span><span>Fullscreen</span></button>
+                </div>
+              </div>
+
+              <div class="nb-menubar-item">
+                <button type="button" class="nb-menubar-trigger" data-menu="insert">Insert</button>
+                <div class="nb-dropdown-menu" data-menu-panel="insert" role="menu">
+                  <button type="button" class="nb-menu-item" data-ed-act="insert-image" role="menuitem"><span data-ngis-icon="image"></span><span>Image</span></button>
+                  <button type="button" class="nb-menu-item" data-ed-act="insert-table" role="menuitem"><span data-ngis-icon="grid"></span><span>Table</span></button>
+                  <button type="button" class="nb-menu-item" data-ed-act="insert-link" role="menuitem"><span data-ngis-icon="link"></span><span>Link</span><span class="nb-menu-shortcut">Ctrl+K</span></button>
+                  <button type="button" class="nb-menu-item" data-ed-act="insert-eq" role="menuitem"><span data-ngis-icon="formula"></span><span>Equation</span></button>
+                  <div class="nb-menu-divider"></div>
+                  <button type="button" class="nb-menu-item" data-ed-act="insert-hr" role="menuitem"><span data-ngis-icon="more"></span><span>Horizontal line</span></button>
+                  <button type="button" class="nb-menu-item" data-ed-act="insert-checklist" role="menuitem"><span data-ngis-icon="checkCircle"></span><span>Checklist</span></button>
+                  <button type="button" class="nb-menu-item" data-ed-act="insert-pagebreak" role="menuitem"><span data-ngis-icon="documents"></span><span>Page break</span></button>
+                  <button type="button" class="nb-menu-item" data-ed-act="insert-attachment" role="menuitem"><span data-ngis-icon="upload"></span><span>File attachment</span></button>
+                </div>
+              </div>
+
+              <div class="nb-menubar-item">
+                <button type="button" class="nb-menubar-trigger" data-menu="format">Format</button>
+                <div class="nb-dropdown-menu" data-menu-panel="format" role="menu">
+                  <button type="button" class="nb-menu-item" data-inline="strong" role="menuitem"><span data-ngis-icon="edit"></span><span>Bold</span><span class="nb-menu-shortcut">Ctrl+B</span></button>
+                  <button type="button" class="nb-menu-item" data-inline="em" role="menuitem"><span data-ngis-icon="edit"></span><span>Italic</span><span class="nb-menu-shortcut">Ctrl+I</span></button>
+                  <button type="button" class="nb-menu-item" data-inline="u" role="menuitem"><span data-ngis-icon="edit"></span><span>Underline</span><span class="nb-menu-shortcut">Ctrl+U</span></button>
+                  <button type="button" class="nb-menu-item" data-inline="s" role="menuitem"><span data-ngis-icon="edit"></span><span>Strikethrough</span></button>
+                  <button type="button" class="nb-menu-item" data-inline="sup" role="menuitem"><span>Superscript (x²)</span></button>
+                  <button type="button" class="nb-menu-item" data-inline="sub" role="menuitem"><span>Subscript (x₂)</span></button>
+                  <div class="nb-menu-divider"></div>
+                  <button type="button" class="nb-menu-item" data-format-block="p" role="menuitem"><span>Normal text</span></button>
+                  <button type="button" class="nb-menu-item" data-format-block="h1" role="menuitem"><span>Heading 1</span></button>
+                  <button type="button" class="nb-menu-item" data-format-block="h2" role="menuitem"><span>Heading 2</span></button>
+                  <button type="button" class="nb-menu-item" data-format-block="h3" role="menuitem"><span>Heading 3</span></button>
+                  <button type="button" class="nb-menu-item" data-format-block="blockquote" role="menuitem"><span>Quote block</span></button>
+                  <button type="button" class="nb-menu-item" data-format-block="pre" role="menuitem"><span>Code block</span></button>
+                  <div class="nb-menu-divider"></div>
+                  <button type="button" class="nb-menu-item" data-ed-act="clear-format" role="menuitem"><span data-ngis-icon="close"></span><span>Clear formatting</span></button>
+                </div>
+              </div>
+
+              <div class="nb-menubar-item">
+                <button type="button" class="nb-menubar-trigger" data-menu="tools">Tools</button>
+                <div class="nb-dropdown-menu" data-menu-panel="tools" role="menu">
+                  <button type="button" class="nb-menu-item" data-ed-act="wordcount" role="menuitem"><span data-ngis-icon="info"></span><span>Word &amp; character count</span></button>
+                  <button type="button" class="nb-menu-item" data-ed-act="spellcheck" role="menuitem"><span data-ngis-icon="checkCircle"></span><span>Toggle spellcheck</span></button>
+                  <button type="button" class="nb-menu-item" data-ed-act="history" role="menuitem"><span data-ngis-icon="clock"></span><span>Version history</span></button>
+                </div>
+              </div>
+
+              <div class="nb-menubar-item">
+                <button type="button" class="nb-menubar-trigger" data-menu="gemini">Gemini</button>
+                <div class="nb-dropdown-menu" data-menu-panel="gemini" role="menu">
+                  <button type="button" class="nb-menu-item" data-ai-act="open-prompt" role="menuitem"><span data-ngis-icon="edit"></span><span>Write with Gemini...</span></button>
+                  <div class="nb-menu-divider"></div>
+                  <button type="button" class="nb-menu-item" data-ai-template="lecture-notes" role="menuitem"><span data-ngis-icon="book"></span><span>Lecture Notes Template</span></button>
+                  <button type="button" class="nb-menu-item" data-ai-template="lab-report" role="menuitem"><span data-ngis-icon="documents"></span><span>Lab Report Template</span></button>
+                  <button type="button" class="nb-menu-item" data-ai-template="essay-outline" role="menuitem"><span data-ngis-icon="edit"></span><span>Essay Outline Template</span></button>
+                  <button type="button" class="nb-menu-item" data-ai-template="study-guide" role="menuitem"><span data-ngis-icon="star"></span><span>Study Guide Template</span></button>
+                </div>
+              </div>
+
+              <div class="nb-menubar-item">
+                <button type="button" class="nb-menubar-trigger" data-menu="extensions">Extensions</button>
+                <div class="nb-dropdown-menu" data-menu-panel="extensions" role="menu">
+                  <button type="button" class="nb-menu-item" data-ed-act="insert-eq" role="menuitem"><span data-ngis-icon="formula"></span><span>KaTeX Equation Builder</span></button>
+                  <button type="button" class="nb-menu-item" data-ext-act="citations" role="menuitem"><span data-ngis-icon="book"></span><span>Academic Citations</span></button>
+                </div>
+              </div>
+
+              <div class="nb-menubar-item">
+                <button type="button" class="nb-menubar-trigger" data-menu="help">Help</button>
+                <div class="nb-dropdown-menu" data-menu-panel="help" role="menu">
+                  <button type="button" class="nb-menu-item" data-help-act="shortcuts" role="menuitem"><span data-ngis-icon="info"></span><span>Keyboard shortcuts</span></button>
+                  <button type="button" class="nb-menu-item" data-help-act="docs" role="menuitem"><span data-ngis-icon="help"></span><span>Notebook Guide</span></button>
+                </div>
+              </div>
+            </nav>
           </div>
         </div>
 
-        <div class="nb-doc-top-right">
-          <button type="button" class="nb-ed-icon-btn" id="nbEdStarBtn" aria-label="Star document" title="Star document">
-            <span data-ngis-icon="star"></span>
+        <!-- Top Right Actions: Comments, Meet, Solid Green Share Pill & Avatar -->
+        <div class="nb-doc-topbar-right">
+          <button type="button" class="nb-top-util-btn" id="nbCommentHistoryBtn" title="Comment history" aria-label="Comment history">
+            <span data-ngis-icon="mail"></span>
           </button>
-          <button type="button" class="nb-ed-icon-btn" id="nbPageModeBtn" aria-label="Toggle page layout mode" title="Switch A4 Page / Continuous mode">
-            <span data-ngis-icon="documents"></span>
-            <span class="hidden md:inline" id="nbPageModeLabel">Page</span>
+          <button type="button" class="nb-top-util-btn" id="nbVideoCallBtn" title="Join class video session" aria-label="Video call">
+            <span data-ngis-icon="view"></span>
           </button>
-          <button type="button" class="nb-ed-icon-btn" id="nbEdOutlineToggleBtn" aria-label="Toggle document tabs and outline" title="Document tabs &amp; outline">
-            <span data-ngis-icon="list"></span>
-            <span class="hidden sm:inline">Tabs &amp; Outline</span>
+          <button type="button" class="btn btn-primary nb-share-btn" id="nbShareDocBtn" aria-label="Share document">
+            <span data-ngis-icon="lock"></span>
+            <span>Share</span>
           </button>
-          <button type="button" class="nb-ed-icon-btn" id="nbEdFullscreenBtn" aria-label="Toggle fullscreen" title="Distraction-free fullscreen">
-            <span data-ngis-icon="fullscreen"></span>
-          </button>
-          <div style="position:relative;">
-            <button type="button" class="btn btn-primary btn-sm" id="nbEdExportMenuBtn" aria-haspopup="menu" aria-expanded="false">
-              <span data-ngis-icon="download"></span>
-              <span>Export</span>
-            </button>
-            <div class="nb-dropdown-menu" id="nbEdExportMenu" style="right:0;left:auto;" role="menu">
-              <button type="button" class="nb-menu-item" data-export="pdf" role="menuitem"><span data-ngis-icon="download"></span><span>Export as PDF (.pdf)</span></button>
-              <button type="button" class="nb-menu-item" data-export="docx" role="menuitem"><span data-ngis-icon="documents"></span><span>Export as Word (.docx)</span></button>
-              <button type="button" class="nb-menu-item" data-export="txt" role="menuitem"><span data-ngis-icon="file"></span><span>Export as Plain Text (.txt)</span></button>
-              <div class="nb-menu-divider"></div>
-              <button type="button" class="nb-menu-item" data-export="print" role="menuitem"><span data-ngis-icon="print"></span><span>Print Document</span></button>
-            </div>
-          </div>
-          <div style="position:relative;">
-            <button type="button" class="nb-ed-icon-btn" id="nbEdMoreBtn" aria-label="More document options" aria-haspopup="menu" aria-expanded="false">
-              <span data-ngis-icon="more"></span>
-            </button>
-            <div class="nb-dropdown-menu" id="nbEdMoreMenu" style="right:0;left:auto;" role="menu">
-              <button type="button" class="nb-menu-item" data-ed-act="history" role="menuitem"><span data-ngis-icon="clock"></span><span>Version History</span></button>
-              <button type="button" class="nb-menu-item" data-ed-act="move" role="menuitem"><span data-ngis-icon="folder"></span><span>Move to Folder</span></button>
-              <button type="button" class="nb-menu-item" data-ed-act="duplicate" role="menuitem"><span data-ngis-icon="copy"></span><span>Make a Copy</span></button>
-              <button type="button" class="nb-menu-item" data-ed-act="wordcount" role="menuitem"><span data-ngis-icon="info"></span><span>Word &amp; Character Count</span></button>
-              <div class="nb-menu-divider"></div>
-              <button type="button" class="nb-menu-item danger" data-ed-act="trash" role="menuitem"><span data-ngis-icon="delete"></span><span>Move to Trash</span></button>
-            </div>
+          <div class="nb-user-avatar" title="Student Profile" aria-hidden="true">
+            <span>S</span>
           </div>
         </div>
       </header>
@@ -271,95 +366,137 @@
       <!-- Document Tabs (open documents, instant switching) -->
       <div class="nb-doc-tabs" id="nbDocTabs" role="tablist" aria-label="Open documents" hidden></div>
 
-      <!-- Rich Text Formatting Toolbar -->
+      <!-- Google Docs-Inspired Full Formatting Toolbar Ribbon -->
       <div class="nb-toolbar" id="nbFormatToolbar" role="toolbar" aria-label="Formatting toolbar">
-        <button type="button" class="nb-tb-btn" data-ed-act="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><span data-ngis-icon="back"></span></button>
-        <button type="button" class="nb-tb-btn" data-ed-act="redo" title="Redo (Ctrl+Y)" aria-label="Redo"><span data-ngis-icon="refresh"></span></button>
-        <button type="button" class="nb-tb-btn" data-export="print" title="Print (Ctrl+P)" aria-label="Print document"><span data-ngis-icon="print"></span></button>
-        <select id="nbZoomSelect" class="nb-tb-select" aria-label="Zoom">
-          <option value="0.75">75%</option>
-          <option value="0.9">90%</option>
-          <option value="1" selected>100%</option>
-          <option value="1.15">115%</option>
-          <option value="1.25">125%</option>
-          <option value="1.5">150%</option>
-        </select>
-        <span class="nb-tb-sep"></span>
-
-        <select id="nbBlockSelect" class="nb-tb-select" aria-label="Paragraph style">
-          <option value="p">Normal text</option>
-          <option value="h1">Heading 1</option>
-          <option value="h2">Heading 2</option>
-          <option value="h3">Heading 3</option>
-          <option value="blockquote">Quote</option>
-          <option value="pre">Code block</option>
-        </select>
-        <select id="nbFontSelect" class="nb-tb-select" aria-label="Font family">
-          <option value="'Plus Jakarta Sans', 'Kantumruy Pro', sans-serif">Plus Jakarta</option>
-          <option value="'Kantumruy Pro', sans-serif">Kantumruy (Khmer)</option>
-          <option value="'Inter', sans-serif">Inter</option>
-          <option value="Georgia, serif">Georgia Serif</option>
-          <option value="Consolas, monospace">Monospace</option>
-        </select>
-        <div class="nb-fsize-stepper" role="group" aria-label="Font size">
-          <button type="button" class="nb-fsize-step" id="nbFontSizeDec" title="Decrease font size" aria-label="Decrease font size">&minus;</button>
-          <select id="nbFontSizeSelect" class="nb-fsize-select" aria-label="Font size">
-            <option value="11px">11</option>
-            <option value="12px">12</option>
-            <option value="13px">13</option>
-            <option value="14px">14</option>
-            <option value="15px" selected>15</option>
-            <option value="17px">17</option>
-            <option value="20px">20</option>
-            <option value="24px">24</option>
-            <option value="30px">30</option>
-          </select>
-          <button type="button" class="nb-fsize-step" id="nbFontSizeInc" title="Increase font size" aria-label="Increase font size">+</button>
+        <div class="nb-tb-group">
+          <button type="button" class="nb-tb-btn" data-ed-act="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><span data-ngis-icon="back"></span></button>
+          <button type="button" class="nb-tb-btn" data-ed-act="redo" title="Redo (Ctrl+Y)" aria-label="Redo"><span data-ngis-icon="refresh"></span></button>
+          <button type="button" class="nb-tb-btn" data-export="print" title="Print (Ctrl+P)" aria-label="Print"><span data-ngis-icon="print"></span></button>
+          <button type="button" class="nb-tb-btn" data-ed-act="spellcheck" title="Spelling and grammar check" aria-label="Spell check"><span data-ngis-icon="checkCircle"></span></button>
+          <button type="button" class="nb-tb-btn" id="nbPaintFormatBtn" title="Paint format" aria-label="Paint format"><span data-ngis-icon="edit"></span></button>
         </div>
         <span class="nb-tb-sep"></span>
 
-        <button type="button" class="nb-tb-btn" data-inline="strong" title="Bold (Ctrl+B)" aria-label="Bold"><strong style="font-weight:500;">B</strong></button>
-        <button type="button" class="nb-tb-btn" data-inline="em" title="Italic (Ctrl+I)" aria-label="Italic"><em>I</em></button>
-        <button type="button" class="nb-tb-btn" data-inline="u" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u></button>
-        <button type="button" class="nb-tb-btn" data-inline="s" title="Strikethrough" aria-label="Strikethrough"><s>S</s></button>
-        <button type="button" class="nb-tb-btn" data-inline="sup" title="Superscript" aria-label="Superscript">x<sup>2</sup></button>
-        <button type="button" class="nb-tb-btn" data-inline="sub" title="Subscript" aria-label="Subscript">x<sub>2</sub></button>
-
-        <label class="nb-tb-color-btn" title="Text color">
-          <span class="nb-tb-color-glyph">A<span class="nb-tb-color-bar" id="nbTextColorBar" style="background:#29352E;"></span></span>
-          <input type="color" id="nbTextColorPicker" class="nb-tb-color-input" value="#29352E" aria-label="Text color">
-        </label>
-        <label class="nb-tb-color-btn" title="Highlight color">
-          <span class="nb-tb-color-glyph">H<span class="nb-tb-color-bar" id="nbBgColorBar" style="background:#FEF08A;"></span></span>
-          <input type="color" id="nbBgColorPicker" class="nb-tb-color-input" value="#FEF08A" aria-label="Highlight color">
-        </label>
+        <div class="nb-tb-group">
+          <select id="nbZoomSelect" class="nb-tb-select nb-zoom-select" aria-label="Zoom">
+            <option value="0.5">50%</option>
+            <option value="0.75">75%</option>
+            <option value="0.9">90%</option>
+            <option value="1" selected>100%</option>
+            <option value="1.15">115%</option>
+            <option value="1.25">125%</option>
+            <option value="1.5">150%</option>
+          </select>
+        </div>
         <span class="nb-tb-sep"></span>
 
-        <select id="nbAlignSelect" class="nb-tb-select" aria-label="Text alignment">
-          <option value="left">Align Left</option>
-          <option value="center">Align Center</option>
-          <option value="right">Align Right</option>
-          <option value="justify">Justify</option>
-        </select>
-        <select id="nbLineHeightSelect" class="nb-tb-select" aria-label="Line spacing">
-          <option value="1.35">1.35</option>
-          <option value="1.7" selected>1.7</option>
-          <option value="2.0">2.0</option>
-        </select>
+        <div class="nb-tb-group">
+          <select id="nbBlockSelect" class="nb-tb-select nb-style-select" aria-label="Paragraph style">
+            <option value="p">Normal text</option>
+            <option value="h1">Heading 1</option>
+            <option value="h2">Heading 2</option>
+            <option value="h3">Heading 3</option>
+            <option value="blockquote">Quote</option>
+            <option value="pre">Code block</option>
+          </select>
+        </div>
         <span class="nb-tb-sep"></span>
 
-        <button type="button" class="nb-tb-btn" data-list="ul" title="Bulleted list" aria-label="Bulleted list"><span data-ngis-icon="list"></span></button>
-        <button type="button" class="nb-tb-btn" data-list="ol" title="Numbered list" aria-label="Numbered list">1.</button>
-        <button type="button" class="nb-tb-btn" data-ed-act="insert-checklist" title="Checklist" aria-label="Checklist"><span data-ngis-icon="checkCircle"></span></button>
-        <button type="button" class="nb-tb-btn" data-indent="out" title="Decrease indent" aria-label="Outdent">&larr;</button>
-        <button type="button" class="nb-tb-btn" data-indent="in" title="Increase indent" aria-label="Indent">&rarr;</button>
+        <div class="nb-tb-group">
+          <select id="nbFontSelect" class="nb-tb-select nb-font-select" aria-label="Font family">
+            <option value="'Plus Jakarta Sans', 'Kantumruy Pro', sans-serif">Plus Jakarta Sans</option>
+            <option value="'Kantumruy Pro', sans-serif">Kantumruy Pro (Khmer)</option>
+            <option value="'Inter', sans-serif">Inter</option>
+            <option value="Arial, sans-serif">Arial</option>
+            <option value="Georgia, serif">Georgia</option>
+            <option value="Consolas, monospace">Monospace</option>
+          </select>
+        </div>
         <span class="nb-tb-sep"></span>
 
-        <button type="button" class="nb-tb-btn" data-ed-act="insert-link" title="Insert link" aria-label="Insert link"><span data-ngis-icon="link"></span></button>
-        <button type="button" class="nb-tb-btn" data-ed-act="insert-image" title="Insert image" aria-label="Insert image"><span data-ngis-icon="image"></span></button>
-        <button type="button" class="nb-tb-btn" data-ed-act="insert-table" title="Insert table" aria-label="Insert table"><span data-ngis-icon="grid"></span></button>
-        <button type="button" class="nb-tb-btn" data-ed-act="insert-eq" title="Insert mathematical equation" aria-label="Insert equation">∑ Eq</button>
-        <button type="button" class="nb-tb-btn" data-ed-act="clear-format" title="Clear formatting" aria-label="Clear formatting"><span data-ngis-icon="close"></span></button>
+        <div class="nb-tb-group nb-fsize-group">
+          <div class="nb-fsize-stepper" role="group" aria-label="Font size">
+            <button type="button" class="nb-fsize-step" id="nbFontSizeDec" title="Decrease font size" aria-label="Decrease font size">&minus;</button>
+            <select id="nbFontSizeSelect" class="nb-fsize-select" aria-label="Font size">
+              <option value="9px">9</option>
+              <option value="10px">10</option>
+              <option value="11px" selected>11</option>
+              <option value="12px">12</option>
+              <option value="13px">13</option>
+              <option value="14px">14</option>
+              <option value="15px">15</option>
+              <option value="18px">18</option>
+              <option value="24px">24</option>
+              <option value="30px">30</option>
+              <option value="36px">36</option>
+            </select>
+            <button type="button" class="nb-fsize-step" id="nbFontSizeInc" title="Increase font size" aria-label="Increase font size">+</button>
+          </div>
+        </div>
+        <span class="nb-tb-sep"></span>
+
+        <div class="nb-tb-group">
+          <button type="button" class="nb-tb-btn" data-inline="strong" title="Bold (Ctrl+B)" aria-label="Bold"><strong style="font-weight:500;">B</strong></button>
+          <button type="button" class="nb-tb-btn" data-inline="em" title="Italic (Ctrl+I)" aria-label="Italic"><em>I</em></button>
+          <button type="button" class="nb-tb-btn" data-inline="u" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u></button>
+          <button type="button" class="nb-tb-btn" data-inline="s" title="Strikethrough" aria-label="Strikethrough"><s>S</s></button>
+          <label class="nb-tb-color-btn" title="Text color">
+            <span class="nb-tb-color-glyph">A<span class="nb-tb-color-bar" id="nbTextColorBar" style="background:#29352E;"></span></span>
+            <input type="color" id="nbTextColorPicker" class="nb-tb-color-input" value="#29352E" aria-label="Text color">
+          </label>
+          <label class="nb-tb-color-btn" title="Highlight color">
+            <span class="nb-tb-color-glyph"><span data-ngis-icon="edit"></span><span class="nb-tb-color-bar" id="nbBgColorBar" style="background:#FEF08A;"></span></span>
+            <input type="color" id="nbBgColorPicker" class="nb-tb-color-input" value="#FEF08A" aria-label="Highlight color">
+          </label>
+        </div>
+        <span class="nb-tb-sep"></span>
+
+        <div class="nb-tb-group">
+          <button type="button" class="nb-tb-btn" data-ed-act="insert-link" title="Insert link (Ctrl+K)" aria-label="Insert link"><span data-ngis-icon="link"></span></button>
+          <button type="button" class="nb-tb-btn" data-ed-act="add-comment" title="Add comment" aria-label="Add comment"><span data-ngis-icon="mail"></span></button>
+          <button type="button" class="nb-tb-btn" data-ed-act="insert-image" title="Insert image" aria-label="Insert image"><span data-ngis-icon="image"></span></button>
+        </div>
+        <span class="nb-tb-sep"></span>
+
+        <div class="nb-tb-group">
+          <select id="nbAlignSelect" class="nb-tb-select nb-align-select" aria-label="Alignment">
+            <option value="left">Left align</option>
+            <option value="center">Center</option>
+            <option value="right">Right align</option>
+            <option value="justify">Justify</option>
+          </select>
+          <select id="nbLineHeightSelect" class="nb-tb-select nb-spacing-select" aria-label="Line spacing">
+            <option value="1.15">Single (1.15)</option>
+            <option value="1.35">1.35</option>
+            <option value="1.7" selected>1.7</option>
+            <option value="2.0">Double (2.0)</option>
+          </select>
+        </div>
+        <span class="nb-tb-sep"></span>
+
+        <div class="nb-tb-group">
+          <button type="button" class="nb-tb-btn" data-ed-act="insert-checklist" title="Checklist" aria-label="Checklist"><span data-ngis-icon="checkCircle"></span></button>
+          <button type="button" class="nb-tb-btn" data-list="ul" title="Bulleted list" aria-label="Bulleted list"><span data-ngis-icon="list"></span></button>
+          <button type="button" class="nb-tb-btn" data-list="ol" title="Numbered list" aria-label="Numbered list">1.</button>
+          <button type="button" class="nb-tb-btn" data-indent="out" title="Decrease indent" aria-label="Decrease indent">&larr;</button>
+          <button type="button" class="nb-tb-btn" data-indent="in" title="Increase indent" aria-label="Increase indent">&rarr;</button>
+          <button type="button" class="nb-tb-btn" data-ed-act="insert-table" title="Insert table" aria-label="Insert table"><span data-ngis-icon="grid"></span></button>
+          <button type="button" class="nb-tb-btn" data-ed-act="insert-eq" title="Insert equation" aria-label="Insert equation">&sum; Eq</button>
+          <button type="button" class="nb-tb-btn" data-ed-act="clear-format" title="Clear formatting" aria-label="Clear formatting"><span data-ngis-icon="close"></span></button>
+        </div>
+
+        <div class="nb-tb-spacer"></div>
+
+        <div class="nb-tb-group nb-tb-right-group">
+          <select id="nbEditModeSelect" class="nb-tb-select nb-mode-select" aria-label="Editing mode">
+            <option value="editing">Editing</option>
+            <option value="suggesting">Suggesting</option>
+            <option value="viewing">Viewing</option>
+          </select>
+          <button type="button" class="nb-tb-btn" id="nbCollapseMenusBtn" title="Hide the menus" aria-label="Hide the menus">
+            <span data-ngis-icon="chevronUp"></span>
+          </button>
+        </div>
 
         <input type="file" id="nbEditorImgInput" accept=".png,.jpg,.jpeg,.webp" hidden>
         <input type="file" id="nbEditorAttachInput" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.docx,.pptx,.xlsx" hidden>
@@ -368,28 +505,91 @@
       <!-- Document Tabs + Outline + Writing Canvas -->
       <div class="nb-editor-body">
         <div class="nb-outline-scrim" id="nbOutlineScrim" hidden></div>
+        
+        <!-- Left Sidebar: Document tabs & Outline -->
         <aside class="nb-outline-panel" id="nbOutlinePanel" aria-label="Document tabs and outline">
           <div class="nb-outline-head">
-            <button type="button" class="nb-kebab-btn" id="nbOutlineCloseBtn" aria-label="Hide document panel" title="Hide tabs &amp; outline">&larr;</button>
-            <span style="flex:1;">Document tabs</span>
-            <button type="button" class="nb-kebab-btn" id="nbSectionTabAddBtn" aria-label="Add document tab" title="Add document tab">+</button>
+            <button type="button" class="nb-outline-collapse-btn" id="nbOutlineCloseBtn" aria-label="Hide document panel" title="Hide tabs &amp; outline">
+              <span data-ngis-icon="back"></span>
+            </button>
+            <span class="nb-outline-title">Document tabs</span>
+            <button type="button" class="nb-outline-add-tab-btn" id="nbSectionTabAddBtn" aria-label="Add document tab" title="Add document tab">
+              <span data-ngis-icon="add"></span>
+            </button>
           </div>
           <div class="nb-section-tabs-list" id="nbSectionTabsList" role="tablist" aria-label="Document section tabs"></div>
-          <div class="nb-outline-subhead">Outline</div>
           <div class="nb-outline-list" id="nbOutlineList">
             <span class="nb-sec-meta">Headings you add to the document will appear here.</span>
           </div>
         </aside>
 
+        <!-- Floating Button to Re-open Collapsed Outline -->
+        <button type="button" class="nb-outline-expand-pill" id="nbOutlineExpandBtn" title="Show document tabs &amp; outline" aria-label="Show outline" hidden>
+          <span data-ngis-icon="list"></span>
+        </button>
+
+        <!-- Main Writing Canvas Scroll Area -->
         <div class="nb-canvas-scroll" id="nbCanvasScroll">
           <div class="nb-canvas-stage" id="nbCanvasStage">
+            <!-- Accurate Google Docs Horizontal Ruler with Margin Markers -->
             <div class="nb-canvas-ruler" id="nbCanvasRuler" aria-hidden="true">
-              <div class="nb-ruler-marks">
-                <span></span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+              <div class="nb-ruler-left-margin"></div>
+              <div class="nb-ruler-track">
+                <div class="nb-ruler-marker-left" id="nbRulerMarginLeft" title="Left margin">
+                  <div class="nb-marker-triangle"></div>
+                  <div class="nb-marker-bar"></div>
+                </div>
+                <div class="nb-ruler-ticks">
+                  <span class="nb-ruler-num" style="left: 14.28%;">1</span>
+                  <span class="nb-ruler-num" style="left: 28.57%;">2</span>
+                  <span class="nb-ruler-num" style="left: 42.85%;">3</span>
+                  <span class="nb-ruler-num" style="left: 57.14%;">4</span>
+                  <span class="nb-ruler-num" style="left: 71.42%;">5</span>
+                  <span class="nb-ruler-num" style="left: 85.71%;">6</span>
+                  <span class="nb-ruler-num" style="left: 100%;">7</span>
+                </div>
+                <div class="nb-ruler-marker-right" id="nbRulerMarginRight" title="Right margin">
+                  <div class="nb-marker-triangle"></div>
+                </div>
+              </div>
+              <div class="nb-ruler-right-margin"></div>
+            </div>
+
+            <!-- Page Paper Wrapper with Vertical Ruler & A4 White Page Surface -->
+            <div class="nb-paper-wrapper">
+              <div class="nb-vertical-ruler" id="nbVerticalRuler" aria-hidden="true">
+                <span class="nb-vr-num" style="top: 10%;">1</span>
+                <span class="nb-vr-num" style="top: 20%;">2</span>
+                <span class="nb-vr-num" style="top: 30%;">3</span>
+                <span class="nb-vr-num" style="top: 40%;">4</span>
+                <span class="nb-vr-num" style="top: 50%;">5</span>
+              </div>
+              <div id="nbDocSurface" class="nb-canvas-surface" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Document editor canvas">
+                <p><br></p>
               </div>
             </div>
-            <div id="nbDocSurface" class="nb-canvas-surface" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Document editor canvas">
-              <p><br></p>
+
+            <!-- Bottom Google Docs Gemini Assistant Floating Pill -->
+            <div class="nb-ai-floating-assistant" id="nbAiFloatingAssistant">
+              <div class="nb-ai-chips-row">
+                <button type="button" class="nb-ai-chip" data-ai-prompt="format"><span data-ngis-icon="stars"></span><span>Match doc format</span></button>
+                <button type="button" class="nb-ai-chip" data-ai-prompt="style"><span data-ngis-icon="stars"></span><span>Match writing style</span></button>
+                <button type="button" class="nb-ai-chip" data-ai-prompt="templates"><span data-ngis-icon="book"></span><span>Templates</span></button>
+                <button type="button" class="nb-ai-chip" data-ai-prompt="more"><span data-ngis-icon="more"></span><span>More</span></button>
+              </div>
+              <div class="nb-ai-input-pill">
+                <button type="button" class="nb-ai-plus-btn" id="nbAiPlusBtn" title="Add prompt option" aria-label="Add prompt option">
+                  <span data-ngis-icon="add"></span>
+                </button>
+                <span class="nb-ai-input-icon" data-ngis-icon="stars"></span>
+                <input type="text" id="nbAiPromptInput" class="nb-ai-prompt-input" placeholder="Write with Gemini..." aria-label="Write with AI assistant">
+                <button type="button" class="nb-ai-kebab-btn" id="nbAiKebabBtn" title="More options" aria-label="More options">
+                  <span data-ngis-icon="more"></span>
+                </button>
+                <button type="button" class="nb-ai-submit-btn" id="nbAiSubmitBtn" title="Generate with AI" aria-label="Submit prompt">
+                  <span data-ngis-icon="arrowUp"></span>
+                </button>
+              </div>
             </div>
           </div>
         </div>

@@ -8,7 +8,7 @@
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 
-<title>NGIS — Roster &amp; Profiles</title>
+<title>NGIS — Student Roster | Teacher Portal</title>
 
 
 
@@ -443,7 +443,7 @@ try {
 
         </div>
 
-        <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight hidden lg:block">Roster &amp; Profiles</h1>
+        <h1 class="text-xl sm:text-2xl font-medium text-[#29352E] tracking-tight block">Student Roster</h1>
 
       </div>
 
@@ -647,7 +647,7 @@ try {
 
             <select id="rosterClassFilter" class="appearance-none bg-surface-container-low pl-3.5 pr-8 py-2 rounded-lg font-label-md text-label-md text-on-surface border border-transparent cursor-pointer focus:outline-none focus:border-secondary">
 
-              <option value="10A" selected>Class: Grade 10-A (Selected)</option>
+              <option value="10A" selected>Class: Grade 10-A</option>
 
               <option value="10B">Class: Grade 10-B</option>
 
@@ -671,7 +671,7 @@ try {
 
             <select id="rosterStatusFilter" class="appearance-none bg-surface-container-low pl-3.5 pr-8 py-2 rounded-lg font-label-md text-label-md text-on-surface border border-transparent cursor-pointer focus:outline-none focus:border-secondary">
 
-              <option value="ALL" selected>Status: All Students (Active)</option>
+              <option value="ALL" selected>Status: All Students</option>
 
               <option value="active">Status: Active Only</option>
 
@@ -693,9 +693,9 @@ try {
 
             <select id="rosterSortBy" class="appearance-none bg-surface-container-low pl-3.5 pr-8 py-2 rounded-lg font-label-md text-label-md text-on-surface border border-transparent cursor-pointer focus:outline-none focus:border-secondary">
 
-              <option value="name_asc" selected>Sort: Name (A-Z)</option>
+              <option value="name_asc" selected>Sort: Name (A–Z)</option>
 
-              <option value="name_desc">Sort: Name (Z-A)</option>
+              <option value="name_desc">Sort: Name (Z–A)</option>
 
               <option value="gpa_desc">Sort: GPA (High to Low)</option>
 
@@ -967,7 +967,7 @@ try {
 
 
 
-      <div class="p-space-lg border-t border-surface-container bg-surface-container-low/40 flex items-center justify-end gap-2">
+      <div class="p-space-lg border-t border-surface-container bg-surface-container-low/40 flex items-center justify-end gap-2 flex-wrap">
 
         <button type="button" id="modalBtnMessage" class="px-4 py-2 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md transition flex items-center gap-1.5">
 
@@ -976,6 +976,14 @@ try {
           <span>Message</span>
 
         </button>
+
+        <a id="modalBtnFullProfile" href="teacher-student-profile.html" class="px-4 py-2 rounded-lg bg-[#176B45] text-white font-label-md text-label-md transition flex items-center gap-1.5 hover:bg-[#0F5132]">
+
+          <span data-ngis-icon="user" class="text-[16px] text-white"></span>
+
+          <span>View Full Profile</span>
+
+        </a>
 
         <button type="button" id="modalBtnGradebook" class="px-4 py-2 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md transition flex items-center gap-1.5">
 
@@ -1856,6 +1864,12 @@ window.HERO_CONFIG = {
 
     const btnGrd = document.getElementById('modalBtnGradebook');
 
+    const btnFull = document.getElementById('modalBtnFullProfile');
+
+    if (btnFull) {
+      btnFull.href = 'teacher-student-profile.html?id=' + encodeURIComponent(student.id);
+    }
+
     if (btnMsg) btnMsg.onclick = () => location.href = `teacher-notifications.html?recipient=${encodeURIComponent(student.name)}`;
 
     if (btnGrd) btnGrd.onclick = () => location.href = `teacher-gradebook.html?studentId=${student.id}`;
@@ -2068,6 +2082,20 @@ window.HERO_CONFIG = {
 })();
 
 </script>
+
+<script>
+  window.HERO_CONFIG = {
+    role: 'teacher',
+    title: 'Student Roster',
+    greeting: 'Review student performance, enrollment status, and records.',
+    breadcrumbs: [
+      { label: 'Teacher', href: 'teacher.html' },
+      { label: 'Student Roster' }
+    ]
+  };
+</script>
+<script src="../../assets/js/hero.js"></script>
+<script src="../../assets/js/layout.js?v=3.0"></script>
 
 </body>
 

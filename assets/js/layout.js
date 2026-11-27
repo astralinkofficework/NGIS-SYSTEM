@@ -1744,7 +1744,11 @@
 
       { id: "home", label: "Home", icon: "ph ph-house", href: "pages/student/student.html" },
 
-      { id: "department", label: "Depts", icon: "ph ph-buildings", href: "pages/shared/departments.html" },
+      { id: "grades", label: "Reports", icon: "ph ph-file-text", href: "pages/student/student-grades.html" },
+
+      { id: "notebook", label: "Notebook", icon: "ph ph-book-open", href: "pages/student/student-notebook.html" },
+
+      { id: "timetable", label: "Schedule", icon: "ph ph-calendar-blank", href: "pages/student/student-timetable.html" },
 
       { id: "profile", label: "Account", icon: "ph ph-user", href: "pages/student/student-profile.html" },
 
@@ -1758,6 +1762,8 @@
 
       { id: "submissions", label: "Work", icon: "ph ph-file-text", href: "pages/teacher/teacher-submissions.html" },
 
+      { id: "calendar", label: "Schedule", icon: "ph ph-calendar-blank", href: "pages/teacher/teacher-schedule.html" },
+
       { id: "profile", label: "Account", icon: "ph ph-user", href: "pages/teacher/teacher-profile.html" },
 
     ],
@@ -1767,6 +1773,8 @@
       { id: "home", label: "Home", icon: "ph ph-house", href: "pages/admin/admin.html" },
 
       { id: "users", label: "Users", icon: "ph ph-users", href: "pages/admin/admin-users-students.html" },
+
+      { id: "courses", label: "Courses", icon: "ph ph-books", href: "pages/admin/admin-courses.html" },
 
       { id: "reports", label: "Reports", icon: "ph ph-chart-bar", href: "pages/admin/admin-reports.html" },
 
@@ -1890,11 +1898,13 @@
 
     if (role === 'student') {
 
-      if (file === 'student.html' || active === 'dashboard') return 'home';
+      if (file === 'student.html' || active === 'dashboard' || active === 'home') return 'home';
 
-      if (file.indexOf('department') !== -1 || active === 'departments') return 'department';
+      if (file.indexOf('grade') !== -1 || file.indexOf('report') !== -1 || active === 'grades' || active === 'reports') return 'grades';
 
-      if (file.indexOf('calendar') !== -1 || file.indexOf('timetable') !== -1 || active === 'calendar' || active === 'timetable') return 'schedule';
+      if (file.indexOf('notebook') !== -1 || active === 'notebook') return 'notebook';
+
+      if (file.indexOf('calendar') !== -1 || file.indexOf('timetable') !== -1 || file.indexOf('exam') !== -1 || active === 'schedule' || active === 'timetable' || active === 'calendar') return 'timetable';
 
       if (file.indexOf('profile') !== -1 || active === 'profile') return 'profile';
 

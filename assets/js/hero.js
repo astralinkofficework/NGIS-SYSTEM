@@ -335,27 +335,18 @@
   var isMainPage = (C.isMainPage === true || C.isMain === true || C.showHeroBody === true) ||
     (isMainFilename && window.PAGE && (window.PAGE.active === 'dashboard' || window.PAGE.active === 'home'));
 
+  /* ── Master Document Title Synchronization ── */
+  if (C.title) {
+    var portalSuffix = activeRole ? (activeRole.charAt(0).toUpperCase() + activeRole.slice(1) + ' Portal') : 'NGIS';
+    if (!document.title || document.title.indexOf(C.title) === -1) {
+      document.title = 'NGIS — ' + C.title + ' | ' + portalSuffix;
+    }
+  }
+
   // Admin portal pages do not display the large hero-body greeting banner
   if (C.showHeroBody === false || (activeRole === 'admin' && C.showHeroBody !== true) || (filename === 'admin.html' && C.showHeroBody !== true)) {
     isMainPage = false;
   }
-  // Pages where hero-body is explicitly forbidden by user directive
-  var NO_HERO_BODY_PAGES = ['student-assignments.html', 'student-timetable.html', 'lessons.html', 'lesson-details.html', 'student-calendar.html', 'student-profile.html', 'student-notifications.html'];
-  var placeholder = document.getElementById('heroBanner');
-  if (C.showHeroBody === false || NO_HERO_BODY_PAGES.indexOf(filename) !== -1 || NO_HERO_BODY_PAGES.indexOf(fileOnly) !== -1) {
-    if (placeholder) placeholder.remove();
-    return;
-  }
-  var hasMobileAppbar = Boolean(document.querySelector('.mobile-appbar, div[class*="md:hidden"] [data-action="toggle-sidebar"], header[class*="md:hidden"]'));
-  var hasLgMobileHeader = Boolean(
-    (placeholder && placeholder.className && placeholder.className.indexOf('lg:block') !== -1) ||
-    document.querySelector('header[class*="lg:hidden"], div[class*="lg:hidden"] [data-action="toggle-sidebar"], div[class*="lg:hidden"] .hamburger-btn')
-  );
-  var heroExtraClass = '';
-  if (placeholder && placeholder.className && placeholder.className.indexOf('no-print') !== -1) heroExtraClass += ' no-print';
-  if (hasMobileAppbar) heroExtraClass += ' has-mobile-appbar';
-  if (hasLgMobileHeader) heroExtraClass += ' has-lg-mobile-appbar';
-  var heroClass = ((isMainPage || (activeRole === 'student' && C.showHeroBody !== false)) ? 'hero hero-main' : (activeRole === 'student' ? 'hero hero-main hero-subpage-strip' : 'hero hero-subpage hero-transparent')) + heroExtraClass;
 
   var logoSrc = C.logoSrc || (rootPrefix + 'assets/images/logo.png');
 
@@ -378,6 +369,79 @@
       return '<span class="mi" data-ngis-icon="' + name + '" aria-hidden="true">' + official[name] + '</span>';
     }
     return '<span class="mi" data-ngis-icon="' + name + '" aria-hidden="true">' + (fallbackText || name) + '</span>';
+  }
+
+  /* ── Compact Header Builder (Master MVP Standard) ── */
+  function buildCompactHeaderHtml(cfg) {
+    cfg = cfg || {};
+    var cTitle = cfg.title || document.title.replace(/^NGIS\s*[-—•]\s*/, '').split('|')[0].trim() || 'Detail View';
+    var cSub = cfg.subtitle || cfg.description || '';
+    var cIcon = cfg.icon || 'user';
+    var cBreadcrumbs = cfg.breadcrumbs || [];
+    var cBackLink = cfg.backLink || (cBreadcrumbs.length > 0 && cBreadcrumbs[0].href ? cBreadcrumbs[0].href : null);
+    var cBackText = cfg.backText || (cBreadcrumbs.length > 0 ? cBreadcrumbs[0].label : 'Back');
+
+    var bHtml = '';
+    if (cBackLink) {
+      bHtml += '<a href="' + cBackLink + '" class="ngis-compact-back-link" aria-label="Go back to ' + cBackText + '">' +
+        '<span class="ngis-compact-back-arrow" aria-hidden="true">&larr;</span> ' +
+        '<span>' + cBackText + '</span>' +
+      '</a>';
+      if (cBreadcrumbs.length > 1) {
+        for (var bi = 1; bi < cBreadcrumbs.length; bi++) {
+          bHtml += '<span class="ngis-compact-sep" aria-hidden="true">&gt;</span>';
+          if (cBreadcrumbs[bi].href) {
+            bHtml += '<a href="' + cBreadcrumbs[bi].href + '" class="ngis-compact-crumb-link">' + cBreadcrumbs[bi].label + '</a>';
+          } else {
+            bHtml += '<span class="ngis-compact-cur">' + cBreadcrumbs[bi].label + '</span>';
+          }
+        }
+      } else {
+        bHtml += '<span class="ngis-compact-sep" aria-hidden="true">&gt;</span>' +
+          '<span class="ngis-compact-cur">' + cTitle + '</span>';
+      }
+    } else if (cBreadcrumbs.length > 0) {
+      for (var bi2 = 0; bi2 < cBreadcrumbs.length; bi2++) {
+        if (bi2 > 0) bHtml += '<span class="ngis-compact-sep" aria-hidden="true">&gt;</span>';
+        if (cBreadcrumbs[bi2].href) {
+          bHtml += '<a href="' + cBreadcrumbs[bi2].href + '" class="ngis-compact-crumb-link">' + cBreadcrumbs[bi2].label + '</a>';
+        } else {
+          bHtml += '<span class="ngis-compact-cur">' + cBreadcrumbs[bi2].label + '</span>';
+        }
+      }
+    }
+
+    var iconHtml = renderNavIcon(cIcon, cIcon);
+
+    return '<div class="ngis-compact-header anim-fade" role="region" aria-label="' + cTitle + ' Header">' +
+      (bHtml ? '<nav class="ngis-compact-breadcrumbs" aria-label="Breadcrumb navigation">' + bHtml + '</nav>' : '') +
+      '<div class="ngis-compact-header-body">' +
+        '<div class="ngis-compact-header-icon" aria-hidden="true">' +
+          iconHtml +
+        '</div>' +
+        '<div class="ngis-compact-header-text">' +
+          '<h1 class="ngis-compact-header-title">' + cTitle + '</h1>' +
+          (cSub ? '<p class="ngis-compact-header-subtitle">' + cSub + '</p>' : '') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  window.NGIS = window.NGIS || {};
+  window.NGIS.renderCompactHeader = buildCompactHeaderHtml;
+
+  var placeholder = document.getElementById('heroBanner');
+
+  /* ── Compact Header Mode Support ── */
+  if (C.mode === 'compact' || C.compact === true) {
+    if (placeholder) {
+      placeholder.outerHTML = buildCompactHeaderHtml(C);
+      var cHeaderEl = document.querySelector('.ngis-compact-header');
+      if (window.NGIS && typeof window.NGIS.hydrate === 'function' && cHeaderEl) {
+        window.NGIS.hydrate(cHeaderEl);
+      }
+    }
+    return;
   }
 
   var html =

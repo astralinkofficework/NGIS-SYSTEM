@@ -1205,7 +1205,8 @@
     revokeBlobUrls();
     ed.doc = docData;
     el("nbDocTitleInput").value = docData.title || "Untitled Document";
-    el("nbDocLocationLabel").textContent = docData.folder_name || "My Drive";
+    var locLbl = el("nbDocLocationLabel");
+    if (locLbl) locLbl.textContent = docData.folder_name || "My Drive";
 
     var starBtn = el("nbEdStarBtn");
     if (starBtn) starBtn.classList.toggle("is-starred", Boolean(docData.is_starred));
@@ -1306,6 +1307,9 @@
     document.querySelectorAll("#nbEditorWorkspace .nb-dropdown-menu.open").forEach(function (m) {
       m.classList.remove("open");
     });
+    document.querySelectorAll("#nbEditorWorkspace .nb-menubar-trigger.open").forEach(function (t) {
+      t.classList.remove("open");
+    });
   }
 
   function initEditorEvents() {
@@ -1365,12 +1369,18 @@
       } catch (err) { toast(err.message, "error"); }
     });
 
-    el("nbEdOutlineToggleBtn").addEventListener("click", function () {
-      updateOutlineVisibility(!ed.outlineOpen);
-    });
-    el("nbOutlineCloseBtn").addEventListener("click", function () {
-      updateOutlineVisibility(false);
-    });
+    var outToggleBtn = el("nbEdOutlineToggleBtn");
+    if (outToggleBtn) {
+      outToggleBtn.addEventListener("click", function () {
+        updateOutlineVisibility(!ed.outlineOpen);
+      });
+    }
+    var outCloseBtn = el("nbOutlineCloseBtn");
+    if (outCloseBtn) {
+      outCloseBtn.addEventListener("click", function () {
+        updateOutlineVisibility(false);
+      });
+    }
     var outlineScrim = el("nbOutlineScrim");
     if (outlineScrim) {
       outlineScrim.addEventListener("click", function () { updateOutlineVisibility(false); });
@@ -1405,37 +1415,312 @@
       });
     }
 
-    el("nbEdFullscreenBtn").addEventListener("click", function () {
-      ed.fullscreen = !ed.fullscreen;
-      el("nbEditorWorkspace").classList.toggle("fullscreen", ed.fullscreen);
-    });
+    var fullScreenBtn = el("nbEdFullscreenBtn");
+    if (fullScreenBtn) {
+      fullScreenBtn.addEventListener("click", function () {
+        ed.fullscreen = !ed.fullscreen;
+        el("nbEditorWorkspace").classList.toggle("fullscreen", ed.fullscreen);
+      });
+    }
 
-    // Dropdown menu triggers
-    el("nbEdExportMenuBtn").addEventListener("click", function (e) {
-      e.stopPropagation();
-      var m = el("nbEdExportMenu");
-      var was = m.classList.contains("open");
-      closeEditorMenus();
-      m.classList.toggle("open", !was);
-    });
-    el("nbEdMoreBtn").addEventListener("click", function (e) {
-      e.stopPropagation();
-      var m = el("nbEdMoreMenu");
-      var was = m.classList.contains("open");
-      closeEditorMenus();
-      m.classList.toggle("open", !was);
-    });
+    // Google Docs Menubar with Hover-to-Switch Support
+    var anyMenuOpen = false;
     document.querySelectorAll("[data-menu]").forEach(function (trig) {
       trig.addEventListener("click", function (e) {
         e.stopPropagation();
         var key = trig.getAttribute("data-menu");
         var panel = document.querySelector('[data-menu-panel="' + key + '"]');
-        var was = panel && panel.classList.contains("open");
+        var wasOpen = panel && panel.classList.contains("open");
         closeEditorMenus();
-        if (panel) panel.classList.toggle("open", !was);
+        if (panel && !wasOpen) {
+          panel.classList.add("open");
+          trig.classList.add("open");
+          anyMenuOpen = true;
+        } else {
+          anyMenuOpen = false;
+        }
+      });
+
+      trig.addEventListener("mouseenter", function () {
+        if (anyMenuOpen) {
+          var key = trig.getAttribute("data-menu");
+          var panel = document.querySelector('[data-menu-panel="' + key + '"]');
+          closeEditorMenus();
+          if (panel) {
+            panel.classList.add("open");
+            trig.classList.add("open");
+          }
+        }
       });
     });
-    document.addEventListener("click", closeEditorMenus);
+
+    document.addEventListener("click", function () {
+      closeEditorMenus();
+      anyMenuOpen = false;
+    });
+
+    // Left Sidebar Outline Expand / Collapse
+    var outlinePanel = el("nbOutlinePanel");
+    var outlineCloseBtn = el("nbOutlineCloseBtn");
+    var outlineExpandBtn = el("nbOutlineExpandBtn");
+
+    if (outlineCloseBtn && outlinePanel) {
+      outlineCloseBtn.addEventListener("click", function () {
+        outlinePanel.classList.add("collapsed");
+        if (outlineExpandBtn) outlineExpandBtn.hidden = false;
+      });
+    }
+
+    if (outlineExpandBtn && outlinePanel) {
+      outlineExpandBtn.addEventListener("click", function () {
+        outlinePanel.classList.remove("collapsed");
+        outlineExpandBtn.hidden = true;
+      });
+    }
+
+    // Share Document Button
+    var shareBtn = el("nbShareDocBtn");
+    if (shareBtn) {
+      shareBtn.addEventListener("click", function () {
+        if (!ed.doc) return;
+        var docUrl = window.location.origin + window.location.pathname + "#doc=" + encodeURIComponent(ed.doc.id);
+        window.NGISNotebookDrive.openModal({
+          title: "Share \"" + (el("nbDocTitleInput").value || ed.doc.title) + "\"",
+          confirmLabel: "Done",
+          renderBody: function (body) {
+            body.innerHTML = 
+              '<div style="display:flex;flex-direction:column;gap:14px;">' +
+                '<div>' +
+                  '<label class="nb-field-label" style="margin-bottom:6px;display:block;">Add people and groups</label>' +
+                  '<div style="display:flex;gap:8px;">' +
+                    '<input type="text" class="nb-input" id="nbShareEmailInp" placeholder="Enter student or teacher email..." style="flex:1;">' +
+                    '<select class="nb-select" id="nbShareRoleSel" style="width:110px;">' +
+                      '<option value="viewer">Viewer</option>' +
+                      '<option value="commenter">Commenter</option>' +
+                      '<option value="editor" selected>Editor</option>' +
+                    '</select>' +
+                  '</div>' +
+                '</div>' +
+                '<div style="border-top:1px solid #E1E9E3;padding-top:12px;">' +
+                  '<div style="font-size:12px;color:#64746A;margin-bottom:6px;">General access</div>' +
+                  '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#F8FAF9;border:1px solid #E1E9E3;border-radius:6px;">' +
+                    '<div style="display:flex;align-items:center;gap:8px;">' +
+                      '<span data-ngis-icon="lock" style="color:#176B45;"></span>' +
+                      '<div>' +
+                        '<div style="font-size:13px;font-weight:500;color:#202124;">Restricted</div>' +
+                        '<div style="font-size:11.5px;color:#5F6368;">Only students and teachers added can open this document</div>' +
+                      '</div>' +
+                    '</div>' +
+                    '<button type="button" class="btn btn-secondary btn-sm" id="nbCopyLinkBtn" style="gap:4px;">' +
+                      '<span data-ngis-icon="link"></span><span>Copy link</span>' +
+                    '</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>';
+
+            var copyBtn = body.querySelector("#nbCopyLinkBtn");
+            if (copyBtn) {
+              copyBtn.addEventListener("click", async function () {
+                try {
+                  await navigator.clipboard.writeText(docUrl);
+                  toast("Document link copied to clipboard!");
+                  copyBtn.innerHTML = '<span data-ngis-icon="checkCircle"></span><span>Copied!</span>';
+                } catch (_) {
+                  toast("Link: " + docUrl);
+                }
+              });
+            }
+          },
+          onConfirm: function () {
+            toast("Sharing settings updated.");
+          }
+        });
+      });
+    }
+
+    // Gemini AI Assistant Floating Prompt & Templates
+    var aiInput = el("nbAiPromptInput");
+    var aiSubmitBtn = el("nbAiSubmitBtn");
+
+    function insertTemplateContent(kind) {
+      pushUndoSnapshot();
+      restoreSelection();
+      var tpl = "";
+      if (kind === "lecture-notes") {
+        tpl = 
+          '<h1>Lecture Notes — ' + esc(el("nbDocTitleInput").value || "Topic") + '</h1>' +
+          '<p><strong>Date:</strong> ' + new Date().toLocaleDateString() + ' &nbsp;|&nbsp; <strong>Subject:</strong> Academic Studies &nbsp;|&nbsp; <strong>Lecturer:</strong> Instructor</p>' +
+          '<h2>1. Essential Concepts</h2>' +
+          '<ul><li>Key Definition 1: Core academic concept and background theory.</li><li>Key Definition 2: Primary theorems, formulas, or principles.</li><li>Key Definition 3: Contextual application in homework or exams.</li></ul>' +
+          '<h2>2. Detailed Explanation &amp; Notes</h2>' +
+          '<p>Write detailed explanations, proofs, class discussion notes, and diagrams here...</p>' +
+          '<h2>3. Summary &amp; Key Takeaways</h2>' +
+          '<blockquote>Important summary: Summarize the lecture takeaways in 2–3 sentences.</blockquote>' +
+          '<h2>4. Action Items &amp; Next Steps</h2>' +
+          '<ul class="nb-checklist"><li>[ ] Review textbook chapter readings</li><li>[ ] Complete problem set exercises</li><li>[ ] Prepare questions for next session</li></ul><p><br></p>';
+      } else if (kind === "lab-report") {
+        tpl = 
+          '<h1>Laboratory Report: Experiment Title</h1>' +
+          '<p><strong>Student:</strong> Student Name &nbsp;|&nbsp; <strong>Date:</strong> ' + new Date().toLocaleDateString() + ' &nbsp;|&nbsp; <strong>Course:</strong> Science Laboratory</p>' +
+          '<h2>I. Objective &amp; Hypothesis</h2>' +
+          '<p>State the purpose of the laboratory investigation and testable hypothesis...</p>' +
+          '<h2>II. Materials &amp; Apparatus</h2>' +
+          '<ul><li>Apparatus Item 1 (Quantity &amp; Specification)</li><li>Apparatus Item 2</li><li>Reagents or Software Tools</li></ul>' +
+          '<h2>III. Experimental Procedure</h2>' +
+          '<ol><li>Step 1: Calibration and baseline setup.</li><li>Step 2: Controlled variable adjustments and data collection.</li><li>Step 3: Repetition for error reduction.</li></ol>' +
+          '<h2>IV. Observations &amp; Results</h2>' +
+          '<table style="width:100%;border-collapse:collapse;margin:12px 0;"><thead><tr style="background:#F4F6F4;"><th style="border:1px solid #D5E0D8;padding:6px 10px;">Trial</th><th style="border:1px solid #D5E0D8;padding:6px 10px;">Parameter A</th><th style="border:1px solid #D5E0D8;padding:6px 10px;">Observed Output</th></tr></thead><tbody><tr><td style="border:1px solid #D5E0D8;padding:6px 10px;">1</td><td style="border:1px solid #D5E0D8;padding:6px 10px;">Value 1.0</td><td style="border:1px solid #D5E0D8;padding:6px 10px;">Result Alpha</td></tr><tr><td style="border:1px solid #D5E0D8;padding:6px 10px;">2</td><td style="border:1px solid #D5E0D8;padding:6px 10px;">Value 2.0</td><td style="border:1px solid #D5E0D8;padding:6px 10px;">Result Beta</td></tr></tbody></table>' +
+          '<h2>V. Analysis &amp; Conclusion</h2>' +
+          '<p>State theoretical explanation, margin of error, and final scientific conclusions...</p><p><br></p>';
+      } else if (kind === "essay-outline") {
+        tpl = 
+          '<h1>Essay Outline: Topic Title</h1>' +
+          '<h2>I. Introduction</h2>' +
+          '<p><strong>Hook:</strong> Engaging opening sentence or statistic.</p>' +
+          '<p><strong>Background Information:</strong> Contextual background for the reader.</p>' +
+          '<p><strong>Thesis Statement:</strong> Clear, debatable central argument statement.</p>' +
+          '<h2>II. Body Paragraph 1 — Primary Argument</h2>' +
+          '<ul><li>Topic Sentence: Core argument point.</li><li>Evidence: Factual data, citation, or textual example.</li><li>Analysis: Why this evidence proves the thesis.</li></ul>' +
+          '<h2>III. Body Paragraph 2 — Supporting Argument</h2>' +
+          '<ul><li>Topic Sentence: Secondary perspective.</li><li>Evidence: Example and supporting research.</li><li>Analysis: Synthesis of ideas.</li></ul>' +
+          '<h2>IV. Body Paragraph 3 — Counterargument &amp; Rebuttal</h2>' +
+          '<ul><li>Opposing Viewpoint: Common counter-argument.</li><li>Rebuttal: Evidence demonstrating why the central thesis holds.</li></ul>' +
+          '<h2>V. Conclusion</h2>' +
+          '<p>Restate thesis in new words, summarize arguments, and final thought or call to action.</p><p><br></p>';
+      } else if (kind === "study-guide") {
+        tpl = 
+          '<h1>Comprehensive Study Guide: Examination Prep</h1>' +
+          '<h2>1. Learning Outcomes &amp; Core Standards</h2>' +
+          '<ul><li>Outcome A: Mastery of fundamental theorems and principles.</li><li>Outcome B: Application to problem-solving scenarios.</li></ul>' +
+          '<h2>2. Key Terminology &amp; Definitions</h2>' +
+          '<p><strong>Term 1:</strong> Precise definition with mnemonic device or example.</p>' +
+          '<p><strong>Term 2:</strong> Definition and comparison with related terms.</p>' +
+          '<h2>3. High-Yield Practice Questions</h2>' +
+          '<ol><li>Sample Question 1: Practice problem with step-by-step solution.</li><li>Sample Question 2: Short answer synthesis prompt.</li></ol>' +
+          '<h2>4. Exam Tips &amp; Formula Sheet</h2>' +
+          '<blockquote>Remember to double-check units and show all working steps clearly.</blockquote><p><br></p>';
+      }
+
+      var div = document.createElement("div");
+      div.innerHTML = tpl;
+      insertNodeAtRange(div);
+      onEditorMutated();
+      toast("Academic template inserted.");
+    }
+
+    async function handleAiPrompt(promptText) {
+      if (!promptText || !promptText.trim()) return;
+      var query = promptText.trim();
+      if (aiInput) aiInput.value = "";
+      toast("Gemini is generating content...", "info");
+
+      var lower = query.toLowerCase();
+      if (lower.indexOf("lecture") !== -1 || lower.indexOf("class note") !== -1) {
+        insertTemplateContent("lecture-notes");
+        return;
+      }
+      if (lower.indexOf("lab") !== -1 || lower.indexOf("experiment") !== -1) {
+        insertTemplateContent("lab-report");
+        return;
+      }
+      if (lower.indexOf("essay") !== -1 || lower.indexOf("outline") !== -1) {
+        insertTemplateContent("essay-outline");
+        return;
+      }
+      if (lower.indexOf("study") !== -1 || lower.indexOf("guide") !== -1 || lower.indexOf("exam") !== -1) {
+        insertTemplateContent("study-guide");
+        return;
+      }
+
+      pushUndoSnapshot();
+      restoreSelection();
+      var generatedBlock = document.createElement("div");
+      generatedBlock.innerHTML = 
+        '<h2>' + esc(query.charAt(0).toUpperCase() + query.slice(1)) + '</h2>' +
+        '<p>Academic analysis and structured notes regarding ' + esc(query) + '.</p>' +
+        '<ul>' +
+          '<li>Key Point 1: Fundamental principles and definitions.</li>' +
+          '<li>Key Point 2: Supporting evidence and real-world analytical applications.</li>' +
+          '<li>Key Point 3: Critical evaluation and exam relevance.</li>' +
+        '</ul>' +
+        '<p><br></p>';
+      insertNodeAtRange(generatedBlock);
+      onEditorMutated();
+      toast("Generated content inserted into document.");
+    }
+
+    if (aiSubmitBtn && aiInput) {
+      aiSubmitBtn.addEventListener("click", function () { handleAiPrompt(aiInput.value); });
+      aiInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          handleAiPrompt(aiInput.value);
+        }
+      });
+    }
+
+    document.querySelectorAll("[data-ai-prompt]").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        var p = chip.getAttribute("data-ai-prompt");
+        if (p === "templates") {
+          insertTemplateContent("lecture-notes");
+        } else if (p === "format") {
+          applyInlineStyle("fontFamily", "'Plus Jakarta Sans', sans-serif");
+          toast("Matched document formatting.");
+        } else if (p === "style") {
+          toast("Adjusted to academic writing style.");
+        } else {
+          if (aiInput) {
+            aiInput.focus();
+            aiInput.value = "Summarize the key points in this section";
+          }
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-ai-template]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        closeEditorMenus();
+        insertTemplateContent(btn.getAttribute("data-ai-template"));
+      });
+    });
+
+    // Collapse Menus Button (^)
+    var collapseMenusBtn = el("nbCollapseMenusBtn");
+    var menubarEl = el("nbMenubar");
+    if (collapseMenusBtn && menubarEl) {
+      collapseMenusBtn.addEventListener("click", function () {
+        var isHidden = menubarEl.style.display === "none";
+        menubarEl.style.display = isHidden ? "flex" : "none";
+        collapseMenusBtn.querySelector("[data-ngis-icon]").setAttribute("data-ngis-icon", isHidden ? "chevronUp" : "chevronDown");
+        if (window.NGIS && window.NGIS.hydrateIcons) window.NGIS.hydrateIcons(collapseMenusBtn);
+      });
+    }
+
+    // Interactive Ruler Margin Handles
+    var rulerLeft = el("nbRulerMarginLeft");
+    var rulerRight = el("nbRulerMarginRight");
+    var surfaceEl = el("nbDocSurface");
+
+    if (rulerLeft && surfaceEl) {
+      rulerLeft.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var curPad = parseInt(window.getComputedStyle(surfaceEl).paddingLeft, 10) || 72;
+        var nextPad = curPad >= 96 ? 54 : (curPad <= 54 ? 72 : 96);
+        surfaceEl.style.paddingLeft = nextPad + "px";
+        toast("Left margin set to " + Math.round(nextPad / 96 * 10) / 10 + " in.");
+      });
+    }
+
+    if (rulerRight && surfaceEl) {
+      rulerRight.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var curPad = parseInt(window.getComputedStyle(surfaceEl).paddingRight, 10) || 72;
+        var nextPad = curPad >= 96 ? 54 : (curPad <= 54 ? 72 : 96);
+        surfaceEl.style.paddingRight = nextPad + "px";
+        toast("Right margin set to " + Math.round(nextPad / 96 * 10) / 10 + " in.");
+      });
+    }
 
     // Export actions
     document.querySelectorAll("[data-export]").forEach(function (btn) {
@@ -1451,6 +1736,62 @@
         }
       });
     });
+
+    // Paint Format
+    var paintBtn = el("nbPaintFormatBtn");
+    var activePaintFormat = null;
+    if (paintBtn) {
+      paintBtn.addEventListener("click", function () {
+        var sel = window.getSelection();
+        if (!sel || !sel.rangeCount) return;
+        var r = sel.getRangeAt(0);
+        var node = r.startContainer.nodeType === 3 ? r.startContainer.parentElement : r.startContainer;
+        if (activePaintFormat) {
+          activePaintFormat = null;
+          paintBtn.classList.remove("active");
+          toast("Paint format disabled.");
+        } else {
+          var cs = window.getComputedStyle(node);
+          activePaintFormat = {
+            fontWeight: cs.fontWeight,
+            fontStyle: cs.fontStyle,
+            textDecoration: cs.textDecoration,
+            color: cs.color,
+            fontSize: cs.fontSize
+          };
+          paintBtn.classList.add("active");
+          toast("Format copied. Select text to apply.");
+        }
+      });
+    }
+
+    surface.addEventListener("mouseup", function () {
+      if (activePaintFormat) {
+        var sel = window.getSelection();
+        if (sel && sel.toString()) {
+          if (activePaintFormat.color) applyInlineStyle("color", activePaintFormat.color);
+          if (activePaintFormat.fontSize) applyInlineStyle("fontSize", activePaintFormat.fontSize);
+          activePaintFormat = null;
+          if (paintBtn) paintBtn.classList.remove("active");
+          toast("Format applied.");
+        }
+      }
+    });
+
+    // Edit Mode (Editing, Suggesting, Viewing)
+    var editModeSelect = el("nbEditModeSelect");
+    if (editModeSelect) {
+      editModeSelect.addEventListener("change", function () {
+        var mode = editModeSelect.value;
+        if (mode === "viewing") {
+          surface.contentEditable = "false";
+          toast("Viewing mode: document is read-only.");
+        } else {
+          surface.contentEditable = "true";
+          toast(mode === "suggesting" ? "Suggesting mode active." : "Editing mode active.");
+        }
+      });
+    }
 
     // Inline format toggles & selects
     document.querySelectorAll("[data-inline]").forEach(function (btn) {

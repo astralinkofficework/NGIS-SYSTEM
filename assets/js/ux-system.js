@@ -606,8 +606,15 @@
 
     // Get notifications for current viewing portal
     getForRole: function (role) {
+      if (!role) {
+        try {
+          role = (window.PAGE && window.PAGE.role) ||
+                 (document.body && document.body.getAttribute('data-role')) ||
+                 localStorage.getItem('ngis_active_portal') ||
+                 'student';
+        } catch (_) { role = 'student'; }
+      }
       role = (role || "").toLowerCase();
-      if (!role) return this.items;
       return this.items.filter(function (n) {
         return n.role === role || n.role === "all";
       });
@@ -626,7 +633,15 @@
 
     // Update the notification badge counter in topbar
     updateTopbarBadge: function () {
-      var unread = this.items.filter(function (n) { return !n.read; }).length;
+      var currentRole = "";
+      try {
+        currentRole = (window.PAGE && window.PAGE.role) ||
+                      (document.body && document.body.getAttribute('data-role')) ||
+                      localStorage.getItem('ngis_active_portal') ||
+                      'student';
+      } catch (_) { currentRole = 'student'; }
+      var relevant = this.getForRole(currentRole);
+      var unread = relevant.filter(function (n) { return !n.read; }).length;
       var badges = document.querySelectorAll(".htb-ctrl-badge, #notifCountBadge, .notif-count-badge");
       badges.forEach(function (b) {
         if (unread > 0) {
@@ -653,6 +668,13 @@
       }
 
       this.markAsRead(id);
+
+      // Verify portal match before navigation to prevent 403 access forbidden
+      var currentRole = (window.PAGE && window.PAGE.role) || (document.body && document.body.getAttribute('data-role')) || 'student';
+      if (item.role && item.role !== 'all' && item.role !== currentRole) {
+        toast("This notification belongs to the " + item.role + " portal.", "warning");
+        return;
+      }
 
       // Navigate safely
       if (item.targetUrl) {
