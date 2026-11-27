@@ -70,9 +70,9 @@
       title: 'Welcome to your dashboard',
       greeting: 'Hello, ' + firstName + '! Ready to learn today?'
     },
-    'student-attendance.html': {
-      title: 'Official Attendance Record',
-      greeting: ''
+    'student-notebook.html': {
+      title: 'Student Notebook',
+      greeting: 'Your personal space to create, organize, and manage your academic work.'
     },
     'student-grades.html': {
       title: 'Academic Performance & Report Cards',

@@ -20,7 +20,7 @@ PORTAL_CATEGORIES = {
         {'id': 'grades', 'label': 'Grades', 'icon': 'award', 'icon3d': 'graduation-cap'},
         {'id': 'exams', 'label': 'Exams', 'icon': 'fileEarmarkText', 'icon3d': 'notepad'},
         {'id': 'departments', 'label': 'Departments', 'icon': 'building', 'icon3d': 'school'},
-        {'id': 'attendance', 'label': 'Attendance', 'icon': 'checkCircle', 'icon3d': 'fingerprint'},
+        {'id': 'notebook', 'label': 'Student Notebook', 'icon': 'fileEarmarkText', 'icon3d': 'notepad'},
         {'id': 'announcements', 'label': 'Announcements', 'icon': 'bell', 'icon3d': 'megaphone'},
         {'id': 'services', 'label': 'Services', 'icon': 'grid', 'icon3d': 'briefcase'}
     ],
@@ -253,18 +253,24 @@ def execute_search(request, server_module):
                     'icon3d': 'notepad'
                 })
 
-        # Official Attendance Record
-        if matches("official attendance record presence percentage absence logs tardy"):
+        # Student Notebook & Academic Drive (private per-student search)
+        if matches("student notebook notes documents folders files drive editor"):
             raw_results.append({
-                'id': 'att-rec',
-                'title': 'Official Attendance Record',
-                'meta': 'Attendance · Real-time attendance logs & session records',
-                'category': 'Attendance',
-                'categoryId': 'attendance',
-                'url': '/pages/student/student-attendance.html',
-                'icon': 'checkCircle',
-                'icon3d': 'fingerprint'
+                'id': 'stu-notebook-hub',
+                'title': 'Student Notebook & Academic Drive',
+                'meta': 'Student Notebook · Personal documents, folders & subject notebooks',
+                'category': 'Student Notebook',
+                'categoryId': 'notebook',
+                'url': '/pages/student/student-notebook.html',
+                'icon': 'fileEarmarkText',
+                'icon3d': 'notepad'
             })
+        if query:
+            try:
+                import notebook_api
+                raw_results.extend(notebook_api.search_student_notebook(user, query))
+            except Exception:
+                pass
 
         # Announcements
         for n in DB.get('news', []):

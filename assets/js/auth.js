@@ -207,6 +207,16 @@
     /** Clear session (logout) */
     clearSession() {
       try { sessionStorage.removeItem('ngis_global_search_recent'); } catch (_) {}
+      try {
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('ngis_nb_draft_')) localStorage.removeItem(k);
+        }
+        for (let i = sessionStorage.length - 1; i >= 0; i--) {
+          const k = sessionStorage.key(i);
+          if (k && k.startsWith('ngis_nb_draft_')) sessionStorage.removeItem(k);
+        }
+      } catch (_) {}
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem(USER_KEY);
       localStorage.removeItem("ngis_active_portal");

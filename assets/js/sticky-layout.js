@@ -20,6 +20,7 @@
   var raf = 0;
   var attempts = 0;
   var lastHeight = -1;
+  var attemptTimer = 0;
   var resizeObserver = null;
   var mutationObserver = null;
   var bound = false;
@@ -114,17 +115,27 @@
   }
 
   function retarget() {
-    if (!header) return;
+    if (attemptTimer) {
+      window.clearTimeout(attemptTimer);
+      attemptTimer = 0;
+    }
     if (resizeObserver) resizeObserver.disconnect();
 
     if (spacer && spacer.parentNode) spacer.parentNode.removeChild(spacer);
-    header.classList.remove('ngis-sticky-active', 'ngis-sticky-fixed');
-    ['background-color', 'background-image', 'backdrop-filter', '-webkit-backdrop-filter'].forEach(function (prop) {
-      header.style.removeProperty(prop);
-    });
+    if (header) {
+      header.classList.remove('ngis-sticky-active', 'ngis-sticky-fixed');
+      ['background-color', 'background-image', 'backdrop-filter', '-webkit-backdrop-filter'].forEach(function (prop) {
+        header.style.removeProperty(prop);
+      });
+    }
     document.querySelectorAll('.ngis-sticky-duplicate').forEach(function (el) {
       el.classList.remove('ngis-sticky-duplicate');
     });
+    if (body) {
+      body.classList.remove('ngis-sticky-suspended');
+      body.removeAttribute('data-ngis-sticky-booted');
+    }
+    root.style.setProperty('--ngis-sticky-h', '0px');
 
     header = null;
     spacer = null;
@@ -244,7 +255,7 @@
     if (!header) {
       /* hero.js and the shared layout engine mount asynchronously. */
       attempts++;
-      if (attempts < 14) window.setTimeout(boot, 120);
+      if (attempts < 14) attemptTimer = window.setTimeout(boot, 120);
       return;
     }
 
@@ -274,8 +285,13 @@
 
   window.NGISSticky = {
     refresh: function () { schedule(measure); },
+    retarget: retarget,
     getHeader: function () { return header; }
   };
+
+  document.addEventListener('ngis:page-ready', function () {
+    retarget();
+  });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);

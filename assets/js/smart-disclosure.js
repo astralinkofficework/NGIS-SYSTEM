@@ -62,6 +62,7 @@
       var link = document.createElement('link');
       link.id = 'smart-disclosure-css';
       link.rel = 'stylesheet';
+      link.setAttribute('data-ngis-shell', '');
       link.href = (function () {
         var scripts = document.querySelectorAll('script[src*="smart-disclosure.js"], script[src*="layout.js"]');
         if (scripts.length > 0) {
@@ -501,6 +502,15 @@
   } else {
     SmartDisclosure.init();
   }
+
+  document.addEventListener('ngis:page-destroy', function () {
+    SmartDisclosure.closeDetailModal();
+  });
+
+  document.addEventListener('ngis:page-ready', function (e) {
+    SmartDisclosure.closeDetailModal();
+    SmartDisclosure.init((e && e.detail && e.detail.main) || document.body);
+  });
 
 })(window, document);
 

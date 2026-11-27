@@ -943,6 +943,7 @@
       var cssLink = document.createElement("link");
       cssLink.rel = "stylesheet";
       cssLink.href = rootPrefix + "assets/css/navbar.css?v=2.0";
+      cssLink.setAttribute("data-ngis-shell", "");
       document.head.appendChild(cssLink);
     }
 
@@ -1136,6 +1137,17 @@
     }
     updateSearchPlaceholder();
     window.addEventListener("resize", updateSearchPlaceholder);
+
+    window.NGIS_NAVBAR = {
+      syncRoute: function () {
+        closeAllPanels();
+        detectRole();
+        updateNavbarHeroSurface();
+        updateSearchPlaceholder();
+        setTimeout(updateNavbarHeroSurface, 60);
+        setTimeout(updateNavbarHeroSurface, 260);
+      }
+    };
   }
 
   // Auto-mount on DOM ready

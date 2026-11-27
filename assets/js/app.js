@@ -18,19 +18,23 @@
     del: k => { try { localStorage.removeItem(k); } catch(e) {} },
   };
 
-  const pageKey = window.location.pathname.split("/").pop().replace(".html","") || "index";
+  function getPageKey() {
+    return window.location.pathname.split("/").pop().replace(".html","") || "index";
+  }
 
   /* ── inject dynamic CSS once ── */
   function injectCSS() {
     if (!document.querySelector('link[href*="family=Plus+Jakarta+Sans"]')) {
       const fLink = document.createElement("link");
       fLink.rel = "stylesheet";
+      fLink.setAttribute("data-ngis-shell", "");
       fLink.href = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap";
       document.head.appendChild(fLink);
     }
     if (document.getElementById("ngis-app-css")) return;
     const s = document.createElement("style");
     s.id = "ngis-app-css";
+    s.setAttribute("data-ngis-shell", "");
     s.textContent = `
       .row-sel { background: var(--accent-soft) !important; }
       .tbl tbody tr { cursor: pointer; }
@@ -106,20 +110,22 @@
 
         /* persist */
         const name = row ? (row.querySelector("b")?.textContent?.trim() || "") : "";
-        store.set(`${pageKey}-attend-${name}`, status);
+        store.set(`${getPageKey()}-attend-${name}`, status);
 
         /* toast */
         if (window.toast) window.toast(`${name || "Student"} marked ${status}`, status === "Present" ? "success" : status === "Late" ? "warning" : "error");
       }
 
       btns.forEach(btn => {
+        if (btn.dataset.ngisAppBound === "1") return;
+        btn.dataset.ngisAppBound = "1";
         btn.onclick = null;          /* strip inline handler */
         btn.addEventListener("click", () => activate(btn));
       });
 
       /* restore saved state */
       const name = row ? (row.querySelector("b")?.textContent?.trim() || "") : "";
-      const saved = store.get(`${pageKey}-attend-${name}`);
+      const saved = store.get(`${getPageKey()}-attend-${name}`);
       if (saved) {
         const match = btns.find(b => b.textContent.trim() === saved);
         if (match) activate(match);
@@ -138,7 +144,8 @@
 
     /* "Mark All Present" button */
     document.querySelectorAll("button").forEach(btn => {
-      if (!btn.textContent.includes("Mark All Present")) return;
+      if (!btn.textContent.includes("Mark All Present") || btn.dataset.ngisAppBound === "1") return;
+      btn.dataset.ngisAppBound = "1";
       btn.onclick = null;
       btn.addEventListener("click", () => {
         groups.forEach(({ btns }) => {
@@ -173,7 +180,11 @@
         else if (lbl.includes("absent"))  val.textContent = a;
       });
     }
-    groups.forEach(({ div }) => div.addEventListener("click", () => setTimeout(refresh, 50)));
+    groups.forEach(({ div }) => {
+      if (div.dataset.ngisAppSummaryBound === "1") return;
+      div.dataset.ngisAppSummaryBound = "1";
+      div.addEventListener("click", () => setTimeout(refresh, 50));
+    });
   }
 
   /* ══════════════════════════════════════════════════
@@ -183,6 +194,8 @@
      ══════════════════════════════════════════════════ */
   function wireSearch() {
     document.querySelectorAll("input").forEach(input => {
+      if (input.dataset.ngisAppBound === "1") return;
+      if (input.closest("#ngisGlobalNavbar, #sidebar, #ngisChipDock")) return;
       if (input.type === "checkbox" || input.type === "radio" || input.type === "password") return;
       if (input.getAttribute("data-ngis-search-skip") === "true" || input.getAttribute("data-custom-search") === "true") return;
       const ph = (input.placeholder || "").toLowerCase();
@@ -197,6 +210,7 @@
       }
       if (!tbl || tbl.getAttribute("data-custom-search") === "true") return;
 
+      input.dataset.ngisAppBound = "1";
       let noResultRow = null;
 
       input.addEventListener("input", () => {
@@ -253,6 +267,8 @@
       if (inputs.length === 0) return;
 
       inputs.forEach(input => {
+        if (input.dataset.ngisAppBound === "1") return;
+        input.dataset.ngisAppBound = "1";
         input.classList.add("grade-input");
         input.type = "number";
         input.min  = "0";
@@ -298,11 +314,15 @@
      (excluding passwords, checkboxes) to localStorage.
      ══════════════════════════════════════════════════ */
   function wireFormPersist() {
+    const pk = getPageKey();
     document.querySelectorAll("input, select, textarea").forEach(field => {
+      if (field.dataset.ngisAppBound === "1") return;
+      if (field.closest("#ngisGlobalNavbar, #sidebar, #ngisChipDock")) return;
       if (["password","checkbox","radio","search","file"].includes(field.type)) return;
       const id = field.name || field.id;
       if (!id) return;
-      const key = `ngis-${pageKey}-${id}`;
+      field.dataset.ngisAppBound = "1";
+      const key = `ngis-${pk}-${id}`;
       /* restore */
       const saved = store.get(key);
       if (saved !== null) {
@@ -325,6 +345,8 @@
   function wireRowSelect() {
     document.querySelectorAll(".tbl tbody").forEach(tbody => {
       tbody.querySelectorAll("tr").forEach(row => {
+        if (row.dataset.ngisAppBound === "1") return;
+        row.dataset.ngisAppBound = "1";
         row.addEventListener("click", e => {
           if (e.target.closest("button, a, input, select, label, .badge")) return;
           const was = row.classList.contains("row-sel");
@@ -344,8 +366,10 @@
     document.querySelectorAll(".tbl thead tr").forEach(headerRow => {
       const ths = Array.from(headerRow.querySelectorAll("th"));
       ths.forEach((th, colIdx) => {
+        if (th.dataset.ngisAppBound === "1") return;
         /* skip action columns (no text / icons only) */
         if (!th.textContent.trim() || th.querySelector("input")) return;
+        th.dataset.ngisAppBound = "1";
         th.setAttribute("data-sort", "none");
         th.addEventListener("click", () => {
           const tbl   = th.closest("table");
@@ -379,7 +403,8 @@
      ══════════════════════════════════════════════════ */
   function wireGlobalSearch() {
     const searchInput = document.querySelector(".search input");
-    if (!searchInput) return;
+    if (!searchInput || searchInput.dataset.ngisAppBound === "1") return;
+    searchInput.dataset.ngisAppBound = "1";
 
     searchInput.addEventListener("input", () => {
       const q = searchInput.value.toLowerCase().trim();
@@ -477,6 +502,7 @@
      ══════════════════════════════════════════════════ */
   function wireSelectFilter() {
     document.querySelectorAll("select.select").forEach(sel => {
+      if (sel.dataset.ngisAppBound === "1") return;
       /* Only wire selects whose options look like filters (All + categories) */
       const opts = Array.from(sel.options).map(o => o.text.trim().toLowerCase());
       if (!opts.includes("all") || opts.length < 2) return;
@@ -486,6 +512,8 @@
       if (!card) return;
       const tbl  = card.querySelector("table");
       if (!tbl) return;
+
+      sel.dataset.ngisAppBound = "1";
 
       sel.addEventListener("change", () => {
         const val = sel.value.trim().toLowerCase();
@@ -517,6 +545,8 @@
   }
 
   function wireOverlays() {
+    if (window.__NGIS_APP_OVERLAYS_BOUND__) return;
+    window.__NGIS_APP_OVERLAYS_BOUND__ = true;
     document.addEventListener("click", e => {
       const openDrawer = e.target.closest("[data-open-drawer]");
       if (openDrawer) {
@@ -573,6 +603,8 @@
       const wrap = tabs.parentElement;
       if (!wrap) return;
       btns.forEach(btn => {
+        if (btn.dataset.ngisAppBound === "1") return;
+        btn.dataset.ngisAppBound = "1";
         btn.addEventListener("click", () => {
           const key = btn.getAttribute("data-tab");
           btns.forEach(b => b.classList.toggle("active", b === btn));
@@ -606,8 +638,10 @@
     }
 
     document.querySelectorAll(".dropzone").forEach(dz => {
+      if (dz.dataset.ngisAppBound === "1") return;
       const input = dz.querySelector('input[type="file"]');
       if (!input) return;
+      dz.dataset.ngisAppBound = "1";
       dz.addEventListener("click", () => input.click());
       dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("drag"); });
       dz.addEventListener("dragleave", () => dz.classList.remove("drag"));
@@ -625,10 +659,12 @@
      ══════════════════════════════════════════════════ */
   function wireAvatarUpload() {
     document.querySelectorAll(".avatar-upload").forEach(au => {
+      if (au.dataset.ngisAppBound === "1") return;
       const input = au.querySelector('input[type="file"]');
       const img = au.querySelector("img, .au-fallback");
       const edit = au.querySelector(".au-edit");
       if (!input) return;
+      au.dataset.ngisAppBound = "1";
       if (edit) edit.addEventListener("click", e => { e.stopPropagation(); input.click(); });
       input.addEventListener("change", () => {
         const file = input.files[0];
@@ -668,6 +704,7 @@
     wireAvatarUpload();
   }
 
+  window.NGISAppInit = init;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();

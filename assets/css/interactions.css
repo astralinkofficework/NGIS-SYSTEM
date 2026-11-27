@@ -1,107 +1,880 @@
 @import url('design-system.css');
-/* NGIS shared tactile interactions — neutral, motion-safe, and color-stable */
+/* NGIS Unified Interaction & Motion System v3.0 — Global Shared Styles
+   Standards:
+     - Immediate Press Feedback: 100ms ease-out (scale 0.97 buttons / 0.975 cards)
+     - Hover Enter / Lift: 175ms ease-out (-3px lift, scale 1.01 on interactive cards; -1.5px / 1.01 on buttons)
+     - Cursor Tracking: ±2.5px X / ±2px Y via --ngis-mx / --ngis-my (fine pointer only)
+     - Mouse Leave Recovery: 220ms ease-out smooth return to rest
+     - Dropdown / Menu Reveal: 175ms fade + vertical slide
+     - Modal / Dialog Entrance: 240ms gentle scale + fade
+     - Sidebar / Drawer Transitions: 270ms ease-out
+     - Zero colored hover overlays, glow shadows, heavy shadows, or layout shifts. */
 :root {
-  --lms-interaction-duration: 150ms;
-  --lms-interaction-ease: cubic-bezier(.2,.7,.2,1);
+  --ngis-dur-immediate: 100ms;
+  --ngis-dur-hover: 175ms;
+  --ngis-dur-press: 100ms;
+  --ngis-dur-leave: 220ms;
+  --ngis-dur-select: 200ms;
+  --ngis-dur-dropdown: 175ms;
+  --ngis-dur-modal: 240ms;
+  --ngis-dur-sidebar: 270ms;
+  --ngis-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ngis-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ngis-ease-spring: cubic-bezier(0.34, 1.35, 0.64, 1);
+  --ngis-lift-y-hover: -3px;
+  --ngis-lift-scale-hover: 1.01;
+  --ngis-btn-hover-y: -1.5px;
+  --ngis-btn-hover-scale: 1.01;
+  --ngis-press-scale: 0.975;
+  --ngis-btn-press-scale: 0.97;
+  --ngis-mx: 0px;
+  --ngis-my: 0px;
+  --ngis-lift-y: 0px;
+  --ngis-lift-s: 1;
+  --lms-interaction-duration: 175ms;
+  --lms-interaction-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --lms-interaction-shadow: none;
 }
-:where(
-  .lms-tactile,
-  a[href], button:not(:disabled),
-  input[type="button"]:not(:disabled), input[type="submit"]:not(:disabled), input[type="reset"]:not(:disabled),
-  [role="button"]:not([aria-disabled="true"]), [role="link"]:not([aria-disabled="true"]),
-  [role="menuitem"], [onclick]:not(:disabled):not([aria-disabled="true"]),
-  [tabindex="0"]:not(input):not(textarea):not(select):not(button):not(a), summary,
- .nav-link, .nav-group-label-link, .bn-item,
-  .htb-ctrl-btn, .htb-profile-chip, .htb-hamburger, .hpd-head-action, .hpd-item, .hpd-footer-btn,
-  .icon-btn, .lang-btn, .user-chip,
-  .side-brand-info, .dropzone, .row-item, .cal .day, .subj-chip, .subject-row, .stat-mini,
-  .class-item, .chat-icon-btn, .emoji-grid button, .member-item, .member-more,
-  .people-result-item, .conv-item, .e-btn, .user-result-item, .send-btn,
-  .ann-search-filter-btn, .ann-cat-pill, .ann-ticker-item, .ann-hero-main, .ann-read-story-btn,
-  .ann-hero-ic-btn, .ann-hero-sec, .ann-ic-btn, .ann-load-more, .ann-widget-see,
-  .ann-notice-item, .ann-ev-item, .ann-pop-item, .art-back-btn, .art-btn-primary,
-  .art-btn-ghost, .art-attach, .art-float-btn, .art-float-btn-top, .art-rel-card,
-  .art-nav-card, .chart-dot, .actions-customize-btn, .act-btn, .list-card-link,
-  .ov-btn-main, .htb-brand-wrap, .nav-group.collapsible > .nav-group-label
-):not(:disabled):not(.disabled):not([aria-disabled="true"]) {
-  cursor: pointer !important;
-  transition: color var(--lms-interaction-duration) var(--lms-interaction-ease),
-              opacity 120ms var(--lms-interaction-ease);
+
+/* ── 1. Reusable Interactive Controls (Buttons, Nav Links, Tabs, Actions) ── */
+html body .ngis-interactive,
+html body :is(
+  a[href]:not([class*="card"]):not(.art-attach):not(.ql-item),
+  button:not([class*="card"]):not([class*="clear"]):not([data-clear]),
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"],
+  [role="button"]:not([class*="card"]):not(article):not([role="switch"]),
+  [role="link"]:not([class*="card"]),
+  [role="menuitem"],
+  [role="tab"],
+  [onclick]:not(.modal-backdrop):not(.modal-overlay):not(.lf-detail-overlay):not(.lf-modal-overlay):not(.srv-modal-backdrop):not(.ngis-modal-backdrop):not(.nb-modal-backdrop):not(.nb-preview-backdrop):not([class*="card"]):not(article):not(tr),
+  summary,
+  select,
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger,
+  .btn-ghost,
+  .ngis-btn-primary,
+  .ngis-btn-secondary,
+  .ngis-btn-ghost,
+  .ngis-btn-danger,
+  .smx-btn,
+  .rp-btn,
+  .rp-btn-compare,
+  .action-btn,
+  .action-icon-btn,
+  .icon-btn,
+  .pill-btn,
+  .nav-link,
+  .nav-sub-link,
+  .nav-nested-link,
+  .nav-group-label-link,
+  .nav-group.collapsible > .nav-group-label,
+  .side-foot-signout,
+  .bn-item,
+  .htb-ctrl-btn,
+  .htb-profile-chip,
+  .htb-hamburger,
+  .hamburger-btn,
+  .mobile-hamburger-btn,
+  .htb-dd-btn,
+  .hpd-head-action,
+  .hpd-item,
+  .hpd-footer-btn,
+  .lang-btn,
+  .user-chip,
+  .tab,
+  .tab-btn,
+  .tabs-tab,
+  .smx-tab,
+  .exw-tab,
+  .exw-roadmap-tab,
+  .filter-chip,
+  .page-link,
+  .dropdown-item,
+  .menu-item,
+  .ann-cat-tab,
+  .ann-ctrl-btn,
+  .ann-manage-btn,
+  .ann-load-more,
+  .ann-ic-btn,
+  .art-back-btn,
+  .art-action-btn,
+  .art-float-btn,
+  .lf-tab-btn,
+  .lf-view-btn,
+  .lf-page-btn,
+  .lf-upload-trigger,
+  .lf-dialog-close-x,
+  .lf-dialog-close-btn,
+  .sr-filter-pill,
+  .sr-row-btn,
+  .sr-btn-secondary,
+  .sr-btn-primary,
+  .sr-tool-btn,
+  .ov-btn-main,
+  .htb-brand-wrap,
+  .rp-tab,
+  .ngx-btn-more,
+  .ngx-page-btn,
+  .nb-btn,
+  .nb-tool-btn,
+  .nb-icon-btn,
+  .nb-split-btn,
+  .nb-menu-item,
+  .nb-tab,
+  .nb-view-btn,
+  .cal-btn,
+  .cal-day-quick-add,
+  [data-action]
+):not(:disabled):not([disabled]):not(.disabled):not(.is-disabled):not([aria-disabled="true"]):not(.no-motion):not([data-motion="false"]) {
+  cursor: pointer;
+  transition-property: transform, opacity, color, border-color, background-color;
+  transition-duration: var(--ngis-dur-leave);
+  transition-timing-function: var(--ngis-ease-out);
+  transform-origin: center center;
+  -webkit-tap-highlight-color: transparent;
 }
 
-:where(
-  .lms-tactile,
-  a[href], button:not(:disabled),
-  input[type="button"]:not(:disabled), input[type="submit"]:not(:disabled), input[type="reset"]:not(:disabled),
-  [role="button"]:not([aria-disabled="true"]), [role="link"]:not([aria-disabled="true"]),
-  [role="menuitem"], [onclick]:not(:disabled):not([aria-disabled="true"]),
-  [tabindex="0"]:not(input):not(textarea):not(select):not(button):not(a), summary,
- .nav-link, .nav-group-label-link, .bn-item,
-  .htb-ctrl-btn, .htb-profile-chip, .htb-hamburger, .hpd-head-action, .hpd-item, .hpd-footer-btn,
-  .icon-btn, .lang-btn, .user-chip,
-  .side-brand-info, .dropzone, .row-item, .cal .day, .subj-chip, .subject-row, .stat-mini,
-  .class-item, .chat-icon-btn, .emoji-grid button, .member-item, .member-more,
-  .people-result-item, .conv-item, .e-btn, .user-result-item, .send-btn,
-  .ann-search-filter-btn, .ann-cat-pill, .ann-ticker-item, .ann-hero-main, .ann-read-story-btn,
-  .ann-hero-ic-btn, .ann-hero-sec, .ann-ic-btn, .ann-load-more, .ann-widget-see,
-  .ann-notice-item, .ann-ev-item, .ann-pop-item, .art-back-btn, .art-btn-primary,
-  .art-btn-ghost, .art-attach, .art-float-btn, .art-float-btn-top, .art-rel-card,
-  .art-nav-card, .chart-dot, .actions-customize-btn, .act-btn, .list-card-link,
-  .ov-btn-main, .htb-brand-wrap, .nav-group.collapsible > .nav-group-label
-):not(:disabled):not(.disabled):not([aria-disabled="true"]):active {
-  opacity: .88;
+/* Inline child icons / chevrons animate smoothly inside controls and cards */
+html body :is(
+  button,
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .ngis-btn-primary,
+  .ngis-btn-secondary,
+  .action-icon-btn,
+  .icon-btn,
+  .nav-link,
+  .nav-sub-link,
+  .nav-nested-link,
+  .nb-btn,
+  .nb-tool-btn,
+  .nb-menu-item,
+  .nb-notebook-card,
+  .nb-folder-card,
+  .nb-file-card,
+  .hub-card,
+  .portal-card,
+  .ql-item,
+  a.dept-card,
+  a.module-card,
+  a.lesson-card,
+  .ann-card,
+  .lf-card
+) :is(svg, [data-ngis-icon], .hub-card-arrow, .portal-arrow, .promo-arrow, .ann-arrow, .nb-card-icon) {
+  transition: transform 175ms var(--ngis-ease-out), opacity 175ms var(--ngis-ease-out);
+  transform-origin: center center;
 }
 
-/* Strictly preserve 100% opacity on all cards during active/pressed state */
-a[class*="card"]:not(:disabled):active,
-.hub-card:active,
-.dept-card:active,
-.portal-card:active,
-.module-card:active,
-.interactive-card:active,
-.card:active,
-.card-hover:active,
-.exw-roadmap-row:active,
-.exw-timeline-card:active {
+/* ── 2. Interactive Cards, Clickable Boxes, File & Folder Cards ─────────── */
+/* Composes cursor tracking (--ngis-mx, --ngis-my) with lift (--ngis-lift-y, --ngis-lift-s)
+   without layout shifts, glow shadows, colored overlays, or surface color changes. */
+html body .ngis-interactive-card,
+html body .ngis-file-card,
+html body .ngis-clickable-box,
+html body :is(
+  a[class*="card"]:not(.stat-card):not(.telemetry-card):not([class*="-link"]):not([class*="-action"]):not([class*="-btn"]):not([class*="-title"]),
+  button[class*="card"]:not(.stat-card):not(.telemetry-card):not([class*="-link"]):not([class*="-action"]):not([class*="-btn"]),
+  article[role="button"],
+  [role="button"][class*="card"]:not(.stat-card):not(.telemetry-card):not([class*="-link"]):not([class*="-action"]),
+  [onclick][class*="card"]:not(.stat-card):not(.telemetry-card):not([class*="-link"]):not([class*="-action"]),
+  [data-article-id],
+  [data-item-id],
+  [data-folder-id],
+  [data-notebook-id],
+  .hub-card,
+  a.dept-card,
+  button.dept-card,
+  .dept-card[role="button"],
+  .dept-card[onclick],
+  .portal-card,
+  a.module-card,
+  .module-card[role="button"],
+  .module-card[onclick],
+  a.lesson-card,
+  .lesson-card[role="button"],
+  .lesson-card[onclick],
+  .teacher-lesson-card,
+  .interactive-card,
+  .card-clickable,
+  .card-hover,
+  .card-hover-sm,
+  .box-clickable,
+  .workspace-nav-card,
+  .ann-card,
+  .ann-lead-primary,
+  .ann-lead-secondary-item,
+  .ann-compact-card,
+  .art-rel-card,
+  .art-nav-card,
+  .art-attach,
+  .lf-card,
+  .file-card,
+  .rc-filecard,
+  .nb-notebook-card,
+  .nb-folder-card,
+  .nb-file-card,
+  .ql-item,
+  .cal-day-event-card,
+  .cal-mini-day
+):not(:disabled):not([disabled]):not(.disabled):not(.is-disabled):not([aria-disabled="true"]):not(.no-motion):not([data-motion="false"]) {
+  --ngis-mx: 0px;
+  --ngis-my: 0px;
+  --ngis-lift-y: 0px;
+  --ngis-lift-s: 1;
+  cursor: pointer;
+  transform: translate3d(var(--ngis-mx), calc(var(--ngis-lift-y) + var(--ngis-my)), 0) scale(var(--ngis-lift-s));
+  transition-property: transform;
+  transition-duration: var(--ngis-dur-leave);
+  transition-timing-function: var(--ngis-ease-out);
+  transform-origin: center center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── 3. Mouse Enter / Hover (175ms ease-out; fine pointer only) ──────── */
+@media (hover: hover) and (pointer: fine) {
+  html body .ngis-interactive-card:hover,
+  html body .ngis-file-card:hover,
+  html body .ngis-clickable-box:hover,
+  html body :is(
+    a[class*="card"]:not(.stat-card):not(.telemetry-card):not([class*="-link"]):not([class*="-action"]):not([class*="-btn"]):not([class*="-title"]),
+    button[class*="card"]:not(.stat-card):not(.telemetry-card):not([class*="-link"]):not([class*="-action"]):not([class*="-btn"]),
+    article[role="button"],
+    [role="button"][class*="card"]:not(.stat-card):not(.telemetry-card):not([class*="-link"]):not([class*="-action"]),
+    [onclick][class*="card"]:not(.stat-card):not(.telemetry-card):not([class*="-link"]):not([class*="-action"]),
+    [data-article-id],
+    [data-item-id],
+    [data-folder-id],
+    [data-notebook-id],
+    .hub-card,
+    a.dept-card,
+    button.dept-card,
+    .dept-card[role="button"],
+    .dept-card[onclick],
+    .portal-card,
+    a.module-card,
+    .module-card[role="button"],
+    .module-card[onclick],
+    a.lesson-card,
+    .lesson-card[role="button"],
+    .lesson-card[onclick],
+    .teacher-lesson-card,
+    .interactive-card,
+    .card-clickable,
+    .card-hover,
+    .card-hover-sm,
+    .box-clickable,
+    .workspace-nav-card,
+    .ann-card,
+    .ann-lead-primary,
+    .ann-lead-secondary-item,
+    .ann-compact-card,
+    .art-rel-card,
+    .art-nav-card,
+    .art-attach,
+    .lf-card,
+    .file-card,
+    .rc-filecard,
+    .nb-notebook-card,
+    .nb-folder-card,
+    .nb-file-card,
+    .ql-item,
+    .cal-day-event-card,
+    .cal-mini-day
+  ):not(:disabled):not([disabled]):not(.disabled):not(.is-disabled):not([aria-disabled="true"]):not(.no-motion):not([data-motion="false"]):hover {
+    --ngis-lift-y: var(--ngis-lift-y-hover);
+    --ngis-lift-s: var(--ngis-lift-scale-hover);
+    transition-duration: var(--ngis-dur-hover);
+    will-change: transform;
+    opacity: 1;
+  }
+
+  /* Directional arrow & icon response inside hovered cards */
+  html body :is(
+    .ngis-interactive-card, .ngis-file-card, .ngis-clickable-box,
+    .hub-card, .portal-card, a.dept-card, button.dept-card, .dept-card[role="button"],
+    a.module-card, a.lesson-card, .ann-card, .lf-card, .nb-notebook-card,
+    .nb-folder-card, .nb-file-card, .ql-item, [data-article-id], [data-item-id]
+  ):hover :is(.hub-card-arrow, .portal-arrow, .promo-arrow, .ann-arrow, [data-ngis-icon="arrowRight"], [data-ngis-icon="chevronRight"]) {
+    transform: translate3d(2.5px, 0, 0);
+  }
+  html body :is(
+    .ngis-interactive-card, .ngis-file-card, .hub-card, .portal-card,
+    .nb-notebook-card, .nb-folder-card, .nb-file-card, .ql-item
+  ):hover :is(.nb-card-icon, .ngis-3d-icon) {
+    transform: scale(1.06);
+  }
+
+  /* Buttons & editor controls hover: subtle -1.5px lift + scale(1.01) */
+  html body :is(
+    button:not([class*="card"]):not([class*="clear"]):not([data-clear]):not(.action-icon-btn):not(.icon-btn):not(.nb-tool-btn):not(.nb-icon-btn):not(.htb-ctrl-btn):not(.ann-ic-btn):not(.lf-view-btn):not(.nb-menu-item):not(.rp-list-item):not(.nb-list-row):not(.exw-roadmap-row):not(.lf-list-row):not(.nav-link):not(.nav-sub-link):not(.nav-nested-link):not(.tab):not(.tab-btn):not(.rp-tab):not(.smx-tab):not(.ann-cat-tab):not(.lf-tab-btn):not(.nb-tab):not([role="tab"]):not([role="switch"]):not(.rp-switch):not(.switch):not(.ngis-switch),
+    .btn:not([class*="card"]),
+    .btn-primary,
+    .btn-secondary,
+    .btn-danger,
+    .btn-ghost,
+    .ngis-btn-primary,
+    .ngis-btn-secondary,
+    .ngis-btn-ghost,
+    .ngis-btn-danger,
+    .smx-btn,
+    .rp-btn,
+    .rp-btn-compare,
+    .nb-btn,
+    .nb-split-btn,
+    .cal-btn,
+    .ov-btn-main,
+    .lf-upload-trigger,
+    .sr-btn-primary,
+    .sr-btn-secondary,
+    .ann-load-more,
+    .art-back-btn,
+    .art-action-btn,
+    .art-float-btn
+  ):not(:disabled):not([disabled]):not(.disabled):not(.is-disabled):not([aria-disabled="true"]):not(.no-motion):not([data-motion="false"]):hover {
+    transform: translate3d(0, var(--ngis-btn-hover-y), 0) scale(var(--ngis-btn-hover-scale));
+    transition-duration: var(--ngis-dur-hover);
+  }
+
+  /* Icon-only & toolbar buttons hover: responsive scale without shifting */
+  html body :is(
+    .action-icon-btn,
+    .icon-btn,
+    .htb-ctrl-btn,
+    .htb-hamburger,
+    .hamburger-btn,
+    .mobile-hamburger-btn,
+    .ann-ic-btn,
+    .ann-ctrl-btn,
+    .nb-tool-btn,
+    .nb-icon-btn,
+    .lf-view-btn,
+    .sr-tool-btn
+  ):not(:disabled):not([disabled]):not(.disabled):not(.is-disabled):not([aria-disabled="true"]):hover {
+    transform: scale(1.06);
+    transition-duration: var(--ngis-dur-hover);
+  }
+
+  /* Button inner icon nudge */
+  html body :is(.btn, .btn-primary, .btn-secondary, .nb-btn, .smx-btn, .rp-btn):not(:disabled):hover :is(svg, [data-ngis-icon]) {
+    transform: scale(1.07);
+  }
+
+  /* Navigation, Sidebar & Dropdown Menu items hover: crisp horizontal micro-nudge */
+  html body :is(
+    .nav-link,
+    .nav-sub-link,
+    .nav-nested-link,
+    .nav-group-label-link,
+    .nav-group.collapsible > .nav-group-label,
+    .side-foot-signout,
+    .htb-dd-btn,
+    .hpd-item,
+    .nb-menu-item,
+    .dropdown-item,
+    .menu-item,
+    [role="menuitem"]
+  ):not(:disabled):not([disabled]):not(.disabled):not(.is-disabled):not([aria-disabled="true"]):hover {
+    transform: translate3d(3px, 0, 0);
+    transition-duration: var(--ngis-dur-hover);
+  }
+  html body :is(.nav-link, .nav-sub-link, .nb-menu-item, .dropdown-item, [role="menuitem"]):hover :is(svg, [data-ngis-icon]) {
+    transform: scale(1.08);
+  }
+
+  /* Tabs, filter pills & pagination hover */
+  html body :is(
+    .tab,
+    .tab-btn,
+    .tabs-tab,
+    .smx-tab,
+    .exw-tab,
+    .exw-roadmap-tab,
+    .rp-tab,
+    .ann-cat-tab,
+    .lf-tab-btn,
+    .lf-page-btn,
+    .page-link,
+    .ngx-page-btn,
+    .sr-filter-pill,
+    .filter-chip,
+    .nb-tab,
+    .nb-view-btn,
+    [role="tab"],
+    .pill-btn
+  ):not(:disabled):not([disabled]):not(.disabled):not(.is-disabled):not([aria-disabled="true"]):hover {
+    transform: translate3d(0, -1px, 0);
+    transition-duration: var(--ngis-dur-hover);
+  }
+
+  /* Clickable / interactive table rows: nudge inner primary text & icon without disturbing table layout */
+  html body :is(
+    tbody tr[onclick],
+    tbody tr.clickable,
+    tbody tr[data-href],
+    .nb-list-row,
+    .exw-roadmap-row,
+    .rp-list-item,
+    .lf-list-row
+  ):hover {
+    transition-duration: var(--ngis-dur-hover);
+  }
+  html body :is(
+    tbody tr[onclick],
+    tbody tr.clickable,
+    tbody tr[data-href],
+    .exw-roadmap-row
+  ) td:first-child > * {
+    transition: transform var(--ngis-dur-hover) var(--ngis-ease-out);
+  }
+  html body :is(
+    tbody tr[onclick],
+    tbody tr.clickable,
+    tbody tr[data-href],
+    .exw-roadmap-row
+  ):hover td:first-child > * {
+    transform: translate3d(2.5px, 0, 0);
+  }
+  html body :is(.nb-list-row, .rp-list-item, .lf-list-row) > :first-child {
+    transition: transform var(--ngis-dur-hover) var(--ngis-ease-out);
+  }
+  html body :is(.nb-list-row, .rp-list-item, .lf-list-row):hover > :first-child {
+    transform: translate3d(2.5px, 0, 0);
+  }
+
+  /* Profile pictures & clickable media subtle zoom */
+  html body :is(
+    a img,
+    button img,
+    .htb-profile-chip .htb-avatar,
+    .ov-avatar img,
+    .pf2-avatar,
+    .nb-avatar,
+    .ann-card:hover .ann-card-thumb img,
+    .ann-lead-primary:hover .ann-lead-media img,
+    .lf-card:hover .lf-card-media img
+  ) {
+    transition: transform 200ms var(--ngis-ease-out);
+  }
+  html body :is(
+    a:hover img,
+    button:hover img,
+    .htb-profile-chip:hover .htb-avatar,
+    .ov-avatar:hover img,
+    .pf2-avatar:hover,
+    .nb-avatar:hover
+  ) {
+    transform: scale(1.04);
+  }
+
+  /* Inline navigation / shortcut links hover */
+  html body :is(.breadcrumb a, .quick-link, .shortcut-link, summary, .art-meta a) {
+    transition: transform var(--ngis-dur-hover) var(--ngis-ease-out), opacity var(--ngis-dur-hover) var(--ngis-ease-out), color var(--ngis-dur-hover) var(--ngis-ease-out);
+  }
+  html body :is(.breadcrumb a, .quick-link, .shortcut-link, summary):hover {
+    transform: translate3d(1.5px, 0, 0);
+  }
+}
+
+/* ── 4. Mouse Click / Touch Press (100ms ease-out) & Smooth Release ────── */
+html body .ngis-interactive-card:active,
+html body .ngis-interactive-card.ngis-is-pressed,
+html body .ngis-file-card:active,
+html body .ngis-file-card.ngis-is-pressed,
+html body .ngis-clickable-box:active,
+html body .ngis-clickable-box.ngis-is-pressed,
+html body :is(
+  a[class*="card"]:not(.stat-card):not(.telemetry-card):not([class*="-link"]):not([class*="-action"]):not([class*="-btn"]):not([class*="-title"]),
+  button[class*="card"]:not(.stat-card):not(.telemetry-card):not([class*="-link"]):not([class*="-action"]):not([class*="-btn"]),
+  article[role="button"],
+  [role="button"][class*="card"]:not(.stat-card):not(.telemetry-card):not([class*="-link"]):not([class*="-action"]),
+  [onclick][class*="card"]:not(.stat-card):not(.telemetry-card):not([class*="-link"]):not([class*="-action"]),
+  [data-article-id],
+  [data-item-id],
+  [data-folder-id],
+  [data-notebook-id],
+  .hub-card,
+  a.dept-card,
+  button.dept-card,
+  .dept-card[role="button"],
+  .dept-card[onclick],
+  .portal-card,
+  a.module-card,
+  .module-card[role="button"],
+  .module-card[onclick],
+  a.lesson-card,
+  .lesson-card[role="button"],
+  .lesson-card[onclick],
+  .teacher-lesson-card,
+  .interactive-card,
+  .card-clickable,
+  .card-hover,
+  .card-hover-sm,
+  .box-clickable,
+  .workspace-nav-card,
+  .ann-card,
+  .ann-lead-primary,
+  .ann-lead-secondary-item,
+  .ann-compact-card,
+  .art-rel-card,
+  .art-nav-card,
+  .art-attach,
+  .lf-card,
+  .file-card,
+  .rc-filecard,
+  .nb-notebook-card,
+  .nb-folder-card,
+  .nb-file-card,
+  .ql-item,
+  .cal-day-event-card,
+  .cal-mini-day
+):not(:disabled):not([disabled]):not(.disabled):not(.is-disabled):not([aria-disabled="true"]):not(.no-motion):not([data-motion="false"]):is(:active, .ngis-is-pressed) {
+  --ngis-lift-y: 0px;
+  --ngis-lift-s: var(--ngis-press-scale);
+  transition-duration: var(--ngis-dur-press);
+  transition-timing-function: var(--ngis-ease-out);
   opacity: 1 !important;
 }
-@media (prefers-reduced-motion: reduce) {
-  :where(.lms-tactile, a[href], button, input[type="button"], input[type="submit"], input[type="reset"],
-         [role="button"], [role="link"], [role="menuitem"], [onclick], [tabindex="0"], summary,
-         [class*="card"], .stat, .quick, .nav-link, .nav-group-label-link, .bn-item, .htb-ctrl-btn,
-         .htb-profile-chip, .htb-hamburger, .hpd-head-action, .hpd-item, .hpd-footer-btn,
-         .icon-btn, .lang-btn, .user-chip,
-  .side-brand-info, .dropzone, .row-item, .cal .day, .subj-chip, .subject-row, .stat-mini,
-  .class-item, .chat-icon-btn, .emoji-grid button, .member-item, .member-more,
-  .people-result-item, .conv-item, .e-btn, .user-result-item, .send-btn,
-  .ann-search-filter-btn, .ann-cat-pill, .ann-ticker-item, .ann-hero-main, .ann-read-story-btn,
-  .ann-hero-ic-btn, .ann-hero-sec, .ann-ic-btn, .ann-load-more, .ann-widget-see,
-  .ann-notice-item, .ann-ev-item, .ann-pop-item, .art-back-btn, .art-btn-primary,
-  .art-btn-ghost, .art-attach, .art-float-btn, .art-float-btn-top, .art-rel-card,
-  .art-nav-card, .chart-dot, .actions-customize-btn, .act-btn, .list-card-link,
-  .ov-btn-main, .htb-brand-wrap, .nav-group.collapsible > .nav-group-label) {
-    transition-duration: 0.01ms !important;
+
+/* Controls, buttons, nav items, tabs & links press compression (scale 0.97-0.98 over 100ms) */
+html body .ngis-interactive:is(:active, .ngis-is-pressed),
+html body :is(
+  a[href]:not([class*="card"]):not(.art-attach):not(.ql-item),
+  button:not([class*="card"]):not([class*="clear"]):not([data-clear]),
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"],
+  [role="button"]:not([class*="card"]):not(article):not([role="switch"]),
+  [role="link"]:not([class*="card"]),
+  [role="menuitem"],
+  [role="tab"],
+  summary,
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger,
+  .btn-ghost,
+  .ngis-btn-primary,
+  .ngis-btn-secondary,
+  .ngis-btn-ghost,
+  .ngis-btn-danger,
+  .smx-btn,
+  .rp-btn,
+  .rp-btn-compare,
+  .action-btn,
+  .pill-btn,
+  .tab,
+  .tab-btn,
+  .tabs-tab,
+  .smx-tab,
+  .exw-tab,
+  .exw-roadmap-tab,
+  .rp-tab,
+  .ann-cat-tab,
+  .ann-ctrl-btn,
+  .ann-manage-btn,
+  .ann-load-more,
+  .art-back-btn,
+  .art-action-btn,
+  .art-float-btn,
+  .lf-tab-btn,
+  .lf-view-btn,
+  .lf-page-btn,
+  .lf-upload-trigger,
+  .page-link,
+  .ngx-page-btn,
+  .sr-filter-pill,
+  .sr-row-btn,
+  .sr-btn-secondary,
+  .sr-btn-primary,
+  .sr-tool-btn,
+  .nb-btn,
+  .nb-split-btn,
+  .nb-tab,
+  .nb-view-btn,
+  .cal-btn,
+  .cal-day-quick-add,
+  .ov-btn-main,
+  [data-action]:not([class*="card"])
+):not(:disabled):not([disabled]):not(.disabled):not(.is-disabled):not([aria-disabled="true"]):not(.no-motion):not([data-motion="false"]):is(:active, .ngis-is-pressed) {
+  transform: scale(var(--ngis-btn-press-scale));
+  transition-duration: var(--ngis-dur-press);
+  transition-timing-function: var(--ngis-ease-out);
+}
+
+/* Compact icon buttons & bottom-nav items press cleanly */
+html body :is(
+  .action-icon-btn,
+  .icon-btn,
+  .htb-ctrl-btn,
+  .htb-hamburger,
+  .hamburger-btn,
+  .mobile-hamburger-btn,
+  .ann-ic-btn,
+  .nb-tool-btn,
+  .nb-icon-btn,
+  .bn-item
+):not(:disabled):not([disabled]):not(.disabled):not(.is-disabled):not([aria-disabled="true"]):is(:active, .ngis-is-pressed) {
+  transform: scale(0.95);
+  transition-duration: var(--ngis-dur-press);
+}
+
+/* Nav links & menu items press cleanly (scale 0.98) */
+html body :is(
+  .nav-link,
+  .nav-sub-link,
+  .nav-nested-link,
+  .nav-group-label-link,
+  .nav-group.collapsible > .nav-group-label,
+  .side-foot-signout,
+  .htb-dd-btn,
+  .hpd-item,
+  .nb-menu-item,
+  .dropdown-item,
+  .menu-item,
+  .htb-profile-chip,
+  .rp-list-item,
+  .ngx-btn-more
+):not(:disabled):not([disabled]):not(.disabled):not(.is-disabled):not([aria-disabled="true"]):is(:active, .ngis-is-pressed) {
+  transform: scale(0.98);
+  transition-duration: var(--ngis-dur-press);
+}
+
+/* Table row tactile inner press without altering table box width/borders */
+html body :is(tbody tr[onclick], tbody tr.clickable, tbody tr[data-href], .exw-roadmap-row):is(:active, .ngis-is-pressed) td {
+  opacity: 0.82;
+  transition: opacity var(--ngis-dur-press) var(--ngis-ease-out);
+}
+html body :is(.nb-list-row, .lf-list-row):is(:active, .ngis-is-pressed) {
+  transform: scale(0.992);
+  transition: transform var(--ngis-dur-press) var(--ngis-ease-out);
+}
+
+/* ── 5. Dropdowns, Context Menus, Checkboxes, Radios & Switches ───────── */
+@keyframes ngisMenuReveal {
+  0% { opacity: 0; transform: translate3d(0, -5px, 0) scale(0.98); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes ngisCheckPop {
+  0% { transform: scale(0.86); }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+@keyframes ngisAccordionReveal {
+  0% { opacity: 0; transform: translate3d(0, -4px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.nb-dropdown-menu.open,
+.nb-ctx-menu:not([hidden]),
+.hpd-dropdown.open,
+.htb-dd.open,
+.ngis-dropdown.open,
+.dropdown-menu.open,
+.dropdown-menu.show,
+.action-dropdown-menu.open,
+[role="menu"].open {
+  animation: ngisMenuReveal var(--ngis-dur-dropdown) var(--ngis-ease-out) both;
+  transform-origin: top center;
+}
+
+/* Checkboxes & Radio buttons */
+html body input[type="checkbox"]:not(:disabled),
+html body input[type="radio"]:not(:disabled),
+html body .nb-check:not(:disabled) {
+  cursor: pointer;
+  transition: transform 160ms var(--ngis-ease-spring), border-color 150ms ease, background-color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  html body input[type="checkbox"]:not(:disabled):hover,
+  html body input[type="radio"]:not(:disabled):hover,
+  html body .nb-check:not(:disabled):hover {
+    transform: scale(1.08);
   }
-  :where(.lms-tactile, a[href], button, input[type="button"], input[type="submit"], input[type="reset"],
-         [role="button"], [role="link"], [role="menuitem"], [onclick], [tabindex="0"], summary,
-         [class*="card"], .stat, .quick, .nav-link, .nav-group-label-link, .bn-item, .htb-ctrl-btn,
-         .htb-profile-chip, .htb-hamburger, .hpd-head-action, .hpd-item, .hpd-footer-btn,
-         .icon-btn, .lang-btn, .user-chip,
-  .side-brand-info, .dropzone, .row-item, .cal .day, .subj-chip, .subject-row, .stat-mini,
-  .class-item, .chat-icon-btn, .emoji-grid button, .member-item, .member-more,
-  .people-result-item, .conv-item, .e-btn, .user-result-item, .send-btn,
-  .ann-search-filter-btn, .ann-cat-pill, .ann-ticker-item, .ann-hero-main, .ann-read-story-btn,
-  .ann-hero-ic-btn, .ann-hero-sec, .ann-ic-btn, .ann-load-more, .ann-widget-see,
-  .ann-notice-item, .ann-ev-item, .ann-pop-item, .art-back-btn, .art-btn-primary,
-  .art-btn-ghost, .art-attach, .art-float-btn, .art-float-btn-top, .art-rel-card,
-  .art-nav-card, .chart-dot, .actions-customize-btn, .act-btn, .list-card-link,
-  .ov-btn-main, .htb-brand-wrap, .nav-group.collapsible > .nav-group-label):active{
+}
+html body input[type="checkbox"]:not(:disabled):active,
+html body input[type="radio"]:not(:disabled):active,
+html body .nb-check:not(:disabled):active {
+  transform: scale(0.9);
+  transition-duration: var(--ngis-dur-press);
+}
+html body input[type="checkbox"]:not(:disabled):checked,
+html body input[type="radio"]:not(:disabled):checked,
+html body .nb-check:not(:disabled):checked {
+  animation: ngisCheckPop 200ms var(--ngis-ease-spring);
+}
+
+/* Toggle switches */
+html body :is(.switch, .ngis-switch, [role="switch"], .rp-switch, .toggle-switch):not(:disabled) {
+  cursor: pointer;
+  transition: background-color 180ms var(--ngis-ease-out), border-color 180ms var(--ngis-ease-out), transform var(--ngis-dur-press) var(--ngis-ease-out);
+}
+html body :is(.switch, .ngis-switch, [role="switch"], .rp-switch, .toggle-switch):not(:disabled) :is(.slider, .slider::before, .switch-knob, .ngis-switch-thumb, .rp-switch-thumb, span) {
+  transition: transform 190ms var(--ngis-ease-spring), background-color 180ms var(--ngis-ease-out);
+}
+html body :is(.switch, .ngis-switch, [role="switch"], .rp-switch, .toggle-switch):not(:disabled):active {
+  transform: scale(0.96);
+}
+
+/* Expandable details/accordions & sidebar drawers */
+details[open] > :not(summary) {
+  animation: ngisAccordionReveal 180ms var(--ngis-ease-out);
+}
+#sidebar, .sidebar, #mobileSidebar, .mobile-sidebar {
+  transition-duration: var(--ngis-dur-sidebar) !important;
+  transition-timing-function: var(--ngis-ease-out) !important;
+}
+.nav-group > .nav-group-label svg,
+.nav-group > .nav-group-label .nav-chevron {
+  transition: transform 220ms var(--ngis-ease-out);
+}
+
+/* ── 6. Keyboard Focus (:focus-visible only, silent on mouse click) ─── */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+html body :where(
+  a,
+  button,
+  input:not(.htb-search-input):not(.sb-search-input):not(.ngis-nav-search-input):not(.ngis-search-input):not(#roadmapFilter):not(.exw-roadmap-search):not(.nb-search-input),
+  select,
+  textarea,
+  summary,
+  [tabindex],
+  [role="button"],
+  [role="link"],
+  [role="menuitem"],
+  [role="tab"],
+  [role="switch"],
+  .nav-link,
+  .ngis-interactive,
+  .ngis-interactive-card,
+  .ngis-file-card,
+  .ngis-clickable-box,
+  [data-article-id],
+  [data-item-id],
+  [data-folder-id],
+  [data-notebook-id]
+):focus-visible {
+  outline: 2px solid #176B45 !important;
+  outline-offset: 2px !important;
+}
+
+html body .hero :is(a, button, input, [tabindex], [role="button"]):focus-visible,
+html body .btn-primary:focus-visible,
+html body [class*="bg-[#176B45]"]:focus-visible {
+  outline-color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] body :where(
+  a,
+  button,
+  input:not(.htb-search-input):not(.sb-search-input):not(.ngis-nav-search-input):not(.ngis-search-input):not(.nb-search-input),
+  select,
+  textarea,
+  summary,
+  [tabindex],
+  [role="button"],
+  [role="link"],
+  [role="menuitem"],
+  [role="tab"],
+  [role="switch"],
+  .nav-link,
+  .ngis-interactive,
+  .ngis-interactive-card,
+  .ngis-file-card,
+  .ngis-clickable-box
+):focus-visible {
+  outline-color: #34D399 !important;
+}
+
+/* ── 7. Selected Items (200ms ease-out minimal state transitions) ─────── */
+:where(
+  .nav-link,
+  .nav-sub-link,
+  .nav-nested-link,
+  .ann-cat-tab,
+  .lf-tab-btn,
+  .lf-view-btn,
+  .lf-page-btn,
+  .sr-filter-pill,
+  .tab,
+  .tab-btn,
+  .tabs-tab,
+  .smx-tab,
+  .rp-tab,
+  .nb-tab,
+  .nb-view-btn,
+  [role="tab"]
+) {
+  transition-property: color, background-color, border-color, opacity, transform;
+  transition-duration: var(--ngis-dur-select);
+  transition-timing-function: var(--ngis-ease-out);
+}
+
+/* ── 8. Search Fields & Inputs (smooth border/icon focus, zero typing lag) */
+:where(.ngis-search, .lf-search-wrap, .htb-search-wrap, .ngis-nav-search-wrap, .nb-search-wrap, .ann-search-input-wrap) {
+  transition: border-color var(--ngis-dur-hover) var(--ngis-ease-out),
+              background-color var(--ngis-dur-hover) var(--ngis-ease-out),
+              box-shadow var(--ngis-dur-hover) var(--ngis-ease-out);
+}
+:where(.ngis-search, .lf-search-wrap, .htb-search-wrap, .ngis-nav-search-wrap, .nb-search-wrap, .ann-search-input-wrap) :is(svg, [data-ngis-icon="search"]) {
+  transition: transform var(--ngis-dur-hover) var(--ngis-ease-out), color var(--ngis-dur-hover) var(--ngis-ease-out);
+}
+:where(.ngis-search, .lf-search-wrap, .htb-search-wrap, .ngis-nav-search-wrap, .nb-search-wrap, .ann-search-input-wrap):focus-within :is(svg, [data-ngis-icon="search"]) {
+  transform: scale(1.08);
+  color: #176B45;
+}
+
+/* ── 9. Disabled State (Zero animations) ────────────────────────────── */
+:where(
+  button,
+  input,
+  select,
+  textarea,
+  [role="button"],
+  [role="switch"],
+  .btn,
+  [class*="btn"],
+  .ngis-interactive,
+  .ngis-interactive-card,
+  .lf-page-btn
+):is(:disabled, [disabled], .disabled, .is-disabled, [aria-disabled="true"]) {
+  opacity: 0.45 !important;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+  transform: none !important;
+  transition: none !important;
+  box-shadow: none !important;
+}
+
+/* ── 10. Accessibility: Reduced Motion ──────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+  *,
+  *:hover,
+  *:active {
+    --ngis-mx: 0px !important;
+    --ngis-my: 0px !important;
+    --ngis-lift-y: 0px !important;
+    --ngis-lift-s: 1 !important;
+    transform: none !important;
     translate: none !important;
     scale: none !important;
   }
 }
-
 
 /* Form field inputs - Explicitly exclude all search capsules, search inputs, ngx
    inline-editable text and the self-themed registration wizard fields (.nrg-*) */
@@ -884,11 +1657,13 @@ html body .nav-link.active, html body .nav-group-label {
 }
 
 
-/* NGIS Absolute Zero Colored Hover Overlay Rule */
-.demo-pill, /* .portal-card, */ .stat-card, .module-card, .dept-card, .card,
-.card-hover, .card-hover-sm, .candidate-card, .club-card, .cert-card, .role-card,
-.news-card, .subj-card, .cal-card, .att-card, .ql-card, .pf-card, .task-card,
-.box, .container, .panel, .widget {
+/* NGIS Static Container Stationary Rule (non-interactive panels/KPIs never lift) */
+.demo-pill, .stat-card, .stat, .telemetry-card, .smx-kpi, .sh-stat-card, .dash-kpi-card,
+.ov-profile, .ov-upcoming, .ov-deadlines, .ov-inner-panel, .ov-deadline-panel,
+.box:not(a):not([role="button"]):not([onclick]):not(.box-clickable):not(.ngis-clickable-box),
+.container:not(a):not([role="button"]):not([onclick]),
+.panel:not(a):not([role="button"]):not([onclick]),
+.widget:not(a):not([role="button"]):not([onclick]) {
   background-color: #ffffff !important;
   box-shadow: none !important;
   transform: none !important;
@@ -997,22 +1772,23 @@ html body .nav-link.active, html body .nav-group-label {
                                                                   
 
                                                                    
+/* Non-interactive containers remain strictly stationary on press/focus */
 :where(
-  .card, .ws-card, .module-card, .dept-card, .hub-card, .stat-card, .stat, .stat-tile, .stat-mini,
-  .lesson-card, .ann-card, .exam-card, .candidate-card, .club-card, .cert-card, .portal-card,
-  .role-card, .news-card, .subj-card, .cal-card, .att-card, .ql-card, .pf-card, .task-card,
-  .sh-card, .sh-stat-card, .card-hover, .card-hover-sm, .class-card, .assignment-card, .service-card,
-  .lf-card, .tt-cell, .tt-slot-card, .dash-kpi-card, .ov-deadline-card, .ov-task-card,
-  .ov-profile, .ov-upcoming, .ov-deadlines, .ov-inner-panel, .ov-deadline-panel,
-  .box, .panel, .widget, .demo-pill, [class~="card"], [class*="-card"]
-):active{
+  .stat-card, .stat, .telemetry-card, .smx-kpi, .sh-stat-card,
+  .dash-kpi-card, .ov-profile, .ov-upcoming, .ov-deadlines,
+  .ov-inner-panel, .ov-deadline-panel,
+  .card:not(a):not(button):not([role="button"]):not([onclick]):not(.card-clickable):not(.interactive-card):not(.ngis-interactive-card):not(.card-hover):not(.card-hover-sm):not([data-article-id]):not([data-item-id]),
+  .box:not(a):not(button):not([role="button"]):not([onclick]):not(.box-clickable):not(.ngis-clickable-box),
+  .panel:not(a):not(button):not([role="button"]):not([onclick]),
+  .widget:not(a):not(button):not([role="button"]):not([onclick]),
+  .demo-pill
+):active {
   box-shadow: none !important;
   transform: none !important;
   translate: none !important;
   scale: 1 !important;
 }
 
-                                                                                           
 :where(
   .ov-inner-item,
   .ov-deadline-item,
@@ -1027,14 +1803,11 @@ html body .nav-link.active, html body .nav-group-label {
   .cal-day,
   .tt-slot-card,
   [data-purpose="recent-tasks"] div
-):active{
+):active {
   background-color: transparent !important;
   background: transparent !important;
   box-shadow: none !important;
   border-radius: inherit !important;
-  transform: none !important;
-  translate: none !important;
-  scale: 1 !important;
 }
 
 /* D. Teacher Portal Selected Row Indicator (Section 14) */
@@ -1059,38 +1832,39 @@ tr[data-selected="true"] td:first-child {
 
 :root {
   --ngis-motion-duration-press: 100ms;
-  --ngis-motion-duration-hover: 180ms;
+  --ngis-motion-duration-hover: 175ms;
   --ngis-motion-duration-tooltip: 120ms;
-  --ngis-motion-duration-dropdown: 180ms;
+  --ngis-motion-duration-dropdown: 175ms;
   --ngis-motion-duration-modal-enter: 240ms;
   --ngis-motion-duration-modal-exit: 180ms;
-  --ngis-motion-duration-sidebar: 260ms;
-  --ngis-motion-duration-height: 240ms;
+  --ngis-motion-duration-sidebar: 270ms;
+  --ngis-motion-duration-height: 220ms;
   --ngis-motion-duration-shake: 300ms;
   --ngis-motion-duration-success: 400ms;
   --ngis-motion-scale-press: 0.97;
-  --ngis-motion-scale-entrance: 0.97;
-  --ngis-motion-card-lift: -2.5px;
-  --ngis-motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ngis-motion-scale-entrance: 0.975;
+  --ngis-motion-card-lift: -3px;
+  --ngis-motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ngis-motion-ease-in: cubic-bezier(0.4, 0, 1, 1);
-  --ngis-motion-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ngis-motion-ease-spring: cubic-bezier(0.34, 1.35, 0.64, 1);
 }
 
-/* 1. Physical Press Feedback */
-button:active:not(:disabled),
-.btn:active:not(:disabled),
-.icon-btn:active:not(:disabled),
-.tab-btn:active,
-.exw-tab:active,
-.exw-roadmap-tab:active,
-.hamburger-btn:active,
-.mobile-hamburger-btn:active,
-.htb-ctrl-btn:active,
-.action-btn:active,
-.pill-btn:active,
-[data-action]:active {
-  transform: scale(var(--ngis-motion-scale-press)) !important;
-  transition: transform var(--ngis-motion-duration-press) var(--ngis-motion-ease-out) !important;
+/* 1. Physical Press Feedback (scoped to non-card controls so cards compose --ngis-lift-s) */
+:is(
+  button:not([class*="card"]):not([class*="clear"]):not([data-clear]),
+  .btn:not([class*="card"]),
+  .icon-btn,
+  .tab-btn,
+  .exw-tab,
+  .exw-roadmap-tab,
+  .hamburger-btn,
+  .mobile-hamburger-btn,
+  .htb-ctrl-btn,
+  .action-btn,
+  .pill-btn
+):active:not(:disabled) {
+  transform: scale(var(--ngis-motion-scale-press));
+  transition: transform var(--ngis-motion-duration-press) var(--ngis-motion-ease-out);
 }
 
 /* 2. Card hover lift removed — hover is visually inert on every device. */
@@ -1202,7 +1976,7 @@ button:active:not(:disabled),
   -webkit-backdrop-filter: blur(4px);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity var(--ngis-dur-modal, 240ms) var(--ngis-ease-out);
   box-sizing: border-box;
 }
 
@@ -1225,9 +1999,9 @@ button:active:not(:disabled),
   border-radius: 16px;
   padding: 24px;
   box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.05);
-  transform: scale(0.96) translateY(6px);
+  transform: scale(0.97) translateY(8px);
   opacity: 0;
-  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--ngis-dur-modal, 240ms) var(--ngis-ease-out), opacity var(--ngis-dur-modal, 240ms) var(--ngis-ease-out);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -2327,4 +3101,69 @@ button:active:not(:disabled),
 
 [data-theme="dark"] .ngis-missing-dash {
   color: #475569 !important;
+}
+
+/* ==========================================================================
+   NGIS SEAMLESS NAVIGATION — TOP PROGRESS BAR & CONTENT ENTRANCE
+   ========================================================================== */
+#ngisProgress.ngis-spa-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 2147483000;
+  pointer-events: none;
+  opacity: 0;
+  background: transparent;
+  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#ngisProgress.ngis-spa-progress.is-active {
+  opacity: 1;
+}
+
+#ngisProgress .ngis-spa-progress-bar {
+  width: 100%;
+  height: 100%;
+  background-color: #176B45;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: none;
+  will-change: transform;
+}
+
+#ngisProgress.ngis-spa-progress.is-completing .ngis-spa-progress-bar {
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes ngisProgressIndeterminate {
+  0% { opacity: 1; }
+  50% { opacity: 0.72; }
+  100% { opacity: 1; }
+}
+
+#ngisProgress.ngis-spa-progress.is-indeterminate .ngis-spa-progress-bar {
+  animation: ngisProgressIndeterminate 900ms ease-in-out infinite;
+}
+
+@keyframes ngisSpaEnter {
+  0% { opacity: 0.01; transform: translate3d(0, 6px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.ngis-spa-enter {
+  animation: ngisSpaEnter 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ngisProgress.ngis-spa-progress,
+  #ngisProgress .ngis-spa-progress-bar {
+    transition-duration: 0.01ms !important;
+    animation: none !important;
+  }
+  .ngis-spa-enter {
+    animation: none !important;
+  }
 }

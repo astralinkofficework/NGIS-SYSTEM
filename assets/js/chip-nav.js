@@ -236,7 +236,7 @@
     }).join("");
 
     return (
-      '<nav class="ngis-chip-dock" id="ngisChipDock" role="navigation" aria-label="Bottom Navigation">' +
+      '<nav class="ngis-chip-dock" id="ngisChipDock" data-role="' + role + '" role="navigation" aria-label="Bottom Navigation">' +
         '<div class="ngis-chip-dock-track" role="tablist">' +
           itemsHtml +
         '</div>' +
@@ -292,20 +292,27 @@
       });
     });
 
-    // Listen for language changes from navbar.js
-    window.addEventListener("ngis:lang-changed", function (e) {
-      const newLang = e.detail && e.detail.lang ? e.detail.lang : getLang();
-      updateLabels(dockEl, newLang);
-    });
+    if (!window.__NGIS_CHIP_NAV_WIN_BOUND__) {
+      window.__NGIS_CHIP_NAV_WIN_BOUND__ = true;
+      // Listen for language changes from navbar.js
+      window.addEventListener("ngis:lang-changed", function (e) {
+        const activeDock = document.getElementById("ngisChipDock");
+        if (!activeDock) return;
+        const newLang = e.detail && e.detail.lang ? e.detail.lang : getLang();
+        updateLabels(activeDock, newLang);
+      });
 
-    // Handle virtual keyboard and drawer open states
-    window.addEventListener("resize", function () {
-      if (window.innerHeight < 480) {
-        dockEl.classList.add("is-hidden");
-      } else {
-        dockEl.classList.remove("is-hidden");
-      }
-    }, { passive: true });
+      // Handle virtual keyboard and drawer open states
+      window.addEventListener("resize", function () {
+        const activeDock = document.getElementById("ngisChipDock");
+        if (!activeDock) return;
+        if (window.innerHeight < 480) {
+          activeDock.classList.add("is-hidden");
+        } else {
+          activeDock.classList.remove("is-hidden");
+        }
+      }, { passive: true });
+    }
   }
 
   /**
@@ -371,9 +378,39 @@
     init();
   }
 
+  function syncRoute(targetUrl, pageCfg) {
+    const dock = document.getElementById("ngisChipDock");
+    if (!dock) return;
+    const role = (pageCfg && pageCfg.role ? String(pageCfg.role).toLowerCase() : "") || detectRole();
+    if (dock.getAttribute("data-role") !== role) {
+      const tmp = document.createElement("div");
+      tmp.innerHTML = renderDock(role);
+      const nextNav = tmp.firstElementChild;
+      if (nextNav) {
+        dock.innerHTML = nextNav.innerHTML;
+        dock.setAttribute("data-role", role);
+        dock.dataset.interactionsBound = "false";
+        bindInteractions(dock);
+        return;
+      }
+    }
+    const tabs = PORTAL_TABS[role] || PORTAL_TABS.student;
+    const activeId = detectActiveTab(role, tabs);
+    dock.querySelectorAll(".ngis-chip-item").forEach((item) => {
+      const isMatch = item.getAttribute("data-id") === activeId;
+      item.classList.toggle("is-active", isMatch);
+      item.setAttribute("aria-selected", isMatch ? "true" : "false");
+      if (isMatch) item.setAttribute("aria-current", "page");
+      else item.removeAttribute("aria-current");
+    });
+    updateLabels(dock, getLang());
+    if (window.innerHeight >= 480) dock.classList.remove("is-hidden");
+  }
+
   // Export public API
   window.NGISChipNav = {
     init: init,
+    syncRoute: syncRoute,
     purgeLegacyNav: purgeLegacyNav,
     getRole: detectRole
   };
