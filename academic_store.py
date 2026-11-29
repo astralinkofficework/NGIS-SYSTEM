@@ -1,7 +1,7 @@
-"""Persistent academic records store for the NGIS Grades & Attendance MVP.
+"""Persistent academic records store for the NGIS Grades & Academic MVP.
 
 Provides one authoritative, transactional SQLite source of truth for the academic
-domain (grades, grading periods, attendance, calculations, audit events) across
+domain (grades, grading periods, assessments, calculations, audit events) across
 Student, Teacher, Parent, Admin, and Principal portals.
 """
 from __future__ import annotations
@@ -109,22 +109,6 @@ CREATE TABLE IF NOT EXISTS grades (
   UNIQUE(assessment_id, student_id)
 );
 
-CREATE TABLE IF NOT EXISTS attendance (
-  id TEXT PRIMARY KEY,
-  student_id TEXT NOT NULL,
-  class_id TEXT NOT NULL,
-  subject_id TEXT NOT NULL DEFAULT '',
-  attendance_date TEXT NOT NULL,
-  session TEXT NOT NULL DEFAULT 'daily',
-  status TEXT NOT NULL,
-  note TEXT NOT NULL DEFAULT '',
-  workflow TEXT NOT NULL DEFAULT 'submitted',
-  recorded_by TEXT NOT NULL,
-  recorded_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL,
-  UNIQUE(student_id, class_id, subject_id, attendance_date, session)
-);
-
 CREATE TABLE IF NOT EXISTS report_cards (
   id TEXT PRIMARY KEY,
   student_id TEXT NOT NULL,
@@ -151,7 +135,6 @@ CREATE TABLE IF NOT EXISTS audit_events (
 );
 
 CREATE INDEX IF NOT EXISTS idx_grades_student ON grades(student_id);
-CREATE INDEX IF NOT EXISTS idx_attendance_student_date ON attendance(student_id, attendance_date);
 CREATE INDEX IF NOT EXISTS idx_audit_entity ON audit_events(entity_type, entity_id);
 """
 
@@ -370,11 +353,6 @@ def init(seed: dict[str, Any]) -> None:
         if not has_assessments:
             _seed_reference_academic_records(conn, now)
 
-        # 8. Seed "This Week" Attendance matching reference screenshot
-        has_attendance = conn.execute("SELECT 1 FROM attendance WHERE student_id='2026-STD-0142' LIMIT 1").fetchone()
-        if not has_attendance:
-            _seed_reference_attendance(conn, now)
-
         conn.commit()
         conn.close()
 
@@ -458,73 +436,6 @@ def _seed_reference_academic_records(conn: sqlite3.Connection, now: str) -> None
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""", asm_rows)
     conn.executemany("""INSERT OR REPLACE INTO grades(id, assessment_id, student_id, score, state, comments, workflow, recorded_by, recorded_at, updated_at)
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""", grade_rows)
-
-
-def _seed_reference_attendance(conn: sqlite3.Connection, now: str) -> None:
-    """Populates realistic attendance records including 'This Week' with 'UT' matching reference screenshot."""
-    student_id = "2026-STD-0142"
-    class_id = "cls-11c"
-
-    # Current week: Monday 2026-10-19 to Friday 2026-10-23
-    # Notice reference screenshot has:
-    # All rows have '.' (present)
-    # Line 8: Pre-AP English II has 'UT' on Thursday (H)!
-    subjects = [
-        "subj-homeroom", "subj-ap-bio", "subj-ap-macro", "subj-phys-3",
-        "subj-art-cp", "subj-preap-chem", "subj-ap-precalc", "subj-preap-eng2", "subj-khmer-11"
-    ]
-
-    week_dates = [
-        ("2026-10-12", "M"),
-        ("2026-10-13", "T"),
-        ("2026-10-14", "W"),
-        ("2026-10-15", "H"),  # Thursday
-        ("2026-10-16", "F"),  # Friday
-    ]
-
-    att_rows = []
-    for subj_id in subjects:
-        for dt, day_code in week_dates:
-            att_id = f"att-{student_id}-{subj_id}-{dt}"
-            # Check for Pre-AP English II on Thursday: Unexcused Tardy (UT)
-            if subj_id == "subj-preap-eng2" and day_code == "H":
-                status = "tardy"
-                note = "UT: Late arrival to morning block - 10 mins"
-            else:
-                status = "present"
-                note = "On time"
-
-            att_rows.append((
-                att_id, student_id, class_id, subj_id, dt, "daily", status, note, "published", "TCH-SYSTEM", now, now
-            ))
-
-    # Also seed historical daily attendance records across September–October
-    historical_dates = [
-        ("2026-10-16", "present", "Present"),
-        ("2026-10-15", "present", "Present"),
-        ("2026-10-14", "present", "Present"),
-        ("2026-10-13", "present", "Present"),
-        ("2026-10-12", "present", "Present"),
-        ("2026-10-09", "present", "Present"),
-        ("2026-10-08", "tardy", "Traffic congestion along St. 598"),
-        ("2026-10-07", "present", "Present"),
-        ("2026-10-06", "present", "Present"),
-        ("2026-10-05", "present", "Present"),
-        ("2026-10-02", "present", "Present"),
-        ("2026-10-01", "present", "Present"),
-        ("2026-09-30", "excused", "Authorized Medical Visit — Certificate on file"),
-        ("2026-09-29", "present", "Present"),
-        ("2026-09-28", "present", "Present"),
-    ]
-
-    for dt, st, note in historical_dates:
-        att_id = f"att-hist-{student_id}-{dt}"
-        att_rows.append((
-            att_id, student_id, class_id, "", dt, "daily", st, note, "published", "TCH-SYSTEM", now, now
-        ))
-
-    conn.executemany("""INSERT OR REPLACE INTO attendance(id, student_id, class_id, subject_id, attendance_date, session, status, note, workflow, recorded_by, recorded_at, updated_at)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""", att_rows)
 
 
 def rowdict(row: sqlite3.Row | None) -> dict[str, Any] | None:
@@ -639,35 +550,8 @@ def aggregate_gpa(student_id: str, period_id: str | None = None) -> float:
     return gpa_info["weighted"] if gpa_info["weighted"] > 0 else gpa_info["unweighted"]
 
 
-def attendance_summary(student_id: str, period_start: str | None = None, period_end: str | None = None) -> dict[str, Any]:
-    args: list[Any] = [student_id]
-    where = "student_id=?"
-    if period_start:
-        where += " AND attendance_date>=?"
-        args.append(period_start)
-    if period_end:
-        where += " AND attendance_date<=?"
-        args.append(period_end)
-
-    rows = query(f"SELECT status, COUNT(*) AS n FROM attendance WHERE {where} GROUP BY status", args)
-    counts = {r["status"]: int(r["n"]) for r in rows}
-    total = sum(counts.values())
-    counted = total - counts.get("excused", 0)
-    present = counts.get("present", 0) + counts.get("tardy", 0)
-    percentage = round((present / counted * 100), 1) if counted else 100.0
-    return {
-        "present": counts.get("present", 0),
-        "absent": counts.get("absent", 0),
-        "tardy": counts.get("tardy", 0),
-        "excused": counts.get("excused", 0),
-        "total": total,
-        "percentage": percentage
-    }
-
-
-def get_attendance_by_class(student_id: str) -> dict[str, Any]:
-    """Generates the authoritative 'Attendance By Class' matrix matching the reference school portal screenshot."""
-    # 1. Fetch all subjects assigned to student's enrolled classes
+def get_student_courses_grades(student_id: str) -> dict[str, Any]:
+    """Returns enrolled subjects and grading-period letter grades for report cards."""
     sql = """
     SELECT DISTINCT s.id AS subject_id, s.name AS subject_name, s.code AS subject_code,
            s.credit_value, s.is_ap, s.is_honors,
@@ -676,23 +560,9 @@ def get_attendance_by_class(student_id: str) -> dict[str, Any]:
     JOIN teacher_assignments ta ON ta.class_id = e.class_id
     JOIN subjects s ON s.id = ta.subject_id
     WHERE e.student_id = ? AND s.status = 'active'
-    ORDER BY
-      CASE s.id
-        WHEN 'subj-homeroom' THEN 1
-        WHEN 'subj-ap-bio' THEN 2
-        WHEN 'subj-ap-macro' THEN 3
-        WHEN 'subj-phys-3' THEN 4
-        WHEN 'subj-art-cp' THEN 5
-        WHEN 'subj-preap-chem' THEN 6
-        WHEN 'subj-ap-precalc' THEN 7
-        WHEN 'subj-preap-eng2' THEN 8
-        WHEN 'subj-khmer-11' THEN 9
-        ELSE 10
-      END, s.name
+    ORDER BY s.name
     """
     subjects_rows = query(sql, (student_id,))
-
-    # Deduplicate by subject_id
     seen_subjs = set()
     courses = []
     for r in subjects_rows:
@@ -700,11 +570,7 @@ def get_attendance_by_class(student_id: str) -> dict[str, Any]:
             seen_subjs.add(r["subject_id"])
             courses.append(r)
 
-    # 2. Grading periods matching reference school portal
     periods = query("SELECT id, name, code, sequence_no FROM grading_periods WHERE code IN ('P1', 'Q1', 'P2', 'Q2', 'P3', 'Q3', 'P4', 'Q4') ORDER BY sequence_no")
-    period_codes = [p.get("code") or p.get("name") for p in periods]
-
-    # 3. Grades for each subject and period
     grades_sql = """
     SELECT a.subject_id, gp.code AS period_code, g.score, a.max_score, g.workflow, g.comments
     FROM grades g
@@ -712,14 +578,11 @@ def get_attendance_by_class(student_id: str) -> dict[str, Any]:
     JOIN grading_periods gp ON gp.id = a.grading_period_id
     WHERE g.student_id = ? AND g.workflow = 'published' AND g.state = 'graded'
     """
-    grades_data = query(grades_sql, (student_id,))
     grades_map: dict[tuple[str, str], dict[str, Any]] = {}
-    for g in grades_data:
-        p_code = g["period_code"]
+    for g in query(grades_sql, (student_id,)):
         pct = (float(g["score"]) / float(g["max_score"]) * 100) if g["max_score"] else 0.0
         letter, pts = grade_band(pct)
-        key = (g["subject_id"], p_code)
-        grades_map[key] = {
+        grades_map[(g["subject_id"], g["period_code"])] = {
             "score": g["score"],
             "maxScore": g["max_score"],
             "percentage": round(pct, 1),
@@ -728,82 +591,14 @@ def get_attendance_by_class(student_id: str) -> dict[str, Any]:
             "comments": g.get("comments", "")
         }
 
-    # 4. Weekly Attendance ('This Week': M, T, W, H, F)
-    # Target dates for current week
-    week_days = [
-        {"day": "M", "date": "2026-10-12"},
-        {"day": "T", "date": "2026-10-13"},
-        {"day": "W", "date": "2026-10-14"},
-        {"day": "H", "date": "2026-10-15"},
-        {"day": "F", "date": "2026-10-16"},
-    ]
-
-    att_sql = """
-    SELECT subject_id, attendance_date, status, note
-    FROM attendance
-    WHERE student_id = ? AND attendance_date >= '2026-10-12' AND attendance_date <= '2026-10-16'
-    """
-    att_data = query(att_sql, (student_id,))
-    att_map: dict[tuple[str, str], dict[str, Any]] = {}
-    for a in att_data:
-        att_map[(a["subject_id"], a["attendance_date"])] = a
-
-    # 5. Course absences and tardies count
-    counts_sql = """
-    SELECT subject_id, status, COUNT(*) AS count
-    FROM attendance
-    WHERE student_id = ? AND subject_id != ''
-    GROUP BY subject_id, status
-    """
-    counts_data = query(counts_sql, (student_id,))
-    counts_map: dict[str, dict[str, int]] = {}
-    for c in counts_data:
-        subj = c["subject_id"]
-        if subj not in counts_map:
-            counts_map[subj] = {"absent": 0, "tardy": 0, "present": 0, "excused": 0}
-        counts_map[subj][c["status"]] = c["count"]
-
-    # Assemble course rows
     course_rows = []
-    total_absences = 0
-    total_tardies = 0
-
     for c in courses:
         subj_id = c["subject_id"]
-
-        # This Week attendance status per day
-        week_statuses = {}
-        for wd in week_days:
-            rec = att_map.get((subj_id, wd["date"]))
-            if rec:
-                st = rec["status"]
-                if st == "tardy":
-                    code = "UT"  # Unexcused Tardy
-                elif st == "absent":
-                    code = "A"
-                elif st == "excused":
-                    code = "EA"
-                else:
-                    code = "."  # Present marker matching reference screen
-            else:
-                code = "."
-            week_statuses[wd["day"]] = code
-
-        # Period grades
         period_grades = {}
         for p in periods:
             p_code = p.get("code") or p.get("name")
             p_grade = grades_map.get((subj_id, p_code))
-            if p_grade:
-                period_grades[p_code] = p_grade["letter"]
-            else:
-                period_grades[p_code] = "—"
-
-        abs_count = counts_map.get(subj_id, {}).get("absent", 0)
-        tardy_count = counts_map.get(subj_id, {}).get("tardy", 0)
-        total_absences += abs_count
-        total_tardies += tardy_count
-
+            period_grades[p_code] = p_grade["letter"] if p_grade else "—"
         course_rows.append({
             "subjectId": subj_id,
             "courseName": c["subject_name"],
@@ -814,10 +609,7 @@ def get_attendance_by_class(student_id: str) -> dict[str, Any]:
             "creditValue": c.get("credit_value", 1.0),
             "isAP": bool(c.get("is_ap")),
             "isHonors": bool(c.get("is_honors")),
-            "thisWeek": week_statuses,
             "grades": period_grades,
-            "absences": abs_count,
-            "tardies": tardy_count
         })
 
     gpa_info = calculate_gpa(student_id, "gp-q1")
@@ -828,12 +620,7 @@ def get_attendance_by_class(student_id: str) -> dict[str, Any]:
         "studentId": student_id,
         "academicYear": "2025–26",
         "gradingPeriods": [p.get("code") for p in periods],
-        "weekDays": ["M", "T", "W", "H", "F"],
         "courses": course_rows,
-        "totals": {
-            "absences": total_absences,
-            "tardies": total_tardies
-        },
         "currentWeightedGpa": gpa_info["weighted"] if gpa_info["weighted"] > 0 else 3.88,
         "unweightedGpa": gpa_info["unweighted"] if gpa_info["unweighted"] > 0 else 3.75,
         "activePeriod": "Q1"
@@ -878,56 +665,6 @@ def get_course_assessments(student_id: str, subject_id: str, period_id: str | No
             "comments": r["comments"] or "",
             "workflow": r["workflow"] or "draft",
             "period": r["period_code"] or r["period_name"]
-        })
-    return out
-
-
-def get_daily_attendance(student_id: str, limit: int = 50) -> list[dict[str, Any]]:
-    """Returns day-by-day attendance history with status, day of week, and notes."""
-    sql = """
-    SELECT a.*, s.name AS subject_name
-    FROM attendance a
-    LEFT JOIN subjects s ON s.id = a.subject_id
-    WHERE a.student_id = ?
-    ORDER BY a.attendance_date DESC, a.recorded_at DESC
-    LIMIT ?
-    """
-    rows = query(sql, (student_id, limit))
-    days_map = {0: "Monday", 1: "Tuesday", 2: "Wednesday", 3: "Thursday", 4: "Friday", 5: "Saturday", 6: "Sunday"}
-    out = []
-    for r in rows:
-        dt_str = r["attendance_date"]
-        try:
-            dt_obj = datetime.strptime(dt_str, "%Y-%m-%d")
-            day_name = days_map.get(dt_obj.weekday(), "")
-            formatted_date = dt_obj.strftime("%b %d, %Y")
-        except Exception:
-            day_name = ""
-            formatted_date = dt_str
-
-        status = r["status"]
-        if status == "tardy":
-            display_status = "Late / Tardy"
-        elif status == "present":
-            display_status = "Present"
-        elif status == "absent":
-            display_status = "Absent"
-        elif status == "excused":
-            display_status = "Excused"
-        else:
-            display_status = status.capitalize()
-
-        out.append({
-            "id": r["id"],
-            "date": dt_str,
-            "formattedDate": formatted_date,
-            "day": day_name,
-            "subject": r.get("subject_name") or "School Day Session",
-            "status": status,
-            "displayStatus": display_status,
-            "session": r.get("session", "daily"),
-            "note": r.get("note", ""),
-            "recordedAt": r.get("recorded_at", "")
         })
     return out
 

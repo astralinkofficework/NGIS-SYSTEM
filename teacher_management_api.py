@@ -162,11 +162,6 @@ def register_teacher_mgmt_routes(app, DB):
         pending_updates = len([u for u in updates if u.get('status') == 'pending'])
         
         assignments = _load_json('teacher_assignments.json', [])
-        attendance = _load_json('teacher_attendance.json', [])
-        today_present = len([a for a in attendance if a.get('status') == 'present'])
-        today_total = len(attendance) or 1
-        att_rate = round((today_present / today_total) * 100, 1) if attendance else 98.2
-
         discipline = _load_json('teacher_discipline.json', [])
         active_disc = len([d for d in discipline if d.get('status') in ('under_review', 'hearing_scheduled')])
 
@@ -178,7 +173,6 @@ def register_teacher_mgmt_routes(app, DB):
             'totalTeachers': len(teachers),
             'pendingUpdates': pending_updates,
             'totalAssignments': len(assignments),
-            'todayAttendanceRate': att_rate,
             'activeDisciplineCases': active_disc,
             'totalCommendations': len(commendations),
             'totalEffortHours': total_effort_hrs
@@ -415,65 +409,10 @@ def register_teacher_mgmt_routes(app, DB):
             'homeroomTeacher': new_teacher_name
         })
 
-    # 6. Teacher Attendance
-    @app.route('/api/teacher-mgmt/attendance', methods=['GET', 'POST'])
-    def teacher_mgmt_attendance():
-        records = _load_json('teacher_attendance.json', [])
-        if request.method == 'GET':
-            date_filter = request.args.get('date', '').strip()
-            dept_filter = request.args.get('department', '').strip().lower()
-            status_filter = request.args.get('status', '').strip().lower()
-
-            res = []
-            for r in records:
-                if date_filter and r.get('date') != date_filter:
-                    continue
-                if dept_filter and dept_filter != 'all' and dept_filter not in r.get('department', '').lower():
-                    continue
-                if status_filter and status_filter != 'all' and r.get('status') != status_filter:
-                    continue
-                res.append(r)
-
-            # Telemetry stats
-            present = len([r for r in records if r.get('status') == 'present'])
-            late = len([r for r in records if r.get('status') == 'late'])
-            excused = len([r for r in records if r.get('status') == 'excused'])
-            duty = len([r for r in records if r.get('status') == 'duty'])
-            absent = len([r for r in records if r.get('status') == 'absent'])
-            total = len(records) or 1
-
-            return jsonify({
-                'data': res,
-                'total': len(res),
-                'summary': {
-                    'presentRate': round((present / total) * 100, 1),
-                    'presentCount': present,
-                    'lateCount': late,
-                    'excusedCount': excused,
-                    'dutyCount': duty,
-                    'absentCount': absent,
-                    'totalRecorded': len(records)
-                }
-            })
-
-        # POST: Record / correct attendance
-        data = request.get_json() or {}
-        new_id = f"TAT-2026-{len(records) + 1:03d}"
-        rec = {
-            "id": new_id,
-            "date": data.get('date', datetime.now().strftime('%Y-%m-%d')),
-            "teacherId": data.get('teacherId'),
-            "teacherName": data.get('teacherName'),
-            "department": data.get('department'),
-            "status": data.get('status', 'present'),
-            "checkIn": data.get('checkIn', '07:45 AM'),
-            "checkOut": data.get('checkOut', '04:30 PM'),
-            "biometricTerminal": data.get('terminal', 'Admin Manual Override'),
-            "notes": data.get('notes', 'Administrative entry.')
-        }
-        records.append(rec)
-        _save_json('teacher_attendance.json', records)
-        return jsonify({'success': True, 'record': rec}), 201
+    # 6. Retired Teacher Attendance Endpoint -> 410 Gone
+    @app.route('/api/teacher-mgmt/attendance', methods=['GET', 'POST', 'PUT', 'PATCH', 'DELETE'])
+    def teacher_mgmt_attendance_retired():
+        return jsonify({'error': {'code': 'RESOURCE_RETIRED', 'message': 'The Attendance module has been permanently removed from NGIS.'}}), 410
 
     # 7. Commendations
     @app.route('/api/teacher-mgmt/commendations', methods=['GET', 'POST'])

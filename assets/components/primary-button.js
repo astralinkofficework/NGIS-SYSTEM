@@ -46,7 +46,7 @@
       button.classList.add("ngis-btn-success-state");
 
       button.innerHTML = `
-        <i class="ph ph-check" style="font-size:16px;"></i>
+        <span data-ngis-icon="check" data-icon-size="16"></span>
         <span>${successText}</span>
       `;
 

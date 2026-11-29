@@ -536,17 +536,17 @@
           // Block Footer
           html += '<div class="exam-block-footer">';
           html += '<span class="exam-footer-pill">';
-          html += '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+          html += '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#10B981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
           html += '<span>' + esc(ex.status_label || 'Confirmed') + '</span>';
           html += '</span>';
 
           html += '<span class="exam-footer-pill count">';
-          html += '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+          html += '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#64748B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
           html += '<span>' + (ex.enrolled || 18) + '</span>';
           html += '</span>';
 
           html += '<button type="button" class="exam-dots-btn" aria-label="Exam Options" onclick="event.stopPropagation(); window.openStudentExamDrawer(\'' + ex.id + '\')">';
-          html += '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+          html += '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>';
           html += '</button>';
 
           html += '</div>'; // /exam-block-footer

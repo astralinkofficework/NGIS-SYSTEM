@@ -1,7 +1,7 @@
 /* ============================================================
    NGIS App.js — Interactive Layer
    Auto-loaded by layout.js after mount. Wires:
-     1. Attendance P/L/A toggle groups
+     1. Segmented P/L/A-style toggle groups
      2. Live table search
      3. Editable grade cells with auto-recalc
      4. Form field localStorage persistence
@@ -46,149 +46,12 @@
         border-radius:6px; padding:4px 6px; font-size:13px; font-family:inherit;
         background:var(--surface); color:var(--text); outline:none; }
       .grade-input:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
-      .attend-row { transition: background .15s; }
-      .attend-row.present-row { background: #F3F3F5; }
-      .attend-row.late-row    { background: #F3F3F5; }
-      .attend-row.absent-row  { background: #F3F3F5; }
     `;
     document.head.appendChild(s);
   }
 
   /* ══════════════════════════════════════════════════
-     1. ATTENDANCE TOGGLE GROUPS
-     Detects any flex container holding 3 buttons
-     with text Present / Late / Absent.
-     ══════════════════════════════════════════════════ */
-  function wireAttendance() {
-    const groups = [];
-
-    document.querySelectorAll("div").forEach(div => {
-      const btns = Array.from(div.children).filter(c => c.tagName === "BUTTON");
-      if (btns.length !== 3) return;
-      const texts = btns.map(b => b.textContent.trim());
-      if (!texts.includes("Present") || !texts.includes("Late") || !texts.includes("Absent")) return;
-      groups.push({ div, btns });
-    });
-
-    groups.forEach(({ div, btns }) => {
-      const row = div.closest("[style*='border-radius:10px'], [style*='border-radius: 10px']");
-
-      function activate(btn) {
-        const status = btn.textContent.trim();
-
-        /* reset all 3 */
-        btns.forEach(b => {
-          b.style.background = "";
-          b.style.color      = "";
-          b.style.border     = "";
-          b.classList.remove("btn-primary");
-          b.classList.add("btn-ghost");
-        });
-
-        /* style the active one */
-        btn.classList.remove("btn-ghost");
-        let rowCls = "";
-        if (status === "Present") {
-          btn.style.background = "var(--success)";
-          btn.style.color      = "#fff";
-          rowCls = "present-row";
-        } else if (status === "Late") {
-          btn.style.background = "var(--warning)";
-          btn.style.color      = "#fff";
-          rowCls = "late-row";
-        } else {
-          btn.style.background = "var(--danger)";
-          btn.style.color      = "#fff";
-          rowCls = "absent-row";
-        }
-
-        /* row highlight */
-        if (row) {
-          row.classList.remove("attend-row", "present-row", "late-row", "absent-row");
-          row.classList.add("attend-row", rowCls);
-        }
-
-        /* persist */
-        const name = row ? (row.querySelector("b")?.textContent?.trim() || "") : "";
-        store.set(`${getPageKey()}-attend-${name}`, status);
-
-        /* toast */
-        if (window.toast) window.toast(`${name || "Student"} marked ${status}`, status === "Present" ? "success" : status === "Late" ? "warning" : "error");
-      }
-
-      btns.forEach(btn => {
-        if (btn.dataset.ngisAppBound === "1") return;
-        btn.dataset.ngisAppBound = "1";
-        btn.onclick = null;          /* strip inline handler */
-        btn.addEventListener("click", () => activate(btn));
-      });
-
-      /* restore saved state */
-      const name = row ? (row.querySelector("b")?.textContent?.trim() || "") : "";
-      const saved = store.get(`${getPageKey()}-attend-${name}`);
-      if (saved) {
-        const match = btns.find(b => b.textContent.trim() === saved);
-        if (match) activate(match);
-      } else {
-        /* keep pre-existing visual state but mark the active btn */
-        const alreadyActive = btns.find(b => b.style.background && !b.classList.contains("btn-ghost"));
-        if (alreadyActive) {
-          /* just ensure the row class is set */
-          const status = alreadyActive.textContent.trim();
-          if (row) {
-            row.classList.add("attend-row", status === "Present" ? "present-row" : status === "Late" ? "late-row" : "absent-row");
-          }
-        }
-      }
-    });
-
-    /* "Mark All Present" button */
-    document.querySelectorAll("button").forEach(btn => {
-      if (!btn.textContent.includes("Mark All Present") || btn.dataset.ngisAppBound === "1") return;
-      btn.dataset.ngisAppBound = "1";
-      btn.onclick = null;
-      btn.addEventListener("click", () => {
-        groups.forEach(({ btns }) => {
-          const presentBtn = btns.find(b => b.textContent.trim() === "Present");
-          if (presentBtn) presentBtn.click();
-        });
-        /* don't double-toast — group clicks already toasted per student */
-      });
-    });
-
-    /* Attendance stats updater — refresh summary card numbers */
-    wireAttendanceSummary(groups);
-  }
-
-  function wireAttendanceSummary(groups) {
-    function refresh() {
-      let p = 0, l = 0, a = 0;
-      groups.forEach(({ btns }) => {
-        btns.forEach(btn => {
-          if (btn.style.background === "var(--success)") p++;
-          else if (btn.style.background === "var(--warning)") l++;
-          else if (btn.style.background === "var(--danger)")  a++;
-        });
-      });
-      /* Try to update stat cards labelled Present/Late/Absent */
-      document.querySelectorAll(".stat").forEach(stat => {
-        const lbl = stat.querySelector(".stat-label")?.textContent?.toLowerCase() || "";
-        const val = stat.querySelector(".stat-val");
-        if (!val) return;
-        if (lbl.includes("present")) val.textContent = p;
-        else if (lbl.includes("late"))    val.textContent = l;
-        else if (lbl.includes("absent"))  val.textContent = a;
-      });
-    }
-    groups.forEach(({ div }) => {
-      if (div.dataset.ngisAppSummaryBound === "1") return;
-      div.dataset.ngisAppSummaryBound = "1";
-      div.addEventListener("click", () => setTimeout(refresh, 50));
-    });
-  }
-
-  /* ══════════════════════════════════════════════════
-     2. LIVE TABLE SEARCH
+     1. LIVE TABLE SEARCH
      Any input[placeholder*="search"] (case-insensitive)
      near a <table> gets auto-wired.
      ══════════════════════════════════════════════════ */
@@ -689,7 +552,6 @@
   function init() {
     injectCSS();
     fixInlineColors();      /* must run first to set classes before other wires */
-    wireAttendance();
     wireSearch();
     wireGrades();
     wireFormPersist();

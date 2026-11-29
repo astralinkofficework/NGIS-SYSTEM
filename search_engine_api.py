@@ -30,7 +30,6 @@ PORTAL_CATEGORIES = {
         {'id': 'students', 'label': 'Assigned Students', 'icon': 'people', 'icon3d': 'student-male'},
         {'id': 'assignments', 'label': 'Assignments', 'icon': 'fileEarmarkText', 'icon3d': 'notepad'},
         {'id': 'lessons', 'label': 'Lessons', 'icon': 'book', 'icon3d': 'open-book'},
-        {'id': 'attendance', 'label': 'Attendance', 'icon': 'checkCircle', 'icon3d': 'fingerprint'},
         {'id': 'grades', 'label': 'Gradebook', 'icon': 'award', 'icon3d': 'graduation-cap'},
         {'id': 'timetable', 'label': 'Timetable', 'icon': 'calendar', 'icon3d': 'timetable'},
         {'id': 'announcements', 'label': 'Announcements', 'icon': 'bell', 'icon3d': 'megaphone'}
@@ -42,7 +41,6 @@ PORTAL_CATEGORIES = {
         {'id': 'teachers', 'label': 'Teachers', 'icon': 'people'},
         {'id': 'students', 'label': 'Students', 'icon': 'people'},
         {'id': 'reports', 'label': 'Academic Reports', 'icon': 'barChart'},
-        {'id': 'attendance', 'label': 'Attendance', 'icon': 'checkCircle'},
         {'id': 'approvals', 'label': 'Approvals', 'icon': 'shieldCheck'},
         {'id': 'timetable', 'label': 'Timetables', 'icon': 'calendar'},
         {'id': 'announcements', 'label': 'Announcements', 'icon': 'bell'}
@@ -373,18 +371,7 @@ def execute_search(request, server_module):
                     'icon3d': 'open-book'
                 })
 
-        # Attendance & Gradebook
-        if matches("attendance roll call daily class records"):
-            raw_results.append({
-                'id': 'tch-att',
-                'title': 'Class Daily Attendance Registry',
-                'meta': 'Attendance · Mark roll call and verify class attendance',
-                'category': 'Attendance',
-                'categoryId': 'attendance',
-                'url': '/pages/teacher/teacher-attendance.html',
-                'icon': 'checkCircle',
-                'icon3d': 'fingerprint'
-            })
+        # Gradebook
         if matches("gradebook scores evaluations marks student grading"):
             raw_results.append({
                 'id': 'tch-grd',

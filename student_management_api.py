@@ -62,7 +62,7 @@ def register_student_mgmt_routes(app, DB):
         active_discipline = sum(1 for d in discipline if d.get('status') in ('reported', 'under_review', 'investigation'))
         
         # Calculate failed students count
-        failed_count = sum(1 for s in students if float(s.get('gpa', 4.0)) < 2.0 or float(s.get('attendance', 100)) < 70)
+        failed_count = sum(1 for s in students if float(s.get('gpa', 4.0)) < 2.0)
 
         return jsonify({
             'totalStudents': len(students),
@@ -72,7 +72,6 @@ def register_student_mgmt_routes(app, DB):
             'totalCommendations': len(commendations),
             'activeDisciplineCases': active_discipline,
             'failedStudents': failed_count,
-            'averageAttendance': round(sum(float(s.get('attendance', 95)) for s in students) / len(students), 1) if students else 95.0,
             'averageGpa': round(sum(float(s.get('gpa', 3.5)) for s in students) / len(students), 2) if students else 3.5
         })
 
@@ -398,8 +397,7 @@ def register_student_mgmt_routes(app, DB):
                 'unweightedGpa': unweighted_gpa,
                 'weightedGpa': weighted_gpa,
                 'standing': standing,
-                'standingBadge': standing_badge,
-                'attendance': float(s.get('attendance', 95))
+                'standingBadge': standing_badge
             })
 
         records.sort(key=lambda x: x['unweightedGpa'], reverse=True)
@@ -486,149 +484,12 @@ def register_student_mgmt_routes(app, DB):
         })
 
     # ─────────────────────────────────────────────────────────────
-    # 7. Absence Statistics
+    # 7. Retired Absence Statistics Endpoints -> 410 Gone
     # ─────────────────────────────────────────────────────────────
-    @app.route('/api/student-mgmt/absence-stats', methods=['GET'])
-    def student_absence_stats():
-        students = DB.get('students', [])
-        class_filter = request.args.get('class', 'all')
-
-        # Compute attendance KPIs from live student roster
-        class_metrics = {}
-        student_attendance_roster = []
-
-        for s in students:
-            cls = s.get('class', '10A')
-            pct = float(s.get('attendance', 95))
-            # Calculate days missed based on an 80-day school term
-            total_days = 80
-            attended_days = round(total_days * (pct / 100.0))
-            absent_days = total_days - attended_days
-            excused = round(absent_days * 0.65)
-            unexcused = absent_days - excused
-
-            if cls not in class_metrics:
-                class_metrics[cls] = {'count': 0, 'totalPct': 0.0, 'totalAbsent': 0}
-            class_metrics[cls]['count'] += 1
-            class_metrics[cls]['totalPct'] += pct
-            class_metrics[cls]['totalAbsent'] += absent_days
-
-            if class_filter == 'all' or cls.lower() == class_filter.lower():
-                risk_level = "Critical (>5 Days)" if unexcused >= 3 or pct < 88 else ("Moderate" if unexcused >= 1 or pct < 93 else "Normal")
-                
-                # Name initials for avatar
-                name_parts = s.get('name', 'ST').strip().split()
-                initials = (name_parts[0][0] + (name_parts[-1][0] if len(name_parts) > 1 else '')).upper()
-
-                # Notice timestamps and status
-                is_notified = unexcused >= 2 or pct < 90
-                notice_status = "Dispatched" if is_notified else ("Pending Dispatch" if unexcused >= 1 else "Not required")
-                
-                # Sample absence log entries
-                log_entries = []
-                sample_dates = [
-                    ('Nov 07, 2026', 'Full Day', 'Unexcused Truancy', 'Unverified', 'Notice Sent'),
-                    ('Nov 05, 2026', 'Morning', 'Medical Leave', 'Doctor Note Verified', 'Excused'),
-                    ('Nov 02, 2026', 'Afternoon', 'Family Emergency', 'Parent Call Verified', 'Excused'),
-                    ('Oct 28, 2026', 'Full Day', 'Unexcused Truancy', 'No Justification', 'Action Logged'),
-                    ('Oct 21, 2026', 'Morning', 'Late Submission / Unverified', 'Pending Review', 'Under Review')
-                ]
-                for idx in range(min(absent_days, 5)):
-                    d, sess, cat, note, act = sample_dates[idx % len(sample_dates)]
-                    log_entries.append({
-                        'date': d,
-                        'session': sess,
-                        'category': cat,
-                        'verification': note,
-                        'action': act
-                    })
-
-                student_attendance_roster.append({
-                    'studentId': s.get('id'),
-                    'studentName': s.get('name'),
-                    'initials': initials,
-                    'class': cls,
-                    'grade': s.get('grade', 'Grade 10'),
-                    'attendancePct': pct,
-                    'attendedDays': attended_days,
-                    'totalAbsentDays': absent_days,
-                    'excusedAbsences': excused,
-                    'unexcusedAbsences': unexcused,
-                    'riskLevel': risk_level,
-                    'isChronic': unexcused >= 3 or absent_days >= 6,
-                    'parentNotified': is_notified,
-                    'noticeStatus': notice_status,
-                    'noticeDate': "Today, 08:30 AM" if unexcused >= 4 else ("Yesterday" if unexcused == 3 else "Nov 04, 2026"),
-                    'guardian': {
-                        'name': 'Guardian of ' + s.get('name', 'Student'),
-                        'phone': s.get('phone', '+855 12 ' + str(hash(s.get('id', '100')) % 900000 + 100000)),
-                        'email': (s.get('name', 'student').lower().replace(' ', '.') + '@parent.ngis.edu.kh')
-                    },
-                    'absenceLog': log_entries
-                })
-
-        # Sort by unexcused absences descending
-        student_attendance_roster.sort(key=lambda x: (x['unexcusedAbsences'], x['totalAbsentDays']), reverse=True)
-
-        class_comparison = []
-        for cls, m in class_metrics.items():
-            cnt = m['count']
-            class_comparison.append({
-                'class': cls,
-                'enrolled': cnt,
-                'averageAttendance': round(m['totalPct'] / cnt, 1) if cnt else 0,
-                'totalDaysMissed': m['totalAbsent']
-            })
-
-        class_comparison.sort(key=lambda x: x['averageAttendance'], reverse=True)
-
-        total_enrolled = len(students)
-        overall_avg = round(sum(s.get('attendance', 95) for s in students) / total_enrolled, 1) if total_enrolled else 95.1
-        chronic_count = sum(1 for r in student_attendance_roster if r['isChronic'])
-        total_absent_days = sum(r['totalAbsentDays'] for r in student_attendance_roster)
-        unexcused_total = sum(r['unexcusedAbsences'] for r in student_attendance_roster)
-
-        # Standard Cohort Distribution Benchmarks
-        cohort_distribution = [
-            {'cohort': 'Grade 12A', 'enrolled': 178, 'absences': 1, 'attendancePct': 97.0, 'status': 'Excellent'},
-            {'cohort': 'Grade 10B', 'enrolled': 182, 'absences': 7, 'attendancePct': 96.1, 'status': 'Good'},
-            {'cohort': 'Grade 10A', 'enrolled': 180, 'absences': 21, 'attendancePct': 95.4, 'status': 'Benchmark'},
-            {'cohort': 'Grade 11A', 'enrolled': 174, 'absences': 18, 'attendancePct': 94.8, 'status': 'Attention'},
-            {'cohort': 'Grade 11B', 'enrolled': 172, 'absences': 32, 'attendancePct': 93.2, 'status': 'At Risk'}
-        ]
-
-        # Absence Categorization Breakdown
-        absence_categories = [
-            {'category': 'Medical & Authorized Leaves', 'days': 75, 'pct': 65.2, 'desc': 'Authorized by clinic note / guardian'},
-            {'category': 'Unexcused Truancy', 'days': 25, 'pct': 21.7, 'desc': 'Absent without prior notification'},
-            {'category': 'Unverified / Late Submission', 'days': 15, 'pct': 13.1, 'desc': 'Pending administrative review'}
-        ]
-
-        return jsonify({
-            'students': student_attendance_roster,
-            'classComparison': class_comparison,
-            'cohortDistribution': cohort_distribution,
-            'absenceCategories': absence_categories,
-            'kpis': {
-                'overallRate': overall_avg,
-                'totalAbsences': total_absent_days,
-                'chronicAbsentees': chronic_count,
-                'unexcusedTotal': unexcused_total
-            }
-        })
-
+    @app.route('/api/student-mgmt/absence-stats', methods=['GET', 'POST'])
     @app.route('/api/student-mgmt/absence-stats/notify', methods=['POST'])
-    def notify_absence_guardian():
-        body = request.get_json() or {}
-        student_ids = body.get('studentIds', [])
-        channel = body.get('channel', 'sms_telegram')
-        return jsonify({
-            'success': True,
-            'notifiedCount': len(student_ids),
-            'channel': channel,
-            'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-            'message': f"Intervention notice dispatched to {len(student_ids)} guardian(s) via {channel}."
-        })
+    def student_absence_stats_retired():
+        return jsonify({'error': {'code': 'RESOURCE_RETIRED', 'message': 'The Attendance and Absence Statistics module has been permanently removed from NGIS.'}}), 410
 
     # ─────────────────────────────────────────────────────────────
     # 8. Registration Form Approve
@@ -682,7 +543,6 @@ def register_student_mgmt_routes(app, DB):
                 'grade': reg.get('appliedGrade', 'Grade 10'),
                 'class': target_class,
                 'gpa': reg.get('gpaPrevious', 3.5),
-                'attendance': 100,
                 'status': 'active',
                 'parentEmail': reg.get('guardianEmail', 'parent@ngis.edu.kh'),
                 'parentName': reg.get('guardianName', 'Guardian'),

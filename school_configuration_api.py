@@ -673,7 +673,7 @@ def handle_staff_policies():
     data = request.get_json() or {}
     prev = cfg.get('staff_policies', {})
     cfg['staff_policies'] = data
-    _log_audit(cfg, caller, "Staff Policies", "update_policies", json.dumps(prev), json.dumps(data), notes="Updated staff teaching targets, attendance cutoff, and grade submission policies")
+    _log_audit(cfg, caller, "Staff Policies", "update_policies", json.dumps(prev), json.dumps(data), notes="Updated staff teaching targets and grade submission policies")
     _save_config(cfg)
     return jsonify({'success': True, 'data': cfg['staff_policies'], 'message': 'Staff & academic operational policies updated.'})
 

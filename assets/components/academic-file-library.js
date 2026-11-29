@@ -94,21 +94,20 @@
 
   function getFileTypeIconSvg(ext) {
     var cat = getFileCategory(ext);
+    var wrap = function (inner) {
+      return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+    };
     switch (cat.cssClass) {
-      case 'type-pdf':
-        return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h7l5 5v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm6 1.5V8h4.5L13 3.5zM8 12v5h1.5v-1.8h1.2c1.1 0 1.8-.6 1.8-1.6 0-1-.7-1.6-1.8-1.6H8zm1.5 1.2h1c.4 0 .6.2.6.5s-.2.5-.6.5h-1v-1zm4.5-1.2v5h1.6c1.3 0 2.2-.8 2.2-2.5s-.9-2.5-2.2-2.5H14zm1.5 1.2h.5c.6 0 1 .4 1 1.3s-.4 1.3-1 1.3h-.5v-2.6z"/></svg>';
-      case 'type-docx':
-        return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 1.5L18.5 9H13V3.5zM7.5 17l1.2-5.5h1.4l.8 3.5.8-3.5h1.4L14.3 17h-1.3l-.8-3.6-.8 3.6H7.5z"/></svg>';
-      case 'type-xlsx':
-        return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 1.5L18.5 9H13V3.5zM8 11.5l1.8 2.7L8 16.9h1.5l1.1-1.8 1.1 1.8h1.5L11.4 14.2l1.8-2.7h-1.5l-1.1 1.8-1.1-1.8H8z"/></svg>';
-      case 'type-pptx':
-        return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 1.5L18.5 9H13V3.5zM8.5 11.5h2.8c1.2 0 2 .7 2 1.8 0 1.2-.8 1.8-2 1.8h-1.3V17H8.5v-5.5zm1.5 2.4h1.1c.4 0 .7-.2.7-.6s-.3-.6-.7-.6H10v1.2z"/></svg>';
       case 'type-image':
-        return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>';
+        return wrap('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>');
       case 'type-zip':
-        return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-4 4h2v2h-2V6zm2 2h2v2h-2V8zm-2 2h2v2h-2v-2zm2 2h2v2h-2v-2zm-3 4h4v3H9v-3zm4-10.5L18.5 9H13V3.5z"/></svg>';
+        return wrap('<polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5" rx="1"/><line x1="10" y1="12" x2="14" y2="12"/>');
+      case 'type-code':
+        return wrap('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="10 13 8 15 10 17"/><polyline points="14 13 16 15 14 17"/>');
+      case 'type-xlsx':
+        return wrap('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><rect x="8" y="12" width="8" height="6" rx="1"/><line x1="12" y1="12" x2="12" y2="18"/><line x1="8" y1="15" x2="16" y2="15"/>');
       default:
-        return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 1.5L18.5 9H13V3.5zM7 11h10v1.5H7V11zm0 3h10v1.5H7V14zm0 3h7v1.5H7V17z"/></svg>';
+        return wrap('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>');
     }
   }
 

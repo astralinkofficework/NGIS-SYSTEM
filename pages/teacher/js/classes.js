@@ -40,7 +40,7 @@ const fallbackClasses = [
       const studentCount = c.studentCount != null ? c.studentCount : 28;
       const room = c.room || 'Room 30' + ((i % 9) + 1);
       const cohort = `${name} · ${studentCount} Students`;
-      const pct = c.attendanceRate != null ? Math.round(c.attendanceRate) : (75 + ((i * 7) % 23));
+      const pct = c.completionRate != null ? Math.round(c.completionRate) : (c.progress != null ? Math.round(c.progress) : (78 + ((i * 6) % 20)));
       const targetUrl = c.id ? `teacher-roster.html?classId=${encodeURIComponent(c.id)}` : 'teacher-roster.html';
 
       return `

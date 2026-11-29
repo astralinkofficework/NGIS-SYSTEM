@@ -1,0 +1,20 @@
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch();
+  const pg = await b.newPage({ viewport: { width: 390, height: 844 } });
+  const errs = [];
+  pg.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  await pg.goto('http://127.0.0.1:3000/pages/shared/news.html', { waitUntil: 'networkidle' });
+  const title = await pg.title();
+  const h1 = await pg.locator('h1.hero-title').first().textContent().catch(() => null);
+  const bg = await pg.evaluate(() => getComputedStyle(document.querySelector('.hero')).backgroundColor);
+  const tcolor = await pg.evaluate(() => getComputedStyle(document.querySelector('.hero-title')).color);
+  const date = await pg.locator('#newsHeroDate').textContent().catch(() => null);
+  const overflow = await pg.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+  await pg.screenshot({ path: 'scratch/news_hero_mobile.png' });
+  await pg.setViewportSize({ width: 1440, height: 900 });
+  await pg.waitForTimeout(300);
+  await pg.screenshot({ path: 'scratch/news_hero_desktop.png' });
+  console.log(JSON.stringify({ title, h1: h1 && h1.trim(), bg, tcolor, date: date && date.trim(), overflow, errors: errs.slice(0,5) }, null, 1));
+  await b.close();
+})();

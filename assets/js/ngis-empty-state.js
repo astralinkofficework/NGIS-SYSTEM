@@ -115,13 +115,6 @@
       actionEvent: "add-teacher",
       actionHref: "admin-teachers.html?action=new"
     },
-    attendance: {
-      heading: "No attendance records",
-      description: "Attendance has not been recorded yet for the selected class and date range.",
-      actionText: "Record Attendance",
-      actionPermission: ["teacher", "admin", "principal"],
-      actionEvent: "record-attendance"
-    },
     assignments: {
       heading: "No assignments yet",
       description: "No coursework or homework assignments have been scheduled for this class.",
@@ -257,12 +250,14 @@
 
     var actionHtml = "";
     if (showAction) {
-      var iconGlyph = '<svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2z"/></svg>';
-      if (actionIcon === "arrow-clockwise") {
-        iconGlyph = '<svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/><path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/></svg>';
-      } else if (actionIcon === "x-circle") {
-        iconGlyph = '<svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/></svg>';
-      }
+      var mappedAction = actionIcon === "arrow-clockwise" ? "refresh" : (actionIcon === "x-circle" ? "close" : "add");
+      var iconGlyph = (window.NGIS && typeof window.NGIS.icon === "function")
+        ? window.NGIS.icon(mappedAction, 18)
+        : (actionIcon === "arrow-clockwise"
+          ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>'
+          : actionIcon === "x-circle"
+            ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
+            : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>');
 
       if (actionHref) {
         actionHtml =

@@ -205,13 +205,13 @@
       card.className = `ngis-state-card ngis-error-state ${fullWidth ? "full-width" : ""} ${className}`;
       card.innerHTML = `
         <div class="ngis-state-icon error">
-          <i class="ph ph-warning-circle"></i>
+          <span data-ngis-icon="warning"></span>
         </div>
         <h3 class="ngis-state-title">${title}</h3>
         <p class="ngis-state-desc">${message}</p>
         <div class="ngis-state-actions">
-          ${onRetry ? `<button type="button" class="ngis-btn-primary ngis-retry-btn ngis-btn-retry"><i class="ph ph-arrow-clockwise"></i><span>${retryText}</span></button>` : ""}
-          <button type="button" onclick="window.location.reload()" class="ngis-btn-secondary"><i class="ph ph-arrow-counter-clockwise"></i><span>Reload Page</span></button>
+          ${onRetry ? `<button type="button" class="ngis-btn-primary ngis-retry-btn ngis-btn-retry"><span data-ngis-icon="refresh"></span><span>${retryText}</span></button>` : ""}
+          <button type="button" onclick="window.location.reload()" class="ngis-btn-secondary"><span data-ngis-icon="restore"></span><span>Reload Page</span></button>
         </div>
       `;
 
@@ -235,11 +235,11 @@
         banner.className = "hidden";
         banner.innerHTML = `
           <div class="ngis-offline-content">
-            <span class="ngis-offline-badge"><i class="ph ph-wifi-slash"></i> Offline</span>
+            <span class="ngis-offline-badge"><span data-ngis-icon="wifi-slash"></span> Offline</span>
             <span>You are currently offline. Changes are saved locally and will sync when connection returns.</span>
           </div>
           <button type="button" onclick="window.NGISUI.checkConnection()" class="ngis-btn-secondary" style="padding:4px 10px; font-size:11.5px; border-color:#E5E5E8;">
-            <i class="ph ph-arrows-clockwise"></i> Check
+            <span data-ngis-icon="refresh"></span> Check Connection
           </button>
         `;
         document.body.prepend(banner);
@@ -371,14 +371,14 @@
       card.className = `ngis-state-card ngis-no-results-state ${fullWidth ? "full-width" : ""} ${className}`;
       card.innerHTML = `
         <div class="ngis-state-icon neutral">
-          <i class="ph ph-magnifying-glass"></i>
+          <span data-ngis-icon="search"></span>
         </div>
         <h3 class="ngis-state-title">${finalTitle}</h3>
         <p class="ngis-state-desc">${finalDesc}</p>
         ${handler ? `
           <div class="ngis-state-actions">
             <button type="button" class="ngis-btn-secondary ngis-clear-filter-btn ngis-btn-reset">
-              <i class="ph ph-x-circle"></i>
+              <span data-ngis-icon="close"></span>
               <span>${btnLabel}</span>
             </button>
           </div>
@@ -418,20 +418,20 @@
       card.className = "ngis-state-card ngis-denied-state";
       card.innerHTML = `
         <div class="ngis-state-icon permission">
-          <i class="ph ph-shield-warning"></i>
+          <span data-ngis-icon="shieldExclamation"></span>
         </div>
         <div class="ngis-badge-danger" style="margin-bottom:8px; display:inline-flex; align-items:center; gap:6px; font-size:11px; color:#92243D; background:rgba(239,68,68,0.08); padding:3px 10px; border-radius:999px;">
-          <i class="ph ph-lock-key"></i> Restricted Access
+          <span data-ngis-icon="lock" data-icon-size="14"></span> Restricted Access
         </div>
         <h3 class="ngis-state-title">${title}</h3>
         <p class="ngis-state-desc">${finalMsg}</p>
         <div class="ngis-state-actions">
           <a href="${defaultReturn}" class="ngis-btn-primary">
-            <i class="ph ph-arrow-left"></i>
+            <span data-ngis-icon="back"></span>
             <span>Return to Dashboard</span>
           </a>
           <button type="button" onclick="if(window.NGISAuth) NGISAuth.logout(); else window.location.href='${root}index.html';" class="ngis-btn-secondary">
-            <i class="ph ph-sign-out"></i>
+            <span data-ngis-icon="logout"></span>
             <span>Switch Account</span>
           </button>
         </div>
@@ -496,7 +496,7 @@
           <div class="ngis-modal-box" role="dialog" aria-modal="true" aria-labelledby="ngisSessionModalTitle">
             <div style="text-align:center; margin-bottom:16px;">
               <div class="ngis-state-icon warning" style="margin:0 auto 12px;">
-                <i class="ph ph-lock-key"></i>
+                <span data-ngis-icon="lock"></span>
               </div>
               <h3 id="ngisSessionModalTitle" class="ngis-state-title">Session Expired</h3>
               <p class="ngis-state-desc" style="margin-bottom:0;">
@@ -505,7 +505,7 @@
             </div>
             <div style="display:flex; flex-direction:column; gap:8px;">
               <button type="button" id="ngisResumeSessionBtn" class="ngis-btn-primary" style="justify-content:center; width:100%; padding:10px;">
-                <i class="ph ph-key"></i>
+                <span data-ngis-icon="key"></span>
                 <span>Re-authenticate &amp; Restore</span>
               </button>
               <button type="button" onclick="if(window.NGISAuth) NGISAuth.logout(); else window.location.reload();" class="ngis-btn-secondary" style="justify-content:center; width:100%;">
@@ -609,7 +609,7 @@
         errorEl.id = errorId;
         field.parentElement.appendChild(errorEl);
       }
-      errorEl.innerHTML = `<i class="ph ph-warning-circle"></i><span>${message}</span>`;
+      errorEl.innerHTML = `<span data-ngis-icon="warning" data-icon-size="14"></span><span>${message}</span>`;
 
       // Clear immediately when user edits
       const clearOnInput = () => {

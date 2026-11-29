@@ -267,7 +267,7 @@ def main():
                 ("student", "/pages/student/student.html", "/pages/shared/departments.html?portal=student"),
                 ("student", "/pages/student/student.html", "/pages/student/student-calendar.html"),
                 ("student", "/pages/student/student.html", "/pages/student/student-grades.html"),
-                ("teacher", "/pages/teacher/teacher.html", "/pages/teacher/teacher-attendance.html"),
+                ("teacher", "/pages/teacher/teacher.html", "/pages/teacher/teacher-roster.html"),
                 ("principal", "/pages/principal/principal.html", "/pages/principal/principal-classes.html"),
                 ("admin", "/pages/admin/admin.html", "/pages/admin/admin-departments.html"),
             ]

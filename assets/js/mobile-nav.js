@@ -97,21 +97,21 @@
     if (window.NGIS && typeof window.NGIS.icon === "function") {
       return window.NGIS.icon(name);
     }
-    // Fallback official 16x16 Bootstrap paths
+    // Fallback thin outlined 24x24 SVGs (stroke-width 1.5)
     if (name === "bell") {
-      return '<svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor" class="ngis-action-svg"><path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2M8 1.918l-.797.161A4 4 0 0 0 4 6c0 .628-.134 2.197-.459 3.742-.16.767-.376 1.566-.663 2.258h10.244c-.287-.692-.502-1.49-.663-2.258C12.134 8.197 12 6.628 12 6a4 4 0 0 0-3.203-3.92zM14.22 12c.223.447.481.801.78 1H1c.299-.199.557-.553.78-1C2.68 10.2 3 6.88 3 6c0-2.42 1.72-4.44 4.005-4.901a1 1 0 1 1 1.99 0A5 5 0 0 1 13 6c0 .88.32 4.2 1.22 6"/></svg>';
+      return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="ngis-action-svg ngis-svg-icon"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
     }
     if (name === "globe") {
-      return '<svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor" class="ngis-action-svg"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m7.5-6.923c-.67.204-1.335.82-1.887 1.855A8 8 0 0 0 5.145 4H7.5zM4.09 5a14 14 0 0 0-.27 2H1.054a7 7 0 0 1 1.057-2zm-.27 3a14 14 0 0 0 .27 2H2.11a7 7 0 0 1-1.057-2zm.88 3c.311.77.72 1.48 1.218 2.077A7.9 7.9 0 0 1 4.7 11zm1.48 0h3.62c.28 1.04.64 1.94 1.06 2.6A7.9 7.9 0 0 1 8 15a7.9 7.9 0 0 1-1.92-1.4c-.42-.66-.78-1.56-1.06-2.6M8 1a7 7 0 0 1 1.887 1.855A8 8 0 0 1 10.855 4H8zm2.855 4H8v2h3.91a14 14 0 0 0-.27-2M8 8v2h2.855c.135-.635.228-1.309.27-2zm-4.7 0H1.054a7 7 0 0 0 1.057 2H4.09A14 14 0 0 1 3.3 8M8 10v2.6c.42-.66.78-1.56 1.06-2.6zm0 3.923c.67-.204 1.335-.82 1.887-1.855A8 8 0 0 0 10.855 12H8z"/></svg>';
+      return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="ngis-action-svg ngis-svg-icon"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><line x1="3" y1="12" x2="21" y2="12"/></svg>';
     }
     if (name === "menu") {
-      return '<svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor" class="ngis-action-svg"><path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5"/></svg>';
+      return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="ngis-action-svg ngis-svg-icon"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>';
     }
     if (name === "close") {
-      return '<svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor" class="ngis-action-svg"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/></svg>';
+      return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="ngis-action-svg ngis-svg-icon"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
     }
     if (name === "check") {
-      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="ngis-action-svg"><path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425z"/></svg>';
+      return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="ngis-action-svg ngis-svg-icon"><polyline points="20 6 9 17 4 12"/></svg>';
     }
     return '';
   }

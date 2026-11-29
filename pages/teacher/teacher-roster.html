@@ -479,7 +479,7 @@ try {
 
     <!-- KPI Metrics Summary Cards -->
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md">
 
       <!-- Total Students -->
 
@@ -510,40 +510,6 @@ try {
         <div class="w-12 h-12 flex items-center justify-center shrink-0">
 
           <img src="../../assets/images/icons-3d/student-male.png" width="32" height="32" class="ngis-3d-icon" alt="Total Roster">
-
-        </div>
-
-      </div>
-
-
-
-      <!-- Average Attendance -->
-
-      <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm border border-surface-container flex items-center justify-between">
-
-        <div class="flex flex-col flex-1 pr-2">
-
-          <span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Average Attendance</span>
-
-          <div class="flex items-baseline gap-space-xs mt-1">
-
-            <span class="font-display-lg text-display-lg text-primary leading-none" id="kpiAvgAttendance">95.4%</span>
-
-            <span class="font-label-md text-label-md text-secondary">+1.2%</span>
-
-          </div>
-
-          <div class="w-32 bg-surface-container-low h-1.5 rounded-full overflow-hidden mt-2.5">
-
-            <div id="kpiAttendanceBar" class="bg-secondary h-full rounded-full transition-all duration-500" style="width: 95.4%"></div>
-
-          </div>
-
-        </div>
-
-        <div class="w-12 h-12 flex items-center justify-center shrink-0">
-
-          <img src="../../assets/images/icons-3d/fingerprint.png" width="32" height="32" class="ngis-3d-icon" alt="Attendance">
 
         </div>
 
@@ -677,8 +643,6 @@ try {
 
               <option value="on-leave">Status: On Leave</option>
 
-              <option value="at-risk">Status: At-Risk (&lt;90% Attend)</option>
-
             </select>
 
             <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[18px]">expand_more</span>
@@ -698,8 +662,6 @@ try {
               <option value="name_desc">Sort: Name (Z–A)</option>
 
               <option value="gpa_desc">Sort: GPA (High to Low)</option>
-
-              <option value="attend_desc">Sort: Attendance (High to Low)</option>
 
               <option value="id_asc">Sort: Student ID</option>
 
@@ -775,8 +737,6 @@ try {
 
               <th class="py-3 px-space-md font-medium">Institutional Email</th>
 
-              <th class="py-3 px-space-md font-medium">Attendance</th>
-
               <th class="py-3 px-space-md font-medium">GPA</th>
 
               <th class="py-3 px-space-md font-medium">Status</th>
@@ -817,7 +777,7 @@ try {
 
         <div class="flex items-center gap-space-xs">
 
-          <button type="button" id="btnPrevPage" onclick="changePage(currentPage - 1)" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface-variant font-label-md text-label-md transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+          <button type="button" id="btnPrevPage" onclick="changePageRelative(-1)" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface-variant font-label-md text-label-md transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
 
             <span data-ngis-icon="chevronLeft" class="text-[16px]"></span>
 
@@ -835,7 +795,7 @@ try {
 
 
 
-          <button type="button" id="btnNextPage" onclick="changePage(currentPage + 1)" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+          <button type="button" id="btnNextPage" onclick="changePageRelative(1)" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
 
             <span>Next Page</span>
 
@@ -917,9 +877,9 @@ try {
 
           <div>
 
-            <span class="text-xs text-outline block">Attendance Rate</span>
+            <span class="text-xs text-outline block">Academic Advisor</span>
 
-            <span id="modalStudentAttendance" class="font-medium text-secondary">98.2%</span>
+            <span class="font-medium text-secondary">Dr. Sarah Jenkins</span>
 
           </div>
 
@@ -1007,31 +967,7 @@ try {
 
 
 
-<!-- Hero & Layout Engine Scripts -->
-
-<script>
-
-window.PAGE = { role: 'teacher', active: 'roster' };
-
-window.HERO_CONFIG = {
-
-  role: 'teacher',
-
-  active: 'roster',
-
-  isDashboard: false,
-
-  title: 'Roster & Profiles',
-
-  breadcrumbs: [{ label: 'Teacher', href: 'teacher.html' }, { label: 'Roster & Profiles' }]
-
-};
-
-</script>
-
-<script src="../../assets/js/hero.js"></script>
-
-<script src="../../assets/js/layout.js"></script>
+<!-- Hero & Layout Engine Scripts: configured once and loaded at the end of <body> -->
 
 
 
@@ -1206,31 +1142,31 @@ window.HERO_CONFIG = {
 
     return [
 
-      { id: '2026-STD-0142', name: 'Nrinphouneta Hok', class: '10A', email: 'n.hok@ngis.edu.kh', attendance: 98.2, gpa: 3.92, status: 'active', parentName: 'Chan Dara Vuth', advisor: 'Dr. Sarah Jenkins' },
+      { id: '2026-STD-0142', name: 'Nrinphouneta Hok', class: '10A', email: 'n.hok@ngis.edu.kh', gpa: 3.92, status: 'active', parentName: 'Chan Dara Vuth', advisor: 'Dr. Sarah Jenkins' },
 
-      { id: '2026-STD-0144', name: 'Sophea Chan', class: '10A', email: 's.chan@ngis.edu.kh', attendance: 96.0, gpa: 3.87, status: 'active', parentName: 'Chan Sopheap', advisor: 'Dr. Sarah Jenkins' },
+      { id: '2026-STD-0144', name: 'Sophea Chan', class: '10A', email: 's.chan@ngis.edu.kh', gpa: 3.87, status: 'active', parentName: 'Chan Sopheap', advisor: 'Dr. Sarah Jenkins' },
 
-      { id: '2026-STD-0145', name: 'Virak Heng', class: '10A', email: 'v.heng@ngis.edu.kh', attendance: 94.5, gpa: 3.65, status: 'active', parentName: 'Heng Sovann', advisor: 'Dr. Sarah Jenkins' },
+      { id: '2026-STD-0145', name: 'Virak Heng', class: '10A', email: 'v.heng@ngis.edu.kh', gpa: 3.65, status: 'active', parentName: 'Heng Sovann', advisor: 'Dr. Sarah Jenkins' },
 
-      { id: '2026-STD-0148', name: 'Kosal Rith Mony', class: '10A', email: 'k.rithmony@ngis.edu.kh', attendance: 97.5, gpa: 3.78, status: 'active', parentName: 'Mony Vicheka', advisor: 'Dr. Sarah Jenkins' },
+      { id: '2026-STD-0148', name: 'Kosal Rith Mony', class: '10A', email: 'k.rithmony@ngis.edu.kh', gpa: 3.78, status: 'active', parentName: 'Mony Vicheka', advisor: 'Dr. Sarah Jenkins' },
 
-      { id: '2026-STD-0151', name: 'Sreylin Vuth', class: '10A', email: 's.vuth@ngis.edu.kh', attendance: 95.0, gpa: 3.55, status: 'active', parentName: 'Vuth Samath', advisor: 'Dr. Sarah Jenkins' },
+      { id: '2026-STD-0151', name: 'Sreylin Vuth', class: '10A', email: 's.vuth@ngis.edu.kh', gpa: 3.55, status: 'active', parentName: 'Vuth Samath', advisor: 'Dr. Sarah Jenkins' },
 
-      { id: '2026-STD-0155', name: 'Heng Piseth', class: '10A', email: 'h.piseth@ngis.edu.kh', attendance: 98.8, gpa: 3.89, status: 'active', parentName: 'Piseth Moly', advisor: 'Dr. Sarah Jenkins' },
+      { id: '2026-STD-0155', name: 'Heng Piseth', class: '10A', email: 'h.piseth@ngis.edu.kh', gpa: 3.89, status: 'active', parentName: 'Piseth Moly', advisor: 'Dr. Sarah Jenkins' },
 
-      { id: '2026-STD-0160', name: 'Emily Jenkins', class: '10A', email: 'e.jenkins@ngis.edu.kh', attendance: 92.4, gpa: 3.45, status: 'active', parentName: 'Robert Jenkins', advisor: 'Dr. Sarah Jenkins' },
+      { id: '2026-STD-0160', name: 'Emily Jenkins', class: '10A', email: 'e.jenkins@ngis.edu.kh', gpa: 3.45, status: 'active', parentName: 'Robert Jenkins', advisor: 'Dr. Sarah Jenkins' },
 
-      { id: '2026-STD-0162', name: 'Kevin Jenkins', class: '10A', email: 'k.jenkins@ngis.edu.kh', attendance: 96.4, gpa: 3.72, status: 'active', parentName: 'Robert Jenkins', advisor: 'Dr. Sarah Jenkins' },
+      { id: '2026-STD-0162', name: 'Kevin Jenkins', class: '10A', email: 'k.jenkins@ngis.edu.kh', gpa: 3.72, status: 'active', parentName: 'Robert Jenkins', advisor: 'Dr. Sarah Jenkins' },
 
-      { id: '2026-STD-0165', name: 'Rith Mony Kosal', class: '10A', email: 'r.kosal@ngis.edu.kh', attendance: 95.2, gpa: 3.68, status: 'active', parentName: 'Kosal Vuth', advisor: 'Dr. Sarah Jenkins' },
+      { id: '2026-STD-0165', name: 'Rith Mony Kosal', class: '10A', email: 'r.kosal@ngis.edu.kh', gpa: 3.68, status: 'active', parentName: 'Kosal Vuth', advisor: 'Dr. Sarah Jenkins' },
 
-      { id: '2026-STD-0168', name: 'Elena Seng', class: '10A', email: 'e.seng@ngis.edu.kh', attendance: 96.8, gpa: 3.81, status: 'active', parentName: 'Seng Sok', advisor: 'Dr. Sarah Jenkins' },
+      { id: '2026-STD-0168', name: 'Elena Seng', class: '10A', email: 'e.seng@ngis.edu.kh', gpa: 3.81, status: 'active', parentName: 'Seng Sok', advisor: 'Dr. Sarah Jenkins' },
 
-      { id: '2026-STD-0170', name: 'David Kim', class: '10A', email: 'd.kim@ngis.edu.kh', attendance: 94.2, gpa: 3.58, status: 'active', parentName: 'Kim Min-jun', advisor: 'Dr. Sarah Jenkins' },
+      { id: '2026-STD-0170', name: 'David Kim', class: '10A', email: 'd.kim@ngis.edu.kh', gpa: 3.58, status: 'active', parentName: 'Kim Min-jun', advisor: 'Dr. Sarah Jenkins' },
 
-      { id: '2026-STD-0172', name: 'Pich Sreyleak', class: '10A', email: 'p.sreyleak@ngis.edu.kh', attendance: 97.0, gpa: 3.84, status: 'active', parentName: 'Pich Bunthoeun', advisor: 'Dr. Sarah Jenkins' },
+      { id: '2026-STD-0172', name: 'Pich Sreyleak', class: '10A', email: 'p.sreyleak@ngis.edu.kh', gpa: 3.84, status: 'active', parentName: 'Pich Bunthoeun', advisor: 'Dr. Sarah Jenkins' },
 
-      { id: '2026-STD-0175', name: 'Chanthou Ly', class: '10A', email: 'c.ly@ngis.edu.kh', attendance: 95.5, gpa: 3.70, status: 'active', parentName: 'Ly Vannak', advisor: 'Dr. Sarah Jenkins' }
+      { id: '2026-STD-0175', name: 'Chanthou Ly', class: '10A', email: 'c.ly@ngis.edu.kh', gpa: 3.70, status: 'active', parentName: 'Ly Vannak', advisor: 'Dr. Sarah Jenkins' }
 
     ];
 
@@ -1274,21 +1210,15 @@ window.HERO_CONFIG = {
 
     const active = filteredStudents.filter(s => s.status === 'active').length;
 
-    const avgAttend = total > 0 ? (filteredStudents.reduce((sum, s) => sum + (parseFloat(s.attendance) || 95), 0) / total).toFixed(1) : '0.0';
-
     const avgGpa = total > 0 ? (filteredStudents.reduce((sum, s) => sum + (parseFloat(s.gpa) || 3.5), 0) / total).toFixed(2) : '0.00';
 
 
 
     const kpiTotal = document.getElementById('kpiTotalStudents');
 
-    const kpiAvgAtt = document.getElementById('kpiAvgAttendance');
-
     const kpiGpa = document.getElementById('kpiAvgGpa');
 
     const kpiAct = document.getElementById('kpiActiveStudents');
-
-    const kpiBar = document.getElementById('kpiAttendanceBar');
 
     const feedbackCount = document.getElementById('feedbackCount');
 
@@ -1296,13 +1226,9 @@ window.HERO_CONFIG = {
 
     if (kpiTotal) kpiTotal.textContent = total;
 
-    if (kpiAvgAtt) kpiAvgAtt.textContent = `${avgAttend}%`;
-
     if (kpiGpa) kpiGpa.textContent = avgGpa;
 
     if (kpiAct) kpiAct.textContent = active;
-
-    if (kpiBar) kpiBar.style.width = `${Math.min(100, parseFloat(avgAttend))}%`;
 
     if (feedbackCount) feedbackCount.textContent = `${total} students`;
 
@@ -1354,8 +1280,6 @@ window.HERO_CONFIG = {
 
       else if (statusVal === 'on-leave') matchesStatus = (s.status === 'on-leave' || s.status === 'leave');
 
-      else if (statusVal === 'at-risk') matchesStatus = (parseFloat(s.attendance) < 90);
-
 
 
       return matchesSearch && matchesClass && matchesStatus;
@@ -1373,8 +1297,6 @@ window.HERO_CONFIG = {
       if (sortBy === 'name_desc') return (b.name || '').localeCompare(a.name || '');
 
       if (sortBy === 'gpa_desc') return (parseFloat(b.gpa) || 0) - (parseFloat(a.gpa) || 0);
-
-      if (sortBy === 'attend_desc') return (parseFloat(b.attendance) || 0) - (parseFloat(a.attendance) || 0);
 
       if (sortBy === 'id_asc') return (a.id || '').localeCompare(b.id || '');
 
@@ -1460,8 +1382,6 @@ window.HERO_CONFIG = {
 
       const isChecked = selectedStudentIds.has(s.id);
 
-      const attendVal = parseFloat(s.attendance) || 95.0;
-
       const gpaVal = parseFloat(s.gpa) || 3.50;
 
       const cohortDisplay = s.class ? `Grade ${s.class.includes('-') ? s.class : s.class.replace(/(\d+)([A-Z])/i, '$1-$2')}` : 'Grade 10-A';
@@ -1531,20 +1451,6 @@ window.HERO_CONFIG = {
           <td class="py-3.5 px-space-md font-body-sm text-body-sm text-on-surface-variant">
 
             ${email}
-
-          </td>
-
-          <td class="py-3.5 px-space-md">
-
-            <div class="flex items-center gap-2">
-
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full font-label-sm text-label-sm ${attendVal >= 95 ? 'bg-[#F7F9F7] text-[#000000]' : 'bg-[#F7F9F7] text-[#000000]'} font-medium">
-
-                ${attendVal.toFixed(1)}%
-
-              </span>
-
-            </div>
 
           </td>
 
@@ -1665,9 +1571,14 @@ window.HERO_CONFIG = {
     currentPage = page;
 
     renderTable();
-
     updatePagination();
 
+  };
+
+  // Relative navigation helper for the Previous/Next buttons — the inline
+  // onclick handlers cannot reference the IIFE-scoped currentPage variable.
+  window.changePageRelative = function(delta) {
+    window.changePage(currentPage + delta);
   };
 
 
@@ -1740,7 +1651,7 @@ window.HERO_CONFIG = {
 
     const exportList = filteredStudents.length > 0 ? filteredStudents : allStudents;
 
-    const headers = ['Student ID', 'Full Name', 'Cohort', 'Institutional Email', 'Attendance Rate (%)', 'Cumulative GPA', 'Standing Status'];
+    const headers = ['Student ID', 'Full Name', 'Cohort', 'Institutional Email', 'Cumulative GPA', 'Standing Status'];
 
     const rows = exportList.map(s => [
 
@@ -1751,8 +1662,6 @@ window.HERO_CONFIG = {
       s.class || '10A',
 
       formatEmail(s),
-
-      s.attendance || 95,
 
       s.gpa || 3.50,
 
@@ -1810,8 +1719,6 @@ window.HERO_CONFIG = {
 
     const cohortEl = document.getElementById('modalStudentCohort');
 
-    const attEl = document.getElementById('modalStudentAttendance');
-
     const gpaEl = document.getElementById('modalStudentGpa');
 
     const emailEl = document.getElementById('modalStudentEmail');
@@ -1831,8 +1738,6 @@ window.HERO_CONFIG = {
     if (idEl) idEl.textContent = student.id;
 
     if (cohortEl) cohortEl.textContent = `Grade ${student.class || '10A'}`;
-
-    if (attEl) attEl.textContent = `${(parseFloat(student.attendance) || 95).toFixed(1)}%`;
 
     if (gpaEl) gpaEl.textContent = `${(parseFloat(student.gpa) || 3.5).toFixed(2)} / 4.00`;
 
@@ -1987,8 +1892,6 @@ window.HERO_CONFIG = {
 
       email: email,
 
-      attendance: 100.0,
-
       gpa: 4.00,
 
       status: 'active',
@@ -2028,8 +1931,6 @@ window.HERO_CONFIG = {
       class: s.class || s.grade || '10A',
 
       email: s.email || '',
-
-      attendance: parseFloat(s.attendance || s.attendance_rate || 95.0),
 
       gpa: parseFloat(s.gpa || 3.50),
 
@@ -2084,13 +1985,17 @@ window.HERO_CONFIG = {
 </script>
 
 <script>
+  window.PAGE = { role: 'teacher', active: 'roster' };
   window.HERO_CONFIG = {
     role: 'teacher',
-    title: 'Student Roster',
+    active: 'roster',
+    isDashboard: false,
+    title: 'Roster & Profiles',
     greeting: 'Review student performance, enrollment status, and records.',
+    name: 'Dr. Sarah Jenkins',
     breadcrumbs: [
       { label: 'Teacher', href: 'teacher.html' },
-      { label: 'Student Roster' }
+      { label: 'Roster & Profiles' }
     ]
   };
 </script>

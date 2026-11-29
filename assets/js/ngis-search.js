@@ -76,9 +76,9 @@
     icon.setAttribute('data-ngis-icon', 'search');
     icon.setAttribute('aria-hidden', 'true');
     if (window.NGIS && typeof window.NGIS.icon === 'function') {
-      icon.innerHTML = window.NGIS.icon('search');
+      icon.innerHTML = window.NGIS.icon('search', 18);
     } else {
-      icon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></svg>';
+      icon.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
     }
     return icon;
   }
@@ -90,9 +90,9 @@
     button.setAttribute('aria-label', 'Clear search');
     button.title = 'Clear search';
     if (window.NGIS && typeof window.NGIS.icon === 'function') {
-      button.innerHTML = window.NGIS.icon('close');
+      button.innerHTML = window.NGIS.icon('close', 16);
     } else {
-      button.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/></svg>';
+      button.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
     }
     button.addEventListener('click', function (e) {
       e.preventDefault();

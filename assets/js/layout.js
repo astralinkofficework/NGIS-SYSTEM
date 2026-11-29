@@ -184,7 +184,7 @@
 
      Student portal is DEPARTMENT-CENTRIC: the learning modules
 
-     (Attendance, Assignments, Report Cards, Exams, Timetable, Lessons) are
+     (Assignments, Report Cards, Exams, Timetable, Lessons) are
 
      intentionally NOT top-level items — they live inside each Department.
 
@@ -245,8 +245,6 @@
               { id: "student-profiles", label: "Student Information", icon: "school", href: "pages/admin/admin-student-profiles.html" },
               { id: "verify-student", label: "Verify Student Update", icon: "checkCircle", href: "pages/admin/admin-student-verify.html" },
               { id: "student-assign", label: "Student Assign To Class", icon: "group_add", href: "pages/admin/admin-student-assign.html" },
-              { id: "input-attendance", label: "Input Attendance", icon: "attendance", href: "pages/admin/admin-attendance.html" },
-              { id: "absence-stats", label: "Absence Statistics", icon: "report", href: "pages/admin/admin-absence-stats.html" },
             ]
           },
 
@@ -258,15 +256,15 @@
 
         ]},
 
-        { id:"academic", label:"ACADEMIC STRUCTURE", icon:"apartment", links:[
+        { id:"academic", label:"ACADEMIC STRUCTURE", icon:"departments", links:[
 
-          { id:"departments", label:"Departments", icon:"apartment",          href:"pages/admin/admin-departments.html" },
+          { id:"departments", label:"Departments", icon:"departments",          href:"pages/admin/admin-departments.html" },
 
           { id:"campuses",    label:"Campuses",    icon:"location_city",      href:"pages/admin/admin-campuses.html" },
 
           { id:"classes",     label:"Classes",     icon:"school",             href:"pages/admin/admin-classes.html" },
 
-          { id:"timetables",  label:"Timetables",  icon:"calendar_view_week", href:"pages/admin/admin-timetables.html" },
+          { id:"timetables",  label:"Timetables",  icon:"timetable",          href:"pages/admin/admin-timetables.html" },
 
           { id:"calendar",    label:"Academic Calendar", icon:"calendar",      href:"pages/admin/admin-calendar.html" },
 
@@ -274,17 +272,17 @@
 
         { id:"records", label:"INSTITUTIONAL RECORDS", icon:"folder_shared", links:[
 
-          { id:"services", label:"Student Services", icon:"assignment", href:"pages/admin/admin-services.html" },
+          { id:"services", label:"Student Services", icon:"grid", href:"pages/admin/admin-services.html" },
 
-          { id:"lost-found", label:"Lost & Found", icon:"inventory_2", href:"pages/admin/admin-lost-found.html" },
+          { id:"lost-found", label:"Lost & Found", icon:"lostFound", href:"pages/admin/admin-lost-found.html" },
 
         ]},
 
-        { id:"communication", label:"COMMUNICATION", icon:"campaign", links:[
+        { id:"communication", label:"COMMUNICATION", icon:"megaphone", links:[
 
           { id:"dashboard-content", label:"Dashboard Content", icon:"dashboard_customize", href:"pages/admin/admin-dashboard-content.html" },
 
-          { id:"announcements", label:"School Announcements", icon:"campaign", href:"pages/shared/announcements.html?portal=admin" },
+          { id:"announcements", label:"School Announcements", icon:"megaphone", href:"pages/shared/announcements.html?portal=admin" },
 
           { id:"news",          label:"News CMS",             icon:"newspaper", href:"pages/admin/admin-news.html" },
 
@@ -351,8 +349,6 @@
 
           { id:"roster",     label:"Student Roster",             icon:"badge",          href:"pages/teacher/teacher-roster.html" },
 
-          { id:"attendance", label:"Daily Attendance",           icon:"attendance",     href:"pages/teacher/teacher-attendance.html" },
-
           { id:"submissions", label:"Assignments & Submissions", icon:"documents",      href:"pages/teacher/teacher-submissions.html" },
 
           { id:"reports",     label:"Academic Reports",          icon:"grades",         href:"pages/teacher/teacher-reports.html" },
@@ -367,26 +363,26 @@
 
         { id:"campus-life", label:"CAMPUS LIFE", icon:"local_activity", links:[
 
-          { id:"services",       label:"Services Hub",              icon:"grid_view",     href:"pages/teacher/teacher-services.html" },
+          { id:"services",       label:"Services Hub",              icon:"grid",          href:"pages/teacher/teacher-services.html" },
 
-          { id:"lost-found",     label:"Lost & Found",              icon:"inventory_2",   href:"pages/teacher/teacher-lost-found.html" },
+          { id:"lost-found",     label:"Lost & Found",              icon:"lostFound",     href:"pages/teacher/teacher-lost-found.html" },
 
         ]},
 
-        { id:"communication", label:"COMMUNICATION", icon:"campaign", links:[
+        { id:"communication", label:"COMMUNICATION", icon:"megaphone", links:[
 
           /* Shared announcements page — one backend, one reader experience for
              every portal. The ?portal hint only selects the UI context; the
              authenticated session (and the backend) still own permissions. */
-          { id:"announcements", label:"Announcements", icon:"campaign", href:"pages/shared/announcements.html?portal=teacher" },
+          { id:"announcements", label:"Announcements", icon:"megaphone", href:"pages/shared/announcements.html?portal=teacher" },
 
         ]},
 
-        { id:"account-grp", label:"ACCOUNT", icon:"person", links:[
+        { id:"account-grp", label:"ACCOUNT", icon:"user", links:[
 
           { id:"notifications", label:"Notifications",           icon:"bell",           href:"pages/teacher/teacher-notifications.html" },
 
-          { id:"profile",       label:"My Profile",              icon:"settings",      href:"pages/teacher/teacher-profile.html" },
+          { id:"profile",       label:"My Profile",              icon:"user",           href:"pages/teacher/teacher-profile.html" },
 
         ]},
 
@@ -410,17 +406,17 @@
 
           { id:"calendar", label:"Academic Calendar", icon:"calendar", href:"pages/student/student-calendar.html" },
 
-          { id:"timetable", label:"Class Timetable", icon:"calendar_view_week", href:"pages/student/student-timetable.html" },
+          { id:"timetable", label:"Class Timetable", icon:"timetable", href:"pages/student/student-timetable.html" },
 
-          { id:"notebook", label:"Student Notebook", icon:"documents", href:"pages/student/student-notebook.html" },
+          { id:"notebook", label:"Student Notebook", icon:"notebook", href:"pages/student/student-notebook.html" },
 
           {
             id: "departments-drop",
             label: "Academic Departments",
-            icon: "apartment",
+            icon: "departments",
             collapsible: true,
             children: [
-              { id: "departments", label: "All Departments", icon: "grid_view", href: "pages/shared/departments.html?portal=student" },
+              { id: "departments", label: "All Departments", icon: "grid", href: "pages/shared/departments.html?portal=student" },
               { id: "dept-khmer", label: "Khmer Studies", icon: "translate", href: "pages/shared/department.html?id=khmer&portal=student" },
               { id: "dept-english", label: "English Language", icon: "menu_book", href: "pages/shared/department.html?id=english&portal=student" },
               { id: "dept-chinese", label: "Chinese Language", icon: "public", href: "pages/shared/department.html?id=chinese&portal=student" }
@@ -431,25 +427,25 @@
 
         { id:"campus-life", label:"CAMPUS LIFE", icon:"local_activity", links:[
 
-          { id:"services",   label:"Services Hub",       icon:"grid_view", href:"pages/student/student-services.html" },
+          { id:"services",   label:"Services Hub",       icon:"grid", href:"pages/student/student-services.html" },
 
-          { id:"lost-found", label:"Lost & Found",       icon:"inventory_2", href:"pages/student/student-lost-found.html" },
+          { id:"lost-found", label:"Lost & Found",       icon:"lostFound", href:"pages/student/student-lost-found.html" },
 
         ]},
 
-        { id:"communication", label:"COMMUNICATION", icon:"campaign", links:[
+        { id:"communication", label:"COMMUNICATION", icon:"megaphone", links:[
 
           /* Shared announcements page (see teacher note above): students read
              the same school-wide feed; publishing controls stay admin-only. */
-          { id:"announcements", label:"Announcements", icon:"campaign", href:"pages/shared/announcements.html?portal=student" },
+          { id:"announcements", label:"Announcements", icon:"megaphone", href:"pages/shared/announcements.html?portal=student" },
 
         ]},
 
-        { id:"account-grp", label:"ACCOUNT", icon:"person", links:[
+        { id:"account-grp", label:"ACCOUNT", icon:"user", links:[
 
-          { id:"notifications", label:"Notifications", icon:"notifications", href:"pages/student/student-notifications.html", badge:"5" },
+          { id:"notifications", label:"Notifications", icon:"bell", href:"pages/student/student-notifications.html", badge:"5" },
 
-          { id:"profile",       label:"My Profile",    icon:"person",        href:"pages/student/student-profile.html" },
+          { id:"profile",       label:"My Profile",    icon:"user",        href:"pages/student/student-profile.html" },
 
           { id:"logout",        label:"Log out",       icon:"logout",        href:"index.html" },
 
@@ -469,16 +465,15 @@
           { id: "teacher-profiles", label: "Teacher Profile", icon: "co_present", href: "pages/principal/principal-teacher-profiles.html" },
         ]},
         { id: "academic-oversight", label: "ACADEMIC OVERSIGHT", icon: "assignment", links: [
-          { id: "attendance", label: "Attendance", icon: "how_to_reg", href: "pages/principal/principal-attendance.html" },
           { id: "classes", label: "Classes & Cohorts", icon: "class", href: "pages/principal/principal-classes.html" },
           { id: "calendar", label: "Academic Calendar", icon: "calendar", href: "pages/principal/principal-calendar.html" },
           {
             id: "departments-drop",
             label: "Academic Departments",
-            icon: "apartment",
+            icon: "departments",
             collapsible: true,
             children: [
-              { id: "departments", label: "All Departments", icon: "grid_view", href: "pages/principal/principal-departments.html" },
+              { id: "departments", label: "All Departments", icon: "grid", href: "pages/principal/principal-departments.html" },
               { id: "pdept-khm", label: "Khmer Studies", icon: "translate", href: "pages/principal/principal-departments.html?dept=dept-khm" },
               { id: "pdept-eng", label: "English Dept", icon: "menu_book", href: "pages/principal/principal-departments.html?dept=dept-eng" },
               { id: "pdept-chn", label: "Chinese Language", icon: "public", href: "pages/principal/principal-departments.html?dept=dept-chn" },
@@ -489,10 +484,10 @@
           },
           { id: "reports", label: "Student Results & Reports", icon: "assessment", href: "pages/principal/principal-reports.html" },
         ]},
-        { id:"khmer-suite", label:"TIMETABLE MANAGEMENT", icon:"calendar_view_week", links:[
+        { id:"khmer-suite", label:"TIMETABLE MANAGEMENT", icon:"timetable", links:[
 
           { id:"ks-wizard", label:"Teacher Assignment", icon:"swap_horiz", href:"pages/principal/principal-teacher-class-assignment.html" },
-          { id:"ks-builder", label:"Timetable Builder", icon:"grid_view", href:"pages/principal/principal-timetable-builder.html" },
+          { id:"ks-builder", label:"Timetable Builder", icon:"grid", href:"pages/principal/principal-timetable-builder.html" },
           { id:"ks-subjects", label:"Curriculum Subjects", icon:"menu_book", href:"pages/principal/principal-subjects.html" }
         ]},
         { id: "students-mgmt", label: "STUDENT MANAGEMENT", icon: "group", links: [
@@ -500,8 +495,8 @@
         ]},
         { id: "approvals-grp", label: "DECISIONS & NOTICES", icon: "verified", links: [
           { id: "principal-school-information", label: "School Information", icon: "account_balance", href: "pages/principal/principal-school-information.html" },
-          { id: "services", label: "Services Hub", icon: "grid_view", href: "pages/principal/principal-services.html" },
-          { id: "announcements", label: "School Announcements", icon: "campaign", href: "pages/shared/announcements.html?portal=principal" },
+          { id: "services", label: "Services Hub", icon: "grid", href: "pages/principal/principal-services.html" },
+          { id: "announcements", label: "School Announcements", icon: "megaphone", href: "pages/shared/announcements.html?portal=principal" },
           { id: "activity", label: "Change History", icon: "history", href: "pages/principal/principal-activity.html" },
         ]},
         { id: "account-grp", label: "ACCOUNT", icon: "person", links: [
@@ -533,12 +528,12 @@
         { id: "sa-academics-grp", label: "ACADEMIC ARCHITECTURE", icon: "school", links: [
           { id: "sa-teacher-assign", label: "Teacher Class Assignment", icon: "co_present", href: "pages/admin/admin-teacher-class-assignment.html" }
         ]},
-        { id: "sa-comm-grp", label: "COMMUNICATION", icon: "campaign", links: [
-          { id: "announcements", label: "School Announcements", icon: "campaign", href: "pages/shared/announcements.html?portal=superadmin" }
+        { id: "sa-comm-grp", label: "COMMUNICATION", icon: "megaphone", links: [
+          { id: "announcements", label: "School Announcements", icon: "megaphone", href: "pages/shared/announcements.html?portal=superadmin" }
         ]},
         { id: "sa-infra-grp", label: "INSTITUTIONAL SUITE", icon: "business", links: [
           { id: "sa-campuses", label: "Campus Infrastructure", icon: "location_city", href: "pages/admin/admin-campuses.html" },
-          { id: "sa-departments", label: "Departments", icon: "domain", href: "pages/admin/admin-departments.html" },
+          { id: "sa-departments", label: "Departments", icon: "departments", href: "pages/admin/admin-departments.html" },
           { id: "sa-dictionary", label: "Data Dictionary", icon: "menu_book", href: "pages/admin/admin-data-dictionary.html" },
           { id: "sa-school-info", label: "School Information", icon: "account_balance", href: "pages/admin/admin-school-information.html" }
         ]},
@@ -547,8 +542,8 @@
           { id: "sa-security", label: "Security Center", icon: "security", href: "pages/admin/admin-security.html" },
           { id: "sa-settings", label: "System General Settings", icon: "settings", href: "pages/admin/admin-system-general-setting.html" }
         ]},
-        { id: "account-grp", label: "ACCOUNT", icon: "person", links: [
-          { id: "sa-profile", label: "Admin Profile", icon: "manage_accounts", href: "pages/admin/admin-settings.html" },
+        { id: "account-grp", label: "ACCOUNT", icon: "user", links: [
+          { id: "sa-profile", label: "Admin Profile", icon: "user", href: "pages/admin/admin-settings.html" },
         ]}
       ]
     },
@@ -557,15 +552,15 @@
       brand: "Staff", meta: "Campus Operations Hub · 2025–26",
       groups: [
         { id: "staff-overview-grp", label: "Overview", icon: "dashboard", links: [
-          { id: "staff-services", label: "Campus Services Hub", icon: "grid_view", href: "pages/admin/admin-services.html", locked: true }
+          { id: "staff-services", label: "Campus Services Hub", icon: "grid", href: "pages/admin/admin-services.html", locked: true }
         ]},
         { id: "staff-ops-grp", label: "CAMPUS OPERATIONS", icon: "business_center", links: [
-          { id: "staff-lost-found", label: "Lost & Found Registry", icon: "inventory_2", href: "pages/principal/principal-lost-found.html" },
+          { id: "staff-lost-found", label: "Lost & Found Registry", icon: "lostFound", href: "pages/principal/principal-lost-found.html" },
           { id: "staff-campuses", label: "Campus Directory", icon: "location_city", href: "pages/admin/admin-campuses.html" },
           { id: "staff-school-info", label: "School Information", icon: "account_balance", href: "pages/admin/admin-school-information.html" }
         ]},
-        { id: "staff-comm-grp", label: "COMMUNICATION", icon: "campaign", links: [
-          { id: "staff-announcements", label: "Announcements", icon: "campaign", href: "pages/shared/announcements.html?portal=staff" },
+        { id: "staff-comm-grp", label: "COMMUNICATION", icon: "megaphone", links: [
+          { id: "staff-announcements", label: "Announcements", icon: "megaphone", href: "pages/shared/announcements.html?portal=staff" },
           { id: "staff-news", label: "Institutional News", icon: "newspaper", href: "pages/shared/news.html?portal=staff" }
         ]},
         { id: "account-grp", label: "ACCOUNT", icon: "person", links: [
@@ -669,7 +664,7 @@
 
      since these modules now live inside each department. */
 
-  const DEPT_CHILD = ["attendance","notebook","assignments","grades","exams","timetable","lessons","department"];
+  const DEPT_CHILD = ["notebook","assignments","grades","exams","timetable","lessons","department"];
 
 
 
@@ -695,9 +690,9 @@
 
       { id: "roster", label: "Roster", icon: "badge", href: "pages/teacher/teacher-roster.html" },
 
-      { id: "attendance", label: "Attendance", icon: "attendance", href: "pages/teacher/teacher-attendance.html" },
-
       { id: "submissions", label: "Work", icon: "documents", href: "pages/teacher/teacher-submissions.html" },
+
+      { id: "reports", label: "Reports", icon: "grades", href: "pages/teacher/teacher-reports.html" },
 
       { id: "profile", label: "Profile", icon: "person", href: "pages/teacher/teacher-profile.html" },
 
@@ -1425,17 +1420,16 @@
       const isGroup = className && className.includes("group");
       const effectiveIcon = (icon && String(icon).trim() !== "") ? icon : (isGroup ? "dashboard" : "circle");
       const trimmed = String(effectiveIcon).trim();
+      const iconSize = isGroup ? 16 : 20;
       if (trimmed.startsWith("<svg")) {
         return `<span class="nav-icon ${className} nav-icon-svg" aria-hidden="true">${trimmed}</span>`;
       }
+      let slotName = trimmed;
       if (trimmed.startsWith("ph ") || trimmed.startsWith("ph-")) {
-        /* Phosphor glyph without bold weight */
-        const cleanPh = trimmed.replace(/\bph-bold\b/g, "ph").replace(/\bph-fill\b/g, "ph");
-        const phName = cleanPh.replace(/^ph[\s-]+/, "").replace(/^ph-/, "");
-        return `<i class="${cleanPh} ${className} nav-icon" data-ngis-icon="${esc(phName)}" aria-hidden="true">${esc(phName)}</i>`;
+        slotName = trimmed.replace(/\bph-(bold|fill|light|thin|duotone)\b/g, "").replace(/\bph\b/g, "").trim().replace(/^ph-/, "");
       }
-      /* Material Symbols glyph with a data-ngis-icon slot */
-      return `<span class="material-symbols-outlined ${className} nav-icon" data-ngis-icon="${esc(trimmed)}" aria-hidden="true">${esc(trimmed)}</span>`;
+      const rendered = (window.NGIS && typeof window.NGIS.icon === "function") ? window.NGIS.icon(slotName, iconSize) : "";
+      return `<span class="${className} nav-icon" data-ngis-icon="${esc(slotName)}" data-icon-size="${iconSize}" aria-hidden="true">${rendered}</span>`;
     }
 
     const groups = cfg.groups.map((g, gi) => {
@@ -1468,7 +1462,7 @@
                 <div class="nav-nested-group${sub.collapsible ? ' collapsible' : ''}${isNestedActive ? ' expanded' : ''}" data-nested-id="${sub.id}">
                   <button type="button" class="nav-nested-label" aria-expanded="${isNestedActive ? 'true' : 'false'}" aria-label="${esc(sub.label)}">
                     <span class="nav-link-label">${esc(sub.label)}</span>
-                    <span class="material-symbols-outlined ngl-nestedchevron" data-ngis-icon="chevronDown" aria-hidden="true">expand_more</span>
+                    <span class="ngl-nestedchevron" data-ngis-icon="chevronDown" data-icon-size="14" aria-hidden="true"></span>
                   </button>
                   <div class="nav-nested-links">
                     <div>${nestedLinks}</div>
@@ -1477,7 +1471,7 @@
             }
 
             const isItemActive = isMatchingNavId(sub.id, effectiveActive);
-            const chevronHtml = sub.hasChevron ? `<span class="material-symbols-outlined ngl-subchevron-static" data-ngis-icon="chevronDown" aria-hidden="true">expand_more</span>` : "";
+            const chevronHtml = sub.hasChevron ? `<span class="ngl-subchevron-static" data-ngis-icon="chevronDown" data-icon-size="14" aria-hidden="true"></span>` : "";
             const subHref = buildPortalHref(sub.href, role);
             return `<a class="nav-link nav-sub-link ${isItemActive ? "active" : ""}" href="${subHref}" data-raw-href="${esc(sub.href || '')}"${isItemActive ? ' aria-current="page"' : ''} aria-label="${esc(sub.subtitle || sub.label)}" data-id="${sub.id}">
                ${renderNavIcon(sub.icon, "nav-link-icon")}
@@ -1497,7 +1491,7 @@
 
                 <span class="nav-link-label">${esc(l.label)}</span>
 
-                <span class="material-symbols-outlined ngl-subchevron" data-ngis-icon="chevronDown" aria-hidden="true">expand_more</span>
+                <span class="ngl-subchevron" data-ngis-icon="chevronDown" data-icon-size="14" aria-hidden="true"></span>
 
               </button>
 
@@ -1615,7 +1609,7 @@
 
           <button class="sidebar-collapse-btn" id="sidebarCollapseBtn" aria-label="Collapse sidebar" type="button" data-purpose="sidebar-collapse-button">
 
-            <svg class="side-collapse-svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <svg class="side-collapse-svg" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
 
               <line x1="6" y1="5" x2="6" y2="19"></line>
 
@@ -1627,7 +1621,7 @@
 
           <button class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close navigation" type="button">
 
-            <i class="ph ph-x text-lg" aria-hidden="true"></i>
+            <span data-ngis-icon="close" data-icon-size="18" aria-hidden="true"></span>
 
           </button>
 
@@ -1635,7 +1629,7 @@
 
         <div class="sb-search-wrap">
           <div class="sb-search-box">
-            <span class="material-symbols-outlined sb-search-icon" data-ngis-icon="search" aria-hidden="true">search</span>
+            <span class="sb-search-icon" data-ngis-icon="search" data-icon-size="16" aria-hidden="true"></span>
             <input type="search" class="sb-search-input" id="sidebarSearchInput" placeholder="Find a page…" aria-label="Filter navigation links" autocomplete="off">
           </div>
         </div>
@@ -1652,7 +1646,7 @@
 
           <a class="nav-link side-foot-help" href="${buildPortalHref(helpRaw, role)}">
 
-            <span class="material-symbols-outlined nav-link-icon nav-icon" data-ngis-icon="info" aria-hidden="true">help_outline</span>
+            <span class="nav-link-icon nav-icon" data-ngis-icon="help" data-icon-size="20" aria-hidden="true"></span>
 
             <span class="nav-link-label">Help &amp; Support</span>
 
@@ -1660,7 +1654,7 @@
 
           <a class="nav-link nav-link-danger side-foot-signout" href="${_P}index.html" data-purpose="sign-out-button">
 
-            <span class="material-symbols-outlined nav-link-icon nav-icon" data-ngis-icon="logout" aria-hidden="true">logout</span>
+            <span class="nav-link-icon nav-icon" data-ngis-icon="logout" data-icon-size="20" aria-hidden="true"></span>
 
             <span class="nav-link-label">Log out</span>
 
@@ -1682,15 +1676,13 @@
 
         <button class="icon-btn menu-btn hamburger-btn mobile-hamburger-btn" id="menuBtn" data-action="toggle-sidebar" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
 
-          <i class="ph ph-list text-xl" aria-hidden="true"></i>
-
-          <span class="material-symbols-outlined" style="display:none">menu</span>
+          <span data-ngis-icon="menu" data-icon-size="22" aria-hidden="true"></span>
 
         </button>
 
         <div class="search" role="search">
 
-          <span class="material-symbols-outlined">search</span>
+          <span data-ngis-icon="search" data-icon-size="18" aria-hidden="true"></span>
 
           <input type="search" placeholder="Search students, classes, documents…" aria-label="Search"/>
 
@@ -1702,7 +1694,7 @@
 
           <button class="lang-btn" id="langBtn" aria-label="Switch language">
 
-            <span class="material-symbols-outlined" style="font-size:18px">language</span>
+            <span data-ngis-icon="globe" data-icon-size="18" aria-hidden="true"></span>
 
             <span>EN</span>
 
@@ -1712,7 +1704,7 @@
 
           <a class="icon-btn" href="${_P}${PORTAL_HOME[document.body.dataset.role]||'index.html'}" aria-label="Notifications">
 
-            <span class="material-symbols-outlined">notifications</span>
+            <span data-ngis-icon="bell" data-icon-size="22" aria-hidden="true"></span>
 
             <span class="dot"></span>
 
@@ -1726,7 +1718,7 @@
 
             <span><span class="nm">${esc(user.name)}</span><br><span class="rl">${esc(user.role)}</span></span>
 
-            <span class="material-symbols-outlined" style="font-size:18px;color:var(--faint)">expand_more</span>
+            <span data-ngis-icon="chevronDown" data-icon-size="14" style="color:var(--faint)" aria-hidden="true"></span>
 
           </button>
 
@@ -1742,81 +1734,81 @@
 
     student: [
 
-      { id: "home", label: "Home", icon: "ph ph-house", href: "pages/student/student.html" },
+      { id: "home", label: "Home", icon: "home", href: "pages/student/student.html" },
 
-      { id: "grades", label: "Reports", icon: "ph ph-file-text", href: "pages/student/student-grades.html" },
+      { id: "grades", label: "Reports", icon: "documents", href: "pages/student/student-grades.html" },
 
-      { id: "notebook", label: "Notebook", icon: "ph ph-book-open", href: "pages/student/student-notebook.html" },
+      { id: "notebook", label: "Notebook", icon: "notebook", href: "pages/student/student-notebook.html" },
 
-      { id: "timetable", label: "Schedule", icon: "ph ph-calendar-blank", href: "pages/student/student-timetable.html" },
+      { id: "timetable", label: "Schedule", icon: "timetable", href: "pages/student/student-timetable.html" },
 
-      { id: "profile", label: "Account", icon: "ph ph-user", href: "pages/student/student-profile.html" },
+      { id: "profile", label: "Account", icon: "user", href: "pages/student/student-profile.html" },
 
     ],
 
     teacher: [
 
-      { id: "home", label: "Home", icon: "ph ph-house", href: "pages/teacher/teacher.html" },
+      { id: "home", label: "Home", icon: "home", href: "pages/teacher/teacher.html" },
 
-      { id: "classes", label: "Classes", icon: "ph ph-chalkboard-teacher", href: "pages/teacher/teacher-roster.html" },
+      { id: "classes", label: "Classes", icon: "teachers", href: "pages/teacher/teacher-roster.html" },
 
-      { id: "submissions", label: "Work", icon: "ph ph-file-text", href: "pages/teacher/teacher-submissions.html" },
+      { id: "submissions", label: "Work", icon: "documents", href: "pages/teacher/teacher-submissions.html" },
 
-      { id: "calendar", label: "Schedule", icon: "ph ph-calendar-blank", href: "pages/teacher/teacher-schedule.html" },
+      { id: "calendar", label: "Schedule", icon: "timetable", href: "pages/teacher/teacher-schedule.html" },
 
-      { id: "profile", label: "Account", icon: "ph ph-user", href: "pages/teacher/teacher-profile.html" },
+      { id: "profile", label: "Account", icon: "user", href: "pages/teacher/teacher-profile.html" },
 
     ],
 
     admin: [
 
-      { id: "home", label: "Home", icon: "ph ph-house", href: "pages/admin/admin.html" },
+      { id: "home", label: "Home", icon: "home", href: "pages/admin/admin.html" },
 
-      { id: "users", label: "Users", icon: "ph ph-users", href: "pages/admin/admin-users-students.html" },
+      { id: "users", label: "Users", icon: "users", href: "pages/admin/admin-users-students.html" },
 
-      { id: "courses", label: "Courses", icon: "ph ph-books", href: "pages/admin/admin-courses.html" },
+      { id: "courses", label: "Courses", icon: "book", href: "pages/admin/admin-courses.html" },
 
-      { id: "reports", label: "Reports", icon: "ph ph-chart-bar", href: "pages/admin/admin-reports.html" },
+      { id: "reports", label: "Reports", icon: "report", href: "pages/admin/admin-reports.html" },
 
-      { id: "settings", label: "Settings", icon: "ph ph-gear", href: "pages/admin/admin-settings.html" },
+      { id: "settings", label: "Settings", icon: "settings", href: "pages/admin/admin-settings.html" },
 
     ],
 
     superadmin: [
 
-      { id: "home", label: "Home", icon: "ph ph-house", href: "pages/admin/admin.html" },
+      { id: "home", label: "Home", icon: "home", href: "pages/admin/admin.html" },
 
-      { id: "users", label: "Users", icon: "ph ph-users", href: "pages/admin/admin-users-students.html" },
+      { id: "users", label: "Users", icon: "users", href: "pages/admin/admin-users-students.html" },
 
-      { id: "reports", label: "CMS", icon: "ph ph-sliders", href: "pages/admin/admin-dashboard-content.html" },
+      { id: "reports", label: "CMS", icon: "settings", href: "pages/admin/admin-dashboard-content.html" },
 
-      { id: "settings", label: "Settings", icon: "ph ph-gear", href: "pages/admin/admin-settings.html" },
+      { id: "settings", label: "Settings", icon: "settings", href: "pages/admin/admin-settings.html" },
 
     ],
 
     staff: [
 
-      { id: "services", label: "Services", icon: "ph ph-grid-four", href: "pages/admin/admin-services.html" },
+      { id: "services", label: "Services", icon: "grid", href: "pages/admin/admin-services.html" },
 
-      { id: "lost-found", label: "Lost & Found", icon: "ph ph-package", href: "pages/principal/principal-lost-found.html" },
+      { id: "lost-found", label: "Lost & Found", icon: "lostFound", href: "pages/principal/principal-lost-found.html" },
 
-      { id: "campuses", label: "Campuses", icon: "ph ph-buildings", href: "pages/admin/admin-campuses.html" },
+      { id: "campuses", label: "Campuses", icon: "building", href: "pages/admin/admin-campuses.html" },
 
-      { id: "settings", label: "Account", icon: "ph ph-gear", href: "pages/admin/admin-settings.html" },
+      { id: "settings", label: "Account", icon: "settings", href: "pages/admin/admin-settings.html" },
 
     ],
 
     principal: [
 
-      { id: "home", label: "Home", icon: "ph ph-house", href: "pages/principal/principal.html" },
+      { id: "home", label: "Home", icon: "home", href: "pages/principal/principal.html" },
 
-      { id: "classes", label: "Classes", icon: "ph ph-chalkboard", href: "pages/principal/principal-classes.html" },
+      { id: "classes", label: "Classes", icon: "classes", href: "pages/principal/principal-classes.html" },
 
-      { id: "students", label: "Students", icon: "ph ph-graduation-cap", href: "pages/principal/principal-student-profiles.html" },
+      { id: "students", label: "Students", icon: "departments", href: "pages/principal/principal-student-profiles.html" },
 
-      { id: "reports", label: "Reports", icon: "ph ph-chart-bar", href: "pages/principal/principal-reports.html" },
+      { id: "reports", label: "Reports", icon: "report", href: "pages/principal/principal-reports.html" },
 
-      { id: "profile", label: "Account", icon: "ph ph-user", href: "pages/principal/principal-profile.html" },
+      { id: "profile", label: "Account", icon: "user", href: "pages/principal/principal-profile.html" },
 
     ],
 
@@ -1930,6 +1922,9 @@
 
 
 
+      const tabIcon = String(tab.icon || "circle").replace(/\bph-(bold|fill|light|thin|duotone)\b/g, "").replace(/\bph\b/g, "").trim().replace(/^ph-/, "");
+      const tabSvg = (window.NGIS && typeof window.NGIS.icon === "function") ? window.NGIS.icon(tabIcon, 24) : "";
+
       if (tab.isMore) {
 
         return `
@@ -1940,7 +1935,7 @@
 
               <span class="mob-bn-icon-wrap">
 
-                <i class="${tab.icon}"></i>
+                <span class="mob-bn-svg" data-ngis-icon="${esc(tabIcon)}" data-icon-size="24" aria-hidden="true">${tabSvg}</span>
 
               </span>
 
@@ -1960,7 +1955,7 @@
 
             <span class="mob-bn-icon-wrap">
 
-              <i class="${tab.icon}"></i>
+              <span class="mob-bn-svg" data-ngis-icon="${esc(tabIcon)}" data-icon-size="24" aria-hidden="true">${tabSvg}</span>
 
               ${tab.hasDot ? `<span class="mob-bn-dot"></span>` : ''}
 
@@ -4811,11 +4806,249 @@
     }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', normalizeUXWritingAndStates);
-  } else {
+  /* Global Mobile Back Navigation Engine (Mobile/Tablet <= 1024px) */
+  var NGISBackNav = (function () {
+    var STACK_KEY = 'ngis_nav_stack_v1';
+    var ROOT_DASHBOARDS = {
+      '': true,
+      'index.html': true,
+      'student.html': true,
+      'teacher.html': true,
+      'admin.html': true,
+      'principal.html': true
+    };
+    var PARENT_MAP = {
+      'teacher-student-profile.html': 'teacher-roster.html',
+      'department.html': 'departments.html',
+      'admin-student-assign.html': 'admin-users-students.html',
+      'admin-grade-release.html': 'admin-grades.html',
+      'admin-security-log.html': 'admin-security.html',
+      'admin-system-logs.html': 'admin-logs.html'
+    };
+
+    function getPortalScope(pathname, search) {
+      var p = String(pathname || '').replace(/\\/g, '/').toLowerCase();
+      var qPortal = '';
+      try {
+        qPortal = (new URLSearchParams(search || '').get('portal') || '').toLowerCase();
+      } catch (_) {}
+      var m = p.match(/\/pages\/(admin|teacher|student|principal|shared)\//);
+      if (m) {
+        if (m[1] === 'shared' && qPortal) return qPortal;
+        return m[1];
+      }
+      return qPortal || (document.body && (document.body.getAttribute('data-portal') || document.body.getAttribute('data-role') || '')).toLowerCase() || 'student';
+    }
+
+    function currentFilename(pathname) {
+      var p = String(pathname || window.location.pathname || '').replace(/\\/g, '/').toLowerCase();
+      return p.split('/').pop() || '';
+    }
+
+    function isRootDashboard() {
+      var fn = currentFilename();
+      if (ROOT_DASHBOARDS[fn]) return true;
+      var hc = window.HERO_CONFIG || {};
+      if (hc.isDashboard === true || hc.showBack === false) return true;
+      var activeScope = getPortalScope(window.location.pathname, window.location.search);
+      if (activeScope === 'staff' && fn === 'admin-services.html') return true;
+      return false;
+    }
+
+    function readStack() {
+      try {
+        var raw = sessionStorage.getItem(STACK_KEY);
+        var arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function writeStack(arr) {
+      try {
+        sessionStorage.setItem(STACK_KEY, JSON.stringify(arr.slice(-20)));
+      } catch (_) {}
+    }
+
+    function recordCurrentUrl() {
+      var href = window.location.href;
+      var stack = readStack();
+      if (stack[stack.length - 1] !== href) {
+        stack.push(href);
+        writeStack(stack);
+      }
+    }
+
+    function getFallbackHomeUrl() {
+      var scope = getPortalScope(window.location.pathname, window.location.search);
+      if (scope === 'shared') {
+        scope = ((document.body && (document.body.getAttribute('data-portal') || document.body.getAttribute('data-role'))) || localStorage.getItem('ngis_active_portal') || 'student').toLowerCase();
+      }
+      if (scope === 'superadmin') scope = 'admin';
+      if (scope === 'staff') return _P + 'pages/admin/admin-services.html?portal=staff';
+      var valid = scope === 'teacher' || scope === 'admin' || scope === 'principal' ? scope : 'student';
+      return _P + 'pages/' + valid + '/' + valid + '.html';
+    }
+
+    function resolveTargetUrl() {
+      var curPath = window.location.pathname;
+      var curFn = currentFilename(curPath);
+      var curScope = getPortalScope(curPath, window.location.search);
+      if (curScope === 'shared') {
+        curScope = ((document.body && (document.body.getAttribute('data-portal') || document.body.getAttribute('data-role'))) || 'student').toLowerCase();
+      }
+
+      // 1. In-portal session history stack (most recent different page in same portal)
+      var stack = readStack();
+      for (var i = stack.length - 2; i >= 0; i--) {
+        try {
+          var u = new URL(stack[i], window.location.origin);
+          if (u.origin !== window.location.origin) continue;
+          if (u.pathname === curPath && u.search === window.location.search) continue;
+          var uScope = getPortalScope(u.pathname, u.search);
+          if (uScope === curScope || uScope === 'shared') {
+            return { url: u.href, stackIdx: i };
+          }
+        } catch (_) {}
+      }
+
+      // 2. Explicit HERO_CONFIG backLink or first breadcrumb link
+      var hc = window.HERO_CONFIG || {};
+      var hint = hc.backLink || (Array.isArray(hc.breadcrumbs) && hc.breadcrumbs[0] && hc.breadcrumbs[0].href);
+      if (hint && hint !== '#') {
+        try {
+          var hu = new URL(hint, window.location.href);
+          if (hu.pathname !== curPath) return { url: hu.href, stackIdx: -1 };
+        } catch (_) {}
+      }
+
+      // 3. Semantic parent route map -> Portal Dashboard Home
+      if (PARENT_MAP[curFn]) {
+        try {
+          return { url: new URL(PARENT_MAP[curFn], window.location.href).href, stackIdx: -1 };
+        } catch (_) {}
+      }
+
+      return { url: getFallbackHomeUrl(), stackIdx: -1 };
+    }
+
+    async function goBack() {
+      var hasUnsaved = (window.NGIS_UX && window.NGIS_UX.dirty && window.NGIS_UX.dirty.isDirty()) ||
+        (window.NGISRouter && typeof window.NGISRouter.hasUnsavedChanges === 'function' && window.NGISRouter.hasUnsavedChanges());
+
+      if (hasUnsaved) {
+        var proceed = true;
+        if (window.NGIS_UX && typeof window.NGIS_UX.confirmDiscardChanges === 'function') {
+          proceed = await window.NGIS_UX.confirmDiscardChanges();
+        } else {
+          proceed = window.confirm('Discard unsaved changes?');
+        }
+        if (!proceed) return;
+        if (window.NGIS_UX && window.NGIS_UX.dirty) window.NGIS_UX.dirty.clear();
+      }
+
+      var target = resolveTargetUrl();
+      if (target.stackIdx >= 0) {
+        var st = readStack().slice(0, target.stackIdx + 1);
+        writeStack(st);
+      }
+
+      if (window.NGISRouter && typeof window.NGISRouter.navigate === 'function') {
+        window.NGISRouter.navigate(target.url, { bypassUnsaved: true });
+      } else {
+        window.location.href = target.url;
+      }
+    }
+
+    function createBackWrapHtml(variantClass) {
+      return '<div class="ngis-mobile-back-wrap ' + (variantClass || '') + '" data-ngis-mobile-back="auto">' +
+        '<button type="button" class="ngis-mobile-back-btn" data-action="ngis-back" aria-label="Go back">' +
+          '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>' +
+          '</svg>' +
+          '<span>Back</span>' +
+        '</button>' +
+      '</div>';
+    }
+
+    function mount() {
+      recordCurrentUrl();
+      var existing = document.querySelectorAll('[data-ngis-mobile-back]');
+      if (isRootDashboard()) {
+        existing.forEach(function (el) { el.remove(); });
+        return;
+      }
+
+      // Check for a visible hero-body (works regardless of which hero.js rendered it)
+      var heroBody = document.querySelector('.hero-body');
+      var heroBodyVisible = heroBody && window.getComputedStyle(heroBody).display !== 'none';
+      if (heroBodyVisible) {
+        document.querySelectorAll('[data-ngis-mobile-back="auto"]').forEach(function (el) { el.remove(); });
+        if (!heroBody.querySelector('[data-ngis-mobile-back="hero"]')) {
+          var heroTarget = heroBody.querySelector('.hero-text') || heroBody;
+          var heroWrap = createBackWrapHtml('in-hero').replace('data-ngis-mobile-back="auto"', 'data-ngis-mobile-back="hero"');
+          var beforeEl = heroTarget.querySelector('.hero-date, .hero-title');
+          if (beforeEl) beforeEl.insertAdjacentHTML('beforebegin', heroWrap);
+          else heroTarget.insertAdjacentHTML('afterbegin', heroWrap);
+        }
+        return;
+      }
+
+      document.querySelectorAll('[data-ngis-mobile-back="hero"]').forEach(function (el) { el.remove(); });
+      if (document.querySelector('[data-ngis-mobile-back="auto"]')) return;
+
+      var compactHead = document.querySelector('.ngis-compact-header');
+      if (compactHead) {
+        compactHead.insertAdjacentHTML('afterbegin', createBackWrapHtml(''));
+        return;
+      }
+
+      var mainEl = document.querySelector('main.main, .main, main');
+      if (!mainEl) return;
+
+      var pageContainer = mainEl.querySelector('.page, .subpage-container, .workspace-container, .page-container');
+      if (pageContainer) {
+        pageContainer.insertAdjacentHTML('afterbegin', createBackWrapHtml(''));
+      } else {
+        var heroEl = mainEl.querySelector('#heroBanner, header.hero');
+        if (heroEl && heroEl.nextElementSibling) {
+          heroEl.insertAdjacentHTML('afterend', createBackWrapHtml('is-floating-top'));
+        } else {
+          mainEl.insertAdjacentHTML('afterbegin', createBackWrapHtml('is-floating-top'));
+        }
+      }
+    }
+
+    if (!document.__ngisBackNavBound) {
+      document.__ngisBackNavBound = true;
+      document.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('[data-action="ngis-back"]') : null;
+        if (!btn) return;
+        e.preventDefault();
+        goBack();
+      });
+    }
+
+    return { mount: mount, goBack: goBack, resolveTargetUrl: resolveTargetUrl, isRootDashboard: isRootDashboard };
+  })();
+
+  window.NGISBackNav = NGISBackNav;
+
+  function onLayoutReadyAndNav() {
     normalizeUXWritingAndStates();
+    NGISBackNav.mount();
   }
-  window.setTimeout(normalizeUXWritingAndStates, 500);
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', onLayoutReadyAndNav);
+  } else {
+    onLayoutReadyAndNav();
+  }
+  document.addEventListener('ngis:page-ready', onLayoutReadyAndNav);
+  document.addEventListener('ngis:navigated', function () {
+    window.setTimeout(onLayoutReadyAndNav, 40);
+  });
+  window.setTimeout(onLayoutReadyAndNav, 500);
 })(window, document);
 

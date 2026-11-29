@@ -21,7 +21,6 @@ pages = [
     '/pages/principal/principal-classes.html',
     '/pages/principal/principal-departments.html',
     '/pages/principal/principal-timetables.html',
-    '/pages/principal/principal-attendance.html',
     '/pages/principal/principal-services.html',
     '/pages/principal/principal-lost-found.html',
     '/pages/principal/principal-teacher-profiles.html',
@@ -92,23 +91,15 @@ res_conflict = client.post('/api/timetables/slot', json={
 })
 test("POST /api/timetables/slot conflict caught (Room double-booked)", res_conflict.status_code == 409)
 
-# 6. Attendance API (Attendance Oversight & Corrections)
+# 6. Retired Attendance API Verification (410 RESOURCE_RETIRED)
 res_att = client.get('/api/attendance?classId=all')
-test("GET /api/attendance?classId=all returns student records", res_att.status_code == 200 and len(res_att.json.get('data', [])) >= 27)
+test("GET /api/attendance returns 410 RESOURCE_RETIRED", res_att.status_code == 410)
 
-res_corr_fail = client.post('/api/principal/attendance/correct', json={
-    'studentId': '2026-STD-0142',
-    'reason': ''
-})
-test("POST /api/principal/attendance/correct rejects empty reason", res_corr_fail.status_code == 400)
+res_corr_ret = client.post('/api/principal/attendance/correct', json={'studentId': '2026-STD-0142', 'reason': 'check'})
+test("POST /api/principal/attendance/correct returns 410 RESOURCE_RETIRED", res_corr_ret.status_code == 410)
 
-res_corr_ok = client.post('/api/principal/attendance/correct', json={
-    'studentId': '2026-STD-0142',
-    'date': '2026-11-03',
-    'newStatus': 'excused',
-    'reason': 'Medical certification verified by Principal'
-})
-test("POST /api/principal/attendance/correct updates status with written reason", res_corr_ok.status_code == 200)
+res_page_ret = client.get('/pages/principal/principal-attendance.html')
+test("GET /pages/principal/principal-attendance.html returns 404", res_page_ret.status_code == 404)
 
 # 7. Service Requests API (Student Service Hub)
 res_sr = client.get('/api/service-requests')

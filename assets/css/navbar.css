@@ -198,15 +198,7 @@ main.main:has(.hero) {
   }
 }
 
-/* Subpage Card Overlap Preservation — Clean overlap onto green hero banner */
-.main > #heroBanner + .subpage-container,
-.main > .hero + .subpage-container,
-.main > #heroBanner + div.subpage-container,
-.main > .hero + div.subpage-container,
-.main > #heroBanner + .cal-workspace,
-.main > .hero + .cal-workspace,
-.main > #heroBanner + #annPortal,
-.main > .hero + #annPortal,
+/* Subpage Card Overlap Preservation — Clean overlap ONLY when hero actually has body/strip */
 .main > #heroBanner:has(.hero-body) + .subpage-container,
 .main > .hero:has(.hero-body) + .subpage-container,
 .main > #heroBanner:has(.hero-body) + .cal-workspace,
@@ -230,6 +222,10 @@ main.main:has(.hero) {
   position: relative !important;
   z-index: 20 !important;
 }
+.main > #heroBanner:has(.hero-body) .hero-body,
+.main > .hero:has(.hero-body) .hero-body {
+  padding-bottom: 64px !important;
+}
 @media (max-width: 768px) {
   .hero:has(.hero-strip),
   .hero.hero-subpage-strip {
@@ -237,14 +233,10 @@ main.main:has(.hero) {
     min-height: 90px !important;
     max-height: 90px !important;
   }
-  .main > #heroBanner + .subpage-container,
-  .main > .hero + .subpage-container,
-  .main > #heroBanner + div.subpage-container,
-  .main > .hero + div.subpage-container,
-  .main > #heroBanner + .cal-workspace,
-  .main > .hero + .cal-workspace,
-  .main > #heroBanner + #annPortal,
-  .main > .hero + #annPortal,
+  .main > #heroBanner:has(.hero-body) .hero-body,
+  .main > .hero:has(.hero-body) .hero-body {
+    padding-bottom: 52px !important;
+  }
   .main > #heroBanner:has(.hero-body) + .subpage-container,
   .main > .hero:has(.hero-body) + .subpage-container,
   .main > #heroBanner:has(.hero-body) + .cal-workspace,
@@ -508,7 +500,11 @@ input[type="search"].ngis-nav-search-input {
   width: 14px !important;
   height: 14px !important;
   display: block !important;
-  fill: currentColor !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 1.5 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
 }
 
 /* ── 4. Right Controls Group ───────────────────────────────────────────────── */

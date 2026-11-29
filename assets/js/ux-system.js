@@ -312,7 +312,7 @@
       return confirmDialog({
         title: "Delete " + name + "?",
         description: "This will remove the student portal account and revoke their campus credentials. Historical academic transcript records will be preserved in the archive under Registrar oversight.",
-        consequence: "Student " + name + " will immediately lose access to attendance, coursework, and grades.",
+        consequence: "Student " + name + " will immediately lose access to coursework and grade portals.",
         confirmLabel: "Delete Student",
         cancelLabel: "Keep Student",
         isDestructive: true,
@@ -708,7 +708,11 @@
       if (!list.length) {
         container.innerHTML =
           '<div style="text-align:center;padding:48px 24px;color:var(--muted);">' +
-            '<div style="font-size:32px;margin-bottom:8px;">🔔</div>' +
+            '<div style="margin-bottom:10px;display:inline-flex;align-items:center;justify-content:center;color:#64746A;">' +
+              ((window.NGIS && typeof window.NGIS.icon === "function")
+                ? window.NGIS.icon("bell", 28)
+                : '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>') +
+            '</div>' +
             '<div style="font-size:15px;font-weight:500;color:var(--text, #1e293b);">No notifications in this view</div>' +
             '<div style="font-size:13px;margin-top:4px;">You are fully caught up with your academic updates.</div>' +
           '</div>';
@@ -960,13 +964,103 @@
   var nativeConfirm = window.confirm;
   window.ngisConfirm = confirmDialog;
 
-  // Global sanitization: remove unnecessary title attributes & tooltips
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () {
-      stripUnnecessaryTooltips();
+  // Global sanitization, form required/optional rules & unsaved-changes tracking
+  var dirtyFlag = false;
+  function isSearchOrFilterControl(el) {
+    if (!el) return true;
+    if (el.type === "search" || el.type === "checkbox" || el.type === "radio" || el.type === "hidden") return true;
+    var hay = ((el.id || "") + " " + (el.name || "") + " " + (el.className || "")).toLowerCase();
+    return /search|filter|sort|cohort|query|limit|page/.test(hay);
+  }
+  function bindDirtyTracking() {
+    if (bindDirtyTracking._bound) return;
+    bindDirtyTracking._bound = true;
+    document.addEventListener("input", function (e) {
+      var t = e.target;
+      if (!t || !t.closest || !t.closest("main, .main, .modal, form")) return;
+      if (isSearchOrFilterControl(t)) return;
+      if (t.matches("input, textarea, select, [contenteditable='true']")) dirtyFlag = true;
     });
-  } else {
+    document.addEventListener("change", function (e) {
+      var t = e.target;
+      if (!t || !t.closest || !t.closest("main, .main, .modal, form")) return;
+      if (isSearchOrFilterControl(t)) return;
+      if (t.matches("input, textarea, select")) dirtyFlag = true;
+    });
+    document.addEventListener("submit", function () {
+      dirtyFlag = false;
+    });
+    document.addEventListener("ngis:page-ready", function () {
+      dirtyFlag = false;
+      enhanceForms(document);
+    });
+    if (window.NGISRouter && typeof window.NGISRouter.registerUnsavedGuard === "function") {
+      window.NGISRouter.registerUnsavedGuard(function () { return dirtyFlag; });
+    }
+  }
+
+  function enhanceForms(root) {
+    root = root || document;
+    if (!root.querySelectorAll) return;
+    root.querySelectorAll("form").forEach(function (form) {
+      if (form.dataset.ngisFormEnhanced === "1") return;
+      var hay = ((form.id || "") + " " + (form.className || "")).toLowerCase();
+      if (/search|filter/.test(hay) || form.getAttribute("role") === "search") return;
+
+      var controls = Array.prototype.filter.call(
+        form.querySelectorAll("input:not([type='hidden']):not([type='submit']):not([type='button']), select, textarea"),
+        function (el) { return !isSearchOrFilterControl(el); }
+      );
+      if (controls.length < 2) return;
+      form.dataset.ngisFormEnhanced = "1";
+
+      var reqCount = controls.filter(function (c) { return c.hasAttribute("required"); }).length;
+      if (reqCount >= 1 && !form.querySelector(".ngis-form-required-note")) {
+        var note = document.createElement("p");
+        note.className = "ngis-form-required-note";
+        note.textContent = "All fields are required unless marked optional.";
+        form.insertBefore(note, form.firstChild);
+      }
+
+      controls.forEach(function (ctrl) {
+        if (!ctrl.id) return;
+        var lbl = form.querySelector('label[for="' + ctrl.id + '"]');
+        if (!lbl) return;
+        if (!ctrl.hasAttribute("required")) {
+          if (!lbl.querySelector(".ngis-optional-tag") && !/\(optional\)/i.test(lbl.textContent)) {
+            var opt = document.createElement("span");
+            opt.className = "ngis-optional-tag";
+            opt.textContent = "(optional)";
+            lbl.appendChild(opt);
+          }
+        } else if (reqCount > controls.length / 2) {
+          lbl.innerHTML = lbl.innerHTML.replace(/\s*\*+\s*(?=<|$)/g, "");
+        }
+      });
+    });
+  }
+
+  function confirmDiscardChanges() {
+    return confirmDialog({
+      title: "Discard unsaved changes?",
+      description: "Your unsaved changes will be lost.",
+      confirmLabel: "Discard changes",
+      cancelLabel: "Keep editing",
+      type: "destructive",
+      isDestructive: true
+    });
+  }
+
+  function onUxBoot() {
     stripUnnecessaryTooltips();
+    enhanceForms(document);
+    bindDirtyTracking();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", onUxBoot);
+  } else {
+    onUxBoot();
   }
 
   /* ==========================================================================
@@ -1014,8 +1108,15 @@
     setFieldError: setFieldError,
     clearFieldError: clearFieldError,
 
-    // Interaction Locks
-    withSubmitLock: withSubmitLock
+    // Interaction Locks & Form Rules
+    withSubmitLock: withSubmitLock,
+    enhanceForms: enhanceForms,
+    confirmDiscardChanges: confirmDiscardChanges,
+    dirty: {
+      isDirty: function () { return dirtyFlag; },
+      markDirty: function () { dirtyFlag = true; },
+      clear: function () { dirtyFlag = false; }
+    }
   };
 
   // Expose convenient global aliases

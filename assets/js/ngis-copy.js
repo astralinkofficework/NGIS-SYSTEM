@@ -77,7 +77,7 @@
       schoolFull: "New Gateway International School",
       termPill: "Academic Year 2025–26 • School Portals",
       heroTitle: "One shared workspace for your school community",
-      heroSubtitle: "Manage attendance, grades, timetables, lessons, and school updates together in one place.",
+      heroSubtitle: "Manage grades, timetables, lessons, and school updates together in one place.",
       primaryCta: "Open Student Portal",
       secondaryCta: "Open Teacher Portal",
       directoryCta: "Browse All Pages",
@@ -88,7 +88,7 @@
       roleCards: {
         admin: { title: "Administrator", desc: "Manage user accounts, monitor timetables, and configure campus navigation." },
         principal: { title: "Principal", desc: "Build master class timetables, review schedules, and approve term reports." },
-        teacher: { title: "Teacher", desc: "Record daily attendance, post coursework, and enter student grades." },
+        teacher: { title: "Teacher", desc: "Manage class rosters, post coursework, and enter student grades." },
         student: { title: "Student", desc: "View class schedules, check homework deadlines, and track grades." }
       }
     },
@@ -205,8 +205,6 @@
 
     teacher: {
       dashboardTitle: "Faculty Workspace",
-      attendanceTitle: "Daily Attendance",
-      saveAttendanceCta: "Save Attendance Record",
       gradebookTitle: "Gradebook & Assessment",
       saveGradesCta: "Save Grades",
       lessonPlansTitle: "Lesson Plans & Curriculum",
@@ -220,8 +218,7 @@
       assignmentsTitle: "My Homework & Assignments",
       submitAssignmentCta: "Submit Assignment",
       gradesTitle: "My Academic Progress",
-      timetableTitle: "My Weekly Schedule",
-      attendanceTitle: "My Attendance Record"
+      timetableTitle: "My Weekly Schedule"
     },
 
     status: {

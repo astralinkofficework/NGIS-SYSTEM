@@ -757,13 +757,9 @@ button.btn-success:active {
   transform: scale(0.98) !important;
 }
 
-/* Utility & Controls (Minimal Neutral Solid — pagination / search / filter / controls) */
+/* Utility & Controls (Minimal Neutral Solid — search / filter / controls) */
 .btn-utility,
-button.btn-utility,
-.ngis-pag-btn,
-.nb-page-btn:not(.current),
-.lf-page-btn:not(.active),
-.ngx-page-btn:not(.active) {
+button.btn-utility {
   background: #F4F7F5 !important;
   background-color: #F4F7F5 !important;
   color: #29352E !important;
@@ -774,11 +770,7 @@ button.btn-utility,
   transition: background-color 175ms cubic-bezier(0.22, 1, 0.36, 1), border-color 175ms cubic-bezier(0.22, 1, 0.36, 1), color 175ms cubic-bezier(0.22, 1, 0.36, 1), transform 175ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 .btn-utility:hover,
-button.btn-utility:hover,
-.ngis-pag-btn:hover:not(:disabled),
-.nb-page-btn:hover:not(:disabled):not(.current),
-.lf-page-btn:hover:not(:disabled):not(.active),
-.ngx-page-btn:hover:not(:disabled):not(.active) {
+button.btn-utility:hover {
   background: #E8EFEA !important;
   background-color: #E8EFEA !important;
   border-color: #C6D5CA !important;
@@ -786,15 +778,77 @@ button.btn-utility:hover,
   transform: translateY(-1px) scale(1.01) !important;
 }
 .btn-utility:active,
-button.btn-utility:active,
-.ngis-pag-btn:active:not(:disabled),
-.nb-page-btn:active:not(:disabled) {
+button.btn-utility:active {
   background: #DCE7DF !important;
   background-color: #DCE7DF !important;
   transform: scale(0.98) !important;
 }
 
-/* Active Pagination Controls State */
+/* ── Canonical Pagination Design (Telegram-style gray pills, green active) ──
+   Applied via shared classes from assets/js/ngis-pagination.js (auto-normalizer
+   tags legacy hand-rolled pagination with .ngis-pag-* classes on every page). */
+.ngis-pagination-wrapper {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+}
+.ngis-pagination-summary {
+  font-size: 12px !important;
+  color: #64746A !important;
+  font-weight: 400 !important;
+}
+.ngis-pagination-controls {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  flex-wrap: wrap !important;
+}
+.ngis-pag-btn,
+.nb-page-btn:not(.current),
+.lf-page-btn:not(.active),
+.ngx-page-btn:not(.active) {
+  appearance: none !important;
+  background: #F7F9F7 !important;
+  background-color: #F7F9F7 !important;
+  color: #29352E !important;
+  border: none !important;
+  border-radius: 8px !important;
+  min-height: 32px !important;
+  padding: 6px 12px !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+  transition: background-color 150ms ease !important;
+}
+.ngis-pag-number {
+  min-width: 32px !important;
+  padding: 6px 8px !important;
+}
+.ngis-pag-btn:hover:not(:disabled):not(.is-active):not(.current):not(.active),
+.nb-page-btn:hover:not(:disabled):not(.current),
+.lf-page-btn:hover:not(:disabled):not(.active),
+.ngx-page-btn:hover:not(:disabled):not(.active) {
+  background: #EFF3F0 !important;
+  background-color: #EFF3F0 !important;
+  color: #29352E !important;
+  transform: none !important;
+}
+.ngis-pag-btn:active:not(:disabled) {
+  background: #E4ECE6 !important;
+  background-color: #E4ECE6 !important;
+  transform: none !important;
+}
+
+/* Active page: NGIS forest green square with white numeral */
+.ngis-pag-btn.is-active,
 .ngis-pag-btn.active,
 .ngis-pag-btn.current,
 .nb-page-btn.current,
@@ -804,7 +858,42 @@ button.btn-utility:active,
   background: #176B45 !important;
   background-color: #176B45 !important;
   color: #FFFFFF !important;
-  border-color: #176B45 !important;
+  border: none !important;
+  font-weight: 500 !important;
+  cursor: default !important;
+}
+
+/* Ellipsis separator */
+.ngis-pag-ellipsis {
+  min-width: 24px !important;
+  text-align: center !important;
+  color: #8FA095 !important;
+  font-size: 12.5px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Disabled Previous/Next */
+.ngis-pag-btn:disabled,
+.ngis-pag-btn.is-disabled,
+.ngis-pag-btn[aria-disabled="true"] {
+  background: #EBEFEA !important;
+  background-color: #EBEFEA !important;
+  color: #8FA095 !important;
+  cursor: not-allowed !important;
+}
+
+/* Thin outlined chevron icon inside pagination buttons */
+.ngis-pag-btn .ngis-pag-icon,
+.ngis-pag-btn svg.ngis-pag-chevron {
+  display: inline-flex !important;
+  align-items: center !important;
+  color: currentColor !important;
+}
+.ngis-pag-btn svg.ngis-pag-chevron {
+  width: 14px !important;
+  height: 14px !important;
 }
 
 /* Ghost Buttons (Minimal, unbordered text actions) */
@@ -1974,7 +2063,7 @@ html body #sidebar .nav-icon {
   transition: color 150ms ease !important;
 }
 
-/* 4. Technical SVG Icon Visibility Rules */
+/* 4. Technical SVG Icon Visibility Rules (20px thin outlined SVGs, 1.5px stroke) */
 html body .sidebar .nav-icon svg,
 html body .sidebar .nav-link-icon svg,
 html body .sidebar .nav-link svg,
@@ -1982,23 +2071,38 @@ html body .sidebar .nav-item svg,
 html body .sidebar .nav-icon-svg svg,
 html body #sidebar .nav-icon svg,
 html body #sidebar .nav-link svg {
-  width: 21px !important;
-  height: 21px !important;
+  width: 20px !important;
+  height: 20px !important;
   display: block !important;
   flex-shrink: 0 !important;
   opacity: 1 !important;
   overflow: visible !important;
-  stroke: none !important;
-  stroke-width: 0 !important;
-  fill: currentColor !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 1.5 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
 }
-html body .sidebar .nav-icon svg path,
-html body .sidebar .nav-link-icon svg path,
-html body .sidebar .nav-link svg path {
+html body .sidebar .nav-group-label .nav-group-icon svg,
+html body .sidebar .nav-group-label svg,
+html body .sidebar .nav-group-icon svg,
+html body #sidebar .nav-group-label .nav-group-icon svg,
+html body #sidebar .nav-group-icon svg {
+  width: 16px !important;
+  height: 16px !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 1.5 !important;
+}
+html body .sidebar .nav-icon svg *:not([data-icon-preserve-fill]),
+html body .sidebar .nav-link-icon svg *:not([data-icon-preserve-fill]),
+html body .sidebar .nav-link svg *:not([data-icon-preserve-fill]) {
   opacity: 1 !important;
-  stroke: none !important;
-  stroke-width: 0 !important;
-  fill: currentColor !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 1.5 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
 }
 
 /* 5. Navigation Label Typography & Truncation */
@@ -2121,7 +2225,6 @@ html body #sidebar .nav-link.nav-nested-link.active span {
 html body .sidebar .nav-link.nav-sub-link.active .nav-link-icon,
 html body #sidebar .nav-link.nav-sub-link.active .nav-link-icon {
   color: #176B45 !important;
-  fill: #176B45 !important;
 }
 
 /* 8c. Bulletproof Sidebar Interaction State Machine */
@@ -2151,7 +2254,6 @@ html body #sidebar .nav-link:not(.active):not(.nav-sub-link):not(.nav-nested-lin
 html body .sidebar .nav-subgroup:not(.expanded) > .nav-subgroup-label .nav-link-icon,
 html body #sidebar .nav-subgroup:not(.expanded) > .nav-subgroup-label .nav-link-icon {
   color: #64746A !important;
-  fill: currentColor !important;
   opacity: 1 !important;
   visibility: visible !important;
 }
@@ -2182,7 +2284,6 @@ html body #sidebar .nav-subgroup:not(.expanded) > .nav-subgroup-label:hover .nav
 html body .sidebar .nav-subgroup:not(.expanded) > .nav-subgroup-label:hover .ngl-subchevron,
 html body #sidebar .nav-subgroup:not(.expanded) > .nav-subgroup-label:hover .ngl-subchevron {
   color: #176B45 !important;
-  fill: currentColor !important;
 }
 
 /* ── Inactive Top-Level Links & Subgroup Labels: Mouse Down / Active ── */
@@ -2215,7 +2316,6 @@ html body .sidebar .nav-link.active:not(.nav-sub-link):not(.nav-nested-link):hov
 html body #sidebar .nav-link.active:not(.nav-sub-link):not(.nav-nested-link):hover .nav-link-icon,
 html body #sidebar .nav-link.active:not(.nav-sub-link):not(.nav-nested-link):hover .nav-icon {
   color: #FFFFFF !important;
-  fill: #FFFFFF !important;
 }
 html body .sidebar .nav-link.active:not(.nav-sub-link):not(.nav-nested-link):active,
 html body #sidebar .nav-link.active:not(.nav-sub-link):not(.nav-nested-link):active {
@@ -2266,7 +2366,7 @@ html body #sidebar .nav-link.nav-nested-link.active:hover {
   transform: translateX(2px) !important;
 }
 
-/* 9. Section Headings (17-19px icon, #64746A, uppercase) */
+/* 9. Section Headings (16px outlined icon, #64746A, uppercase) */
 html body .sidebar .nav-group-label,
 html body #sidebar .nav-group-label {
   display: flex !important;
@@ -2287,10 +2387,10 @@ html body .sidebar .nav-group-label .nav-icon,
 html body .sidebar .nav-group-label .material-symbols-outlined:first-child,
 html body .sidebar .nav-group-label svg:first-child,
 html body #sidebar .nav-group-icon {
-  font-size: 18px !important;
-  width: 18px !important;
-  height: 18px !important;
-  min-width: 18px !important;
+  font-size: 16px !important;
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -2468,7 +2568,6 @@ html body #sidebar .nav-link.nav-sub-link.active .nav-link-label {
 html body .sidebar .nav-link.nav-sub-link.active .nav-link-icon,
 html body #sidebar .nav-link.nav-sub-link.active .nav-link-icon {
   color: #176B45 !important;
-  fill: #176B45 !important;
 }
 
 /* 2nd-Level Nested Subgroup Navigation (e.g. Academic Result) */
@@ -3059,7 +3158,10 @@ html[data-theme="dark"] .ngis-sm,
 .smx-btn.primary *,
 .smx-btn-primary-add * {
   color: #FFFFFF !important;
-  fill: #FFFFFF !important;
+}
+.smx-btn.primary svg:not([data-icon-preserve-fill]),
+.smx-btn-primary-add svg:not([data-icon-preserve-fill]) {
+  fill: none !important;
   stroke: #FFFFFF !important;
 }
 .smx-btn.danger {
@@ -3312,9 +3414,6 @@ body.smx-users-page .ngis-sm .smx-table tbody td {
 .smx-amend-old { color: var(--smx-muted); text-decoration: line-through; font-size: 11px; }
 .smx-amend-new { color: var(--smx-primary); font-size: 11.5px; font-weight: 500; }
 .smx-amend-new .smx-icon { font-size: 13px; }
-.smx-attendance { min-width: 120px; }
-.smx-attendance .value { font-size: 12px; font-weight: 500; }
-.smx-attendance .smx-bar { margin-top: 5px; }
 .smx-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; white-space: nowrap; }
 .smx-empty { padding: 36px 16px !important; text-align: center; color: var(--smx-muted); font-size: 12px; }
 .smx-table-foot {
@@ -3420,9 +3519,49 @@ dialog::backdrop {
   -webkit-backdrop-filter: blur(10px) !important;
 }
 
-.hidden,
+.hidden:not(.sm\:block):not(.md\:block):not(.lg\:block):not(.xl\:block):not(.sm\:flex):not(.md\:flex):not(.lg\:flex):not(.xl\:flex):not(.sm\:inline-flex):not(.md\:inline-flex):not(.lg\:inline-flex):not(.xl\:inline-flex):not(.sm\:grid):not(.md\:grid):not(.lg\:grid):not(.xl\:grid),
 [hidden] {
   display: none !important;
+}
+@media (max-width: 639px) {
+  .hidden.sm\:block, .hidden.sm\:flex, .hidden.sm\:inline-flex, .hidden.sm\:grid { display: none !important; }
+}
+@media (min-width: 640px) {
+  .hidden.sm\:block { display: block !important; }
+  .hidden.sm\:flex { display: flex !important; }
+  .hidden.sm\:inline-flex { display: inline-flex !important; }
+  .hidden.sm\:grid { display: grid !important; }
+  .sm\:hidden { display: none !important; }
+}
+@media (max-width: 767px) {
+  .hidden.md\:block, .hidden.md\:flex, .hidden.md\:inline-flex, .hidden.md\:grid { display: none !important; }
+}
+@media (min-width: 768px) {
+  .hidden.md\:block { display: block !important; }
+  .hidden.md\:flex { display: flex !important; }
+  .hidden.md\:inline-flex { display: inline-flex !important; }
+  .hidden.md\:grid { display: grid !important; }
+  .md\:hidden { display: none !important; }
+}
+@media (max-width: 1023px) {
+  .hidden.lg\:block, .hidden.lg\:flex, .hidden.lg\:inline-flex, .hidden.lg\:grid { display: none !important; }
+}
+@media (min-width: 1024px) {
+  .hidden.lg\:block { display: block !important; }
+  .hidden.lg\:flex { display: flex !important; }
+  .hidden.lg\:inline-flex { display: inline-flex !important; }
+  .hidden.lg\:grid { display: grid !important; }
+  .lg\:hidden { display: none !important; }
+}
+@media (max-width: 1279px) {
+  .hidden.xl\:block, .hidden.xl\:flex, .hidden.xl\:inline-flex, .hidden.xl\:grid { display: none !important; }
+}
+@media (min-width: 1280px) {
+  .hidden.xl\:block { display: block !important; }
+  .hidden.xl\:flex { display: flex !important; }
+  .hidden.xl\:inline-flex { display: inline-flex !important; }
+  .hidden.xl\:grid { display: grid !important; }
+  .xl\:hidden { display: none !important; }
 }
 
 .smx-modal-backdrop.hidden,
@@ -5532,4 +5671,112 @@ select.ngis-select {
   width: 48px;
   height: 48px;
 }
+
+/* ── 13. Global UI/UX Standardization (8 Core Principles) ── */
+
+/* Rule 4: Complete Interactive States across all buttons & controls */
+:is(.btn, .ngis-btn, .ngis-btn-primary, .ngis-btn-secondary, .ngis-btn-ghost, .ngis-btn-danger, .dna-btn) {
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease, opacity 0.15s ease;
+}
+:is(.btn, .ngis-btn, .ngis-btn-primary, .ngis-btn-secondary, .ngis-btn-ghost, .ngis-btn-danger, .dna-btn):not(:disabled):not([aria-disabled="true"]):active {
+  transform: scale(0.98);
+}
+:is(.btn, .ngis-btn, .ngis-btn-primary, .ngis-btn-secondary, .ngis-btn-ghost, .ngis-btn-danger, .dna-btn):focus-visible {
+  outline: 2px solid #176B45;
+  outline-offset: 2px;
+}
+:is(.btn, .ngis-btn, .ngis-btn-primary, .ngis-btn-secondary, .ngis-btn-ghost, .ngis-btn-danger, .dna-btn).is-loading,
+:is(.btn, .ngis-btn, .ngis-btn-primary, .ngis-btn-secondary, .ngis-btn-ghost, .ngis-btn-danger, .dna-btn)[aria-busy="true"] {
+  opacity: 0.72;
+  cursor: progress !important;
+  pointer-events: none;
+}
+
+/* Rule 7: Consistent Equal-Width Segmented Controls & Filter Switchers */
+.ngis-segmented,
+.segmented-control,
+.ngis-notif-tabs,
+[role="tablist"].segmented {
+  display: inline-flex !important;
+  align-items: center !important;
+  background: #F7F9F7 !important;
+  border: 1px solid #E1E9E3 !important;
+  border-radius: 10px !important;
+  padding: 3px !important;
+  gap: 3px !important;
+  box-sizing: border-box !important;
+}
+.ngis-segmented > :is(button, a, [role="tab"]),
+.segmented-control > :is(button, a, [role="tab"]),
+.ngis-notif-tabs > :is(button, a, [role="tab"]),
+[role="tablist"].segmented > :is(button, a, [role="tab"]) {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  height: 36px !important;
+  padding: 0 12px !important;
+  border-radius: 8px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: #64746A !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.ngis-segmented > :is(button, a, [role="tab"]):hover:not(.active):not([aria-selected="true"]),
+.segmented-control > :is(button, a, [role="tab"]):hover:not(.active):not([aria-selected="true"]),
+.ngis-notif-tabs > :is(button, a, [role="tab"]):hover:not(.active):not([aria-selected="true"]) {
+  color: #29352E !important;
+  background: rgba(23, 107, 69, 0.06) !important;
+}
+.ngis-segmented > :is(.active, [aria-selected="true"]),
+.segmented-control > :is(.active, [aria-selected="true"]),
+.ngis-notif-tabs > :is(.active, [aria-selected="true"]),
+[role="tablist"].segmented > :is(.active, [aria-selected="true"]) {
+  background: #176B45 !important;
+  color: #FFFFFF !important;
+  border-color: #176B45 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08) !important;
+}
+@media (max-width: 480px) {
+  .ngis-segmented,
+  .segmented-control {
+    width: 100% !important;
+  }
+}
+
+/* Rule 8: Clear Form Required / Optional Guidance & Validation Alignment */
+.ngis-form-required-note {
+  font-size: 12px;
+  font-weight: 400;
+  color: #64746A;
+  margin: 0 0 14px;
+  line-height: 1.4;
+}
+.ngis-optional-tag {
+  font-size: 11px;
+  font-weight: 400;
+  color: #64746A;
+  margin-left: 4px;
+}
+.ngis-input-error {
+  border-color: #DC2626 !important;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.12) !important;
+}
+.ngis-inline-error {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: #DC2626;
+  margin-top: 5px;
+  line-height: 1.35;
+}
+
 

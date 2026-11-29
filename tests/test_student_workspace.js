@@ -18,7 +18,7 @@ const ROOT = path.resolve(__dirname, '..');
 const JS = fs.readFileSync(path.join(ROOT, 'assets/js/ngis-student-workspace.js'), 'utf8');
 const CSS = fs.readFileSync(path.join(ROOT, 'assets/css/design-system.css'), 'utf8');
 const VERIFY_PAGE = fs.readFileSync(path.join(ROOT, 'pages/admin/admin-student-verify.html'), 'utf8');
-const ABSENCE_PAGE = fs.readFileSync(path.join(ROOT, 'pages/admin/admin-absence-stats.html'), 'utf8');
+const ABSENCE_EXISTS = fs.existsSync(path.join(ROOT, 'pages/admin/admin-absence-stats.html'));
 let failures = 0;
 
 function assert(cond, label) {
@@ -167,20 +167,18 @@ function flush() { return new Promise(resolve => setTimeout(resolve, 0)); }
 async function main() {
   console.log('Static page + design-system wiring');
   {
+    assert(!ABSENCE_EXISTS, 'admin-absence-stats.html is permanently removed');
     assert(VERIFY_PAGE.includes('ngis-student-workspace.js?v=1.1'), 'verify page loads the NGIS renderer');
-    assert(ABSENCE_PAGE.includes('ngis-student-workspace.js?v=1.1'), 'absence page loads the NGIS renderer');
     assert(VERIFY_PAGE.indexOf('student-management.js') < VERIFY_PAGE.indexOf('ngis-student-workspace.js'),
            'verify renderer overrides the legacy controller');
-    assert(ABSENCE_PAGE.indexOf('student-management.js') < ABSENCE_PAGE.indexOf('ngis-student-workspace.js'),
-           'absence renderer overrides the legacy controller');
-    assert(VERIFY_PAGE.includes('design-system.css?v=1.4') && ABSENCE_PAGE.includes('design-system.css?v=1.4'),
+    assert(VERIFY_PAGE.includes('design-system.css?v=1.5'),
            'scoped stylesheet is cache-busted');
-    assert(VERIFY_PAGE.includes('smx-appbar') && ABSENCE_PAGE.includes('smx-appbar'),
+    assert(VERIFY_PAGE.includes('smx-appbar'),
            'mobile appbar uses the NGIS surface rule');
-    assert(VERIFY_PAGE.includes('flex smx-page') && ABSENCE_PAGE.includes('flex smx-page'),
-           'both pages scope the responsive shell containment');
-    assert(VERIFY_PAGE.includes('initVerify(') && ABSENCE_PAGE.includes('initAbsenceStats('),
-           'page shells still call the expected controllers');
+    assert(VERIFY_PAGE.includes('flex smx-page'),
+           'verify page scopes the responsive shell containment');
+    assert(VERIFY_PAGE.includes('initVerify('),
+           'page shell still calls the expected controller');
     assert(CSS.split('{').length === CSS.split('}').length, 'design-system.css braces are balanced');
     const scoped = CSS.slice(CSS.indexOf('STUDENT MANAGEMENT EXECUTIVE WORKSPACE'));
     assert(scoped.includes('.ngis-sm') && scoped.includes('.smx-kpi-grid') &&
@@ -214,7 +212,7 @@ async function main() {
     const h = ctx.root.innerHTML;
     assert(h.includes('data-renderer="ngis-sm"') && h.includes('class="ngis-sm"'),
            'token-scoped NGIS wrapper is rendered');
-    assert(h.includes('Verify Student Profile Updates'), 'executive H1 is present');
+    assert(h.includes('Pending Verification'), 'KPI cards are present');
     assert(h.includes('smx-kpi-grid'), 'KPI strip is present');
     assert((h.match(/class="smx-kpi"/g) || []).length === 4, 'exactly 4 KPI tiles');
     assert(h.includes('Clearance Ledger') && h.includes('class="smx-table"'),
@@ -223,7 +221,7 @@ async function main() {
            'tabs, filter toolbar and pagination are present');
     assert(h.includes('Nrinphouneta Hok') && h.includes('Sophea Chan'),
            'live API rows are rendered');
-    assert(h.includes('Export CSV') && h.includes('AY 2026'), 'header actions are present');
+    assert(h.includes('Export CSV') && h.includes('Approve Selected'), 'header actions are present');
     assert(!h.includes('undefined') && !h.includes('NaN'), 'no undefined / NaN output');
     assert(!/class="[^"]*\b(bg-|text-slate|shadow-)/.test(h), 'no legacy Tailwind surface classes');
   }
@@ -262,56 +260,10 @@ async function main() {
            'interactions produce no undefined / NaN output');
   }
 
-  console.log('\nAbsence Statistics & Attendance Risk Register render');
+  console.log('\nRetired absence stats guard');
   {
     const ctx = makeContext();
-    ctx.sandbox.STUDENT_MGMT.initAbsenceStats('studentMgmtRoot', 'admin');
-    await flush();
-    const h = ctx.root.innerHTML;
-    assert(h.includes('data-renderer="ngis-sm"') && h.includes('class="ngis-sm"'),
-           'token-scoped NGIS wrapper is rendered');
-    assert(h.includes('Absence Statistics &amp; Attendance Risk Register'), 'executive H1 is present');
-    assert(h.includes('smx-kpi-grid') && (h.match(/class="smx-kpi"/g) || []).length === 4,
-           'four derived KPI tiles are present');
-    assert(h.includes('Overall Attendance Rate') && h.includes('Chronic Absenteeism Flag'),
-           'reference KPI labels are preserved');
-    assert(h.includes('smx-bento') && h.includes('Attendance Distribution by Cohort') &&
-           h.includes('Absence Classification'), 'bento analytics split is present');
-    assert(h.includes('Attendance Risk Register') && h.includes('class="smx-table"'),
-           'dense risk register is present');
-    assert(h.includes('Nrinphouneta Hok') && h.includes('Critical (&gt;5 Days)'),
-           'live risk rows and badges are rendered');
-    assert(h.includes('smx-bar') && h.includes('smx-badge'), 'bars and status badges are present');
-    assert(h.includes('smx-pager') && h.includes('Notify Selected'), 'pagination and notice workflow are present');
-    assert(!h.includes('undefined') && !h.includes('NaN'), 'no undefined / NaN output');
-    assert(!/class="[^"]*\b(bg-|text-slate|shadow-)/.test(h), 'no legacy Tailwind surface classes');
-  }
-
-  console.log('\nAbsence interactions');
-  {
-    const ctx = makeContext();
-    ctx.sandbox.STUDENT_MGMT.initAbsenceStats('studentMgmtRoot', 'admin');
-    await flush();
-
-    fire(ctx.root, 'input', { target: { id: 'smxSearch', value: 'Sophea' } });
-    assert(ctx.root.innerHTML.includes('Sophea Chan') && !ctx.root.innerHTML.includes('Nrinphouneta Hok'),
-           'search filters the risk register');
-
-    fire(ctx.root, 'click', { target: targetNode({ 'data-tab': 'critical' }) });
-    assert(ctx.root.innerHTML.includes('smx-tab active'), 'risk tab re-renders active state');
-
-    fire(ctx.root, 'click', { target: targetNode({ 'data-act': 'log', 'data-id': 'STD-001' }) });
-    const modal = ctx.created.find(el => String(el.className).includes('smx-modal-backdrop'));
-    assert(modal && modal.innerHTML.includes('Absence Log') && modal.innerHTML.includes('Recorded absence events'),
-           'absence log modal is complete');
-
-    fire(ctx.root, 'click', { target: targetNode({ 'data-act': 'notify', 'data-id': 'STD-001' }) });
-    await flush();
-    assert(ctx.posts.some(p => p.url.indexOf('/notify') !== -1 && p.body.studentIds.length === 1),
-           'guardian notice posts to the live notify endpoint');
-    assert(ctx.root.innerHTML.includes('Dispatched'), 'notice status updates after dispatch');
-    assert(!ctx.root.innerHTML.includes('undefined') && !ctx.root.innerHTML.includes('NaN'),
-           'interactions produce no undefined / NaN output');
+    assert(typeof ctx.sandbox.STUDENT_MGMT.initAbsenceStats === 'undefined', 'initAbsenceStats is permanently removed');
   }
 
   console.log(failures ? `\n${failures} check(s) FAILED` : '\nAll workspace checks passed.');

@@ -89,9 +89,9 @@ body {
 }
 
 
-/* Hero Banner: hide description subtitle */
+/* Hero Banner: responsive spacing for description subtitle */
 .hero-greeting {
-  display: none !important;
+  max-width: 72ch;
 }
 
 /* Department Tab Switcher */
@@ -186,18 +186,19 @@ body {
          ════════════════════════════════════════════════════════ -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="hubCardsGrid" aria-label="Department hub modules">
 
-      <!-- ① ATTENDANCE -->
-      <a class="hub-card group bg-white dark:bg-black border border-[#E1E9E3] dark:border-[#29352E] rounded-2xl p-5 sm:p-6 shadow-xs transition-all duration-200 flex flex-col justify-between cursor-pointer" id="cardAttendance" href="../student/student-notebook.html" aria-label="Attendance">
+      <!-- ① ANNOUNCEMENTS & NOTICES -->
+      <a class="hub-card group bg-white dark:bg-black border border-[#E1E9E3] dark:border-[#29352E] rounded-2xl p-5 sm:p-6 shadow-xs transition-all duration-200 flex flex-col justify-between cursor-pointer" id="cardAnnouncements" href="announcements.html" aria-label="Announcements">
         <div>
           <div class="flex items-center justify-between gap-3 mb-4">
             <div class="w-8 h-8 flex items-center justify-center shrink-0">
-              <img src="../../assets/images/icons-3d/fingerprint.png" width="28" height="28" class="ngis-3d-icon" alt="Attendance" style="background: transparent !important;" loading="lazy">
+              <img src="../../assets/images/icons-3d/megaphone.png" width="28" height="28" class="ngis-3d-icon" alt="Announcements" style="background: transparent !important;" loading="lazy">
             </div>
+            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700" id="badgeAnnouncements">Department Notices</span>
           </div>
-          <h2 class="text-base sm:text-[17px] font-medium text-[#29352E] dark:text-white dark: transition-colors">Attendance</h2>
+          <h2 class="text-base sm:text-[17px] font-medium text-[#29352E] dark:text-white dark: transition-colors">Announcements</h2>
         </div>
         <div class="pt-3.5 mt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
-          <span class="text-[#64746A] dark:text-[#8FA095] dark: font-medium transition-colors">View attendance history</span>
+          <span class="text-[#64746A] dark:text-[#8FA095] dark: font-medium transition-colors">View department notices</span>
           <span data-ngis-icon="chevronRight" class="text-[13px] text-slate-400 transition-all"></span>
         </div>
       </a>
@@ -303,8 +304,6 @@ body {
       desc: '',
       courseName: 'English Literature',
       courseMeta: 'Instructor: Ms. Rin Lina · Room 201 · 5 periods/week',
-      badgeAtt: '98% Present',
-      descAtt: '98% term attendance average across literature and language seminars.',
       badgeRep: '4 Reports',
       descRep: 'Reading comprehension, essay drafting, and oral presentation rubrics.',
       badgeLes: '48 Files',
@@ -324,8 +323,6 @@ body {
       desc: '',
       courseName: 'Khmer Studies & Literature',
       courseMeta: 'Instructor: Mr. Chhem Sokha · Room 105 · 5 periods/week',
-      badgeAtt: '95% Present',
-      descAtt: '95% term attendance with active participation in national literature days.',
       badgeRep: '2 Reports',
       descRep: 'Grammar analysis, essay composition, and term transcript summaries.',
       badgeLes: '29 Files',
@@ -345,8 +342,6 @@ body {
       desc: '',
       courseName: 'Chinese Language & Culture',
       courseMeta: 'Instructor: Prof. Lin Wei · Room 208 · 3 periods/week',
-      badgeAtt: '97% Present',
-      descAtt: '97% term attendance with active conversational dialogue marks.',
       badgeRep: '3 Reports',
       descRep: 'HSK mock score reports, oral interview notes, and character quizzes.',
       badgeLes: '22 Files',
@@ -366,8 +361,6 @@ body {
       desc: '',
       courseName: 'Physics & Laboratory Science',
       courseMeta: 'Instructor: Dr. Pov Sophea · Science Lab 1 · 6 periods/week',
-      badgeAtt: '96% Present',
-      descAtt: 'Senior secondary STEM attendance · 2 excused lab absences recorded.',
       badgeRep: '3 Reports',
       descRep: 'Quarterly physics, chemistry, and biology progress evaluations.',
       badgeLes: '34 Files',
@@ -387,8 +380,6 @@ body {
       desc: '',
       courseName: 'Advanced Mathematics',
       courseMeta: 'Instructor: Dr. Sreymom Chea · Room 485 · 4 periods/week',
-      badgeAtt: '99% Present',
-      descAtt: '99% term attendance average with zero unexcused absences.',
       badgeRep: '3 Reports',
       descRep: 'Problem set evaluations, calculus exam analytics, and olympiad rankings.',
       badgeLes: '56 Files',
@@ -408,8 +399,6 @@ body {
       desc: '',
       courseName: 'World History & Civics',
       courseMeta: 'Instructor: Mrs. Vannary Chea · Room 112 · 4 periods/week',
-      badgeAtt: '96% Present',
-      descAtt: '96% term attendance average across history and sociology seminars.',
       badgeRep: '3 Reports',
       descRep: 'Historical inquiry papers, debate rubrics, and project evaluations.',
       badgeLes: '38 Files',
@@ -456,14 +445,12 @@ body {
     if (heroBcEl) heroBcEl.textContent = d.title.replace(' Hub', '');
 
     // Update Badges
-    var bAtt = document.getElementById('badgeAttendance');
     var bRep = document.getElementById('badgeReports');
     var bLes = document.getElementById('badgeLessons');
     var bTsk = document.getElementById('badgeTasks');
     var bExm = document.getElementById('badgeExams');
     var bTmt = document.getElementById('badgeTimetable');
 
-    if (bAtt) bAtt.textContent = d.badgeAtt;
     if (bRep) bRep.textContent = d.badgeRep;
     if (bLes) bLes.textContent = d.badgeLes;
     if (bTsk) bTsk.textContent = d.badgeTsk;
@@ -472,7 +459,7 @@ body {
 
     // Update Links with active department
     var targetParam = id;
-    var cAtt = document.getElementById('cardAttendance');
+    var cAnn = document.getElementById('cardAnnouncements');
     var cRep = document.getElementById('cardReports');
     var cLes = document.getElementById('cardLessons');
     var cTsk = document.getElementById('cardTasks');
@@ -484,21 +471,8 @@ body {
     var isPrincipalPortal = role === 'principal';
     var isStaffPortal = role === 'staff';
 
-    if (cAtt) {
-      if (isAdminPortal || isPrincipalPortal || role === 'teacher') {
-        cAtt.href = isAdminPortal ? '../admin/admin-attendance.html' : isPrincipalPortal ? '../principal/principal-attendance.html' : '../teacher/teacher-attendance.html';
-      } else if (isStaffPortal) {
-        cAtt.href = 'announcements.html?portal=staff';
-      } else {
-        cAtt.href = '../student/student-notebook.html?dept=' + encodeURIComponent(targetParam);
-        cAtt.setAttribute('aria-label', 'Student Notebook');
-        var attImg = cAtt.querySelector('img.ngis-3d-icon');
-        if (attImg) { attImg.src = '../../assets/images/icons-3d/notepad.png'; attImg.alt = 'Student Notebook'; }
-        var attTitle = cAtt.querySelector('h2');
-        if (attTitle) attTitle.textContent = 'Student Notebook';
-        var attSub = cAtt.querySelector('.border-t span');
-        if (attSub) attSub.textContent = 'Open subject notebook & files';
-      }
+    if (cAnn) {
+      cAnn.href = 'announcements.html?dept=' + encodeURIComponent(targetParam) + portalQS;
     }
     if (cRep) cRep.href = isAdminPortal ? '../admin/admin-grades.html' : isPrincipalPortal ? '../principal/principal-reports.html' : isStaffPortal ? 'news.html?portal=staff' : '../student/student-grades.html?dept=' + targetParam;
     if (cLes) cLes.href = 'lessons.html?dept=' + targetParam + portalQS;
@@ -611,7 +585,7 @@ body {
 
   var dNames = {
     english: { title: 'English Department Hub', desc: 'English literature syllabi, essay coursework submissions, IGCSE past papers, and evaluations.' },
-    khmer: { title: 'Khmer Department Hub', desc: 'Khmer literature, grammar textbooks, national examination roadmaps, and term performance reports.' },
+    khmer: { title: 'Khmer Department Hub', desc: 'Access announcements, academic reports, learning materials, assignments, examinations, and class schedules.' },
     chinese: { title: 'Chinese Department Hub', desc: 'HSK 4 & 5 preparation materials, listening laboratory drills, stroke order guides, and grades.' },
     science: { title: 'Science & STEM Department Hub', desc: 'Central access for physics, chemistry, biology laboratories, coursework materials, and evaluations.' },
     math: { title: 'Mathematics Department Hub', desc: 'Calculus, advanced trigonometry problems, mathematical formula archives, and competition resources.' },
@@ -638,8 +612,9 @@ body {
       { icon: 'emoji_events', text: 'GPA: 3.87 / 4.00' }
     ],
     role: role,
+    showHeroBody: true,
     title: curD.title,
-    greeting: ' ',
+    greeting: curD.desc,
     breadcrumbs: [
       { label: 'Departments', href: role === 'admin' || role === 'superadmin' ? '../admin/admin-departments.html' : role === 'principal' ? '../principal/principal-departments.html' : 'departments.html?portal=' + encodeURIComponent(role) },
       { label: curD.title.replace(' Hub', '') }

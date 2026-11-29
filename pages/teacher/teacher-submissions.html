@@ -94,6 +94,38 @@ tailwind.config = {
       max-width: 100% !important;
     }
   }
+
+  /* ── Evaluation workflow: row removal & panel swap animations ── */
+  tr.row-removing {
+    transition: height 0.28s ease, opacity 0.28s ease;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  tr.row-removing td {
+    transition: padding 0.28s ease, border-color 0.28s ease;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    border-top-width: 0 !important;
+    border-bottom-width: 0 !important;
+  }
+  tr.row-removing td > * {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .ngis-panel-swap {
+    animation: ngisPanelIn 0.2s ease;
+  }
+  @keyframes ngisPanelIn {
+    from { opacity: 0.35; }
+    to { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    tr.row-removing, tr.row-removing td, tr.row-removing td > *, .ngis-panel-swap {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
 </style>
 
 <!-- Enforce Light Mode (No Dark Toggle) -->
@@ -110,7 +142,9 @@ try {
 <!-- NGIS global action-icon engine -->
 <link rel="stylesheet" href="../../assets/css/action-icons.css?v=1.13.2">
 <link rel="stylesheet" href="../../assets/css/ui-cleanup.css">
+<link rel="stylesheet" href="../../assets/css/undo-toast.css">
 <script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
+<script src="../../assets/js/undo-toast.js" defer></script>
 </head>
 
 <body data-role="teacher" data-portal="teacher" data-page="submissions" class="bg-[#F7F9F7] text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-[#F7F9F7] selection:text-[#000000]">
@@ -129,7 +163,7 @@ try {
         <i class="ph-bold ph-list text-xl"></i>
       </button>
       <div class="min-w-0 truncate">
-        <h1 class="text-sm font-medium text-slate-900 leading-tight truncate">Student Work Submissions</h1>
+        <span class="text-sm font-medium text-slate-900 leading-tight truncate block">Student Work Submissions</span>
       </div>
     </div>
 
@@ -156,7 +190,7 @@ try {
     <!-- BEGIN: HeaderAndActions (Desktop Context Bar) -->
     <section class="mb-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4 no-print">
       <div>
-        <h1 class="text-2xl sm:text-3xl font-medium text-slate-900 tracking-tight hidden lg:block">Student Work Submissions</h1>
+        <h1 class="text-xl sm:text-2xl font-medium text-slate-900 tracking-tight flex items-center gap-2"><img src="../../assets/images/icons-3d/documents.png" width="28" height="28" class="ngis-3d-icon" alt="Submissions">Student Work Submissions</h1>
       </div>
 
       <!-- Quick Action Controls -->
@@ -334,8 +368,8 @@ try {
             <table class="w-full text-left text-xs border-collapse min-w-[760px]" id="submissionsTable">
               <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] font-medium tracking-wider select-none">
                 <tr class="border-b border-slate-200">
-                  <th class="w-8 px-3 py-3 border-r border-slate-200 text-center font-medium">
-                    <input id="selectAllCheckbox" onchange="toggleSelectAll(this.checked)" class="rounded border-slate-300 text-[#29352E] focus:ring-[#176B45] cursor-pointer" type="checkbox">
+                  <th class="w-8 px-3 py-3 border-r border-slate-200 text-center font-medium" aria-label="Single student selection">
+                    <span class="sr-only">Single student selection</span>
                   </th>
                   <th class="w-10 px-2.5 py-3 border-r border-slate-200 text-center font-medium">#</th>
                   <th class="px-4 py-3 border-r border-slate-200 font-medium">Student &amp; ID</th>
@@ -1243,13 +1277,27 @@ window.HERO_CONFIG = {
     }
   ];
 
-  let selectedStudentId = '2026-STD-0144'; // Sophea Chan default selected
+  let selectedStudentId = '2026-STD-0144'; // Single-selection: only a single row may be selected
   let searchQuery = '';
   let statusFilter = 'all';
   let sortBy = 'date-desc';
   let currentPage = 1;
   let rowsPerPage = 8;
-  let selectedStudentIds = new Set(['2026-STD-0144']);
+  let savingGrade = false;              // duplicate-submission guard
+  let backendAssignmentId = null;       // resolved from /api/assignments at load
+
+  // Resolve the real backend assignment record this page publishes marks to.
+  function resolveBackendAssignmentId() {
+    fetch('/api/assignments')
+      .then(res => (res.ok ? res.json() : Promise.reject(new Error('unavailable'))))
+      .then(body => {
+        const items = (body && (body.data || body)) || [];
+        if (!Array.isArray(items) || !items.length) return;
+        const match = items.find(a => /calculus|problem set/i.test(a.title || ''));
+        backendAssignmentId = (match || items[0]).id;
+      })
+      .catch(() => { backendAssignmentId = null; });
+  }
 
   function getFilteredSubmissions() {
     let result = [...submissionsData];
@@ -1327,7 +1375,7 @@ window.HERO_CONFIG = {
         const globalIdx = String(startIdx + idx + 1).padStart(2, '0');
         const isSelected = s.id === selectedStudentId;
         const rowBg = isSelected ? 'selected-row border-l-4 border-[#0F5132]' : '';
-        const isChecked = selectedStudentIds.has(s.id);
+        const isChecked = isSelected;
         const statusBadge = getStatusBadgeHTML(s.status);
 
         // Grade presentation
@@ -1487,6 +1535,9 @@ window.HERO_CONFIG = {
     const student = submissionsData.find(s => s.id === selectedStudentId);
     if (!student) return;
 
+    // Re-enable the editing interface (clearScoringDrawer disables it).
+    setDrawerActionsEnabled(true);
+
     // Header updates
     const elPill = document.getElementById('selectedStudentPill');
     if (elPill) elPill.textContent = student.name;
@@ -1546,6 +1597,42 @@ window.HERO_CONFIG = {
 
     // Calculate score
     calculateDrawerScore();
+  }
+
+  // Neutral empty state: no student selected → no stale evaluation data shown.
+  function clearScoringDrawer() {
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    set('drawerStudentName', 'No student selected');
+    set('drawerStudentMeta', 'Select a submission to begin evaluation');
+    set('drawerFileName', '—');
+    set('drawerFileMeta', '—');
+    set('drawerFeedback', '');
+    const elPill = document.getElementById('selectedStudentPill');
+    if (elPill) elPill.textContent = 'No selection';
+    const elDot = document.getElementById('drawerStatusDot');
+    if (elDot) elDot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-slate-300';
+    const elPenalty = document.getElementById('drawerPenaltyBadge');
+    if (elPenalty) { elPenalty.textContent = '—'; elPenalty.style.cssText = ''; }
+    const elScore = document.getElementById('drawerScoreInput');
+    if (elScore) elScore.value = '';
+    ['rubricCrit1', 'rubricCrit2', 'rubricCrit3'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    const elFinal = document.getElementById('drawerFinalScoreDisplay');
+    if (elFinal) elFinal.textContent = '—';
+    const elBreak = document.getElementById('drawerCalculationBreakdown');
+    if (elBreak) elBreak.innerHTML = 'Score total: — &bull; Late penalty: —';
+    setDrawerActionsEnabled(false);
+  }
+
+  function setDrawerActionsEnabled(enabled) {
+    ['rubricCrit1', 'rubricCrit2', 'rubricCrit3', 'drawerScoreInput', 'drawerFeedback'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.disabled = !enabled;
+    });
+    document.querySelectorAll('#scoringDrawer button[type="button"]').forEach(btn => {
+      // Never re-enable the publish button while a save is in flight.
+      if (savingGrade && btn.getAttribute('aria-busy') === 'true') return;
+      if (!btn.dataset.keepEnabled) btn.disabled = !enabled;
+    });
   }
 
   function calculateDrawerScore() {
@@ -1691,10 +1778,46 @@ window.HERO_CONFIG = {
     }
   };
 
-  window.selectStudent = function(id) {
+  function prefersReducedMotion() {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  // Preserve in-progress rubric/feedback edits before switching students,
+  // so unsaved evaluation work is not lost (grade/status are untouched).
+  function preserveUnsavedDraft() {
+    if (!selectedStudentId) return;
+    const student = submissionsData.find(s => s.id === selectedStudentId);
+    if (!student) return;
+    const c1 = parseFloat(document.getElementById('rubricCrit1')?.value);
+    const c2 = parseFloat(document.getElementById('rubricCrit2')?.value);
+    const c3 = parseFloat(document.getElementById('rubricCrit3')?.value);
+    const fb = document.getElementById('drawerFeedback')?.value;
+    if (!isNaN(c1)) student.rubric.c1 = c1;
+    if (!isNaN(c2)) student.rubric.c2 = c2;
+    if (!isNaN(c3)) student.rubric.c3 = c3;
+    if (fb !== undefined && fb !== null) student.feedback = fb;
+  }
+
+  window.selectStudent = function(id, opts) {
+    if (!id) return;
+    opts = opts || {};
+    const changed = id !== selectedStudentId;
+    if (changed) preserveUnsavedDraft();
     selectedStudentId = id;
     renderTable();
     updateScoringDrawer();
+    // Keep the selected row visible (e.g. after pagination/filter changes).
+    const row = document.querySelector('tr[data-student-id="' + id + '"]');
+    if (row && opts.scroll) {
+      row.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
+    }
+    // Subtle panel content transition (respects reduced-motion).
+    const drawerBody = document.getElementById('scoringDrawer');
+    if (drawerBody && changed && !prefersReducedMotion()) {
+      drawerBody.classList.remove('ngis-panel-swap');
+      void drawerBody.offsetWidth;
+      drawerBody.classList.add('ngis-panel-swap');
+    }
   };
 
   window.onRowClick = function(e, id) {
@@ -1744,25 +1867,165 @@ window.HERO_CONFIG = {
   window.saveAndPublishMark = function() {
     const student = submissionsData.find(s => s.id === selectedStudentId);
     if (!student) return;
+    if (savingGrade) return; // duplicate-submission guard: one save in flight at a time
 
     const finalMark = calculateDrawerScore();
-    student.grade = finalMark;
-    student.status = 'Graded';
-    student.rubric.c1 = parseFloat(document.getElementById('rubricCrit1')?.value) || 0;
-    student.rubric.c2 = parseFloat(document.getElementById('rubricCrit2')?.value) || 0;
-    student.rubric.c3 = parseFloat(document.getElementById('rubricCrit3')?.value) || 0;
-    student.feedback = document.getElementById('drawerFeedback')?.value || '';
+    const rubricSnapshot = {
+      c1: parseFloat(document.getElementById('rubricCrit1')?.value) || 0,
+      c2: parseFloat(document.getElementById('rubricCrit2')?.value) || 0,
+      c3: parseFloat(document.getElementById('rubricCrit3')?.value) || 0
+    };
+    const feedbackText = document.getElementById('drawerFeedback')?.value || '';
+    // Snapshot for Undo restoration — never touches other students' data.
+    const prevSnapshot = {
+      grade: student.grade,
+      status: student.status,
+      feedback: student.feedback,
+      rubric: { c1: student.rubric.c1, c2: student.rubric.c2, c3: student.rubric.c3 }
+    };
 
-    renderTable();
-    updateScoringDrawer();
-    updateKpis();
-
-    if (window.NGIS_showOperationSuccess) {
-      window.NGIS_showOperationSuccess({ title: 'Mark Published', message: `Published mark ${finalMark}/100 for ${student.name}. Student records updated.` });
-    } else if (window.toast) {
-      window.toast(`Published mark ${finalMark}/100 for ${student.name}`, 'success');
+    savingGrade = true;
+    const publishBtn = document.querySelector('#scoringDrawer button[onclick="saveAndPublishMark()"]');
+    if (publishBtn) {
+      publishBtn.dataset.originalLabel = publishBtn.innerHTML;
+      publishBtn.innerHTML = 'Publishing…';
+      publishBtn.setAttribute('aria-busy', 'true');
+      publishBtn.disabled = true;
     }
+
+    if (!backendAssignmentId) resolveBackendAssignmentId();
+
+    // 1) Server records a PENDING grade operation (Undo window). The grade is
+    //    finalized server-side on expiry — never applied by this timer alone.
+    fetch('/api/assignments/' + (backendAssignmentId || 'asgn-001') + '/grade/pending', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ studentId: student.id, score: finalMark, feedback: feedbackText })
+    })
+      .then(res => {
+        if (!res.ok) {
+          return res.json().catch(() => ({})).then(body => {
+            const msg = (body && body.error && body.error.message) || '';
+            throw new Error(msg || ('Save failed (' + res.status + ')'));
+          });
+        }
+        return res.json();
+      })
+      .then(body => {
+        const d = body.data || body;
+        const opId = d.opId;
+
+        // 2) Backend confirmed the save is recorded — update UI immediately.
+        student.grade = finalMark;
+        student.status = 'Graded';
+        student.rubric = rubricSnapshot;
+        student.feedback = feedbackText;
+        updateKpis();
+
+        // 3) Animate the row out of pending-style views (kept visible under
+        //    "All Submissions"/"Graded" views — the record is never deleted).
+        const row = document.querySelector('tr[data-student-id="' + student.id + '"]');
+        const willLeaveView = (statusFilter !== 'all' && statusFilter !== 'submitted');
+        const finishRemoval = () => {
+          selectedStudentId = null;
+          renderTable();
+          clearScoringDrawer();
+        };
+        if (willLeaveView && row) {
+          animateRowRemoval(row, finishRemoval);
+        } else {
+          finishRemoval();
+        }
+
+        // 4) Telegram-style Undo toast with visible 5s countdown.
+        if (window.NGISUndo) {
+          const undoUrl = '/api/assignments/' + (backendAssignmentId || 'asgn-001') + '/grade/' + opId + '/undo';
+          const finalizeUrl = '/api/assignments/' + (backendAssignmentId || 'asgn-001') + '/grade/' + opId + '/finalize';
+          window.NGISUndo.begin({
+            title: 'Grade saved',
+            description: 'Undo to edit again. ' + student.name,
+            durationMs: 5000,
+            onUndo: function () {
+              return fetch(undoUrl, { method: 'POST' }).then(res => {
+                if (!res.ok) {
+                  return res.json().catch(() => ({})).then(b2 => {
+                    throw new Error((b2 && b2.error && b2.error.message) || 'Could not undo. Edit via the Graded filter.');
+                  });
+                }
+                return res.json();
+              });
+            },
+            onUndoSuccess: function () {
+              // 5) Restore previous values, row, selection, and editing state.
+              const prev = d.previous;
+              if (prev && prev.score !== undefined && prev.score !== null) {
+                student.grade = prev.score;
+                student.feedback = prev.feedback || prevSnapshot.feedback;
+                student.status = prevSnapshot.status;
+              } else {
+                student.grade = prevSnapshot.grade;
+                student.status = prevSnapshot.status;
+                student.feedback = prevSnapshot.feedback;
+              }
+              student.rubric = prevSnapshot.rubric;
+              updateKpis();
+              restoreGradedRow(student);
+              if (window.toast) window.toast('Changes restored.', 'info');
+            },
+            onExpire: function () {
+              // Confirm server-side finalization (server also self-finalizes lazily).
+              return fetch(finalizeUrl, { method: 'POST' }).catch(() => {});
+            }
+          });
+        }
+      })
+      .catch(() => {
+        // Save failed — preserve the row and all entered data for retry.
+        if (window.toast) window.toast('Changes could not be saved. Check your connection and try again.', 'error');
+      })
+      .finally(() => {
+        savingGrade = false;
+        if (publishBtn) {
+          publishBtn.innerHTML = publishBtn.dataset.originalLabel || 'Save & Publish Mark';
+          publishBtn.removeAttribute('aria-busy');
+          publishBtn.disabled = false;
+        }
+      });
   };
+
+  // Fade-out + collapse (~280ms), then hand control back for re-render.
+  function animateRowRemoval(row, done) {
+    if (prefersReducedMotion() || !row.offsetHeight) { done(); return; }
+    row.style.height = row.offsetHeight + 'px';
+    row.classList.add('row-removing');
+    requestAnimationFrame(() => { row.style.height = '0px'; });
+    setTimeout(done, 290);
+  }
+
+  // Expand + fade-in (~300ms) for an Undo-restored row; restores selection
+  // and the evaluation interface without selecting a different student.
+  function restoreGradedRow(student) {
+    selectedStudentId = student.id;
+    renderTable();
+    const row = document.querySelector('tr[data-student-id="' + student.id + '"]');
+    if (row && !prefersReducedMotion()) {
+      const h = row.offsetHeight;
+      row.style.height = '0px';
+      row.classList.add('row-restoring');
+      requestAnimationFrame(() => {
+        row.style.height = h + 'px';
+        row.classList.add('row-restoring-in');
+      });
+      setTimeout(() => {
+        row.style.height = '';
+        row.classList.remove('row-restoring', 'row-restoring-in');
+      }, 320);
+    }
+    updateScoringDrawer();
+    if (row && !prefersReducedMotion()) {
+      row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
 
   window.batchPublishGrades = function() {
     let count = 0;
@@ -1827,19 +2090,15 @@ window.HERO_CONFIG = {
     if (window.toast) window.toast(`Opening preview: ${student ? student.fileName : 'Attachment'}`, 'info');
   };
 
-  window.toggleSelectAll = function(checked) {
-    if (checked) {
-      submissionsData.forEach(s => selectedStudentIds.add(s.id));
-    } else {
-      selectedStudentIds.clear();
-    }
-    renderTable();
-  };
-
   window.toggleRowSelect = function(id, checked) {
-    if (checked) selectedStudentIds.add(id);
-    else selectedStudentIds.delete(id);
-    renderTable();
+    // Single-selection rule: only a single checkbox may be checked at a time.
+    if (checked) {
+      window.selectStudent(id, { scroll: true });
+    } else if (id === selectedStudentId) {
+      selectedStudentId = null;
+      renderTable();
+      clearScoringDrawer();
+    }
   };
 
   window.onSearchInput = function(val) {
@@ -2027,16 +2286,49 @@ window.HERO_CONFIG = {
 
       // Add to assignment select in toolbar
       const selectAsgn = document.getElementById('selectAssignment');
+      let insertedOpt = null;
       if (selectAsgn) {
         const newOpt = document.createElement('option');
         newOpt.textContent = `${title} (Active)`;
         newOpt.selected = true;
         selectAsgn.insertBefore(newOpt, selectAsgn.firstChild);
+        insertedOpt = newOpt;
       }
 
       // Update header label
       const lbl = document.getElementById('assignmentHeaderLabel');
+      const prevLabel = lbl ? lbl.textContent : '';
       if (lbl) lbl.textContent = `Assignment Records: ${title}`;
+
+      // Undo support: nothing reached a backend yet — restoring the draft
+      // (option entry + form values) is a safe frontend reversal.
+      if (window.NGISUndo) {
+        const formValues = {
+          title: title,
+          cohort: document.getElementById('newAsgnCohort')?.value || 'Grade 10A',
+          subject: document.getElementById('newAsgnSubject')?.value || 'Advanced Mathematics',
+          dueDate: document.getElementById('newAsgnDueDate')?.value || '',
+          dueTime: document.getElementById('newAsgnDueTime')?.value || '23:59',
+          maxScore: document.getElementById('newAsgnMaxScore')?.value || '100'
+        };
+        window.NGISUndo.begin({
+          title: 'Assignment published',
+          description: 'Undo to edit the assignment. ' + title,
+          durationMs: 5000,
+          onUndo: function () {
+            if (insertedOpt && insertedOpt.parentNode) insertedOpt.remove();
+            if (lbl) lbl.textContent = prevLabel;
+            openUploadModal('assignment');
+            const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+            setV('newAsgnTitle', formValues.title);
+            setV('newAsgnCohort', formValues.cohort);
+            setV('newAsgnSubject', formValues.subject);
+            setV('newAsgnDueDate', formValues.dueDate);
+            setV('newAsgnDueTime', formValues.dueTime);
+            setV('newAsgnMaxScore', formValues.maxScore);
+          }
+        });
+      }
 
       // Show toast
       if (window.toast) {
@@ -2071,6 +2363,16 @@ window.HERO_CONFIG = {
 
       // Find or update in submissionsData
       let target = submissionsData.find(s => s.id === studentId);
+      const prevWorkSnapshot = target ? {
+        status: target.status,
+        grade: target.grade,
+        submittedDate: target.submittedDate,
+        submittedTime: target.submittedTime,
+        fileName: target.fileName,
+        fileMeta: target.fileMeta,
+        feedback: target.feedback,
+        rubric: { c1: target.rubric.c1, c2: target.rubric.c2, c3: target.rubric.c3 }
+      } : null;
       if (target) {
         target.status = status;
         target.grade = grade;
@@ -2098,6 +2400,48 @@ window.HERO_CONFIG = {
         window.toast(`Student work for ${target ? target.name : studentId} uploaded`, 'success');
       } else {
         alert(`Student work uploaded`);
+      }
+
+      // Undo support: nothing reached a backend yet — restoring the student's
+      // previous record plus the draft form values is a safe frontend reversal.
+      if (window.NGISUndo && target) {
+        const uploadValues = {
+          asgn: document.getElementById('workTargetAsgn')?.value || '',
+          studentId: studentId,
+          status: document.getElementById('workStatus')?.value || 'Submitted',
+          grade: document.getElementById('workGrade')?.value || '',
+          feedback: document.getElementById('workFeedback')?.value || ''
+        };
+        const restoredFile = uploadedWorkFile;
+        window.NGISUndo.begin({
+          title: 'Work submitted',
+          description: 'Undo to continue editing. ' + (target.name || studentId),
+          durationMs: 5000,
+          onUndo: function () {
+            if (!prevWorkSnapshot) return;
+            target.status = prevWorkSnapshot.status;
+            target.grade = prevWorkSnapshot.grade;
+            target.submittedDate = prevWorkSnapshot.submittedDate;
+            target.submittedTime = prevWorkSnapshot.submittedTime;
+            target.fileName = prevWorkSnapshot.fileName;
+            target.fileMeta = prevWorkSnapshot.fileMeta;
+            target.feedback = prevWorkSnapshot.feedback;
+            target.rubric = prevWorkSnapshot.rubric;
+            updateKpis();
+            restoreGradedRow(target);
+            // Re-open the upload form with the draft values and file restored.
+            openUploadModal('work');
+            const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+            setV('workTargetAsgn', uploadValues.asgn);
+            setV('workTargetStudent', uploadValues.studentId);
+            setV('workStatus', uploadValues.status);
+            setV('workGrade', uploadValues.grade);
+            setV('workFeedback', uploadValues.feedback);
+            if (restoredFile) {
+              window.handleFileSelect([restoredFile], 'work');
+            }
+          }
+        });
       }
 
       // Reset & close
@@ -2141,6 +2485,7 @@ window.HERO_CONFIG = {
   document.addEventListener('DOMContentLoaded', () => {
     renderTable();
     updateScoringDrawer();
+    resolveBackendAssignmentId();
   });
 
 })();

@@ -25,7 +25,7 @@
 
   var TEACHER_TABS = ['Personal Information', 'Employment', 'Academic & Teaching',
     'Education & Qualifications', 'Documents', 'Activity & History'];
-  var STUDENT_TABS = ['Personal Information', 'Academic Record', 'Attendance',
+  var STUDENT_TABS = ['Personal Information', 'Academic Record',
     'Student Services', 'Documents', 'Guardian & Contact', 'Activity & History'];
   var TABS = IS_TEACHER ? TEACHER_TABS : STUDENT_TABS;
   var DOCS_TAB_INDEX = TABS.indexOf('Documents');
@@ -196,7 +196,7 @@
   function exportCSV() {
     var cols = IS_TEACHER
       ? ['id', 'name', 'subject', 'department', 'email', 'role', 'status', 'classesAssigned', 'yearsAtSchool', 'pendingGradeRecords', 'publishedGradeRecords']
-      : ['id', 'name', 'gender', 'grade', 'class', 'status', 'advisor', 'parentName', 'parentEmail', 'gpaLive', 'attendancePct', 'openRequests'];
+      : ['id', 'name', 'gender', 'grade', 'class', 'status', 'advisor', 'parentName', 'parentEmail', 'gpaLive', 'openRequests'];
     var header = cols.join(',');
     var lines = state.filtered.map(function (r) {
       return cols.map(function (c) {
@@ -222,10 +222,10 @@
     var pageTitle = IS_TEACHER ? 'Teacher Profiles' : 'Student Profiles';
     root.innerHTML = [
       '<div class="space-y-6 w-full">',
-      // Section 1: Header Page Title & Top Actions (Title hidden on mobile to eliminate duplication with appbar)
+      // Section 1: Header Page Title & Top Actions
       '  <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">',
       '    <div class="min-w-0">',
-      '      <h1 class="text-2xl lg:text-[26px] font-medium text-slate-900 tracking-tight leading-tight hidden lg:block">' + pageTitle + '</h1>',
+      '      <h1 class="text-xl sm:text-2xl lg:text-[26px] font-medium text-slate-900 tracking-tight leading-tight">' + pageTitle + '</h1>',
       '    </div>',
       '    <div class="flex items-center flex-wrap gap-2.5 shrink-0 w-full sm:w-auto justify-between sm:justify-end">',
       '      <button type="button" id="btnRefresh" class="' + BTN_SECONDARY + '">',
@@ -267,7 +267,7 @@
       '          <select class="' + SELECT_CLS + '" id="sortSelect" style="background-image: none !important; -webkit-appearance: none !important; appearance: none !important;">',
       IS_TEACHER
         ? '<option value="name-asc">Sort: Name (A-Z)</option><option value="name-desc">Sort: Name (Z-A)</option><option value="target-desc">Sort: Workload Target</option><option value="classesAssigned-desc">Sort: Most Classes</option><option value="yearsAtSchool-desc">Sort: Most Senior</option>'
-        : '<option value="name-asc">Sort: Name (A-Z)</option><option value="name-desc">Sort: Name (Z-A)</option><option value="gpaLive-desc">Sort: GPA (High to Low)</option><option value="gpaLive-asc">Sort: GPA (Low to High)</option><option value="attendancePct-desc">Sort: Attendance (High to Low)</option><option value="attendancePct-asc">Sort: Attendance (Low to High)</option>',
+        : '<option value="name-asc">Sort: Name (A-Z)</option><option value="name-desc">Sort: Name (Z-A)</option><option value="gpaLive-desc">Sort: GPA (High to Low)</option><option value="gpaLive-asc">Sort: GPA (Low to High)</option>',
       '          </select>',
       '          <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></span>',
       '        </div>',
@@ -312,7 +312,7 @@
     if (IS_TEACHER) {
       $id('dirHead').innerHTML = '<th class="w-10 py-3.5 pl-4 pr-2" scope="col"></th><th class="py-3.5 px-4 font-medium" scope="col">Teacher</th><th class="py-3.5 px-4 font-medium" scope="col">Teacher ID</th><th class="py-3.5 px-4 font-medium" scope="col">Campus</th><th class="py-3.5 px-4 font-medium" scope="col">Department</th><th class="py-3.5 px-4 font-medium" scope="col">Assigned Subjects / Classes</th><th class="py-3.5 px-4 font-medium" scope="col">Status</th><th class="py-3.5 pr-4 pl-4 text-right font-medium" scope="col">Actions</th>';
     } else {
-      $id('dirHead').innerHTML = '<th class="w-10 py-3.5 pl-4 pr-2" scope="col"></th><th class="py-3.5 px-4 font-medium" scope="col">Student</th><th class="py-3.5 px-4 font-medium" scope="col">Grade &amp; Class</th><th class="py-3.5 px-4 font-medium" scope="col">Advisor</th><th class="py-3.5 px-4 font-medium" scope="col">GPA</th><th class="py-3.5 px-4 font-medium" scope="col">Attendance</th><th class="py-3.5 px-4 font-medium" scope="col">Requests</th><th class="py-3.5 px-4 font-medium" scope="col">Status</th><th class="py-3.5 pr-4 pl-4 text-right font-medium" scope="col">Actions</th>';
+      $id('dirHead').innerHTML = '<th class="w-10 py-3.5 pl-4 pr-2" scope="col"></th><th class="py-3.5 px-4 font-medium" scope="col">Student</th><th class="py-3.5 px-4 font-medium" scope="col">Grade &amp; Class</th><th class="py-3.5 px-4 font-medium" scope="col">Advisor</th><th class="py-3.5 px-4 font-medium" scope="col">GPA</th><th class="py-3.5 px-4 font-medium" scope="col">Requests</th><th class="py-3.5 px-4 font-medium" scope="col">Status</th><th class="py-3.5 pr-4 pl-4 text-right font-medium" scope="col">Actions</th>';
     }
 
     wireShell();
@@ -544,10 +544,10 @@
     } else {
       // Students
       var gpa = total ? state.all.reduce(function (n, s) { return n + (Number(s.gpaLive) || 0); }, 0) / total : 0;
-      var att = total ? state.all.reduce(function (n, s) { return n + (Number(s.attendancePct) || 0); }, 0) / total : 0;
       var open = state.all.reduce(function (n, s) { return n + (s.openRequests || 0); }, 0);
       var classes = uniq('class').length;
       var gpaPct = total > 0 ? Math.min(100, Math.round((gpa / 4.0) * 100)) : 0;
+      grid.className = 'grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4';
 
       grid.innerHTML = [
         // Card 1: Enrolled Students
@@ -608,21 +608,6 @@
         '    </div>',
         '    <div class="w-8 h-8 sm:w-10 sm:h-10 ' + (open > 0 ? 'text-[#991b1b]' : 'text-[#176B45]') + ' flex items-center justify-center shrink-0">',
         '      <span class="material-symbols-outlined text-[18px] sm:text-[22px]">' + (open > 0 ? 'pending_actions' : 'check_circle') + '</span>',
-        '    </div>',
-        '  </div>',
-        '</div>',
-
-        // Card 4: Attendance Average
-        '<div class="telemetry-card bg-white rounded-xl p-3.5 sm:p-5 border border-[#E1E9E3] flex flex-col justify-between">',
-        '  <div class="flex items-start justify-between">',
-        '    <div>',
-        '      <span class="text-[10px] sm:text-[11px] font-medium uppercase tracking-wider text-slate-500 block truncate">Average Attendance</span>',
-        '      <div class="flex items-baseline gap-1.5 sm:gap-2 mt-1">',
-        '        <span class="text-2xl sm:text-3xl font-medium tracking-tight text-[#29352E]">' + (total > 0 ? (num(att, 1) + '%') : '—') + '</span>',
-        '      </div>',
-        '    </div>',
-        '    <div class="w-8 h-8 sm:w-10 sm:h-10 text-[#176B45] flex items-center justify-center shrink-0">',
-        '      <span class="material-symbols-outlined text-[18px] sm:text-[22px]">fact_check</span>',
         '    </div>',
         '  </div>',
         '</div>'
@@ -720,7 +705,7 @@
         'Edit' +
       '</button>' +
       '<button type="button" data-act="toggle" data-id="' + esc(r.id) + '" title="' + (isActive ? 'Deactivate record' : 'Activate record') + '" class="p-1 text-slate-400  rounded transition-colors cursor-pointer min-h-[32px] min-w-[32px] flex items-center justify-center" aria-label="Toggle status">' +
-        '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" fill="currentColor"></circle><circle cx="12" cy="5" r="1" fill="currentColor"></circle><circle cx="12" cy="19" r="1" fill="currentColor"></circle></svg>' +
+        '<svg class="w-4 h-4" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>' +
       '</button>' +
     '</div>';
 
@@ -1042,7 +1027,7 @@
             'Edit' +
           '</button>' +
           '<button type="button" data-act="toggle" data-id="' + esc(r.id) + '" title="' + (isActive2 ? 'Deactivate record' : 'Activate record') + '" class="p-1 text-slate-400  rounded transition-colors cursor-pointer min-h-[32px] min-w-[32px] flex items-center justify-center" aria-label="Toggle status">' +
-            '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" fill="currentColor"></circle><circle cx="12" cy="5" r="1" fill="currentColor"></circle><circle cx="12" cy="19" r="1" fill="currentColor"></circle></svg>' +
+            '<svg class="w-4 h-4" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>' +
           '</button>' +
           '</div>';
         return '<tr class="transition-colors group " data-id="' + esc(r.id) + '"><td class="py-3.5 pl-4 pr-2 align-middle"><input class="row-checkbox rounded border-slate-300 text-[#176B45] focus:ring-[#176B45]/20 focus:ring-offset-0 cursor-pointer accent-[#176B45]" type="checkbox" data-id="' + esc(r.id) + '"></td>' +
@@ -1050,7 +1035,6 @@
           '<td class="py-3.5 px-4 align-middle"><div class="font-medium text-sm text-slate-900">' + esc(r.grade || '—') + '</div><div class="text-[11px] text-slate-500">' + esc(r.class || '—') + '</div></td>' +
           '<td class="py-3.5 px-4 align-middle font-medium text-sm text-slate-800">' + esc(r.advisor || '—') + '</td>' +
           '<td class="py-3.5 px-4 align-middle font-headline-sm text-sm font-medium text-[#176B45]">' + (r.gpaLive == null ? '—' : num(r.gpaLive)) + '</td>' +
-          '<td class="py-3.5 px-4 align-middle"><span class="inline-flex items-center px-2 py-0.5 rounded-full font-medium text-xs bg-slate-50 font-medium ' + (Number(r.attendancePct) < 85 ? 'text-[#B3261E]' : 'text-slate-600') + '">' + (r.attendancePct == null ? '—' : num(r.attendancePct, 1) + '%') + '</span></td>' +
           '<td class="py-3.5 px-4 align-middle font-medium text-sm text-slate-800">' + (r.openRequests || 0) + '</td>' +
           '<td class="py-3.5 px-4 align-middle">' + statusBadge(r.status) + '</td>' +
           '<td class="py-3.5 pr-4 pl-4 text-right align-middle">' + actions2 + '</td></tr>';
@@ -1430,101 +1414,6 @@
         return '<section class="space-y-6">' + enrSection + subjSection + transcriptSection + '</section>';
       }
       if (i === 2) {
-        var att = (p.attendance && typeof p.attendance === 'object') ? p.attendance : {};
-        var attRecords = att.records || [];
-        var sum = att.summary || {};
-        var attRaw = sum.percentage != null ? sum.percentage :
-          (p.attendancePct != null ? p.attendancePct :
-          (p.attendanceRate != null ? p.attendanceRate :
-          (typeof p.attendance === 'number' ? p.attendance :
-          (p.stats && p.stats.attendance != null ? p.stats.attendance : null))));
-        var hasAtt = attRaw != null && (sum.total == null || sum.total > 0);
-        var attVal = hasAtt ? parseFloat(num(attRaw, 1)) || 0 : 0;
-        var attColor = attVal >= 85 ? 'bg-emerald-500' : 'bg-amber-500';
-        var attLabel = !hasAtt ? '<span class="text-xs text-slate-400 font-normal">No data</span>'
-          : attVal >= 85 ? '<span class="text-xs text-emerald-700 font-medium">Good Standing (&ge;85%)</span>'
-          : '<span class="text-xs text-amber-700 font-medium">Needs Attention (&lt;85%)</span>';
-
-        var STATUS_STYLES = {
-          present: { chip: 'bg-emerald-50 text-emerald-800 border-emerald-200', dot: 'bg-emerald-600' },
-          tardy: { chip: 'bg-amber-50 text-amber-800 border-amber-200', dot: 'bg-amber-500' },
-          absent: { chip: 'bg-rose-50 text-rose-700 border-rose-200', dot: 'bg-rose-600' },
-          excused: { chip: 'bg-sky-50 text-sky-700 border-sky-200', dot: 'bg-sky-600' }
-        };
-
-        var logSection;
-        if (attRecords.length) {
-          var logRows = attRecords.map(function (lg) {
-            var st = String(lg.status || '').toLowerCase();
-            var sty = STATUS_STYLES[st] || STATUS_STYLES.present;
-            return '<tr class=" transition-colors">' +
-              '<td class="py-3 px-4 font-mono font-medium text-slate-900">' + esc(lg.attendance_date || lg.date || '—') + '</td>' +
-              '<td class="py-3 px-4 text-slate-600">' + esc((lg.session === 'daily' ? 'Daily Session' : (lg.session || '—'))) + '</td>' +
-              '<td class="py-3 px-4 text-slate-400">' + esc(lg.recorded_by || lg.source || '—') + '</td>' +
-              '<td class="py-3 px-4"><span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-medium border ' + sty.chip + '"><span class="w-1.5 h-1.5 rounded-full ' + sty.dot + '"></span>' + esc(st || '—') + '</span></td>' +
-              '<td class="py-3 px-4 text-slate-500 max-w-[180px] truncate" title="' + esc(lg.note || '') + '">' + esc(lg.note || '—') + '</td>' +
-              '</tr>';
-          }).join('');
-          logSection = '<div>' +
-            '<div class="flex items-center justify-between mb-3">' +
-              '<h3 class="text-xs font-medium uppercase tracking-wider text-slate-500">Recent Attendance Log</h3>' +
-              '<span class="text-xs text-slate-400 font-normal">Latest ' + attRecords.length + ' records</span>' +
-            '</div>' +
-            '<div class="overflow-x-auto border border-slate-200 rounded-2xl">' +
-              '<table class="w-full text-left text-xs text-slate-700 divide-y divide-slate-200">' +
-                '<thead class="bg-slate-50 text-[11px] font-medium text-slate-500 uppercase tracking-wider">' +
-                  '<tr><th class="py-3 px-4">Date</th><th class="py-3 px-4">Session</th><th class="py-3 px-4">Recorded By</th><th class="py-3 px-4">Status</th><th class="py-3 px-4">Note</th></tr>' +
-                '</thead>' +
-                '<tbody class="divide-y divide-slate-100 bg-white">' + logRows + '</tbody>' +
-              '</table>' +
-            '</div>' +
-          '</div>';
-        } else {
-          logSection = '<div>' +
-            '<div class="flex items-center justify-between mb-3">' +
-              '<h3 class="text-xs font-medium uppercase tracking-wider text-slate-500">Recent Attendance Log</h3>' +
-            '</div>' +
-            '<div class="border border-dashed border-slate-200 rounded-2xl p-8 text-center">' +
-              '<div class="w-10 h-10 text-slate-400 mx-auto flex items-center justify-center mb-2"><span class="material-symbols-outlined text-xl">fact_check</span></div>' +
-              '<p class="text-sm font-medium text-slate-700">No attendance records yet</p>' +
-              '<p class="text-xs text-slate-400 mt-1 font-normal">Daily rollcall and gate check-ins will appear here once recorded.</p>' +
-            '</div>' +
-          '</div>';
-        }
-
-        return '<section class="space-y-6">' +
-          '<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">' +
-            '<div class="border border-slate-200 bg-slate-50/60 rounded-2xl p-4">' +
-              '<span class="text-[11px] font-medium uppercase tracking-wider text-slate-400 block mb-1">Overall Attendance</span>' +
-              '<div class="flex items-baseline gap-2">' +
-                '<span class="text-2xl font-medium text-slate-900">' + (hasAtt ? esc(num(attVal, 1)) + '%' : '—') + '</span>' +
-                attLabel +
-              '</div>' +
-              '<div class="w-full bg-slate-200 rounded-full h-1.5 mt-2 overflow-hidden">' +
-                '<div class="' + attColor + ' h-1.5 rounded-full" style="width: ' + (hasAtt ? Math.min(attVal, 100) : 0) + '%"></div>' +
-              '</div>' +
-            '</div>' +
-            '<div class="border border-slate-200 bg-slate-50/60 rounded-2xl p-4">' +
-              '<span class="text-[11px] font-medium uppercase tracking-wider text-slate-400 block mb-1">Present Days</span>' +
-              '<div class="flex items-baseline gap-2">' +
-                '<span class="text-2xl font-medium text-slate-900">' + (sum.present != null ? esc(String(sum.present)) : '—') + '</span>' +
-                '<span class="text-xs text-slate-500 font-normal">Sessions</span>' +
-              '</div>' +
-              '<p class="text-xs text-slate-500 font-normal mt-2">' + (sum.tardy != null ? esc(String(sum.tardy)) + ' tardy arrivals' : 'No tardy data') + '</p>' +
-            '</div>' +
-            '<div class="border border-slate-200 bg-slate-50/60 rounded-2xl p-4">' +
-              '<span class="text-[11px] font-medium uppercase tracking-wider text-slate-400 block mb-1">Total Absences</span>' +
-              '<div class="flex items-baseline gap-2">' +
-                '<span class="text-2xl font-medium text-slate-900">' + (sum.absent != null ? esc(String(sum.absent)) : '—') + '</span>' +
-                '<span class="text-xs text-slate-500 font-normal">Sessions</span>' +
-              '</div>' +
-              '<p class="text-xs text-slate-500 font-normal mt-2">' + (sum.excused != null ? esc(String(sum.excused)) + ' excused' : 'No excused data') + '</p>' +
-            '</div>' +
-          '</div>' +
-          logSection +
-        '</section>';
-      }
-      if (i === 3) {
         var reqs = p.serviceRequests || [];
         var openN = p.openRequests != null ? p.openRequests
           : reqs.filter(function (r) { return ['open', 'pending', 'in_progress'].indexOf(String(r.status || '').toLowerCase()) >= 0; }).length;
@@ -1584,7 +1473,7 @@
           '</div>' +
         '</section>';
       }
-      if (i === 5) {
+      if (i === 4) {
         var g = p.guardian || {};
         var gName = g.name || p.parentName || '';
         var gRel = g.relation || '';

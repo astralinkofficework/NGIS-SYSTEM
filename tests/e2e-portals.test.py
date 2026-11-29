@@ -34,7 +34,6 @@ class TestNgisRolePortals(unittest.TestCase):
             # Teacher
             "pages/teacher/teacher.html",
             "pages/teacher/teacher-roster.html",
-            "pages/teacher/teacher-attendance.html",
             "pages/teacher/teacher-submissions.html",
             "pages/teacher/teacher-lessons.html",
             "pages/teacher/teacher-departments.html",
@@ -48,7 +47,6 @@ class TestNgisRolePortals(unittest.TestCase):
             "pages/admin/admin-assignments.html",
             "pages/admin/admin-lessons.html",
             "pages/admin/admin-departments.html",
-            "pages/admin/admin-attendance.html",
             "pages/admin/admin-reports.html",
             "pages/admin/admin-settings.html",
             # Principal

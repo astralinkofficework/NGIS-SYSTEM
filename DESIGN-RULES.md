@@ -29,7 +29,7 @@ For existing utility-based markup, keep its alignment utilities and use `.ngis-i
 For high-level academic concepts, dashboard quick action cards, empty states, and modal headers, use the 22-asset Icons8 3D Fluency collection stored in `assets/images/icons-3d/` with helper `assets/js/icons-3d.js`:
 - **Surface**: Background is strictly transparent (`background: transparent !important; border: none; box-shadow: none;`). No decorative colored circles or rounded boxes behind 3D icons.
 - **Sizing**: Quick action cards (28×28px), card section headers (22×22px), list items (20×20px), empty states (48–56px), modals (28×28px).
-- **Scope & Role Restriction**: Icons8 3D Fluency applies strictly to high-level academic concepts, empty states, and dashboard action cards in the **Student** and **Teacher** Portals. It is **forbidden** in the Admin, Principal, and Super Admin portals. Functional controls (buttons, forms, table actions, sidebar navigation) strictly retain official Bootstrap SVGs (`assets/js/action-icons.js`).
+- **Scope & Role Restriction**: Icons8 3D Fluency applies strictly to high-level academic concepts, empty states, and dashboard action cards in the **Student** and **Teacher** Portals. It is **forbidden** in the Admin, Principal, and Super Admin portals. Functional controls (buttons, forms, table actions, sidebar navigation, topbar, mobile bottom navigation) strictly retain unified 24×24 thin outlined SVGs (`stroke-width="1.5"`, `fill="none"`, Feather/Tabler MIT collection via `assets/js/action-icons.js`).
 
 ## Executive Summary
 This audit evaluated the entire NGIS Connected ERP platform across all four portal roles (**Admin**, **Teacher**, **Student**, **Principal**) against the 10 core design principles for modern, polished web applications. Reusable components were introduced in `assets/components/` and unified across `assets/js/layout.js`, `assets/js/ui-states.js`, and `assets/css/ui-states.css` to prevent future rule drift.
@@ -177,8 +177,8 @@ All 10 rules have been satisfied, verified, and locked in shared components with
     - **10% Accent:** Burgundy (`#92243D`) reserved strictly for primary calls-to-action and critical alerts.
   - Normalized all portal chips in `pages-directory.html` to neutral surfaces with Navy or Burgundy accents.
   - Verified text contrast across all states against WCAG AA standards (>= 4.5:1 for body; >= 7:1 for metadata).
-* **Deliberately Left Unchanged:**
-  - Standard status badges (e.g. attendance present/late/absent) utilize neutral tinted backgrounds with high-contrast text.
+* **Permanent Standard Note:**
+  - The legacy Attendance module has been permanently retired across database, API, UI, and tests. Standard academic and approval badges use high-contrast neutral or semantic status tokens.
 
 ---
 
@@ -320,7 +320,13 @@ Following the foundational UX principles from `@ux_dose` and `vamshi.work`, NGIS
 * **The Solution in NGIS:**
   - **Minimal Friction Workflows:**
     - Sign-in / Onboarding streamlined to single-click Demo Role switcher or single identifier field with time expectation (`"Takes about 10 seconds"`).
-    - Attendance Correction stripped to essential 3 inputs: Student, New Status, Written Reason Note.
     - Quick actions use inline single-row forms or contextual quick modals rather than forcing users through a multi-step wizard.
+
+---
+
+## Global UI/UX, Icon & Mobile Back Navigation Additions
+- **Thin Outlined 24×24 SVG System (`assets/js/action-icons.js`, `assets/css/action-icons.css`)**: Uniform `stroke-width: 1.5`, `fill: none`, `stroke: currentColor`, `stroke-linecap: round`, `stroke-linejoin: round`.
+- **Global Mobile Back Navigation (`NGISBackNav` in `assets/js/layout.js` + `assets/js/hero.js` + `assets/css/hero.css`)**: Mobile/tablet (`<= 1024px`) Back button positioned above date & title in Hero subpages or top of non-hero subpages, hidden on root dashboards, enforcing portal isolation, parent fallback, SPA routing, and `"Discard unsaved changes?"` confirmation.
+- **8 Permanent UI/UX Rules (`assets/js/ux-system.js`, `assets/css/design-system.css`)**: Equal-width `.ngis-segmented` tabs, `"All fields are required unless marked optional."` automatic form enhancement with `(optional)` markers, complete button states + double-submit guard, and `Verb + Object` UX copy normalization.
 
 

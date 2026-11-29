@@ -42,7 +42,7 @@
       email: "seila.chan@ngis.edu.kh",
       avatar: "https://images.pexels.com/photos/3785079/pexels-photo-3785079.jpeg?auto=compress&cs=tinysrgb&w=80",
       profileUrl: rootPrefix + "pages/student/student-profile.html",
-      settingsUrl: rootPrefix + "pages/student/student-settings.html",
+      settingsUrl: rootPrefix + "pages/student/student-profile.html",
       notifUrl: rootPrefix + "pages/student/student-notifications.html",
       calUrl: rootPrefix + "pages/student/student-calendar.html"
     },
@@ -123,66 +123,44 @@
   }
 
   /**
-   * Render Official Bootstrap SVGs
+   * Render unified thin outlined SVGs (24x24, 1.5px stroke)
    */
   function iconSvg(name) {
-    if (name === "search") {
-      return '<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" class="bi"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></svg>';
+    var map = {
+      "search": "search", "bell": "bell", "calendar": "calendar",
+      "grid": "grid", "menu": "menu", "close": "close",
+      "chevron-down": "chevronDown", "chevron-right": "chevronRight",
+      "user": "user", "settings": "settings", "help": "help",
+      "logout": "logout", "clipboard": "documents", "book": "book",
+      "announcement": "megaphone", "users": "users", "chart": "report",
+      "departments": "departments", "shield": "shield"
+    };
+    var size = (name === "bell" || name === "calendar" || name === "grid" || name === "menu") ? 22 : (name === "chevron-down" || name === "chevron-right" ? 14 : 18);
+    if (window.NGIS && typeof window.NGIS.icon === "function") {
+      return window.NGIS.icon(map[name] || name, size);
     }
-    if (name === "bell") {
-      return '<svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" class="bi"><path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2M8 1.918l-.797.161A4 4 0 0 0 4 6c0 .628-.134 2.197-.459 3.742-.16.767-.376 1.566-.663 2.258h10.244c-.287-.692-.502-1.49-.663-2.258C12.134 8.197 12 6.628 12 6a4 4 0 0 0-3.203-3.92zM14.22 12c.223.447.481.801.78 1H1c.299-.199.557-.553.78-1C2.68 10.2 3 6.88 3 6c0-2.42 1.72-4.44 4.005-4.901a1 1 0 1 1 1.99 0A5 5 0 0 1 13 6c0 .88.32 4.2 1.22 6"/></svg>';
-    }
-    if (name === "calendar") {
-      return '<svg width="19" height="19" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="bi"><rect x="1.5" y="2.5" width="13" height="12" rx="2.5"/><path d="M5 1v3M11 1v3M1.5 6.5h13"/></svg>';
-    }
-    if (name === "grid") {
-      return '<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" class="bi"><circle cx="2.5" cy="2.5" r="1.5"/><circle cx="8" cy="2.5" r="1.5"/><circle cx="13.5" cy="2.5" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13.5" cy="8" r="1.5"/><circle cx="2.5" cy="13.5" r="1.5"/><circle cx="8" cy="13.5" r="1.5"/><circle cx="13.5" cy="13.5" r="1.5"/></svg>';
-    }
-    if (name === "menu") {
-      return '<svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="bi"><line x1="2" y1="4" x2="14" y2="4"/><line x1="2" y1="8" x2="14" y2="8"/><line x1="2" y1="12" x2="14" y2="12"/></svg>';
-    }
-    if (name === "close") {
-      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="bi"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/></svg>';
-    }
-    if (name === "chevron-down") {
-      return '<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" class="bi"><path fill-rule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708"/></svg>';
-    }
-    if (name === "chevron-right") {
-      return '<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" class="bi"><path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"/></svg>';
-    }
-    if (name === "user") {
-      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="bi"><circle cx="8" cy="5" r="3"/><path d="M2.5 14a5.5 5.5 0 0 1 11 0"/></svg>';
-    }
-    if (name === "settings") {
-      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="bi"><circle cx="8" cy="8" r="2.5"/><path d="M13.5 8a5.5 5.5 0 0 0-.1-.9l1.1-.9-1.2-2.1-1.4.5a5.7 5.7 0 0 0-1.5-.9L10.2 2H7.8l-.2 1.7a5.7 5.7 0 0 0-1.5.9l-1.4-.5-1.2 2.1 1.1.9A5.5 5.5 0 0 0 4.5 8c0 .3 0 .6.1.9l-1.1.9 1.2 2.1 1.4-.5c.4.4.9.7 1.5.9l.2 1.7h2.4l.2-1.7c.6-.2 1.1-.5 1.5-.9l1.4.5 1.2-2.1-1.1-.9c.1-.3.1-.6.1-.9z"/></svg>';
-    }
-    if (name === "help") {
-      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="bi"><circle cx="8" cy="8" r="6.5"/><path d="M6.5 6.5a1.5 1.5 0 0 1 2.8.7c0 .9-1.3 1.3-1.3 2.3"/><circle cx="8" cy="11.5" r=".5" fill="currentColor"/></svg>';
-    }
-    if (name === "logout") {
-      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="bi"><path d="M6 14H3a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 3 2h3"/><path d="M10.5 11.5L14 8l-3.5-3.5"/><path d="M14 8H5.5"/></svg>';
-    }
-    if (name === "clipboard") {
-      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="bi"><path d="M5.5 2.5H4a1.5 1.5 0 0 0-1.5 1.5v9.5A1.5 1.5 0 0 0 4 15h8a1.5 1.5 0 0 0 1.5-1.5V4a1.5 1.5 0 0 0-1.5-1.5h-1.5"/><rect x="5.5" y="1" width="5" height="3" rx="1"/><path d="M5.5 7h5M5.5 10h3"/></svg>';
-    }
-    if (name === "book") {
-      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="bi"><path d="M2 3.5A1.5 1.5 0 0 1 3.5 2H8v12H3.5A1.5 1.5 0 0 0 2 15.5V3.5z"/><path d="M14 3.5A1.5 1.5 0 0 0 12.5 2H8v12h4.5a1.5 1.5 0 0 1 1.5 1.5V3.5z"/></svg>';
-    }
-    if (name === "announcement") {
-      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="bi"><path d="M2 6.5h2l4.5-3.5v10L4 9.5H2a1 1 0 0 1-1-1v-1a1 1 0 0 1 1-1z"/><path d="M11 5.5a4 4 0 0 1 0 5M12.5 3.5a7 7 0 0 1 0 9"/></svg>';
-    }
-    if (name === "users") {
-      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="bi"><path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5.784 6A2.24 2.24 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.3 6.3 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5"/></svg>';
-    }
-    if (name === "chart") {
-      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="bi"><path d="M4 11H2v3h2zm5-4H7v7h2zm5-5h-2v12h2z"/><path d="M0 14.5a.5.5 0 0 0 .5.5h15a.5.5 0 0 0 0-1H.5a.5.5 0 0 0-.5.5"/></svg>';
-    }
-    if (name === "departments") {
-      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="bi"><path d="M14.763.075A.5.5 0 0 1 15 .5v15a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5V14h-1v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V10a.5.5 0 0 1 .342-.474L6 7.64V4.5a.5.5 0 0 1 .276-.447l8-4a.5.5 0 0 1 .487.022M6 8.694 1 10.36V15h5zM7 15h2v-1.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5V15h2V1.309l-7 3.5z"/></svg>';
-    }
-    if (name === "shield") {
-      return '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="bi"><path d="M8 1.5l6 2.5v4.5c0 4.2-2.8 7.3-6 8.5C4.8 15.8 2 12.7 2 8.5V4l6-2.5z"/><path d="M5.5 8l2 2 3.5-3.5"/></svg>';
-    }
+    var o = function (inner) {
+      return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="bi ngis-svg-icon" aria-hidden="true">' + inner + '</svg>';
+    };
+    if (name === "search") return o('<circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>');
+    if (name === "bell") return o('<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>');
+    if (name === "calendar") return o('<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>');
+    if (name === "grid") return o('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>');
+    if (name === "menu") return o('<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>');
+    if (name === "close") return o('<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>');
+    if (name === "chevron-down") return o('<polyline points="6 9 12 15 18 9"/>');
+    if (name === "chevron-right") return o('<polyline points="9 18 15 12 9 6"/>');
+    if (name === "user") return o('<circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/>');
+    if (name === "settings") return o('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>');
+    if (name === "help") return o('<circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>');
+    if (name === "logout") return o('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>');
+    if (name === "clipboard") return o('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>');
+    if (name === "book") return o('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>');
+    if (name === "announcement") return o('<path d="M18 8a3 3 0 0 1 0 6"/><path d="M10 8v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-5"/><path d="M12 8l4.524-3.77A.9.9 0 0 1 18 4.922v12.156a.9.9 0 0 1-1.476.692L12 14H4a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1h8"/>');
+    if (name === "users") return o('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14a5.5 5.5 0 0 1 4 5.5"/>');
+    if (name === "chart") return o('<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>');
+    if (name === "departments") return o('<path d="M22 10v6"/><path d="M2 10l10-5 10 5-10 5-10-5z"/><path d="M6 12v5c0 2 2.7 3 6 3s6-1 6-3v-5"/>');
+    if (name === "shield") return o('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>');
     return '';
   }
 
@@ -385,10 +363,6 @@
           '<a href="' + user.notifUrl + '" class="ngis-account-link">' +
             '<span class="ngis-account-link-icon">' + iconSvg("bell") + '</span>' +
             '<span>Notifications</span>' +
-          '</a>' +
-          '<a href="' + rootPrefix + 'pages/shared/help.html?portal=' + role + '" class="ngis-account-link">' +
-            '<span class="ngis-account-link-icon">' + iconSvg("help") + '</span>' +
-            '<span>Help & Support</span>' +
           '</a>' +
           '<div class="ngis-account-divider" aria-hidden="true"></div>' +
           '<a href="' + rootPrefix + 'index.html" class="ngis-account-link ngis-account-logout-btn" id="ngisNavLogoutBtn">' +

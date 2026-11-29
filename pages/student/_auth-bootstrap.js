@@ -38,12 +38,6 @@
         infoRows[1].innerHTML = `<span class="mi">phone</span>${user.phone}`;
       }
 
-      // Update attendance percentage if present
-      const attPct = document.querySelector(".att-pct");
-      if (attPct && student) {
-        attPct.textContent = `${Math.round(student.attendance_rate || 0)}%`;
-      }
-
       // Store for other scripts
       window.NGIS_CURRENT_STUDENT = student;
       window.NGIS_CURRENT_USER = user;

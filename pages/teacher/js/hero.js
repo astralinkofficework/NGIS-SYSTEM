@@ -113,6 +113,13 @@
 
       '<div class="hero-body">' +
         '<div class="hero-text">' +
+          ((window.location.pathname || '').toLowerCase().indexOf('teacher.html') === -1 && C.isDashboard !== true && C.showBack !== false ?
+            '<div class="ngis-mobile-back-wrap in-hero" data-ngis-mobile-back="hero">' +
+              '<button type="button" class="ngis-mobile-back-btn" data-action="ngis-back" aria-label="Go back">' +
+                '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>' +
+                '<span>Back</span>' +
+              '</button>' +
+            '</div>' : '') +
           '<div class="hero-date">' + heroDate + '</div>' +
           '<h1 class="hero-title">' + heroTitle + '</h1>' +
           '<p class="hero-greeting">' + heroGreeting + '</p>' +

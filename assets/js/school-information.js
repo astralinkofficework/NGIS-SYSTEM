@@ -626,7 +626,7 @@
 
         '<div class="p-3.5 bg-amber-50/70 border border-amber-200 rounded-xl text-xs text-amber-900 flex items-start gap-2.5">' +
           '<span class="material-symbols-outlined text-amber-700 text-lg flex-shrink-0 mt-0.5">info</span>' +
-          '<p class="font-normal leading-relaxed">Safety Protection: Activating a new academic year updates the active scope across Timetables, Attendance, and Gradebook modules. Historical student records, past grades, and archived transcripts remain intact and immutable.</p>' +
+          '<p class="font-normal leading-relaxed">Safety Protection: Activating a new academic year updates the active scope across Timetables and Gradebook modules. Historical student records, past grades, and archived transcripts remain intact and immutable.</p>' +
         '</div>' +
       '</div>';
   };
@@ -713,7 +713,7 @@
     var isEditor = (state.role === 'editor');
     var noticeText = isEditor ? 
       'As an Editor, your request to activate Academic Year ' + yearName + ' will be submitted to the Principal and Super Administrator for formal approval.' :
-      'Are you sure you want to activate Academic Year ' + yearName + '? This will immediately broadcast as the active academic scope for Timetables, Attendance, and Class Registrations.';
+      'Are you sure you want to activate Academic Year ' + yearName + '? This will immediately broadcast as the active academic scope for Timetables and Class Registrations.';
 
     var modalHtml = '' +
       '<div class="si-modal-backdrop" id="modalBackdrop">' +
@@ -1447,7 +1447,7 @@
         '<div class="si-panel-header">' +
           '<div>' +
             '<h2 class="text-lg font-medium text-slate-900">Staff Workload & Academic Operational Policies</h2>' +
-            '<p class="text-xs text-slate-500 mt-0.5">Faculty workload thresholds, attendance cutoff times, and grade publication requirements.</p>' +
+            '<p class="text-xs text-slate-500 mt-0.5">Faculty workload thresholds and grade publication requirements.</p>' +
           '</div>' +
           '<div class="flex items-center gap-2">' +
             (canEdit ? 
@@ -1466,18 +1466,6 @@
             '<input type="number" name="maxWeeklyTeachingPeriods" class="si-input" value="' + esc(p.maxWeeklyTeachingPeriods || 24) + '" ' + (!canEdit ? 'disabled' : '') + ' required>' +
           '</div>' +
           '<div class="si-form-group">' +
-            '<label class="si-label">Morning Attendance Cutoff Time</label>' +
-            '<input type="time" name="attendanceCutoffMorning" class="si-input" value="' + esc(p.attendanceCutoffMorning || '07:15') + '" ' + (!canEdit ? 'disabled' : '') + ' required>' +
-          '</div>' +
-          '<div class="si-form-group">' +
-            '<label class="si-label">Afternoon Attendance Cutoff Time</label>' +
-            '<input type="time" name="attendanceCutoffAfternoon" class="si-input" value="' + esc(p.attendanceCutoffAfternoon || '13:15') + '" ' + (!canEdit ? 'disabled' : '') + ' required>' +
-          '</div>' +
-          '<div class="si-form-group">' +
-            '<label class="si-label">Late Arrival Grace Period (Minutes)</label>' +
-            '<input type="number" name="lateArrivalGracePeriodMinutes" class="si-input" value="' + esc(p.lateArrivalGracePeriodMinutes || 10) + '" ' + (!canEdit ? 'disabled' : '') + ' required>' +
-          '</div>' +
-          '<div class="si-form-group">' +
             '<label class="si-label">Exam Grade Submission Deadline (Days After Exam)</label>' +
             '<input type="number" name="gradeSubmissionDeadlineDaysAfterExam" class="si-input" value="' + esc(p.gradeSubmissionDeadlineDaysAfterExam || 5) + '" ' + (!canEdit ? 'disabled' : '') + ' required>' +
           '</div>' +
@@ -1493,11 +1481,7 @@
     var payload = {
       maxDailyTeachingPeriods: parseInt(fd.get('maxDailyTeachingPeriods') || 6, 10),
       maxWeeklyTeachingPeriods: parseInt(fd.get('maxWeeklyTeachingPeriods') || 24, 10),
-      attendanceCutoffMorning: fd.get('attendanceCutoffMorning') || '07:15',
-      attendanceCutoffAfternoon: fd.get('attendanceCutoffAfternoon') || '13:15',
-      lateArrivalGracePeriodMinutes: parseInt(fd.get('lateArrivalGracePeriodMinutes') || 10, 10),
-      gradeSubmissionDeadlineDaysAfterExam: parseInt(fd.get('gradeSubmissionDeadlineDaysAfterExam') || 5, 10),
-      excusedAbsenceCategories: ["Medical Certificate", "Official School Duty", "Family Bereavement", "Approved MoEYS Representation"]
+      gradeSubmissionDeadlineDaysAfterExam: parseInt(fd.get('gradeSubmissionDeadlineDaysAfterExam') || 5, 10)
     };
 
     apiCall('/api/school-config/staff-policies', 'PUT', payload)

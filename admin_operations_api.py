@@ -132,10 +132,6 @@ def get_admin_stats():
         staff = len(db.get("staff", []) or [])
         classes = db.get("classes", []) or []
         active_classes = len([c for c in classes if (c.get("status") or "active") != "archived"])
-        attendance_today = 0
-        for rec in (db.get("attendanceRecords", []) or []):
-            if rec.get("date") == datetime.now().strftime("%Y-%m-%d"):
-                attendance_today += 1
         grades = len(db.get("grades", []) or [])
         timetables = len(db.get("timetables", []) or [])
         service_requests = db.get("serviceRequests", []) or []
@@ -181,7 +177,6 @@ def get_admin_stats():
                 "teachers": teachers,
                 "staff": staff,
                 "activeClasses": active_classes,
-                "attendanceToday": attendance_today,
                 "grades": grades,
                 "pendingRequests": pending_requests,
                 "timetables": timetables,

@@ -35,8 +35,6 @@
     'exams': 'graduation-cap.png',
     'exam': 'graduation-cap.png',
     'graduation-cap': 'graduation-cap.png',
-    'attendance': 'fingerprint.png',
-    'fingerprint': 'fingerprint.png',
     'announcements': 'megaphone.png',
     'announcement': 'megaphone.png',
     'megaphone': 'megaphone.png',
@@ -98,9 +96,7 @@
     'stem': 'physics.png',
     'music': 'music.png',
     'arts': 'music.png',
-    'roster': 'training.png',
-    'register': 'fingerprint.png',
-    'take-register': 'fingerprint.png'
+    'roster': 'training.png'
   };
 
   /**

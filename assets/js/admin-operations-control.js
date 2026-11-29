@@ -354,33 +354,7 @@
       var items = card.audit_items || [];
       var html = '';
 
-      if (moduleId === 'attendance') {
-        html += '<div class="overflow-x-auto"><table class="w-full text-xs text-left border-collapse">';
-        html += '<thead><tr class="bg-slate-50 text-slate-600 border-b border-[#E1E9E3]"><th class="p-2.5 font-medium">Class</th><th class="p-2.5 font-medium">Shift</th><th class="p-2.5 font-medium">Assigned Teacher</th><th class="p-2.5 font-medium">Submitted</th><th class="p-2.5 font-medium">Status</th><th class="p-2.5 font-medium text-right">Action</th></tr></thead>';
-        html += '<tbody>';
-        items.forEach(function (it) {
-          var isMissing = it.status === 'Missing Submission';
-          var statBadge = isMissing
-            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-50 text-amber-700 border border-amber-200">Missing</span>'
-            : '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Submitted</span>';
-
-          html += '<tr class="border-b border-slate-100">';
-          html += '  <td class="p-2.5 font-medium text-slate-800">' + it.class + '</td>';
-          html += '  <td class="p-2.5 text-slate-500 font-normal">' + it.shift + '</td>';
-          html += '  <td class="p-2.5 text-slate-700 font-normal">' + it.teacher + '</td>';
-          html += '  <td class="p-2.5 text-slate-500 font-normal">' + it.submitted + '/' + it.expected + '</td>';
-          html += '  <td class="p-2.5">' + statBadge + '</td>';
-          html += '  <td class="p-2.5 text-right">';
-          if (isMissing) {
-            html += '<button type="button" onclick="OPS_CONTROL.openReminderModalDirect(\'' + it.teacher + '\', \'Homeroom Teacher\', \'teacher@ngis.edu.kh\', \'Attendance for Class ' + it.class + '\')" class="px-2 py-1 rounded-lg bg-[#176B45] text-white text-[11px] font-medium ">Notify</button>';
-          } else {
-            html += '<span class="text-slate-400 text-[11px]">Verified</span>';
-          }
-          html += '  </td>';
-          html += '</tr>';
-        });
-        html += '</tbody></table></div>';
-      } else if (moduleId === 'grades') {
+      if (moduleId === 'grades') {
         html += '<div class="space-y-2">';
         items.forEach(function (it) {
           html += '<div class="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between text-xs">';

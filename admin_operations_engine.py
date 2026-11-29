@@ -112,51 +112,11 @@ def get_system_health() -> Dict[str, Any]:
 
 
 def compute_operations_overview() -> Dict[str, Any]:
-    """Aggregate real status from Attendance, Grades, Lessons, Assignments, Exams, Timetable."""
+    """Aggregate real status from Grades, Lessons, Assignments, Exams, Timetable."""
     now = datetime.now()
-    
-    # ── 1. Attendance Audit ────────────────────────────────────────────────
-    # Check server.DB attendanceRecords
-    attendance_records = []
     classes_list = ["7A", "7B", "8A", "8B", "9A", "9B", "10A", "10B", "11A", "11B", "12A", "12B"]
-    try:
-        from server import DB
-        attendance_records = DB.get("attendanceRecords", [])
-    except Exception:
-        pass
 
-    submitted_classes = list(set([r.get("classId", "").replace("cls-", "").upper() for r in attendance_records if r.get("classId")]))
-    missing_att_classes = [c for c in classes_list if c not in submitted_classes]
-    
-    card_attendance = {
-        "id": "attendance",
-        "title": "Attendance",
-        "icon": "how_to_reg",
-        "badge": f"{len(missing_att_classes)} Missing" if missing_att_classes else "Operational",
-        "badge_type": "warn" if missing_att_classes else "ok",
-        "status": "Needs Attention" if missing_att_classes else "Completed",
-        "description": f"{len(missing_att_classes)} classes have not submitted today's attendance. Morning shift verification pending." if missing_att_classes else "All active cohort morning attendance records submitted.",
-        "action_label": "Inspect Attendance Audit",
-        "action_id": "audit_attendance",
-        "stats": {
-            "expected_classes": len(classes_list),
-            "submitted_classes": len(submitted_classes),
-            "missing_classes": len(missing_att_classes),
-            "total_records": len(attendance_records)
-        },
-        "audit_items": [
-            {
-                "class": c,
-                "teacher": "Dr. Sarah Jenkins" if "10" in c else ("Tr. Sok Dara" if "7" in c else "Tr. Heng Virak"),
-                "status": "Submitted" if c in submitted_classes else "Missing Submission",
-                "shift": "Morning" if c.endswith("A") else "Afternoon",
-                "expected": 30,
-                "submitted": 30 if c in submitted_classes else 0
-            } for c in classes_list
-        ]
-    }
-
-    # ── 2. Report Cards & Grades Audit ─────────────────────────────────────
+    # ── 1. Report Cards & Grades Audit ─────────────────────────────────────
     grades_records = []
     try:
         from server import DB
@@ -304,12 +264,12 @@ def compute_operations_overview() -> Dict[str, Any]:
         ]
     }
 
-    cards = [card_attendance, card_grades, card_lessons, card_tasks, card_exams, card_timetable]
+    cards = [card_grades, card_lessons, card_tasks, card_exams, card_timetable]
 
     # ── Summary KPIs ────────────────────────────────────────────────────────
     modules_operational = len([c for c in cards if c["status"] in ("Operational", "Completed")])
     workflows_incomplete = len([c for c in cards if c["status"] != "Completed"])
-    records_missing = len(missing_att_classes) + incomplete_grade_entries + overdue_subs + tt_unassigned
+    records_missing = incomplete_grade_entries + overdue_subs + tt_unassigned
     errors_detected = 2 # 1 lesson unlinked + 1 exam unassigned room
     pending_reviews = pending_grade_reports + tt_status["awaiting_review_count"]
 
@@ -327,19 +287,6 @@ def compute_operations_overview() -> Dict[str, Any]:
             "first_detected": "2026-11-09 10:00",
             "status": "Open",
             "action_id": "remind_principal_tt"
-        },
-        {
-            "id": "ISS-ATT-002",
-            "module": "Attendance",
-            "category": "Missing Data",
-            "description": f"{len(missing_att_classes)} classes missing morning attendance submissions.",
-            "severity": "High",
-            "campus": "Tuol Kork Main Campus",
-            "affected_record": f"{len(missing_att_classes)} Class Rosters",
-            "responsible": "Homeroom Faculty",
-            "first_detected": "2026-11-09 09:30",
-            "status": "Open",
-            "action_id": "remind_teachers_att"
         },
         {
             "id": "ISS-GRD-003",
@@ -388,7 +335,7 @@ def compute_operations_overview() -> Dict[str, Any]:
         {"id": "wf_faculty", "name": "Faculty & Cohorts", "status": "Completed", "responsible": "Principal Dr. Ly Bunheng", "detail": "33 Teachers, 12 Classes registered"},
         {"id": "wf_assignment", "name": "Teacher Assignment", "status": "Completed", "responsible": "Principal Dr. Ly Bunheng", "detail": "144/144 Roster combinations allocated"},
         {"id": "wf_scheduling", "name": "Timetable Scheduling", "status": "Needs Attention", "responsible": "Principal Dr. Ly Bunheng", "detail": f"{tt_placed}/{tt_demand} lessons scheduled ({tt_status['overall_progress_pct']}%)"},
-        {"id": "wf_curriculum", "name": "Lessons & Attendance", "status": "In Progress", "responsible": "Teaching Staff", "detail": "Daily attendance intake active"},
+        {"id": "wf_curriculum", "name": "Lessons & Coursework", "status": "In Progress", "responsible": "Teaching Staff", "detail": "Term lesson delivery active"},
         {"id": "wf_assessments", "name": "Exams & Grading", "status": "Needs Attention", "responsible": "Exam Committee", "detail": "3 exam drafts pending configuration"},
         {"id": "wf_reports", "name": "Report Cards & Publishing", "status": "Pending", "responsible": "Academic Director Dr. Pov Sophea", "detail": "Awaiting final semester scores"}
     ]

@@ -25,12 +25,6 @@
       if (gradeEl) gradeEl.textContent = (s.grade || "—") + (s.class_id ? " · " + s.class_id : "");
       if (rows[0]) rows[0].innerHTML = '<span class="mi">mail</span>' + esc(u.email || "—");
       if (rows[1]) rows[1].innerHTML = '<span class="mi">phone</span>' + esc(u.phone || "—");
-
-      // Attendance %
-      const pct = document.querySelector(".att-pct");
-      if (pct && s.attendance_rate != null) {
-        pct.textContent = Math.round(s.attendance_rate) + "%";
-      }
     } catch (_) {}
 
     // Assignments → upcoming panel

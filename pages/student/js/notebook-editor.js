@@ -615,7 +615,8 @@
       chip.setAttribute("data-attachment-id", j.data.id);
       chip.setAttribute("data-file-name", j.data.title);
       chip.href = "/api/notebook/files/" + encodeURIComponent(j.data.id) + "/download";
-      chip.textContent = "📎 " + j.data.title;
+      chip.innerHTML = (window.NGIS && typeof window.NGIS.icon === "function" ? window.NGIS.icon("link", 14) : "") + " <span></span>";
+      chip.querySelector("span").textContent = j.data.title;
       insertNodeAtRange(chip);
       chip.after(document.createTextNode(" "));
       onEditorMutated();

@@ -62,8 +62,6 @@ PERMISSION_MODULES = {
     'Academic': {
         'student-profiles': ('Student Profiles', ['view', 'create', 'edit', 'export', 'download']),
         'teacher-profiles': ('Teacher Profiles', ['view', 'create', 'edit']),
-        'attendance': ('Attendance', ['view', 'create', 'edit', 'export']),
-        'absence-stats': ('Absence Statistics', ['view', 'export']),
         'grades': ('Grades', ['view', 'edit', 'approve', 'publish']),
         'report-cards': ('Report Cards', ['view', 'publish', 'export', 'download']),
         'assignments': ('Assignments', ['view', 'create', 'edit', 'delete', 'upload', 'download']),
@@ -111,8 +109,6 @@ CORE_BASELINES = {
         'login-security': ['view'],
         'student-profiles': ['view', 'create', 'edit', 'export'],
         'teacher-profiles': ['view', 'create', 'edit'],
-        'attendance': ['view', 'create', 'edit', 'export'],
-        'absence-stats': ['view', 'export'],
         'grades': ['view', 'edit', 'approve', 'publish'],
         'report-cards': ['view', 'publish', 'export'],
         'assignments': ['view', 'create', 'edit', 'delete'],
@@ -137,8 +133,6 @@ CORE_BASELINES = {
     'PRINCIPAL': {
         'student-profiles': ['view', 'edit'],
         'teacher-profiles': ['view', 'edit'],
-        'attendance': ['view', 'edit', 'export'],
-        'absence-stats': ['view', 'export'],
         'grades': ['view', 'approve', 'publish'],
         'report-cards': ['view', 'publish', 'export'],
         'assignments': ['view'],
@@ -159,7 +153,6 @@ CORE_BASELINES = {
     },
     'TEACHER': {
         'student-profiles': ['view'],
-        'attendance': ['view', 'create', 'edit'],
         'grades': ['view', 'edit'],
         'assignments': ['view', 'create', 'edit'],
         'lessons': ['view', 'create', 'edit'],
@@ -171,7 +164,6 @@ CORE_BASELINES = {
     },
     'STAFF': {
         'student-profiles': ['view'],
-        'attendance': ['view'],
         'services': ['view', 'create'],
         'announcements': ['view'],
         'school-information': ['view'],

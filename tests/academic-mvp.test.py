@@ -49,18 +49,10 @@ class AcademicMvpTests(unittest.TestCase):
         self.assertEqual(grade.get_json()['data']['letter_grade'], 'A')
         attendance = self.client.post('/api/academic/attendance', headers=self.h(teacher), json={
             'classId': 'cls-10a', 'date': '2026-10-23', 'records': [
-                {'studentId': '2026-STD-0142', 'status': 'present'},
-                {'studentId': '2026-STD-0144', 'status': 'late'},
+                {'studentId': '2026-STD-0142', 'status': 'present'}
             ]
         })
-        self.assertEqual(attendance.status_code, 201, attendance.get_json())
-        again = self.client.post('/api/academic/attendance', headers=self.h(teacher), json={
-            'classId': 'cls-10a', 'date': '2026-10-23', 'records': [{'studentId': '2026-STD-0142', 'status': 'absent'}]
-        })
-        self.assertEqual(again.status_code, 201)
-        records = self.client.get('/api/academic/attendance?studentId=2026-STD-0142', headers=self.h(self.token('student@ngis.edu.kh'))).get_json()['data']
-        self.assertEqual(len([r for r in records if r['date'] == '2026-10-23']), 1)
-        self.assertEqual(records[0]['status'], 'absent')
+        self.assertEqual(attendance.status_code, 410, attendance.get_json())
 
     def test_report_card_and_audit_are_derived_from_records(self):
         student = self.token('student@ngis.edu.kh')
@@ -68,7 +60,7 @@ class AcademicMvpTests(unittest.TestCase):
         self.assertEqual(report.status_code, 200)
         body = report.get_json()['data']
         self.assertIn('grades', body)
-        self.assertIn('attendance', body)
+        self.assertNotIn('attendance', body)
         admin = self.token('admin@ngis.edu.kh')
         audit = self.client.get('/api/academic/audit?limit=10', headers=self.h(admin))
         self.assertEqual(audit.status_code, 200)

@@ -42,7 +42,7 @@ class TeacherMyClassWorkspaceTests(unittest.TestCase):
         c10a = next(c for c in classes if c['id'] == 'cls-10a')
         self.assertTrue(c10a['isHomeroom'])
         self.assertIn('studentCount', c10a)
-        self.assertIn('attendanceRate', c10a)
+        self.assertNotIn('attendanceRate', c10a)
         self.assertIn('pendingSubmissions', c10a)
 
     def test_class_workspace_data_and_kpis(self):
@@ -60,7 +60,7 @@ class TeacherMyClassWorkspaceTests(unittest.TestCase):
         # Overview KPIs
         ov = ws['overview']
         self.assertIn('enrolledStudents', ov)
-        self.assertIn('attendanceToday', ov)
+        self.assertNotIn('attendanceToday', ov)
         self.assertIn('pendingSubmissions', ov)
         self.assertIn('activeAssignments', ov)
         self.assertIn('gradebookCompletion', ov)

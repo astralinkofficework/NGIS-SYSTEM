@@ -1739,7 +1739,6 @@ def create_person():
             'class': primary['class'],
             'enrollments': enrollments,
             'gpa': 0,
-            'attendance': 100,
             'status': (payload.get('enrollment_status') or 'active').strip(),
             'parentEmail': (payload.get('parent_email') or '').strip(),
             'parentName': (payload.get('parent_name') or '').strip(),

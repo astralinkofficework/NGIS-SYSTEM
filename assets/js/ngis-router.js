@@ -600,8 +600,8 @@
       }
     } catch (_) {}
     // 3. Generic dirty flags on forms/elements
-    if (window.srvIsDirty === true || document.querySelector("[data-ngis-dirty='true'], form[data-dirty='true']")) {
-      return "You have unsaved form changes that will be lost if you leave this page.";
+    if (window.srvIsDirty === true || (window.NGIS_UX && window.NGIS_UX.dirty && window.NGIS_UX.dirty.isDirty()) || document.querySelector("[data-ngis-dirty='true'], form[data-dirty='true']")) {
+      return "Your unsaved changes will be lost.";
     }
     // 4. Tracked beforeunload handlers check (non-notebook pages that registered beforeunload)
     if (currentScope && currentScope.beforeUnloadHandlers.length) {
@@ -628,10 +628,11 @@
   function confirmUnsavedLeave(message) {
     if (window.NGIS_UX && typeof window.NGIS_UX.confirm === "function") {
       return window.NGIS_UX.confirm({
-        title: "Unsaved changes",
-        description: message,
-        confirmLabel: "Leave Page",
-        cancelLabel: "Stay Here",
+        title: "Discard unsaved changes?",
+        description: message || "Your unsaved changes will be lost.",
+        confirmLabel: "Discard changes",
+        cancelLabel: "Keep editing",
+        type: "destructive",
         isDestructive: true,
         isRecoverable: false
       });
@@ -1076,9 +1077,21 @@
     document.body.setAttribute("data-portal", resolvedPortal);
   }
 
+  function resetScrollToTop() {
+    window.scrollTo(0, 0);
+    if (document.documentElement) document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+    var mainEl = document.querySelector(".main, main");
+    if (mainEl && typeof mainEl.scrollTop === "number") mainEl.scrollTop = 0;
+  }
+
   function restoreScrollPosition(urlObj, options) {
     if (options && typeof options.restoreScrollY === "number") {
-      window.scrollTo(0, options.restoreScrollY);
+      var targetY = options.restoreScrollY;
+      window.scrollTo(0, targetY);
+      if (typeof window.requestAnimationFrame === "function") {
+        window.requestAnimationFrame(function () { window.scrollTo(0, targetY); });
+      }
       return;
     }
     if (urlObj && urlObj.hash) {
@@ -1089,7 +1102,10 @@
         return;
       }
     }
-    window.scrollTo(0, 0);
+    resetScrollToTop();
+    if (typeof window.requestAnimationFrame === "function") {
+      window.requestAnimationFrame(resetScrollToTop);
+    }
   }
 
   function showNavigationError(url) {

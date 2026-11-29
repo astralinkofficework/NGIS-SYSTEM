@@ -208,11 +208,10 @@
         var activeAccounts = num(accs.active);
         var pendingAccounts = num(accs.pending);
 
-        // Essential KPI metrics — clean neutral cards matching Absence Statistics standard
         var kpis = [
           { label: 'Active Students', value: fmt(students), sub: 'Enrolled in ' + activeClasses + ' class cohorts', icon: 'school', href: 'admin-student-profiles.html' },
           { label: 'Teaching Faculty', value: fmt(teachers), sub: (num(d.credentialPct || 98)) + '% Verified educators', icon: 'co_present', href: 'admin-teacher-profiles.html' },
-          { label: 'Attendance Rate', value: num(d.attendanceToday || 95.4) + '%', sub: 'Institutional daily rate', icon: 'trending_up', href: 'admin-absence-stats.html' },
+          { label: 'Published Grades', value: fmt(d.publishedGrades || 0), sub: num(d.pendingGrades || 0) + ' Pending review', icon: 'menu_book', href: 'admin-grades.html' },
           { label: 'System & Security', value: 'Operational', sub: 'WAF active · 0 critical alerts', icon: 'security', href: 'admin-security.html' },
         ];
         kpiContainer.innerHTML = kpis.map(function(k){
@@ -258,7 +257,7 @@
         }
 
         var academicRows =
-          wfRow('event_available', 'Student Attendance', activeClasses + ' Classes Active · ' + num(d.attendanceToday) + '% Rate', 'Logged', 'green', 'Review', 'admin-attendance.html') +
+          wfRow('class', 'Active Classes', activeClasses + ' Class Cohorts Configured', 'Active', 'green', 'Manage', 'admin-academic.html') +
           wfRow('menu_book', 'Grades & Records', num(d.publishedGrades) + ' Published Records · ' + num(d.pendingGrades) + ' Pending', 'Published', 'green', 'View', 'admin-grades.html') +
           wfRow('schedule', 'Class Timetables', num(d.timetableSlots) + ' Weekly Slots Active in ' + num(d.timetableClasses) + ' Classes', 'Active', 'green', 'Manage', 'admin-timetables.html') +
           wfRow('event_note', 'Exam Schedules', num(d.examTerms) + ' Term Schedules Configured', 'Configured', 'green', 'Configure', 'admin-system-exam-config.html');
@@ -285,7 +284,7 @@
           '<div class="ov-card-head"><h3 class="ov-title">Academic Workflow Monitoring</h3>' +
           '<span class="ov-pill ov-pill--green"><span class="ov-dot" aria-hidden="true"></span>Live Sync</span></div>' +
           '<div class="ov-body">' + academicRows + '</div>' +
-          '<div class="ov-foot"><span>' + esc(yearLabel) + '</span><a href="admin-absence-stats.html">Absence Statistics →</a></div>' +
+          '<div class="ov-foot"><span>' + esc(yearLabel) + '</span><a href="admin-grades.html">Grade Reports →</a></div>' +
           '</section>' +
           '<section class="ov-card">' +
           '<div class="ov-card-head"><h3 class="ov-title">System Health &amp; IT Operations</h3>' +
@@ -320,7 +319,7 @@
           { label: 'Manage Users', href: 'admin-users-students.html', icon: 'group' },
           { label: 'Roles & Access', href: 'admin-roles-permissions.html', icon: 'admin_panel_settings' },
           { label: 'Timetables', href: 'admin-timetables.html', icon: 'calendar_month' },
-          { label: 'Absence Stats', href: 'admin-absence-stats.html', icon: 'monitoring' },
+          { label: 'Grade Reports', href: 'admin-grades.html', icon: 'monitoring' },
           { label: 'Service Queue', href: 'admin-services.html', icon: 'support_agent' },
           { label: 'Departments', href: 'admin-departments.html', icon: 'account_tree' },
           { label: 'Campuses', href: 'admin-campuses.html', icon: 'location_city' },

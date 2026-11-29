@@ -237,7 +237,8 @@
   };
 
   var rDef = ROLE_DEFAULTS[activeRole] || ROLE_DEFAULTS.student;
-  var firstName = (C.name || rDef.name).split(' ')[0];
+  var heroDisplayName = String(C.name || rDef.name || '').replace(/^(Mr\.|Mrs\.|Ms\.|Dr\.|Prof\.|Coach)\s+/i, '').trim();
+  var firstName = heroDisplayName.split(' ')[0] || 'there';
 
   /* ── Breadcrumb HTML ── */
   var crumbs = C.breadcrumbs || [];
@@ -334,13 +335,12 @@
   );
   var isMainPage = (C.isMainPage === true || C.isMain === true || C.showHeroBody === true) ||
     (isMainFilename && window.PAGE && (window.PAGE.active === 'dashboard' || window.PAGE.active === 'home'));
+  var heroClass = 'hero' + (isMainPage ? ' hero-main' : '');
 
   /* ── Master Document Title Synchronization ── */
-  if (C.title) {
+  if (C.title && C.preserveTitle !== true) {
     var portalSuffix = activeRole ? (activeRole.charAt(0).toUpperCase() + activeRole.slice(1) + ' Portal') : 'NGIS';
-    if (!document.title || document.title.indexOf(C.title) === -1) {
-      document.title = 'NGIS — ' + C.title + ' | ' + portalSuffix;
-    }
+    document.title = 'NGIS — ' + C.title + ' | ' + portalSuffix;
   }
 
   // Admin portal pages do not display the large hero-body greeting banner
@@ -357,13 +357,13 @@
       if (s) return '<span class="mi" data-ngis-icon="' + name + '" aria-hidden="true">' + s + '</span>';
     }
     var official = {
-      menu: '<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" class="bi" aria-hidden="true"><path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5"/></svg>',
-      calendar: '<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" class="bi" aria-hidden="true"><path d="M14 0H2a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2M1 3.857C1 3.384 1.448 3 2 3h12c.552 0 1 .384 1 .857v10.286c0 .473-.448.857-1 .857H2c-.552 0-1-.384-1-.857z"/><path d="M6.5 7a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m-9 3a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m-9 3a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/></svg>',
-      bell: '<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" class="bi" aria-hidden="true"><path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2M8 1.918l-.797.161A4 4 0 0 0 4 6c0 .628-.134 2.197-.459 3.742-.16.767-.376 1.566-.663 2.258h10.244c-.287-.692-.502-1.49-.663-2.258C12.134 8.197 12 6.628 12 6a4 4 0 0 0-3.203-3.92zM14.22 12c.223.447.481.801.78 1H1c.299-.199.557-.553.78-1C2.68 10.2 3 6.88 3 6c0-2.42 1.72-4.44 4.005-4.901a1 1 0 1 1 1.99 0A5 5 0 0 1 13 6c0 .88.32 4.2 1.22 6"/></svg>',
-      mail: '<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" class="bi" aria-hidden="true"><path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z"/></svg>',
-      search: '<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" class="bi" aria-hidden="true"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></svg>',
-      user: '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="bi" aria-hidden="true"><path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z"/></svg>',
-      logout: '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="bi" aria-hidden="true"><path fill-rule="evenodd" d="M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0z"/><path fill-rule="evenodd" d="M15.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L14.293 7.5H5.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708z"/></svg>'
+      menu: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="bi ngis-svg-icon" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>',
+      calendar: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="bi ngis-svg-icon" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+      bell: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="bi ngis-svg-icon" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+      mail: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="bi ngis-svg-icon" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>',
+      search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="bi ngis-svg-icon" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+      user: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="bi ngis-svg-icon" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',
+      logout: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="bi ngis-svg-icon" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>'
     };
     if (official[name]) {
       return '<span class="mi" data-ngis-icon="' + name + '" aria-hidden="true">' + official[name] + '</span>';
@@ -506,9 +506,16 @@
 
       '<div class="htb-dd-backdrop" id="htbBackdrop"></div>' +
 
-      ((C.showHeroBody === true || isMainPage || (activeRole === 'student' && C.showHeroBody !== false)) ?
+      ((C.showHeroBody === true || isMainPage || (C.title && C.showHeroBody !== false && activeRole !== 'admin' && C.mode !== 'compact')) ?
       '<div class="hero-body">' +
         '<div class="hero-text">' +
+          (!isMainFilename && C.isDashboard !== true && C.showBack !== false ?
+            '<div class="ngis-mobile-back-wrap in-hero" data-ngis-mobile-back="hero">' +
+              '<button type="button" class="ngis-mobile-back-btn" data-action="ngis-back" aria-label="Go back">' +
+                '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>' +
+                '<span>Back</span>' +
+              '</button>' +
+            '</div>' : '') +
           '<div class="hero-date">' + dateStr + '</div>' +
           '<h1 class="hero-title">' + (C.title || 'Welcome to your dashboard') + '</h1>' +
           ((typeof C.greeting === 'string') ? (C.greeting ? '<p class="hero-greeting">' + C.greeting + '</p>' : '') : '<p class="hero-greeting">Hello, ' + firstName + '! Ready for today?</p>') +

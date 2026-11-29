@@ -23,6 +23,7 @@ URL:  http://localhost:3000
 
 
 import os
+import sys
 import json
 import re
 import time
@@ -186,6 +187,9 @@ def add_security_headers(response):
 
 DB = {
 
+    # Undo-safe pending grade operations (Telegram-style Undo window).
+    'pending_grade_ops': [],
+
     # ── News ──
 
     'news': [
@@ -278,67 +282,67 @@ DB = {
 
         # Grade 10A (Homeroom & Adv Math)
 
-        {'id': '2026-STD-0142', 'name': 'Nrinphouneta Hok', 'gender': 'M', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.87, 'attendance': 96, 'status': 'active', 'parentEmail': 'parent@ngis.edu.kh', 'parentName': 'Chan Dara Vuth', 'advisor': 'Dr. Sarah Jenkins'},
+        {'id': '2026-STD-0142', 'name': 'Nrinphouneta Hok', 'gender': 'M', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.87, 'status': 'active', 'parentEmail': 'parent@ngis.edu.kh', 'parentName': 'Chan Dara Vuth', 'advisor': 'Dr. Sarah Jenkins'},
 
-        {'id': '2026-STD-0144', 'name': 'Sophea Chan',      'gender': 'F', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.55, 'attendance': 91, 'status': 'active', 'parentEmail': 's.chan.parent@ngis.edu.kh', 'parentName': 'Sophea Sok', 'advisor': 'Dr. Sarah Jenkins'},
+        {'id': '2026-STD-0144', 'name': 'Sophea Chan',      'gender': 'F', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.55, 'status': 'active', 'parentEmail': 's.chan.parent@ngis.edu.kh', 'parentName': 'Sophea Sok', 'advisor': 'Dr. Sarah Jenkins'},
 
-        {'id': '2026-STD-0145', 'name': 'Virak Heng',        'gender': 'M', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.65, 'attendance': 95, 'status': 'active', 'parentEmail': 'v.heng@example.com', 'parentName': 'Heng Piseth', 'advisor': 'Dr. Sarah Jenkins'},
+        {'id': '2026-STD-0145', 'name': 'Virak Heng',        'gender': 'M', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.65, 'status': 'active', 'parentEmail': 'v.heng@example.com', 'parentName': 'Heng Piseth', 'advisor': 'Dr. Sarah Jenkins'},
 
-        {'id': '2026-STD-0148', 'name': 'Kosal Rith Mony',  'gender': 'M', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.72, 'attendance': 94, 'status': 'active', 'parentEmail': 'parent@ngis.edu.kh', 'parentName': 'Chan Dara Vuth', 'advisor': 'Dr. Sarah Jenkins'},
+        {'id': '2026-STD-0148', 'name': 'Kosal Rith Mony',  'gender': 'M', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.72, 'status': 'active', 'parentEmail': 'parent@ngis.edu.kh', 'parentName': 'Chan Dara Vuth', 'advisor': 'Dr. Sarah Jenkins'},
 
-        {'id': '2026-STD-0151', 'name': 'Sreylin Vuth',     'gender': 'F', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.92, 'attendance': 99, 'status': 'active', 'parentEmail': 's.vuth@example.com', 'parentName': 'Vuth Samnang', 'advisor': 'Dr. Sarah Jenkins'},
+        {'id': '2026-STD-0151', 'name': 'Sreylin Vuth',     'gender': 'F', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.92, 'status': 'active', 'parentEmail': 's.vuth@example.com', 'parentName': 'Vuth Samnang', 'advisor': 'Dr. Sarah Jenkins'},
 
-        {'id': '2026-STD-0155', 'name': 'Heng Piseth',       'gender': 'M', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.45, 'attendance': 88, 'status': 'active', 'parentEmail': 'h.piseth@example.com', 'parentName': 'Piseth Chea', 'advisor': 'Dr. Sarah Jenkins'},
+        {'id': '2026-STD-0155', 'name': 'Heng Piseth',       'gender': 'M', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.45, 'status': 'active', 'parentEmail': 'h.piseth@example.com', 'parentName': 'Piseth Chea', 'advisor': 'Dr. Sarah Jenkins'},
 
-        {'id': '2026-STD-0160', 'name': 'Emily Jenkins',     'gender': 'F', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.98, 'attendance': 100, 'status': 'active', 'parentEmail': 'teacher@ngis.edu.kh', 'parentName': 'Dr. Sarah Jenkins', 'advisor': 'Dr. Sarah Jenkins'},
+        {'id': '2026-STD-0160', 'name': 'Emily Jenkins',     'gender': 'F', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.98, 'status': 'active', 'parentEmail': 'teacher@ngis.edu.kh', 'parentName': 'Dr. Sarah Jenkins', 'advisor': 'Dr. Sarah Jenkins'},
 
-        {'id': '2026-STD-0162', 'name': 'Kevin Jenkins',     'gender': 'M', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.78, 'attendance': 97, 'status': 'active', 'parentEmail': 'teacher@ngis.edu.kh', 'parentName': 'Dr. Sarah Jenkins', 'advisor': 'Dr. Sarah Jenkins'},
+        {'id': '2026-STD-0162', 'name': 'Kevin Jenkins',     'gender': 'M', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.78, 'status': 'active', 'parentEmail': 'teacher@ngis.edu.kh', 'parentName': 'Dr. Sarah Jenkins', 'advisor': 'Dr. Sarah Jenkins'},
 
-        {'id': '2026-STD-0168', 'name': 'Linda Chea',        'gender': 'F', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.84, 'attendance': 96, 'status': 'active', 'parentEmail': 'l.chea@example.com', 'parentName': 'Chea Vatanak', 'advisor': 'Dr. Sarah Jenkins'},
+        {'id': '2026-STD-0168', 'name': 'Linda Chea',        'gender': 'F', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.84, 'status': 'active', 'parentEmail': 'l.chea@example.com', 'parentName': 'Chea Vatanak', 'advisor': 'Dr. Sarah Jenkins'},
 
-        {'id': '2026-STD-0171', 'name': 'Vicheka Meas',      'gender': 'M', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.68, 'attendance': 93, 'status': 'active', 'parentEmail': 'v.meas@example.com', 'parentName': 'Meas Sarin', 'advisor': 'Dr. Sarah Jenkins'},
+        {'id': '2026-STD-0171', 'name': 'Vicheka Meas',      'gender': 'M', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.68, 'status': 'active', 'parentEmail': 'v.meas@example.com', 'parentName': 'Meas Sarin', 'advisor': 'Dr. Sarah Jenkins'},
 
-        {'id': '2026-STD-0174', 'name': 'Dara Panha',        'gender': 'M', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.35, 'attendance': 85, 'status': 'active', 'parentEmail': 'd.panha@example.com', 'parentName': 'Panha Sovann', 'advisor': 'Dr. Sarah Jenkins'},
+        {'id': '2026-STD-0174', 'name': 'Dara Panha',        'gender': 'M', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.35, 'status': 'active', 'parentEmail': 'd.panha@example.com', 'parentName': 'Panha Sovann', 'advisor': 'Dr. Sarah Jenkins'},
 
-        {'id': '2026-STD-0177', 'name': 'Bormey Sen',        'gender': 'F', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.89, 'attendance': 98, 'status': 'active', 'parentEmail': 'b.sen@example.com', 'parentName': 'Sen Rithy', 'advisor': 'Dr. Sarah Jenkins'},
+        {'id': '2026-STD-0177', 'name': 'Bormey Sen',        'gender': 'F', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.89, 'status': 'active', 'parentEmail': 'b.sen@example.com', 'parentName': 'Sen Rithy', 'advisor': 'Dr. Sarah Jenkins'},
 
-        {'id': '2026-STD-0182', 'name': 'Kimleng Seng',      'gender': 'M', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.62, 'attendance': 94, 'status': 'active', 'parentEmail': 'k.seng@example.com', 'parentName': 'Seng Dara', 'advisor': 'Dr. Sarah Jenkins'},
+        {'id': '2026-STD-0182', 'name': 'Kimleng Seng',      'gender': 'M', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.62, 'status': 'active', 'parentEmail': 'k.seng@example.com', 'parentName': 'Seng Dara', 'advisor': 'Dr. Sarah Jenkins'},
 
-        {'id': '2026-STD-0185', 'name': 'Nathalie Pich',     'gender': 'F', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.91, 'attendance': 99, 'status': 'active', 'parentEmail': 'n.pich@example.com', 'parentName': 'Pich Moly', 'advisor': 'Dr. Sarah Jenkins'},
+        {'id': '2026-STD-0185', 'name': 'Nathalie Pich',     'gender': 'F', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.91, 'status': 'active', 'parentEmail': 'n.pich@example.com', 'parentName': 'Pich Moly', 'advisor': 'Dr. Sarah Jenkins'},
 
-        {'id': '2026-STD-0189', 'name': 'Rithy Kong',        'gender': 'M', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.52, 'attendance': 92, 'status': 'active', 'parentEmail': 'r.kong@example.com', 'parentName': 'Kong Bunthoeun', 'advisor': 'Dr. Sarah Jenkins'},
+        {'id': '2026-STD-0189', 'name': 'Rithy Kong',        'gender': 'M', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.52, 'status': 'active', 'parentEmail': 'r.kong@example.com', 'parentName': 'Kong Bunthoeun', 'advisor': 'Dr. Sarah Jenkins'},
 
-        {'id': '2026-STD-0193', 'name': 'Thida Bun',         'gender': 'F', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.86, 'attendance': 97, 'status': 'active', 'parentEmail': 't.bun@example.com', 'parentName': 'Bun Phearith', 'advisor': 'Dr. Sarah Jenkins'},
+        {'id': '2026-STD-0193', 'name': 'Thida Bun',         'gender': 'F', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.86, 'status': 'active', 'parentEmail': 't.bun@example.com', 'parentName': 'Bun Phearith', 'advisor': 'Dr. Sarah Jenkins'},
 
-        {'id': '2026-STD-0199', 'name': 'Sarath Om',         'gender': 'M', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.70, 'attendance': 95, 'status': 'active', 'parentEmail': 's.om@example.com', 'parentName': 'Om Vanny', 'advisor': 'Dr. Sarah Jenkins'},
+        {'id': '2026-STD-0199', 'name': 'Sarath Om',         'gender': 'M', 'grade': 'Grade 10', 'class': '10A', 'gpa': 3.70, 'status': 'active', 'parentEmail': 's.om@example.com', 'parentName': 'Om Vanny', 'advisor': 'Dr. Sarah Jenkins'},
 
 
 
         # Grade 11B (Physics CP)
 
-        {'id': '2026-STD-0143', 'name': 'Kosal Rith Mony',  'gender': 'M', 'grade': 'Grade 11', 'class': '11B', 'gpa': 3.72, 'attendance': 94, 'status': 'active', 'parentEmail': 'parent@ngis.edu.kh', 'parentName': 'Chan Dara Vuth', 'advisor': 'Dr. Sarah Jenkins'},
+        {'id': '2026-STD-0143', 'name': 'Kosal Rith Mony',  'gender': 'M', 'grade': 'Grade 11', 'class': '11B', 'gpa': 3.72, 'status': 'active', 'parentEmail': 'parent@ngis.edu.kh', 'parentName': 'Chan Dara Vuth', 'advisor': 'Dr. Sarah Jenkins'},
 
-        {'id': '2026-STD-0146', 'name': 'Sreymom Vuth',     'gender': 'F', 'grade': 'Grade 11', 'class': '11B', 'gpa': 3.82, 'attendance': 98, 'status': 'active', 'parentEmail': 's.vuth@example.com', 'parentName': 'Vuth Samnang', 'advisor': 'Dr. Sarah Jenkins'},
+        {'id': '2026-STD-0146', 'name': 'Sreymom Vuth',     'gender': 'F', 'grade': 'Grade 11', 'class': '11B', 'gpa': 3.82, 'status': 'active', 'parentEmail': 's.vuth@example.com', 'parentName': 'Vuth Samnang', 'advisor': 'Dr. Sarah Jenkins'},
 
-        {'id': '2026-STD-0152', 'name': 'Chenda Sam',       'gender': 'F', 'grade': 'Grade 11', 'class': '11B', 'gpa': 3.65, 'attendance': 92, 'status': 'active', 'parentEmail': 'c.sam@example.com', 'parentName': 'Sam Bopha', 'advisor': 'Dr. Sarah Jenkins'},
+        {'id': '2026-STD-0152', 'name': 'Chenda Sam',       'gender': 'F', 'grade': 'Grade 11', 'class': '11B', 'gpa': 3.65, 'status': 'active', 'parentEmail': 'c.sam@example.com', 'parentName': 'Sam Bopha', 'advisor': 'Dr. Sarah Jenkins'},
 
-        {'id': '2026-STD-0158', 'name': 'Sovannary Keo',    'gender': 'F', 'grade': 'Grade 11', 'class': '11B', 'gpa': 3.88, 'attendance': 96, 'status': 'active', 'parentEmail': 's.keo@example.com', 'parentName': 'Keo Pheakdey', 'advisor': 'Dr. Sarah Jenkins'},
+        {'id': '2026-STD-0158', 'name': 'Sovannary Keo',    'gender': 'F', 'grade': 'Grade 11', 'class': '11B', 'gpa': 3.88, 'status': 'active', 'parentEmail': 's.keo@example.com', 'parentName': 'Keo Pheakdey', 'advisor': 'Dr. Sarah Jenkins'},
 
-        {'id': '2026-STD-0164', 'name': 'Bopha Devi',        'gender': 'F', 'grade': 'Grade 11', 'class': '11B', 'gpa': 3.95, 'attendance': 99, 'status': 'active', 'parentEmail': 'b.devi@example.com', 'parentName': 'Devi Rath', 'advisor': 'Dr. Sarah Jenkins'},
+        {'id': '2026-STD-0164', 'name': 'Bopha Devi',        'gender': 'F', 'grade': 'Grade 11', 'class': '11B', 'gpa': 3.95, 'status': 'active', 'parentEmail': 'b.devi@example.com', 'parentName': 'Devi Rath', 'advisor': 'Dr. Sarah Jenkins'},
 
-        {'id': '2026-STD-0170', 'name': 'Rathana Sok',      'gender': 'M', 'grade': 'Grade 11', 'class': '11B', 'gpa': 3.58, 'attendance': 90, 'status': 'active', 'parentEmail': 'r.sok@example.com', 'parentName': 'Sok Chanthou', 'advisor': 'Dr. Sarah Jenkins'},
+        {'id': '2026-STD-0170', 'name': 'Rathana Sok',      'gender': 'M', 'grade': 'Grade 11', 'class': '11B', 'gpa': 3.58, 'status': 'active', 'parentEmail': 'r.sok@example.com', 'parentName': 'Sok Chanthou', 'advisor': 'Dr. Sarah Jenkins'},
 
 
 
         # Grade 11C (AP Calculus BC)
 
-        {'id': '2026-STD-0147', 'name': 'Kimheak Chheng',   'gender': 'M', 'grade': 'Grade 11', 'class': '11C', 'gpa': 3.88, 'attendance': 97, 'status': 'active', 'parentEmail': 'k.chheng@example.com', 'parentName': 'Chheng Kim', 'advisor': 'Muthukumaran Pakkirisamy'},
+        {'id': '2026-STD-0147', 'name': 'Kimheak Chheng',   'gender': 'M', 'grade': 'Grade 11', 'class': '11C', 'gpa': 3.88, 'status': 'active', 'parentEmail': 'k.chheng@example.com', 'parentName': 'Chheng Kim', 'advisor': 'Muthukumaran Pakkirisamy'},
 
-        {'id': '2026-STD-0149', 'name': 'Prak Piseth',       'gender': 'M', 'grade': 'Grade 11', 'class': '11C', 'gpa': 3.42, 'attendance': 89, 'status': 'active', 'parentEmail': 'p.piseth@example.com', 'parentName': 'Piseth Chea', 'advisor': 'Muthukumaran Pakkirisamy'},
+        {'id': '2026-STD-0149', 'name': 'Prak Piseth',       'gender': 'M', 'grade': 'Grade 11', 'class': '11C', 'gpa': 3.42, 'status': 'active', 'parentEmail': 'p.piseth@example.com', 'parentName': 'Piseth Chea', 'advisor': 'Muthukumaran Pakkirisamy'},
 
-        {'id': '2026-STD-0153', 'name': 'Maly Ros',          'gender': 'F', 'grade': 'Grade 11', 'class': '11C', 'gpa': 3.79, 'attendance': 95, 'status': 'active', 'parentEmail': 'm.ros@example.com', 'parentName': 'Ros Saroeun', 'advisor': 'Dr. Sarah Jenkins'},
+        {'id': '2026-STD-0153', 'name': 'Maly Ros',          'gender': 'F', 'grade': 'Grade 11', 'class': '11C', 'gpa': 3.79, 'status': 'active', 'parentEmail': 'm.ros@example.com', 'parentName': 'Ros Saroeun', 'advisor': 'Dr. Sarah Jenkins'},
 
-        {'id': '2026-STD-0159', 'name': 'Chantrea Seng',    'gender': 'F', 'grade': 'Grade 11', 'class': '11C', 'gpa': 3.91, 'attendance': 98, 'status': 'active', 'parentEmail': 'c.seng@example.com', 'parentName': 'Seng Visal', 'advisor': 'Dr. Sarah Jenkins'},
+        {'id': '2026-STD-0159', 'name': 'Chantrea Seng',    'gender': 'F', 'grade': 'Grade 11', 'class': '11C', 'gpa': 3.91, 'status': 'active', 'parentEmail': 'c.seng@example.com', 'parentName': 'Seng Visal', 'advisor': 'Dr. Sarah Jenkins'},
 
     ],
 
@@ -410,7 +414,7 @@ DB = {
 
     'serviceRequests': [
 
-        {'id': 'SR-1001', 'studentId': '2026-STD-0142', 'studentName': 'Nrinphouneta Hok', 'category': 'document', 'type': 'certificate', 'title': 'Perfect Attendance Certificate', 'description': 'Requesting certificate for Semester 1.', 'status': 'completed', 'priority': 'normal', 'campus': 'Sensok', 'assignee': 'Admin Office', 'date': '2026-06-28', 'updatedAt': '2026-06-30', 'comments': [{'by': 'Admin', 'text': 'Approved and generated.', 'date': '2026-06-30'}]},
+        {'id': 'SR-1001', 'studentId': '2026-STD-0142', 'studentName': 'Nrinphouneta Hok', 'category': 'document', 'type': 'certificate', 'title': 'Academic Merit Certificate', 'description': 'Requesting certificate for Semester 1.', 'status': 'completed', 'priority': 'normal', 'campus': 'Sensok', 'assignee': 'Admin Office', 'date': '2026-06-28', 'updatedAt': '2026-06-30', 'comments': [{'by': 'Admin', 'text': 'Approved and generated.', 'date': '2026-06-30'}]},
 
         {'id': 'SR-1002', 'studentId': '2026-STD-0142', 'studentName': 'Nrinphouneta Hok', 'category': 'academic', 'type': 'class_change', 'title': 'Math Advanced Placement', 'description': 'Request to move to Math AP class for S2.', 'status': 'in_progress', 'priority': 'high', 'campus': 'Sensok', 'assignee': 'Mr. Chea Sophea', 'date': '2026-07-05', 'updatedAt': '2026-07-05', 'comments': []},
 
@@ -856,20 +860,6 @@ DB = {
         {'studentId': '2026-STD-0143', 'studentName': 'Kosal Rith Mony', 'class': '11B', 'subject': 'English Literature', 'grade': 'B', 'score': 83, 'term': 'Term 2', 'teacher': 'Ms. Rin Lina', 'credits': 3.0},
 
         {'studentId': '2026-STD-0144', 'studentName': 'Sophea Chan', 'class': '10A', 'subject': 'Advanced Mathematics', 'grade': 'B+', 'score': 86, 'term': 'Term 2', 'teacher': 'Dr. Sarah Jenkins', 'credits': 4.0},
-
-    ],
-
-
-
-    # ── Attendance Records ──
-
-    'attendanceRecords': [
-
-        {'studentId': '2026-STD-0142', 'studentName': 'Nrinphouneta Hok', 'classId': 'cls-10a', 'date': '2026-07-06', 'status': 'present', 'course': 'Advanced Mathematics'},
-
-        {'studentId': '2026-STD-0143', 'studentName': 'Kosal Rith Mony', 'classId': 'cls-11b', 'date': '2026-07-06', 'status': 'present', 'course': 'Advanced Mathematics'},
-
-        {'studentId': '2026-STD-0144', 'studentName': 'Sophea Chan', 'classId': 'cls-10a', 'date': '2026-07-06', 'status': 'late', 'course': 'Advanced Mathematics'},
 
     ],
 
@@ -2963,8 +2953,6 @@ def get_dashboard(role):
 
             'pendingAssignments': len([a for a in DB['assignments'] if a.get('classId') == 'cls-10a' and not any(s.get('studentId') == '2026-STD-0142' for s in a.get('submissions', []))]),
 
-            'attendanceRate': 96.2,
-
             'gpa': 3.87,
 
             'clubs': DB['clubs'][:2],
@@ -2987,8 +2975,6 @@ def get_dashboard(role):
 
             'averageClassScore': 87.4,
 
-            'attendanceRate': 93.8,
-
             'classes': DB['classes'][:2]
 
         })
@@ -3002,8 +2988,6 @@ def get_dashboard(role):
             'children': [s for s in DB['students'] if s['id'] in DB['parents'][0]['children']],
 
             'activeChild': DB['students'][0],
-
-            'attendanceRate': 96.2,
 
             'pendingHomework': 1,
 
@@ -3038,8 +3022,6 @@ def get_dashboard(role):
             'totalStudents': 1250,
 
             'totalTeachers': len(DB['teachers']),
-
-            'campusAttendance': 95.4,
 
             'overallGpa': 3.62,
 
@@ -3189,7 +3171,7 @@ AUTH_USERS = {
 
 # Persistent academic source of truth. The legacy DB remains available for
 
-# unrelated demo modules while Grades & Attendance uses this transactional
+# unrelated demo modules while Grades & Academic Records uses this transactional
 
 # store and its explicit authorization rules.
 
@@ -3388,7 +3370,7 @@ def academic_overview():
 
     for student in students:
 
-        rows.append({**student, 'gpa': ACADEMIC.aggregate_gpa(student['id']), 'attendance': ACADEMIC.attendance_summary(student['id'])['percentage']})
+        rows.append({**student, 'gpa': ACADEMIC.aggregate_gpa(student['id'])})
 
     return jsonify({'data': {'students': rows, 'total': len(rows), 'generatedAt': ACADEMIC.now()}})
 
@@ -3548,232 +3530,9 @@ def academic_grade_workflow(grade_id):
 
 
 
-@app.route('/api/academic/attendance', methods=['GET', 'POST'])
-
-def academic_attendance():
-
-    user, error = _academic_require()
-
-    if error: return error
-
-    if request.method == 'GET':
-
-        student_id = request.args.get('studentId')
-
-        if user['role'] == 'student': student_id = user['id']
-
-        if user['role'] == 'parent' and student_id and not _parent_can_view(user, student_id): return _academic_error('FORBIDDEN', 'This student is not linked to your account', 403)
-
-        clauses, args = ['1=1'], []
-
-        if student_id: clauses.append('student_id=?'); args.append(student_id)
-
-        if request.args.get('classId'): clauses.append('class_id=?'); args.append(request.args['classId'])
-
-        if request.args.get('from'): clauses.append('attendance_date>=?'); args.append(request.args['from'])
-
-        if request.args.get('to'): clauses.append('attendance_date<=?'); args.append(request.args['to'])
-
-        rows = ACADEMIC.query('SELECT * FROM attendance WHERE ' + ' AND '.join(clauses) + ' ORDER BY attendance_date DESC', args)
-
-        enriched_rows = []
-
-        for r in rows:
-
-            st = _student(r.get('student_id')) or {}
-
-            cls = next((c for c in DB['classes'] if c.get('id') == r.get('class_id')), None)
-
-            item = {
-
-                **r,
-
-                'student_name': st.get('name', r.get('student_id')),
-
-                'student_grade': st.get('grade', 'Grade 11'),
-
-                'class_name': cls.get('name') if cls else r.get('class_id'),
-
-                'date': r.get('attendance_date'),
-
-                'notes': r.get('note', ''),
-
-                'status': 'late' if r.get('status') == 'tardy' else r.get('status')
-
-            }
-
-            enriched_rows.append(item)
-
-        rows = enriched_rows
-
-
-
-        if request.args.get('status'):
-
-            target_status = request.args['status'].lower()
-
-            if target_status == 'tardy': target_status = 'late'
-
-            rows = [r for r in rows if r['status'] == target_status or (target_status == 'late' and r['status'] == 'tardy')]
-
-
-
-        if request.args.get('search'):
-
-            query = request.args['search'].lower().strip()
-
-            rows = [r for r in rows if query in r['student_id'].lower() or query in r['student_name'].lower()]
-
-
-
-        summary = ACADEMIC.attendance_summary(student_id) if student_id else None
-
-        # Teacher roster mode: return every enrolled student for the selected class,
-
-        # overlaying today's saved record so the UI can mark missing students.
-
-        if request.args.get('classId') and not student_id and (user['role'] == 'teacher' or request.args.get('view') == 'roster'):
-
-            class_id = request.args['classId']; date = request.args.get('date')
-
-            cls_obj = next((c for c in DB['classes'] if c.get('id') == class_id), None)
-
-            cls_code = cls_obj.get('name', '').replace('Grade ', '') if cls_obj else ''
-
-            
-
-            # Fetch from enrollments first
-
-            roster = ACADEMIC.query('SELECT student_id FROM enrollments WHERE class_id=? AND academic_year_id=? ORDER BY student_id', (class_id, 'ay-2025-26'))
-
-            s_ids = [r['student_id'] for r in roster]
-
-            if cls_code:
-
-                # Merge students assigned to this class in DB['students']
-
-                matching_sids = [s['id'] for s in DB['students'] if s.get('class') == cls_code]
-
-                for sid in matching_sids:
-
-                    if sid not in s_ids:
-
-                        s_ids.append(sid)
-
-            if not s_ids:
-
-                s_ids = [s['id'] for s in DB['students'] if s.get('class') == '10A']
-
-                
-
-            existing = {r['student_id']: r for r in rows if not date or r['attendance_date'] == date}
-
-            data = []
-
-            for sid in s_ids:
-
-                student = _student(sid) or {}
-
-                rec = existing.get(sid, {})
-
-                s_name = student.get('name', sid)
-
-                name_parts = s_name.split(' ')
-
-                data.append({
-
-                    'student_id': sid,
-
-                    'student_number': sid,
-
-                    'name': s_name,
-
-                    'first_name': name_parts[0],
-
-                    'last_name': ' '.join(name_parts[1:]) if len(name_parts) > 1 else '',
-
-                    'gender': student.get('gender', 'M' if int(sid.split('-')[-1]) % 2 == 0 else 'F'),
-
-                    'status': rec.get('status', 'present'),
-
-                    'note': rec.get('note', ''),
-
-                    'notes': rec.get('note', ''),
-
-                    'date': date,
-
-                    'class_id': class_id
-
-                })
-
-            return jsonify({'data': data, 'meta': {'total': len(data)}})
-
-        meta = {'total': len(rows), 'summary': summary}
-
-        if summary:
-
-            meta.update({'present': summary['present'], 'late': summary['tardy'], 'absent': summary['absent'], 'rate': summary['percentage']})
-
-        else:
-
-            p_cnt = sum(1 for r in rows if r['status'] == 'present')
-
-            l_cnt = sum(1 for r in rows if r['status'] in ('late', 'tardy'))
-
-            a_cnt = sum(1 for r in rows if r['status'] == 'absent')
-
-            e_cnt = sum(1 for r in rows if r['status'] == 'excused')
-
-            tot = len(rows)
-
-            rate = round((p_cnt / tot * 100), 1) if tot > 0 else 100.0
-
-            meta.update({'present': p_cnt, 'late': l_cnt, 'absent': a_cnt, 'excused': e_cnt, 'rate': rate})
-
-        return jsonify({'data': rows, 'meta': meta})
-
-    if user['role'] not in ('teacher', 'admin'): return _academic_error('FORBIDDEN', 'Only teachers and administrators can record attendance', 403)
-
-    payload = request.get_json(silent=True) or {}; records = payload.get('records') if isinstance(payload, dict) else payload
-
-    if not isinstance(records, list): records = [payload]
-
-    allowed = {'present', 'absent', 'tardy', 'late', 'excused'}; saved = []
-
-    for item in records:
-
-        item = {**payload, **item} if isinstance(payload, dict) else item
-
-        for field in ('studentId', 'classId', 'date', 'status'):
-
-            if item.get(field) in (None, ''): return _academic_error('VALIDATION_ERROR', f'{field} is required')
-
-        if item['status'] not in allowed: return _academic_error('VALIDATION_ERROR', 'Status must be present, absent, tardy, or excused')
-
-        if not _teacher_can_class(user, item['classId']): return _academic_error('FORBIDDEN', 'You are not assigned to this class', 403)
-
-        student = _student(item['studentId']); cls = next((c for c in DB['classes'] if c.get('id') == item['classId']), None)
-
-        if not student or not cls: return _academic_error('NOT_FOUND', 'Student or class not found', 404)
-
-        if student.get('class') != cls.get('name','').replace('Grade ',''): return _academic_error('VALIDATION_ERROR', 'Student is not enrolled in this class')
-
-        stored_status = 'tardy' if item['status'] == 'late' else item['status']
-
-        now = ACADEMIC.now(); record_id = ACADEMIC.new_id('att')
-
-        ACADEMIC.execute('''INSERT INTO attendance(id,student_id,class_id,subject_id,attendance_date,session,status,note,workflow,recorded_by,recorded_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
-
-          ON CONFLICT(student_id,class_id,subject_id,attendance_date,session) DO UPDATE SET status=excluded.status,note=excluded.note,updated_at=excluded.updated_at,recorded_by=excluded.recorded_by''',
-
-          (record_id, item['studentId'], item['classId'], item.get('subjectId') or '', item['date'], item.get('session','daily'), stored_status, item.get('note',''), item.get('workflow','submitted'), user['id'], now, now))
-
-        saved.append(item['studentId'])
-
-    ACADEMIC.audit(user['id'], user['role'], 'ATTENDANCE_BULK_UPSERT', 'attendance', ','.join(saved), payload.get('reason','') if isinstance(payload, dict) else '', {'count': len(saved)})
-
-    return jsonify({'data': ACADEMIC.query('SELECT * FROM attendance ORDER BY updated_at DESC LIMIT ?', (len(saved),)), 'message': f'{len(saved)} attendance record(s) saved'}), 201
-
+@app.route('/api/academic/attendance', methods=['GET', 'POST', 'PUT', 'PATCH', 'DELETE'])
+def academic_attendance_retired():
+    return jsonify({'error': {'code': 'RESOURCE_RETIRED', 'message': 'The Attendance module has been permanently removed from NGIS.'}}), 410
 
 
 @app.route('/api/academic/report-cards', methods=['GET'])
@@ -3828,13 +3587,11 @@ def academic_report_cards():
 
                 'term': period_id,
 
-                'status': 'Issued' if (s.get('attendance', 95) or 95) > 94 else 'Ready',
+                'status': 'Issued',
 
                 'lastGenerated': '2026-10-23',
 
-                'gpa': s.get('gpa', 3.8),
-
-                'attendance': s.get('attendance', 96)
+                'gpa': s.get('gpa', 3.8)
 
             })
 
@@ -3856,7 +3613,7 @@ def academic_report_cards():
 
     period_id = request.args.get('periodId', 'gp-term-2'); grades = academic_grades_for_report(student_id, period_id)
 
-    return jsonify({'data': {'student': student, 'gradingPeriod': ACADEMIC.one('SELECT * FROM grading_periods WHERE id=?', (period_id,)), 'grades': grades, 'gpa': ACADEMIC.aggregate_gpa(student_id, period_id), 'attendance': ACADEMIC.attendance_summary(student_id)}})
+    return jsonify({'data': {'student': student, 'gradingPeriod': ACADEMIC.one('SELECT * FROM grading_periods WHERE id=?', (period_id,)), 'grades': grades, 'gpa': ACADEMIC.aggregate_gpa(student_id, period_id)}})
 
 
 
@@ -3873,6 +3630,13 @@ def academic_grades_for_report(student_id, period_id):
 TRANSCRIPTS_FILE = os.path.join(ROOT, 'data', 'transcripts.json')
 
 TRANSCRIPTS_UPLOAD_DIR = os.path.join(ROOT, 'assets', 'uploads', 'transcripts')
+
+# ── Undo window ledger for academic report uploads (Telegram-style Undo) ──
+# Maps new transcript id -> {replaced, createdAt, uploaderId, uploaderRole, storedFileName}.
+# In-memory by design: the undo window is 12s; a server restart simply means
+# the undo opportunity lapses (the upload itself is already durably saved).
+TRANSCRIPT_UNDO_WINDOW_SECONDS = 12
+TRANSCRIPT_UNDO_LEDGER = {}
 
 os.makedirs(TRANSCRIPTS_UPLOAD_DIR, exist_ok=True)
 
@@ -4342,6 +4106,15 @@ def upload_academic_transcript():
     })
 
     # Replace existing only if exact same student + department + category + period + year
+    replaced_record = next(
+        (t for t in transcripts
+         if t.get('studentId') == student_id
+         and t.get('department') == dept_key
+         and t.get('category') == category
+         and t.get('reportingPeriod') == reporting_period
+         and t.get('academicYear') == academic_year),
+        None
+    )
     updated = [
         t for t in transcripts
         if not (
@@ -4356,6 +4129,16 @@ def upload_academic_transcript():
     updated.insert(0, record)
 
     save_transcripts(updated)
+
+    # Register the server-validated Undo opportunity for this upload.
+    TRANSCRIPT_UNDO_LEDGER[new_id] = {
+        'replaced': replaced_record,
+        'createdAt': time.time(),
+        'uploaderId': user.get('id'),
+        'uploaderRole': user.get('role'),
+        'storedFileName': stored_filename,
+    }
+
 
     try:
         ACADEMIC.audit(
@@ -4584,6 +4367,96 @@ def get_student_transcript(student_id):
 
 
 
+@app.route('/api/academic/transcripts/<transcript_id>/undo-upload', methods=['POST'])
+
+def undo_transcript_upload(transcript_id):
+
+    """Server-validated Undo of a just-completed academic report upload.
+
+    Reverses the upload within the Undo window: restores the replaced
+    previous version (file untouched on disk) or removes the new upload.
+    """
+
+    user = _resolve_transcript_user()
+
+    if not user:
+
+        return jsonify({'error': {'code': 'UNAUTHORIZED', 'message': 'Authentication required'}}), 401
+
+    if user.get('role') not in ('teacher', 'admin', 'principal', 'superadmin'):
+
+        return jsonify({'error': {'code': 'FORBIDDEN', 'message': 'Only teachers and administrators can undo uploads'}}), 403
+
+    entry = TRANSCRIPT_UNDO_LEDGER.get(transcript_id)
+
+    if not entry or time.time() - entry.get('createdAt', 0) > TRANSCRIPT_UNDO_WINDOW_SECONDS:
+
+        TRANSCRIPT_UNDO_LEDGER.pop(transcript_id, None)
+
+        return jsonify({'error': {'code': 'UNDO_WINDOW_EXPIRED', 'message': 'The Undo window has expired. Use the report revision workflow instead.'}}), 409
+
+    if user.get('role') == 'teacher' and entry.get('uploaderId') and entry.get('uploaderId') != user.get('id'):
+
+        return jsonify({'error': {'code': 'FORBIDDEN', 'message': 'Only the uploading teacher can undo this upload'}}), 403
+
+    transcripts = load_transcripts()
+
+    record = next((t for t in transcripts if t.get('id') == transcript_id), None)
+
+    if not record:
+
+        TRANSCRIPT_UNDO_LEDGER.pop(transcript_id, None)
+
+        return jsonify({'error': {'code': 'NOT_FOUND', 'message': 'Upload not found'}}), 404
+
+    # Reverse: remove the new record; restore the replaced version if one existed.
+    restored = entry.get('replaced')
+
+    updated = [t for t in transcripts if t.get('id') != transcript_id]
+
+    if restored:
+
+        updated.insert(0, restored)
+
+    save_transcripts(updated)
+
+    # Remove only the new upload's file — the previous version's file stays on disk.
+    try:
+
+        new_path = os.path.join(TRANSCRIPTS_UPLOAD_DIR, record.get('storedFileName') or '')
+
+        if record.get('storedFileName') and os.path.exists(new_path):
+
+            os.remove(new_path)
+
+    except Exception:
+
+        pass
+
+    TRANSCRIPT_UNDO_LEDGER.pop(transcript_id, None)
+
+    try:
+
+        ACADEMIC.audit(
+            user.get('id') or 'TCH-2024-042',
+            user.get('role') or 'teacher',
+            'ACADEMIC_REPORT_UPLOAD_UNDONE',
+            'transcript',
+            transcript_id,
+            'Upload reversed via Undo notification',
+            {'studentId': record.get('studentId'), 'restoredPrevious': bool(restored)}
+        )
+
+    except Exception:
+
+        pass
+
+    return jsonify({
+        'success': True,
+        'data': {'restored': bool(restored), 'previousRecord': restored},
+        'message': ('Upload undone. Previous report version restored.' if restored else 'Upload undone.')
+    })
+
 @app.route('/api/academic/transcripts/<transcript_id>', methods=['DELETE'])
 
 def delete_academic_transcript(transcript_id):
@@ -4711,65 +4584,8 @@ def academic_audit():
 
 
 @app.route('/api/academic/attendance-by-class', methods=['GET'])
-
-def academic_attendance_by_class():
-
-    user, error = _academic_require()
-
-    if error: return error
-
-    student_id = request.args.get('studentId')
-
-    if user['role'] == 'student':
-
-        student_id = user['id']
-
-    elif user['role'] == 'parent':
-
-        if not student_id:
-
-            parent = next((p for p in DB['parents'] if p.get('id') == user['id']), DB['parents'][0])
-
-            student_id = (parent.get('children', ['2026-STD-0142'])[0]) if parent else '2026-STD-0142'
-
-        if not _parent_can_view(user, student_id):
-
-            return _academic_error('FORBIDDEN', 'This student is not linked to your account', 403)
-
-    elif not student_id:
-
-        student_id = '2026-STD-0142'
-
-
-
-    student = _student(student_id)
-
-    if not student:
-
-        return _academic_error('NOT_FOUND', 'Student not found', 404)
-
-
-
-    data = ACADEMIC.get_attendance_by_class(student_id)
-
-    data['student'] = {
-
-        'id': student['id'],
-
-        'name': student['name'],
-
-        'grade': student.get('grade', 'Grade 11'),
-
-        'class': student.get('class', '11C'),
-
-        'stream': 'Science & Social Studies Stream',
-
-        'advisor': 'Ms. Rathana Chea'
-
-    }
-
-    return jsonify({'data': data})
-
+def academic_attendance_by_class_retired():
+    return jsonify({'error': {'code': 'RESOURCE_RETIRED', 'message': 'The Attendance module has been permanently removed from NGIS.'}}), 410
 
 
 @app.route('/api/academic/course-details', methods=['GET'])
@@ -4823,45 +4639,8 @@ def academic_course_details():
 
 
 @app.route('/api/academic/attendance-by-day', methods=['GET'])
-
-def academic_attendance_by_day():
-
-    user, error = _academic_require()
-
-    if error: return error
-
-    student_id = request.args.get('studentId')
-
-    if user['role'] == 'student':
-
-        student_id = user['id']
-
-    elif user['role'] == 'parent':
-
-        if not student_id:
-
-            parent = next((p for p in DB['parents'] if p.get('id') == user['id']), DB['parents'][0])
-
-            student_id = (parent.get('children', ['2026-STD-0142'])[0]) if parent else '2026-STD-0142'
-
-        if not _parent_can_view(user, student_id):
-
-            return _academic_error('FORBIDDEN', 'This student is not linked to your account', 403)
-
-    elif not student_id:
-
-        student_id = '2026-STD-0142'
-
-
-
-    limit = min(max(int(request.args.get('limit', 50)), 1), 200)
-
-    records = ACADEMIC.get_daily_attendance(student_id, limit)
-
-    summary = ACADEMIC.attendance_summary(student_id)
-
-    return jsonify({'data': {'studentId': student_id, 'records': records, 'summary': summary, 'total': len(records)}})
-
+def academic_attendance_by_day_retired():
+    return jsonify({'error': {'code': 'RESOURCE_RETIRED', 'message': 'The Attendance module has been permanently removed from NGIS.'}}), 410
 
 
 @app.route('/api/academic/gradebook', methods=['GET'])
@@ -5303,67 +5082,8 @@ def academic_admin_override_grade():
 
 
 @app.route('/api/academic/admin/override-attendance', methods=['POST'])
-
-def academic_admin_override_attendance():
-
-    user, error = _academic_require(('admin', 'principal'))
-
-    if error: return error
-
-    data = request.get_json(silent=True) or {}
-
-    att_id = data.get('attendanceId')
-
-    status = (data.get('status') or '').strip().lower()
-
-    reason = (data.get('reason') or '').strip()
-
-
-
-    if status == 'late': status = 'tardy'
-
-    if status not in ('present', 'absent', 'tardy', 'excused'):
-
-        return _academic_error('VALIDATION_ERROR', 'Status must be present, absent, tardy, or excused')
-
-    if not reason:
-
-        return _academic_error('VALIDATION_ERROR', 'Reason is mandatory for administrative attendance corrections')
-
-
-
-    row = ACADEMIC.one("SELECT * FROM attendance WHERE id=?", (att_id,))
-
-    if not row:
-
-        return _academic_error('NOT_FOUND', 'Attendance record not found', 404)
-
-
-
-    now = ACADEMIC.now()
-
-    prev_status = row['status']
-
-    note_update = f"{row['note'] or ''} [Corrected: {reason}]".strip()
-
-    ACADEMIC.execute("UPDATE attendance SET status=?, note=?, updated_at=?, recorded_by=? WHERE id=?", (status, note_update, now, user['id'], att_id))
-
-    ACADEMIC.audit(user['id'], user['role'], 'ATTENDANCE_CORRECTION', 'attendance', att_id, reason, {
-
-        'previousStatus': prev_status,
-
-        'newStatus': status,
-
-        'studentId': row['student_id'],
-
-        'date': row['attendance_date']
-
-    })
-
-    updated = ACADEMIC.one("SELECT * FROM attendance WHERE id=?", (att_id,))
-
-    return jsonify({'data': updated, 'message': 'Attendance record corrected and audited'}), 200
-
+def academic_admin_override_attendance_retired():
+    return jsonify({'error': {'code': 'RESOURCE_RETIRED', 'message': 'The Attendance module has been permanently removed from NGIS.'}}), 410
 
 
 @app.route('/api/academic/admin/oversight', methods=['GET'])
@@ -5474,9 +5194,7 @@ def academic_report_card_details():
 
 
 
-    matrix = ACADEMIC.get_attendance_by_class(student_id)
-
-    att_summary = ACADEMIC.attendance_summary(student_id)
+    courses_data = ACADEMIC.get_student_courses_grades(student_id)
 
     gpa_info = ACADEMIC.calculate_gpa(student_id)
 
@@ -5514,9 +5232,7 @@ def academic_report_card_details():
 
             'unweightedGpa': gpa_info['unweighted'] if gpa_info['unweighted'] > 0 else 3.75,
 
-            'attendanceSummary': att_summary,
-
-            'courses': matrix['courses'],
+            'courses': courses_data['courses'],
 
             'issueDate': 'October 23, 2026',
 
@@ -5716,18 +5432,11 @@ def get_teacher_classes():
         asgns = [a for a in DB['assignments'] if a.get('classId') == cid]
         pending_subs = sum(len([s for s in a.get('submissions', []) if s.get('status') == 'submitted']) for a in asgns)
 
-        att_rows = ACADEMIC.query("SELECT status FROM attendance WHERE class_id=? AND attendance_date=?", (cid, ACADEMIC.now()[:10]))
-        att_rate = 96.4
-        if att_rows:
-            p_cnt = sum(1 for r in att_rows if r['status'] == 'present')
-            att_rate = round(p_cnt / len(att_rows) * 100, 1)
-
         enriched.append({
             **c,
             'studentCount': len(c_students) if c_students else c.get('studentCount', 28),
             'pendingSubmissions': pending_subs,
             'activeAssignments': len(asgns),
-            'attendanceRate': att_rate,
             'department': c.get('department') or 'General Studies',
             'isHomeroom': c.get('homeroomTeacher') == teacher_name
         })
@@ -5810,26 +5519,6 @@ def get_teacher_class_workspace(class_id):
 
 
 
-    # Attendance today
-
-    today_str = ACADEMIC.now()[:10]
-
-    att_today_rows = ACADEMIC.query("SELECT * FROM attendance WHERE class_id=? AND attendance_date=?", (class_id, today_str))
-
-    marked_count = len(att_today_rows)
-
-    present_count = sum(1 for r in att_today_rows if r['status'] == 'present')
-
-    late_count = sum(1 for r in att_today_rows if r['status'] in ('late', 'tardy'))
-
-    absent_count = sum(1 for r in att_today_rows if r['status'] == 'absent')
-
-    excused_count = sum(1 for r in att_today_rows if r['status'] == 'excused')
-
-    att_pct = round((present_count / marked_count * 100), 1) if marked_count > 0 else 96.4
-
-
-
     # Lessons
 
     lessons = [l for l in DB.get('lessons', []) if l.get('classId') == class_id or l.get('class') == cls_obj.get('name')]
@@ -5896,26 +5585,6 @@ def get_teacher_class_workspace(class_id):
 
             'enrolledStudents': len(students),
 
-            'attendanceToday': {
-
-                'isMarked': marked_count > 0,
-
-                'rate': att_pct,
-
-                'present': present_count,
-
-                'tardy': late_count,
-
-                'absent': absent_count,
-
-                'excused': excused_count,
-
-                'totalMarked': marked_count,
-
-                'rosterTotal': len(students)
-
-            },
-
             'pendingSubmissions': pending_subs_count,
 
             'activeAssignments': len(asgns),
@@ -5924,7 +5593,7 @@ def get_teacher_class_workspace(class_id):
 
             'publishedLessons': len(lessons),
 
-            'pendingActions': pending_subs_count + (0 if marked_count > 0 else 1)
+            'pendingActions': pending_subs_count
 
         },
 
@@ -5934,17 +5603,7 @@ def get_teacher_class_workspace(class_id):
 
         'submissions': all_subs,
 
-        'lessons': lessons,
-
-        'attendanceSummary': {
-
-            'averageRate': att_pct,
-
-            'presentDays': 42,
-
-            'totalSessions': 44
-
-        }
+        'lessons': lessons
 
     }
 
@@ -6108,8 +5767,6 @@ def get_student_dashboard():
 
                     'student_number': student.get('id'),
 
-                    'attendance_rate': student.get('attendance', 100),
-
                     'gpa': student.get('gpa', 0),
 
                     'status': student.get('status', 'active'),
@@ -6122,9 +5779,7 @@ def get_student_dashboard():
 
                 'unreadNotifications': 2,
 
-                'gpa': student.get('gpa', 0),
-
-                'attendanceRate': student.get('attendance', 100)
+                'gpa': student.get('gpa', 0)
 
             }
 
@@ -6148,8 +5803,6 @@ def get_student_dashboard():
 
                 'student_number': '2026-STD-0142',
 
-                'attendance_rate': 96.2,
-
                 'gpa': 3.87,
 
                 'status': 'active',
@@ -6165,9 +5818,7 @@ def get_student_dashboard():
 
             'unreadNotifications': 2,
 
-            'gpa': 3.87,
-
-            'attendanceRate': 96.2
+            'gpa': 3.87
 
         }
 
@@ -6247,7 +5898,6 @@ def handle_student_profile():
             'dob': '2009-03-14',
             'gender': 'Female',
             'gpa': 3.87,
-            'attendance': 96.2,
             'advisor': 'Dr. Sarah Jenkins'
         }
     })
@@ -6431,7 +6081,6 @@ def get_student_activity_logs():
         'FILE_UPLOADED': {'title': 'File uploaded', 'category': 'academic', 'icon': 'download', 'color': '#2563EB'},
         'SERVICE_REQUEST_SUBMITTED': {'title': 'Service request submitted', 'category': 'service', 'icon': 'help', 'color': '#D97706'},
         'DOCUMENT_DOWNLOADED': {'title': 'Academic document downloaded', 'category': 'academic', 'icon': 'download', 'color': '#176B45'},
-        'ATTENDANCE_BULK_UPSERT': {'title': 'Class attendance recorded', 'category': 'academic', 'icon': 'attendance', 'color': '#176B45'},
         'PRINCIPAL_STUDENT_RECORD_EDIT': {'title': 'Official registry record updated', 'category': 'profile', 'icon': 'checkCircle', 'color': '#64746A'}
     }
 
@@ -6642,6 +6291,182 @@ def handle_lesson_item(lesson_id):
 
 # ── ASSIGNMENTS MANAGEMENT API ──
 
+# ── Undo-safe pending grade operations (Telegram-style Undo window) ──
+# The grade is NOT applied when the teacher saves: a pending operation is
+# recorded with a finalize timestamp. Undo cancels it; expiry finalizes it.
+# Lazy finalization on every assignment read guarantees the grade lands even
+# when the browser is closed or refreshed mid-countdown.
+
+GRADE_UNDO_WINDOW_SECONDS = 5
+GRADE_UNDO_GRACE_SECONDS = 2
+
+def _process_due_grade_ops():
+    """Finalize any pending grade operations whose Undo window has expired."""
+    now = time.time()
+    changed = False
+    for op in DB['pending_grade_ops']:
+        if op.get('status') == 'pending' and now >= op.get('finalize_at', 0):
+            _apply_pending_grade_op(op)
+            changed = True
+    return changed
+
+def _apply_pending_grade_op(op):
+    asgn = next((a for a in DB['assignments'] if str(a['id']) == str(op.get('assignmentId'))), None)
+    if not asgn:
+        op['status'] = 'lost'
+        return
+    sub = next((s for s in asgn.setdefault('submissions', []) if s.get('studentId') == op.get('studentId')), None)
+    if sub:
+        sub['score'] = op.get('score')
+        sub['feedback'] = op.get('feedback')
+        sub['status'] = 'graded'
+        sub['gradedAt'] = datetime.now().isoformat()
+    else:
+        st_obj = next((s for s in DB['students'] if s['id'] == op.get('studentId')), None)
+        asgn['submissions'].append({
+            'studentId': op.get('studentId'),
+            'studentName': st_obj['name'] if st_obj else 'Student',
+            'submittedAt': datetime.now().isoformat(),
+            'fileName': 'submission.pdf',
+            'score': op.get('score'),
+            'feedback': op.get('feedback'),
+            'status': 'graded',
+            'gradedAt': datetime.now().isoformat()
+        })
+    op['status'] = 'finalized'
+    op['finalizedAt'] = datetime.now().isoformat()
+    try:
+        ACADEMIC.audit(op.get('actorId', 'system'), op.get('actorRole', 'teacher'), 'GRADE_FINALIZED',
+                       'assignment', op.get('assignmentId'), '',
+                       {'studentId': op.get('studentId'), 'score': op.get('score'), 'opId': op.get('id')})
+    except Exception:
+        pass
+
+def _find_grade_op(asgn_id, op_id):
+    return next((o for o in DB['pending_grade_ops']
+                 if o.get('id') == op_id and str(o.get('assignmentId')) == str(asgn_id)), None)
+
+@app.route('/api/assignments/<asgn_id>/grade/pending', methods=['POST'])
+
+def grade_assignment_pending(asgn_id):
+
+    _process_due_grade_ops()
+
+    data = request.get_json(silent=True) or {}
+
+    student_id = data.get('studentId', '')
+
+    score = data.get('score', 0)
+
+    feedback = data.get('feedback', '')
+
+    asgn = next((a for a in DB['assignments'] if str(a['id']) == str(asgn_id)), None)
+
+    if not asgn:
+
+        return jsonify({'error': {'code': 'NOT_FOUND', 'message': 'Assignment not found'}}), 404
+
+    # Duplicate-submission guard: only one active pending operation per student/assignment.
+    active = next((o for o in DB['pending_grade_ops']
+                   if o.get('status') == 'pending'
+                   and str(o.get('assignmentId')) == str(asgn_id)
+                   and o.get('studentId') == student_id), None)
+    if active:
+        return jsonify({'error': {'code': 'OPERATION_IN_FLIGHT', 'message': 'A grade save for this student is already in progress. Try again in a few seconds.'}}), 409
+
+    sub = next((s for s in asgn.get('submissions', []) if s.get('studentId') == student_id), None)
+    prev = ({'score': sub.get('score'), 'feedback': sub.get('feedback'), 'status': sub.get('status')}
+            if sub else None)
+
+    op = {
+        'id': 'gop-' + uuid.uuid4().hex[:10],
+        'assignmentId': asgn_id,
+        'studentId': student_id,
+        'score': score,
+        'feedback': feedback,
+        'prev': prev,
+        'created_at': datetime.now().isoformat(),
+        'finalize_at': time.time() + GRADE_UNDO_WINDOW_SECONDS,
+        'status': 'pending',
+        'actorId': data.get('actorId', 'teacher-demo'),
+        'actorRole': data.get('actorRole', 'teacher')
+    }
+    DB['pending_grade_ops'].append(op)
+    try:
+        ACADEMIC.audit(op['actorId'], op['actorRole'], 'GRADE_PENDING',
+                       'assignment', asgn_id, '',
+                       {'studentId': student_id, 'score': score, 'opId': op['id']})
+    except Exception:
+        pass
+
+    return jsonify({
+        'data': {
+            'opId': op['id'],
+            'finalizeAt': datetime.fromtimestamp(op['finalize_at']).isoformat(),
+            'undoWindowSeconds': GRADE_UNDO_WINDOW_SECONDS,
+            'previous': prev
+        },
+        'message': 'Grade saved and pending finalization. Undo available for 5 seconds.'
+    }), 202
+
+@app.route('/api/assignments/<asgn_id>/grade/<op_id>/undo', methods=['POST'])
+
+def grade_assignment_undo(asgn_id, op_id):
+
+    _process_due_grade_ops()
+
+    op = _find_grade_op(asgn_id, op_id)
+
+    if not op:
+
+        return jsonify({'error': {'code': 'NOT_FOUND', 'message': 'Undo window expired. Edit the grade through the Graded filter.'}}), 404
+
+    if op.get('status') == 'finalized':
+
+        return jsonify({'error': {'code': 'ALREADY_FINALIZED', 'message': 'The Undo window has expired. Edit the grade through the Graded filter.'}}), 409
+
+    if op.get('status') == 'undone':
+
+        return jsonify({'error': {'code': 'ALREADY_UNDONE', 'message': 'This grade save was already undone.'}}), 409
+
+    if time.time() > op.get('finalize_at', 0) + GRADE_UNDO_GRACE_SECONDS:
+
+        # Grace period elapsed — treat as expired and finalize for safety.
+        _apply_pending_grade_op(op)
+
+        return jsonify({'error': {'code': 'ALREADY_FINALIZED', 'message': 'The Undo window has expired. Edit the grade through the Graded filter.'}}), 409
+
+    op['status'] = 'undone'
+    op['undoneAt'] = datetime.now().isoformat()
+    try:
+        ACADEMIC.audit(op.get('actorId', 'teacher-demo'), op.get('actorRole', 'teacher'), 'GRADE_UNDONE',
+                       'assignment', asgn_id, '', {'studentId': op.get('studentId'), 'opId': op_id})
+    except Exception:
+        pass
+
+    return jsonify({'data': {'opId': op_id, 'previous': op.get('prev'), 'restored': True},
+                    'message': 'Grade save cancelled. Previous values remain in effect.'})
+
+@app.route('/api/assignments/<asgn_id>/grade/<op_id>/finalize', methods=['POST'])
+
+def grade_assignment_finalize(asgn_id, op_id):
+
+    op = _find_grade_op(asgn_id, op_id)
+
+    if not op:
+
+        return jsonify({'error': {'code': 'NOT_FOUND', 'message': 'Operation not found'}}), 404
+
+    if op.get('status') == 'undone':
+
+        return jsonify({'data': {'opId': op_id, 'finalized': False, 'undone': True}})
+
+    if op.get('status') == 'pending':
+
+        _apply_pending_grade_op(op)
+
+    return jsonify({'data': {'opId': op_id, 'finalized': op.get('status') == 'finalized'}})
+
 @app.route('/api/assignments', methods=['GET', 'POST'])
 
 def handle_assignments():
@@ -6710,7 +6535,8 @@ def handle_assignments():
 
     teacher_id = request.args.get('teacherId')
 
-    
+    # Lazy finalization: apply expired Undo-window grade operations before reading.
+    _process_due_grade_ops()
 
     items = list(DB['assignments'])
 
@@ -6852,136 +6678,10 @@ def get_classes():
 
 
 
-# ── ATTENDANCE API ──
-
-@app.route('/api/attendance', methods=['GET', 'POST'])
-
-def handle_attendance():
-
-    if request.method == 'POST':
-
-        data = request.get_json(silent=True) or {}
-
-        class_id = data.get('classId')
-
-        date_val = data.get('date', datetime.now().strftime('%Y-%m-%d'))
-
-        records = data.get('records', [])
-
-        for r in records:
-
-            existing = next((a for a in DB['attendanceRecords'] if a.get('studentId') == r.get('studentId') and a.get('date') == date_val), None)
-
-            if existing:
-
-                existing['status'] = r.get('status', 'present')
-
-            else:
-
-                DB['attendanceRecords'].append({
-
-                    'studentId': r.get('studentId'),
-
-                    'studentName': r.get('studentName', 'Student'),
-
-                    'classId': class_id,
-
-                    'date': date_val,
-
-                    'status': r.get('status', 'present')
-
-                })
-
-        return jsonify({'message': f'Attendance recorded for {len(records)} students', 'data': records})
-
-
-
-    class_id = request.args.get('classId')
-
-    date_val = request.args.get('date')
-
-
-
-    if class_id:
-
-        if class_id.lower() == 'all':
-            class_students = DB['students']
-        else:
-            target_class = '10A' if '10a' in class_id.lower() else '11B'
-            class_students = [s for s in DB['students'] if s.get('class') == target_class]
-            if not class_students:
-                class_students = DB['students']
-
-        result = []
-
-        for cs in class_students:
-
-            rec = next((a for a in DB['attendanceRecords'] if a.get('studentId') == cs['id'] and (not date_val or a.get('date') == date_val)), None)
-
-            status = rec['status'] if rec else 'present'
-
-            parts = cs['name'].split()
-
-            result.append({
-
-                'id': cs['id'],
-
-                'student_id': cs['id'],
-
-                'student_name': cs['name'],
-
-                'first_name': parts[0],
-
-                'last_name': ' '.join(parts[1:]),
-
-                'student_number': cs['id'],
-
-                'class': cs.get('class', '10A'),
-
-                'status': status,
-
-                'date': date_val if date_val else (rec.get('date') if rec else datetime.now().strftime('%Y-%m-%d')),
-
-                'correctedBy': rec.get('correctedBy') if rec else None,
-
-                'correctionReason': rec.get('correctionReason') if rec else None,
-
-                'correctedAt': rec.get('correctedAt') if rec else None
-
-            })
-
-        return jsonify({'data': result, 'meta': {'total': len(result)}})
-
-
-
-    return jsonify({
-
-        'data': {
-
-            'rate': 96.2,
-
-            'presentDays': 142,
-
-            'absentDays': 3,
-
-            'lateDays': 2,
-
-            'history': [
-
-                {'date': '2026-07-06', 'status': 'present', 'course': 'Advanced Mathematics'},
-
-                {'date': '2026-07-05', 'status': 'present', 'course': 'Physics'},
-
-                {'date': '2026-07-04', 'status': 'present', 'course': 'English'},
-
-                {'date': '2026-07-03', 'status': 'late', 'course': 'Chemistry'},
-
-            ]
-
-        }
-
-    })
-
+# ── RETIRED ATTENDANCE API ──
+@app.route('/api/attendance', methods=['GET', 'POST', 'PUT', 'PATCH', 'DELETE'])
+def handle_attendance_retired():
+    return jsonify({'error': {'code': 'RESOURCE_RETIRED', 'message': 'The Attendance module has been permanently removed from NGIS.'}}), 410
 
 
 # ── GRADES API ──
@@ -7561,35 +7261,35 @@ PRINCIPAL_DEMO_STATE = {
 
     'students': [
 
-        {'id': 'ST-2026-001', 'name': 'Chan Sovann',     'gender': 'Male',   'grade': 'Grade 10', 'class': '10-A', 'status': 'active',   'parentName': 'Chan Dara',    'parentEmail': 'dara.chan@example.kh',  'advisor': 'T-001', 'gpaLive': 3.62, 'attendancePct': 96.4, 'openRequests': 1},
+        {'id': 'ST-2026-001', 'name': 'Chan Sovann',     'gender': 'Male',   'grade': 'Grade 10', 'class': '10-A', 'status': 'active',   'parentName': 'Chan Dara',    'parentEmail': 'dara.chan@example.kh',  'advisor': 'T-001', 'gpaLive': 3.62, 'openRequests': 1},
 
-        {'id': 'ST-2026-002', 'name': 'Sok Dara',        'gender': 'Female', 'grade': 'Grade 10', 'class': '10-A', 'status': 'active',   'parentName': 'Sok Vichea',   'parentEmail': 'vichea.sok@example.kh', 'advisor': 'T-001', 'gpaLive': 3.91, 'attendancePct': 98.8, 'openRequests': 0},
+        {'id': 'ST-2026-002', 'name': 'Sok Dara',        'gender': 'Female', 'grade': 'Grade 10', 'class': '10-A', 'status': 'active',   'parentName': 'Sok Vichea',   'parentEmail': 'vichea.sok@example.kh', 'advisor': 'T-001', 'gpaLive': 3.91, 'openRequests': 0},
 
-        {'id': 'ST-2026-003', 'name': 'Ly Malis',        'gender': 'Female', 'grade': 'Grade 10', 'class': '10-B', 'status': 'active',   'parentName': 'Ly Sopheap',   'parentEmail': 'sopheap.ly@example.kh', 'advisor': 'T-002', 'gpaLive': 3.48, 'attendancePct': 92.1, 'openRequests': 1},
+        {'id': 'ST-2026-003', 'name': 'Ly Malis',        'gender': 'Female', 'grade': 'Grade 10', 'class': '10-B', 'status': 'active',   'parentName': 'Ly Sopheap',   'parentEmail': 'sopheap.ly@example.kh', 'advisor': 'T-002', 'gpaLive': 3.48, 'openRequests': 1},
 
-        {'id': 'ST-2026-004', 'name': 'Kim Rith',        'gender': 'Male',   'grade': 'Grade 11', 'class': '11-A', 'status': 'active',   'parentName': 'Kim Bopha',    'parentEmail': 'bopha.kim@example.kh',  'advisor': 'T-003', 'gpaLive': 3.05, 'attendancePct': 87.5, 'openRequests': 0},
+        {'id': 'ST-2026-004', 'name': 'Kim Rith',        'gender': 'Male',   'grade': 'Grade 11', 'class': '11-A', 'status': 'active',   'parentName': 'Kim Bopha',    'parentEmail': 'bopha.kim@example.kh',  'advisor': 'T-003', 'gpaLive': 3.05, 'openRequests': 0},
 
-        {'id': 'ST-2026-005', 'name': 'Nita Prasidh',    'gender': 'Female', 'grade': 'Grade 11', 'class': '11-A', 'status': 'active',   'parentName': 'Nita Sothy',   'parentEmail': 'sothy.nita@example.kh', 'advisor': 'T-003', 'gpaLive': 3.88, 'attendancePct': 99.2, 'openRequests': 0},
+        {'id': 'ST-2026-005', 'name': 'Nita Prasidh',    'gender': 'Female', 'grade': 'Grade 11', 'class': '11-A', 'status': 'active',   'parentName': 'Nita Sothy',   'parentEmail': 'sothy.nita@example.kh', 'advisor': 'T-003', 'gpaLive': 3.88, 'openRequests': 0},
 
-        {'id': 'ST-2026-006', 'name': 'Vichea Hem',      'gender': 'Male',   'grade': 'Grade 11', 'class': '11-B', 'status': 'suspended','parentName': 'Vichea Lida',  'parentEmail': 'lida.hem@example.kh',   'advisor': 'T-004', 'gpaLive': 2.15, 'attendancePct': 68.3, 'openRequests': 1},
+        {'id': 'ST-2026-006', 'name': 'Vichea Hem',      'gender': 'Male',   'grade': 'Grade 11', 'class': '11-B', 'status': 'suspended','parentName': 'Vichea Lida',  'parentEmail': 'lida.hem@example.kh',   'advisor': 'T-004', 'gpaLive': 2.15, 'openRequests': 1},
 
-        {'id': 'ST-2026-007', 'name': 'Srey Neang',      'gender': 'Female', 'grade': 'Grade 12', 'class': '12-A', 'status': 'active',   'parentName': 'Srey Kanha',   'parentEmail': 'kanha.srey@example.kh', 'advisor': 'T-005', 'gpaLive': 3.76, 'attendancePct': 94.8, 'openRequests': 0},
+        {'id': 'ST-2026-007', 'name': 'Srey Neang',      'gender': 'Female', 'grade': 'Grade 12', 'class': '12-A', 'status': 'active',   'parentName': 'Srey Kanha',   'parentEmail': 'kanha.srey@example.kh', 'advisor': 'T-005', 'gpaLive': 3.76, 'openRequests': 0},
 
-        {'id': 'ST-2026-008', 'name': 'Thyra Keo',       'gender': 'Female', 'grade': 'Grade 12', 'class': '12-A', 'status': 'active',   'parentName': 'Thyra Sokhon', 'parentEmail': 'sokhon.thyra@example.kh','advisor': 'T-005', 'gpaLive': 3.34, 'attendancePct': 90.2, 'openRequests': 0},
+        {'id': 'ST-2026-008', 'name': 'Thyra Keo',       'gender': 'Female', 'grade': 'Grade 12', 'class': '12-A', 'status': 'active',   'parentName': 'Thyra Sokhon', 'parentEmail': 'sokhon.thyra@example.kh','advisor': 'T-005', 'gpaLive': 3.34, 'openRequests': 0},
 
-        {'id': 'ST-2026-009', 'name': 'Piseth Nuon',     'gender': 'Male',   'grade': 'Grade 12', 'class': '12-B', 'status': 'active',   'parentName': 'Piseth Chanrath','parentEmail': 'chanrath.nuon@example.kh','advisor': 'T-006', 'gpaLive': 2.92, 'attendancePct': 82.6, 'openRequests': 1},
+        {'id': 'ST-2026-009', 'name': 'Piseth Nuon',     'gender': 'Male',   'grade': 'Grade 12', 'class': '12-B', 'status': 'active',   'parentName': 'Piseth Chanrath','parentEmail': 'chanrath.nuon@example.kh','advisor': 'T-006', 'gpaLive': 2.92, 'openRequests': 1},
 
-        {'id': 'ST-2026-010', 'name': 'Bopha Rin',       'gender': 'Female', 'grade': 'Grade 9',  'class': '9-A',  'status': 'active',   'parentName': 'Bopha Vann',   'parentEmail': 'vann.bopha@example.kh', 'advisor': 'T-002', 'gpaLive': 3.55, 'attendancePct': 95.0, 'openRequests': 0},
+        {'id': 'ST-2026-010', 'name': 'Bopha Rin',       'gender': 'Female', 'grade': 'Grade 9',  'class': '9-A',  'status': 'active',   'parentName': 'Bopha Vann',   'parentEmail': 'vann.bopha@example.kh', 'advisor': 'T-002', 'gpaLive': 3.55, 'openRequests': 0},
 
-        {'id': 'ST-2026-011', 'name': 'Rathanak Sam',    'gender': 'Male',   'grade': 'Grade 9',  'class': '9-A',  'status': 'active',   'parentName': 'Rathanak Srey','parentEmail': 'srey.rathanak@example.kh','advisor': 'T-002', 'gpaLive': 2.68, 'attendancePct': 78.4, 'openRequests': 0},
+        {'id': 'ST-2026-011', 'name': 'Rathanak Sam',    'gender': 'Male',   'grade': 'Grade 9',  'class': '9-A',  'status': 'active',   'parentName': 'Rathanak Srey','parentEmail': 'srey.rathanak@example.kh','advisor': 'T-002', 'gpaLive': 2.68, 'openRequests': 0},
 
-        {'id': 'ST-2026-012', 'name': 'Chandavy Truong', 'gender': 'Female', 'grade': 'Grade 9',  'class': '9-B',  'status': 'graduated','parentName': 'Chandavy Piseth','parentEmail': 'piseth.chandavy@example.kh','advisor': 'T-004', 'gpaLive': 3.94, 'attendancePct': 97.9, 'openRequests': 0},
+        {'id': 'ST-2026-012', 'name': 'Chandavy Truong', 'gender': 'Female', 'grade': 'Grade 9',  'class': '9-B',  'status': 'graduated','parentName': 'Chandavy Piseth','parentEmail': 'piseth.chandavy@example.kh','advisor': 'T-004', 'gpaLive': 3.94, 'openRequests': 0},
 
-        {'id': 'ST-2026-013', 'name': 'Sokuntheary Meas','gender': 'Female', 'grade': 'Grade 12', 'class': '12-B', 'status': 'active',   'parentName': 'Sokun Meas',   'parentEmail': 'meas.sokun@example.kh', 'advisor': 'T-006', 'gpaLive': 3.21, 'attendancePct': 88.9, 'openRequests': 1},
+        {'id': 'ST-2026-013', 'name': 'Sokuntheary Meas','gender': 'Female', 'grade': 'Grade 12', 'class': '12-B', 'status': 'active',   'parentName': 'Sokun Meas',   'parentEmail': 'meas.sokun@example.kh', 'advisor': 'T-006', 'gpaLive': 3.21, 'openRequests': 1},
 
-        {'id': 'ST-2026-014', 'name': 'Dara Phon',       'gender': 'Male',   'grade': 'Grade 10', 'class': '10-B', 'status': 'active',   'parentName': 'Dara Raksmey', 'parentEmail': 'raksmey.phon@example.kh','advisor': 'T-001', 'gpaLive': 3.12, 'attendancePct': 91.3, 'openRequests': 0},
+        {'id': 'ST-2026-014', 'name': 'Dara Phon',       'gender': 'Male',   'grade': 'Grade 10', 'class': '10-B', 'status': 'active',   'parentName': 'Dara Raksmey', 'parentEmail': 'raksmey.phon@example.kh','advisor': 'T-001', 'gpaLive': 3.12, 'openRequests': 0},
 
-        {'id': 'ST-2026-015', 'name': 'Kanitha Yim',     'gender': 'Female', 'grade': 'Grade 11', 'class': '11-B', 'status': 'active',   'parentName': 'Kanitha Sova', 'parentEmail': 'sova.kanitha@example.kh','advisor': 'T-003', 'gpaLive': 3.69, 'attendancePct': 93.7, 'openRequests': 0},
+        {'id': 'ST-2026-015', 'name': 'Kanitha Yim',     'gender': 'Female', 'grade': 'Grade 11', 'class': '11-B', 'status': 'active',   'parentName': 'Kanitha Sova', 'parentEmail': 'sova.kanitha@example.kh','advisor': 'T-003', 'gpaLive': 3.69, 'openRequests': 0},
 
     ],
 
@@ -7631,7 +7331,7 @@ PRINCIPAL_DEMO_STATE = {
 
         {'id': 'SR-502', 'studentId': 'ST-2026-003', 'studentName': 'Ly Malis',        'category': 'clearance',   'type': 'Activity Clearance',         'title': 'Sports club clearance – end of year',                   'description': 'Robotics club coach sign-off pending.',                                'priority': 'normal', 'status': 'completed',   'date': '2026-06-29', 'updatedAt': '2026-11-08', 'comments': [{'by': 'Principal · Dr. Ly Bunheng', 'text': 'Approved & cleared.', 'date': '2026-11-08'}]},
 
-        {'id': 'SR-503', 'studentId': 'ST-2026-006', 'studentName': 'Vichea Hem',      'category': 'discipline',  'type': 'Appeal',                     'title': 'Appeal suspension decision',                            'description': 'Parent requests meeting to review attendance incident.',              'priority': 'high',   'status': 'completed',   'date': '2026-06-27', 'updatedAt': '2026-11-08', 'comments': [{'by': 'Principal · Dean of Discipline', 'text': 'Meeting completed with parent, resolved & approved.', 'date': '2026-11-08'}]},
+        {'id': 'SR-503', 'studentId': 'ST-2026-006', 'studentName': 'Vichea Hem',      'category': 'discipline',  'type': 'Appeal',                     'title': 'Appeal suspension decision',                            'description': 'Parent requests meeting to review conduct incident.',                 'priority': 'high',   'status': 'completed',   'date': '2026-06-27', 'updatedAt': '2026-11-08', 'comments': [{'by': 'Principal · Dean of Discipline', 'text': 'Meeting completed with parent, resolved & approved.', 'date': '2026-11-08'}]},
 
         {'id': 'SR-504', 'studentId': 'ST-2026-009', 'studentName': 'Piseth Nuon',     'category': 'document',    'type': 'Character Certificate',      'title': 'Request character certificate for internship',            'description': 'Needed for hotel management internship on 20 July.',                  'priority': 'normal', 'status': 'completed',   'date': '2026-06-26', 'updatedAt': '2026-11-08', 'comments': [{'by': 'Principal · Dr. Ly Bunheng', 'text': 'Approved & signed.', 'date': '2026-11-08'}]},
 
@@ -7957,44 +7657,6 @@ def _demo_grades_for(student_id):
 
 
 
-def _demo_attendance_for(student_id, limit=8):
-
-    student = next((s for s in PRINCIPAL_DEMO_STATE['students'] if s['id'] == student_id), None)
-
-    pct = (student or {}).get('attendancePct', 90)
-
-    courses = ['Mathematics', 'Physics', 'English Literature', 'Chemistry', 'History']
-
-    dates = ['2026-07-06', '2026-07-05', '2026-07-04', '2026-07-03', '2026-07-02',
-
-             '2026-07-01', '2026-06-30', '2026-06-29', '2026-06-26', '2026-06-25']
-
-    records = []
-
-    for idx, d in enumerate(dates[:max(1, min(limit, len(dates)))]):
-
-        if pct >= 95:
-
-            status = 'present'
-
-        elif pct >= 85:
-
-            status = 'present' if idx % 4 else 'tardy'
-
-        elif pct >= 75:
-
-            status = 'present' if idx % 3 else ('tardy' if idx % 2 else 'absent')
-
-        else:
-
-            status = 'absent' if idx % 2 else 'present'
-
-        records.append({'attendance_date': d, 'status': status, 'course': courses[idx % len(courses)]})
-
-    return {'studentId': student_id, 'records': records, 'summary': {'percentage': pct}}
-
-
-
 def _demo_avatar(name):
 
     from urllib.parse import quote as _q
@@ -8107,9 +7769,7 @@ def _demo_guardian_profiles():
 
                                 'class': s.get('class'), 'grade': s.get('grade'),
 
-                                'status': s.get('status'), 'gpa': s.get('gpaLive'),
-
-                                'attendancePct': s.get('attendancePct')}],
+                                'status': s.get('status'), 'gpa': s.get('gpaLive')}],
 
         })
 
@@ -8255,11 +7915,7 @@ def _demo_stats_payload(user):
 
     students = PRINCIPAL_DEMO_STATE['students']
 
-    att_vals = [s['attendancePct'] for s in students if isinstance(s.get('attendancePct'), (int, float))]
-
     gpa_vals = [s['gpaLive'] for s in students if isinstance(s.get('gpaLive'), (int, float)) and s['gpaLive'] > 0]
-
-    attendance_rate = round(sum(att_vals) / len(att_vals), 1) if att_vals else None
 
     avg_gpa = round(sum(gpa_vals) / len(gpa_vals), 2) if gpa_vals else None
 
@@ -8288,8 +7944,6 @@ def _demo_stats_payload(user):
         'publishedGradeRecords': draft * 8 + published,
 
         'draftGradeRecords': draft,
-
-        'attendanceRate': attendance_rate,
 
         'averageGpa': avg_gpa,
 
@@ -8767,10 +8421,6 @@ def principal_stats():
 
     counts = _approval_counts(queue)
 
-    att = ACADEMIC.one("SELECT COUNT(*) AS total, SUM(CASE WHEN status IN ('present','tardy','excused') THEN 1 ELSE 0 END) AS present FROM attendance")
-
-    attendance_rate = round((att['present'] / att['total'] * 100), 1) if att and att['total'] else None
-
     gpas = [ACADEMIC.aggregate_gpa(s['id']) for s in DB['students'][:20]]
 
     gpas = [g for g in gpas if isinstance(g, (int, float)) and g > 0]
@@ -8800,8 +8450,6 @@ def principal_stats():
             'publishedGradeRecords': ACADEMIC.one("SELECT COUNT(*) AS n FROM grades WHERE workflow='published'")['n'],
 
             'draftGradeRecords': ACADEMIC.one("SELECT COUNT(*) AS n FROM grades WHERE workflow IN ('draft','submitted','returned')")['n'],
-
-            'attendanceRate': attendance_rate,
 
             'averageGpa': avg_gpa,
 
@@ -8869,8 +8517,6 @@ def principal_roster_students():
         rows.append({**s,
 
                      'gpaLive': ACADEMIC.aggregate_gpa(s['id']),
-
-                     'attendancePct': ACADEMIC.attendance_summary(s['id']).get('percentage'),
 
                      'openRequests': len([r for r in DB['serviceRequests'] if r.get('studentId') == s['id'] and r.get('status') in ('open', 'pending', 'in_progress')])})
 
@@ -9357,7 +9003,6 @@ def principal_student_profile(student_id):
         data['advisorName'] = next((t['name'] for t in teachers if t.get('id') == student.get('advisor')),
                                    student.get('advisor') or '—')
         data['grades'] = _demo_grades_for(sid)
-        data['attendance'] = _demo_attendance_for(sid, 10)
         data['guardian'] = next((g for g in _demo_guardian_profiles()
                                  if any(ls.get('id') == sid for ls in g['linkedStudents'])), None)
         service_requests = [r for r in PRINCIPAL_DEMO_STATE['serviceRequests'] if r.get('studentId') == sid]
@@ -9390,10 +9035,6 @@ def principal_student_profile(student_id):
                 continue
         if pct_scores:
             data['gpaLive'] = round(min(4.0, max(0.0, (sum(pct_scores) / len(pct_scores)) / 25.0)), 2)
-        arows = ACADEMIC.query(
-            "SELECT * FROM attendance WHERE student_id=? ORDER BY attendance_date DESC LIMIT 12", (sid,))
-        data['attendance'] = {'studentId': sid, 'records': [dict(r) for r in arows],
-                              'summary': ACADEMIC.attendance_summary(sid)}
         data['guardian'] = {'id': 'PG-' + sid[-3:], 'name': student.get('parentName'),
                             'email': student.get('parentEmail'),
                             'linkedStudents': [{'id': sid, 'name': student.get('name'), 'class': student.get('class')}]}
@@ -9687,27 +9328,8 @@ def principal_demo_grades():
 
 
 @app.route('/api/principal/attendance-by-day', methods=['GET'])
-
-def principal_demo_attendance_by_day():
-
-    user, error = _academic_require(('principal', 'admin'))
-
-    if error: return error
-
-    student_id = (request.args.get('studentId') or '').strip()
-
-    try:
-
-        limit = int(request.args.get('limit', 8))
-
-    except ValueError:
-
-        limit = 8
-
-    payload = _demo_attendance_for(student_id, limit) if student_id else {'studentId': None, 'records': []}
-
-    return jsonify({'status': 'success', 'mode': 'demo', 'data': payload})
-
+def principal_attendance_by_day_retired():
+    return jsonify({'error': {'code': 'RESOURCE_RETIRED', 'message': 'The Attendance module has been permanently removed from NGIS.'}}), 410
 
 
 @app.route('/api/principal/override-grade', methods=['POST'])
@@ -9926,10 +9548,6 @@ def admin_stats():
     grd_count = len(DB.get('grades', []))
     tt_count = len(DB.get('timetables', []))
     tt_classes = len({t.get('classId') for t in DB.get('timetables', []) if t.get('classId')})
-    
-    # Real average student attendance rate from live student records
-    att_vals = [s.get('attendance') for s in DB.get('students', []) if isinstance(s.get('attendance'), (int, float))]
-    attendance_rate = round(sum(att_vals) / len(att_vals), 1) if att_vals else 0.0
 
     # User accounts breakdown from store
     acc_total = 0
@@ -10099,7 +9717,6 @@ def admin_stats():
             'staff': stf_count,
             'parents': len(DB.get('parents', [])),
             'activeClasses': cls_count,
-            'attendanceToday': attendance_rate,
             'credentialPct': credential_pct,
             'staffRole': staff_role,
             'publishedGrades': grd_count,
@@ -10311,14 +9928,6 @@ def redirect_principal_timetables():
     if request.query_string:
         target += '?' + request.query_string.decode('latin-1')
     return redirect(target, code=308)
-
-
-@app.route('/pages/student/student-attendance.html')
-def redirect_student_attendance_to_notebook():
-    target = '/pages/student/student-notebook.html'
-    if request.query_string:
-        target += '?' + request.query_string.decode('utf-8', errors='ignore')
-    return redirect(target, code=302)
 
 
 @app.route('/', defaults={'path': ''})
@@ -10560,39 +10169,8 @@ def save_timetable_slot():
     return jsonify({'status': 'success', 'message': 'Timetable slot saved successfully', 'data': saved})
 
 @app.route('/api/principal/attendance/correct', methods=['POST'])
-def principal_correct_attendance():
-    data = request.get_json(silent=True) or {}
-    student_id = data.get('studentId')
-    date_val = data.get('date', datetime.now().strftime('%Y-%m-%d'))
-    new_status = data.get('newStatus', 'present')
-    reason = (data.get('reason') or '').strip()
-    
-    if not reason:
-        return jsonify({'error': {'code': 'REASON_REQUIRED', 'message': 'A reason is required to correct official attendance.'}}), 400
-        
-    existing = next((a for a in DB['attendanceRecords'] if a.get('studentId') == student_id and a.get('date') == date_val), None)
-    if existing:
-        prev_status = existing['status']
-        existing['status'] = new_status
-        existing['correctedBy'] = 'Dr. Ly Bunheng (Principal)'
-        existing['correctionReason'] = reason
-        existing['correctedAt'] = datetime.now().isoformat()
-    else:
-        prev_status = 'unrecorded'
-        student = next((s for s in DB['students'] if s['id'] == student_id), None)
-        existing = {
-            'studentId': student_id,
-            'studentName': student['name'] if student else 'Student',
-            'classId': student['class'] if student else '10A',
-            'date': date_val,
-            'status': new_status,
-            'correctedBy': 'Dr. Ly Bunheng (Principal)',
-            'correctionReason': reason,
-            'correctedAt': datetime.now().isoformat()
-        }
-        DB['attendanceRecords'].append(existing)
-        
-    return jsonify({'status': 'success', 'message': f'Attendance updated from {prev_status} to {new_status}', 'data': existing})
+def principal_correct_attendance_retired():
+    return jsonify({'error': {'code': 'RESOURCE_RETIRED', 'message': 'The Attendance module has been permanently removed from NGIS.'}}), 410
 
 
 # ── Start ─────────────────────────────────────────────────────

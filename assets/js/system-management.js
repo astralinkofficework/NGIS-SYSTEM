@@ -241,7 +241,7 @@
                 '<div><label class="text-[11px] text-slate-500">Final Exam Weight:</label><div class="text-lg font-medium text-slate-800 mt-0.5">' + w.finalExam + '%</div></div>' +
                 '<div><label class="text-[11px] text-slate-500">Mid-Term Weight:</label><div class="text-lg font-medium text-slate-800 mt-0.5">' + w.midTermExam + '%</div></div>' +
                 '<div><label class="text-[11px] text-slate-500">Assignments & Lab:</label><div class="text-lg font-medium text-slate-800 mt-0.5">' + w.assignmentsAndProjects + '%</div></div>' +
-                '<div><label class="text-[11px] text-slate-500">Attendance/Ethics:</label><div class="text-lg font-medium text-slate-800 mt-0.5">' + w.attendanceAndParticipation + '%</div></div>' +
+                '<div><label class="text-[11px] text-slate-500">Participation/Ethics:</label><div class="text-lg font-medium text-slate-800 mt-0.5">' + w.attendanceAndParticipation + '%</div></div>' +
               '</div>' +
               '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
                 '<div>' +
@@ -653,5 +653,31 @@
   SYS.saveMock = function (msg) {
     toast(msg || 'Configuration saved.');
   };
+
+  function ensureSystemPageHeader(containerId) {
+    var root = document.getElementById(containerId);
+    if (!root || root.previousElementSibling && root.previousElementSibling.classList.contains('ngis-sys-page-head')) return;
+    var cfg = window.HERO_CONFIG || {};
+    var title = cfg.title || document.title.replace(/^NGIS\s*[—-]\s*/i, '').replace(/\s*\|.*$/, '').trim() || 'System Settings';
+    var greeting = cfg.greeting || '';
+    var header = document.createElement('header');
+    header.className = 'ngis-sys-page-head mb-5';
+    header.innerHTML =
+      '<h1 class="text-xl sm:text-2xl font-medium text-slate-900 tracking-tight">' + esc(title) + '</h1>' +
+      (greeting ? '<p class="text-xs sm:text-sm text-slate-500 mt-1">' + esc(greeting) + '</p>' : '');
+    if (root.parentNode) {
+      root.parentNode.insertBefore(header, root);
+    }
+  }
+
+  Object.keys(SYS).forEach(function (k) {
+    if (k.indexOf('init') === 0 && typeof SYS[k] === 'function') {
+      var origInit = SYS[k];
+      SYS[k] = function (containerId) {
+        ensureSystemPageHeader(containerId);
+        return origInit.apply(SYS, arguments);
+      };
+    }
+  });
 
 })(window, document);
