@@ -60,7 +60,7 @@ EXCLUDED = {
 
 
 def start_server():
-    server.app.run(host="127.0.0.1", port=PORT, debug=False, use_reloader=False)
+    server.app.run(host="127.0.0.1", port=PORT, debug=False, use_reloader=False, threaded=True)
 
 
 def discover_pages():
@@ -147,6 +147,7 @@ def measure_dom(page):
             stretchedButtons,
             twLen: twEl ? twEl.textContent.length : 0,
             twDisabled: twEl ? !!twEl.disabled : null,
+            heroBodyCount: document.querySelectorAll('.hero-body').length,
             subpageDir: document.querySelector('.subpage-container') ? getComputedStyle(document.querySelector('.subpage-container')).flexDirection : null,
             bodyRole: document.body.getAttribute('data-role') || ''
         };
@@ -243,6 +244,8 @@ def main():
                             issues.append(f"CHIP_BG:{m['chipActiveBg']}")
                         if m["stretchedButtons"]:
                             issues.append(f"STRETCHED_BTNS:{m['stretchedButtons']}")
+                        if role == "teacher" and m["heroBodyCount"] > 0:
+                            issues.append(f"TEACHER_HERO_BODY_PRESENT:{m['heroBodyCount']}")
                         if page_errors:
                             issues.append(f"PAGE_ERRORS:{page_errors}")
                         if console_errors:
@@ -273,18 +276,19 @@ def main():
             ]
 
             for role, start_url, dest_url in key_pairs:
+                ctx = browser.new_context(viewport={"width": 390, "height": 844})
+                page = ctx.new_page()
+                seed_persona(page, role)
                 for vw in VIEWPORTS_9:
-                    ctx = browser.new_context(viewport={"width": vw, "height": 844})
-                    page = ctx.new_page()
-                    seed_persona(page, role)
+                    page.set_viewport_size({"width": vw, "height": 844})
                     # Direct load
                     page.goto(f"{BASE_URL}{dest_url}", wait_until="domcontentloaded")
-                    page.wait_for_timeout(350)
+                    page.wait_for_timeout(250)
                     direct_m = measure_dom(page)
 
                     # SPA load
                     page.goto(f"{BASE_URL}{start_url}", wait_until="domcontentloaded")
-                    page.wait_for_timeout(350)
+                    page.wait_for_timeout(250)
                     page.evaluate("() => { window.__spaMarker = 'VP_SPA'; }")
                     page.evaluate("""(u) => {
                         const a = document.createElement('a');
@@ -294,7 +298,7 @@ def main():
                         a.remove();
                     }""", dest_url)
                     page.wait_for_function("(p) => location.pathname === p", arg=dest_url.split("?")[0], timeout=8000)
-                    page.wait_for_timeout(250)
+                    page.wait_for_timeout(180)
                     spa_m = measure_dom(page)
 
                     diffs = []
@@ -306,6 +310,8 @@ def main():
                         diffs.append(f"SUBPAGE_DIR(dir={direct_m['subpageDir']},spa={spa_m['subpageDir']})")
                     if spa_m["stretchedButtons"]:
                         diffs.append(f"STRETCHED:{spa_m['stretchedButtons']}")
+                    if role == "teacher" and spa_m["heroBodyCount"] > 0:
+                        diffs.append(f"TEACHER_HERO_BODY:{spa_m['heroBodyCount']}")
                     report["viewport_9_audit"].append({
                         "vw": vw,
                         "dest": dest_url,
@@ -313,7 +319,7 @@ def main():
                         "direct_overflow": direct_m["overflowX"],
                         "spa_overflow": spa_m["overflowX"],
                     })
-                    ctx.close()
+                ctx.close()
 
             # 3. Repeated navigation + sidebar toggle + Back/Forward stress test
             ctx = browser.new_context(viewport={"width": 390, "height": 844})

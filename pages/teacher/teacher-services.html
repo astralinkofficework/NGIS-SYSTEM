@@ -163,19 +163,17 @@ body {
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-/* Student-hub parity: flat white card strokes on the main cards */
-.filter-stat-card,
 .req-card,
 .service-cat-card {
-  border-color: #ffffff !important;
+  border-color: #E1E9E3 !important;
 }
 
 /* Hide scrollbar utility for tab/pill rails */
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 .filter-stat-card.active-filter {
-  border-color: #29352E !important;
-  box-shadow: 0 1px 6px rgba(32, 47, 99, 0.14);
+  border-color: #176B45 !important;
+  background: #F7FAF8;
 }
 </style>
 
@@ -228,212 +226,162 @@ body {
     <!-- Topbar & Layout Injected by layout.js -->
 
     <!-- Page Content Container -->
-    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+    <div class="tp-workspace">
 
-      <!-- ═════ Hero Action Card (mirrors student hub) ═════ -->
-      <div class="bg-surface-container-low p-5 sm:p-6 rounded-2xl border border-surface-container-high shadow-sm flex flex-col gap-4 mb-6">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div class="flex flex-col gap-1.5">
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] font-medium text-primary uppercase tracking-wider">ACADEMIC YEAR 2025–26</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-outline-variant"></span>
-              <span class="text-[11px] font-medium text-outline">Sensok Campus Faculty Desk</span>
-            </div>
-            <h1 class="text-[20px] sm:text-[24px] md:text-[26px] text-on-surface font-medium leading-tight">What do you need support with today?</h1>
+      <!-- Standardized Teacher Portal Page Header -->
+      <div class="tp-page-header">
+        <div class="tp-page-heading">
+          <div class="tp-title-row">
+            <span class="tp-title-icon" data-ngis-icon="grid" aria-hidden="true"></span>
+            <h1 class="tp-page-title">Teacher Services Hub</h1>
           </div>
-          <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
-            <span class="hidden lg:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-primary text-on-primary">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5"></span>
-              IT &amp; Facilities Helpdesk Active
-            </span>
-            <button type="button" onclick="refreshRequests()" class="p-2 text-on-surface-variant rounded-xl border border-transparent transition-all" aria-label="Refresh requests">
-              <span data-ngis-icon="refresh" class="text-[18px]"></span>
-            </button>
-            <button onclick="openNewRequestModal()" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-primary text-on-primary text-[13.5px] font-medium shadow-sm active:scale-95 transition-all cursor-pointer">
-              <span data-ngis-icon="add" class="text-[19px]"></span>
-              <span>New Service Request</span>
-            </button>
-            <a href="teacher-lost-found.html" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-surface-container-lowest text-primary border border-outline-variant text-sm font-medium active:scale-95 transition-all">
-              <span data-ngis-icon="archive" class="text-[18px]"></span>
-              <span>Lost &amp; Found Desk</span>
-            </a>
-          </div>
+          <p class="tp-page-subtitle">IT support, facilities maintenance, lab bookings, and faculty service requisitions — Sensok Campus.</p>
         </div>
-
-        <!-- Live Search Bar -->
-        <div class="ngis-search w-full">
-          <span class="ngis-search-icon" data-ngis-icon="search" aria-hidden="true"></span>
-          <input type="search" id="searchInput" oninput="handleSearch(this.value)" class="ngis-search-input" placeholder="Search requests, rooms, IDs (e.g. SR-1002), status..." aria-label="Search requests, rooms, IDs">
-          <button type="button" id="clearSearchBtn" onclick="clearSearch()" class="ngis-search-clear" aria-label="Clear search" title="Clear search">
-            <span data-ngis-icon="close"></span>
+        <div class="tp-page-actions">
+          <button type="button" onclick="refreshRequests()" class="tp-btn-secondary" aria-label="Refresh requests" title="Refresh requests">
+            <span data-ngis-icon="refresh" aria-hidden="true"></span>
+            <span>Refresh</span>
+          </button>
+          <a href="teacher-lost-found.html" class="tp-btn-secondary">
+            <span data-ngis-icon="lostFound" aria-hidden="true"></span>
+            <span>Lost &amp; Found Desk</span>
+          </a>
+          <button type="button" onclick="openNewRequestModal()" class="tp-btn-primary">
+            <span data-ngis-icon="add" aria-hidden="true"></span>
+            <span>New Service Request</span>
           </button>
         </div>
       </div>
-      <!-- ═════ Requests Overview — 4 Interactive Filter Stat Cards ═════ -->
-      <div class="flex flex-col gap-3 mb-6">
-        <div class="flex items-center justify-between px-0.5">
-          <div class="flex items-center gap-2.5">
-            <h2 class="text-[17px] sm:text-[18px] text-on-surface font-medium">Requests Overview</h2>
-            <span class="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed text-[11px] font-medium flex items-center gap-1.5 shadow-xs">
-              <span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>Live Sync
-            </span>
+
+      <!-- ═════ Requests Overview — 4 Unified KPI Filter Cards ═════ -->
+      <div class="tp-kpi-grid tp-kpi-grid--4">
+        <div class="tp-kpi-card is-clickable filter-stat-card" data-filter="open" onclick="setStatusTab('open')">
+          <div class="tp-kpi-label">Active Requisitions</div>
+          <div class="tp-kpi-mid">
+            <div class="tp-kpi-num-wrap">
+              <span class="tp-kpi-value" id="statActive">—</span>
+              <span class="tp-kpi-unit">open</span>
+            </div>
+            <span class="tp-kpi-icon" data-ngis-icon="clock" aria-hidden="true"></span>
           </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="setStatusTab('all')" class="text-[12px] text-primary font-medium flex items-center gap-0.5 cursor-pointer">
-              <span>See all requests</span>
-              <span data-ngis-icon="chevronRight" class="text-[14px]"></span>
-            </button>
-          </div>
+          <div class="tp-kpi-desc">Open or queued requests — click to filter</div>
         </div>
 
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <!-- Active / Queued Card -->
-          <div class="filter-stat-card bg-surface-container-lowest rounded-2xl p-4 sm:p-5 border border-surface-container-high shadow-sm flex flex-col justify-between gap-3 cursor-pointer transition-all" data-filter="open" onclick="setStatusTab('open')">
-            <div class="flex items-center justify-between">
-              <div class="w-10 h-10 rounded-xl bg-surface-container-low flex items-center justify-center text-primary">
-                <span class="material-symbols-outlined text-[22px]">pending</span>
-              </div>
-              <span class="text-[26px] font-medium text-on-surface" id="statActive">—</span>
+        <div class="tp-kpi-card is-clickable filter-stat-card" data-cat="it_support" onclick="openCategoryQuick('it_support')">
+          <div class="tp-kpi-label">IT &amp; AV Repairs</div>
+          <div class="tp-kpi-mid">
+            <div class="tp-kpi-num-wrap">
+              <span class="tp-kpi-value" id="statIt">—</span>
+              <span class="tp-kpi-unit">tickets</span>
             </div>
-            <div>
-              <span class="text-[14px] font-medium text-on-surface block">Active Requisitions</span>
-              <span class="text-[11.5px] text-outline block">Open or queued</span>
-            </div>
-            <div class="flex items-center justify-between pt-2 border-t border-surface-container-low">
-              <span class="text-[12px] text-primary font-medium">View queued</span>
-              <span class="material-symbols-outlined text-[16px] text-primary">arrow_forward</span>
-            </div>
+            <span class="tp-kpi-icon" data-ngis-icon="settings" aria-hidden="true"></span>
           </div>
+          <div class="tp-kpi-desc">Classroom hardware &amp; projectors</div>
+        </div>
 
-          <!-- IT & AV Card -->
-          <div class="filter-stat-card bg-surface-container-lowest rounded-2xl p-4 sm:p-5 border border-surface-container-high shadow-sm flex flex-col justify-between gap-3 cursor-pointer transition-all" data-cat="it_support" onclick="openCategoryQuick('it_support')">
-            <div class="flex items-center justify-between">
-              <div class="w-10 h-10 rounded-xl bg-surface-container-low flex items-center justify-center text-primary">
-                <span class="material-symbols-outlined text-[22px]">display_settings</span>
-              </div>
-              <span class="text-[26px] font-medium text-on-surface" id="statIt">—</span>
+        <div class="tp-kpi-card is-clickable filter-stat-card" data-cat="booking" onclick="openCategoryQuick('booking')">
+          <div class="tp-kpi-label">Space Bookings</div>
+          <div class="tp-kpi-mid">
+            <div class="tp-kpi-num-wrap">
+              <span class="tp-kpi-value" id="statSpace">—</span>
+              <span class="tp-kpi-unit">bookings</span>
             </div>
-            <div>
-              <span class="text-[14px] font-medium text-on-surface block">IT &amp; AV Repairs</span>
-              <span class="text-[11.5px] text-outline block">Classroom hardware</span>
-            </div>
-            <div class="flex items-center justify-between pt-2 border-t border-surface-container-low">
-              <span class="text-[12px] text-primary font-medium">Filter IT</span>
-              <span class="material-symbols-outlined text-[16px] text-primary">arrow_forward</span>
-            </div>
+            <span class="tp-kpi-icon is-warn" data-ngis-icon="calendar" aria-hidden="true"></span>
           </div>
+          <div class="tp-kpi-desc">Auditoriums &amp; Science Labs</div>
+        </div>
 
-          <!-- Space Bookings Card -->
-          <div class="filter-stat-card bg-surface-container-lowest rounded-2xl p-4 sm:p-5 border border-surface-container-high shadow-sm flex flex-col justify-between gap-3 cursor-pointer transition-all" data-cat="booking" onclick="openCategoryQuick('booking')">
-            <div class="flex items-center justify-between">
-              <div class="w-10 h-10 rounded-xl bg-surface-container-low flex items-center justify-center text-error">
-                <span class="material-symbols-outlined text-[22px]">event_available</span>
-              </div>
-              <span class="text-[26px] font-medium text-on-surface" id="statSpace">—</span>
+        <div class="tp-kpi-card is-clickable filter-stat-card" data-filter="completed" onclick="setStatusTab('completed')">
+          <div class="tp-kpi-label">Resolved This Term</div>
+          <div class="tp-kpi-mid">
+            <div class="tp-kpi-num-wrap">
+              <span class="tp-kpi-value" id="statCompleted">—</span>
+              <span class="tp-kpi-unit">done</span>
             </div>
-            <div>
-              <span class="text-[14px] font-medium text-on-surface block">Space Bookings</span>
-              <span class="text-[11.5px] text-outline block">Halls &amp; Science Labs</span>
-            </div>
-            <div class="flex items-center justify-between pt-2 border-t border-surface-container-low">
-              <span class="text-[12px] text-error font-medium">Filter bookings</span>
-              <span class="material-symbols-outlined text-[16px] text-error">arrow_forward</span>
-            </div>
+            <span class="tp-kpi-icon" data-ngis-icon="checkCircle" aria-hidden="true"></span>
           </div>
-
-          <!-- Completed Card -->
-          <div class="filter-stat-card bg-surface-container-lowest rounded-2xl p-4 sm:p-5 border border-surface-container-high shadow-sm flex flex-col justify-between gap-3 cursor-pointer transition-all" data-filter="completed" onclick="setStatusTab('completed')">
-            <div class="flex items-center justify-between">
-              <div class="w-10 h-10 rounded-xl bg-surface-container-low flex items-center justify-center text-primary">
-                <span class="material-symbols-outlined text-[22px]">task_alt</span>
-              </div>
-              <span class="text-[26px] font-medium text-on-surface" id="statCompleted">—</span>
-            </div>
-            <div>
-              <span class="text-[14px] font-medium text-on-surface block">Resolved This Term</span>
-              <span class="text-[11.5px] text-outline block">Completed orders</span>
-            </div>
-            <div class="flex items-center justify-between pt-2 border-t border-surface-container-low">
-              <span class="text-[12px] text-primary font-medium">View archive</span>
-              <span class="material-symbols-outlined text-[16px] text-primary">arrow_forward</span>
-            </div>
-          </div>
+          <div class="tp-kpi-desc">Completed orders &amp; archive</div>
         </div>
       </div>
 
-      <!-- Quick Category Shortcuts -->
-      <div class="mb-6">
-        <h2 class="text-sm font-medium text-on-surface mb-3 flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-primary text-[18px]">category</span>
-          <span>Quick Department Categories</span>
-        </h2>
+      <!-- Quick Department Categories -->
+      <div class="mb-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-medium text-[#1E2923] flex items-center gap-2">
+            <span data-ngis-icon="grid" class="text-[#176B45]" style="width:16px;height:16px;"></span>
+            <span>Quick Department Categories</span>
+          </h2>
+          <button type="button" onclick="setStatusTab('all')" class="text-[12.5px] text-[#176B45] font-medium inline-flex items-center gap-1 cursor-pointer">
+            <span>See all requests</span>
+            <span data-ngis-icon="chevronRight" style="width:14px;height:14px;"></span>
+          </button>
+        </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          <div onclick="openCategoryQuick('it_support')" class="service-cat-card cursor-pointer bg-surface-container-lowest border border-outline-variant rounded-xl p-3.5 text-center flex flex-col items-center justify-center">
-            <div class="w-10 h-10 rounded-xl bg-surface-container-low text-primary flex items-center justify-center mb-2">
-              <span class="material-symbols-outlined text-xl">cast_connected</span>
-            </div>
-            <span class="text-xs font-medium text-on-surface mb-0.5">IT &amp; Smart AV</span>
-            <span class="text-[10px] text-on-surface-variant">Projectors, Wi-Fi, PCs</span>
+          <div onclick="openCategoryQuick('it_support')" class="service-cat-card cursor-pointer bg-white border border-[#E1E9E3] rounded-xl p-3.5 text-center flex flex-col items-center justify-center hover:border-[#B7CDC0] transition-colors">
+            <span data-ngis-icon="settings" class="text-[#176B45] mb-2" style="width:20px;height:20px;"></span>
+            <span class="text-xs font-medium text-[#1E2923] mb-0.5">IT &amp; Smart AV</span>
+            <span class="text-[11px] text-[#64746A]">Projectors, Wi-Fi, PCs</span>
           </div>
 
-          <div onclick="openCategoryQuick('facilities')" class="service-cat-card cursor-pointer bg-surface-container-lowest border border-outline-variant rounded-xl p-3.5 text-center flex flex-col items-center justify-center">
-            <div class="w-10 h-10 rounded-xl bg-surface-container-low text-primary flex items-center justify-center mb-2">
-              <span class="material-symbols-outlined text-xl">home_repair_service</span>
-            </div>
-            <span class="text-xs font-medium text-on-surface mb-0.5">Facilities &amp; AC</span>
-            <span class="text-[10px] text-on-surface-variant">Lighting, AC, Furniture</span>
+          <div onclick="openCategoryQuick('facilities')" class="service-cat-card cursor-pointer bg-white border border-[#E1E9E3] rounded-xl p-3.5 text-center flex flex-col items-center justify-center hover:border-[#B7CDC0] transition-colors">
+            <span data-ngis-icon="edit" class="text-[#176B45] mb-2" style="width:20px;height:20px;"></span>
+            <span class="text-xs font-medium text-[#1E2923] mb-0.5">Facilities &amp; AC</span>
+            <span class="text-[11px] text-[#64746A]">Lighting, AC, Furniture</span>
           </div>
 
-          <div onclick="openCategoryQuick('supplies')" class="service-cat-card cursor-pointer bg-surface-container-lowest border border-outline-variant rounded-xl p-3.5 text-center flex flex-col items-center justify-center">
-            <div class="w-10 h-10 rounded-xl bg-surface-container-low text-primary flex items-center justify-center mb-2">
-              <span class="material-symbols-outlined text-xl">inventory</span>
-            </div>
-            <span class="text-xs font-medium text-on-surface mb-0.5">Exam &amp; Stationery</span>
-            <span class="text-[10px] text-on-surface-variant">Papers, Markers, Reagents</span>
+          <div onclick="openCategoryQuick('supplies')" class="service-cat-card cursor-pointer bg-white border border-[#E1E9E3] rounded-xl p-3.5 text-center flex flex-col items-center justify-center hover:border-[#B7CDC0] transition-colors">
+            <span data-ngis-icon="documents" class="text-[#176B45] mb-2" style="width:20px;height:20px;"></span>
+            <span class="text-xs font-medium text-[#1E2923] mb-0.5">Exam &amp; Stationery</span>
+            <span class="text-[11px] text-[#64746A]">Papers, Markers, Reagents</span>
           </div>
 
-          <div onclick="openCategoryQuick('booking')" class="service-cat-card cursor-pointer bg-surface-container-lowest border border-outline-variant rounded-xl p-3.5 text-center flex flex-col items-center justify-center">
-            <div class="w-10 h-10 rounded-xl bg-surface-container-low text-primary flex items-center justify-center mb-2">
-              <span class="material-symbols-outlined text-xl">meeting_room</span>
-            </div>
-            <span class="text-xs font-medium text-on-surface mb-0.5">Room &amp; Lab Booking</span>
-            <span class="text-[10px] text-on-surface-variant">Hall B, Science Lab B</span>
+          <div onclick="openCategoryQuick('booking')" class="service-cat-card cursor-pointer bg-white border border-[#E1E9E3] rounded-xl p-3.5 text-center flex flex-col items-center justify-center hover:border-[#B7CDC0] transition-colors">
+            <span data-ngis-icon="calendar" class="text-[#176B45] mb-2" style="width:20px;height:20px;"></span>
+            <span class="text-xs font-medium text-[#1E2923] mb-0.5">Room &amp; Lab Booking</span>
+            <span class="text-[11px] text-[#64746A]">Hall B, Science Lab B</span>
           </div>
 
-          <div onclick="openCategoryQuick('admin_hr')" class="service-cat-card cursor-pointer bg-surface-container-lowest border border-outline-variant rounded-xl p-3.5 text-center flex flex-col items-center justify-center col-span-2 sm:col-span-1">
-            <div class="w-10 h-10 rounded-xl bg-surface-container-low text-primary flex items-center justify-center mb-2">
-              <span class="material-symbols-outlined text-xl">badge</span>
-            </div>
-            <span class="text-xs font-medium text-on-surface mb-0.5">Faculty Admin &amp; HR</span>
-            <span class="text-[10px] text-on-surface-variant">Letters, Parking, Timetable</span>
+          <div onclick="openCategoryQuick('admin_hr')" class="service-cat-card cursor-pointer bg-white border border-[#E1E9E3] rounded-xl p-3.5 text-center flex flex-col items-center justify-center hover:border-[#B7CDC0] transition-colors col-span-2 sm:col-span-1">
+            <span data-ngis-icon="user" class="text-[#176B45] mb-2" style="width:20px;height:20px;"></span>
+            <span class="text-xs font-medium text-[#1E2923] mb-0.5">Faculty Admin &amp; HR</span>
+            <span class="text-[11px] text-[#64746A]">Letters, Parking, Timetable</span>
           </div>
         </div>
       </div>
 
-      <!-- Controls: Status Tabs & Priority Filters -->
-      <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-4 mb-6 shadow-sm">
-        <div class="flex flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
-          <button onclick="setStatusTab('all')" id="tab-all" class="nav-tab-btn category-filter-btn px-3.5 py-1.5 rounded-xl text-[12.5px] font-medium bg-primary text-on-primary transition-all shadow-xs cursor-pointer flex items-center gap-1.5">
-            <span>All My Requests</span>
-          </button>
-          <button onclick="setStatusTab('in_progress')" id="tab-in_progress" class="nav-tab-btn category-filter-btn px-3.5 py-1.5 rounded-xl text-[12.5px] font-medium bg-surface-container-low text-on-surface transition-all cursor-pointer flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-            <span>In Progress</span>
-            <span id="tabProgressBadge" class="hidden text-[11px] font-medium px-1.5 py-0.2 rounded-full bg-secondary-fixed text-on-secondary-fixed">0</span>
-          </button>
-          <button onclick="setStatusTab('open')" id="tab-open" class="nav-tab-btn category-filter-btn px-3.5 py-1.5 rounded-xl text-[12.5px] font-medium bg-surface-container-low text-on-surface transition-all cursor-pointer flex items-center gap-1.5">
-            <span>Open / Queued</span>
-          </button>
-          <button onclick="setStatusTab('completed')" id="tab-completed" class="nav-tab-btn category-filter-btn px-3.5 py-1.5 rounded-xl text-[12.5px] font-medium bg-surface-container-low text-on-surface transition-all cursor-pointer flex items-center gap-1.5">
-            <span>Completed</span>
-          </button>
+      <!-- Controls: Search, Status Tabs & Priority Filters -->
+      <div class="bg-white border border-[#E1E9E3] rounded-xl p-4 mb-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-[#E1E9E3]">
+          <div class="flex flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button onclick="setStatusTab('all')" id="tab-all" class="nav-tab-btn category-filter-btn px-3.5 py-1.5 rounded-lg text-[12.5px] font-medium bg-primary text-on-primary transition-all cursor-pointer flex items-center gap-1.5">
+              <span>All My Requests</span>
+            </button>
+            <button onclick="setStatusTab('in_progress')" id="tab-in_progress" class="nav-tab-btn category-filter-btn px-3.5 py-1.5 rounded-lg text-[12.5px] font-medium bg-[#F7F9F7] text-[#29352E] border border-[#E1E9E3] transition-all cursor-pointer flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+              <span>In Progress</span>
+              <span id="tabProgressBadge" class="hidden text-[11px] font-medium px-1.5 py-0.2 rounded-full bg-secondary-fixed text-on-secondary-fixed">0</span>
+            </button>
+            <button onclick="setStatusTab('open')" id="tab-open" class="nav-tab-btn category-filter-btn px-3.5 py-1.5 rounded-lg text-[12.5px] font-medium bg-[#F7F9F7] text-[#29352E] border border-[#E1E9E3] transition-all cursor-pointer flex items-center gap-1.5">
+              <span>Open / Queued</span>
+            </button>
+            <button onclick="setStatusTab('completed')" id="tab-completed" class="nav-tab-btn category-filter-btn px-3.5 py-1.5 rounded-lg text-[12.5px] font-medium bg-[#F7F9F7] text-[#29352E] border border-[#E1E9E3] transition-all cursor-pointer flex items-center gap-1.5">
+              <span>Completed</span>
+            </button>
+          </div>
+          <div class="tp-search-box" style="max-width:340px;">
+            <span class="tp-search-icon" data-ngis-icon="search" aria-hidden="true"></span>
+            <input type="search" id="searchInput" data-ngis-search-skip="true" oninput="handleSearch(this.value)" class="tp-input pr-8" placeholder="Search requests, rooms, IDs..." aria-label="Search requests, rooms, IDs">
+            <button type="button" id="clearSearchBtn" hidden onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64746A] hover:text-[#1E2923]" aria-label="Clear search" title="Clear search">
+              <span data-ngis-icon="close" style="width:15px;height:15px;"></span>
+            </button>
+          </div>
         </div>
 
         <!-- Filter Dropdowns -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3">
           <div>
-            <label class="block text-[11px] font-medium text-on-surface-variant mb-1">Category</label>
-            <select id="filterCategory" onchange="applyFilters()" class="w-full text-xs rounded-lg border-outline-variant bg-surface-container-low text-on-surface py-1.5 px-2.5 focus:border-primary">
+            <label class="block text-[11px] font-medium text-[#64746A] mb-1">Category</label>
+            <select id="filterCategory" onchange="applyFilters()" class="tp-select w-full">
               <option value="all">All Categories</option>
               <option value="it_support">IT &amp; AV Support</option>
               <option value="facilities">Facilities &amp; Maintenance</option>
@@ -444,8 +392,8 @@ body {
           </div>
 
           <div>
-            <label class="block text-[11px] font-medium text-on-surface-variant mb-1">Priority Level</label>
-            <select id="filterPriority" onchange="applyFilters()" class="w-full text-xs rounded-lg border-outline-variant bg-surface-container-low text-on-surface py-1.5 px-2.5 focus:border-primary">
+            <label class="block text-[11px] font-medium text-[#64746A] mb-1">Priority Level</label>
+            <select id="filterPriority" onchange="applyFilters()" class="tp-select w-full">
               <option value="all">All Priorities</option>
               <option value="urgent">Urgent</option>
               <option value="high">High</option>
@@ -454,8 +402,8 @@ body {
           </div>
 
           <div>
-            <label class="block text-[11px] font-medium text-on-surface-variant mb-1">Location Context</label>
-            <select id="filterLocation" onchange="applyFilters()" class="w-full text-xs rounded-lg border-outline-variant bg-surface-container-low text-on-surface py-1.5 px-2.5 focus:border-primary">
+            <label class="block text-[11px] font-medium text-[#64746A] mb-1">Location Context</label>
+            <select id="filterLocation" onchange="applyFilters()" class="tp-select w-full">
               <option value="all">All Locations</option>
               <option value="Room 302">Academic Wing B (Room 302)</option>
               <option value="Room 305">Academic Wing B (Room 305)</option>
@@ -491,8 +439,8 @@ body {
     </div>
   </main>
 
-  <!-- ════════ FLOATING ACTION BUTTON (NEW REQUEST) ════════ -->
-  <div class="fixed bottom-20 md:bottom-8 right-5 md:right-8 z-50 flex items-center group">
+  <!-- ════════ FLOATING ACTION BUTTON (NEW REQUEST — Mobile only) ════════ -->
+  <div class="md:hidden fixed bottom-20 right-5 z-50 flex items-center group">
     <button type="button" id="fabNewRequestBtn" onclick="openNewRequestModal()" aria-label="New Faculty Service Request" class="relative w-14 h-14 md:w-16 md:h-16 rounded-full bg-primary text-on-primary shadow-lg border-2 border-white transition-all duration-200 flex items-center justify-center focus:outline-none focus:ring-4 focus:ring-secondary/30 cursor-pointer active:scale-95">
       <svg class="w-7 h-7 md:w-8 md:h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 5v14M5 12h14"></path>
@@ -802,6 +750,7 @@ body {
       searchQuery = val.trim().toLowerCase();
       const clearBtn = document.getElementById('clearSearchBtn');
       if (clearBtn) {
+        clearBtn.hidden = searchQuery === '';
         clearBtn.classList.toggle('hidden', searchQuery === '');
       }
       renderRequests();
@@ -810,7 +759,11 @@ body {
     function clearSearch() {
       document.getElementById('searchInput').value = '';
       searchQuery = '';
-      document.getElementById('clearSearchBtn').classList.add('hidden');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (clearBtn) {
+        clearBtn.hidden = true;
+        clearBtn.classList.add('hidden');
+      }
       renderRequests();
     }
 

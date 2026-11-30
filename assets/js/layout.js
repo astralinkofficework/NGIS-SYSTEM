@@ -4196,6 +4196,15 @@
       document.head.appendChild(stickyCss);
     }
 
+    /* Teacher Portal Master Design System (strictly scoped to [data-role="teacher"]) */
+    if (!document.querySelector('link[href*="teacher-portal.css"]')) {
+      const tpCss = document.createElement("link");
+      tpCss.rel = "stylesheet";
+      tpCss.setAttribute("data-ngis-shell", "");
+      tpCss.href = _P + "assets/css/teacher-portal.css?v=1.0";
+      document.head.appendChild(tpCss);
+    }
+
     /* Unified Interaction & Motion System loads LAST in <head> so shared
        hover/press/lerp/dropdown/modal transitions always win cascade order. */
     let intCss = document.querySelector('link[href*="interactions.css"]');
@@ -4225,7 +4234,8 @@
       "assets/js/semantic-states.js",
       "assets/js/ngis-search.js",
       "assets/js/global-search.js",
-      "assets/js/sticky-layout.js"
+      "assets/js/sticky-layout.js",
+      "assets/js/teacher-portal.js"
     ];
 
     sharedComponents.forEach(scriptPath => {

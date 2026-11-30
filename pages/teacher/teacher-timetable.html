@@ -133,59 +133,62 @@
 <body data-page="teacher" data-role="teacher">
 <main class="main">
 <header id="heroBanner" role="banner"></header>
-<div class="page">
-<!-- Standardized Page Header -->
-  <div class="mb-4 ks-no-print">
-    <h1 class="text-xl sm:text-2xl font-medium text-[#29352E]" style="display:flex;align-items:center;gap:10px;font-weight:500;margin:0 0 4px 0;">
-      <span data-ngis-icon="calendar" class="text-[#176B45]"></span>
-      <span>Calendar &amp; Timetable</span>
-    </h1>
-    <p class="text-xs sm:text-sm font-normal text-[#64746A]" style="color:#64746A;font-size:13.5px;font-weight:400;margin:0 0 16px 0;">Faculty weekly teaching schedule, subject periods, and monthly academic events.</p>
-  </div>
-
-  
-  <!-- Top View Switcher -->
-  <div class="ks-no-print" style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
-    <div style="display:flex;gap:8px;">
-      <button id="viewWeeklyBtn" class="tt-tab-btn active" onclick="switchTeacherView('weekly')">
-        <span class="material-symbols-outlined" style="font-size:17px;">calendar_view_week</span>
-        Weekly Timetable
+<div class="page tp-workspace">
+  <!-- Standardized Page Header -->
+  <div class="tp-page-header ks-no-print">
+    <div class="tp-page-heading">
+      <div class="tp-title-row">
+        <span class="tp-title-icon" data-ngis-icon="calendar" aria-hidden="true"></span>
+        <h1 class="tp-page-title">Calendar &amp; Timetable</h1>
+      </div>
+      <p class="tp-page-subtitle">Faculty weekly teaching schedule, subject periods, and monthly academic events.</p>
+    </div>
+    <div class="tp-page-actions">
+      <button type="button" class="tp-btn-secondary" onclick="exportTeacherICS()">
+        <span data-ngis-icon="download" aria-hidden="true"></span>
+        <span>Export (.ICS)</span>
       </button>
-      <button id="viewMonthlyBtn" class="tt-tab-btn" onclick="switchTeacherView('monthly')">
-        <span class="material-symbols-outlined" style="font-size:17px;">calendar_month</span>
-        Monthly Calendar
+      <button type="button" class="tp-btn-secondary" onclick="window.print()">
+        <span data-ngis-icon="documents" aria-hidden="true"></span>
+        <span>Print Timetable</span>
       </button>
     </div>
-    <div style="display:flex;gap:8px;align-items:center;">
-      <label style="font-size:12px;color:#5C6B61;font-weight:500;">
-        Select Teacher:
-        <select id="teacherSelector" class="ks-select"></select>
-      </label>
-      <button class="btn btn-sm btn-ghost" onclick="exportTeacherICS()" style="font-weight:500">
-        <span class="material-symbols-outlined" style="font-size:15px;margin-right:4px;">calendar_today</span>Export (.ICS)
+  </div>
+
+  <!-- Top View Switcher & Teacher Filter Bar -->
+  <div class="tp-filter-bar ks-no-print">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button id="viewWeeklyBtn" class="tt-tab-btn active" onclick="switchTeacherView('weekly')">
+        <span data-ngis-icon="timetable" style="width:16px;height:16px;" aria-hidden="true"></span>
+        <span>Weekly Timetable</span>
       </button>
-      <button class="btn btn-sm btn-ghost" onclick="window.print()" style="font-weight:500">
-        <span class="material-symbols-outlined" style="font-size:15px;margin-right:4px;">print</span>Print Timetable
+      <button id="viewMonthlyBtn" class="tt-tab-btn" onclick="switchTeacherView('monthly')">
+        <span data-ngis-icon="calendar" style="width:16px;height:16px;" aria-hidden="true"></span>
+        <span>Monthly Calendar</span>
       </button>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <label for="teacherSelector" style="font-size:12.5px;color:#64746A;font-weight:500;">Select Teacher:</label>
+      <select id="teacherSelector" class="ks-select tp-select">
+        <option value="t_K1">Sok Dara (K1)</option>
+      </select>
     </div>
   </div>
 
   <!-- VIEW 1: WEEKLY TEACHER TIMETABLE -->
   <div id="teacherWeeklyView">
     <!-- Teacher Summary Banner -->
-    <div class="card" style="padding:16px 20px;border-radius:16px;margin-bottom:16px;border:1px solid #E1E9E3;">
+    <div class="card" style="padding:18px 22px;border-radius:12px;margin-bottom:16px;border:1px solid #E1E9E3;background:#FFFFFF;box-shadow:none;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
         <div style="display:flex;align-items:center;gap:14px;">
-          <div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;">
-            <img src="../../assets/images/icons-3d/training.png" width="36" height="36" class="ngis-3d-icon" alt="Teacher">
-          </div>
+          <span class="tp-outline-icon" data-ngis-icon="user" style="width:26px;height:26px;" aria-hidden="true"></span>
           <div>
             <div style="display:flex;align-items:center;gap:8px;">
               <h3 style="margin:0;font-size:16px;font-weight:500;" id="teacherNameDisplay">Sok Dara</h3>
               <span id="teacherCodeBadge" class="tt-chip green">K1</span>
-              <span id="teacherPublishBadge" class="tt-chip green"><span class="material-symbols-outlined">verified</span> Published</span>
+              <span id="teacherPublishBadge" class="tt-chip green"><span data-ngis-icon="checkCircle" style="width:14px;height:14px;"></span> Published</span>
             </div>
-            <div style="display:flex;gap:12px;font-size:12px;color:#5C6B61;margin-top:4px;flex-wrap:wrap;">
+            <div style="display:flex;gap:12px;font-size:12px;color:#64746A;margin-top:4px;flex-wrap:wrap;">
               <span id="teacherRoleDisplay">Teacher</span>
               <span>·</span>
               <span id="teacherEmpDisplay">EMP-2001</span>
@@ -199,8 +202,8 @@
 
         <!-- Workload Target KPI -->
         <div style="display:flex;gap:12px;align-items:center;">
-          <div style="text-align:right;background:#F7F9F7;padding:10px 16px;border-radius:12px;border:1px solid #E1E9E3;">
-            <div style="font-size:11px;color:#738479;font-weight:500;">Workload / Target</div>
+          <div style="text-align:right;background:#F7FAF8;padding:10px 16px;border-radius:10px;border:1px solid #E1E9E3;">
+            <div style="font-size:11px;color:#64746A;font-weight:500;text-transform:uppercase;letter-spacing:0.04em;">Workload / Target</div>
             <div style="font-size:18px;font-weight:500;color:#176B45;" id="teacherWorkloadKpi">14 / 14 hrs</div>
           </div>
         </div>
@@ -208,8 +211,8 @@
     </div>
 
     <!-- Timetable Grid Card -->
-    <div class="tt-grid-card anim-up">
-      <div style="overflow-x:auto;padding:20px;">
+    <div class="tt-grid-card tp-table-card anim-up">
+      <div class="tp-table-scroll">
         <div id="teacherTimetableContainer">
           <div style="text-align:center;padding:40px;color:#738479;">Loading teacher schedule…</div>
         </div>
@@ -217,7 +220,7 @@
     </div>
 
     <!-- Class Breakdown Summary -->
-    <div class="card" style="padding:16px 20px;border-radius:16px;margin-top:16px;border:1px solid #E1E9E3;">
+    <div class="card" style="padding:16px 20px;border-radius:12px;margin-top:16px;border:1px solid #E1E9E3;background:#FFFFFF;box-shadow:none;">
       <h4 style="margin:0 0 10px 0;font-size:13.5px;font-weight:500;color:#29352E;">Teaching Hours by Class</h4>
       <div id="classBreakdownStrip" style="display:flex;gap:10px;flex-wrap:wrap;"></div>
     </div>
@@ -229,7 +232,7 @@
       <div class="stack" style="flex:2">
         <div class="card">
           <div class="card-head">
-            <div style="display:flex;align-items:center;gap:8px;"><img src="../../assets/images/icons-3d/calendar.png" width="22" height="22" class="ngis-3d-icon" alt="Calendar"><h3>January 2026</h3></div>
+            <div style="display:flex;align-items:center;gap:8px;"><span class="tp-outline-icon" data-ngis-icon="calendar" style="width:20px;height:20px;"></span><h3>January 2026</h3></div>
             <div class="flex gap4">
               <button class="icon-btn" onclick="window.toast('Previous month','info')" aria-label="Previous month"><span data-ngis-icon="chevronLeft"></span></button>
               <button class="btn btn-ghost btn-sm">Today</button>
@@ -291,7 +294,7 @@
 
       <div class="stack">
         <div class="card">
-          <div class="card-head"><h3 style="display:flex;align-items:center;gap:8px;"><img src="../../assets/images/icons-3d/alarm-clock.png" width="22" height="22" class="ngis-3d-icon" alt="Upcoming">Upcoming</h3></div>
+          <div class="card-head"><h3 style="display:flex;align-items:center;gap:8px;"><span class="tp-outline-icon" data-ngis-icon="clock" style="width:20px;height:20px;"></span>Upcoming</h3></div>
           <div class="card-pad">
             <div class="row-item">
               <div class="row-ico t-red" style="flex-direction:column;line-height:1.1">
@@ -400,11 +403,11 @@
       if (res.ok) {
         var d = await res.json();
         state.teachers = d.teachers || [];
-        populateTeacherSelector();
       }
     } catch (e) {
       console.warn('Failed to load teachers catalog:', e);
     }
+    populateTeacherSelector();
   }
 
   function populateTeacherSelector() {
@@ -416,7 +419,13 @@
     var tParam = params.get('teacher');
     if (tParam) state.teacherId = tParam;
 
-    state.teachers.forEach(function (t) {
+    var list = state.teachers && state.teachers.length ? state.teachers : [{
+      id: state.teacherId || 't_K1',
+      name_en: (state.teacherInfo && (state.teacherInfo.name_en || state.teacherInfo.name_kh)) || 'Sok Dara',
+      code: (state.teacherInfo && state.teacherInfo.code) || 'K1'
+    }];
+
+    list.forEach(function (t) {
       var opt = document.createElement('option');
       opt.value = t.id;
       var tOptName = t.name_en || (window.KSData ? window.KSData.toEnTeacher(t.name_kh) : t.name_kh) || t.id;
@@ -556,7 +565,7 @@
 
     var hasAfternoon = state.lessons.some(function (l) { return l.shift === 'រសៀល'; });
 
-    var html = '<table class="tbl" style="min-width:880px; border-collapse:collapse; width:100%;">' +
+    var html = '<table class="tp-table tbl" style="min-width:880px; border-collapse:collapse; width:100%;">' +
       '<thead>' +
         '<tr>' +
           '<th style="width:120px;text-align:left;padding:10px 12px;">Time / Shift</th>';

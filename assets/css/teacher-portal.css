@@ -1,0 +1,775 @@
+/* ============================================================================
+   NGIS ERP — Teacher Portal Unified Design System (MASTER MVP)
+   Strictly scoped to body[data-role="teacher"] / body[data-portal="teacher"].
+   Never alters Student, Admin, Principal, or Super Admin portals.
+   ============================================================================ */
+
+body[data-role="teacher"],
+body[data-portal="teacher"] {
+  --tp-bg: #F7F9F7;
+  --tp-surface: #FFFFFF;
+  --tp-surface-subtle: #F7FAF8;
+  --tp-border: #E1E9E3;
+  --tp-border-strong: #CBD5CE;
+  --tp-ink: #1E2923;
+  --tp-ink-body: #29352E;
+  --tp-ink-muted: #64746A;
+  --tp-primary: #176B45;
+  --tp-primary-hover: #125638;
+  --tp-primary-soft: #E8F3ED;
+  --tp-primary-header-text: #3D5245;
+  --tp-warn: #D97706;
+  --tp-danger: #DC2626;
+  --tp-info: #2563EB;
+  --tp-radius-card: 12px;
+  --tp-radius-ctrl: 8px;
+  background-color: var(--tp-bg);
+  color: var(--tp-ink-body);
+}
+
+/* Dark theme token alignment */
+html[data-theme="dark"] body[data-role="teacher"],
+html[data-theme="dark"] body[data-portal="teacher"] {
+  --tp-bg: #0F1713;
+  --tp-surface: #16201B;
+  --tp-surface-subtle: #1B2821;
+  --tp-border: rgba(225, 233, 227, 0.14);
+  --tp-border-strong: rgba(225, 233, 227, 0.22);
+  --tp-ink: #ECF2EE;
+  --tp-ink-body: #D6E1DA;
+  --tp-ink-muted: #93A59B;
+  --tp-primary-soft: rgba(23, 107, 69, 0.22);
+  --tp-primary-header-text: #B8D4C4;
+}
+
+/* Enforce no heavy bold (>= 700) typography across Teacher Portal */
+body[data-role="teacher"] h1,
+body[data-role="teacher"] h2,
+body[data-role="teacher"] h3,
+body[data-role="teacher"] h4,
+body[data-role="teacher"] strong,
+body[data-role="teacher"] b,
+body[data-role="teacher"] th,
+body[data-role="teacher"] button,
+body[data-portal="teacher"] h1,
+body[data-portal="teacher"] h2,
+body[data-portal="teacher"] h3,
+body[data-portal="teacher"] h4,
+body[data-portal="teacher"] strong,
+body[data-portal="teacher"] b,
+body[data-portal="teacher"] th,
+body[data-portal="teacher"] button {
+  font-weight: 500;
+}
+
+/* ── 1. Unified Content Container & Boundaries ───────────────────────────── */
+body[data-role="teacher"] .main > .page,
+body[data-portal="teacher"] .main > .page,
+body[data-role="teacher"] .main > .exw,
+body[data-portal="teacher"] .main > .exw,
+body[data-role="teacher"] .main #examsWorkspace > .exw,
+body[data-portal="teacher"] .main #examsWorkspace > .exw,
+body[data-role="teacher"] .main > #annPortal,
+body[data-portal="teacher"] .main > #annPortal,
+body[data-role="teacher"] .tp-workspace,
+body[data-portal="teacher"] .tp-workspace {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 20px 32px 48px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 1024px) {
+  body[data-role="teacher"] .main > .page,
+  body[data-portal="teacher"] .main > .page,
+  body[data-role="teacher"] .main > .exw,
+  body[data-portal="teacher"] .main > .exw,
+  body[data-role="teacher"] .main #examsWorkspace > .exw,
+  body[data-portal="teacher"] .main #examsWorkspace > .exw,
+  body[data-role="teacher"] .main > #annPortal,
+  body[data-portal="teacher"] .main > #annPortal,
+  body[data-role="teacher"] .tp-workspace,
+  body[data-portal="teacher"] .tp-workspace {
+    padding: 16px 20px 96px;
+  }
+}
+
+@media (max-width: 640px) {
+  body[data-role="teacher"] .main > .page,
+  body[data-portal="teacher"] .main > .page,
+  body[data-role="teacher"] .main > .exw,
+  body[data-portal="teacher"] .main > .exw,
+  body[data-role="teacher"] .main #examsWorkspace > .exw,
+  body[data-portal="teacher"] .main #examsWorkspace > .exw,
+  body[data-role="teacher"] .main > #annPortal,
+  body[data-portal="teacher"] .main > #annPortal,
+  body[data-role="teacher"] .tp-workspace,
+  body[data-portal="teacher"] .tp-workspace {
+    padding: 14px 16px 96px;
+  }
+}
+
+/* ── 2. Unified Teacher Page Title Section + Mandatory 1px Divider ──────── */
+body[data-role="teacher"] .tp-page-header,
+body[data-portal="teacher"] .tp-page-header,
+body[data-role="teacher"] .exw .exw-head,
+body[data-portal="teacher"] .exw .exw-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 0 0 16px 0;
+  margin: 0 0 20px 0;
+  border-bottom: 1px solid var(--tp-border) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+@media (min-width: 768px) {
+  body[data-role="teacher"] .tp-page-header,
+  body[data-portal="teacher"] .tp-page-header,
+  body[data-role="teacher"] .exw .exw-head,
+  body[data-portal="teacher"] .exw .exw-head {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 16px;
+  }
+}
+
+body[data-role="teacher"] .tp-page-header--auto,
+body[data-portal="teacher"] .tp-page-header--auto {
+  width: 100%;
+  max-width: 1600px;
+  margin: 16px auto 20px;
+  padding: 0 32px 16px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 1024px) {
+  body[data-role="teacher"] .tp-page-header--auto,
+  body[data-portal="teacher"] .tp-page-header--auto {
+    padding: 0 20px 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  body[data-role="teacher"] .tp-page-header--auto,
+  body[data-portal="teacher"] .tp-page-header--auto {
+    padding: 0 16px 14px;
+  }
+}
+
+body[data-role="teacher"] .tp-page-heading,
+body[data-portal="teacher"] .tp-page-heading {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+body[data-role="teacher"] .tp-breadcrumb,
+body[data-portal="teacher"] .tp-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--tp-ink-muted);
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+body[data-role="teacher"] .tp-breadcrumb a,
+body[data-portal="teacher"] .tp-breadcrumb a {
+  color: var(--tp-primary);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+body[data-role="teacher"] .tp-breadcrumb a:hover,
+body[data-portal="teacher"] .tp-breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+body[data-role="teacher"] .tp-title-row,
+body[data-portal="teacher"] .tp-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+body[data-role="teacher"] .tp-title-icon,
+body[data-portal="teacher"] .tp-title-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--tp-primary);
+  background: transparent !important;
+  border: none !important;
+  flex-shrink: 0;
+}
+
+body[data-role="teacher"] .tp-title-icon svg,
+body[data-portal="teacher"] .tp-title-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+body[data-role="teacher"] .tp-page-title,
+body[data-portal="teacher"] .tp-page-title,
+body[data-role="teacher"] .exw .exw-page-title,
+body[data-portal="teacher"] .exw .exw-page-title {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.24;
+  font-weight: 500 !important;
+  letter-spacing: -0.02em;
+  color: var(--tp-ink);
+  text-transform: none !important;
+}
+
+@media (max-width: 640px) {
+  body[data-role="teacher"] .tp-page-title,
+  body[data-portal="teacher"] .tp-page-title,
+  body[data-role="teacher"] .exw .exw-page-title,
+  body[data-portal="teacher"] .exw .exw-page-title {
+    font-size: 22px;
+  }
+}
+
+body[data-role="teacher"] .tp-page-subtitle,
+body[data-portal="teacher"] .tp-page-subtitle,
+body[data-role="teacher"] .exw .exw-page-sub,
+body[data-portal="teacher"] .exw .exw-page-sub {
+  margin: 4px 0 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  font-weight: 400;
+  color: var(--tp-ink-muted);
+}
+
+body[data-role="teacher"] .tp-page-actions,
+body[data-portal="teacher"] .tp-page-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* ── 3. Unified Statistics & Summary Cards (Screenshot 1) ─────────────────── */
+body[data-role="teacher"] .tp-kpi-grid,
+body[data-portal="teacher"] .tp-kpi-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+@media (min-width: 640px) {
+  body[data-role="teacher"] .tp-kpi-grid--2,
+  body[data-portal="teacher"] .tp-kpi-grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  body[data-role="teacher"] .tp-kpi-grid--3,
+  body[data-portal="teacher"] .tp-kpi-grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  body[data-role="teacher"] .tp-kpi-grid--4,
+  body[data-portal="teacher"] .tp-kpi-grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  body[data-role="teacher"] .tp-kpi-grid--4,
+  body[data-portal="teacher"] .tp-kpi-grid--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+body[data-role="teacher"] .tp-kpi-card,
+body[data-portal="teacher"] .tp-kpi-card {
+  background: var(--tp-surface);
+  border: 1px solid var(--tp-border);
+  border-radius: var(--tp-radius-card);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 126px;
+  box-shadow: none !important;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+body[data-role="teacher"] .tp-kpi-card.is-clickable,
+body[data-portal="teacher"] .tp-kpi-card.is-clickable {
+  cursor: pointer;
+}
+
+body[data-role="teacher"] .tp-kpi-card.is-clickable:hover,
+body[data-portal="teacher"] .tp-kpi-card.is-clickable:hover {
+  border-color: #B7CDC0;
+}
+
+body[data-role="teacher"] .tp-kpi-card.is-active,
+body[data-portal="teacher"] .tp-kpi-card.is-active {
+  border-color: var(--tp-primary);
+  background: var(--tp-surface-subtle);
+}
+
+body[data-role="teacher"] .tp-kpi-label,
+body[data-portal="teacher"] .tp-kpi-label {
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--tp-ink-muted);
+}
+
+body[data-role="teacher"] .tp-kpi-mid,
+body[data-portal="teacher"] .tp-kpi-mid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+body[data-role="teacher"] .tp-kpi-num-wrap,
+body[data-portal="teacher"] .tp-kpi-num-wrap {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+body[data-role="teacher"] .tp-kpi-value,
+body[data-portal="teacher"] .tp-kpi-value {
+  font-size: 32px;
+  line-height: 1.1;
+  font-weight: 500 !important;
+  color: var(--tp-ink);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+body[data-role="teacher"] .tp-kpi-unit,
+body[data-portal="teacher"] .tp-kpi-unit {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--tp-ink-muted);
+}
+
+body[data-role="teacher"] .tp-kpi-icon,
+body[data-portal="teacher"] .tp-kpi-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  color: var(--tp-primary);
+  background: transparent !important;
+  border: none !important;
+  flex-shrink: 0;
+}
+
+body[data-role="teacher"] .tp-kpi-icon svg,
+body[data-portal="teacher"] .tp-kpi-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+body[data-role="teacher"] .tp-kpi-icon.is-warn,
+body[data-portal="teacher"] .tp-kpi-icon.is-warn {
+  color: var(--tp-warn);
+}
+
+body[data-role="teacher"] .tp-kpi-icon.is-danger,
+body[data-portal="teacher"] .tp-kpi-icon.is-danger {
+  color: var(--tp-danger);
+}
+
+body[data-role="teacher"] .tp-kpi-icon.is-muted,
+body[data-portal="teacher"] .tp-kpi-icon.is-muted {
+  color: var(--tp-ink-muted);
+}
+
+body[data-role="teacher"] .tp-kpi-desc,
+body[data-portal="teacher"] .tp-kpi-desc {
+  margin-top: 10px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  font-weight: 400;
+  color: var(--tp-ink-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Teacher Exams Workspace KPI upgrade without touching other portals */
+body[data-role="teacher"] .exw .exw-counts,
+body[data-portal="teacher"] .exw .exw-counts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 0 0 20px;
+}
+
+@media (min-width: 640px) {
+  body[data-role="teacher"] .exw .exw-counts,
+  body[data-portal="teacher"] .exw .exw-counts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  body[data-role="teacher"] .exw .exw-counts,
+  body[data-portal="teacher"] .exw .exw-counts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+body[data-role="teacher"] .exw .exw-count,
+body[data-portal="teacher"] .exw .exw-count {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 6px;
+  padding: 20px 22px;
+  background: var(--tp-surface);
+  border: 1px solid var(--tp-border);
+  border-radius: var(--tp-radius-card);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--tp-ink-muted);
+}
+
+body[data-role="teacher"] .exw .exw-count-num,
+body[data-portal="teacher"] .exw .exw-count-num {
+  font-size: 32px;
+  line-height: 1.1;
+  font-weight: 500;
+  color: var(--tp-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 4. Unified Data Table System (Screenshot 3) ───────────────────────────── */
+body[data-role="teacher"] .tp-table-card,
+body[data-portal="teacher"] .tp-table-card,
+body[data-role="teacher"] .exw .exw-card:has(.exw-table),
+body[data-portal="teacher"] .exw .exw-card:has(.exw-table) {
+  background: var(--tp-surface);
+  border: 1px solid var(--tp-border);
+  border-radius: var(--tp-radius-card);
+  overflow: hidden;
+  box-shadow: none !important;
+}
+
+body[data-role="teacher"] .tp-table-scroll,
+body[data-portal="teacher"] .tp-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+body[data-role="teacher"] .tp-table,
+body[data-portal="teacher"] .tp-table,
+body[data-role="teacher"] .exw .exw-table,
+body[data-portal="teacher"] .exw .exw-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+body[data-role="teacher"] .tp-table thead tr,
+body[data-portal="teacher"] .tp-table thead tr,
+body[data-role="teacher"] .exw .exw-table thead tr,
+body[data-portal="teacher"] .exw .exw-table thead tr {
+  background: var(--tp-primary-soft) !important;
+  border-bottom: 1px solid #D5E5DC !important;
+}
+
+body[data-role="teacher"] .tp-table thead th,
+body[data-portal="teacher"] .tp-table thead th,
+body[data-role="teacher"] .exw .exw-table thead th,
+body[data-portal="teacher"] .exw .exw-table thead th {
+  padding: 13px 16px;
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 500 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--tp-primary-header-text);
+  vertical-align: middle;
+  border-color: var(--tp-border);
+}
+
+body[data-role="teacher"] .tp-table tbody tr,
+body[data-portal="teacher"] .tp-table tbody tr,
+body[data-role="teacher"] .exw .exw-table tbody tr,
+body[data-portal="teacher"] .exw .exw-table tbody tr {
+  background: var(--tp-surface);
+  border-bottom: 1px solid #EEF2EF;
+  transition: background-color 150ms ease;
+}
+
+body[data-role="teacher"] .tp-table tbody tr:hover,
+body[data-portal="teacher"] .tp-table tbody tr:hover,
+body[data-role="teacher"] .exw .exw-table tbody tr:hover,
+body[data-portal="teacher"] .exw .exw-table tbody tr:hover {
+  background: #F9FBFA;
+}
+
+body[data-role="teacher"] .tp-table tbody tr.selected-row,
+body[data-portal="teacher"] .tp-table tbody tr.selected-row,
+body[data-role="teacher"] .tp-table tbody tr.row-selected,
+body[data-portal="teacher"] .tp-table tbody tr.row-selected {
+  background: var(--tp-primary-soft) !important;
+  box-shadow: inset 3px 0 0 var(--tp-primary);
+}
+
+body[data-role="teacher"] .tp-table tbody td,
+body[data-portal="teacher"] .tp-table tbody td,
+body[data-role="teacher"] .exw .exw-table tbody td,
+body[data-portal="teacher"] .exw .exw-table tbody td {
+  padding: 13px 16px;
+  vertical-align: middle;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--tp-ink-body);
+}
+
+/* ── 5. Unified Filter Bar, Inputs, Selects & Buttons (Sections 9–10) ─────── */
+body[data-role="teacher"] .tp-filter-bar,
+body[data-portal="teacher"] .tp-filter-bar {
+  background: var(--tp-surface);
+  border: 1px solid var(--tp-border);
+  border-radius: var(--tp-radius-card);
+  padding: 14px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  box-shadow: none !important;
+}
+
+body[data-role="teacher"] .tp-search-box,
+body[data-portal="teacher"] .tp-search-box {
+  position: relative;
+  flex: 1 1 240px;
+  min-width: 220px;
+  max-width: 360px;
+}
+
+body[data-role="teacher"] .tp-search-box .tp-search-icon,
+body[data-portal="teacher"] .tp-search-box .tp-search-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--tp-ink-muted);
+  pointer-events: none;
+  display: inline-flex;
+}
+
+body[data-role="teacher"] .tp-input,
+body[data-portal="teacher"] .tp-input,
+body[data-role="teacher"] .tp-select,
+body[data-portal="teacher"] .tp-select {
+  height: 38px;
+  border-radius: var(--tp-radius-ctrl);
+  border: 1px solid var(--tp-border-strong);
+  background-color: var(--tp-surface);
+  color: var(--tp-ink);
+  font-size: 13px;
+  font-weight: 400;
+  padding: 0 12px;
+  box-sizing: border-box;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+body[data-role="teacher"] .tp-search-box .tp-input,
+body[data-portal="teacher"] .tp-search-box .tp-input {
+  width: 100%;
+  padding-left: 36px;
+}
+
+body[data-role="teacher"] .tp-select,
+body[data-portal="teacher"] .tp-select {
+  padding-right: 32px;
+  cursor: pointer;
+}
+
+body[data-role="teacher"] .tp-input:focus-visible,
+body[data-portal="teacher"] .tp-input:focus-visible,
+body[data-role="teacher"] .tp-select:focus-visible,
+body[data-portal="teacher"] .tp-select:focus-visible {
+  outline: none;
+  border-color: var(--tp-primary);
+  box-shadow: 0 0 0 3px rgba(23, 107, 69, 0.14);
+}
+
+/* Primary & Secondary unified button variants */
+body[data-role="teacher"] .tp-btn-primary,
+body[data-portal="teacher"] .tp-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--tp-radius-ctrl);
+  background: var(--tp-primary) !important;
+  border: 1px solid var(--tp-primary) !important;
+  color: #FFFFFF !important;
+  font-size: 13px;
+  font-weight: 500 !important;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 150ms ease, transform 120ms ease, opacity 150ms ease;
+}
+
+body[data-role="teacher"] .tp-btn-primary:hover,
+body[data-portal="teacher"] .tp-btn-primary:hover {
+  background: var(--tp-primary-hover) !important;
+}
+
+body[data-role="teacher"] .tp-btn-secondary,
+body[data-portal="teacher"] .tp-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: var(--tp-radius-ctrl);
+  background: var(--tp-surface) !important;
+  border: 1px solid var(--tp-border-strong) !important;
+  color: var(--tp-ink-body) !important;
+  font-size: 13px;
+  font-weight: 500 !important;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+}
+
+body[data-role="teacher"] .tp-btn-secondary:hover,
+body[data-portal="teacher"] .tp-btn-secondary:hover {
+  background: #F4F7F5 !important;
+  border-color: #B4C4BA !important;
+}
+
+body[data-role="teacher"] .tp-btn-primary:active,
+body[data-portal="teacher"] .tp-btn-primary:active,
+body[data-role="teacher"] .tp-btn-secondary:active,
+body[data-portal="teacher"] .tp-btn-secondary:active {
+  transform: scale(0.98);
+}
+
+body[data-role="teacher"] .tp-btn-primary:focus-visible,
+body[data-portal="teacher"] .tp-btn-primary:focus-visible,
+body[data-role="teacher"] .tp-btn-secondary:focus-visible,
+body[data-portal="teacher"] .tp-btn-secondary:focus-visible {
+  outline: 2px solid var(--tp-primary);
+  outline-offset: 2px;
+}
+
+/* ── 6. Teacher Portal Outline Icon Replacement & Clean Surfaces ─────────── */
+body[data-role="teacher"] .tp-outline-icon,
+body[data-portal="teacher"] .tp-outline-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent !important;
+  border: none !important;
+  color: var(--tp-primary);
+  flex-shrink: 0;
+}
+
+/* Prevent split layouts on Teacher Profile & Submissions from overflowing mobile */
+@media (max-width: 900px) {
+  body[data-role="teacher"] .col-main,
+  body[data-portal="teacher"] .col-main {
+    flex-direction: column !important;
+  }
+  body[data-role="teacher"] .col-main > div,
+  body[data-portal="teacher"] .col-main > div {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  body[data-role="teacher"] .tp-form-grid-2,
+  body[data-portal="teacher"] .tp-form-grid-2 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Teacher Calendar select box visibility fix */
+body[data-role="teacher"] #teacherSelector.ks-select,
+body[data-portal="teacher"] #teacherSelector.ks-select {
+  min-width: 210px;
+  max-width: 100%;
+  height: 38px;
+}
+
+/* Fix Announcements negative hero overlap when Teacher Portal suppresses .hero-body */
+body[data-role="teacher"] #annPortal,
+body[data-portal="teacher"] #annPortal {
+  margin-top: 0 !important;
+  padding-top: 20px !important;
+}
+
+/* Ensure .hidden clear button in .tp-search-box stays hidden on non-Tailwind/custom pages */
+body[data-role="teacher"] .tp-search-box .hidden,
+body[data-portal="teacher"] .tp-search-box .hidden,
+body[data-role="teacher"] .tp-search-box [hidden],
+body[data-portal="teacher"] .tp-search-box [hidden] {
+  display: none !important;
+}
+
+/* Prevent orphaned kbd hint below search box in Exams workspace */
+body[data-role="teacher"] .exw .exw-field > kbd.exw-hint,
+body[data-portal="teacher"] .exw .exw-field > kbd.exw-hint {
+  display: none !important;
+}
+
+/* Keep dense multi-column tables (Reports, Lessons, Submissions) unclipped at 1280px */
+@media (max-width: 1440px) {
+  body[data-role="teacher"] .tp-table thead th,
+  body[data-portal="teacher"] .tp-table thead th,
+  body[data-role="teacher"] .tp-table tbody td,
+  body[data-portal="teacher"] .tp-table tbody td {
+    padding: 11px 10px;
+  }
+}
+
+body[data-role="teacher"] #submissionsTable.tp-table thead th,
+body[data-portal="teacher"] #submissionsTable.tp-table thead th,
+body[data-role="teacher"] #submissionsTable.tp-table tbody td,
+body[data-portal="teacher"] #submissionsTable.tp-table tbody td {
+  padding: 10px 8px;
+}
+
+@media print {
+  body[data-role="teacher"] .tp-page-actions,
+  body[data-portal="teacher"] .tp-page-actions,
+  body[data-role="teacher"] .tp-filter-bar,
+  body[data-portal="teacher"] .tp-filter-bar {
+    display: none !important;
+  }
+}

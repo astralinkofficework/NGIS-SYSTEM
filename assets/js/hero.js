@@ -343,9 +343,10 @@
     document.title = 'NGIS — ' + C.title + ' | ' + portalSuffix;
   }
 
-  // Admin portal pages do not display the large hero-body greeting banner
-  if (C.showHeroBody === false || (activeRole === 'admin' && C.showHeroBody !== true) || (filename === 'admin.html' && C.showHeroBody !== true)) {
+  // Admin & Teacher portal pages do not display the large hero-body greeting banner
+  if (C.showHeroBody === false || activeRole === 'teacher' || filename.indexOf('teacher') === 0 || (activeRole === 'admin' && C.showHeroBody !== true) || (filename === 'admin.html' && C.showHeroBody !== true)) {
     isMainPage = false;
+    heroClass = 'hero';
   }
 
   var logoSrc = C.logoSrc || (rootPrefix + 'assets/images/logo.png');
@@ -506,7 +507,7 @@
 
       '<div class="htb-dd-backdrop" id="htbBackdrop"></div>' +
 
-      ((C.showHeroBody === true || isMainPage || (C.title && C.showHeroBody !== false && activeRole !== 'admin' && C.mode !== 'compact')) ?
+      ((activeRole !== 'teacher' && filename.indexOf('teacher') !== 0 && (C.showHeroBody === true || isMainPage || (C.title && C.showHeroBody !== false && activeRole !== 'admin' && C.mode !== 'compact'))) ?
       '<div class="hero-body">' +
         '<div class="hero-text">' +
           (!isMainFilename && C.isDashboard !== true && C.showBack !== false ?

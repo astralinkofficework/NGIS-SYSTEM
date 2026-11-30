@@ -159,10 +159,8 @@ body {
   transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
-/* Student-hub parity: flat white card strokes on the main cards */
-.filter-stat-card,
 .item-card {
-  border-color: #ffffff !important;
+  border-color: #E1E9E3 !important;
 }
 
 /* Hide scrollbar utility for tab/pill rails */
@@ -219,162 +217,112 @@ body {
     <!-- Topbar & Layout Injected by layout.js -->
 
     <!-- Page Content Container -->
-    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+    <div class="tp-workspace">
 
-      <!-- ═════ Hero Action Card (mirrors student hub) ═════ -->
-      <div class="bg-surface-container-low p-5 sm:p-6 rounded-2xl border border-surface-container-high shadow-sm flex flex-col gap-4 mb-6">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div class="flex flex-col gap-1.5">
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] font-medium text-primary uppercase tracking-wider">ACADEMIC YEAR 2025–26</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-outline-variant"></span>
-              <span class="text-[11px] font-medium text-outline">Sensok Campus Faculty Desk</span>
-            </div>
-            <h1 class="text-[20px] sm:text-[24px] md:text-[26px] text-on-surface font-medium leading-tight">Found something in your classroom — or lost your own?</h1>
+      <!-- Standardized Teacher Portal Page Header -->
+      <div class="tp-page-header">
+        <div class="tp-page-heading">
+          <div class="tp-title-row">
+            <span class="tp-title-icon" data-ngis-icon="lostFound" aria-hidden="true"></span>
+            <h1 class="tp-page-title">Lost &amp; Found Desk</h1>
           </div>
-          <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
-            <span class="hidden lg:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-primary text-on-primary">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>
-              Faculty Custody Active
-            </span>
-            <button type="button" onclick="refreshData()" class="p-2 text-on-surface-variant rounded-xl border border-transparent transition-all" aria-label="Refresh records">
-              <span data-ngis-icon="refresh" class="text-[18px]"></span>
-            </button>
-            <button onclick="openReportModal('found')" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-primary text-on-primary text-[13.5px] font-medium shadow-sm active:scale-95 transition-all cursor-pointer">
-              <span data-ngis-icon="add" class="text-[19px]"></span>
-              <span>Report Found Item</span>
-            </button>
-            <button onclick="openReportModal('lost')" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-surface-container-lowest text-primary border border-outline-variant text-sm font-medium active:scale-95 transition-all">
-              <span data-ngis-icon="search" class="text-[18px]"></span>
-              <span>Report Lost Property</span>
-            </button>
-          </div>
+          <p class="tp-page-subtitle">Log classroom items in faculty custody, verify student claims, and track returns — Sensok Campus.</p>
         </div>
-
-        <!-- Live Search Bar -->
-        <div class="ngis-search w-full">
-          <span class="ngis-search-icon" data-ngis-icon="search" aria-hidden="true"></span>
-          <input type="search" id="searchInput" oninput="handleSearch(this.value)" class="ngis-search-input" placeholder="Search items, tags, rooms, ref IDs..." aria-label="Search items, tags, rooms, ref IDs">
-          <button type="button" id="clearSearchBtn" onclick="clearSearch()" class="ngis-search-clear" aria-label="Clear search" title="Clear search">
-            <span data-ngis-icon="close"></span>
+        <div class="tp-page-actions">
+          <button type="button" onclick="refreshData()" class="tp-btn-secondary" aria-label="Refresh records" title="Refresh records">
+            <span data-ngis-icon="refresh" aria-hidden="true"></span>
+            <span>Refresh</span>
+          </button>
+          <button type="button" onclick="openReportModal('lost')" class="tp-btn-secondary">
+            <span data-ngis-icon="search" aria-hidden="true"></span>
+            <span>Report Lost Property</span>
+          </button>
+          <button type="button" onclick="openReportModal('found')" class="tp-btn-primary">
+            <span data-ngis-icon="add" aria-hidden="true"></span>
+            <span>Report Found Item</span>
           </button>
         </div>
       </div>
 
-      <!-- ═════ Listings Overview — 4 Interactive Filter Stat Cards ═════ -->
-      <div class="flex flex-col gap-3 mb-6">
-        <div class="flex items-center justify-between px-0.5">
-          <div class="flex items-center gap-2.5">
-            <h2 class="text-[17px] sm:text-[18px] text-on-surface font-medium">Listings Overview</h2>
-            <span class="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed text-[11px] font-medium flex items-center gap-1.5 shadow-xs">
-              <span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>Live Sync
-            </span>
+      <!-- ═════ Listings Overview — 4 Unified KPI Filter Cards ═════ -->
+      <div class="tp-kpi-grid tp-kpi-grid--4">
+        <div class="tp-kpi-card is-clickable filter-stat-card" onclick="setTab('all')">
+          <div class="tp-kpi-label">Total Cataloged</div>
+          <div class="tp-kpi-mid">
+            <div class="tp-kpi-num-wrap">
+              <span class="tp-kpi-value" id="statTotal">—</span>
+              <span class="tp-kpi-unit">items</span>
+            </div>
+            <span class="tp-kpi-icon" data-ngis-icon="grid" aria-hidden="true"></span>
           </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="setTab('all')" class="text-[12px] text-primary font-medium flex items-center gap-0.5 cursor-pointer">
-              <span>See all listings</span>
-              <span data-ngis-icon="chevronRight" class="text-[14px]"></span>
-            </button>
-          </div>
+          <div class="tp-kpi-desc">All campus logs — click to browse all</div>
         </div>
 
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <!-- Total Listings Card -->
-          <div class="filter-stat-card bg-surface-container-lowest rounded-2xl p-4 sm:p-5 border border-surface-container-high shadow-sm flex flex-col justify-between gap-3 cursor-pointer transition-all" onclick="setTab('all')">
-            <div class="flex items-center justify-between">
-              <div class="w-10 h-10 rounded-xl bg-surface-container-low flex items-center justify-center text-primary">
-                <span class="material-symbols-outlined text-[22px]">grid_view</span>
-              </div>
-              <span class="text-[26px] font-medium text-on-surface" id="statTotal">—</span>
+        <div class="tp-kpi-card is-clickable filter-stat-card" onclick="setTab('classroom_found')">
+          <div class="tp-kpi-label">In Faculty Custody</div>
+          <div class="tp-kpi-mid">
+            <div class="tp-kpi-num-wrap">
+              <span class="tp-kpi-value" id="statFacultyCustody">—</span>
+              <span class="tp-kpi-unit">held</span>
             </div>
-            <div>
-              <span class="text-[14px] font-medium text-on-surface block">Total Cataloged</span>
-              <span class="text-[11.5px] text-outline block">All campus logs</span>
-            </div>
-            <div class="flex items-center justify-between pt-2 border-t border-surface-container-low">
-              <span class="text-[12px] text-primary font-medium">Browse all</span>
-              <span class="material-symbols-outlined text-[16px] text-primary">arrow_forward</span>
-            </div>
+            <span class="tp-kpi-icon" data-ngis-icon="lostFound" aria-hidden="true"></span>
           </div>
+          <div class="tp-kpi-desc">With teachers or department labs</div>
+        </div>
 
-          <!-- In Faculty Custody Card -->
-          <div class="filter-stat-card bg-surface-container-lowest rounded-2xl p-4 sm:p-5 border border-surface-container-high shadow-sm flex flex-col justify-between gap-3 cursor-pointer transition-all" onclick="setTab('classroom_found')">
-            <div class="flex items-center justify-between">
-              <div class="w-10 h-10 rounded-xl bg-surface-container-low flex items-center justify-center text-primary">
-                <span class="material-symbols-outlined text-[22px]">meeting_room</span>
-              </div>
-              <span class="text-[26px] font-medium text-on-surface" id="statFacultyCustody">—</span>
+        <div class="tp-kpi-card is-clickable filter-stat-card" onclick="setTab('claims')">
+          <div class="tp-kpi-label">Pending Claims</div>
+          <div class="tp-kpi-mid">
+            <div class="tp-kpi-num-wrap">
+              <span class="tp-kpi-value" id="statPendingClaims">—</span>
+              <span class="tp-kpi-unit">review</span>
             </div>
-            <div>
-              <span class="text-[14px] font-medium text-on-surface block">In Faculty Custody</span>
-              <span class="text-[11.5px] text-outline block">With teachers / labs</span>
-            </div>
-            <div class="flex items-center justify-between pt-2 border-t border-surface-container-low">
-              <span class="text-[12px] text-primary font-medium">Filter found</span>
-              <span class="material-symbols-outlined text-[16px] text-primary">arrow_forward</span>
-            </div>
+            <span class="tp-kpi-icon is-warn" data-ngis-icon="warning" aria-hidden="true"></span>
           </div>
+          <div class="tp-kpi-desc">Requires ownership verification</div>
+        </div>
 
-          <!-- Pending Claims Card -->
-          <div class="filter-stat-card bg-surface-container-lowest rounded-2xl p-4 sm:p-5 border border-surface-container-high shadow-sm flex flex-col justify-between gap-3 cursor-pointer transition-all" onclick="setTab('claims')">
-            <div class="flex items-center justify-between">
-              <div class="w-10 h-10 rounded-xl bg-surface-container-low flex items-center justify-center text-error">
-                <span class="material-symbols-outlined text-[22px]">pending_actions</span>
-              </div>
-              <span class="text-[26px] font-medium text-on-surface" id="statPendingClaims">—</span>
+        <div class="tp-kpi-card is-clickable filter-stat-card" onclick="setTab('returned')">
+          <div class="tp-kpi-label">Returned to Owner</div>
+          <div class="tp-kpi-mid">
+            <div class="tp-kpi-num-wrap">
+              <span class="tp-kpi-value" id="statReturned">—</span>
+              <span class="tp-kpi-unit">closed</span>
             </div>
-            <div>
-              <span class="text-[14px] font-medium text-on-surface block">Pending Claims</span>
-              <span class="text-[11.5px] text-outline block">Requires verification</span>
-            </div>
-            <div class="flex items-center justify-between pt-2 border-t border-surface-container-low">
-              <span class="text-[12px] text-error font-medium">Review claims</span>
-              <span class="material-symbols-outlined text-[16px] text-error">arrow_forward</span>
-            </div>
+            <span class="tp-kpi-icon" data-ngis-icon="checkCircle" aria-hidden="true"></span>
           </div>
-
-          <!-- Returned Card -->
-          <div class="filter-stat-card bg-surface-container-lowest rounded-2xl p-4 sm:p-5 border border-surface-container-high shadow-sm flex flex-col justify-between gap-3 cursor-pointer transition-all" onclick="setTab('returned')">
-            <div class="flex items-center justify-between">
-              <div class="w-10 h-10 rounded-xl bg-surface-container-low flex items-center justify-center text-primary">
-                <span class="material-symbols-outlined text-[22px]">verified</span>
-              </div>
-              <span class="text-[26px] font-medium text-on-surface" id="statReturned">—</span>
-            </div>
-            <div>
-              <span class="text-[14px] font-medium text-on-surface block">Returned to Owner</span>
-              <span class="text-[11.5px] text-outline block">Resolved items</span>
-            </div>
-            <div class="flex items-center justify-between pt-2 border-t border-surface-container-low">
-              <span class="text-[12px] text-primary font-medium">View archive</span>
-              <span class="material-symbols-outlined text-[16px] text-primary">arrow_forward</span>
-            </div>
-          </div>
+          <div class="tp-kpi-desc">Verified and resolved items</div>
         </div>
       </div>
 
-      <!-- Controls: Navigation Tabs (pills) & Filters -->
-      <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-4 mb-3 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <!-- Navigation Pills -->
-          <div class="flex flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
-            <button type="button" onclick="setTab('all')" id="tab-all" class="nav-tab-btn category-filter-btn px-3.5 py-1.5 rounded-xl text-[12.5px] font-medium bg-primary text-on-primary transition-all shadow-xs cursor-pointer flex items-center gap-1.5">
+      <!-- Controls: Navigation Tabs, Search & Filters -->
+      <div class="bg-white border border-[#E1E9E3] rounded-xl p-4 mb-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-[#E1E9E3]">
+          <div class="flex flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" onclick="setTab('all')" id="tab-all" class="nav-tab-btn category-filter-btn px-3.5 py-1.5 rounded-lg text-[12.5px] font-medium bg-primary text-on-primary transition-all cursor-pointer flex items-center gap-1.5">
               <span>All Items</span>
             </button>
-            <button type="button" onclick="setTab('classroom_found')" id="tab-classroom_found" class="nav-tab-btn category-filter-btn px-3.5 py-1.5 rounded-xl text-[12.5px] font-medium bg-surface-container-low text-on-surface transition-all cursor-pointer flex items-center gap-1.5">
+            <button type="button" onclick="setTab('classroom_found')" id="tab-classroom_found" class="nav-tab-btn category-filter-btn px-3.5 py-1.5 rounded-lg text-[12.5px] font-medium bg-[#F7F9F7] text-[#29352E] border border-[#E1E9E3] transition-all cursor-pointer flex items-center gap-1.5">
               <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
               <span>Found in Classrooms</span>
             </button>
-            <button type="button" onclick="setTab('claims')" id="tab-claims" class="nav-tab-btn category-filter-btn px-3.5 py-1.5 rounded-xl text-[12.5px] font-medium bg-surface-container-low text-on-surface transition-all cursor-pointer flex items-center gap-1.5">
+            <button type="button" onclick="setTab('claims')" id="tab-claims" class="nav-tab-btn category-filter-btn px-3.5 py-1.5 rounded-lg text-[12.5px] font-medium bg-[#F7F9F7] text-[#29352E] border border-[#E1E9E3] transition-all cursor-pointer flex items-center gap-1.5">
               <span class="w-1.5 h-1.5 rounded-full bg-error"></span>
               <span>Claims to Verify</span>
               <span id="tabClaimsBadge" class="hidden text-[11px] font-medium px-1.5 py-0.2 rounded-full bg-error text-on-error">0</span>
             </button>
-            <button type="button" onclick="setTab('my_reports')" id="tab-my_reports" class="nav-tab-btn category-filter-btn px-3.5 py-1.5 rounded-xl text-[12.5px] font-medium bg-surface-container-low text-on-surface transition-all cursor-pointer flex items-center gap-1.5">
+            <button type="button" onclick="setTab('my_reports')" id="tab-my_reports" class="nav-tab-btn category-filter-btn px-3.5 py-1.5 rounded-lg text-[12.5px] font-medium bg-[#F7F9F7] text-[#29352E] border border-[#E1E9E3] transition-all cursor-pointer flex items-center gap-1.5">
               <span>My Submissions</span>
             </button>
-            <button type="button" onclick="setTab('returned')" id="tab-returned" class="nav-tab-btn category-filter-btn px-3.5 py-1.5 rounded-xl text-[12.5px] font-medium bg-surface-container-low text-on-surface transition-all cursor-pointer flex items-center gap-1.5">
+            <button type="button" onclick="setTab('returned')" id="tab-returned" class="nav-tab-btn category-filter-btn px-3.5 py-1.5 rounded-lg text-[12.5px] font-medium bg-[#F7F9F7] text-[#29352E] border border-[#E1E9E3] transition-all cursor-pointer flex items-center gap-1.5">
               <span>Returned &amp; Closed</span>
+            </button>
+          </div>
+          <div class="tp-search-box" style="max-width:340px;">
+            <span class="tp-search-icon" data-ngis-icon="search" aria-hidden="true"></span>
+            <input type="search" id="searchInput" data-ngis-search-skip="true" oninput="handleSearch(this.value)" class="tp-input pr-8" placeholder="Search items, tags, rooms, ref IDs..." aria-label="Search items, tags, rooms, ref IDs">
+            <button type="button" id="clearSearchBtn" hidden onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64746A] hover:text-[#1E2923]" aria-label="Clear search" title="Clear search">
+              <span data-ngis-icon="close" style="width:15px;height:15px;"></span>
             </button>
           </div>
         </div>
@@ -382,8 +330,8 @@ body {
         <!-- Filter Selects -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3">
           <div>
-            <label class="block text-[11px] font-medium text-on-surface-variant mb-1">Category</label>
-            <select id="filterCategory" onchange="applyFilters()" class="w-full text-xs rounded-lg border-outline-variant bg-surface-container-low text-on-surface py-1.5 px-2.5 focus:border-primary">
+            <label class="block text-[11px] font-medium text-[#64746A] mb-1">Category</label>
+            <select id="filterCategory" onchange="applyFilters()" class="tp-select w-full">
               <option value="all">All Categories</option>
               <option value="electronics">Electronics &amp; Calculators</option>
               <option value="clothing">Clothing &amp; Uniforms</option>
@@ -395,8 +343,8 @@ body {
           </div>
 
           <div>
-            <label class="block text-[11px] font-medium text-on-surface-variant mb-1">Location / Classroom</label>
-            <select id="filterLocation" onchange="applyFilters()" class="w-full text-xs rounded-lg border-outline-variant bg-surface-container-low text-on-surface py-1.5 px-2.5 focus:border-primary">
+            <label class="block text-[11px] font-medium text-[#64746A] mb-1">Location / Classroom</label>
+            <select id="filterLocation" onchange="applyFilters()" class="tp-select w-full">
               <option value="all">All Campus Locations</option>
               <option value="Room 302">Room 302 (Calc / Math Lab)</option>
               <option value="Room 305">Room 305 (Statistics)</option>
@@ -408,8 +356,8 @@ body {
           </div>
 
           <div>
-            <label class="block text-[11px] font-medium text-on-surface-variant mb-1">Custody Status</label>
-            <select id="filterCustody" onchange="applyFilters()" class="w-full text-xs rounded-lg border-outline-variant bg-surface-container-low text-on-surface py-1.5 px-2.5 focus:border-primary">
+            <label class="block text-[11px] font-medium text-[#64746A] mb-1">Custody Status</label>
+            <select id="filterCustody" onchange="applyFilters()" class="tp-select w-full">
               <option value="all">All Custody States</option>
               <option value="faculty">With Teacher / Department</option>
               <option value="desk">Turned in to Front Desk</option>
@@ -419,14 +367,14 @@ body {
         </div>
 
         <!-- Category Filter Pills (mirrors student hub) -->
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-3 border-t border-outline-variant mt-3" data-purpose="category-pills">
-          <button type="button" onclick="setCategoryFilter('all')" data-catpill="all" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-primary text-on-primary shrink-0 shadow-xs cursor-pointer transition-all">All Categories</button>
-          <button type="button" onclick="setCategoryFilter('electronics')" data-catpill="electronics" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-on-surface bg-surface-container-low shrink-0 cursor-pointer transition-all">Electronics</button>
-          <button type="button" onclick="setCategoryFilter('clothing')" data-catpill="clothing" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-on-surface bg-surface-container-low shrink-0 cursor-pointer transition-all">Clothing</button>
-          <button type="button" onclick="setCategoryFilter('books')" data-catpill="books" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-on-surface bg-surface-container-low shrink-0 cursor-pointer transition-all">Books &amp; Stationery</button>
-          <button type="button" onclick="setCategoryFilter('bottles')" data-catpill="bottles" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-on-surface bg-surface-container-low shrink-0 cursor-pointer transition-all">Bottles</button>
-          <button type="button" onclick="setCategoryFilter('id_cards')" data-catpill="id_cards" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-on-surface bg-surface-container-low shrink-0 cursor-pointer transition-all">IDs &amp; Badges</button>
-          <button type="button" onclick="setCategoryFilter('accessories')" data-catpill="accessories" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-on-surface bg-surface-container-low shrink-0 cursor-pointer transition-all">Accessories</button>
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-3 border-t border-[#E1E9E3] mt-3" data-purpose="category-pills">
+          <button type="button" onclick="setCategoryFilter('all')" data-catpill="all" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-primary text-on-primary shrink-0 cursor-pointer transition-all">All Categories</button>
+          <button type="button" onclick="setCategoryFilter('electronics')" data-catpill="electronics" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-[#29352E] bg-[#F7F9F7] border border-[#E1E9E3] shrink-0 cursor-pointer transition-all">Electronics</button>
+          <button type="button" onclick="setCategoryFilter('clothing')" data-catpill="clothing" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-[#29352E] bg-[#F7F9F7] border border-[#E1E9E3] shrink-0 cursor-pointer transition-all">Clothing</button>
+          <button type="button" onclick="setCategoryFilter('books')" data-catpill="books" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-[#29352E] bg-[#F7F9F7] border border-[#E1E9E3] shrink-0 cursor-pointer transition-all">Books &amp; Stationery</button>
+          <button type="button" onclick="setCategoryFilter('bottles')" data-catpill="bottles" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-[#29352E] bg-[#F7F9F7] border border-[#E1E9E3] shrink-0 cursor-pointer transition-all">Bottles</button>
+          <button type="button" onclick="setCategoryFilter('id_cards')" data-catpill="id_cards" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-[#29352E] bg-[#F7F9F7] border border-[#E1E9E3] shrink-0 cursor-pointer transition-all">IDs &amp; Badges</button>
+          <button type="button" onclick="setCategoryFilter('accessories')" data-catpill="accessories" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-[#29352E] bg-[#F7F9F7] border border-[#E1E9E3] shrink-0 cursor-pointer transition-all">Accessories</button>
         </div>
       </div>
 
@@ -450,8 +398,8 @@ body {
     </div>
   </main>
 
-  <!-- ════════ FLOATING ACTION BUTTON (REPORT ITEM) ════════ -->
-  <div class="fixed bottom-20 md:bottom-8 right-5 md:right-8 z-50 flex items-center group">
+  <!-- ════════ FLOATING ACTION BUTTON (REPORT ITEM — Mobile only) ════════ -->
+  <div class="md:hidden fixed bottom-20 right-5 z-50 flex items-center group">
     <button type="button" id="fabReportItemBtn" onclick="openReportModal('found')" aria-label="Report Found or Lost Item" class="relative w-14 h-14 md:w-16 md:h-16 rounded-full bg-primary text-on-primary shadow-lg border-2 border-white transition-all duration-200 flex items-center justify-center focus:outline-none focus:ring-4 focus:ring-secondary/30 cursor-pointer active:scale-95">
       <svg class="w-7 h-7 md:w-8 md:h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 5v14M5 12h14"></path>
@@ -784,6 +732,7 @@ body {
       searchQuery = val.trim().toLowerCase();
       const clearBtn = document.getElementById('clearSearchBtn');
       if (clearBtn) {
+        clearBtn.hidden = searchQuery === '';
         clearBtn.classList.toggle('hidden', searchQuery === '');
       }
       renderCards();
@@ -792,7 +741,11 @@ body {
     function clearSearch() {
       document.getElementById('searchInput').value = '';
       searchQuery = '';
-      document.getElementById('clearSearchBtn').classList.add('hidden');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (clearBtn) {
+        clearBtn.hidden = true;
+        clearBtn.classList.add('hidden');
+      }
       renderCards();
     }
 

@@ -150,3 +150,23 @@ To integrate seamlessly with `assets/js/layout.js`, always include:
 4. **Save Integrity**: Publish actions use a duplicate-submission guard, show a loading state (`Publishing…`, `aria-busy`), and never simulate success from frontend-only changes — success feedback only after backend confirmation.
 5. **Animations** (~200–300ms, fade/height/opacity only) must respect `prefers-reduced-motion: reduce`.
 
+## Teacher Portal Unified Design System (MASTER MVP)
+> **PERMANENT RULE**: All pages inside the **Teacher Portal** (`pages/teacher/*.html` and shared pages loaded with `role/portal = "teacher"`) MUST follow the centralized Teacher Portal Design System implemented in `assets/css/teacher-portal.css` and `assets/js/teacher-portal.js` (documented in detail in `docs/TEACHER-PORTAL-DESIGN-SYSTEM.md`). Changes are strictly scoped to `body[data-role="teacher"]` / `body[data-portal="teacher"]` and MUST NOT alter Student, Admin, Principal, or Super Admin portals.
+
+1. **Unified Page Header & Mandatory Divider**:
+   - Use `.tp-page-header` inside `.tp-workspace` (or `.main > .page` / `.main #examsWorkspace > .exw`) on light `#F7F9F7` background — never add a green `.hero-body` banner or duplicate horizontal dividers in Teacher pages.
+   - Required structure: thin outlined 24×24 SVG icon (`.tp-title-icon`) + non-uppercase `font-weight: 500` page title (`.tp-page-title`) + optional subtitle (`.tp-page-subtitle`) + right-aligned `.tp-page-actions` (`.tp-btn-secondary` / `.tp-btn-primary`) + one straight `1px solid #E1E9E3` bottom border (`border-bottom`).
+   - Shared pages loaded with `portal=teacher` (such as `pages/shared/announcements.html?portal=teacher`) that have no visible `<h1>` automatically receive `.tp-page-header--injected` from `NGISTeacherPortal.sync()`.
+2. **Statistics & Summary Cards (`.tp-kpi-grid` / `.tp-kpi-card`)**:
+   - White card (`#FFFFFF`), `1px solid #E1E9E3`, `12px` radius, `22–24px` padding, uppercase `12px` label (`.tp-kpi-label`), `32px` medium (`500`) tabular value (`.tp-kpi-value`) + thin outlined SVG icon right-aligned in `.tp-kpi-mid` (`.tp-kpi-icon` — NO decorative colored icon backgrounds or pill boxes), and muted supporting line (`.tp-kpi-desc`).
+3. **Data Tables & Single-Selection Academic Evaluation**:
+   - Wrap tables in `.tp-table-card` / `.tp-table-scroll` with `<table class="tp-table">`: light muted green header row (`#E8F3ED` / `#3D5245` text, uppercase `11px` weight `500`), crisp white rows with `#EEF2EF` dividers, subtle `#F9FBFA` hover, and `.selected-row` `#E8F3ED` highlight.
+   - `teacher-reports.html` and `teacher-submissions.html` (and any individual student evaluation page) MUST enforce strict manual single-row checkbox selection (0 initial selections, checking a row unchecks all others) with NO "Select All" control.
+4. **Pagination, Filters & Buttons**:
+   - All paginated Teacher lists use `NGIS_PAGINATION.create(...)` (canonical `Previous | 1 | 2 | ... | Next Page` bar).
+   - Search inputs inside `.tp-filter-bar` / `.tp-search-box` MUST carry `data-ngis-search-skip="true"` so `ngis-search.js` does not inject a second overlapping magnifying glass or clear button. All `.tp-input` and `.tp-select` controls standardize on `38px` height (`8px` radius, `#CBD5CE` border).
+   - Primary buttons use `.tp-btn-primary` (`#176B45` fill, white text/icons); secondary buttons use `.tp-btn-secondary`.
+5. **Thin Outlined SVG Icons Only (No 3D Icons / Emojis in Teacher Portal)**:
+   - Teacher Portal pages MUST use thin outlined 24×24 SVG icons (`stroke-width="1.5"`, `fill="none"`) via `NGIS.icon(name)` / `data-ngis-icon`. Never re-introduce Icons8 3D PNGs or emoji glyphs anywhere inside the Teacher Portal; `NGISTeacherPortal.replaceIcons()` enforces this dynamically on load and SPA transitions (`ngis:page-ready`).
+
+

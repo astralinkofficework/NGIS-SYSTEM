@@ -185,27 +185,27 @@ try {
   <!-- ═══════════════════════════════════════════════════════════════════
        MAIN WORKSPACE CONTENT CONTAINER
        ═══════════════════════════════════════════════════════════════════ -->
-  <div class="flex-1 max-w-[1720px] w-full mx-auto px-4 lg:px-8 py-5 pb-28 lg:pb-12" data-purpose="submissions-workspace">
+  <div class="tp-workspace flex-1 max-w-[1720px] w-full mx-auto px-4 lg:px-8 py-5 pb-28 lg:pb-12" data-purpose="submissions-workspace">
 
     <!-- BEGIN: HeaderAndActions (Desktop Context Bar) -->
-    <section class="mb-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4 no-print">
-      <div>
-        <h1 class="text-xl sm:text-2xl font-medium text-slate-900 tracking-tight flex items-center gap-2"><img src="../../assets/images/icons-3d/documents.png" width="28" height="28" class="ngis-3d-icon" alt="Submissions">Student Work Submissions</h1>
+    <section class="tp-page-header no-print">
+      <div class="tp-page-heading">
+        <div class="tp-title-row">
+          <span class="tp-title-icon" data-ngis-icon="documents" data-icon-size="24" aria-hidden="true"></span>
+          <h1 class="tp-page-title">Student Work Submissions</h1>
+        </div>
+        <p class="tp-page-subtitle">Review coursework submissions, assign evaluation scores, and publish student feedback.</p>
       </div>
 
       <!-- Quick Action Controls -->
-      <div class="flex flex-wrap items-center gap-2.5">
-        <button id="btnExportCSV" onclick="exportSubmissionsCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg transition shadow-xs active:scale-95" type="button">
-          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
-          </svg>
+      <div class="tp-page-actions">
+        <button id="btnExportCSV" onclick="exportSubmissionsCSV()" class="tp-btn-secondary" type="button">
+          <span data-ngis-icon="download" data-icon-size="16" aria-hidden="true"></span>
           <span>Export (.CSV)</span>
         </button>
 
-        <button id="btnUploadAssignmentOrWork" onclick="openUploadModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#176B45] border border-[#176B45] rounded-lg shadow-xs transition active:scale-95 focus:ring-2 focus:ring-offset-2 focus:ring-[#176B45]" type="button">
-          <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
-          </svg>
+        <button id="btnUploadAssignmentOrWork" onclick="openUploadModal()" class="tp-btn-primary" type="button">
+          <span data-ngis-icon="upload" data-icon-size="16" aria-hidden="true"></span>
           <span>Upload Assignment / Work</span>
         </button>
       </div>
@@ -213,80 +213,70 @@ try {
     <!-- END: HeaderAndBreadcrumbs -->
 
     <!-- BEGIN: KpiSummaryCards -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5" data-purpose="summary-kpis">
+    <section class="tp-kpi-grid tp-kpi-grid--4" data-purpose="summary-kpis">
       <!-- KPI Card 1 -->
-      <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Submissions</span>
-          <img src="../../assets/images/icons-3d/inbox.png" width="24" height="24" class="ngis-3d-icon" alt="Total Submissions">
+      <div class="tp-kpi-card">
+        <span class="tp-kpi-label">Total Submissions</span>
+        <div class="tp-kpi-mid">
+          <div class="tp-kpi-num-wrap">
+            <span class="tp-kpi-value" id="kpiTotal">27</span>
+            <span class="tp-kpi-unit">registered students</span>
+          </div>
+          <span class="tp-kpi-icon" data-ngis-icon="documents" data-icon-size="24" aria-hidden="true"></span>
         </div>
-        <div class="mt-2 flex items-baseline gap-2">
-          <span class="text-2xl font-medium text-slate-900 font-mono" id="kpiTotal">27</span>
-          <span class="text-xs text-slate-500 font-medium">registered students</span>
-        </div>
-        <div class="mt-2 text-[11px] text-slate-500 flex items-center gap-1">
-          <span class="font-medium text-slate-700">100%</span> enrollment response tracking
-        </div>
+        <p class="tp-kpi-desc">100% enrollment response tracking</p>
       </div>
 
       <!-- KPI Card 2 -->
-      <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-[#000000] uppercase tracking-wider">Awaiting Evaluation</span>
-          <img src="../../assets/images/icons-3d/pencil.png" width="24" height="24" class="ngis-3d-icon" alt="Awaiting Evaluation">
+      <div class="tp-kpi-card">
+        <span class="tp-kpi-label">Awaiting Evaluation</span>
+        <div class="tp-kpi-mid">
+          <div class="tp-kpi-num-wrap">
+            <span class="tp-kpi-value" id="kpiPending">4</span>
+            <span class="tp-kpi-unit">pending reviews</span>
+          </div>
+          <span class="tp-kpi-icon is-warn" data-ngis-icon="clock" data-icon-size="24" aria-hidden="true"></span>
         </div>
-        <div class="mt-2 flex items-baseline gap-2">
-          <span class="text-2xl font-medium text-[#000000] font-mono" id="kpiPending">4</span>
-          <span class="text-xs text-slate-500 font-medium">pending reviews</span>
-        </div>
-        <div class="mt-2 text-[11px] text-[#000000] font-medium flex items-center gap-1">
-          Calculus Set 3 queue active
-        </div>
+        <p class="tp-kpi-desc">Calculus Set 3 queue active</p>
       </div>
 
       <!-- KPI Card 3 -->
-      <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-[#000000] uppercase tracking-wider">Graded &amp; Completed</span>
-          <img src="../../assets/images/icons-3d/ok.png" width="24" height="24" class="ngis-3d-icon" alt="Graded & Completed">
+      <div class="tp-kpi-card">
+        <span class="tp-kpi-label">Graded &amp; Completed</span>
+        <div class="tp-kpi-mid">
+          <div class="tp-kpi-num-wrap">
+            <span class="tp-kpi-value" id="kpiGraded">21</span>
+            <span class="tp-kpi-unit" id="kpiGradedPct">77.8%</span>
+          </div>
+          <span class="tp-kpi-icon" data-ngis-icon="checkCircle" data-icon-size="24" aria-hidden="true"></span>
         </div>
-        <div class="mt-2 flex items-baseline gap-2">
-          <span class="text-2xl font-medium text-slate-900 font-mono" id="kpiGraded">21</span>
-          <span class="text-xs text-[#000000] font-medium bg-[#F7F9F7] border border-[#E1E9E3] px-1.5 py-0.5 rounded" id="kpiGradedPct">77.8%</span>
-        </div>
-        <div class="mt-2 text-[11px] text-slate-500">
-          Average class mark: <span class="font-medium text-slate-800" id="kpiAvgMark">83.4 / 100</span>
-        </div>
+        <p class="tp-kpi-desc">Average class mark: <span class="text-slate-800" id="kpiAvgMark">83.4 / 100</span></p>
       </div>
 
       <!-- KPI Card 4 -->
-      <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium uppercase tracking-wider" style="color:var(--state-overdue-text,#B02A37)">Late / Overdue</span>
-          <img src="../../assets/images/icons-3d/alarm-clock.png" width="24" height="24" class="ngis-3d-icon" alt="Late / Overdue">
+      <div class="tp-kpi-card">
+        <span class="tp-kpi-label">Late / Overdue</span>
+        <div class="tp-kpi-mid">
+          <div class="tp-kpi-num-wrap">
+            <span class="tp-kpi-value" style="color:var(--state-overdue,#DC2626)" id="kpiLate">2</span>
+            <span class="tp-kpi-unit">submissions flagged</span>
+          </div>
+          <span class="tp-kpi-icon is-danger" data-ngis-icon="warning" data-icon-size="24" aria-hidden="true"></span>
         </div>
-        <div class="mt-2 flex items-baseline gap-2">
-          <span class="text-2xl font-medium font-mono" style="color:var(--state-overdue,#DC3545)" id="kpiLate">2</span>
-          <span class="text-xs text-slate-500 font-medium">submissions flagged</span>
-        </div>
-        <div class="mt-2 text-[11px] font-medium" style="color:var(--state-overdue-text,#B02A37)">
-          Late penalty rules applied (-5%)
-        </div>
+        <p class="tp-kpi-desc">Late penalty rules applied (-5%)</p>
       </div>
     </section>
     <!-- END: KpiSummaryCards -->
 
     <!-- BEGIN: FilterToolbar -->
-    <section class="bg-white border border-slate-200 rounded-xl p-3.5 mb-5 shadow-xs no-print">
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3">
+    <section class="tp-filter-bar no-print">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3 w-full">
         <!-- Search Field -->
         <div class="lg:col-span-3">
           <label for="searchStudent" class="block text-[11px] font-medium text-slate-600 mb-1">Student Search</label>
           <div class="relative">
-            <input id="searchStudent" oninput="onSearchInput(this.value)" class="w-full text-xs py-1.5 pl-8 pr-2.5 border border-slate-200 rounded-lg focus:border-[#176B45] focus:ring-1 focus:ring-[#176B45] shadow-xs" placeholder="Search by student name, ID..." type="text">
-            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
-            </svg>
+            <input id="searchStudent" data-ngis-search-skip="true" oninput="onSearchInput(this.value)" class="tp-input w-full text-xs pl-8 pr-2.5" placeholder="Search by student name, ID..." type="search">
+            <span data-ngis-icon="search" data-icon-size="15" class="text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></span>
           </div>
         </div>
 
@@ -348,8 +338,8 @@ try {
     <!-- BEGIN: TableAndDetailSplitLayout -->
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
 
-      <!-- Left Column: Master Table (Straight Line Border Layout) -->
-      <section class="xl:col-span-8 bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs flex flex-col justify-between">
+      <!-- Left Column: Master Table -->
+      <section class="xl:col-span-8 tp-table-card flex flex-col justify-between">
         <div>
           <!-- Table Control Strip -->
           <div class="px-4 py-3 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
@@ -363,24 +353,24 @@ try {
             </span>
           </div>
 
-          <!-- Strict Grid Lines Table Container -->
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs border-collapse min-w-[760px]" id="submissionsTable">
-              <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] font-medium tracking-wider select-none">
-                <tr class="border-b border-slate-200">
-                  <th class="w-8 px-3 py-3 border-r border-slate-200 text-center font-medium" aria-label="Single student selection">
+          <!-- Unified Teacher Table Container -->
+          <div class="tp-table-scroll">
+            <table class="tp-table text-xs w-full" id="submissionsTable">
+              <thead>
+                <tr>
+                  <th class="w-8 px-2.5 py-3 text-center font-medium" aria-label="Single student selection">
                     <span class="sr-only">Single student selection</span>
                   </th>
-                  <th class="w-10 px-2.5 py-3 border-r border-slate-200 text-center font-medium">#</th>
-                  <th class="px-4 py-3 border-r border-slate-200 font-medium">Student &amp; ID</th>
-                  <th class="px-3 py-3 border-r border-slate-200 font-medium">Class</th>
-                  <th class="px-4 py-3 border-r border-slate-200 font-medium">Submitted Date</th>
-                  <th class="px-3 py-3 border-r border-slate-200 text-center font-medium">Status</th>
-                  <th class="px-3 py-3 border-r border-slate-200 text-center font-medium">Grade</th>
-                  <th class="px-3 py-3 text-center font-medium">Action</th>
+                  <th class="w-9 px-2 py-3 text-center font-medium">#</th>
+                  <th class="px-3 py-3 font-medium">Student &amp; ID</th>
+                  <th class="px-2.5 py-3 font-medium">Class</th>
+                  <th class="px-3 py-3 font-medium">Submitted</th>
+                  <th class="px-2.5 py-3 text-center font-medium">Status</th>
+                  <th class="px-2.5 py-3 text-center font-medium">Grade</th>
+                  <th class="px-2.5 py-3 text-center font-medium">Action</th>
                 </tr>
               </thead>
-              <tbody id="submissionsTableBody" class="divide-y divide-slate-200 text-slate-700">
+              <tbody id="submissionsTableBody" class="text-slate-700">
                 <!-- Populated via JavaScript -->
               </tbody>
             </table>

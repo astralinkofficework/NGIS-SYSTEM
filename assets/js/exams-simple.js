@@ -35,9 +35,12 @@
     campus: 'all',
     dept: 'all',
     classId: 'all',
+    page: 1,
+    pageSize: 10,
     editing: null,
     modalMode: ''
   };
+  var exwPaginator = null;
 
   var scrim = null;
   var modal = null;
@@ -204,14 +207,21 @@
   }
 
   function shell(config) {
+    var iconMarkup = ROLE === 'teacher'
+      ? '<span class="tp-title-icon" data-ngis-icon="documents" data-icon-size="24" aria-hidden="true"></span>'
+      : '';
     root.innerHTML =
       '<div class="exw">' +
-        '<div class="exw-head"><div><h1 class="exw-page-title">' + esc(config.title) + '</h1>' +
-        '<p class="exw-page-sub">' + esc(config.subtitle) + '</p></div>' +
-        '<div class="exw-inline-actions">' + (config.actions || '') + '</div></div>' +
+        '<div class="exw-head">' +
+          '<div class="tp-page-heading"><div class="tp-title-row">' + iconMarkup +
+          '<h1 class="exw-page-title">' + esc(config.title) + '</h1></div>' +
+          '<p class="exw-page-sub">' + esc(config.subtitle) + '</p></div>' +
+          '<div class="exw-inline-actions tp-page-actions">' + (config.actions || '') + '</div>' +
+        '</div>' +
         '<div class="exw-counts" id="exwCounts"></div>' +
         config.body +
       '</div>';
+    if (window.NGIS && typeof window.NGIS.hydrate === 'function') window.NGIS.hydrate(root);
   }
 
   function renderCounts(items) {
@@ -535,15 +545,18 @@
   function rowActions(e) {
     var actions = '';
     if (ROLE === 'teacher') {
+      actions += '<div class="action-group">';
       if (e.status !== 'published' && e.status !== 'cancelled') {
-        actions += '<button type="button" class="exw-link" data-action="edit" data-id="' + esc(e.id) + '">Edit</button>';
+        actions += '<button type="button" class="action-icon-btn" data-action="edit" data-id="' + esc(e.id) + '" aria-label="Edit Notice" title="Edit"><span data-ngis-icon="edit"></span></button>';
       }
       if (e.status === 'draft' || e.status === 'needs_correction') {
-        actions += '<button type="button" class="exw-link" data-action="submit" data-id="' + esc(e.id) + '">Submit</button>';
+        actions += '<button type="button" class="action-icon-btn primary" data-action="submit" data-id="' + esc(e.id) + '" aria-label="Submit for Review" title="Submit"><span data-ngis-icon="send"></span></button>';
       }
       if (e.status !== 'cancelled' && e.status !== 'published') {
-        actions += '<button type="button" class="exw-link exw-link-danger" data-action="cancel" data-id="' + esc(e.id) + '">Cancel</button>';
+        actions += '<button type="button" class="action-icon-btn danger" data-action="cancel" data-id="' + esc(e.id) + '" aria-label="Cancel Notice" title="Cancel"><span data-ngis-icon="close"></span></button>';
       }
+      actions += '</div>';
+      return (actions === '<div class="action-group"></div>') ? '<span class="exw-status">—</span>' : actions;
     } else if (ROLE === 'principal') {
       if (e.status === 'submitted') actions += '<button type="button" class="exw-link" data-action="review" data-id="' + esc(e.id) + '">Review</button>';
       if (e.status === 'approved') actions += '<button type="button" class="exw-link" data-action="publish" data-id="' + esc(e.id) + '">Publish</button>';
@@ -581,7 +594,15 @@
       box.innerHTML = conflictNote + emptyState('No examinations found', 'Adjust the filters or create a new schedule.');
       return;
     }
-    var rows = items.map(function (e) {
+    var visibleItems = items;
+    var useTeacherPag = (ROLE === 'teacher');
+    if (useTeacherPag) {
+      var totalPages = Math.max(1, Math.ceil(items.length / state.pageSize));
+      if (state.page > totalPages) state.page = totalPages;
+      var start = (state.page - 1) * state.pageSize;
+      visibleItems = items.slice(start, start + state.pageSize);
+    }
+    var rows = visibleItems.map(function (e) {
       var time = esc(e.start_time) + ' – ' + esc(e.end_time);
       if (e.conflict) time += '<span class="exw-secondary" style="color:#B91C1C">' + esc(e.conflict_message) + '</span>';
       var correction = (ROLE === 'teacher' && e.correction_notes)
@@ -595,13 +616,29 @@
         '<td data-label="Time">' + time + '</td>' +
         '<td data-label="Department">' + esc(e.department) + '</td>' +
         '<td data-label="Status"><span class="exw-status ' + statusClass(e) + '">' + esc(statusText(e)) + '</span>' + correction + '</td>' +
-        '<td data-label="Actions"><div class="exw-inline-actions">' + rowActions(e) + '</div></td>' +
+        '<td data-label="Actions">' + rowActions(e) + '</td>' +
         '</tr>';
     }).join('');
     box.innerHTML = conflictNote +
       '<div class="exw-card"><table class="exw-table"><thead><tr>' +
       '<th>Subject</th><th>Class</th><th>Type</th><th>Date</th><th>Time</th><th>Department</th><th>Status</th><th>Actions</th>' +
-      '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+      '</tr></thead><tbody>' + rows + '</tbody></table>' +
+      (useTeacherPag ? '<div id="exwTeacherPag" style="padding:12px 16px;border-top:1px solid #E1E9E3;background:#FFFFFF;"></div>' : '') +
+      '</div>';
+    if (window.NGIS && typeof window.NGIS.hydrate === 'function') window.NGIS.hydrate(box);
+    if (useTeacherPag && window.NGIS_PAGINATION && typeof window.NGIS_PAGINATION.create === 'function') {
+      var pagEl = document.getElementById('exwTeacherPag');
+      if (pagEl) {
+        exwPaginator = window.NGIS_PAGINATION.create({
+          container: pagEl,
+          totalItems: items.length,
+          pageSize: state.pageSize,
+          currentPage: state.page,
+          itemLabel: 'notices',
+          onPageChange: function (p) { state.page = p; renderTable(); }
+        });
+      }
+    }
   }
 
   function render() {

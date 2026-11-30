@@ -273,6 +273,7 @@
       low.indexOf("assets/js/ngis-search.js") !== -1 ||
       low.indexOf("assets/js/global-search.js") !== -1 ||
       low.indexOf("assets/js/sticky-layout.js") !== -1 ||
+      low.indexOf("assets/js/teacher-portal.js") !== -1 ||
       low.indexOf("assets/js/app.js") !== -1 ||
       low.indexOf("assets/components/") !== -1 ||
       low.indexOf("cdn.tailwindcss.com") !== -1 ||
@@ -1362,6 +1363,10 @@
             if (window.NGIS3D && typeof window.NGIS3D.hydrate === "function") {
               window.NGIS3D.hydrate(liveMain);
               detached.forEach(function (child) { window.NGIS3D.hydrate(child); });
+            }
+            if (window.NGISTeacherPortal && typeof window.NGISTeacherPortal.sync === "function") {
+              window.NGISTeacherPortal.sync(liveMain);
+              detached.forEach(function (child) { window.NGISTeacherPortal.replaceIcons(child); });
             }
             if (window.SmartDisclosure && typeof window.SmartDisclosure.init === "function") {
               window.SmartDisclosure.init(liveMain);
