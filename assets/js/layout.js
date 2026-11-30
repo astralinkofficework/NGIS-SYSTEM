@@ -4218,6 +4218,24 @@
     intCss.setAttribute("data-ngis-shell", "");
     document.head.appendChild(intCss);
 
+    /* Global Solid Pill Status Badge System loads last to win all cascades */
+    if (!document.querySelector('link[href*="status-badges.css"]')) {
+      const sbCss = document.createElement("link");
+      sbCss.rel = "stylesheet";
+      sbCss.setAttribute("data-ngis-shell", "");
+      sbCss.href = _P + "assets/css/status-badges.css?v=1.1";
+      document.head.appendChild(sbCss);
+    }
+
+    /* Global Compact Table Standard loads last to win all cascades */
+    if (!document.querySelector('link[href*="compact-tables.css"]')) {
+      const ctCss = document.createElement("link");
+      ctCss.rel = "stylesheet";
+      ctCss.setAttribute("data-ngis-shell", "");
+      ctCss.href = _P + "assets/css/compact-tables.css?v=1.0";
+      document.head.appendChild(ctCss);
+    }
+
     const sharedComponents = [
       "assets/js/ngis-copy.js",
       "assets/js/error-messages.js",
@@ -4794,23 +4812,10 @@
         }
       });
 
-      // 3. Normalize semantic badge colors (Rule 9)
-      document.querySelectorAll('.badge, [class*="badge-"]').forEach(function(badge) {
-        var text = (badge.textContent || '').trim().toLowerCase();
-        if (text === 'urgent' || text === 'overdue' || text === 'failed' || text === 'expired' || text === 'rejected') {
-          if (!badge.classList.contains('badge-danger') && !badge.classList.contains('red')) {
-            badge.classList.add('badge-danger');
-          }
-        } else if (text === 'pending' || text === 'in progress' || text === 'review' || text === 'draft' || text === 'on hold') {
-          if (!badge.classList.contains('badge-warning') && !badge.classList.contains('amber')) {
-            badge.classList.add('badge-warning');
-          }
-        } else if (text === 'active' || text === 'published' || text === 'completed' || text === 'approved' || text === 'present') {
-          if (!badge.classList.contains('badge-success') && !badge.classList.contains('green')) {
-            badge.classList.add('badge-success');
-          }
-        }
-      });
+      // 3. Normalize semantic status badges via centralized NGIS_STATUS engine
+      if (window.NGIS_STATUS && typeof window.NGIS_STATUS.normalizeDom === 'function') {
+        window.NGIS_STATUS.normalizeDom(document);
+      }
     } catch(err) {
       // safe fallback
     }

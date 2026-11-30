@@ -642,14 +642,16 @@
 
   /* ---------- table ---------- */
   function statusBadge(status) {
+    if (window.NGIS_STATUS && typeof window.NGIS_STATUS.render === 'function') {
+      return window.NGIS_STATUS.render(status || 'Active');
+    }
     var s = String(status || '—');
     var l = s.toLowerCase();
-    var tone = 'bg-slate-100 text-slate-600', dot = 'bg-slate-300';
-    if (l === 'active' || l === 'cleared' || l === 'enrolled') { tone = 'bg-[#E8F3ED] text-[#204F3A]'; dot = 'bg-[#176B45]'; }
-    else if (l === 'pending' || l === 'probation' || l === 'transfer' || l === 'on-leave') { tone = 'bg-[#ffeadb] text-[#822714]'; dot = 'bg-[#b8541f]'; }
-    else if (l === 'inactive' || l === 'suspended' || l === 'graduated') { tone = 'bg-slate-100 text-slate-600'; dot = 'bg-slate-300'; }
-    return '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium ' + tone + '">' +
-      '<span class="w-1.5 h-1.5 rounded-full ' + dot + '"></span>' + esc(s) + '</span>';
+    var cls = 'status-neutral';
+    if (l === 'active' || l === 'cleared' || l === 'enrolled') cls = 'status-success';
+    else if (l === 'pending' || l === 'probation' || l === 'transfer' || l === 'on-leave') cls = 'status-pending';
+    else if (l === 'suspended' || l === 'rejected' || l === 'blocked') cls = 'status-error';
+    return '<span class="status-badge ' + cls + '">' + esc(s) + '</span>';
   }
 
   function actionBtn(act, id, icon, label) {

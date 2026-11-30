@@ -829,11 +829,11 @@
 
       var statusBadge = '';
       if (tAssigned <= 20) {
-        statusBadge = '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-secondary-fixed/40 text-on-secondary-fixed-variant text-[11px] font-medium">' + tAssigned + '/' + tTarget + 'h (Optimal)</span>';
+        statusBadge = '<span class="status-badge status-success">' + tAssigned + '/' + tTarget + 'h (Optimal)</span>';
       } else if (tAssigned <= 23) {
-        statusBadge = '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-medium">' + tAssigned + '/' + tTarget + 'h (Near Max)</span>';
+        statusBadge = '<span class="status-badge status-pending">' + tAssigned + '/' + tTarget + 'h (Near Max)</span>';
       } else {
-        statusBadge = '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-medium">' + tAssigned + '/' + tTarget + 'h (Overload)</span>';
+        statusBadge = '<span class="status-badge status-error">' + tAssigned + '/' + tTarget + 'h (Overload)</span>';
       }
 
       return '<tr class=" transition-colors border-b border-slate-100 last:border-0">' +
@@ -4097,11 +4097,11 @@
       var load = teacherLoads[t.id] || t.target || 18;
       var statusBadge = '';
       if (load <= 20) {
-        statusBadge = '<span class="inline-block px-2 py-0.5 text-[10px] font-medium text-emerald-700 bg-emerald-50 rounded-full border border-emerald-200">Optimal</span>';
+        statusBadge = '<span class="status-badge status-success">Optimal</span>';
       } else if (load <= 23) {
-        statusBadge = '<span class="inline-block px-2 py-0.5 text-[10px] font-medium text-amber-700 bg-amber-50 rounded-full border border-amber-200">Near Max</span>';
+        statusBadge = '<span class="status-badge status-pending">Near Max</span>';
       } else {
-        statusBadge = '<span class="inline-block px-2 py-0.5 text-[10px] font-medium text-rose-700 bg-rose-50 rounded-full border border-rose-200">Overload</span>';
+        statusBadge = '<span class="status-badge status-error">Overload</span>';
       }
 
       var morningCells = [1, 2, 3, 4, 5].map(function (p) {

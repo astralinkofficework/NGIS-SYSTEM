@@ -389,7 +389,7 @@ try {
 
       <div class="min-w-0 truncate">
 
-        <h1 class="text-sm font-medium text-primary leading-tight truncate">Roster &amp; Profiles</h1>
+        <span class="text-sm font-medium text-slate-900 leading-tight truncate block">Roster &amp; Profiles</span>
 
         <p class="text-[11px] text-on-surface-variant leading-none mt-0.5 truncate" id="mobSubtitle">Grade 10-A • 27 Students</p>
 
@@ -461,10 +461,6 @@ try {
           </div>
           <span class="tp-kpi-icon" data-ngis-icon="users" data-icon-size="24" aria-hidden="true"></span>
         </div>
-        <span class="tp-kpi-desc">
-          <span data-ngis-icon="checkCircle" data-icon-size="14" aria-hidden="true"></span>
-          <span>Active Class Enrollment</span>
-        </span>
       </div>
 
       <!-- Cohort GPA Average -->
@@ -477,9 +473,6 @@ try {
           </div>
           <span class="tp-kpi-icon" data-ngis-icon="grades" data-icon-size="24" aria-hidden="true"></span>
         </div>
-        <span class="tp-kpi-desc">
-          <span>Top decile academy rank</span>
-        </span>
       </div>
 
       <!-- Active Standing -->
@@ -492,10 +485,6 @@ try {
           </div>
           <span class="tp-kpi-icon" data-ngis-icon="checkCircle" data-icon-size="24" aria-hidden="true"></span>
         </div>
-        <span class="tp-kpi-desc">
-          <span class="w-2 h-2 rounded-full bg-secondary"></span>
-          <span>0 on Leave / 0 Suspended</span>
-        </span>
       </div>
     </div>
 
@@ -670,53 +659,9 @@ try {
 
 
 
-      <!-- Pagination & Bottom Statistics Bar -->
+      <!-- Canonical NGIS Pagination (NGIS_PAGINATION.create) — do not hand-roll -->
 
-      <div class="p-space-lg flex flex-col sm:flex-row sm:items-center justify-between gap-space-md border-t border-surface-container no-print">
-
-        <div class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-space-xs">
-
-          <span>Showing <strong class="text-on-surface font-medium" id="paginationShowingRange">1 to 8</strong> of <strong class="text-on-surface font-medium" id="paginationTotalCount">27</strong> students</span>
-
-          <span class="mx-1">&bull;</span>
-
-          <span class="text-outline" id="paginationPageLabel">Page 1 of 4</span>
-
-        </div>
-
-
-
-        <div class="flex items-center gap-space-xs">
-
-          <button type="button" id="btnPrevPage" onclick="changePageRelative(-1)" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface-variant font-label-md text-label-md transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
-
-            <span data-ngis-icon="chevronLeft" class="text-[16px]"></span>
-
-            <span>Previous</span>
-
-          </button>
-
-          
-
-          <div id="paginationNumberButtons" class="flex items-center gap-1">
-
-            <!-- Populated dynamically -->
-
-          </div>
-
-
-
-          <button type="button" id="btnNextPage" onclick="changePageRelative(1)" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
-
-            <span>Next Page</span>
-
-            <span data-ngis-icon="chevronRight" class="text-[16px]"></span>
-
-          </button>
-
-        </div>
-
-      </div>
+      <div id="rosterPagination" class="no-print"></div>
 
     </div>
 
@@ -903,6 +848,8 @@ try {
   let filteredStudents = [];
 
   let currentPage = 1;
+
+  let rosterPaginator = null;
 
   let selectedStudentIds = new Set();
 
@@ -1227,8 +1174,6 @@ try {
 
   }
 
-
-
   function renderTable() {
 
     const tbody = document.getElementById('rosterTableBody');
@@ -1373,13 +1318,7 @@ try {
 
           <td class="py-3.5 px-space-md">
 
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-surface-container-high text-secondary font-medium">
-
-              <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-
-              ${s.status === 'active' ? 'Active' : 'On Leave'}
-
-            </span>
+            ${window.NGIS_STATUS ? NGIS_STATUS.render(s.status === 'active' ? 'Active' : 'On Leave') : `<span class="status-badge ${s.status === 'active' ? 'status-success' : 'status-pending'}">${s.status === 'active' ? 'Active' : 'On Leave'}</span>`}
 
           </td>
 
@@ -1409,63 +1348,47 @@ try {
 
   function updatePagination() {
 
-    const total = filteredStudents.length;
+    // Canonical Teacher Portal pagination: reuse NGIS_PAGINATION (AGENTS.md
+    // Pagination Design Standard). Hand-rolled bars are forbidden.
+    const pagContainer = document.getElementById('rosterPagination');
 
-    const totalPages = Math.max(1, Math.ceil(total / ITEMS_PER_PAGE));
+    if (pagContainer && window.NGIS_PAGINATION && typeof window.NGIS_PAGINATION.create === 'function') {
 
-    const startRange = total > 0 ? (currentPage - 1) * ITEMS_PER_PAGE + 1 : 0;
+      if (!rosterPaginator) {
 
-    const endRange = Math.min(currentPage * ITEMS_PER_PAGE, total);
+        rosterPaginator = window.NGIS_PAGINATION.create({
 
+          container: pagContainer,
 
+          contentContainer: document.getElementById('rosterTableBody'),
 
-    const rangeEl = document.getElementById('paginationShowingRange');
+          totalItems: filteredStudents.length,
 
-    const totalEl = document.getElementById('paginationTotalCount');
+          pageSize: ITEMS_PER_PAGE,
 
-    const labelEl = document.getElementById('paginationPageLabel');
+          currentPage: currentPage,
 
-    const btnPrev = document.getElementById('btnPrevPage');
+          itemLabel: 'students',
 
-    const btnNext = document.getElementById('btnNextPage');
+          onPageChange: function (nextPage) {
 
-    const btnContainer = document.getElementById('paginationNumberButtons');
+            currentPage = nextPage;
 
+            renderTable();
 
+          }
 
-    if (rangeEl) rangeEl.textContent = `${startRange} to ${endRange}`;
+        });
 
-    if (totalEl) totalEl.textContent = total;
+      } else {
 
-    if (labelEl) labelEl.textContent = `Page ${currentPage} of ${totalPages}`;
+        rosterPaginator.totalItems = filteredStudents.length;
 
+        rosterPaginator.currentPage = currentPage;
 
-
-    if (btnPrev) btnPrev.disabled = (currentPage <= 1);
-
-    if (btnNext) btnNext.disabled = (currentPage >= totalPages);
-
-
-
-    if (btnContainer) {
-
-      let html = '';
-
-      for (let p = 1; p <= totalPages; p++) {
-
-        if (p === currentPage) {
-
-          html += `<button type="button" class="w-8 h-8 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md font-medium">${p}</button>`;
-
-        } else {
-
-          html += `<button type="button" onclick="changePage(${p})" class="w-8 h-8 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md transition-colors">${p}</button>`;
-
-        }
+        rosterPaginator.render();
 
       }
-
-      btnContainer.innerHTML = html;
 
     }
 
@@ -1474,6 +1397,14 @@ try {
 
 
   window.changePage = function(page) {
+
+    if (rosterPaginator && typeof rosterPaginator.goToPage === 'function') {
+
+      rosterPaginator.goToPage(page);
+
+      return;
+
+    }
 
     const totalPages = Math.max(1, Math.ceil(filteredStudents.length / ITEMS_PER_PAGE));
 

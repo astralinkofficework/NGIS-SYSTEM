@@ -244,7 +244,7 @@
     if (status === 'pending') return badge('Pending Review', 'warn');
     if (status === 'approved') return badge('Approved & Synced', 'ok');
     if (status === 'rejected') return badge('Rejected', 'bad');
-    if (status === 'needs_correction') return badge('Needs Clarification', 'bad');
+    if (status === 'needs_correction') return badge('Needs Clarification', 'warn');
     return badge(status || 'Unknown', 'neutral');
   }
 

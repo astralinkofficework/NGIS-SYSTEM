@@ -3638,6 +3638,12 @@ TRANSCRIPTS_UPLOAD_DIR = os.path.join(ROOT, 'assets', 'uploads', 'transcripts')
 TRANSCRIPT_UNDO_WINDOW_SECONDS = 12
 TRANSCRIPT_UNDO_LEDGER = {}
 
+# ── Undo window ledger for draft → approval submissions (Telegram-style Undo) ──
+# Maps transcript id -> {previous: {workflow, status, verified}, createdAt, uploaderId, uploaderRole}.
+# Same in-memory design as TRANSCRIPT_UNDO_LEDGER: a restart lapses the undo
+# opportunity; the submission itself is durably saved.
+TRANSCRIPT_SUBMIT_LEDGER = {}
+
 os.makedirs(TRANSCRIPTS_UPLOAD_DIR, exist_ok=True)
 
 
@@ -4015,7 +4021,14 @@ def upload_academic_transcript():
 
     # Workflow gating: teachers submit for Principal review unless system explicitly sets publishImmediately AND user is principal/admin.
     publish_flag = (request.form.get('publishImmediately') or '').strip().lower() in ('1', 'true', 'yes')
-    if user.get('role') in ('principal', 'admin', 'superadmin') and publish_flag:
+    # Draft save: the teacher keeps the report as a private editable draft.
+    # Drafts are never visible to students/parents (_is_transcript_published filters them out).
+    save_draft_flag = (request.form.get('saveDraft') or '').strip().lower() in ('1', 'true', 'yes')
+    if save_draft_flag:
+        workflow = 'draft'
+        verified = False
+        status_label = 'Draft'
+    elif user.get('role') in ('principal', 'admin', 'superadmin') and publish_flag:
         workflow = 'published'
         verified = True
         status_label = 'Published'
@@ -4162,6 +4175,8 @@ def upload_academic_transcript():
         'message': (
             f"Academic report uploaded and published for {student_name}."
             if workflow == 'published'
+            else f"Draft report saved for {student_name}. Submit it for Principal approval when ready."
+            if workflow == 'draft'
             else f"Academic report uploaded for {student_name} and submitted for Principal approval."
         )
 
@@ -4455,6 +4470,161 @@ def undo_transcript_upload(transcript_id):
         'success': True,
         'data': {'restored': bool(restored), 'previousRecord': restored},
         'message': ('Upload undone. Previous report version restored.' if restored else 'Upload undone.')
+    })
+
+
+@app.route('/api/academic/transcripts/<transcript_id>/submit', methods=['POST'])
+
+def submit_academic_transcript_draft(transcript_id):
+
+    """Promote a teacher's draft report to Principal approval (pending_approval).
+
+    Server-validated reversible operation: the previous draft state is kept in
+    TRANSCRIPT_SUBMIT_LEDGER so the 5-second Undo can restore it.
+    """
+
+    user = _resolve_transcript_user()
+
+    if not user:
+
+        return jsonify({'error': {'code': 'UNAUTHORIZED', 'message': 'Authentication required'}}), 401
+
+    if user.get('role') not in ('teacher', 'admin', 'principal', 'superadmin'):
+
+        return jsonify({'error': {'code': 'FORBIDDEN', 'message': 'Only teachers and administrators can submit reports for approval'}}), 403
+
+    transcripts = load_transcripts()
+
+    target = next((t for t in transcripts if t.get('id') == transcript_id), None)
+
+    if not target:
+
+        return jsonify({'error': {'code': 'NOT_FOUND', 'message': 'Transcript record not found'}}), 404
+
+    wf = (target.get('workflow') or '').strip().lower()
+
+    if wf not in ('draft', 'needs_revision', 'rejected'):
+
+        return jsonify({'error': {'code': 'INVALID_STATE', 'message': f'This report is already {wf or "in review"} and cannot be submitted again'}}), 409
+
+    # Cross-campus guard for teachers
+    campus = (target.get('campus') or 'Sen Sok').strip()
+    user_campus = (user.get('campus') or 'Sen Sok').strip().lower()
+
+    if user.get('role') == 'teacher' and user_campus not in ('', 'all campuses') and campus.lower() != user_campus:
+
+        return jsonify({'error': {'code': 'FORBIDDEN', 'message': 'Cross-campus submission is not allowed'}}), 403
+
+    prev = {
+        'workflow': target.get('workflow'),
+        'status': target.get('status'),
+        'verified': target.get('verified'),
+    }
+
+    target['workflow'] = 'pending_approval'
+
+    target['status'] = 'Pending Principal Approval'
+
+    target['verified'] = False
+
+    save_transcripts(transcripts)
+
+    TRANSCRIPT_SUBMIT_LEDGER[transcript_id] = {
+        'previous': prev,
+        'createdAt': time.time(),
+        'uploaderId': user.get('id'),
+        'uploaderRole': user.get('role'),
+    }
+
+    try:
+
+        ACADEMIC.audit(
+            user.get('id') or 'TCH-2024-042',
+            user.get('role') or 'teacher',
+            'ACADEMIC_REPORT_SUBMITTED',
+            'transcript',
+            transcript_id,
+            'Draft report submitted for Principal approval',
+            {'studentId': target.get('studentId')}
+        )
+
+    except Exception:
+
+        pass
+
+    return jsonify({
+        'success': True,
+        'data': target,
+        'message': 'Report submitted for Principal approval.'
+    })
+
+
+@app.route('/api/academic/transcripts/<transcript_id>/undo-submit', methods=['POST'])
+
+def undo_transcript_submit(transcript_id):
+
+    """Server-validated Undo of a draft → approval submission (within window)."""
+
+    user = _resolve_transcript_user()
+
+    if not user:
+
+        return jsonify({'error': {'code': 'UNAUTHORIZED', 'message': 'Authentication required'}}), 401
+
+    if user.get('role') not in ('teacher', 'admin', 'principal', 'superadmin'):
+
+        return jsonify({'error': {'code': 'FORBIDDEN', 'message': 'Only teachers and administrators can undo submissions'}}), 403
+
+    entry = TRANSCRIPT_SUBMIT_LEDGER.get(transcript_id)
+
+    if not entry or time.time() - entry.get('createdAt', 0) > TRANSCRIPT_UNDO_WINDOW_SECONDS:
+
+        TRANSCRIPT_SUBMIT_LEDGER.pop(transcript_id, None)
+
+        return jsonify({'error': {'code': 'UNDO_WINDOW_EXPIRED', 'message': 'The Undo window has expired.'}}), 409
+
+    transcripts = load_transcripts()
+
+    target = next((t for t in transcripts if t.get('id') == transcript_id), None)
+
+    if not target:
+
+        TRANSCRIPT_SUBMIT_LEDGER.pop(transcript_id, None)
+
+        return jsonify({'error': {'code': 'NOT_FOUND', 'message': 'Transcript record not found'}}), 404
+
+    prev = entry.get('previous') or {}
+
+    target['workflow'] = prev.get('workflow') or 'draft'
+
+    target['status'] = prev.get('status') or 'Draft'
+
+    target['verified'] = bool(prev.get('verified', False))
+
+    save_transcripts(transcripts)
+
+    TRANSCRIPT_SUBMIT_LEDGER.pop(transcript_id, None)
+
+    try:
+
+        ACADEMIC.audit(
+            user.get('id') or 'TCH-2024-042',
+            user.get('role') or 'teacher',
+            'ACADEMIC_REPORT_SUBMIT_UNDONE',
+            'transcript',
+            transcript_id,
+            'Submission reversed via Undo notification',
+            {'studentId': target.get('studentId'), 'restoredWorkflow': target.get('workflow')}
+        )
+
+    except Exception:
+
+        pass
+
+    return jsonify({
+        'success': True,
+        'data': target,
+        'message': 'Submission undone. The report is back in your editable list.'
     })
 
 @app.route('/api/academic/transcripts/<transcript_id>', methods=['DELETE'])

@@ -124,34 +124,20 @@
   function renderStatusBadge(status, label) {
     switch (status) {
       case "published":
-        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80">
-          <i class="ph-fill ph-check-circle text-xs"></i> ${label || "Published"}
-        </span>`;
-      case "update_in_draft":
-        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200/80">
-          <i class="ph-fill ph-pencil-simple-line text-xs"></i> ${label || "Update in Draft"}
-        </span>`;
-      case "ready_to_publish":
-        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200/80">
-          <i class="ph-fill ph-sparkle text-xs"></i> ${label || "Ready to Publish"}
-        </span>`;
-      case "in_progress":
-        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-sky-50 text-sky-700 border border-sky-200/80">
-          <i class="ph-fill ph-hourglass text-xs"></i> ${label || "In Progress"}
-        </span>`;
-      case "draft":
-        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200/80">
-          <i class="ph-fill ph-file-text text-xs"></i> ${label || "Draft"}
-        </span>`;
+        return `<span class="status-badge status-success">${label || "Published"}</span>`;
       case "needs_attention":
-        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200/80">
-          <i class="ph-fill ph-warning-diamond text-xs"></i> ${label || "Needs Attention"}
-        </span>`;
+        return `<span class="status-badge status-pending">${label || "Needs Attention"}</span>`;
+      case "update_in_draft":
+        return `<span class="status-badge status-pending">${label || "Update in Draft"}</span>`;
+      case "ready_to_publish":
+        return `<span class="status-badge status-pending">${label || "Ready to Publish"}</span>`;
+      case "in_progress":
+        return `<span class="status-badge status-pending">${label || "In Progress"}</span>`;
+      case "draft":
+        return `<span class="status-badge status-pending">${label || "Draft"}</span>`;
       case "not_started":
       default:
-        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-50 text-slate-500 border border-slate-200/60">
-          <i class="ph ph-circle-dashed text-xs"></i> ${label || "Not Started"}
-        </span>`;
+        return `<span class="status-badge status-pending">${label || "Not Started"}</span>`;
     }
   }
 

@@ -44,6 +44,17 @@ tailwind.config = {
 </script>
 
 <style data-purpose="custom-rules">
+  /* ── Submission Status Segmented Tabs (canonical .ngis-segmented system) ── */
+  #submissionTabs { width: 100%; }
+  #submissionTabs [role="tab"] { gap: 6px; }
+  #submissionTabs .tab-count {
+    font-size: 11.5px;
+    font-weight: 500;
+    opacity: 0.72;
+    line-height: 1;
+  }
+  #submissionTabs > [role="tab"].active .tab-count { opacity: 0.92; }
+
   /* ── Strict Typography Constraint: NO BOLD FONTS (AGENTS.md) ── */
   *, h1, h2, h3, h4, h5, h6, b, strong, th, td, button, span, div, input, select, textarea {
     font-weight: 400;
@@ -194,7 +205,6 @@ try {
           <span class="tp-title-icon" data-ngis-icon="documents" data-icon-size="24" aria-hidden="true"></span>
           <h1 class="tp-page-title">Student Work Submissions</h1>
         </div>
-        <p class="tp-page-subtitle">Review coursework submissions, assign evaluation scores, and publish student feedback.</p>
       </div>
 
       <!-- Quick Action Controls -->
@@ -224,7 +234,6 @@ try {
           </div>
           <span class="tp-kpi-icon" data-ngis-icon="documents" data-icon-size="24" aria-hidden="true"></span>
         </div>
-        <p class="tp-kpi-desc">100% enrollment response tracking</p>
       </div>
 
       <!-- KPI Card 2 -->
@@ -237,7 +246,6 @@ try {
           </div>
           <span class="tp-kpi-icon is-warn" data-ngis-icon="clock" data-icon-size="24" aria-hidden="true"></span>
         </div>
-        <p class="tp-kpi-desc">Calculus Set 3 queue active</p>
       </div>
 
       <!-- KPI Card 3 -->
@@ -250,7 +258,6 @@ try {
           </div>
           <span class="tp-kpi-icon" data-ngis-icon="checkCircle" data-icon-size="24" aria-hidden="true"></span>
         </div>
-        <p class="tp-kpi-desc">Average class mark: <span class="text-slate-800" id="kpiAvgMark">83.4 / 100</span></p>
       </div>
 
       <!-- KPI Card 4 -->
@@ -263,7 +270,6 @@ try {
           </div>
           <span class="tp-kpi-icon is-danger" data-ngis-icon="warning" data-icon-size="24" aria-hidden="true"></span>
         </div>
-        <p class="tp-kpi-desc">Late penalty rules applied (-5%)</p>
       </div>
     </section>
     <!-- END: KpiSummaryCards -->
@@ -271,17 +277,8 @@ try {
     <!-- BEGIN: FilterToolbar -->
     <section class="tp-filter-bar no-print">
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3 w-full">
-        <!-- Search Field -->
-        <div class="lg:col-span-3">
-          <label for="searchStudent" class="block text-[11px] font-medium text-slate-600 mb-1">Student Search</label>
-          <div class="relative">
-            <input id="searchStudent" data-ngis-search-skip="true" oninput="onSearchInput(this.value)" class="tp-input w-full text-xs pl-8 pr-2.5" placeholder="Search by student name, ID..." type="search">
-            <span data-ngis-icon="search" data-icon-size="15" class="text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></span>
-          </div>
-        </div>
-
         <!-- Assignment Selector -->
-        <div class="lg:col-span-3">
+        <div class="lg:col-span-5">
           <label for="selectAssignment" class="block text-[11px] font-medium text-slate-600 mb-1">Assignment</label>
           <select id="selectAssignment" onchange="onAssignmentChange(this.value)" class="w-full text-xs py-1.5 px-2.5 border border-slate-200 rounded-lg focus:border-[#176B45] focus:ring-1 focus:ring-[#176B45] bg-white text-slate-800 shadow-xs cursor-pointer">
             <option selected>Calculus Problem Set 3</option>
@@ -292,7 +289,7 @@ try {
         </div>
 
         <!-- Class / Cohort Selector -->
-        <div class="lg:col-span-2">
+        <div class="lg:col-span-4">
           <label for="selectCohort" class="block text-[11px] font-medium text-slate-600 mb-1">Class / Cohort</label>
           <select id="selectCohort" onchange="onCohortChange(this.value)" class="w-full text-xs py-1.5 px-2.5 border border-slate-200 rounded-lg focus:border-[#176B45] focus:ring-1 focus:ring-[#176B45] bg-white text-slate-800 shadow-xs cursor-pointer">
             <option selected>Grade 10A (Adv Math)</option>
@@ -302,20 +299,8 @@ try {
           </select>
         </div>
 
-        <!-- Status Filter -->
-        <div class="lg:col-span-2">
-          <label for="selectStatus" class="block text-[11px] font-medium text-slate-600 mb-1">Submission Status</label>
-          <select id="selectStatus" onchange="onStatusFilterChange(this.value)" class="w-full text-xs py-1.5 px-2.5 border border-slate-200 rounded-lg focus:border-[#176B45] focus:ring-1 focus:ring-[#176B45] bg-white text-slate-800 shadow-xs cursor-pointer">
-            <option value="all" selected>All Submissions (27)</option>
-            <option value="submitted">Submitted (21)</option>
-            <option value="pending">Needs Grading (4)</option>
-            <option value="late">Late Submission (2)</option>
-            <option value="missing">Not Submitted (1)</option>
-          </select>
-        </div>
-
         <!-- Sort Option -->
-        <div class="lg:col-span-2">
+        <div class="lg:col-span-3">
           <label for="selectSort" class="block text-[11px] font-medium text-slate-600 mb-1">Sort By</label>
           <div class="flex items-center gap-2">
             <select id="selectSort" onchange="onSortChange(this.value)" class="w-full text-xs py-1.5 px-2.5 border border-slate-200 rounded-lg focus:border-[#176B45] focus:ring-1 focus:ring-[#176B45] bg-white text-slate-800 shadow-xs cursor-pointer">
@@ -339,8 +324,29 @@ try {
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
 
       <!-- Left Column: Master Table -->
-      <section class="xl:col-span-8 tp-table-card flex flex-col justify-between">
+      <section class="xl:col-span-8 tp-table-card flex flex-col justify-between" id="submissionsTableCard">
         <div>
+          <!-- Submission Queue Tabs + In-Card Search (canonical .ngis-segmented, AGENTS.md Rule 8) -->
+          <div class="px-4 pt-4 pb-3 border-b border-slate-100 no-print">
+            <div class="ngis-segmented" id="submissionTabs" role="tablist" aria-label="Filter submissions by status">
+              <button type="button" role="tab" id="tabAll" aria-selected="false" aria-controls="submissionsTable" onclick="onTabChange('all')">
+                <span>All</span><span class="tab-count" id="tabCountAll">(—)</span>
+              </button>
+              <button type="button" role="tab" id="tabToReview" class="active" aria-selected="true" aria-controls="submissionsTable" onclick="onTabChange('review')">
+                <span>To Review</span><span class="tab-count" id="tabCountReview">(—)</span>
+              </button>
+              <button type="button" role="tab" id="tabGraded" aria-selected="false" aria-controls="submissionsTable" onclick="onTabChange('graded')">
+                <span>Graded</span><span class="tab-count" id="tabCountGraded">(—)</span>
+              </button>
+            </div>
+
+            <!-- In-Card Student Search -->
+            <div class="relative mt-3">
+              <input id="searchStudent" data-ngis-search-skip="true" oninput="onSearchInput(this.value)" class="tp-input w-full text-xs pl-9 pr-2.5" placeholder="Search by student name or ID..." type="search">
+              <span data-ngis-icon="search" data-icon-size="15" class="text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></span>
+            </div>
+          </div>
+
           <!-- Table Control Strip -->
           <div class="px-4 py-3 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
             <div class="flex items-center gap-2 text-xs font-medium text-slate-700">
@@ -382,15 +388,6 @@ try {
           <div class="flex items-center gap-3">
             <span>Showing <span class="font-medium text-slate-900" id="pageRangeLabel">1–8</span> of <span class="font-medium text-slate-900" id="totalSubmissionsCount">27</span> submissions</span>
             <div class="h-4 w-px bg-slate-200"></div>
-            <div class="flex items-center gap-1.5">
-              <span>Rows per page:</span>
-              <select id="selectRowsPerPage" onchange="onRowsPerPageChange(this.value)" class="text-xs py-0.5 px-2 border border-slate-200 rounded-md bg-white text-slate-700 cursor-pointer">
-                <option value="8" selected>8</option>
-                <option value="15">15</option>
-                <option value="25">25</option>
-                <option value="50">50</option>
-              </select>
-            </div>
           </div>
 
           <div class="flex items-center gap-1" id="paginationButtonsContainer">
@@ -1269,7 +1266,7 @@ window.HERO_CONFIG = {
 
   let selectedStudentId = '2026-STD-0144'; // Single-selection: only a single row may be selected
   let searchQuery = '';
-  let statusFilter = 'all';
+  let statusFilter = 'pending'; // Default queue: To Review (Late + Submitted, awaiting evaluation)
   let sortBy = 'date-desc';
   let currentPage = 1;
   let rowsPerPage = 8;
@@ -1303,10 +1300,11 @@ window.HERO_CONFIG = {
       );
     }
 
-    // Status filter
+    // Status queue filter (segmented tabs: To Review / Graded / All)
     if (statusFilter !== 'all') {
-      if (statusFilter === 'submitted') result = result.filter(s => s.status === 'Submitted' || s.status === 'Graded');
-      else if (statusFilter === 'pending') result = result.filter(s => s.status === 'Late' || s.status === 'Submitted');
+      if (statusFilter === 'pending' || statusFilter === 'review') result = result.filter(s => s.status === 'Late' || s.status === 'Submitted');
+      else if (statusFilter === 'graded') result = result.filter(s => s.status === 'Graded');
+      else if (statusFilter === 'submitted') result = result.filter(s => s.status === 'Submitted' || s.status === 'Graded');
       else if (statusFilter === 'late') result = result.filter(s => s.status === 'Late');
       else if (statusFilter === 'missing') result = result.filter(s => s.status === 'Missing');
     }
@@ -1320,22 +1318,27 @@ window.HERO_CONFIG = {
       result.sort((a, b) => (a.grade || 0) - (b.grade || 0));
     }
 
+    // "All" queue groups by workflow stage: awaiting evaluation first,
+    // then graded, then missing last (stable within each stage).
+    if (statusFilter === 'all' && sortBy === 'date-desc') {
+      const stage = s => (s.status === 'Late' || s.status === 'Submitted') ? 0
+        : (s.status === 'Graded' ? 1 : 2);
+      result.sort((a, b) => stage(a) - stage(b));
+    }
+
     return result;
   }
 
   function getStatusBadgeHTML(status) {
-    /* Semantic state colors from the global urgency system: Late = warning
-       orange, Missing = overdue red, Graded/Submitted = neutral-informative. */
-    if (status === 'Late') {
-      return `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-medium" style="background:var(--state-warning-bg,#FEF0E3);color:var(--state-warning-text,#B45309);border:1px solid #FAD1A5">Late</span>`;
+    if (window.NGIS_STATUS && typeof window.NGIS_STATUS.render === 'function') {
+      return window.NGIS_STATUS.render(status || 'Missing');
     }
-    if (status === 'Graded') {
-      return `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-medium" style="background:var(--state-complete-bg,#E8F3ED);color:var(--state-complete-text,#176B45);border:1px solid #C8E3D3">Graded</span>`;
-    }
-    if (status === 'Submitted') {
-      return `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-medium" style="background:var(--state-info-bg,#EAF1FE);color:var(--state-info-text,#1D4ED8);border:1px solid #C3D7FE">Submitted</span>`;
-    }
-    return `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-medium" style="background:var(--state-overdue-bg,#FDECEC);color:var(--state-overdue-text,#B02A37);border:1px solid #F5C2C7">Missing</span>`;
+    var raw = String(status || 'Missing');
+    var low = raw.toLowerCase();
+    var cls = 'status-error';
+    if (low === 'graded' || low === 'completed' || low === 'approved' || low === 'published') cls = 'status-success';
+    else if (low === 'late' || low === 'submitted' || low === 'pending' || low === 'awaiting evaluation') cls = 'status-pending';
+    return `<span class="status-badge ${cls}">${raw}</span>`;
   }
 
   function renderTable() {
@@ -1492,33 +1495,31 @@ window.HERO_CONFIG = {
     let pending = 0;
     let graded = 0;
     let late = 0;
-    let sumGraded = 0;
 
     submissionsData.forEach(s => {
       if (s.status === 'Late' || s.status === 'Submitted') pending++;
       if (s.status === 'Graded') {
         graded++;
-        sumGraded += (s.grade || 0);
       }
       if (s.status === 'Late' || (s.penalty && s.penalty > 0)) late++;
     });
 
     const gradedPct = total > 0 ? ((graded / total) * 100).toFixed(1) : '0.0';
-    const avgMark = graded > 0 ? (sumGraded / graded).toFixed(1) : '0.0';
 
     const elTotal = document.getElementById('kpiTotal');
     const elPending = document.getElementById('kpiPending');
     const elGraded = document.getElementById('kpiGraded');
     const elGradedPct = document.getElementById('kpiGradedPct');
-    const elAvgMark = document.getElementById('kpiAvgMark');
     const elLate = document.getElementById('kpiLate');
 
     if (elTotal) elTotal.textContent = total;
     if (elPending) elPending.textContent = pending;
     if (elGraded) elGraded.textContent = graded;
     if (elGradedPct) elGradedPct.textContent = `${gradedPct}%`;
-    if (elAvgMark) elAvgMark.textContent = `${avgMark} / 100`;
     if (elLate) elLate.textContent = late;
+
+    // Keep the segmented queue tabs in sync with the same underlying records.
+    updateTabCounts();
   }
 
   function updateScoringDrawer() {
@@ -1913,9 +1914,9 @@ window.HERO_CONFIG = {
         updateKpis();
 
         // 3) Animate the row out of pending-style views (kept visible under
-        //    "All Submissions"/"Graded" views — the record is never deleted).
+        //    "All"/"Graded" views — the record is never deleted).
         const row = document.querySelector('tr[data-student-id="' + student.id + '"]');
-        const willLeaveView = (statusFilter !== 'all' && statusFilter !== 'submitted');
+        const willLeaveView = (statusFilter === 'pending');
         const finishRemoval = () => {
           selectedStudentId = null;
           renderTable();
@@ -2109,11 +2110,37 @@ window.HERO_CONFIG = {
     if (window.toast) window.toast(`Switched cohort to ${cohort}`, 'info');
   };
 
-  window.onStatusFilterChange = function(status) {
-    statusFilter = status;
+  window.onTabChange = function(tab) {
+    statusFilter = tab === 'graded' ? 'graded' : (tab === 'all' ? 'all' : 'pending');
     currentPage = 1;
+    syncSubmissionTabs();
     renderTable();
   };
+
+  function syncSubmissionTabs() {
+    const map = { pending: 'tabToReview', graded: 'tabGraded', all: 'tabAll' };
+    const activeId = map[statusFilter] || 'tabToReview';
+    ['tabToReview', 'tabGraded', 'tabAll'].forEach(id => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      const isActive = id === activeId;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+  }
+
+  // Live queue counts derived from the actual submission records — never hardcoded.
+  function updateTabCounts() {
+    const review = submissionsData.filter(s => s.status === 'Late' || s.status === 'Submitted').length;
+    const graded = submissionsData.filter(s => s.status === 'Graded').length;
+    const all = submissionsData.length;
+    const elReview = document.getElementById('tabCountReview');
+    const elGraded = document.getElementById('tabCountGraded');
+    const elAll = document.getElementById('tabCountAll');
+    if (elReview) elReview.textContent = `(${review})`;
+    if (elGraded) elGraded.textContent = `(${graded})`;
+    if (elAll) elAll.textContent = `(${all})`;
+  }
 
   window.onSortChange = function(val) {
     sortBy = val;
@@ -2122,27 +2149,20 @@ window.HERO_CONFIG = {
 
   window.resetFilters = function() {
     searchQuery = '';
-    statusFilter = 'all';
+    statusFilter = 'pending'; // back to the default To Review queue
     sortBy = 'date-desc';
     const sInput = document.getElementById('searchStudent');
     if (sInput) sInput.value = '';
-    const stSelect = document.getElementById('selectStatus');
-    if (stSelect) stSelect.value = 'all';
     const soSelect = document.getElementById('selectSort');
     if (soSelect) soSelect.value = 'date-desc';
     currentPage = 1;
+    syncSubmissionTabs();
     renderTable();
     if (window.toast) window.toast('Cleared all filters', 'info');
   };
 
   window.goToPage = function(p) {
     currentPage = p;
-    renderTable();
-  };
-
-  window.onRowsPerPageChange = function(val) {
-    rowsPerPage = parseInt(val, 10);
-    currentPage = 1;
     renderTable();
   };
 
@@ -2475,6 +2495,8 @@ window.HERO_CONFIG = {
   document.addEventListener('DOMContentLoaded', () => {
     renderTable();
     updateScoringDrawer();
+    updateTabCounts();
+    syncSubmissionTabs();
     resolveBackendAssignmentId();
   });
 

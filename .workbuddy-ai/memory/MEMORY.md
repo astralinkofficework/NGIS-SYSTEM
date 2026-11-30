@@ -2,8 +2,8 @@
 
 ## Standards authority
 - `AGENTS.md` at repo root is the permanent design/development standard (8 UI/UX principles, icon system, typography ≤500 weight, semantic colors: Success #176B45 / Warning #D97706 / Danger #DC2626 / Info #2563EB, attendance retired). Read it before any UI work.
-- Automated gate: `tests/check_ux_copy.py` (9 tests, must stay green).
-- Prior sessions: student portal QA audit (audit-evidence-2026-11-24/), global hover cleanup (11-25), notebook pagination/tabs (11-26).
+- Automated gate: `tests/check_ux_copy.py` (9 tests, must stay green). Also `tests/test_no_attendance_and_ui_standards.py` (8) and `tests/test_teacher_portal_standards.py` (4).
+- Prior sessions: student portal QA audit (audit-evidence-2026-11-24/), global hover cleanup (11-25), notebook pagination/tabs (11-26), status badge system (11-30), teacher roster UI consistency (11-30).
 
 ## Key architecture facts
 - 122 HTML pages under `pages/{student,teacher,admin,principal,shared}`; topbar/hero rendered by `assets/js/hero.js` via `window.HERO_CONFIG` (101 pages); `layout.js` owns sidebar/back-nav (`NGISBackNav`); icons via `assets/js/action-icons.js` (`data-ngis-icon` / `NGIS.icon()`), Material/Phosphor glyphs auto-normalized.
@@ -13,6 +13,9 @@
 - `navbar.js` is legacy (only student-exams.html loads it) — has hardcoded demo users; hero.js renders real topbar elsewhere.
 - Playwright is available via Python (`pip install playwright`, browsers cached in ms-playwright); dev server on http://127.0.0.1:3000.
 - Pagination: one canonical design (AGENTS.md "Pagination Design Standard"). `assets/js/ngis-pagination.js` = shared `NGIS_PAGINATION.create()` component + global auto-normalizer (auto-loaded by layout.js) that re-tags every hand-rolled bar; CSS in design-system.css `.ngis-pag-*`. Probe: `tests/probe_pagination.py`.
+- Status badges: centralized `assets/css/status-badges.css` (v1.1) + `assets/js/ngis-status.js` via layout.js; semantic mapping green #176B45 / red #C62828 / yellow #967000; JS-generated rows must use `NGIS_STATUS.render()`. Probe: `tests/probe_status_badges.py` (0 violations across 122 pages).
+- Teacher portal: shared `.tp-*` system in teacher-portal.css (title 26px/500 + 1px #E1E9E3 divider, tp-table header #E8F3ED, tp-kpi cards). Mobile app bars use `<span>` not `<h1>`; one h1 per page. Server needs flask/flask-cors/pillow.
+- Academic Reports workspace (teacher-reports.html): on-demand `#transcriptPanel` upload workspace (AGENTS.md Teacher Portal rules 9-10). Tabs All/To Upload/Submitted (To Upload default); legacy preview + upload modals removed — print routes to transcript-viewer.html. Backend: transcript upload supports `saveDraft=1` (workflow 'draft'), `POST /api/academic/transcripts/<id>/submit` promotes drafts, `/undo-submit` reverts (12s window, `TRANSCRIPT_SUBMIT_LEDGER`). Teachers have NO direct publish path (removed publishSingle). Probe: `tests/probe_reports_workspace.py` (40 checks; cleans up its own test records via DELETE).
 
 ## Known limits / open items
 - 2026-11-24 QA audit S1 items: topbar name mismatch and logout session-clearing were addressed by hero.js migration; login-session e2e (authenticated writes) still not covered.

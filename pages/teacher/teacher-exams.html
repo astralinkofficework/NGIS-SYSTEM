@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>NGIS — Examination & Quiz Notices</title>
+  <title>NGIS — Examination &amp; Quiz Calendar | New Gateway International School</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -12,8 +12,124 @@
   <link rel="stylesheet" href="../../assets/css/hero.css">
   <link rel="stylesheet" href="../../assets/css/interactions.css">
   <link rel="stylesheet" href="../../assets/css/design-system.css">
-  <link rel="stylesheet" href="../../assets/css/exams-simple.css?v=1.1">
+  <link rel="stylesheet" href="../../assets/css/exam-calendar.css?v=1.0">
+  <link rel="stylesheet" href="../../assets/css/undo-toast.css">
+  <script src="../../assets/js/undo-toast.js" defer></script>
   <script>try{document.documentElement.setAttribute('data-theme','light');localStorage.setItem('ngis-theme','light');}catch(e){}</script>
+
+  <style>
+    .hidden { display: none !important; }
+    /* ── Strict Typography Constraint: NO BOLD FONTS (AGENTS.md) ── */
+    *, h1, h2, h3, h4, h5, h6, b, strong, th, td, button, span, div, input, select, textarea {
+      font-weight: 400;
+    }
+    .font-medium, .stat-val, .badge, th, h1, h2, h3, h4, [class*="font-medium"] {
+      font-weight: 500 !important;
+    }
+    html, body {
+      overflow-x: hidden !important;
+      background-color: #F7F9F7;
+      color: #29352E;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── On-Demand Examination Editor Panel (250ms slide-in; full-screen on
+         mobile) — same architecture as the transcript panel (AGENTS.md
+         Teacher Portal Rule 9) ── */
+    #examEditorPanel { transition: opacity 250ms ease, transform 250ms ease; }
+    #examEditorPanel.panel-hidden-init { opacity: 0; transform: translateX(24px); }
+    #examEditorPanel.panel-open { display: flex; }
+    @media (max-width: 1023px) {
+      #examEditorPanel.panel-open {
+        position: fixed; inset: 0; z-index: 70;
+        width: 100% !important; max-width: none !important;
+        border-radius: 0; border-left: none; border-right: none;
+      }
+    }
+    .panel-back-btn { display: none !important; }
+    @media (max-width: 1023px) {
+      #examEditorPanel.panel-open .panel-back-btn { display: inline-flex !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #examEditorPanel, #examEditorPanel * { transition: none !important; animation: none !important; }
+    }
+
+    /* Editor form fields reuse the shared input design */
+    .exed-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: #29352E;
+      margin-bottom: 5px;
+    }
+    .exed-field input,
+    .exed-field select,
+    .exed-field textarea {
+      width: 100%;
+      box-sizing: border-box;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid #DCE5DF;
+      background: #F7F9F7;
+      color: #29352E;
+      font-size: 13px;
+      font-family: inherit;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+    .exed-field textarea {
+      height: auto;
+      min-height: 74px;
+      padding: 10px 12px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .exed-field input:focus-visible,
+    .exed-field select:focus-visible,
+    .exed-field textarea:focus-visible {
+      outline: none;
+      background: #FFFFFF;
+      border-color: #176B45;
+    }
+    .exed-field input:disabled,
+    .exed-field select:disabled,
+    .exed-field textarea:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .exed-class-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .exed-class-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 9999px;
+      border: 1px solid #DCE5DF;
+      background: #F7F9F7;
+      font-size: 12px;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+    .exed-class-chip input { width: auto; height: auto; margin: 0; accent-color: #176B45; }
+    .exed-class-chip.is-checked {
+      background: #E2F4EA;
+      border-color: #176B45;
+      color: #176B45;
+    }
+
+    @media (max-width: 1023px) {
+      #heroBanner, .hero, .hero-topbar, .hero-main, .hero-subpage {
+        display: none !important;
+      }
+    }
+  </style>
 </head>
 <body data-role="teacher" data-portal="teacher" class="min-h-screen bg-[#F7F9F7] font-sans text-slate-800 antialiased flex flex-col">
   <main class="main flex-1 min-w-0 flex flex-col">
@@ -23,27 +139,229 @@
         <button type="button" class="hamburger-btn mobile-hamburger-btn p-1.5 -ml-1 text-slate-700 rounded-lg active:scale-95 transition flex items-center justify-center min-w-[38px] min-h-[38px]" data-action="toggle-sidebar" aria-label="Open menu" aria-expanded="false">
           <i class="ph-bold ph-list text-xl"></i>
         </button>
-        <div class="min-w-0 truncate"><h1 class="text-sm font-medium text-slate-900 leading-tight truncate">Examination &amp; Quiz Notices</h1></div>
+        <div class="min-w-0 truncate"><span class="text-sm font-medium text-slate-900 leading-tight truncate block">Examination &amp; Quiz Calendar</span></div>
       </div>
       <div class="flex items-center gap-2 flex-shrink-0">
-        <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-medium text-[#0F5132]">Teacher</span>
+        <button type="button" onclick="window.openExamEditor('create')" class="px-3 py-1.5 rounded-lg bg-[#176B45] text-white text-xs font-medium transition active:scale-95" aria-label="Create examination notice">
+          <span data-ngis-icon="add" data-icon-size="14"></span>
+        </button>
       </div>
     </header>
-    <div id="examsWorkspace"></div>
-  </main>
+
+    <div class="tp-workspace p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-3.5 pb-28 lg:pb-12">
+
+      <!-- BEGIN: PageTitleAndActions -->
+      <div class="tp-page-header no-print">
+        <div class="tp-page-heading">
+          <div class="tp-title-row">
+            <span class="tp-title-icon" data-ngis-icon="calendar" data-icon-size="24" aria-hidden="true"></span>
+            <h1 class="tp-page-title">Examination &amp; Quiz Calendar</h1>
+          </div>
+        </div>
+        <div class="tp-page-actions">
+          <button type="button" id="btnCreateNotice" onclick="window.openExamEditor('create')" class="tp-btn-primary">
+            <span data-ngis-icon="add" data-icon-size="16" aria-hidden="true"></span>
+            <span>Create Notice</span>
+          </button>
+        </div>
+      </div>
+      <!-- END: PageTitleAndActions -->
+
+      <!-- BEGIN: On-Demand Exam Editor Layout (calendar full width by default;
+           editor slides in only on manual interaction — AGENTS.md Teacher Portal Rule 9) -->
+      <div class="flex flex-col xl:flex-row gap-3.5 items-start" id="examsMainLayout">
+
+        <!-- Shared Examination Calendar (same architecture as student-exams.html) -->
+        <div class="flex-1 min-w-0 w-full" id="examsWorkspace">
+          <section class="exam-cal-card exam-calendar-teacher" aria-label="Teacher Examination Calendar">
+            <div class="exam-cal-header">
+              <!-- Compact Search & Filter Toolbar -->
+              <div class="exam-cal-actions w-full">
+                <div class="exam-search-box" style="flex:1 1 200px;">
+                  <span class="exam-search-icon" aria-hidden="true">
+                    <span data-ngis-icon="search"></span>
+                  </span>
+                  <input type="text" id="examSearchInput" data-ngis-search-skip="true" autocomplete="off" class="exam-search-input" placeholder="Search exams…" aria-label="Search examinations">
+                  <button type="button" id="examSearchClearBtn" class="exam-search-clear" aria-label="Clear search">
+                    <span data-ngis-icon="close"></span>
+                  </button>
+                </div>
+                <select id="examDeptFilter" class="exam-filter-select" aria-label="Filter by department">
+                  <option value="all">All Departments</option>
+                </select>
+                <select id="examClassFilter" class="exam-filter-select" aria-label="Filter by class">
+                  <option value="all">All Classes</option>
+                </select>
+                <select id="examSubjectFilter" class="exam-filter-select" aria-label="Filter by subject">
+                  <option value="all">All Subjects</option>
+                </select>
+                <select id="examTypeFilter" class="exam-filter-select" aria-label="Filter by examination type">
+                  <option value="all">All Types</option>
+                </select>
+                <select id="examStatusFilter" class="exam-filter-select" aria-label="Filter by status">
+                  <option value="all">All Statuses</option>
+                </select>
+              </div>
+
+              <!-- Month Navigation Row -->
+              <div class="exam-month-nav-row">
+                <div class="exam-month-switcher">
+                  <button type="button" class="exam-nav-arrow" id="examPrevMonthBtn" aria-label="Previous month">
+                    <span data-ngis-icon="back"></span>
+                  </button>
+                  <div class="exam-month-year-display">
+                    <span id="examActiveMonthLabel">Nov</span>
+                    <select id="examYearSelect" class="exam-year-select" aria-label="Select academic year"></select>
+                  </div>
+                  <button type="button" class="exam-nav-arrow" id="examNextMonthBtn" aria-label="Next month">
+                    <span data-ngis-icon="chevronRight"></span>
+                  </button>
+                </div>
+                <div class="exam-nav-right">
+                  <button type="button" class="exam-today-btn" id="examTodayBtn">Today</button>
+                </div>
+              </div>
+
+              <!-- Horizontal 12-Month Strip -->
+              <nav class="exam-month-strip" aria-label="Month selection">
+                <div class="exam-month-scroll-track" id="examMonthScroll"></div>
+              </nav>
+            </div>
+
+            <!-- Date-by-Date Schedule Container -->
+            <div id="examScheduleContainer" class="exam-schedule-container" aria-live="polite"></div>
+          </section>
+        </div>
+        <!-- END: Shared Examination Calendar -->
+
+        <!-- On-Demand Examination Editor Panel (hidden until manual interaction) -->
+        <aside id="examEditorPanel" class="hidden tp-table-card w-full xl:w-[420px] xl:shrink-0 xl:sticky xl:top-6 xl:max-h-[calc(100vh-6rem)] overflow-hidden flex-col" aria-label="Examination editor panel">
+          <div class="px-4 py-3 bg-[#E8F3ED] border-b border-[#E1E9E3] flex items-center justify-between gap-2 no-print">
+            <div class="flex items-center gap-2 min-w-0">
+              <button type="button" onclick="window.closeExamEditor()" class="panel-back-btn items-center gap-1 px-2 py-1 text-xs font-medium rounded-lg bg-white border border-[#E1E9E3] text-[#29352E] transition active:scale-95" aria-label="Back to calendar">
+                <span data-ngis-icon="back" data-icon-size="16" aria-hidden="true"></span>
+                <span>Back</span>
+              </button>
+              <div class="text-xs font-medium text-[#3D5245] uppercase tracking-wide leading-tight truncate" id="examEditorTitle">Examination Editor</div>
+            </div>
+            <button type="button" onclick="window.closeExamEditor()" class="p-1.5 rounded-lg text-[#3D5245] hover:bg-white/70 transition" aria-label="Close panel">
+              <span data-ngis-icon="close" data-icon-size="18" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <div class="p-4 overflow-y-auto flex-1 flex flex-col" id="examEditorBody">
+            <!-- Status + feedback (edit mode) -->
+            <div id="exedStatusBlock" class="hidden mb-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-medium text-slate-400 uppercase tracking-wide">Workflow Status</span>
+                <span id="exedStatusBadge"></span>
+              </div>
+              <div id="exedFeedbackBox" class="hidden mt-2 p-2.5 rounded-xl bg-[#FBEAEA] border border-[#C62828] text-[#C62828] text-[11px] leading-relaxed"></div>
+            </div>
+
+            <!-- Error banner -->
+            <div id="exedErrorAlert" class="hidden mb-3.5 p-2.5 rounded-xl bg-[#FBEAEA] border border-[#C62828] text-[#C62828] text-[11px] flex items-start gap-2">
+              <span data-ngis-icon="warning" data-icon-size="15" aria-hidden="true" class="flex-shrink-0 mt-0.5"></span>
+              <span class="flex-1" id="exedErrorMessage">Please check the form and try again.</span>
+              <button type="button" onclick="document.getElementById('exedErrorAlert').classList.add('hidden')" class="flex-shrink-0" aria-label="Dismiss error">
+                <span data-ngis-icon="close" data-icon-size="14" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <!-- Examination Form -->
+            <form id="examEditorForm" onsubmit="return false;" class="space-y-3.5">
+              <div class="exed-field">
+                <label for="exedSubject">Subject <span class="text-[#C62828]">*</span></label>
+                <select id="exedSubject" required></select>
+              </div>
+
+              <div class="exed-field">
+                <label>Assigned Class(es) <span class="text-[#C62828]">*</span></label>
+                <div class="exed-class-list" id="exedClassList"></div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="exed-field">
+                  <label for="exedDepartment">Department <span class="text-[#C62828]">*</span></label>
+                  <select id="exedDepartment" required></select>
+                </div>
+                <div class="exed-field">
+                  <label for="exedType">Examination Type <span class="text-[#C62828]">*</span></label>
+                  <select id="exedType" required></select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5">
+                <div class="exed-field col-span-3">
+                  <label for="exedDate">Examination Date <span class="text-[#C62828]">*</span></label>
+                  <input type="date" id="exedDate" required>
+                </div>
+                <div class="exed-field">
+                  <label for="exedStart">Start Time <span class="text-[#C62828]">*</span></label>
+                  <input type="time" id="exedStart" required>
+                </div>
+                <div class="exed-field">
+                  <label for="exedEnd">End Time <span class="text-[#C62828]">*</span></label>
+                  <input type="time" id="exedEnd" required>
+                </div>
+                <div class="exed-field col-span-1">
+                  <label for="exedRoom">Room</label>
+                  <input type="text" id="exedRoom" list="exedRoomList" placeholder="e.g. Room 305" maxlength="80">
+                  <datalist id="exedRoomList"></datalist>
+                </div>
+              </div>
+
+              <div class="exed-field">
+                <label for="exedInstructions">Instructions <span class="text-slate-400 font-normal">(Optional)</span></label>
+                <textarea id="exedInstructions" placeholder="Materials, seating, and student preparation notes…"></textarea>
+              </div>
+            </form>
+
+            <!-- Footer Actions (contextual per workflow status) -->
+            <div class="mt-auto pt-4 mt-4 border-t border-[#E1E9E3] space-y-2.5" id="exedActions">
+              <button type="button" id="exedSubmitBtn" onclick="window.saveExam(true)" class="w-full py-2.5 rounded-xl text-xs font-medium text-white bg-[#176B45] hover:bg-[#155C3B] active:bg-[#114D33] transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                <span data-ngis-icon="check" data-icon-size="15" aria-hidden="true"></span>
+                <span id="exedSubmitText">Submit for Approval</span>
+              </button>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" id="exedDraftBtn" onclick="window.saveExam(false)" class="w-full py-2.5 rounded-xl text-xs font-medium text-[#29352E] bg-white border border-[#E1E9E3] hover:bg-[#F7F9F7] active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                  <span data-ngis-icon="save" data-icon-size="15" aria-hidden="true"></span>
+                  <span id="exedDraftText">Save as Draft</span>
+                </button>
+                <button type="button" id="exedSecondaryBtn" onclick="window.examSecondaryAction()" class="hidden w-full py-2.5 rounded-xl text-xs font-medium text-[#29352E] bg-white border border-[#E1E9E3] hover:bg-[#F7F9F7] active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                  <span data-ngis-icon="copy" data-icon-size="15" aria-hidden="true"></span>
+                  <span id="exedSecondaryText">Duplicate</span>
+                </button>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" id="exedDangerBtn" onclick="window.examDangerAction()" class="hidden w-full py-2.5 rounded-xl text-xs font-medium text-[#C62828] bg-white border border-[#C62828]/30 hover:bg-[#FBEAEA] active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                  <span data-ngis-icon="delete" data-icon-size="15" aria-hidden="true"></span>
+                  <span id="exedDangerText">Delete Draft</span>
+                </button>
+                <button type="button" id="exedCancelBtn" onclick="window.cancelExam()" class="hidden w-full py-2.5 rounded-xl text-xs font-medium text-[#C62828] bg-white border border-[#C62828]/30 hover:bg-[#FBEAEA] active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                  <span data-ngis-icon="close" data-icon-size="15" aria-hidden="true"></span>
+                  <span>Cancel Schedule</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+      <!-- END: On-Demand Exam Editor Layout -->
+
+  </div>
 
   <script>
     window.PAGE = { role: 'teacher', active: 'exams' };
     window.HERO_CONFIG = {
       role: 'teacher',
-      title: 'Examination & Quiz Notices',
-      greeting: 'Publish examination notices, quiz schedules, and revision guidelines for student cohorts.',
+      title: 'Examination & Quiz Calendar',
       name: 'Dr. Sarah Jenkins',
       id: 'Teacher ID: TCH-2024-042',
       grade: 'Science & Humanities Faculty',
       avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=80&fit=crop&crop=face',
       avatarSm: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=80&fit=crop&crop=face',
-      breadcrumbs: [{ label: 'Academics' }, { label: 'Examination & Quiz Notices' }],
+      breadcrumbs: [{ label: 'Academics' }, { label: 'Examination & Quiz Calendar' }],
       homeLink: '../../index.html',
       signOutLink: '../../index.html',
       profileLink: 'teacher-profile.html'
@@ -51,6 +369,7 @@
   </script>
   <script src="../../assets/js/hero.js"></script>
   <script src="../../assets/js/layout.js"></script>
-  <script src="../../assets/js/exams-simple.js?v=1.3"></script>
+  <script src="../../assets/js/ngis-exam-calendar.js?v=1.0"></script>
+  <script src="../../assets/js/teacher-exams-calendar.js?v=1.0"></script>
 </body>
 </html>

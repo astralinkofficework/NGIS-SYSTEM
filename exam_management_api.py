@@ -17,6 +17,7 @@ import os
 import re
 import json
 import uuid
+import time
 import sqlite3
 import threading
 from datetime import datetime, timezone
@@ -117,7 +118,7 @@ STATUS_LABELS = {
     'draft': 'Draft', 'submitted': 'Pending review', 'pending': 'Pending review',
     'needs_correction': 'Changes requested', 'rejected': 'Rejected',
     'approved': 'Approved', 'published': 'Published', 'cancelled': 'Cancelled',
-    'completed': 'Completed', 'results_processing': 'Published',
+    'completed': 'Completed', 'results_processing': 'Results Processing',
     'results_published': 'Completed',
 }
 
@@ -307,6 +308,10 @@ def _simplified_exam(row, conflict=False):
         'exam_date': d.get('exam_date') or '',
         'start_time': d.get('start_time') or '',
         'end_time': d.get('end_time') or '',
+        'room_id': d.get('room_id') or '',
+        'room_name': d.get('room_name') or '',
+        'room_badge': _extract_room_badge(d.get('room_name'), d.get('room_id')),
+        'instructions': d.get('instructions') or '',
         'status': d.get('status') or 'draft',
         'status_label': _status_label(d.get('status'), d),
         'academic_status': d.get('academic_status') or '',
@@ -1470,6 +1475,14 @@ def delete_exam(exam_id):
 
         conn.execute("DELETE FROM exams WHERE id = ?", (exam_id,))
         conn.execute("DELETE FROM exam_student_results WHERE exam_id = ?", (exam_id,))
+        # Register the server-validated Undo opportunity for draft deletions.
+        if current['status'] == 'draft':
+            EXAM_UNDO_LEDGER[exam_id] = {
+                'kind': 'delete',
+                'row': current,
+                'createdAt': time.time(),
+                'actorId': actor.get('id'),
+            }
         _log_audit(exam_id, actor, 'delete', current['status'], 'deleted', "Exam record deleted by administrator.")
         return jsonify({'success': True, 'message': f"Exam '{exam_id}' deleted successfully."})
     finally:
@@ -2163,8 +2176,12 @@ def _validate_simple_payload(conn, data, actor):
     except Exception:
         return None, (jsonify({'success': False, 'error': 'Invalid examination date.'}), 400)
 
+    room_name = str(data.get('room_name') or '').strip()[:80]
+    instructions = str(data.get('instructions') or '').strip()[:2000]
+    title = str(data.get('title') or '').strip()[:120] or '{0} — {1}'.format(subject['name'], EXAM_TYPES[exam_type])
+
     return {
-        'title': '{0} — {1}'.format(subject['name'], EXAM_TYPES[exam_type]),
+        'title': title,
         'exam_type': exam_type,
         'department_id': department_id,
         'department_name': dept_name,
@@ -2175,6 +2192,8 @@ def _validate_simple_payload(conn, data, actor):
         'exam_date': exam_date,
         'start_time': start_time,
         'end_time': end_time,
+        'room_name': room_name,
+        'instructions': instructions,
         'campus_id': campus_id,
         'campus_name': campus_name,
     }, None
@@ -2371,7 +2390,7 @@ def create_simple_exam():
             payload['subject_id'], payload['subject_name'],
             actor['id'], actor['name'], json.dumps(payload['class_ids']), json.dumps(payload['class_names']),
             payload['exam_date'], payload['start_time'], payload['end_time'], 0,
-            '', '', 0, '', 0, 0, 0, '', '[]', '[]',
+            '', payload.get('room_name', ''), 0, payload.get('instructions', ''), 0, 0, 0, '', '[]', '[]',
             status, academic, 'pending', 'not_started', '', '',
             actor['id'], actor['id'], now_ts, now_ts,
         ))
@@ -2421,13 +2440,14 @@ def update_simple_exam(exam_id):
                 title=?, exam_type=?, campus_id=?, campus_name=?,
                 department_id=?, department_name=?, subject_id=?, subject_name=?,
                 class_ids=?, class_names=?, exam_date=?, start_time=?, end_time=?,
-                status=?, academic_status=?, updated_by=?, updated_at=?
+                room_name=?, instructions=?, status=?, academic_status=?, updated_by=?, updated_at=?
             WHERE id=?
         """, (
             payload['title'], payload['exam_type'], payload['campus_id'], payload['campus_name'],
             payload['department_id'], payload['department_name'], payload['subject_id'], payload['subject_name'],
             json.dumps(payload['class_ids']), json.dumps(payload['class_names']),
             payload['exam_date'], payload['start_time'], payload['end_time'],
+            payload.get('room_name', ''), payload.get('instructions', ''),
             new_status, new_academic, actor['id'], now_ts, exam_id,
         ))
         _log_audit(exam_id, actor, 'update', current['status'], new_status, 'Examination schedule corrected.')
@@ -2485,11 +2505,114 @@ def cancel_simple_exam(exam_id):
         now_ts = _now()
         conn.execute("UPDATE exams SET status='cancelled', academic_status='cancelled', updated_by=?, updated_at=? WHERE id=?",
                      (actor['id'], now_ts, exam_id))
+        # Register the server-validated Undo opportunity for cancellations.
+        EXAM_UNDO_LEDGER[exam_id] = {
+            'kind': 'cancel',
+            'previous': {'status': current['status'], 'academic_status': current['academic_status']},
+            'createdAt': time.time(),
+            'actorId': actor.get('id'),
+        }
         _log_audit(exam_id, actor, 'cancel', current['status'], 'cancelled', 'Examination schedule cancelled.')
         if current['status'] == 'published':
             _log_audit(exam_id, actor, 'notify_students', 'published', 'cancelled',
                        'Cancelled published schedule removed from student calendars.')
         return jsonify({'success': True, 'message': 'Examination schedule cancelled.'})
+    finally:
+        conn.close()
+
+
+# ── Undo window ledger for examination schedule operations (Telegram-style Undo) ──
+# Maps exam id -> {'kind': 'delete'|'cancel', 'row': <full exam row dict>,
+#                  'createdAt': epoch, 'actorId': user id}.
+# In-memory by design (12s window, same as transcript undo): a server restart
+# simply lapses the undo opportunity; durable operations were already applied.
+EXAM_UNDO_WINDOW_SECONDS = 12
+EXAM_UNDO_LEDGER = {}
+
+
+@exam_bp.route('/api/exams/simple/<exam_id>/undo-delete', methods=['POST'])
+def undo_exam_delete(exam_id):
+    """Server-validated Undo of a draft examination deletion (within window)."""
+    init_exam_schema()
+    actor = _get_current_actor(request)
+    if actor['role'] not in ('teacher', 'principal', 'superadmin', 'admin'):
+        return jsonify({'success': False, 'error': 'Permission denied.'}), 403
+    entry = EXAM_UNDO_LEDGER.get(exam_id)
+    if not entry or entry.get('kind') != 'delete' or time.time() - entry.get('createdAt', 0) > EXAM_UNDO_WINDOW_SECONDS:
+        EXAM_UNDO_LEDGER.pop(exam_id, None)
+        return jsonify({'success': False, 'error': 'The Undo window has expired.'}), 409
+    if actor['role'] == 'teacher' and entry.get('actorId') and entry.get('actorId') != actor['id']:
+        return jsonify({'success': False, 'error': 'Only the deleting teacher can undo this deletion.'}), 403
+    conn = _conn()
+    try:
+        existing = conn.execute("SELECT id FROM exams WHERE id=?", (exam_id,)).fetchone()
+        if existing:
+            return jsonify({'success': False, 'error': 'This examination already exists.'}), 409
+        row = dict(entry['row'])
+        conn.execute("""
+            INSERT INTO exams (
+                id, title, exam_type, academic_year_id, term, campus_id, campus_name,
+                department_id, department_name, subject_id, subject_name,
+                teacher_id, teacher_name, class_ids, class_names,
+                exam_date, start_time, end_time, duration_mins,
+                room_id, room_name, seating_capacity, instructions,
+                max_marks, passing_marks, weight_pct, syllabus,
+                prep_resources_json, attachments_json,
+                status, academic_status, operational_status, result_status,
+                correction_notes, internal_notes,
+                created_by, updated_by, created_at, updated_at
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+        """, (
+            row.get('id'), row.get('title'), row.get('exam_type'), row.get('academic_year_id'), row.get('term'),
+            row.get('campus_id'), row.get('campus_name'), row.get('department_id'), row.get('department_name'),
+            row.get('subject_id'), row.get('subject_name'), row.get('teacher_id'), row.get('teacher_name'),
+            row.get('class_ids'), row.get('class_names'), row.get('exam_date'), row.get('start_time'),
+            row.get('end_time'), row.get('duration_mins') or 0, row.get('room_id'), row.get('room_name'),
+            row.get('seating_capacity') or 0, row.get('instructions'), row.get('max_marks') or 0,
+            row.get('passing_marks') or 0, row.get('weight_pct') or 0, row.get('syllabus'),
+            row.get('prep_resources_json') or '[]', row.get('attachments_json') or '[]',
+            row.get('status'), row.get('academic_status'), row.get('operational_status'),
+            row.get('result_status'), row.get('correction_notes'), row.get('internal_notes'),
+            row.get('created_by'), row.get('updated_by'), row.get('created_at'), row.get('updated_at'),
+        ))
+        _log_audit(exam_id, actor, 'undo_delete', 'deleted', row.get('status') or 'draft',
+                   'Draft deletion reversed via Undo notification.')
+        restored = conn.execute("SELECT * FROM exams WHERE id=?", (exam_id,)).fetchone()
+        EXAM_UNDO_LEDGER.pop(exam_id, None)
+        return jsonify({'success': True, 'data': _simplified_exam(restored),
+                        'message': 'Draft examination restored.'})
+    finally:
+        conn.close()
+
+
+@exam_bp.route('/api/exams/simple/<exam_id>/undo-cancel', methods=['POST'])
+def undo_exam_cancel(exam_id):
+    """Server-validated Undo of a schedule cancellation (within window)."""
+    init_exam_schema()
+    actor = _get_current_actor(request)
+    if actor['role'] not in ('teacher', 'principal', 'superadmin', 'admin'):
+        return jsonify({'success': False, 'error': 'Permission denied.'}), 403
+    entry = EXAM_UNDO_LEDGER.get(exam_id)
+    if not entry or entry.get('kind') != 'cancel' or time.time() - entry.get('createdAt', 0) > EXAM_UNDO_WINDOW_SECONDS:
+        EXAM_UNDO_LEDGER.pop(exam_id, None)
+        return jsonify({'success': False, 'error': 'The Undo window has expired.'}), 409
+    if actor['role'] == 'teacher' and entry.get('actorId') and entry.get('actorId') != actor['id']:
+        return jsonify({'success': False, 'error': 'Only the cancelling teacher can undo this cancellation.'}), 403
+    conn = _conn()
+    try:
+        row = conn.execute("SELECT * FROM exams WHERE id=?", (exam_id,)).fetchone()
+        if not row:
+            return jsonify({'success': False, 'error': 'Examination not found.'}), 404
+        prev = entry.get('previous') or {}
+        conn.execute("UPDATE exams SET status=?, academic_status=?, updated_by=?, updated_at=? WHERE id=?",
+                     (prev.get('status') or 'draft', prev.get('academic_status') or 'draft',
+                      actor['id'], _now(), exam_id))
+        _log_audit(exam_id, actor, 'undo_cancel', 'cancelled', prev.get('status') or 'draft',
+                   'Cancellation reversed via Undo notification.')
+        restored = conn.execute("SELECT * FROM exams WHERE id=?", (exam_id,)).fetchone()
+        EXAM_UNDO_LEDGER.pop(exam_id, None)
+        return jsonify({'success': True, 'data': _simplified_exam(restored),
+                        'message': 'Cancellation undone. The schedule is back to its previous state.'})
     finally:
         conn.close()
 

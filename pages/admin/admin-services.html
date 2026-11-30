@@ -1248,41 +1248,34 @@
         return 'text-slate-700';
       }
 
-      // Status pill styling
+      // Status pill styling (3-color solid pill system)
       function getStatusBadge(status) {
         var s = String(status || 'open').toLowerCase();
-        if (s === 'completed') {
+        if (s === 'completed' || s === 'resolved' || s === 'approved') {
           return {
-            cls: 'bg-emerald-50 text-emerald-800 border border-emerald-200/80',
-            dot: 'bg-emerald-600',
-            label: 'Completed'
+            cls: 'status-badge status-success',
+            dot: '',
+            label: s === 'approved' ? 'Approved' : (s === 'resolved' ? 'Resolved' : 'Completed')
           };
         }
-        if (s === 'pending') {
+        if (s === 'pending' || s === 'in_progress' || s === 'under_review' || s === 'open') {
           return {
-            cls: 'bg-amber-50 text-amber-800 border border-amber-200/80',
-            dot: 'bg-amber-500',
-            label: 'Pending Review'
+            cls: 'status-badge status-pending',
+            dot: '',
+            label: s === 'in_progress' ? 'In Progress' : (s === 'under_review' ? 'Under Review' : (s === 'open' ? 'Pending' : 'Pending Review'))
           };
         }
-        if (s === 'in_progress') {
+        if (s === 'rejected' || s === 'declined' || s === 'cancelled' || s === 'failed') {
           return {
-            cls: 'bg-blue-50 text-blue-800 border border-blue-200/80',
-            dot: 'bg-blue-500',
-            label: 'In Progress'
-          };
-        }
-        if (s === 'rejected') {
-          return {
-            cls: 'bg-rose-50 text-rose-800 border border-rose-200/80',
-            dot: 'bg-rose-600',
-            label: 'Rejected'
+            cls: 'status-badge status-error',
+            dot: '',
+            label: s === 'declined' ? 'Declined' : 'Rejected'
           };
         }
         return {
-          cls: 'bg-slate-100 text-slate-800 border border-slate-200',
-          dot: 'bg-slate-500',
-          label: 'Open'
+          cls: 'status-badge status-pending',
+          dot: '',
+          label: 'Pending'
         };
       }
 

@@ -215,7 +215,7 @@
         '<div class="exw-head">' +
           '<div class="tp-page-heading"><div class="tp-title-row">' + iconMarkup +
           '<h1 class="exw-page-title">' + esc(config.title) + '</h1></div>' +
-          '<p class="exw-page-sub">' + esc(config.subtitle) + '</p></div>' +
+          (config.subtitle ? '<p class="exw-page-sub">' + esc(config.subtitle) + '</p>' : '') + '</div>' +
           '<div class="exw-inline-actions tp-page-actions">' + (config.actions || '') + '</div>' +
         '</div>' +
         '<div class="exw-counts" id="exwCounts"></div>' +
@@ -342,7 +342,6 @@
     var config = {
       teacher: {
         title: 'Examination & Quiz Notices',
-        subtitle: 'Publish examination notices, quiz schedules, and revision materials for student cohorts.',
         actions: '<button type="button" class="exw-btn exw-btn-primary" data-action="new"><span class="material-symbols-outlined text-sm align-middle mr-1">add</span>Create Notice</button>',
         tabs: ''
       },

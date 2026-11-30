@@ -83,25 +83,17 @@
       var html = '';
 
       stages.forEach(function (stage, idx) {
-        var statusBadgeClass = '';
-        var statusDotClass = '';
+        var statusBadgeClass = 'status-badge status-pending';
         var status = stage.status;
 
         if (status === 'Completed') {
-          statusBadgeClass = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
-          statusDotClass = 'bg-emerald-500';
-        } else if (status === 'Needs Attention') {
-          statusBadgeClass = 'bg-amber-50 text-amber-700 border border-amber-200';
-          statusDotClass = 'bg-amber-500 animate-pulse';
-        } else if (status === 'In Progress') {
-          statusBadgeClass = 'bg-blue-50 text-blue-700 border border-blue-200';
-          statusDotClass = 'bg-blue-500';
-        } else if (status === 'Awaiting Review') {
-          statusBadgeClass = 'bg-purple-50 text-purple-700 border border-purple-200';
-          statusDotClass = 'bg-purple-500';
+          statusBadgeClass = 'status-badge status-success';
+        } else if (status === 'Needs Attention' || status === 'In Progress' || status === 'Awaiting Review') {
+          statusBadgeClass = 'status-badge status-pending';
+        } else if (status === 'Failed' || status === 'Overdue') {
+          statusBadgeClass = 'status-badge status-error';
         } else {
-          statusBadgeClass = 'bg-slate-50 text-slate-600 border border-slate-200';
-          statusDotClass = 'bg-slate-400';
+          statusBadgeClass = 'status-badge status-neutral';
         }
 
         var isLast = idx === stages.length - 1;
@@ -109,9 +101,7 @@
         html += '<div class="relative flex-1 min-w-[200px] bg-white border border-[#E1E9E3]  rounded-2xl p-4 transition shadow-sm  cursor-pointer group" onclick="TIMETABLE_OVERSIGHT.openStageDrawer(' + stage.step + ')">';
         html += '  <div class="flex items-center justify-between mb-2">';
         html += '    <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-medium border border-emerald-200/60">0' + stage.step + '</span>';
-        html += '    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium ' + statusBadgeClass + '">';
-        html += '      <span class="w-1.5 h-1.5 rounded-full ' + statusDotClass + '"></span>' + status;
-        html += '    </span>';
+        html += '    <span class="' + statusBadgeClass + '">' + status + '</span>';
         html += '  </div>';
 
         html += '  <h3 class="text-sm font-medium text-slate-800  transition flex items-center justify-between">';

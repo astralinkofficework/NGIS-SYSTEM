@@ -1321,8 +1321,8 @@
 
       state.items.forEach(function (e) {
         var statusBadge = e.status === 'active' ?
-          '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-[#E8F3ED] text-[#176B45] border border-[#C8E3D3]">Active Exemption</span>' :
-          '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-[#FEF0E3] text-[#B45309] border border-[#FAD1A5]">Under Review</span>';
+          '<span class="status-badge status-success">Active Exemption</span>' :
+          '<span class="status-badge status-pending">Under Review</span>';
 
         html += '<tr class=" transition-colors">' +
           '<td class="px-4 py-3 font-mono text-[11px] text-slate-500">' + e.id + '</td>' +
@@ -1646,8 +1646,8 @@
 
           list.forEach(function (r) {
             var statusBadge = r.status === 'approved' ?
-              '<span class="px-2 py-0.5 rounded text-[11px] font-medium bg-[#E8F3ED] text-[#176B45] border border-[#C8E3D3]">Approved & Enrolled</span>' :
-              (r.status === 'missing_docs' ? '<span class="px-2 py-0.5 rounded text-[11px] font-medium bg-[#FEF0E3] text-[#B45309] border border-[#FAD1A5]">Missing Docs</span>' : '<span class="px-2 py-0.5 rounded text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200">Pending Review</span>');
+              '<span class="status-badge status-success">Approved &amp; Enrolled</span>' :
+              (r.status === 'missing_docs' ? '<span class="status-badge status-error">Missing Docs</span>' : '<span class="status-badge status-pending">Pending Review</span>');
 
             html += '<tr class="">' +
               '<td class="px-4 py-3 font-mono text-[11px] text-slate-500">' + r.id + '</td>' +

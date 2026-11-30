@@ -1,511 +1,446 @@
 /**
  * ============================================================================
- * NGIS ERP — Centralized Status Indicator System
- * Standardized status definitions across 5 base semantic variants:
- * Default (gray), Processing (blue), Success (green), Warning (amber), Error (red).
- * Official Bootstrap Icons, compact 12-13px typography (strict no-bold),
- * flat & badge styling, and GSAP micro-interaction transitions.
+ * NGIS ERP — Centralized Status Badge & Semantic Color System (MASTER MVP)
+ * Single source of truth across all portals (Student, Teacher, Admin, Principal, Shared).
+ *
+ * Permanent 3-Color Semantic System (Solid Fully Rounded Pills, White Text #FFFFFF):
+ * - Green  (status-success, #176B45): Active, Graded, Completed, Approved, Published, Successful, Verified, Resolved, Paid
+ * - Red    (status-error,   #C62828): Missing, Rejected, Failed, Overdue, Late, Cancelled, Expired, Unsuccessful
+ * - Yellow (status-pending, #967000): Pending, Submitted — awaiting review, Awaiting Evaluation, Awaiting Approval, Pending Approval, Under Review, In Progress, Needs Correction, Unpublished — awaiting action
+ * - Neutral (status-neutral): Genuinely informational non-state metadata only
  * ============================================================================
  */
 
 (function (window, document) {
   "use strict";
 
-  // Escape helper for safe HTML interpolation
   function esc(str) {
     return String(str == null ? "" : str).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
 
-  /* ── 1. CANONICAL STATUS REGISTRY (Mapped to 5 Base Semantic Variants) ── */
-  var STATUS_DEFINITIONS = {
-    // ── Variant 1: DEFAULT (Neutral Gray) ──
-    draft: {
-      key: "draft",
-      label: "Draft",
-      variant: "default",
-      icon: "pencil",
-      color: "gray",
-      textClass: "text-slate-600 dark:text-slate-400",
-      bgClass: "bg-slate-100 dark:bg-slate-800",
-      borderClass: "border-slate-200 dark:border-slate-700",
-      tint: "#f1f5f9",
-      colorCode: "#64748b"
+  var SEMANTIC_META = {
+    success: {
+      semantic: "success",
+      badgeClass: "status-badge status-success",
+      color: "green",
+      colorCode: "#176B45",
+      icon: "checkCircle"
     },
-    not_assigned: {
-      key: "not_assigned",
-      label: "Not Assigned",
-      variant: "default",
-      icon: "dash-circle",
-      color: "gray",
-      textClass: "text-slate-600 dark:text-slate-400",
-      bgClass: "bg-slate-100 dark:bg-slate-800",
-      borderClass: "border-slate-200 dark:border-slate-700",
-      tint: "#f1f5f9",
-      colorCode: "#64748b"
+    error: {
+      semantic: "error",
+      badgeClass: "status-badge status-error",
+      color: "red",
+      colorCode: "#C62828",
+      icon: "warning"
     },
-    inactive: {
-      key: "inactive",
-      label: "Inactive",
-      variant: "default",
-      icon: "pause-circle",
-      color: "gray",
-      textClass: "text-slate-600 dark:text-slate-400",
-      bgClass: "bg-slate-100 dark:bg-slate-800",
-      borderClass: "border-slate-200 dark:border-slate-700",
-      tint: "#f1f5f9",
-      colorCode: "#64748b"
-    },
-    archived: {
-      key: "archived",
-      label: "Archived",
-      variant: "default",
-      icon: "archive",
-      color: "gray",
-      textClass: "text-slate-600 dark:text-slate-400",
-      bgClass: "bg-slate-100 dark:bg-slate-800",
-      borderClass: "border-slate-200 dark:border-slate-700",
-      tint: "#f1f5f9",
-      colorCode: "#64748b"
-    },
-
-    // ── Variant 2: PROCESSING (Blue) ──
-    processing: {
-      key: "processing",
-      label: "Processing",
-      variant: "processing",
-      icon: "arrow-repeat",
-      color: "blue",
-      textClass: "text-blue-700 dark:text-blue-300",
-      bgClass: "bg-blue-50 dark:bg-blue-950/40",
-      borderClass: "border-blue-200 dark:border-blue-900",
-      tint: "#eff6ff",
-      colorCode: "#2563eb"
-    },
-    in_review: {
-      key: "in_review",
-      label: "In Review",
-      variant: "processing",
-      icon: "clock-history",
-      color: "blue",
-      textClass: "text-blue-700 dark:text-blue-300",
-      bgClass: "bg-blue-50 dark:bg-blue-950/40",
-      borderClass: "border-blue-200 dark:border-blue-900",
-      tint: "#eff6ff",
-      colorCode: "#2563eb"
-    },
-    in_progress: {
-      key: "in_progress",
-      label: "In Progress",
-      variant: "processing",
-      icon: "circle-half",
-      color: "blue",
-      textClass: "text-blue-700 dark:text-blue-300",
-      bgClass: "bg-blue-50 dark:bg-blue-950/40",
-      borderClass: "border-blue-200 dark:border-blue-900",
-      tint: "#eff6ff",
-      colorCode: "#2563eb"
-    },
-
-    // ── Variant 3: WARNING (Amber) ──
     pending: {
-      key: "pending",
-      label: "Pending",
-      variant: "warning",
-      icon: "clock",
-      color: "amber",
-      textClass: "text-amber-700 dark:text-amber-300",
-      bgClass: "bg-amber-50 dark:bg-amber-950/40",
-      borderClass: "border-amber-200 dark:border-amber-900",
-      tint: "#fffbeb",
-      colorCode: "#d97706"
+      semantic: "pending",
+      badgeClass: "status-badge status-pending",
+      color: "yellow",
+      colorCode: "#967000",
+      icon: "clock"
     },
-    late: {
-      key: "late",
-      label: "Late",
-      variant: "warning",
-      icon: "exclamation-triangle",
-      color: "amber",
-      textClass: "text-amber-700 dark:text-amber-300",
-      bgClass: "bg-amber-50 dark:bg-amber-950/40",
-      borderClass: "border-amber-200 dark:border-amber-900",
-      tint: "#fffbeb",
-      colorCode: "#d97706"
-    },
-    needs_correction: {
-      key: "needs_correction",
-      label: "Needs Correction",
-      variant: "warning",
-      icon: "pencil-square",
-      color: "amber",
-      textClass: "text-amber-700 dark:text-amber-300",
-      bgClass: "bg-amber-50 dark:bg-amber-950/40",
-      borderClass: "border-amber-200 dark:border-amber-900",
-      tint: "#fffbeb",
-      colorCode: "#d97706"
-    },
-    due_soon: {
-      key: "due_soon",
-      label: "Due Soon",
-      variant: "warning",
-      icon: "bell",
-      color: "amber",
-      textClass: "text-amber-700 dark:text-amber-300",
-      bgClass: "bg-amber-50 dark:bg-amber-950/40",
-      borderClass: "border-amber-200 dark:border-amber-900",
-      tint: "#fffbeb",
-      colorCode: "#d97706"
-    },
-
-    // ── Variant 4: SUCCESS (Green) ──
-    active: {
-      key: "active",
-      label: "Active",
-      variant: "success",
-      icon: "circle-fill",
-      color: "green",
-      textClass: "text-emerald-700 dark:text-emerald-300",
-      bgClass: "bg-emerald-50 dark:bg-emerald-950/40",
-      borderClass: "border-emerald-200 dark:border-emerald-900",
-      tint: "#ecfdf5",
-      colorCode: "#059669"
-    },
-    approved: {
-      key: "approved",
-      label: "Approved",
-      variant: "success",
-      icon: "check-circle",
-      color: "green",
-      textClass: "text-emerald-700 dark:text-emerald-300",
-      bgClass: "bg-emerald-50 dark:bg-emerald-950/40",
-      borderClass: "border-emerald-200 dark:border-emerald-900",
-      tint: "#ecfdf5",
-      colorCode: "#059669"
-    },
-    published: {
-      key: "published",
-      label: "Published",
-      variant: "success",
-      icon: "check-circle",
-      color: "green",
-      textClass: "text-emerald-700 dark:text-emerald-300",
-      bgClass: "bg-emerald-50 dark:bg-emerald-950/40",
-      borderClass: "border-emerald-200 dark:border-emerald-900",
-      tint: "#ecfdf5",
-      colorCode: "#059669"
-    },
-    completed: {
-      key: "completed",
-      label: "Completed",
-      variant: "success",
-      icon: "check-circle-fill",
-      color: "green",
-      textClass: "text-emerald-700 dark:text-emerald-300",
-      bgClass: "bg-emerald-50 dark:bg-emerald-950/40",
-      borderClass: "border-emerald-200 dark:border-emerald-900",
-      tint: "#ecfdf5",
-      colorCode: "#059669"
-    },
-    present: {
-      key: "present",
-      label: "Present",
-      variant: "success",
-      icon: "check2-circle",
-      color: "green",
-      textClass: "text-emerald-700 dark:text-emerald-300",
-      bgClass: "bg-emerald-50 dark:bg-emerald-950/40",
-      borderClass: "border-emerald-200 dark:border-emerald-900",
-      tint: "#ecfdf5",
-      colorCode: "#059669"
-    },
-
-    // ── Variant 5: ERROR (Red) ──
-    rejected: {
-      key: "rejected",
-      label: "Rejected",
-      variant: "error",
-      icon: "x-circle",
-      color: "red",
-      textClass: "text-red-700 dark:text-red-300",
-      bgClass: "bg-red-50 dark:bg-red-950/40",
-      borderClass: "border-red-200 dark:border-red-900",
-      tint: "#fef2f2",
-      colorCode: "#dc2626"
-    },
-    absent: {
-      key: "absent",
-      label: "Absent",
-      variant: "error",
-      icon: "x-lg",
-      color: "red",
-      textClass: "text-red-700 dark:text-red-300",
-      bgClass: "bg-red-50 dark:bg-red-950/40",
-      borderClass: "border-red-200 dark:border-red-900",
-      tint: "#fef2f2",
-      colorCode: "#dc2626"
-    },
-    overdue: {
-      key: "overdue",
-      label: "Overdue",
-      variant: "error",
-      icon: "exclamation-circle",
-      color: "red",
-      textClass: "text-red-700 dark:text-red-300",
-      bgClass: "bg-red-50 dark:bg-red-950/40",
-      borderClass: "border-red-200 dark:border-red-900",
-      tint: "#fef2f2",
-      colorCode: "#dc2626"
-    },
-    restricted: {
-      key: "restricted",
-      label: "Restricted",
-      variant: "error",
-      icon: "slash-circle",
-      color: "red",
-      textClass: "text-red-700 dark:text-red-300",
-      bgClass: "bg-red-50 dark:bg-red-950/40",
-      borderClass: "border-red-200 dark:border-red-900",
-      tint: "#fef2f2",
-      colorCode: "#dc2626"
-    }
-  };
-
-  /* ── 2. BACKEND STATUS ALIAS MAPPER ── */
-  var ALIAS_MAP = {
-    // Default aliases
-    unassigned: "not_assigned",
-    "not-assigned": "not_assigned",
-    disabled: "inactive",
-    paused: "inactive",
-
-    // Processing aliases
-    inprogress: "in_progress",
-    "in-progress": "in_progress",
-    ongoing: "in_progress",
-    drafting: "in_progress",
-    syncing: "processing",
-    updating: "processing",
-
-    // In Review aliases
-    inreview: "in_review",
-    "in-review": "in_review",
-    under_review: "in_review",
-    "under-review": "in_review",
-    submitted: "in_review",
-    awaiting_review: "in_review",
-
-    // Warning aliases
-    waiting: "pending",
-    queued: "pending",
-    needs_action: "needs_correction",
-    correction: "needs_correction",
-    delayed: "late",
-    tardy: "late",
-    duesoon: "due_soon",
-    "due-soon": "due_soon",
-    urgent: "due_soon",
-    approaching: "due_soon",
-
-    // Completed aliases
-    done: "completed",
-    graded: "completed",
-    resolved: "completed",
-    passed: "completed",
-
-    // Approved aliases
-    verified: "approved",
-    endorsed: "approved",
-
-    // Published aliases
-    released: "published",
-    broadcast: "published",
-
-    // Active aliases
-    open: "active",
-    enabled: "active",
-    enrolled: "active",
-    online: "active",
-
-    // Present aliases
-    here: "present",
-    attended: "present",
-
-    // Rejected aliases
-    declined: "rejected",
-    failed: "rejected",
-    dismissed: "rejected",
-    unapproved: "rejected",
-
-    // Absent aliases
-    missing: "absent",
-    truant: "absent",
-
-    // Overdue aliases
-    missed: "overdue",
-    expired: "overdue",
-
-    // Restricted aliases
-    suspended: "restricted",
-    blocked: "restricted",
-    locked: "restricted",
-    frozen: "restricted",
-
-    // Archived aliases
-    closed: "archived",
-    withdrawn: "archived",
-    deleted: "archived",
-    historical: "archived"
-  };
-
-  /**
-   * Resolve a status string to its canonical definition
-   */
-  function resolveStatus(raw) {
-    if (!raw) return STATUS_DEFINITIONS.draft;
-    var normalized = String(raw).trim().toLowerCase().replace(/[\s-]+/g, "_");
-    if (STATUS_DEFINITIONS[normalized]) {
-      return STATUS_DEFINITIONS[normalized];
-    }
-    var mapped = ALIAS_MAP[normalized] || ALIAS_MAP[String(raw).trim().toLowerCase()];
-    if (mapped && STATUS_DEFINITIONS[mapped]) {
-      return STATUS_DEFINITIONS[mapped];
-    }
-    // Default fallback
-    return {
-      key: normalized,
-      label: String(raw).charAt(0).toUpperCase() + String(raw).slice(1),
-      variant: "default",
-      icon: "circle",
+    neutral: {
+      semantic: "neutral",
+      badgeClass: "status-badge status-neutral",
       color: "gray",
-      textClass: "text-slate-600 dark:text-slate-400",
-      bgClass: "bg-slate-100 dark:bg-slate-800",
-      borderClass: "border-slate-200 dark:border-slate-700",
-      tint: "#f1f5f9",
-      colorCode: "#64748b"
+      colorCode: "#334155",
+      icon: "info"
+    }
+  };
+
+  /* ── 1. CANONICAL STATUS REGISTRY (Meaning-Mapped) ── */
+  var EXACT_SEMANTIC_MAP = {
+    // ── GREEN: Success ──
+    active: "success",
+    graded: "success",
+    completed: "success",
+    complete: "success",
+    approved: "success",
+    approved_and_synced: "success",
+    published: "success",
+    published_live: "success",
+    successful: "success",
+    success: "success",
+    verified: "success",
+    resolved: "success",
+    paid: "success",
+    cleared: "success",
+    cleared_and_released: "success",
+    enrolled: "success",
+    present: "success",
+    returned: "success",
+    released: "success",
+    accepted: "success",
+    done: "success",
+    available: "success",
+    unlocked: "success",
+    results_published: "success",
+    on_time: "success",
+    pass: "success",
+    passed: "success",
+    enabled: "success",
+    online: "success",
+    nominal: "success",
+    ok: "success",
+    algorithm_active: "success",
+    dispatched: "success",
+    completed_and_published: "success",
+
+    // ── RED: Error or Failure ──
+    missing: "error",
+    rejected: "error",
+    failed: "error",
+    fail: "error",
+    overdue: "error",
+    cancelled: "error",
+    canceled: "error",
+    expired: "error",
+    unsuccessful: "error",
+    declined: "error",
+    denied: "error",
+    absent: "error",
+    restricted: "error",
+    suspended: "error",
+    blocked: "error",
+    revoked: "error",
+    conflict: "error",
+    error: "error",
+    danger: "error",
+    critical: "error",
+    unpaid: "error",
+    truant: "error",
+    unapproved: "error",
+    dismissed: "error",
+    missed: "error",
+
+    // ── YELLOW: Pending or Attention Required ──
+    pending: "pending",
+    submitted: "pending",
+    submitted_awaiting_review: "pending",
+    awaiting_evaluation: "pending",
+    awaiting_approval: "pending",
+    awaiting_review: "pending",
+    awaiting_submission: "pending",
+    awaiting: "pending",
+    pending_approval: "pending",
+    pending_review: "pending",
+    pending_decision: "pending",
+    pending_update: "pending",
+    pending_dispatch: "pending",
+    pending_verification: "pending",
+    pending_activation: "pending",
+    under_review: "pending",
+    in_review: "pending",
+    review: "pending",
+    reviewing: "pending",
+    in_progress: "pending",
+    inprogress: "pending",
+    ongoing: "pending",
+    needs_correction: "pending",
+    needs_clarification: "pending",
+    needs_revision: "pending",
+    needs_action: "pending",
+    correction: "pending",
+    revision: "pending",
+    late: "error",
+    late_awaiting_evaluation: "error",
+    unpublished: "pending",
+    unpublished_awaiting_action: "pending",
+    draft: "pending",
+    drafting: "pending",
+    not_started: "pending",
+    not_published: "pending",
+    not_submitted: "pending",
+    unsubmitted: "pending",
+    due_soon: "pending",
+    duesoon: "pending",
+    approaching: "pending",
+    queued: "pending",
+    waiting: "pending",
+    waiting_decision: "pending",
+    processing: "pending",
+    results_processing: "pending",
+    syncing: "pending",
+    updating: "pending",
+    upcoming: "pending",
+    scheduled: "pending",
+    claim_pending: "pending",
+    probation: "pending",
+    open: "pending",
+    on_hold: "pending",
+    on_leave: "pending",
+    locked: "pending",
+    warning: "pending",
+    warn: "pending",
+    info: "pending",
+
+    // ── NEUTRAL: Informational Non-State Metadata ──
+    archived: "neutral",
+    closed: "neutral",
+    graduated: "neutral",
+    inactive: "neutral",
+    disabled: "neutral",
+    not_assigned: "neutral",
+    unassigned: "neutral",
+    normal: "neutral",
+    default: "neutral",
+    neutral: "neutral"
+  };
+
+  var LABEL_OVERRIDES = {
+    submitted_awaiting_review: "Submitted — awaiting review",
+    awaiting_evaluation: "Awaiting Evaluation",
+    pending_approval: "Pending Approval",
+    pending_review: "Pending Review",
+    under_review: "Under Review",
+    in_progress: "In Progress",
+    needs_correction: "Needs Correction",
+    late_awaiting_evaluation: "Late — awaiting evaluation",
+    unpublished_awaiting_action: "Unpublished — awaiting action",
+    not_started: "Not Started",
+    not_assigned: "Not Assigned",
+    claim_pending: "Claim Pending"
+  };
+
+  function normalizeKey(raw) {
+    return String(raw || "")
+      .trim()
+      .toLowerCase()
+      .replace(/&amp;/g, "and")
+      .replace(/&/g, "and")
+      .replace(/[—–-]/g, " ")
+      .replace(/[()[\]{}.,:!?•·]/g, " ")
+      .replace(/\s+/g, "_")
+      .replace(/^_+|_+$/g, "");
+  }
+
+  function classifySemanticStatus(raw) {
+    if (!raw) return "neutral";
+    var str = String(raw).trim();
+    var cleanLower = str.toLowerCase();
+    var key = normalizeKey(str);
+
+    if (EXACT_SEMANTIC_MAP[key]) {
+      return EXACT_SEMANTIC_MAP[key];
+    }
+
+    // Strip common trailing parentheticals like "Published (Live)" or version prefixes like "v2 Published"
+    var strippedParen = normalizeKey(str.replace(/\([^)]*\)/g, " "));
+    if (strippedParen && EXACT_SEMANTIC_MAP[strippedParen]) {
+      return EXACT_SEMANTIC_MAP[strippedParen];
+    }
+
+    // Meaningful multi-word / prefixed workflow patterns
+    if (/^conflict\b/.test(cleanLower) || /\b(overdue|rejected|failed|cancelled|canceled|expired|unsuccessful|missing|declined|suspended)\b/.test(cleanLower)) {
+      return "error";
+    }
+    if (/\b(pending|awaiting|under review|in review|in progress|needs correction|needs revision|needs clarification|changes requested|requested changes|unpublished|draft|waiting decision|claim pending|not started|not published|results processing)\b/.test(cleanLower)) {
+      return "pending";
+    }
+    if (/\b(graded|completed|approved|published|successful|verified|resolved|paid|cleared & released|approved & synced|algorithm active|active|returned)\b/.test(cleanLower)) {
+      if (/\b(unpublished|not published|inactive|non-active)\b/.test(cleanLower)) {
+        return /\binactive\b/.test(cleanLower) ? "neutral" : "pending";
+      }
+      return "success";
+    }
+
+    return "neutral";
+  }
+
+  function resolveStatus(raw) {
+    var text = raw == null ? "" : String(raw).trim();
+    var key = normalizeKey(text) || "neutral";
+    var semantic = classifySemanticStatus(text);
+    var meta = SEMANTIC_META[semantic] || SEMANTIC_META.neutral;
+    var label = text
+      ? (LABEL_OVERRIDES[key] || (text.indexOf("_") !== -1 ? text.replace(/_/g, " ").replace(/\b\w/g, function (m) { return m.toUpperCase(); }) : text))
+      : "Unknown";
+
+    return {
+      key: key,
+      label: label,
+      variant: semantic,
+      semantic: semantic,
+      badgeClass: meta.badgeClass,
+      icon: meta.icon,
+      color: meta.color,
+      colorCode: meta.colorCode,
+      textColor: semantic === "neutral" ? "#334155" : "#FFFFFF"
     };
   }
 
   /**
-   * Render HTML for a standardized status indicator
-   * @param {string} status - status key e.g. "approved", "pending"
-   * @param {Object} [options]
-   * @param {string} [options.variant="flat"] - "flat" (default for dense tables) or "badge" (soft tint) or "dot"
-   * @param {string} [options.customLabel] - optional custom text override
-   * @param {string} [options.extraClass] - optional extra CSS classes
-   * @returns {string}
+   * Primary centralized status badge renderer.
+   * Always returns a fully rounded solid-fill pill badge.
    */
   function renderStatusHtml(status, options) {
     options = options || {};
     var def = resolveStatus(status);
     var label = options.customLabel || def.label;
-    var variant = options.variant || "flat";
-    var extraClass = options.extraClass || "";
+    var extraClass = options.extraClass ? " " + esc(options.extraClass) : "";
+    var iconHtml = options.showIcon
+      ? '<span class="ngis-status-icon" aria-hidden="true" data-ngis-icon="' + esc(def.icon) + '"></span>'
+      : "";
 
-    if (variant === "flat") {
-      return (
-        '<span class="ngis-status-indicator ngis-status-flat ngis-status--' + def.variant + ' ngis-status--' + def.color + ' ' + esc(extraClass) + '" ' +
-              'data-status="' + esc(def.key) + '" data-semantic-variant="' + esc(def.variant) + '">' +
-          '<span class="ngis-status-icon" aria-hidden="true" data-ngis-icon="' + esc(def.icon) + '"></span>' +
-          '<span class="ngis-status-label">' + esc(label) + '</span>' +
-        '</span>'
-      );
-    }
-
-    if (variant === "dot") {
-      return (
-        '<span class="ngis-status-indicator ngis-status-dot ngis-status--' + def.variant + ' ngis-status--' + def.color + ' ' + esc(extraClass) + '" ' +
-              'data-status="' + esc(def.key) + '" data-semantic-variant="' + esc(def.variant) + '">' +
-          '<span class="ngis-status-dot-glyph" aria-hidden="true"></span>' +
-          '<span class="ngis-status-label">' + esc(label) + '</span>' +
-        '</span>'
-      );
-    }
-
-    // Badge variant (subtle tinted background)
     return (
-      '<span class="ngis-status-indicator ngis-status-badge ngis-status--' + def.variant + ' ngis-status--' + def.color + ' ' + esc(extraClass) + '" ' +
-            'data-status="' + esc(def.key) + '" data-semantic-variant="' + esc(def.variant) + '">' +
-        '<span class="ngis-status-icon" aria-hidden="true" data-ngis-icon="' + esc(def.icon) + '"></span>' +
+      '<span class="status-badge status-' + def.semantic + extraClass + '" ' +
+            'data-status="' + esc(def.key) + '" data-semantic-variant="' + esc(def.semantic) + '">' +
+        iconHtml +
         '<span class="ngis-status-label">' + esc(label) + '</span>' +
       '</span>'
     );
   }
 
-  /**
-   * Transition an existing status element to a new status with GSAP micro-interaction
-   */
   function transitionStatus(element, newStatus, options) {
     if (!element) return;
     options = options || {};
     var def = resolveStatus(newStatus);
     var label = options.customLabel || def.label;
-    var variant = options.variant || (element.classList.contains("ngis-status-badge") ? "badge" : "flat");
+    var html = renderStatusHtml(newStatus, {
+      customLabel: label,
+      extraClass: options.extraClass,
+      showIcon: options.showIcon
+    });
+    element.outerHTML = html;
+  }
 
-    // Animate transition with GSAP if available and motion is not reduced
-    var prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (window.gsap && !prefersReduced) {
-      window.gsap.to(element, {
-        scale: 0.94,
-        opacity: 0.5,
-        duration: 0.12,
-        ease: "power1.in",
-        onComplete: function () {
-          element.outerHTML = renderStatusHtml(newStatus, { variant: variant, customLabel: label, extraClass: options.extraClass });
-          var updatedEl = document.querySelector('[data-status="' + esc(def.key) + '"]');
-          if (updatedEl) {
-            window.gsap.fromTo(
-              updatedEl,
-              { scale: 1.06, opacity: 0.7 },
-              { scale: 1, opacity: 1, duration: 0.22, ease: "back.out(2)" }
-            );
-            if (window.NGIS && window.NGIS.hydrateIcons) {
-              window.NGIS.hydrateIcons(updatedEl);
-            }
-          }
+  /* ── 2. GLOBAL AUTO-NORMALIZER FOR LEGACY / INLINE BADGES ── */
+  var STATUS_PHRASE_RE = /^(active|graded|completed|approved|published|published \(live\)|successful|verified|resolved|paid|cleared|cleared & released|approved & synced|returned|dispatched|algorithm active|missing|rejected|failed|overdue|cancelled|canceled|expired|unsuccessful|declined|denied|absent|restricted|suspended|blocked|pending|submitted|submitted — awaiting review|submitted \(awaiting review\)|awaiting evaluation|pending approval|pending review|pending decision|pending update|pending dispatch|waiting decision|under review|in review|in progress|needs correction|needs clarification|needs revision|changes requested|late|late — awaiting evaluation|unpublished|unpublished — awaiting action|draft|not started|not published|claim pending|queued|open|on hold|processing|results processing|upcoming|scheduled|completed & published|conflict — .*)$/i;
+
+  function cleanLegacyBadgeClasses(el) {
+    var toRemove = [];
+    for (var i = 0; i < el.classList.length; i++) {
+      var c = el.classList[i];
+      if (
+        /^(bg-|text-|border|rounded|px-|py-|font-|ngis-status--|status-|badge-|smx-badge|si-badge|cms-status-|cms-pill-|exw-status$)/.test(c) ||
+        c === "ok" || c === "warn" || c === "bad" || c === "green" || c === "red" || c === "amber" || c === "yellow" || c === "blue" || c === "purple" || c === "gray"
+      ) {
+        if (c !== "badge" && c !== "status-badge" && c !== "exw-status" && c !== "cms-status-pill") {
+          toRemove.push(c);
         }
-      });
-    } else {
-      element.outerHTML = renderStatusHtml(newStatus, { variant: variant, customLabel: label, extraClass: options.extraClass });
-      if (window.NGIS && window.NGIS.hydrateIcons) {
-        window.NGIS.hydrateIcons(document.body);
+      }
+    }
+    for (var j = 0; j < toRemove.length; j++) {
+      el.classList.remove(toRemove[j]);
+    }
+  }
+
+  function stripInlineColorAndDots(el) {
+    if (el.style) {
+      el.style.removeProperty("background");
+      el.style.removeProperty("background-color");
+      el.style.removeProperty("background-image");
+      el.style.removeProperty("color");
+      el.style.removeProperty("border");
+      el.style.removeProperty("border-color");
+      el.style.removeProperty("border-radius");
+      el.style.removeProperty("box-shadow");
+    }
+    var dots = el.querySelectorAll(".dot, .ngis-status-dot-glyph, span[class*='w-1.5'], span[class*='w-2']");
+    for (var i = 0; i < dots.length; i++) {
+      if (!dots[i].textContent.trim()) {
+        dots[i].remove();
       }
     }
   }
 
-  /* ── 3. EXPORTS ── */
-  var NGIS_STATUS = {
-    version: "2.0.0",
-    definitions: STATUS_DEFINITIONS,
-    aliases: ALIAS_MAP,
-    resolve: resolveStatus,
-    render: renderStatusHtml,
-    transition: transitionStatus
-  };
+  function isExcludedElement(el) {
+    if (!el || el.nodeType !== 1) return true;
+    if (el.matches("button, a, input, select, textarea, option")) return true;
+    if (el.hasAttribute("data-neutral-badge") || el.hasAttribute("data-status-skip")) return true;
+    if (el.closest("button, a.btn, .sidebar, #sidebar, nav, .hero-topbar, #ngisGlobalNavbar, thead, .ngis-pagination-wrapper, .hero-chips, .pf2-status-pill")) return true;
+    return false;
+  }
 
-  window.NGIS_STATUS = NGIS_STATUS;
-  if (!window.NGIS) window.NGIS = {};
-  window.NGIS.status = NGIS_STATUS;
+  function extractCleanLabel(el) {
+    var clone = el.cloneNode(true);
+    var icons = clone.querySelectorAll(".material-symbols-outlined, i.ph, i.ph-fill, i.ph-bold, svg, [data-ngis-icon]");
+    for (var i = 0; i < icons.length; i++) icons[i].remove();
+    return (clone.textContent || "").replace(/\s+/g, " ").trim();
+  }
 
-  // Hydrate any static markup with data-ngis-status attribute on DOM ready
+  function normalizeDom(root) {
+    var scope = root && root.querySelectorAll ? root : document;
+    var candidates = scope.querySelectorAll(
+      ".status-badge, .status-pill, .ngis-status-badge, .ngis-status-indicator, .ngis-state-chip, " +
+      ".smx-badge, .si-badge, .cms-status-pill, .cms-pill, .exw-status, [id*='StatusBadge'], " +
+      ".badge, [class*='badge-'], td span[class*='rounded'], td div[class*='rounded'], " +
+      "td span.inline-flex, .req-card span[class*='rounded'], .item-card span[class*='rounded']"
+    );
+
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      if (isExcludedElement(el)) continue;
+
+      var rawText = extractCleanLabel(el);
+      if (!rawText || rawText === "—" || rawText.length > 52) continue;
+
+      var isSemanticTarget =
+        el.matches(".status-badge, .ngis-status-badge, .ngis-status-indicator, .smx-badge, .si-badge, .cms-status-pill, .exw-status[class*='is-'], [data-status], [id*='StatusBadge']") ||
+        STATUS_PHRASE_RE.test(rawText);
+
+      if (!isSemanticTarget) {
+        // Explicit neutral badges in tables (e.g. class cohorts, counts) stay neutral pill
+        if (el.matches(".badge.blue, .badge-neutral, .badge-gray") && !STATUS_PHRASE_RE.test(rawText)) {
+          el.classList.remove("blue", "badge-info");
+          el.classList.add("badge-neutral");
+        }
+        continue;
+      }
+
+      var semantic = classifySemanticStatus(rawText);
+      if (semantic === "neutral" && !el.matches(".status-badge, .smx-badge, .si-badge")) continue;
+
+      cleanLegacyBadgeClasses(el);
+      stripInlineColorAndDots(el);
+      el.classList.add("status-badge", "status-" + semantic);
+      el.setAttribute("data-status", normalizeKey(rawText));
+      el.setAttribute("data-semantic-variant", semantic);
+    }
+  }
+
   function autoHydrate() {
     var targets = document.querySelectorAll("[data-ngis-status]");
-    targets.forEach(function (el) {
+    for (var i = 0; i < targets.length; i++) {
+      var el = targets[i];
       var statusKey = el.getAttribute("data-ngis-status");
-      var variant = el.getAttribute("data-status-variant") || (el.classList.contains("badge") ? "badge" : "flat");
       var customLabel = el.getAttribute("data-status-label") || el.textContent.trim();
-      var rendered = renderStatusHtml(statusKey, { variant: variant, customLabel: customLabel || undefined });
+      var rendered = renderStatusHtml(statusKey, { customLabel: customLabel || undefined });
       var temp = document.createElement("div");
       temp.innerHTML = rendered;
       var newEl = temp.firstElementChild;
       if (newEl && el.parentNode) {
         el.parentNode.replaceChild(newEl, el);
-        if (window.NGIS && window.NGIS.hydrateIcons) {
-          window.NGIS.hydrateIcons(newEl);
-        }
       }
-    });
+    }
+    normalizeDom(document);
   }
+
+  /* ── 3. EXPORTS ── */
+  var NGIS_STATUS = {
+    version: "3.0.0",
+    colors: {
+      success: "#176B45",
+      error: "#C62828",
+      pending: "#967000",
+      text: "#FFFFFF"
+    },
+    classify: classifySemanticStatus,
+    resolve: resolveStatus,
+    render: renderStatusHtml,
+    badge: renderStatusHtml,
+    transition: transitionStatus,
+    normalizeDom: normalizeDom
+  };
+
+  window.NGIS_STATUS = NGIS_STATUS;
+  window.NGISStatus = NGIS_STATUS;
+  if (!window.NGIS) window.NGIS = {};
+  window.NGIS.status = NGIS_STATUS;
+  window.NGIS.statusBadge = renderStatusHtml;
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", autoHydrate);
@@ -513,4 +448,31 @@
     autoHydrate();
   }
 
+  document.addEventListener("ngis:page-ready", function (e) {
+    var scope = (e && e.detail && e.detail.main) ? e.detail.main : document;
+    normalizeDom(scope);
+  });
+
+  if (typeof MutationObserver !== "undefined") {
+    var normTimer = 0;
+    var obs = new MutationObserver(function (mutations) {
+      var relevant = false;
+      for (var i = 0; i < mutations.length; i++) {
+        if (mutations[i].addedNodes && mutations[i].addedNodes.length) {
+          relevant = true;
+          break;
+        }
+      }
+      if (!relevant) return;
+      if (normTimer) clearTimeout(normTimer);
+      normTimer = setTimeout(function () {
+        normalizeDom(document);
+      }, 60);
+    });
+    var startObs = function () {
+      if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+    };
+    if (document.body) startObs();
+    else document.addEventListener("DOMContentLoaded", startObs);
+  }
 })(window, document);

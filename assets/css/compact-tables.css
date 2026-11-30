@@ -1,0 +1,108 @@
+/* ============================================================================
+   NGIS ERP — Global Compact Table Design Standard (MASTER MVP)
+   Single source of truth for ALL data tables across every portal.
+
+   Mandatory dimensions (AGENTS.md "Compact Table Design Standard"):
+   - Header height 44px, header font 12px / weight 500, light muted green #E8F3ED
+   - Row height 52px (rows expand naturally for multi-line content; two-line
+     rows land at ~60px+ via 14px body text at 1.6 line-height + 8px padding)
+   - Cell padding 8px vertical / 16px horizontal, vertically centered
+   - Body font 14px, secondary text inside cells 12px
+   - Checkboxes 18px, action icons 18px, status badges 24px (status-badges.css)
+   - 1px horizontal separators across the full row, white rows
+   - Table container radius 12px (global container rule)
+
+   Excluded: timetable period grids (.ks-timetable-grid) and skeleton preview
+   tables (.ngis-skeleton-table) — they are layout visualizations, not data lists.
+   This file is injected LAST by layout.js to win all cascades.
+   ============================================================================ */
+
+:root {
+  --ngis-th-height: 44px;
+  --ngis-td-height: 52px;
+  --ngis-table-pad-x: 16px;
+  --ngis-table-pad-y: 8px;
+  --ngis-th-font-size: 12px;
+  --ngis-td-font-size: 14px;
+  --ngis-table-secondary-fs: 12px;
+}
+
+/* ── 1. Table Header: light muted green, 44px, 12px uppercase ── */
+html body table:not(.ks-timetable-grid):not(.ngis-skeleton-table) thead th {
+  height: var(--ngis-th-height) !important;
+  padding: var(--ngis-table-pad-y) var(--ngis-table-pad-x) !important;
+  background-color: #E8F3ED !important;
+  color: #3D5245 !important;
+  font-family: var(--font-primary, 'Plus Jakarta Sans', system-ui, sans-serif) !important;
+  font-size: var(--ngis-th-font-size) !important;
+  font-weight: 500 !important;
+  line-height: 1.3 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  vertical-align: middle !important;
+  border-bottom: 1px solid #E1E9E3 !important;
+}
+
+/* ── 2. Table Body: white rows, 14px text, 52px rows, 1px separators ── */
+html body table:not(.ks-timetable-grid):not(.ngis-skeleton-table) tbody td {
+  height: var(--ngis-td-height) !important; /* acts as min-height; rows grow naturally */
+  padding: var(--ngis-table-pad-y) var(--ngis-table-pad-x) !important;
+  background-color: #FFFFFF !important;
+  color: #29352E !important;
+  font-family: var(--font-primary, 'Plus Jakarta Sans', system-ui, sans-serif) !important;
+  font-size: var(--ngis-td-font-size) !important;
+  font-weight: 400 !important;
+  line-height: 1.6 !important;
+  vertical-align: middle !important;
+  border-bottom: 1px solid #EEF2EF !important;
+}
+
+/* ── 3. Secondary text inside cells: 12px ── */
+html body table:not(.ks-timetable-grid):not(.ngis-skeleton-table) tbody td :is(
+  small,
+  .text-xs,
+  [class*="text-[10px]"],
+  [class*="text-[11px]"],
+  [class*="text-[11.5px]"]
+) {
+  font-size: var(--ngis-table-secondary-fs) !important;
+  line-height: 1.4 !important;
+}
+
+/* ── 4. Checkbox and action-icon sizing ── */
+html body table:not(.ks-timetable-grid):not(.ngis-skeleton-table) :is(thead th, tbody td) input[type="checkbox"] {
+  width: 18px !important;
+  height: 18px !important;
+  accent-color: #176B45 !important;
+  cursor: pointer !important;
+}
+html body table:not(.ks-timetable-grid):not(.ngis-skeleton-table) :is(
+  td.table-actions,
+  .action-icon-btn
+) :is(svg, [data-ngis-icon]) {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+/* ── 5. Status badges stay 24px solid semantic pills (guard, see status-badges.css) ── */
+html body table:not(.ks-timetable-grid):not(.ngis-skeleton-table) tbody .status-badge {
+  min-height: 24px !important;
+}
+
+/* ── 6. Animated row removal / restore: never fight the height-collapse transition ── */
+html body table:not(.ks-timetable-grid):not(.ngis-skeleton-table) tr:is(.row-removing, .row-restoring) td,
+html body table:not(.ks-timetable-grid):not(.ngis-skeleton-table) tr:is(.row-removing, .row-restoring) th {
+  height: auto !important;
+}
+
+/* ── 7. Dark theme adjustments ── */
+html[data-theme="dark"] body table:not(.ks-timetable-grid):not(.ngis-skeleton-table) thead th {
+  background-color: #1F2B24 !important;
+  color: #C9D6CC !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+html[data-theme="dark"] body table:not(.ks-timetable-grid):not(.ngis-skeleton-table) tbody td {
+  background-color: transparent !important;
+  color: #DCE5DE !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}

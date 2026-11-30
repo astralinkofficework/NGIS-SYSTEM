@@ -119,6 +119,35 @@ class PermanentArchitectureGuardTests(unittest.TestCase):
         self.assertIn('Mobile Back Navigation System', agents)
         self.assertIn('All fields are required unless marked optional.', agents)
         self.assertIn('Attendance Module Permanently Removed', agents)
+        self.assertIn('Unified Page Header, Vertical Alignment & Mandatory Divider', agents)
+
+    def test_teacher_portal_title_alignment_standards(self):
+        tp_css = (ROOT / 'assets' / 'css' / 'teacher-portal.css').read_text(encoding='utf-8')
+        self.assertIn('align-items: center;', tp_css)
+        self.assertIn('margin: 0 !important;', tp_css)
+        self.assertIn('body[data-role="teacher"] .tp-title-row', tp_css)
+        self.assertIn('body[data-role="teacher"] .tp-title-icon', tp_css)
+        self.assertIn('.tp-title-row > h1.tp-page-title', tp_css)
+        ds_css = (ROOT / 'assets' / 'css' / 'design-system.css').read_text(encoding='utf-8')
+        self.assertIn(':not(.tp-page-title):not(.exw-page-title)', ds_css)
+
+    def test_centralized_status_badge_system_and_agents_rules(self):
+        sb_css = (ROOT / 'assets' / 'css' / 'status-badges.css').read_text(encoding='utf-8')
+        for token in ('#176B45', '#C62828', '#967000', '#FFFFFF', '9999px', '.status-success', '.status-error', '.status-pending'):
+            self.assertIn(token, sb_css)
+
+        ns_js = (ROOT / 'assets' / 'js' / 'ngis-status.js').read_text(encoding='utf-8')
+        for token in ('submitted_awaiting_review: "pending"', 'needs_correction: "pending"', 'unpublished: "pending"', 'graded: "success"', 'missing: "error"', 'overdue: "error"', 'normalizeDom'):
+            self.assertIn(token, ns_js)
+
+        layout_js = (ROOT / 'assets' / 'js' / 'layout.js').read_text(encoding='utf-8')
+        self.assertIn('assets/css/status-badges.css', layout_js)
+        self.assertIn('window.NGIS_STATUS.normalizeDom', layout_js)
+
+        agents = (ROOT / 'AGENTS.md').read_text(encoding='utf-8')
+        self.assertIn('Status Badge Design & Semantic Color Standard', agents)
+        self.assertIn('#967000', agents)
+        self.assertIn('#C62828', agents)
 
 
 if __name__ == '__main__':

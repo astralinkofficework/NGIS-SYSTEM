@@ -128,15 +128,79 @@
     return { title: title, subtitle: subtitle, icon: icon };
   }
 
-  function hasVisiblePageH1(main) {
+  function hasStandardPageHeader(main) {
+    var titles = main.querySelectorAll(".tp-page-header:not(.tp-page-header--auto):not(.tp-page-header--injected) .tp-page-title, .exw-head .exw-page-title");
+    for (var i = 0; i < titles.length; i++) {
+      var t = titles[i];
+      if (t.offsetParent !== null || (t.textContent && t.textContent.trim().length > 0)) return true;
+    }
+    return false;
+  }
+
+  function findLegacyVisibleH1(main) {
     var h1s = main.querySelectorAll("h1");
     for (var i = 0; i < h1s.length; i++) {
       var h = h1s[i];
-      if (h.closest && h.closest(".tp-page-header--auto, .tp-page-header--injected")) continue;
-      if (h.closest && h.closest('#artReader, [hidden], [style*="display:none"], [style*="display: none"]')) continue;
-      if (h.offsetParent !== null || (h.textContent && h.textContent.trim().length > 0)) return true;
+      if (h.closest && h.closest('.tp-page-header, .exw-head, #artReader, #ldContent, #ldError, #mobileMainAppbar, header.lg\\:hidden, header[class*="lg:hidden"], [hidden]')) continue;
+      if (h.closest && h.closest('[style*="display:none"], [style*="display: none"]')) continue;
+      if (h.offsetParent !== null) return h;
     }
-    return false;
+    return null;
+  }
+
+  function normalizeExistingHeaders(main) {
+    var icons = main.querySelectorAll(".tp-page-header .tp-title-icon, .exw-head .tp-title-icon");
+    for (var i = 0; i < icons.length; i++) {
+      if (!icons[i].getAttribute("data-icon-size")) {
+        icons[i].setAttribute("data-icon-size", "24");
+      }
+      icons[i].setAttribute("aria-hidden", "true");
+    }
+  }
+
+  function normalizeLegacyHeader(main, h1) {
+    var meta = resolveAutoHeaderMeta();
+    var block = (h1.parentElement && h1.parentElement !== main && !h1.parentElement.classList.contains("page"))
+      ? h1.parentElement
+      : h1;
+
+    var iconEl = h1.querySelector("[data-ngis-icon], svg") || (block !== h1 ? block.querySelector("[data-ngis-icon]") : null);
+    var iconName = (iconEl && iconEl.getAttribute && iconEl.getAttribute("data-ngis-icon")) || meta.icon || "grid";
+
+    var subEl = null;
+    if (h1.nextElementSibling && h1.nextElementSibling.tagName === "P") {
+      subEl = h1.nextElementSibling;
+    } else if (block !== h1 && block.nextElementSibling && block.nextElementSibling.tagName === "P") {
+      subEl = block.nextElementSibling;
+    }
+
+    var textClone = h1.cloneNode(true);
+    var inlineIcons = textClone.querySelectorAll("[data-ngis-icon], svg, i");
+    for (var k = 0; k < inlineIcons.length; k++) inlineIcons[k].remove();
+    var titleText = (textClone.textContent || "").replace(/\s+/g, " ").trim() || meta.title;
+    var subText = subEl ? (subEl.textContent || "").replace(/\s+/g, " ").trim() : meta.subtitle;
+
+    var wrap = document.createElement("div");
+    wrap.className = "tp-page-header tp-page-header--normalized no-print";
+    wrap.innerHTML =
+      '<div class="tp-page-heading">' +
+        '<div class="tp-title-row">' +
+          '<span class="tp-title-icon" data-ngis-icon="' + iconName + '" data-icon-size="24" aria-hidden="true"></span>' +
+          '<h1 class="tp-page-title"></h1>' +
+        '</div>' +
+        (subText ? '<p class="tp-page-subtitle"></p>' : '') +
+      '</div>';
+
+    wrap.querySelector(".tp-page-title").textContent = titleText;
+    if (subText) wrap.querySelector(".tp-page-subtitle").textContent = subText;
+
+    if (subEl && subEl.parentNode) subEl.remove();
+    if (block !== h1 && block.children.length <= 2 && !block.querySelector(".tp-page-actions, button, select, input")) {
+      block.parentNode.replaceChild(wrap, block);
+    } else {
+      h1.parentNode.replaceChild(wrap, h1);
+    }
+    return wrap;
   }
 
   function ensureTeacherPageHeader(root) {
@@ -148,7 +212,18 @@
     var main = root || document.querySelector(".shell > .main, .shell > main, main.main, main#main, main");
     if (!main) return;
 
-    if (hasVisiblePageH1(main)) return;
+    normalizeExistingHeaders(main);
+
+    if (hasStandardPageHeader(main)) return;
+
+    var legacyH1 = findLegacyVisibleH1(main);
+    if (legacyH1) {
+      var normalizedWrap = normalizeLegacyHeader(main, legacyH1);
+      if (window.NGIS && typeof window.NGIS.hydrate === "function") {
+        window.NGIS.hydrate(normalizedWrap);
+      }
+      return;
+    }
 
     var oldAuto = main.querySelector(".tp-page-header--injected");
     if (oldAuto) oldAuto.remove();

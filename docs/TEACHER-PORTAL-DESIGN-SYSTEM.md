@@ -51,9 +51,12 @@ Every Teacher Portal page renders inside `.tp-workspace` (or `.main > .page` / `
 
 Rules:
 - Background remains the neutral `#F7F9F7` page canvas (NO green `.hero-body` banner inside Teacher Portal).
+- **Mandatory Flex Vertical Alignment (`align-items: center`)**:
+  - `.tp-title-row` uses `display: flex; align-items: center; gap: 10px;` with `.tp-title-icon` (`24×24px`, `display: inline-flex; align-items: center; justify-content: center; margin: 0; padding: 0; transform: none;`) and `.tp-page-title` (`margin: 0 !important; padding: 0 !important; font-size: 26px` desktop/tablet, `22px` mobile `<= 640px`, `line-height: 1.25`, `font-weight: 500`). Never allow inherited `h1` bottom margins or vertical-align offsets inside `.tp-title-row`.
+  - `.tp-page-header` / `.exw-head` uses `align-items: center` at `>= 768px` so `.tp-page-actions` vertically aligns with `.tp-page-heading`.
 - Exactly **one** `1px solid #E1E9E3` horizontal divider underneath the title section (`border-bottom` on `.tp-page-header`). Never add a second `<hr>` or double border.
 - Detail subpages (e.g. `teacher-student-profile.html`) include `.tp-breadcrumb` above `.tp-title-row` and keep a single Back `.tp-btn-secondary` in `.tp-page-actions`.
-- Shared pages accessed with `portal=teacher` that do not render a visible `<h1>` receive `.tp-page-header--injected` automatically via `window.NGISTeacherPortal.sync()`.
+- Shared pages accessed with `portal=teacher` that lack `.tp-page-header` automatically receive normalization or `.tp-page-header--injected` via `window.NGISTeacherPortal.sync()`.
 
 ---
 

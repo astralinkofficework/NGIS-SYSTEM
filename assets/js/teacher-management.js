@@ -84,13 +84,13 @@
       var rowsHtml = filtered.map(function (item) {
         var statusBadge = '';
         if (item.status === 'pending') {
-          statusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-[#FEF0E3] text-[#B45309] border border-[#FAD1A5]">Pending Review</span>';
+          statusBadge = '<span class="status-badge status-pending">Pending Review</span>';
         } else if (item.status === 'approved') {
-          statusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-[#E8F3ED] text-[#176B45] border border-[#C8E3D3]">Approved</span>';
+          statusBadge = '<span class="status-badge status-success">Approved</span>';
         } else if (item.status === 'rejected') {
-          statusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-[#FDECEC] text-[#B02A37] border border-[#F5C2C7]">Rejected</span>';
+          statusBadge = '<span class="status-badge status-error">Rejected</span>';
         } else {
-          statusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200">Needs Correction</span>';
+          statusBadge = '<span class="status-badge status-pending">Needs Correction</span>';
         }
 
         return '<tr class="border-b border-slate-100  transition-colors">' +
@@ -796,11 +796,11 @@
       var rowsHtml = filtered.map(function (r) {
         var statusBadge = '';
         if (r.status === 'resolved') {
-          statusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-[#E8F3ED] text-[#176B45] border border-[#C8E3D3]">Resolved</span>';
+          statusBadge = '<span class="status-badge status-success">Resolved</span>';
         } else if (r.status === 'hearing_scheduled') {
-          statusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200">Hearing Scheduled</span>';
+          statusBadge = '<span class="status-badge status-pending">Hearing Scheduled</span>';
         } else {
-          statusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-[#FEF0E3] text-[#B45309] border border-[#FAD1A5]">Under Review</span>';
+          statusBadge = '<span class="status-badge status-pending">Under Review</span>';
         }
 
         return '<tr class="border-b border-slate-100  transition-colors">' +

@@ -624,12 +624,12 @@
       drawerEl.setAttribute('role', 'dialog');
 
       var statusBadges = {
-        submitted: '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">Submitted</span>',
-        under_review: '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200">Under Review</span>',
-        accepted: '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Accepted</span>',
-        in_progress: '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">In Progress</span>',
-        completed: '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-800 border border-emerald-300">Completed &amp; Published</span>',
-        declined: '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-red-50 text-red-700 border border-red-200">Declined</span>'
+        submitted: '<span class="status-badge status-pending">Submitted</span>',
+        under_review: '<span class="status-badge status-pending">Under Review</span>',
+        accepted: '<span class="status-badge status-success">Accepted</span>',
+        in_progress: '<span class="status-badge status-pending">In Progress</span>',
+        completed: '<span class="status-badge status-success">Completed &amp; Published</span>',
+        declined: '<span class="status-badge status-error">Declined</span>'
       };
 
       var timelineItems = (req.timeline || []).map(function (item) {

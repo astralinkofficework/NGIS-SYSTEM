@@ -336,45 +336,62 @@
     });
   }
 
-  /* ── 8. Semantic Badge Builder (Rule 9: Green, Amber, Red, Blue, Neutral) ── */
+  /* ── 8. Semantic Badge Builder (Centralized 3-Color Solid Pill Standard) ── */
   var VALID_STATUSES = {
-    success: "badge-success",
-    active: "badge-success",
-    completed: "badge-success",
-    published: "badge-success",
-    approved: "badge-success",
-    warning: "badge-warning",
-    pending: "badge-warning",
-    review: "badge-warning",
-    draft: "badge-warning",
-    "on-hold": "badge-warning",
-    danger: "badge-danger",
-    failed: "badge-danger",
-    urgent: "badge-danger",
-    overdue: "badge-danger",
-    expired: "badge-danger",
-    inactive: "badge-danger",
-    rejected: "badge-danger",
-    info: "badge-info",
-    new: "badge-info",
-    scheduled: "badge-info",
-    neutral: "badge-neutral",
-    archived: "badge-neutral",
-    default: "badge-neutral"
+    success: "status-success",
+    active: "status-success",
+    graded: "status-success",
+    completed: "status-success",
+    published: "status-success",
+    approved: "status-success",
+    successful: "status-success",
+    verified: "status-success",
+    resolved: "status-success",
+    paid: "status-success",
+    warning: "status-pending",
+    pending: "status-pending",
+    submitted: "status-pending",
+    "awaiting-evaluation": "status-pending",
+    "pending-approval": "status-pending",
+    "under-review": "status-pending",
+    "in-progress": "status-pending",
+    "needs-correction": "status-pending",
+    late: "status-pending",
+    unpublished: "status-pending",
+    review: "status-pending",
+    draft: "status-pending",
+    "on-hold": "status-pending",
+    info: "status-pending",
+    "new": "status-pending",
+    scheduled: "status-pending",
+    danger: "status-error",
+    error: "status-error",
+    missing: "status-error",
+    failed: "status-error",
+    urgent: "status-error",
+    overdue: "status-error",
+    cancelled: "status-error",
+    canceled: "status-error",
+    expired: "status-error",
+    unsuccessful: "status-error",
+    rejected: "status-error",
+    neutral: "status-neutral",
+    archived: "status-neutral",
+    "default": "status-neutral"
   };
 
   function Badge(opts) {
     var o = opts || {};
-    var rawStatus = String(o.status || "neutral").toLowerCase();
-    var statusClass = VALID_STATUSES[rawStatus] || "badge-neutral";
-    var iconHtml = "";
-    if (o.icon) {
-      iconHtml = o.icon.indexOf("ph") === 0
-        ? '<i class="ph ' + esc(o.icon) + '" aria-hidden="true"></i> '
-        : '<span class="material-symbols-outlined" style="font-size:14px" aria-hidden="true">' + esc(o.icon) + "</span> ";
+    var rawStatus = String(o.status || o.label || "neutral").toLowerCase().trim();
+    if (window.NGIS_STATUS && typeof window.NGIS_STATUS.render === "function") {
+      return window.NGIS_STATUS.render(rawStatus, {
+        customLabel: o.label || undefined,
+        extraClass: o.className || ""
+      });
     }
-    return '<span class="badge ' + statusClass + (o.className ? " " + esc(o.className) : "") + '">' +
-      iconHtml + esc(o.label || "") + "</span>";
+    var statusClass = VALID_STATUSES[rawStatus] || "status-neutral";
+    return '<span class="status-badge ' + statusClass + (o.className ? " " + esc(o.className) : "") + '">' +
+      esc(o.label || "") + "</span>";
   }
 
   /* ── 9. Button Loading Controller & 6-State Manager (Rule 11) ── */
