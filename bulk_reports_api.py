@@ -485,7 +485,8 @@ def _process_bulk_batch(batch_id: str) -> None:
                             raise ValueError("Suspicious compression ratio detected (possible ZIP decompression bomb).")
 
                         orig_name = os.path.basename(info.filename.replace("\\", "/"))
-                        out_name = f"{uuid.uuid4().hex[:8]}_{re.sub(r'[^a-zA-Z0-9_.\-]', '_', orig_name)}"
+                        safe_stem = re.sub(r"[^a-zA-Z0-9_.\-]", "_", orig_name)
+                        out_name = f"{uuid.uuid4().hex[:8]}_{safe_stem}"
                         out_path = temp_dir / out_name
 
                         extracted_bytes = 0
@@ -898,7 +899,8 @@ def bulk_upload_start():
                 return jsonify({"error": {"code": "EMPTY_FOLDER", "message": "No valid files were found in the selected folder."}}), 400
             for idx, f in enumerate(filtered_files, start=1):
                 orig_name = os.path.basename(f.filename.replace("\\", "/"))
-                safe_name = f"{uuid.uuid4().hex[:8]}_{re.sub(r'[^a-zA-Z0-9_.\-]', '_', orig_name)}"
+                safe_stem = re.sub(r"[^a-zA-Z0-9_.\-]", "_", orig_name)
+                safe_name = f"{uuid.uuid4().hex[:8]}_{safe_stem}"
                 dst_path = batch_dir / safe_name
                 f.save(str(dst_path))
                 raw_files.append({
@@ -1106,7 +1108,8 @@ def bulk_replace_item(batch_id: str, item_id: str):
                 os.remove(old_path)
             except Exception:
                 pass
-        safe_name = f"{uuid.uuid4().hex[:8]}_{re.sub(r'[^a-zA-Z0-9_.\-]', '_', orig_name)}"
+        safe_stem = re.sub(r"[^a-zA-Z0-9_.\-]", "_", orig_name)
+        safe_name = f"{uuid.uuid4().hex[:8]}_{safe_stem}"
         new_path = Path(cur["tempDir"]) / safe_name
         new_path.write_bytes(file_bytes)
         item.update({

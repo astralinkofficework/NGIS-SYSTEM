@@ -298,9 +298,14 @@ small { font-size:13px; }
 }
 
 /* ── App shell ───────────────────────────────────────────────── */
+/* Global Full-Viewport Layout Standard (AGENTS.md): min-height is pinned on
+   body ONLY. body is a flex column so .shell fills exactly the space below
+   preceding chrome (topbar/hero strip) without re-declaring 100vh — the old
+   nested min-height stacked a 73px dead-scroll gap onto every page. */
+body { min-height: 100vh; display: flex; flex-direction: column; }
 body.ngis-layout-ready { max-width: 100%; overflow-x: clip; }
-.shell { display:flex; width:100%; max-width:100%; min-width:0; min-height:100vh; flex:1 1 auto; }
-.shell > .main { min-width:0; max-width:100%; }
+.shell { display:flex; width:100%; max-width:100%; min-width:0; flex:1 1 auto; }
+.shell > .main { min-width:0; max-width:100%; flex:1 1 auto; }
 
 /* ── Sidebar (Institutional Blue / Navy Color Foundation) ────── */
 .sidebar {
@@ -2056,7 +2061,10 @@ table.tbl { width:100%; min-width:680px; border-collapse:collapse; }
   .g-3 { grid-template-columns:repeat(2,1fr); }
 }
 @media (max-width:768px) {
-  .page { padding:16px 16px calc(96px + env(safe-area-inset-bottom, 0px)); }
+  /* Bottom-dock clearance is owned solely by body (bottom-nav.css, AGENTS.md
+     Global Full-Viewport Layout Standard rule 1) — containers add content
+     padding only, never their own dock reservation. */
+  .page { padding:16px 16px 16px; }
   .g-2,.g-3,.g-4 { grid-template-columns:1fr; }
   .span-2,.span-3 { grid-column:auto; }
   .search { width:auto; flex:1; max-width:none; }
@@ -2773,7 +2781,7 @@ table.tbl { width:100%; min-width:680px; border-collapse:collapse; }
     bottom: calc(env(safe-area-inset-bottom, 0px) + 6px) !important;
     width: min(416px, calc(100% - 20px)) !important; max-width: 416px !important; z-index: 80 !important;
   }
-  .page { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important; }
+  /* Dock clearance lives ONLY on body (bottom-nav.css) — no container-level reservation. */
 }
 
 

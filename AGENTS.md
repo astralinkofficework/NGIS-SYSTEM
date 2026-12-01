@@ -164,6 +164,27 @@ To integrate seamlessly with `assets/js/layout.js`, always include:
 6. **Queue tabs stay three equal-width buttons** (`.ngis-segmented`) with live counts; the upload/editing panel stays hidden until manual selection (Teacher Portal rule 9). Page title, divider, typography, semantic colors, and numbered pagination are untouched by compaction.
 7. **Reference implementation**: `teacher-reports.html` (compact MVP). Measure before/after with a Playwright probe (`kpiH ≈ 80`, header `44`, row `52`); reference runs live in `tests/rw_compact_default.png` / `tests/rw_compact_panel.png`.
 
+## Bulk Report Upload Wizard (`teacher-reports.html`)
+> **PERMANENT RULE**: Bulk academic report uploads MUST follow the three-step wizard (`assets/js/bulk-reports-wizard.js` + `bulk_reports_api.py`): **1 Upload → 2 Match Students → 3 Review**. Read these rules before touching any upload code.
+
+1. **Entry point**: the wizard opens ONLY via the "Bulk Upload Reports" button in the Official Academic Reports title section (approved green primary button + thin outlined folder-upload SVG). Never auto-open; the individual (per-student) upload panel MUST remain available.
+2. **Matching order**: exact student ID → exact full name → unique normalized name → suggested partial match. Partial/ambiguous matches require manual confirmation — never auto-assign a report when multiple students share similar names, and only match students within the teacher's authorized class/campus/department scope.
+3. **Never silently overwrite**: existing reports for the same student/term/department surface Keep Existing / Replace (when authorized) / Skip options; published reports follow the correction & approval workflow. Multiple files mapped to one student/slot must be resolved before submission.
+4. **Real progress only**: progress indicators reflect actual backend processing (extract → validate → match → verify). Never simulate percentages or fake completion.
+5. **Submission**: reports enter the existing Principal approval workflow; never publish directly to students. Unresolved files may be explicitly excluded instead of blocking the batch; failed files retry without re-uploading successes.
+6. **Security (backend-enforced)**: ZIP path traversal, decompression bombs, disguised file types, file count/size caps, unauthorized student assignments, duplicate submissions, and cross-campus access are all rejected server-side; temporary extractions are cleaned up and every upload/match/submit step is audited.
+7. **Undo**: reuse the shared 5-second `NGISUndo` toast; only offer Undo when the backend can safely reverse the submission.
+
+## Teacher Examination Calendar (Shared Architecture)
+> **PERMANENT RULE**: `teacher-exams.html` and `student-exams.html` share ONE calendar architecture (`assets/js/ngis-exam-calendar.js` + `assets/css/exam-calendar.css`). Never introduce a second, independent examination calendar design.
+
+1. Teacher page = Teacher Portal title section (thin outlined calendar icon, `Create Notice` button, straight divider) + compact search/filter toolbar + shared month navigation/12-month strip + date-by-date schedule. Do not reintroduce exam record tables, oversized stat cards, or duplicate filters.
+2. On-demand editor: no editor opens on page load; the calendar occupies 100% width. `Create Notice` / date add / card click slide the editor panel in from the right (~250ms) and the calendar resizes; closing restores full width. Mobile uses a full-screen editor with a working Back button that preserves month, filters, and scroll position.
+3. Statuses use the approved 3-color semantic badge system (green `#176B45` success, red `#C62828` error, yellow `#967000` pending). Never invent new status colors.
+4. Workflow: teacher creates → draft → submit for approval → Principal reviews → approved & published (appears in the relevant Student Calendar). Teachers never bypass Principal approval; both calendars read the same backend records — no duplicate exam data.
+5. Scheduling conflicts (missing fields, invalid times, room/class/teacher conflicts, unauthorized assignments) are validated on the backend, not only in JavaScript; failures preserve entered data and show actionable errors.
+6. Reversible operations use the shared `NGISUndo` toast only when the backend can genuinely reverse them.
+
 ## Global Full-Viewport Layout Standard (No Bottom Gaps)
 > **PERMANENT RULE**: Every page must use the full available viewport with no artificial height, no dead reserved space, and no unnecessary scrollbars. All pages inherit the SAME shared responsive layout architecture — never patch layout per page.
 
@@ -174,6 +195,7 @@ To integrate seamlessly with `assets/js/layout.js`, always include:
 5. **Closing an on-demand sidebar/editor/panel must restore the full available content width** (flex layout returns to `flex-1`; no reserved blank column).
 6. **No unnecessary scrollbars**: page-level horizontal scroll is forbidden (`overflow-x: clip/hidden` at shell level); wide tables scroll only inside `.tp-table-scroll` / `.overflow-x-auto` containers.
 7. **When adding a new page**: copy the workspace pattern from an existing portal page (`tp-workspace` for Teacher, `.page` for Admin) and add NO layout CSS of your own. Verify with `tests/probe_layout_viewport.py` (loads every page at desktop + mobile widths and asserts no excess bottom whitespace, no horizontal overflow).
+8. **Architecture (enforced 2026-12)**: `body` is the single flex column (`min-height: 100vh` pinned on body ONLY in `app.css`); `.shell` fills the space below preceding chrome with `flex: 1 1 auto` — it must NEVER re-declare `min-height: 100vh` (the old nested 100vh stacked a ~73px dead-scroll gap onto every page). The legacy stacked dock reservations (`96px/88px/84px` container paddings in teacher-portal/workspace/announcements/notebook/profile/exams/lost-found/reports CSS, `.main` 94px paddings) are removed; `bottom-nav.css` body-level clearance is the only dock reservation. `#ks-root` reserves actionbar clearance ONLY when the fixed mobile actionbar is actually rendered (`#ks-root.ks-has-actionbar`, set by `khmer-suite-ui.js`). Known accepted remainder: pages hosting the khmer-suite fixed actionbar + `ux-demo.html` may show residual probe gaps; treat new regressions as violations.
 
 ## Undo Notification System (Reversible Academic Actions)
 > **PERMANENT RULE**: All completed reversible academic actions (grade saves, report publishing, work uploads) use the shared Undo notification system — `assets/js/undo-toast.js` + `assets/css/undo-toast.css` (`window.NGISUndo.begin({ title, description, durationMs, onUndo, onExpire })`). Do NOT create per-page toast variants or duplicate countdown logic.

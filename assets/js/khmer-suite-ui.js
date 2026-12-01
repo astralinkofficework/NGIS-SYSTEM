@@ -1597,6 +1597,7 @@
       moveBarHtml +
       mobileActionHtml +
     '</div>';
+    try { var _ksr = document.getElementById('ks-root'); if (_ksr) _ksr.classList.add('ks-has-actionbar'); } catch (e) {}
   }
 
 
