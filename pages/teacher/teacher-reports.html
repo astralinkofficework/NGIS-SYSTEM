@@ -70,15 +70,25 @@ tailwind.config = {
 
     /* Upload & Responsive Motion Animations */
 
-  /* ── On-Demand Transcript Panel (250ms slide-in; full-screen on mobile) ── */
+  /* ── On-Demand Transcript Panel (250ms slide-in, 200ms slide-out;
+        full-screen on mobile with scroll-lock + hidden bottom nav) ── */
   #transcriptPanel { transition: opacity 250ms ease, transform 250ms ease; }
+  #transcriptPanel.panel-closing { transition-duration: 200ms; }
   #transcriptPanel.panel-hidden-init { opacity: 0; transform: translateX(24px); }
   #transcriptPanel.panel-open { display: flex; }
   @media (max-width: 1023px) {
     #transcriptPanel.panel-open {
       position: fixed; inset: 0; z-index: 70;
-      width: 100% !important; max-width: none !important;
+      width: 100% !important; max-width: none !important; height: 100dvh;
       border-radius: 0; border-left: none; border-right: none;
+    }
+    /* Lock background scrolling and hide the bottom navigation (both the
+       legacy bar and the chip dock) while the panel is active. */
+    body.tp-panel-open { overflow: hidden !important; }
+    body.tp-panel-open #mobBottomNav,
+    body.tp-panel-open #ngisChipDock { display: none !important; }
+    #transcriptPanel.panel-open #transcriptPanelBody {
+      padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));
     }
   }
   .panel-back-btn { display: none !important; }
@@ -91,10 +101,6 @@ tailwind.config = {
     tr.row-removing { transition: none !important; }
   }
   /* Panel-open state keeps a hook on the layout for column adaptation */
-  @media (max-width: 1023px) {
-    /* Clear the mobile bottom nav so footer actions stay reachable */
-    #transcriptPanel.panel-open #transcriptPanelBody { padding-bottom: 92px; }
-  }
   /* Row removal transition when a report leaves the pending pool */
   tr.row-removing { transition: opacity 280ms ease, transform 280ms ease; opacity: 0; transform: translateX(12px); }
 
@@ -120,6 +126,35 @@ tailwind.config = {
   }
   .animate-dropzone-pop {
     animation: dropzonePop 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  /* ── Upload state machine: dropzone collapses (250ms) when a valid file is
+       staged; the compact file card fades in (200ms) in its place. ── */
+  #panelDropzone { overflow: hidden; }
+  #panelDropzone.dz-collapsing {
+    transition: opacity 250ms ease, max-height 250ms ease,
+                padding 250ms ease, margin 250ms ease, border-width 250ms ease;
+    max-height: 0 !important; opacity: 0;
+    padding-top: 0; padding-bottom: 0; margin-top: 0; border-width: 0;
+  }
+  #panelDropzone.dz-restoring {
+    transition: opacity 250ms ease, max-height 250ms ease,
+                padding 250ms ease, margin 250ms ease, border-width 250ms ease;
+  }
+  #panelStagedFile { overflow: hidden; }
+  #panelStagedFile.filecard-closing {
+    transition: opacity 200ms ease, max-height 200ms ease,
+                padding 200ms ease, margin 200ms ease;
+    max-height: 0 !important; opacity: 0; padding-top: 0; padding-bottom: 0; margin-top: 0;
+  }
+  @keyframes fileCardIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  .animate-filecard-in { animation: fileCardIn 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  @media (prefers-reduced-motion: reduce) {
+    #panelDropzone, #panelStagedFile { transition: none !important; }
+    .animate-filecard-in { animation: none !important; }
   }
 
   @keyframes rowHighlight {
@@ -519,10 +554,10 @@ try {
       <!-- Report Status Tabs + In-Card Search (canonical .ngis-segmented, AGENTS.md Rule 8) -->
       <div class="px-4 pt-4 pb-3 border-b border-slate-100 no-print">
         <div class="ngis-segmented" id="reportTabs" role="tablist" aria-label="Filter reports by status">
-          <button type="button" role="tab" id="tabAll" aria-selected="false" aria-controls="reports-table" onclick="onReportTabChange('all')">
+          <button type="button" role="tab" id="tabAll" class="active" aria-selected="true" aria-controls="reports-table" onclick="onReportTabChange('all')">
             <span>All</span><span class="tab-count" id="tabCountAll">(—)</span>
           </button>
-          <button type="button" role="tab" id="tabToUpload" class="active" aria-selected="true" aria-controls="reports-table" onclick="onReportTabChange('upload')">
+          <button type="button" role="tab" id="tabToUpload" aria-selected="false" aria-controls="reports-table" onclick="onReportTabChange('upload')">
             <span>To Upload</span><span class="tab-count" id="tabCountUpload">(—)</span>
           </button>
           <button type="button" role="tab" id="tabSubmitted" aria-selected="false" aria-controls="reports-table" onclick="onReportTabChange('submitted')">
@@ -649,33 +684,44 @@ try {
         <!-- Drag & Drop Upload Dropzone (approved screenshot design) -->
         <div id="panelDropzone" class="mt-3.5 p-5 text-center cursor-pointer"
              onclick="document.getElementById('panelFileInput').click()"
-             role="button" tabindex="0" aria-label="Upload transcript document: PDF or PNG"
+             role="button" tabindex="0" aria-label="Upload transcript document: PDF, PNG, JPG or WEBP"
              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('panelFileInput').click();}">
           <input type="file" id="panelFileInput" class="hidden" accept=".pdf,image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" onchange="window.onPanelFileSelected(this)">
           <div class="w-11 h-11 mx-auto rounded-full bg-[#E8F3ED] flex items-center justify-center text-[#176B45]">
             <span data-ngis-icon="upload" data-icon-size="20" aria-hidden="true"></span>
           </div>
           <div class="text-sm font-medium text-[#29352E] mt-2.5">Upload transcript</div>
-          <div class="text-xs text-slate-500 mt-1">PDF or PNG</div>
+          <div class="text-xs text-slate-500 mt-1">PDF, PNG, JPG or WEBP</div>
           <button type="button" tabindex="-1" class="mt-3 px-4 py-1.5 text-xs font-medium rounded-lg bg-white border border-[#E1E9E3] text-[#29352E] transition active:scale-95">
             Browse files
           </button>
           <p class="text-[10px] text-slate-400 mt-2.5">Drag and drop supported &bull; up to 15&nbsp;MB</p>
         </div>
 
-        <!-- Staged Local File Card (file chosen but not yet uploaded) -->
-        <div id="panelStagedFile" class="hidden mt-3.5 p-3 bg-[#F2F7F4] border border-[#176B45]/25 rounded-xl animate-dropzone-pop">
+        <!-- Staged Local File Card (valid file chosen — replaces the dropzone) -->
+        <div id="panelStagedFile" class="hidden mt-3.5 p-3 bg-[#F2F7F4] border border-[#176B45]/25 rounded-xl">
           <div class="flex items-center gap-2.5 min-w-0">
             <div class="w-9 h-9 rounded-lg bg-white border border-[#E1E9E3] flex items-center justify-center text-[#176B45] flex-shrink-0">
               <span data-ngis-icon="documents" data-icon-size="18" aria-hidden="true"></span>
             </div>
             <div class="min-w-0 flex-1">
-              <div class="text-xs font-medium text-slate-900 truncate" id="panelStagedFileName">—</div>
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="text-xs font-medium text-slate-900 truncate" id="panelStagedFileName">—</div>
+                <span id="panelStagedStatus" class="status-badge status-pending flex-shrink-0" style="min-height:20px;padding:2px 9px;font-size:10.5px">Ready to Submit</span>
+              </div>
               <div class="text-[11px] text-slate-500 mt-0.5" id="panelStagedFileSize">—</div>
             </div>
-            <button type="button" onclick="window.clearPanelStagedFile(event)" class="p-1.5 rounded-lg text-slate-400 hover:text-[#C62828] transition" aria-label="Remove draft document">
-              <span data-ngis-icon="close" data-icon-size="16" aria-hidden="true"></span>
-            </button>
+            <div class="flex items-center gap-1 flex-shrink-0">
+              <button type="button" onclick="window.previewStagedFile(event)" class="p-1.5 rounded-lg text-slate-500 hover:text-[#176B45] transition" aria-label="Preview selected file" title="Preview">
+                <span data-ngis-icon="view" data-icon-size="16" aria-hidden="true"></span>
+              </button>
+              <button type="button" onclick="window.replacePanelStagedFile(event)" class="p-1.5 rounded-lg text-slate-500 hover:text-[#176B45] transition" aria-label="Replace selected file" title="Replace">
+                <span data-ngis-icon="upload" data-icon-size="16" aria-hidden="true"></span>
+              </button>
+              <button type="button" onclick="window.clearPanelStagedFile(event)" class="p-1.5 rounded-lg text-slate-400 hover:text-[#C62828] transition" aria-label="Remove selected file" title="Remove">
+                <span data-ngis-icon="close" data-icon-size="16" aria-hidden="true"></span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -694,12 +740,12 @@ try {
         </div>
 
         <!-- Footer Actions -->
-        <div class="mt-auto pt-4 border-t border-[#E1E9E3] mt-4 grid grid-cols-1 gap-2.5">
-          <button type="button" id="panelSubmitBtn" onclick="window.submitReportForApproval()" class="w-full py-2.5 rounded-xl text-xs font-medium text-white bg-[#176B45] hover:bg-[#155C3B] active:bg-[#114D33] transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+        <div class="pt-4 border-t border-[#E1E9E3] mt-4 grid grid-cols-1 gap-2.5">
+          <button type="button" id="panelSubmitBtn" disabled onclick="window.submitReportForApproval()" class="w-full py-2.5 rounded-xl text-xs font-medium text-white bg-[#176B45] hover:bg-[#155C3B] active:bg-[#114D33] transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2">
             <span data-ngis-icon="check" data-icon-size="15" aria-hidden="true"></span>
             <span id="panelSubmitText">Submit for Approval</span>
           </button>
-          <button type="button" id="panelDraftBtn" onclick="window.saveReportDraft()" class="w-full py-2.5 rounded-xl text-xs font-medium text-[#29352E] bg-white border border-[#E1E9E3] hover:bg-[#F7F9F7] active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+          <button type="button" id="panelDraftBtn" disabled onclick="window.saveReportDraft()" class="w-full py-2.5 rounded-xl text-xs font-medium text-[#29352E] bg-white border border-[#E1E9E3] hover:bg-[#F7F9F7] active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2">
             <span data-ngis-icon="save" data-icon-size="15" aria-hidden="true"></span>
             <span id="panelDraftText">Save as Draft</span>
           </button>
@@ -927,7 +973,7 @@ window.HERO_CONFIG = {
   const REPORTS_PER_PAGE = 8;
   let selectedReportStudentId = null;
   let reportsPaginator = null;
-  let reportTab = 'upload'; // 'all' | 'upload' | 'submitted' — To Upload is default (AGENTS.md Rule 8)
+  let reportTab = 'all'; // 'all' | 'upload' | 'submitted' — All is default on every fresh page entry
   let searchQuery = '';
   let serverTranscripts = [];
   let panelStagedFile = null;        // File chosen but not yet uploaded
@@ -995,6 +1041,8 @@ window.HERO_CONFIG = {
     renderTable();
   };
 
+  let mobileScrollY = 0;
+
   window.closeTranscriptPanel = function(force) {
     if (!force && !guardUnsavedChanges()) return;
     const layout = document.getElementById('reportsMainLayout');
@@ -1004,13 +1052,19 @@ window.HERO_CONFIG = {
       selectedReportStudentId = null;
       return;
     }
-    panel.classList.add('panel-hidden-init');
+    panel.classList.add('panel-closing', 'panel-hidden-init');
     setTimeout(() => {
       panel.classList.add('hidden');
-      panel.classList.remove('panel-open', 'panel-hidden-init', 'flex');
-    }, 220);
+      panel.classList.remove('panel-open', 'panel-hidden-init', 'panel-closing', 'flex');
+    }, 200);
     selectedReportStudentId = null;
     reportsData.forEach(item => { item.selected = false; });
+    // Unlock background scroll and restore the bottom navigation + scroll pos.
+    document.body.classList.remove('tp-panel-open');
+    if (mobileScrollY) {
+      window.scrollTo(0, mobileScrollY);
+      mobileScrollY = 0;
+    }
     renderTable();
   };
 
@@ -1019,11 +1073,15 @@ window.HERO_CONFIG = {
     if (!panel) return;
     const layout = document.getElementById('reportsMainLayout');
     if (layout) layout.classList.add('panel-open-layout');
+    if (window.innerWidth < 1024 && !mobileScrollY) mobileScrollY = window.scrollY;
     panel.classList.remove('hidden');
     panel.classList.add('panel-open', 'panel-hidden-init', 'flex');
     requestAnimationFrame(() => {
       requestAnimationFrame(() => panel.classList.remove('panel-hidden-init'));
     });
+    // Hide the mobile bottom navigation and lock background scrolling while
+    // the full-screen panel is active (restored on close).
+    document.body.classList.add('tp-panel-open');
     if (window.NGIS && typeof window.NGIS.hydrate === 'function') window.NGIS.hydrate(panel);
   };
 
@@ -1068,14 +1126,47 @@ window.HERO_CONFIG = {
     renderPanelDocument();
   }
 
-  // Render the existing server document (if any) + dropzone/staged state.
+  // Render the upload state machine:
+  //   State A (no file)  → dropzone visible, staged card hidden
+  //   State B (file ok)  → dropzone collapses out of layout, file card in
+  // The saved server document card (if any) always stays visible above both.
+  let dropzoneCollapsed = false;
+
+  function collapseDropzone() {
+    const dz = document.getElementById('panelDropzone');
+    if (!dz || dz.classList.contains('hidden') || dropzoneCollapsed) return;
+    dz.style.maxHeight = dz.scrollHeight + 'px';
+    void dz.offsetHeight; // force reflow so the transition starts from full size
+    dz.classList.add('dz-collapsing');
+    dropzoneCollapsed = true;
+    setTimeout(() => {
+      dz.classList.add('hidden');
+      dz.classList.remove('dz-collapsing');
+      dz.style.maxHeight = '';
+    }, 250);
+  }
+
+  function restoreDropzone() {
+    const dz = document.getElementById('panelDropzone');
+    if (!dz || !dropzoneCollapsed) return;
+    dropzoneCollapsed = false;
+    dz.classList.remove('hidden', 'dz-collapsing');
+    dz.classList.add('dz-restoring');
+    dz.style.maxHeight = '0px';
+    dz.style.opacity = '0';
+    void dz.offsetHeight;
+    dz.style.maxHeight = dz.scrollHeight + 'px';
+    dz.style.opacity = '';
+    setTimeout(() => {
+      dz.classList.remove('dz-restoring');
+      dz.style.maxHeight = '';
+    }, 260);
+  }
+
   function renderPanelDocument() {
     const existingWrap = document.getElementById('panelExistingDoc');
-    const dropzone = document.getElementById('panelDropzone');
     const stagedCard = document.getElementById('panelStagedFile');
     const tr = serverTranscripts.find(t => t.studentId === selectedReportStudentId);
-
-    if (stagedCard) stagedCard.classList.add('hidden');
 
     if (tr && existingWrap) {
       existingWrap.classList.remove('hidden');
@@ -1094,15 +1185,39 @@ window.HERO_CONFIG = {
       window.__panelDocId = null;
       window.__panelDocName = null;
     }
-    if (dropzone) dropzone.classList.remove('hidden');
 
     if (panelStagedFile && stagedCard) {
-      stagedCard.classList.remove('hidden');
+      // State B — file card only; the dropzone collapses away entirely.
+      collapseDropzone();
+      stagedCard.classList.remove('hidden', 'filecard-closing');
+      stagedCard.classList.add('animate-filecard-in');
       const n = document.getElementById('panelStagedFileName');
       const s = document.getElementById('panelStagedFileSize');
       if (n) n.textContent = panelStagedFile.name;
-      if (s) s.textContent = formatBytes(panelStagedFile.size);
+      if (s) s.textContent = formatBytes(panelStagedFile.size) + ' · Ready to submit';
+      window.__stagedPreviewUrl = URL.createObjectURL(panelStagedFile);
+    } else {
+      // State A — dropzone visible, no file card.
+      restoreDropzone();
+      if (stagedCard) stagedCard.classList.add('hidden');
+      if (window.__stagedPreviewUrl) {
+        URL.revokeObjectURL(window.__stagedPreviewUrl);
+        window.__stagedPreviewUrl = null;
+      }
     }
+    updatePanelActions();
+  }
+
+  // Submit stays disabled until a valid file is staged or an existing
+  // draft/returned report can be promoted; Draft needs a staged file.
+  function updatePanelActions() {
+    const submitBtn = document.getElementById('panelSubmitBtn');
+    const draftBtn = document.getElementById('panelDraftBtn');
+    const tr = serverTranscripts.find(t => t.studentId === selectedReportStudentId);
+    const wf = tr ? (tr.workflow || '').toLowerCase() : '';
+    const promotable = !panelStagedFile && tr && ['draft', 'needs_revision', 'rejected'].includes(wf);
+    if (submitBtn) submitBtn.disabled = panelBusy || (!panelStagedFile && !promotable);
+    if (draftBtn) draftBtn.disabled = panelBusy || !panelStagedFile;
   }
 
   // ── Staged file selection + drag & drop ──
@@ -1116,7 +1231,7 @@ window.HERO_CONFIG = {
     const ext = (file.name.split('.').pop() || '').toLowerCase();
     if (!ALLOWED_EXT.includes(ext)) {
       showPanelError('File format .' + ext + ' is not allowed. Only PDF and image formats (.png, .jpg, .webp) are accepted.');
-      return;
+      return; // invalid replacement never touches the existing selection
     }
     if (file.size > MAX_FILE_BYTES) {
       showPanelError('File size (' + formatBytes(file.size) + ') exceeds the 15 MB limit. Please choose a smaller file.');
@@ -1129,6 +1244,22 @@ window.HERO_CONFIG = {
     renderPanelDocument();
   }
 
+  // State C — replace: open the file picker directly from the file card.
+  // The current selection stays until the replacement passes validation.
+  window.replacePanelStagedFile = function(e) {
+    if (e) e.stopPropagation();
+    const input = document.getElementById('panelFileInput');
+    if (input) input.click();
+  };
+
+  // Preview the staged (local) file without uploading anything.
+  window.previewStagedFile = function(e) {
+    if (e) e.stopPropagation();
+    if (!panelStagedFile) return;
+    const url = window.__stagedPreviewUrl || URL.createObjectURL(panelStagedFile);
+    window.open(url, '_blank');
+  };
+
   window.stageReplacementFile = function() {
     const input = document.getElementById('panelFileInput');
     if (input) input.click();
@@ -1140,11 +1271,27 @@ window.HERO_CONFIG = {
   };
 
   function clearStagedFileState() {
+    const hadFile = !!panelStagedFile;
     panelStagedFile = null;
     const input = document.getElementById('panelFileInput');
     if (input) input.value = '';
+    if (window.__stagedPreviewUrl) {
+      URL.revokeObjectURL(window.__stagedPreviewUrl);
+      window.__stagedPreviewUrl = null;
+    }
+    if (!hadFile) return;
+    // State D — animate the file card out, then restore the dropzone.
     const stagedCard = document.getElementById('panelStagedFile');
-    if (stagedCard) stagedCard.classList.add('hidden');
+    if (stagedCard && !stagedCard.classList.contains('hidden')) {
+      stagedCard.classList.add('filecard-closing');
+      setTimeout(() => {
+        stagedCard.classList.add('hidden');
+        stagedCard.classList.remove('filecard-closing', 'animate-filecard-in');
+        renderPanelDocument(); // restores the dropzone + footer state
+      }, 200);
+    } else {
+      renderPanelDocument();
+    }
   }
 
   function showPanelError(msg) {
@@ -1218,7 +1365,7 @@ window.HERO_CONFIG = {
     // or explain what is missing.
     if (!panelStagedFile) {
       if (!existing) {
-        showPanelError('Please choose a transcript file (PDF or PNG) before submitting.');
+        showPanelError('Please choose a transcript file (PDF, PNG, JPG or WEBP) before submitting.');
         return;
       }
       const wf = (existing.workflow || '').toLowerCase();
@@ -1275,6 +1422,8 @@ window.HERO_CONFIG = {
       const prevSnapshot = { status: r.status, date: r.date };
 
       setProgress(100, 'Done');
+      // The file is now safely stored server-side — clear the staged state.
+      panelStagedFile = null;
 
       // Refresh statuses from the backend source of truth.
       await loadServerTranscripts();
@@ -1344,20 +1493,26 @@ window.HERO_CONFIG = {
 
     window.closeTranscriptPanel(true);
 
+    // To Upload view: animate the row out of the queue. All view: keep the
+    // row in place and highlight it with its new Pending Approval status.
     const row = document.querySelector('tr[data-student-id="' + studentId + '"]');
-    if (row) {
+    if (row && reportTab === 'upload') {
       row.classList.add('row-removing');
       setTimeout(() => {
         renderTable();
         const freshRow = document.querySelector('tr[data-student-id="' + studentId + '"]');
         if (freshRow) {
-          freshRow.classList.add('animate-row-highlight');
           freshRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          setTimeout(() => freshRow.classList.remove('animate-row-highlight'), 2200);
         }
       }, 300);
     } else {
       renderTable();
+      const freshRow = document.querySelector('tr[data-student-id="' + studentId + '"]');
+      if (freshRow) {
+        freshRow.classList.add('animate-row-highlight');
+        freshRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        setTimeout(() => freshRow.classList.remove('animate-row-highlight'), 2200);
+      }
     }
 
     if (window.toast) window.toast('Report submitted for ' + studentName + '.', 'success');
@@ -1365,7 +1520,7 @@ window.HERO_CONFIG = {
     // §12: Telegram-style Undo — server-validated reversal within the window.
     if (window.NGISUndo && recordId) {
       window.NGISUndo.begin({
-        title: 'Report submitted',
+        title: 'Report submitted for approval',
         description: studentName + ' · Undo to edit again',
         durationMs: 5000,
         onUndo: function() {
@@ -1562,16 +1717,25 @@ window.HERO_CONFIG = {
             : '') +
           '</div>';
 
-        // Actions: view (opens the panel), download when a document exists, print.
-        const actionCol =
-          '<div class="action-group">' +
-          '<button type="button" class="action-icon-btn" onclick="event.stopPropagation(); window.previewReport(\'' + r.id + '\')" aria-label="Open transcript workspace for ' + r.name + '">' +
-          '<span data-ngis-icon="view"></span></button>' +
-          (tr ? '<button type="button" onclick="event.stopPropagation(); window.downloadServerTranscript(\'' + tr.id + '\', \'' + (tr.fileName || 'report.pdf').replace(/'/g, '') + '\')" class="action-icon-btn" aria-label="Download Official Report">' +
-            '<span data-ngis-icon="download"></span></button>' : '') +
-          '<button class="action-icon-btn" type="button" onclick="event.stopPropagation(); window.printSingleReport(\'' + r.id + '\')" aria-label="Print Report">' +
-          '<span data-ngis-icon="print"></span></button>' +
-          '</div>';
+        // Standardized row actions (18px thin outlined SVG icons + tooltips):
+        // Eye = preview (NEVER opens the upload panel), Upload / Replace =
+        // transcript workspace, Download + Print only when a report exists.
+        const stage = stageOf(r);
+        const btn = (icon, label, fn) =>
+          '<button type="button" class="action-icon-btn" title="' + label + '" aria-label="' + label + ' — ' + r.name + '" onclick="event.stopPropagation(); ' + fn + '">' +
+          '<span data-ngis-icon="' + icon + '"></span></button>';
+        const actionParts = [];
+        if (tr) actionParts.push(btn('view', 'Preview report', 'window.previewReport(\'' + r.id + '\')'));
+        if (stage === 'upload') {
+          actionParts.push(btn('upload', tr ? 'Replace transcript' : 'Upload transcript', 'window.selectReportStudent(\'' + r.id + '\')'));
+        } else if (tr) {
+          actionParts.push(btn('upload', 'Replace transcript', 'window.selectReportStudent(\'' + r.id + '\')'));
+        }
+        if (tr) {
+          actionParts.push(btn('download', 'Download report', 'window.downloadServerTranscript(\'' + tr.id + '\', \'' + (tr.fileName || 'report.pdf').replace(/'/g, '') + '\')'));
+          actionParts.push(btn('print', 'Print report', 'window.printSingleReport(\'' + r.id + '\')'));
+        }
+        const actionCol = '<div class="action-group">' + actionParts.join('') + '</div>';
 
         return '<tr onclick="window.selectReportStudent(\'' + r.id + '\')" class="transition-colors cursor-pointer ' + selectedIndicator + '" data-student-id="' + r.id + '">' +
           '<td class="px-4 py-3.5 text-center">' +
@@ -1617,8 +1781,13 @@ window.HERO_CONFIG = {
   // ROW ACTIONS & MISC
   // ═══════════════════════════════════════════════════════════════════
   window.previewReport = function(id) {
-    // Preview modal was replaced by the on-demand panel — same content, richer.
-    window.selectReportStudent(id);
+    // Eye icon = read-only preview in the transcript viewer.
+    // NEVER opens the upload workspace — that is the Upload/Replace action.
+    const r = reportsData.find(item => item.id === id);
+    if (!r) return;
+    const url = '../shared/transcript-viewer.html?name=' + encodeURIComponent(r.name) +
+      '&id=' + encodeURIComponent(r.id) + '&gpa=' + (Number(r.gpa) || 0).toFixed(2);
+    window.open(url, '_blank');
   };
 
   window.closePreviewModal = function() {
