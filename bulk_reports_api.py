@@ -333,12 +333,15 @@ def match_student_filename(filename: str, students: list[dict]) -> dict:
         best_ratio = SequenceMatcher(None, norm_stem, p["norm"]).ratio()
         if p["norm_kh"]:
             best_ratio = max(best_ratio, SequenceMatcher(None, norm_stem, p["norm_kh"]).ratio())
-        # Token-level prefix/similarity check
+        # Token-level prefix/similarity check (exact token equality outranks
+        # prefix matches so "Seng" ranks above "Sen" for a "Seng" filename token)
         for st_tok in stem_tokens:
             if len(st_tok) < 3:
                 continue
             for cand_tok in (p["tokens"] + p["tokens_kh"]):
-                if cand_tok.startswith(st_tok) or st_tok.startswith(cand_tok):
+                if st_tok == cand_tok:
+                    best_ratio = max(best_ratio, 0.9)
+                elif cand_tok.startswith(st_tok) or st_tok.startswith(cand_tok):
                     best_ratio = max(best_ratio, 0.76)
                 else:
                     r = SequenceMatcher(None, st_tok, cand_tok).ratio()
@@ -616,6 +619,9 @@ def _process_bulk_batch(batch_id: str) -> None:
             if b and "validating" not in b["completedStages"]:
                 b["completedStages"].append("validating")
 
+        # Real validated count for the wizard's processing checklist
+        _update_batch(batch_id, validFiles=sum(1 for v in validated if v["valid"]))
+
         # ── Stage 3: Retrieving authorized students & matching ──
         _update_batch(
             batch_id,
@@ -711,6 +717,12 @@ def _process_bulk_batch(batch_id: str) -> None:
             b = BULK_BATCHES.get(batch_id)
             if b and "matching" not in b["completedStages"]:
                 b["completedStages"].append("matching")
+
+        # Real matched count for the wizard's processing checklist
+        _update_batch(
+            batch_id,
+            matchedFiles=sum(1 for it in items if it.get("studentId")),
+        )
 
         # ── Stage 4: Detecting intra-batch duplicates & preparing verification ──
         _update_batch(
@@ -973,6 +985,8 @@ def _serialize_batch_status(b: dict) -> dict:
         "percent": int(b.get("percent") or 0),
         "processedFiles": int(b.get("processedFiles") or 0),
         "totalFiles": int(b.get("totalFiles") or 0),
+        "validFiles": b.get("validFiles"),
+        "matchedFiles": b.get("matchedFiles"),
         "activity": b.get("activity") or "",
         "elapsedMs": elapsed_ms,
         "cancelled": bool(b.get("cancelled")),

@@ -52,6 +52,7 @@ import exam_management_api
 from exam_management_api import exam_bp, init_exam_schema
 from notebook_api import notebook_bp, init_notebook_schema
 from bulk_reports_api import bulk_reports_bp
+from incident_reports_api import incident_bp, init_incident_schema
 
 app = Flask(__name__, static_folder='.', static_url_path='')
 
@@ -59,8 +60,8 @@ app = Flask(__name__, static_folder='.', static_url_path='')
 @app.before_request
 def _block_protected_static_files():
     req_path = urllib.parse.unquote(request.path or '').replace('\\', '/').lower()
-    if '/assets/uploads/transcripts' in req_path or req_path.startswith('/data/transcripts.json') or req_path.startswith('/data/lost_found.json') or '/.data/' in req_path or req_path.startswith('/.data') or '/notebook_storage' in req_path:
-        return jsonify({'error': {'code': 'FORBIDDEN', 'message': 'Direct access to protected academic report or private notebook files is prohibited. Use authenticated document endpoints.'}}), 403
+    if '/assets/uploads/transcripts' in req_path or req_path.startswith('/data/transcripts.json') or req_path.startswith('/data/lost_found.json') or '/.data/' in req_path or req_path.startswith('/.data') or '/notebook_storage' in req_path or '/incident_storage' in req_path:
+        return jsonify({'error': {'code': 'FORBIDDEN', 'message': 'Direct access to protected academic report, incident attachment, or private notebook files is prohibited. Use authenticated document endpoints.'}}), 403
 # Icon / asset updates must reach the browser immediately during development:
 # never let the dev server hand out long-lived static caches.
 app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0
@@ -75,8 +76,10 @@ app.register_blueprint(nav_bp)
 app.register_blueprint(exam_bp)
 app.register_blueprint(notebook_bp)
 app.register_blueprint(bulk_reports_bp)
+app.register_blueprint(incident_bp)
 init_exam_schema()
 init_notebook_schema()
+init_incident_schema()
 
 # Security & Access Control Center: /api/security blueprint + app-wide hooks
 # (rate limiting, IP-restriction enforcement, restriction expiry sweep,
@@ -1515,19 +1518,32 @@ def delete_news(id):
 # ── NOTIFICATIONS ──
 
 @app.route('/api/notifications', methods=['GET'])
-
 def get_notifications():
-
     user_id = request.args.get('userId')
+    from incident_reports_api import _resolve_actor
+    actor = _resolve_actor(request)
+    actor_role = (actor or {}).get('role', '')
+    actor_id = (actor or {}).get('id', '')
+    actor_email = ((actor or {}).get('email') or '').lower()
 
-    items = [n for n in DB['notifications'] if n['userId'] == user_id] if user_id else DB['notifications']
+    def _visible(n):
+        if n.get('confidential'):
+            if not actor or actor_role in ('student', 'parent', 'staff'):
+                return False
+            t_role = (n.get('targetRole') or '').lower()
+            t_id = n.get('userId') or ''
+            t_email = (n.get('targetEmail') or '').lower()
+            if t_role and actor_role != t_role:
+                return False
+            return (t_id and t_id == actor_id) or (t_email and t_email == actor_email)
+        if user_id:
+            return n.get('userId') == user_id
+        return True
 
+    items = [n for n in DB['notifications'] if _visible(n)]
     return jsonify({
-
         'data': items,
-
         'meta': {'total': len(items), 'unread': len([n for n in items if not n['read']])}
-
     })
 
 
@@ -10175,6 +10191,10 @@ def handle_500(e):
                 'request_id': req_id
             }
         }), 500
+    # Canonical shared error page (Server Error 500 copy + Reload action)
+    error_page = os.path.join(ROOT, 'pages', 'shared', 'error.html')
+    if os.path.exists(error_page):
+        return redirect(f'/pages/shared/error.html?code=500&req={req_id}')
     if os.path.exists(os.path.join(ROOT, '404.html')):
         return send_from_directory(ROOT, '404.html'), 500
     return jsonify({'error': {'code': 'SERVER_ERROR', 'request_id': req_id}}), 500

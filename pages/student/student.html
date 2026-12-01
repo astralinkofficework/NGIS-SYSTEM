@@ -531,7 +531,7 @@ function openDeptSelectionModal(targetKey, triggerBtn) {
     modal.classList.add('is-open');
     modal.setAttribute('aria-hidden', 'false');
     document.body.classList.add('modal-open');
-    document.body.style.overflow = 'hidden';
+    if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.lock(); } else { document.body.style.overflow = "hidden"; }
 
     // Focus first interactive row inside modal
     setTimeout(() => {
@@ -548,7 +548,7 @@ function closeDeptSelectionModal() {
     modal.setAttribute('aria-hidden', 'true');
   }
   document.body.classList.remove('modal-open');
-  document.body.style.overflow = '';
+  if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ""; };
   if (deptModalTriggerEl && typeof deptModalTriggerEl.focus === 'function') {
     deptModalTriggerEl.focus();
   }

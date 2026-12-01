@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <title>NGIS — Incident Reports | Principal Portal</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <link rel="stylesheet" href="../../assets/css/app.css?v=3.2">
+  <link rel="stylesheet" href="../../assets/css/hero.css">
+  <link rel="stylesheet" href="../../assets/css/interactions.css">
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/status-badges.css">
+  <link rel="stylesheet" href="../../assets/css/skeleton-system.css">
+  <link rel="stylesheet" href="../../assets/css/incident-reports.css?v=1.0">
+  <link rel="stylesheet" href="../../assets/css/action-icons.css?v=1.13.2">
+  <link rel="stylesheet" href="../../assets/css/ui-cleanup.css">
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { canvas: '#F7F9F7' },
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    .hidden { display: none !important; }
+    *, h1, h2, h3, h4, h5, h6, b, strong, th, td, button, span, div, input, select, textarea {
+      font-weight: 400;
+    }
+    .font-medium, h1, h2, h3, h4, button, [class*="font-medium"] {
+      font-weight: 500 !important;
+    }
+    html, body {
+      overflow-x: hidden !important;
+      background-color: #F7F9F7;
+      color: #29352E;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .pr-inc-header {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 0 16px 0;
+      margin: 0 0 16px 0;
+      border-bottom: 1px solid #E1E9E3;
+    }
+    @media (min-width: 768px) {
+      .pr-inc-header {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+    .pr-inc-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pr-inc-title {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.25;
+      font-weight: 500 !important;
+      letter-spacing: -0.02em;
+      color: #1E2923;
+    }
+    @media (max-width: 640px) {
+      .pr-inc-title { font-size: 22px; }
+    }
+    @media (max-width: 1023px) {
+      #heroBanner, .hero, .hero-topbar, .hero-main, .hero-subpage {
+        display: none !important;
+      }
+    }
+  </style>
+
+  <script>
+    try {
+      localStorage.setItem('ngis-theme', 'light');
+      document.documentElement.setAttribute('data-theme', 'light');
+    } catch (e) {}
+  </script>
+  <script src="../../assets/js/auth.js"></script>
+  <script src="../../assets/js/protect.js"></script>
+  <script src="_auth-bootstrap.js"></script>
+  <script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
+</head>
+
+<body data-role="principal" data-portal="principal" data-page="incident-reports" class="min-h-screen bg-[#F7F9F7] text-slate-800 antialiased flex flex-col">
+  <main class="main flex-1 min-w-0 flex flex-col">
+    <header id="heroBanner" role="banner"></header>
+
+    <!-- Mandatory Mobile / Tablet App Bar (AGENTS.md critical rule: <span>, never <h1>) -->
+    <header id="mobileMainAppbar" class="lg:hidden bg-transparent border-none px-4 py-3 flex items-center justify-between sticky top-0 z-30 no-print">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" class="hamburger-btn mobile-hamburger-btn p-1.5 -ml-1 text-slate-700 rounded-lg active:scale-95 transition flex items-center justify-center min-w-[38px] min-h-[38px]" data-action="toggle-sidebar" aria-label="Open menu" aria-expanded="false" title="Open navigation">
+          <span data-ngis-icon="menu" data-icon-size="20" aria-hidden="true"></span>
+        </button>
+        <div class="min-w-0 truncate">
+          <span class="text-sm font-medium text-slate-900 leading-tight truncate block">Incident Reports</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-3.5" id="incWorkspaceRoot">
+
+      <!-- Page Header + Straight Horizontal Divider -->
+      <div class="pr-inc-header no-print">
+        <div class="min-w-0">
+          <div class="pr-inc-title-row">
+            <span class="text-[#176B45] inline-flex" data-ngis-icon="shieldExclamation" data-icon-size="24" aria-hidden="true"></span>
+            <h1 class="pr-inc-title">Incident Reports</h1>
+          </div>
+          <div class="inc-workspace-head-meta">
+            <span data-ngis-icon="lock" data-icon-size="14" aria-hidden="true"></span>
+            <span id="incAssignedPrincipalLabel">Confidential faculty reports routed to Principal Review</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Search & Filter Toolbar -->
+      <section class="inc-toolbar no-print" aria-label="Search and filter incident reports">
+        <div class="inc-search-wrap">
+          <span class="inc-search-icon" aria-hidden="true">
+            <span data-ngis-icon="search" data-icon-size="15"></span>
+          </span>
+          <input type="search" id="incSearchInput" data-ngis-search-skip="true" autocomplete="off" class="inc-search-input" placeholder="Search by title, teacher, class, or keyword..." aria-label="Search incident reports">
+        </div>
+        <select id="incFilterCategory" class="inc-filter-select" aria-label="Filter by category">
+          <option value="all">All Categories</option>
+        </select>
+        <select id="incFilterPriority" class="inc-filter-select" aria-label="Filter by priority">
+          <option value="all">All Priorities</option>
+          <option value="urgent">Urgent</option>
+          <option value="high">High</option>
+          <option value="normal">Normal</option>
+          <option value="low">Low</option>
+        </select>
+        <select id="incFilterStatus" class="inc-filter-select" aria-label="Filter by status">
+          <option value="all">All Statuses</option>
+          <option value="submitted">Submitted</option>
+          <option value="acknowledged">Acknowledged</option>
+          <option value="under_review">Under Review</option>
+          <option value="resolved">Resolved</option>
+        </select>
+        <button type="button" id="incResetFiltersBtn" class="inc-reset-btn">
+          <span data-ngis-icon="refresh" data-icon-size="14" aria-hidden="true"></span>
+          <span>Reset Filters</span>
+        </button>
+      </section>
+
+      <!-- Chronological Timeline + On-Demand Detail Panel -->
+      <div class="inc-split-layout" id="incSplitLayout">
+        <div class="inc-timeline-pane" id="incTimelineContainer" aria-live="polite"></div>
+        <aside class="inc-detail-pane" id="incDetailPane" aria-label="Incident report details" aria-hidden="true"></aside>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Attachment Preview Modal -->
+  <div class="inc-modal-overlay" id="incPreviewModal" role="dialog" aria-modal="true" aria-labelledby="incPreviewTitle">
+    <div class="inc-modal-backdrop" id="incPreviewBackdrop"></div>
+    <div class="inc-modal-card" style="max-width:780px">
+      <div class="inc-modal-head">
+        <div class="inc-modal-title-wrap">
+          <span class="text-[#176B45] inline-flex" data-ngis-icon="file" data-icon-size="18" aria-hidden="true"></span>
+          <h2 class="inc-modal-title truncate" id="incPreviewTitle">Attachment Preview</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" class="inc-att-btn" id="incPreviewDownloadBtn">
+            <span data-ngis-icon="download" data-icon-size="14" aria-hidden="true"></span>
+            <span>Download</span>
+          </button>
+          <button type="button" class="inc-detail-close" id="incPreviewCloseBtn" aria-label="Close preview">
+            <span data-ngis-icon="close" data-icon-size="18" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+      <div class="inc-modal-body" id="incPreviewBody"></div>
+    </div>
+  </div>
+
+  <script>
+    window.PAGE = { role: 'principal', active: 'incident-reports' };
+    window.HERO_CONFIG = {
+      role: 'principal',
+      title: 'Incident Reports',
+      name: 'Dr. Ly Bunheng',
+      id: 'Principal ID: PRN-2024-002',
+      grade: 'Campus Principal · Sensok & TK',
+      breadcrumbs: [{ label: 'Principal', href: 'principal.html' }, { label: 'Incident Reports' }],
+      homeLink: 'principal.html',
+      signOutLink: '../../index.html',
+      profileLink: 'principal-profile.html'
+    };
+  </script>
+  <script src="../../assets/js/hero.js"></script>
+  <script src="../../assets/js/layout.js"></script>
+  <script src="../../assets/js/incident-reports.js?v=1.0"></script>
+  <script>
+    (function () {
+      function boot() {
+        if (window.NGISIncidentWorkspace && document.getElementById('incWorkspaceRoot')) {
+          window.NGISIncidentWorkspace.init({ mode: 'principal' });
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+      } else {
+        boot();
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -36,7 +36,7 @@ document.body.classList.add('student-dashboard');
     const modal = getModal();
     if (modal) {
       modal.classList.add('show');
-      document.body.style.overflow = 'hidden';
+      if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.lock(); } else { document.body.style.overflow = "hidden"; }
     }
   }
 
@@ -44,7 +44,7 @@ document.body.classList.add('student-dashboard');
     const modal = getModal();
     if (modal) {
       modal.classList.remove('show');
-      document.body.style.overflow = '';
+      if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ""; };
     }
     const cardWrap = getCardWrap();
     if (cardWrap) {

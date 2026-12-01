@@ -1155,7 +1155,7 @@
     if (footEl) footEl.innerHTML = footHtml || '<button type="button" class="workspace-btn-secondary" onclick="document.getElementById(\'wsModalOverlay\').classList.remove(\'is-open\');">Close</button>';
 
     overlay.classList.add('is-open');
-    document.body.style.overflow = 'hidden';
+    if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.lock(); } else { document.body.style.overflow = "hidden"; }
 
     if (window.NGIS && typeof window.NGIS.hydrateIcons === 'function') {
       window.NGIS.hydrateIcons(overlay);
@@ -1165,7 +1165,7 @@
   function closeModal() {
     var overlay = document.getElementById('wsModalOverlay');
     if (overlay) overlay.classList.remove('is-open');
-    document.body.style.overflow = '';
+    if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ""; };
   }
 
   /* Specialized Modals */

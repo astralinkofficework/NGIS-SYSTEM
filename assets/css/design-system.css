@@ -3432,10 +3432,19 @@ body.smx-users-page .ngis-sm .smx-table tbody td {
 .smx-page-btn:disabled { opacity: .4; cursor: not-allowed; }
 
 /* ── Global Modal & Popup UI System (Enterprise 2026) ─────────────────── */
+/* Scroll lock only — NEVER touch-action:none here: touch-action is consulted
+   on ancestors too, so it would kill touch scrolling INSIDE modal content. */
 body.ngis-modal-open,
 html.ngis-modal-open {
   overflow: hidden !important;
-  touch-action: none !important;
+  overscroll-behavior: none !important;
+}
+
+/* Shared utility: any vertically scrollable area inside a modal / popup
+   must contain the scroll chain so wheel/touch never reaches the page. */
+.ngis-modal-scroll {
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch !important;
 }
 
 .smx-modal-backdrop,

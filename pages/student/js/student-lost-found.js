@@ -365,7 +365,7 @@
       // Trigger reflow so transition runs smoothly
       void els.detailOverlay.offsetWidth;
       els.detailOverlay.classList.add('is-open');
-      document.body.style.overflow = 'hidden';
+      if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.lock(); } else { document.body.style.overflow = "hidden"; }
       if (els.dialogCloseX) els.dialogCloseX.focus();
     }
   }
@@ -381,7 +381,7 @@
         els.detailOverlay.style.display = 'none';
         els.detailOverlay.classList.remove('is-closing');
       }
-      document.body.style.overflow = '';
+      if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ""; };
       state.isClosing = false;
       state.activeModalItem = null;
     }, 190);
@@ -410,7 +410,7 @@
     els.uploadOverlay.style.display = 'flex';
     void els.uploadOverlay.offsetWidth;
     els.uploadOverlay.classList.add('is-open');
-    document.body.style.overflow = 'hidden';
+    if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.lock(); } else { document.body.style.overflow = "hidden"; }
     if (els.upTitle) els.upTitle.focus();
   }
 
@@ -423,7 +423,7 @@
         els.uploadOverlay.style.display = 'none';
         els.uploadOverlay.classList.remove('is-closing');
       }
-      document.body.style.overflow = '';
+      if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ""; };
     }, 190);
   }
 

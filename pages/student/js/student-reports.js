@@ -479,7 +479,7 @@
     if (isMobileViewport() && els.viewerPanel) {
       els.viewerPanel.classList.add('is-mobile-open');
       document.body.classList.add('sr-mobile-viewer-active');
-      document.body.style.overflow = 'hidden';
+      if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.lock(); } else { document.body.style.overflow = "hidden"; }
     }
 
     try {
@@ -582,7 +582,7 @@
     if (state.isFullscreen) {
       toggleFullscreen(false);
     }
-    document.body.style.overflow = '';
+    if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ""; };
   }
 
   function toggleFullscreen(force) {
@@ -597,9 +597,9 @@
       hydrateIcons(els.viewerFullscreenBtn);
     }
     if (next) {
-      document.body.style.overflow = 'hidden';
+      if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.lock(); } else { document.body.style.overflow = "hidden"; }
     } else if (!isMobileViewport() || !(els.viewerPanel && els.viewerPanel.classList.contains('is-mobile-open'))) {
-      document.body.style.overflow = '';
+      if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ""; };
     }
     setTimeout(function () {
       if (state.docType === 'pdf' && state.pdfDoc) renderPdfCurrentPage();
@@ -839,7 +839,7 @@
       resizeTimer = setTimeout(function () {
         if (!isMobileViewport() && els.viewerPanel && els.viewerPanel.classList.contains('is-mobile-open')) {
           els.viewerPanel.classList.remove('is-mobile-open');
-          document.body.style.overflow = '';
+          if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ""; };
         }
         if (state.docType === 'pdf' && state.pdfDoc && state.zoomMode !== 'custom') {
           renderPdfCurrentPage();

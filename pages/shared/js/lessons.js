@@ -996,7 +996,7 @@ function closeMobileSidebar() {
   var sb=document.getElementById('libSidebar'), scrim=document.getElementById('libScrim');
   if (sb) sb.classList.remove('open');
   if (scrim) scrim.classList.remove('show');
-  document.body.style.overflow='';
+  if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ""; };
 }
 
 /* ════════════════════════════════════
@@ -1032,12 +1032,12 @@ function openPreview(name, rOrObj, src) {
   }
 
   document.getElementById('previewModal').hidden = false;
-  document.body.style.overflow = 'hidden';
+  if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.lock(); } else { document.body.style.overflow = "hidden"; }
 }
 
 function closePreview() {
   document.getElementById('previewModal').hidden = true;
-  document.body.style.overflow = '';
+  if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ""; };
   document.getElementById('previewBody').innerHTML = '';
 }
 
@@ -1445,7 +1445,7 @@ function oakOpenPreview(resId) {
   var modal = document.getElementById('oakPreviewModal');
   if (modal) {
     modal.classList.add('show');
-    document.body.style.overflow = 'hidden';
+    if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.lock(); } else { document.body.style.overflow = "hidden"; }
   }
 }
 
@@ -1453,7 +1453,7 @@ function oakClosePreview() {
   var modal = document.getElementById('oakPreviewModal');
   if (modal) {
     modal.classList.remove('show');
-    document.body.style.overflow = '';
+    if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ""; };
   }
 }
 
@@ -1538,7 +1538,7 @@ function oakOpenQuiz(resId) {
   var modal = document.getElementById('oakQuizModal');
   if (modal) {
     modal.classList.add('show');
-    document.body.style.overflow = 'hidden';
+    if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.lock(); } else { document.body.style.overflow = "hidden"; }
   }
 }
 
@@ -1609,7 +1609,7 @@ function oakCloseQuiz() {
   var modal = document.getElementById('oakQuizModal');
   if (modal) {
     modal.classList.remove('show');
-    document.body.style.overflow = '';
+    if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ""; };
   }
 }
 

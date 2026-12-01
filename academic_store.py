@@ -572,7 +572,7 @@ def get_student_courses_grades(student_id: str) -> dict[str, Any]:
 
     periods = query("SELECT id, name, code, sequence_no FROM grading_periods WHERE code IN ('P1', 'Q1', 'P2', 'Q2', 'P3', 'Q3', 'P4', 'Q4') ORDER BY sequence_no")
     grades_sql = """
-    SELECT a.subject_id, gp.codZZze AS period_code, g.score, a.max_score, g.workflow, g.comments
+    SELECT a.subject_id, gp.code AS period_code, g.score, a.max_score, g.workflow, g.comments
     FROM grades g
     JOIN assessments a ON a.id = g.assessment_id
     JOIN grading_periods gp ON gp.id = a.grading_period_id

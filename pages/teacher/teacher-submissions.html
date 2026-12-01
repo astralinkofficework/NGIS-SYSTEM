@@ -1715,7 +1715,7 @@ window.HERO_CONFIG = {
     modal.classList.remove('hidden');
     modal.classList.add('flex');
     document.body.classList.add('modal-open');
-    document.body.style.overflow = 'hidden';
+    if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.lock(); } else { document.body.style.overflow = "hidden"; }
 
     if (window.hydrateActionIcons) window.hydrateActionIcons(modal);
   };
@@ -1726,7 +1726,7 @@ window.HERO_CONFIG = {
     modal.classList.remove('flex');
     modal.classList.add('hidden');
     document.body.classList.remove('modal-open');
-    document.body.style.overflow = '';
+    if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ""; };
   };
 
   window.zoomSubPreview = function(delta) {
@@ -2200,14 +2200,14 @@ window.HERO_CONFIG = {
 
     switchUploadMode(mode);
     modal.classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
+    if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.lock(); } else { document.body.style.overflow = "hidden"; }
   };
 
   window.closeUploadModal = function() {
     const modal = document.getElementById('uploadWorkModal');
     if (!modal) return;
     modal.classList.add('hidden');
-    document.body.style.overflow = '';
+    if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ""; };
   };
 
   window.switchUploadMode = function(mode) {

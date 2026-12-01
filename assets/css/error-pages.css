@@ -1,0 +1,279 @@
+/* ============================================================================
+   NGIS ERP — Global Error & System Notice Page Component (canonical, reusable)
+   ----------------------------------------------------------------------------
+   Single source of truth for 404 / 403 / 429 / 500 / 503 / offline /
+   Access Restricted pages. Refactored from four divergent page-local styles
+   into one shared component (AGENTS.md "Error & System Notice Pages").
+
+   Usage (any error page):
+     <link rel="stylesheet" href="<root>/assets/css/error-pages.css">
+     <script src="<root>/assets/js/error-page.js"></script>  (or defer + DOMContentLoaded)
+
+   Contract:
+   - Illustration, code badge, title, description and action buttons are all
+     centered in one fluid card (max-width 560px, no fixed widths, no overflow).
+   - Action buttons: exact 44px height, equal padding (0 22px), radius 10px,
+     13.5px/500 typography. Desktop: side by side. Mobile (<= 560px): stacked
+     vertically with equal full widths.
+   - Primary = NGIS Forest Green #176B45 (hover #155C3B); secondary = neutral
+     white surface with #CBD5CE border (hover #F7F9F7).
+   - Icons: thin outlined 24x24 SVG via the shared action-icons engine.
+   ============================================================================ */
+
+body.ngis-err-body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #F7F9F7;
+  color: #29352E;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-weight: 400;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Slim brand header (consistent across every error page) ── */
+.ngis-err-header {
+  background: #FFFFFF;
+  border-bottom: 1px solid #E1E9E3;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-shrink: 0;
+}
+.ngis-err-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+}
+.ngis-err-brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #176B45;
+  display: grid;
+  place-items: center;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+.ngis-err-brand-name {
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #29352E;
+}
+.ngis-err-brand-sub {
+  font-size: 11px;
+  color: #64746A;
+  font-weight: 400;
+}
+.ngis-err-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 9px;
+  background: #FFFFFF;
+  border: 1px solid #E1E9E3;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #29352E;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+  flex-shrink: 0;
+}
+.ngis-err-home:hover { background: #F2F7F4; }
+.ngis-err-home:active { transform: scale(0.98); }
+
+/* ── Centered card stage ── */
+.ngis-err-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px 48px;
+}
+.ngis-err-card {
+  width: 100%;
+  max-width: 560px;
+  background: #FFFFFF;
+  border: 1px solid #E1E9E3;
+  border-radius: 16px;
+  padding: 40px 32px;
+  text-align: center;
+  box-sizing: border-box;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+}
+
+/* ── Centered illustration (fluid, never overflows) ── */
+.ngis-err-art {
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ngis-err-art svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ── Code badge / title / description ── */
+.ngis-err-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  margin-bottom: 16px;
+  background: #E2F4EA;
+  color: #0F5132;
+  border: 1px solid #C2E8D4;
+}
+.ngis-err-badge.is-danger { background: #FEF2F2; color: #C62828; border-color: #FECACA; }
+.ngis-err-badge.is-warning { background: #FFF7E6; color: #967000; border-color: #F3E3BB; }
+.ngis-err-badge.is-info { background: #EFF6FF; color: #2563EB; border-color: #BFDBFE; }
+
+.ngis-err-title {
+  font-size: 22px;
+  font-weight: 500;
+  color: #29352E;
+  margin: 0 0 10px;
+  line-height: 1.3;
+}
+.ngis-err-desc {
+  font-size: 14px;
+  font-weight: 400;
+  color: #64746A;
+  line-height: 1.6;
+  margin: 0 auto 26px;
+  max-width: 440px;
+}
+
+/* ── Optional diagnostic meta panel (e.g. Access Restricted) ── */
+.ngis-err-meta {
+  background: #F7F9F7;
+  border: 1px dashed #E1E9E3;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 12.5px;
+  color: #64746A;
+  margin: 0 auto 26px;
+  max-width: 440px;
+  text-align: left;
+}
+.ngis-err-meta div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+}
+.ngis-err-meta .ngis-err-meta-val {
+  color: #29352E;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Action buttons: 44px, equal height/padding/radius/typography ──
+   Desktop: side by side, centered. Mobile (<= 560px): stacked, equal widths. */
+.ngis-err-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ngis-err-btn {
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  box-sizing: border-box;
+  white-space: nowrap;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+  user-select: none;
+}
+.ngis-err-btn:active { transform: scale(0.98); }
+.ngis-err-btn.is-primary {
+  background: #176B45;
+  border-color: #176B45;
+  color: #FFFFFF;
+}
+.ngis-err-btn.is-primary:hover { background: #155C3B; border-color: #155C3B; }
+.ngis-err-btn.is-secondary {
+  background: #FFFFFF;
+  border-color: #CBD5CE;
+  color: #29352E;
+}
+.ngis-err-btn.is-secondary:hover { background: #F7F9F7; }
+.ngis-err-btn:focus-visible {
+  outline: 2px solid #176B45;
+  outline-offset: 2px;
+}
+
+/* ── Footer line ── */
+.ngis-err-foot {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid #EEF2EF;
+  font-size: 12px;
+  color: #8FA095;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.ngis-err-foot a {
+  color: inherit;
+  text-decoration: none;
+}
+.ngis-err-foot a:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+/* ── Mobile: stack action buttons vertically with equal full widths ── */
+@media (max-width: 560px) {
+  .ngis-err-main { padding: 20px 14px 32px; }
+  .ngis-err-card { padding: 30px 20px; border-radius: 14px; }
+  .ngis-err-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .ngis-err-btn { width: 100%; }
+  .ngis-err-title { font-size: 20px; }
+}
+
+@media (max-width: 380px) {
+  .ngis-err-brand-sub { display: none; }
+  .ngis-err-home span.ngis-err-home-label { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ngis-err-btn,
+  .ngis-err-home {
+    transition: none !important;
+  }
+  .ngis-err-btn:active,
+  .ngis-err-home:active { transform: none; }
+}

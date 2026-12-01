@@ -55,6 +55,51 @@
     }
   } catch (e) { /* fonts fall back gracefully */ }
 
+  /* ── Shared Modal Scroll Lock (idempotent, single-owner) ─────
+     Permanent standard for ALL NGIS modals / popups / drawers
+     (AGENTS.md "Modal & Popup Standard"):
+       NGIS_MODAL_LOCK.lock()   — freezes background page scroll while
+         preserving the exact scroll position; touch/mouse/trackpad
+         scrolling inside the modal content remains fully functional.
+       NGIS_MODAL_LOCK.unlock() — restores the page and its scroll
+         position exactly as before the modal opened.
+     Root-cause replacement for per-page `document.body.style.overflow`
+     toggles, which do not restore scroll position on iOS and do not
+     prevent scroll chaining. ─────────────────────────────────── */
+  window.NGIS_MODAL_LOCK = {
+    _saved: null,
+    lock: function () {
+      if (this._saved) return; /* already locked */
+      var y = window.scrollY || 0;
+      var x = window.scrollX || 0;
+      this._saved = { x: x, y: y };
+      var b = document.body;
+      b.style.position = "fixed";
+      b.style.top = (-y) + "px";
+      b.style.left = x + "px";
+      b.style.right = "0px";
+      b.style.width = "100%";
+      b.style.overflow = "hidden";
+      b.classList.add("ngis-modal-open");
+      document.documentElement.classList.add("ngis-modal-open");
+    },
+    unlock: function () {
+      if (!this._saved) return;
+      var s = this._saved;
+      this._saved = null;
+      var b = document.body;
+      b.style.position = "";
+      b.style.top = "";
+      b.style.left = "";
+      b.style.right = "";
+      b.style.width = "";
+      b.style.overflow = "";
+      b.classList.remove("ngis-modal-open");
+      document.documentElement.classList.remove("ngis-modal-open");
+      window.scrollTo(s.x, s.y);
+    }
+  };
+
   /* ── Shared Bootstrap-icon engine loader (idempotent) ──────────
      The sidebar renders icons as data-ngis-icon slots with their
      Material/Phosphor ligature as text fallback. This ensures the
@@ -376,6 +421,8 @@
              authenticated session (and the backend) still own permissions. */
           { id:"announcements", label:"Announcements", icon:"megaphone", href:"pages/shared/announcements.html?portal=teacher" },
 
+          { id:"incident-reports", label:"Incident Reports", icon:"shieldExclamation", href:"pages/teacher/teacher-incident-reports.html" },
+
         ]},
 
         { id:"account-grp", label:"ACCOUNT", icon:"user", links:[
@@ -497,6 +544,7 @@
           { id: "principal-school-information", label: "School Information", icon: "account_balance", href: "pages/principal/principal-school-information.html" },
           { id: "services", label: "Services Hub", icon: "grid", href: "pages/principal/principal-services.html" },
           { id: "announcements", label: "School Announcements", icon: "megaphone", href: "pages/shared/announcements.html?portal=principal" },
+          { id: "incident-reports", label: "Incident Reports", icon: "shieldExclamation", href: "pages/principal/principal-incident-reports.html" },
           { id: "activity", label: "Change History", icon: "history", href: "pages/principal/principal-activity.html" },
         ]},
         { id: "account-grp", label: "ACCOUNT", icon: "person", links: [
@@ -583,7 +631,7 @@
 
   let NAV_OVERRIDE = null;
 
-  const NAV_CACHE_KEY = 'ngis-nav-published-v7';
+  const NAV_CACHE_KEY = 'ngis-nav-published-v8';
 
   function sanitizeNavTree(data) {
     if (!data || typeof data !== 'object') return data;

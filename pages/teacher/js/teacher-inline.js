@@ -42,7 +42,7 @@ document.body.classList.add('teacher-dashboard');
     if (modal) {
       modal.classList.add('show');
       modal.classList.add('open');
-      document.body.style.overflow = 'hidden';
+      if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.lock(); } else { document.body.style.overflow = "hidden"; }
     }
   }
 
@@ -51,7 +51,7 @@ document.body.classList.add('teacher-dashboard');
     if (modal) {
       modal.classList.remove('show');
       modal.classList.remove('open');
-      document.body.style.overflow = '';
+      if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ""; };
     }
     const cardWrap = getCardWrap();
     if (cardWrap) {

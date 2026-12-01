@@ -46,12 +46,12 @@
 
   function openModal() {
     modal.classList.add('show');
-    document.body.style.overflow = 'hidden';
+    if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.lock(); } else { document.body.style.overflow = "hidden"; }
   }
 
   function closeModal() {
     modal.classList.remove('show');
-    document.body.style.overflow = '';
+    if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ""; };
     cardWrap.classList.remove('flipped');
   }
 

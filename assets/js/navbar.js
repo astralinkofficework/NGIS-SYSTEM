@@ -700,7 +700,12 @@
    * Fetch Live Notifications
    */
   function fetchNotifications() {
-    fetch("/api/notifications")
+    var hdrs = {};
+    try {
+      var tok = (window.NGISAuth && window.NGISAuth.getToken && window.NGISAuth.getToken()) || localStorage.getItem("ngis_token");
+      if (tok) hdrs["Authorization"] = "Bearer " + tok;
+    } catch (e) {}
+    fetch("/api/notifications", { headers: hdrs })
       .then(function (res) { return res.json(); })
       .then(function (json) {
         var items = json.data || json.notifications || [];

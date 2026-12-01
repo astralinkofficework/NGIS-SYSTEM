@@ -1718,7 +1718,7 @@ function openRequestDetails(reqId) {
   });
   document.body.classList.add('modal-open', 'ngis-modal-open');
   document.documentElement.classList.add('modal-open', 'ngis-modal-open');
-  document.body.style.overflow = 'hidden';
+  if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.lock(); } else { document.body.style.overflow = "hidden"; }
 
   setTimeout(function() {
     const closeBtn = modal.querySelector('button[aria-label="Close"]') || modal.querySelector('button');
@@ -1738,7 +1738,7 @@ function closeRequestDetailsModal() {
     modal.classList.remove('flex', 'is-closing');
     document.body.classList.remove('modal-open', 'ngis-modal-open');
     document.documentElement.classList.remove('modal-open', 'ngis-modal-open');
-    document.body.style.overflow = '';
+    if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ""; };
   };
 
   const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1811,7 +1811,7 @@ function openNewRequestModal(triggerEl) {
 
   document.body.classList.add('modal-open', 'ngis-modal-open');
   document.documentElement.classList.add('modal-open', 'ngis-modal-open');
-  document.body.style.overflow = 'hidden';
+  if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.lock(); } else { document.body.style.overflow = "hidden"; }
 
   srvIsDirty = false;
 
@@ -1857,7 +1857,7 @@ function closeNewRequestModal(force) {
     modal.classList.remove('flex', 'is-closing');
     document.body.classList.remove('modal-open', 'ngis-modal-open');
     document.documentElement.classList.remove('modal-open', 'ngis-modal-open');
-    document.body.style.overflow = '';
+    if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ""; };
     
     resetServiceWizardForm();
     srvIsDirty = false;

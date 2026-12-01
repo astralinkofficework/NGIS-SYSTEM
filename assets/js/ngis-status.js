@@ -88,6 +88,9 @@
     algorithm_active: "success",
     dispatched: "success",
     completed_and_published: "success",
+    matched: "success",
+    ready: "success",
+    confirmed: "success",
 
     // ── RED: Error or Failure ──
     missing: "error",
@@ -115,6 +118,8 @@
     unapproved: "error",
     dismissed: "error",
     missed: "error",
+    invalid_file: "error",
+    invalid: "error",
 
     // ── YELLOW: Pending or Attention Required ──
     pending: "pending",
@@ -143,6 +148,8 @@
     needs_clarification: "pending",
     needs_revision: "pending",
     needs_action: "pending",
+    needs_review: "pending",
+    duplicate: "pending",
     correction: "pending",
     revision: "pending",
     late: "error",

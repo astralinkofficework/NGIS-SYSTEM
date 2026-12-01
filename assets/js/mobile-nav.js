@@ -209,7 +209,12 @@
    */
   function fetchNotifications() {
     var url = "/api/notifications";
-    fetch(url)
+    var hdrs = {};
+    try {
+      var tok = (window.NGISAuth && window.NGISAuth.getToken && window.NGISAuth.getToken()) || localStorage.getItem("ngis_token");
+      if (tok) hdrs["Authorization"] = "Bearer " + tok;
+    } catch (e) {}
+    fetch(url, { headers: hdrs })
       .then(function (res) {
         if (!res.ok) throw new Error("HTTP " + res.status);
         return res.json();

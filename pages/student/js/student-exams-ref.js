@@ -600,7 +600,7 @@
 
     drawer.classList.add('open');
     scrim.classList.add('open');
-    document.body.style.overflow = 'hidden';
+    if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.lock(); } else { document.body.style.overflow = "hidden"; }
   }
   window.openStudentExamDrawer = openExamDrawer;
 
@@ -610,7 +610,7 @@
     var scrim = document.getElementById('examDrawerScrim');
     if (drawer) drawer.classList.remove('open');
     if (scrim) scrim.classList.remove('open');
-    document.body.style.overflow = '';
+    if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ""; };
   }
   window.closeStudentExamDrawer = closeExamDrawer;
 
@@ -625,11 +625,11 @@
       if (open) {
         sidebar.classList.add('open');
         scrim.classList.add('open');
-        document.body.style.overflow = 'hidden';
+        if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.lock(); } else { document.body.style.overflow = "hidden"; }
       } else {
         sidebar.classList.remove('open');
         scrim.classList.remove('open');
-        document.body.style.overflow = '';
+        if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ""; };
       }
     }
 
@@ -702,7 +702,7 @@
         var scrim = document.getElementById('examsSidebarScrim');
         if (sidebar) sidebar.classList.remove('open');
         if (scrim) scrim.classList.remove('open');
-        document.body.style.overflow = '';
+        if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ""; };
       }
     });
   }
