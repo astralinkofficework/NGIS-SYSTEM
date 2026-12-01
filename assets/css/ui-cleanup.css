@@ -1206,7 +1206,10 @@ body[data-theme="dark"] #sidebar .nav-link.active:not(.nav-sub-link):not(.nav-ne
    contained responsive tables, responsive forms, fit modals
    ═══════════════════════════════════════════════════════════════ */
 
-/* ── 10.1 Application Shell & Viewport Filling ── */
+/* ── 10.1 Application Shell & Viewport Filling ──
+   Layout Rule (AGENTS.md): min-height is pinned on body ONLY. Nested
+   wrappers (.shell, .main) inherit height naturally; duplicating 100vh
+   on nested layers caused stacked scrollbars and bottom gaps. */
 html, body {
   width: 100% !important;
   max-width: 100% !important;
@@ -1221,8 +1224,6 @@ body[data-portal="admin"] .shell {
   width: 100% !important;
   max-width: 100% !important;
   min-width: 0 !important;
-  min-height: 100vh !important;
-  min-height: 100dvh !important;
   flex: 1 1 auto !important;
 }
 
@@ -1230,8 +1231,6 @@ body[data-role="admin"] .shell > .main,
 body[data-portal="admin"] .shell > .main {
   min-width: 0 !important;
   max-width: 100% !important;
-  min-height: 100vh !important;
-  min-height: 100dvh !important;
   flex: 1 1 auto !important;
   display: flex !important;
   flex-direction: column !important;
@@ -1378,7 +1377,8 @@ body[data-portal="admin"] #profilesRoot {
   body[data-role="teacher"] .page,
   body[data-role="student"] .page,
   body[data-role="principal"] .page {
-    padding: 16px 16px max(108px, calc(92px + env(safe-area-inset-bottom, 0px))) !important;
+    /* Content padding only — dock clearance is body-level (bottom-nav.css) */
+    padding: 16px 16px 16px !important;
   }
 }
 

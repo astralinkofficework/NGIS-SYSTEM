@@ -148,7 +148,7 @@
       </div>
     </header>
 
-    <div class="tp-workspace p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-3.5 pb-28 lg:pb-12">
+    <div class="tp-workspace p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-3.5">
 
       <!-- BEGIN: PageTitleAndActions -->
       <div class="tp-page-header no-print">
@@ -169,7 +169,7 @@
 
       <!-- BEGIN: On-Demand Exam Editor Layout (calendar full width by default;
            editor slides in only on manual interaction — AGENTS.md Teacher Portal Rule 9) -->
-      <div class="flex flex-col xl:flex-row gap-3.5 items-start" id="examsMainLayout">
+      <div class="flex flex-col lg:flex-row gap-3.5 items-start" id="examsMainLayout">
 
         <!-- Shared Examination Calendar (same architecture as student-exams.html) -->
         <div class="flex-1 min-w-0 w-full" id="examsWorkspace">
@@ -235,7 +235,7 @@
         <!-- END: Shared Examination Calendar -->
 
         <!-- On-Demand Examination Editor Panel (hidden until manual interaction) -->
-        <aside id="examEditorPanel" class="hidden tp-table-card w-full xl:w-[420px] xl:shrink-0 xl:sticky xl:top-6 xl:max-h-[calc(100vh-6rem)] overflow-hidden flex-col" aria-label="Examination editor panel">
+        <aside id="examEditorPanel" class="hidden tp-table-card w-full lg:w-[34%] xl:w-[32%] lg:min-w-[330px] lg:max-w-[420px] lg:shrink-0 lg:sticky lg:top-6 lg:max-h-[calc(100vh-5rem)] overflow-hidden flex-col" aria-label="Examination editor panel">
           <div class="px-4 py-3 bg-[#E8F3ED] border-b border-[#E1E9E3] flex items-center justify-between gap-2 no-print">
             <div class="flex items-center gap-2 min-w-0">
               <button type="button" onclick="window.closeExamEditor()" class="panel-back-btn items-center gap-1 px-2 py-1 text-xs font-medium rounded-lg bg-white border border-[#E1E9E3] text-[#29352E] transition active:scale-95" aria-label="Back to calendar">
@@ -249,7 +249,7 @@
             </button>
           </div>
 
-          <div class="p-4 overflow-y-auto flex-1 flex flex-col" id="examEditorBody">
+          <div class="p-4 pb-24 lg:pb-4 overflow-y-auto flex-1 flex flex-col" id="examEditorBody">
             <!-- Status + feedback (edit mode) -->
             <div id="exedStatusBlock" class="hidden mb-3.5">
               <div class="flex items-center justify-between gap-2">
@@ -268,52 +268,72 @@
               </button>
             </div>
 
+            <p class="ngis-form-required-note mb-3">All fields are required unless marked optional.</p>
+
             <!-- Examination Form -->
             <form id="examEditorForm" onsubmit="return false;" class="space-y-3.5">
               <div class="exed-field">
-                <label for="exedSubject">Subject <span class="text-[#C62828]">*</span></label>
+                <label for="exedTitle">Examination Title <span class="ngis-optional-tag">(optional)</span></label>
+                <input type="text" id="exedTitle" placeholder="Auto-generated from subject &amp; type if blank" maxlength="120">
+              </div>
+
+              <div class="exed-field">
+                <label for="exedSubject">Subject</label>
                 <select id="exedSubject" required></select>
               </div>
 
               <div class="exed-field">
-                <label>Assigned Class(es) <span class="text-[#C62828]">*</span></label>
+                <label>Assigned Class(es)</label>
                 <div class="exed-class-list" id="exedClassList"></div>
               </div>
 
               <div class="grid grid-cols-2 gap-2.5">
                 <div class="exed-field">
-                  <label for="exedDepartment">Department <span class="text-[#C62828]">*</span></label>
+                  <label for="exedDepartment">Department</label>
                   <select id="exedDepartment" required></select>
                 </div>
                 <div class="exed-field">
-                  <label for="exedType">Examination Type <span class="text-[#C62828]">*</span></label>
+                  <label for="exedType">Examination Type</label>
                   <select id="exedType" required></select>
                 </div>
               </div>
 
               <div class="grid grid-cols-3 gap-2.5">
                 <div class="exed-field col-span-3">
-                  <label for="exedDate">Examination Date <span class="text-[#C62828]">*</span></label>
+                  <label for="exedDate">Examination Date</label>
                   <input type="date" id="exedDate" required>
                 </div>
                 <div class="exed-field">
-                  <label for="exedStart">Start Time <span class="text-[#C62828]">*</span></label>
+                  <label for="exedStart">Start Time</label>
                   <input type="time" id="exedStart" required>
                 </div>
                 <div class="exed-field">
-                  <label for="exedEnd">End Time <span class="text-[#C62828]">*</span></label>
+                  <label for="exedEnd">End Time</label>
                   <input type="time" id="exedEnd" required>
                 </div>
                 <div class="exed-field col-span-1">
-                  <label for="exedRoom">Room</label>
+                  <label for="exedRoom">Room <span class="ngis-optional-tag">(optional)</span></label>
                   <input type="text" id="exedRoom" list="exedRoomList" placeholder="e.g. Room 305" maxlength="80">
                   <datalist id="exedRoomList"></datalist>
                 </div>
               </div>
 
               <div class="exed-field">
-                <label for="exedInstructions">Instructions <span class="text-slate-400 font-normal">(Optional)</span></label>
+                <label for="exedInstructions">Instructions <span class="ngis-optional-tag">(optional)</span></label>
                 <textarea id="exedInstructions" placeholder="Materials, seating, and student preparation notes…"></textarea>
+              </div>
+
+              <div class="exed-field" id="exedAttachmentsWrap">
+                <label for="exedAttachmentInput">Supporting Attachments <span class="ngis-optional-tag">(optional)</span></label>
+                <div id="exedAttachmentList" class="space-y-1.5 mb-2"></div>
+                <div class="flex items-center gap-2">
+                  <input type="file" id="exedAttachmentInput" class="hidden" accept=".pdf,.png,.jpg,.jpeg,.webp">
+                  <button type="button" id="exedAttachmentBtn" onclick="document.getElementById('exedAttachmentInput').click()" class="px-3 py-1.5 rounded-lg bg-white border border-[#DCE5DF] text-xs font-medium text-[#29352E] hover:bg-[#F7F9F7] inline-flex items-center gap-1.5">
+                    <span data-ngis-icon="upload" data-icon-size="14" aria-hidden="true"></span>
+                    <span>Attach PDF or Image</span>
+                  </button>
+                  <span class="text-[11px] text-[#64746A]">Max 10 MB</span>
+                </div>
               </div>
             </form>
 
@@ -361,8 +381,8 @@
       grade: 'Science & Humanities Faculty',
       avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=80&fit=crop&crop=face',
       avatarSm: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=80&fit=crop&crop=face',
-      breadcrumbs: [{ label: 'Academics' }, { label: 'Examination & Quiz Calendar' }],
-      homeLink: '../../index.html',
+      breadcrumbs: [{ label: 'Teacher', href: 'teacher.html' }, { label: 'Examination & Quiz Calendar' }],
+      homeLink: 'teacher.html',
       signOutLink: '../../index.html',
       profileLink: 'teacher-profile.html'
     };

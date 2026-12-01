@@ -20,6 +20,8 @@
   var editorBusy = false;
   var calendar = null;
   var lastSavedSnapshot = '';
+  var stagedAttachments = [];
+  var savedScrollY = 0;
 
   // Backend workflow status → semantic status (AGENTS.md three-color system)
   var STATUS_META = {
@@ -156,7 +158,12 @@
     exams = Array.isArray(simple.data) ? simple.data : [];
     return {
       exams: exams,
-      profile: { departments: (options && options.departments) || [] }
+      profile: {
+        departments: (options && options.departments) || [],
+        subjects: (options && options.subjects) || [],
+        classes: (options && options.classes) || [],
+        exam_types: (options && options.exam_types) || []
+      }
     };
   }
 
@@ -166,8 +173,12 @@
   window.openExamEditor = function (mode, exam, presetDate) {
     if (editorBusy) return;
     if (!guardUnsavedChanges()) return;
+    if (!editorMode && window.innerWidth < 1024) {
+      savedScrollY = window.scrollY || 0;
+    }
     editorMode = mode;
     editingExam = (mode === 'edit' && exam) ? exam : null;
+    stagedAttachments = [];
 
     populateEditorForm(presetDate);
     renderEditorChrome();
@@ -187,19 +198,26 @@
 
   window.closeExamEditor = function (force) {
     if (!force && !guardUnsavedChanges()) return;
+    var wasMobile = window.innerWidth < 1024;
     var panel = els('examEditorPanel');
     if (!panel || panel.classList.contains('hidden')) {
       editorMode = null;
       editingExam = null;
+      stagedAttachments = [];
       return;
     }
     panel.classList.add('panel-hidden-init');
     setTimeout(function () {
       panel.classList.add('hidden');
       panel.classList.remove('panel-open', 'panel-hidden-init', 'flex');
+      if (wasMobile && savedScrollY) {
+        window.scrollTo(0, savedScrollY);
+        savedScrollY = 0;
+      }
     }, 200);
     editorMode = null;
     editingExam = null;
+    stagedAttachments = [];
     var layout = els('examsMainLayout');
     if (layout) layout.classList.remove('panel-open-layout');
     markSelectedCard();
@@ -272,6 +290,7 @@
 
     var ex = editingExam;
     if (ex) {
+      if (els('exedTitle')) els('exedTitle').value = ex.title || '';
       subjectSel.value = ex.subject_id || '';
       typeSel.value = ex.exam_type || '';
       deptSel.value = ex.department_id || '';
@@ -290,6 +309,7 @@
         subjectSel.value = ex.subject_id;
       }
     } else {
+      if (els('exedTitle')) els('exedTitle').value = '';
       els('exedDate').value = presetDate || todayStr();
       els('exedStart').value = '';
       els('exedEnd').value = '';
@@ -301,6 +321,7 @@
       }
     }
 
+    renderAttachmentsList();
     hideEditorError();
     lastSavedSnapshot = formSnapshot();
     updateFieldLocks();
@@ -337,7 +358,6 @@
     Array.prototype.forEach.call(wrap.querySelectorAll('input[type=checkbox]'), function (cb) {
       cb.addEventListener('change', function () {
         cb.closest('.exed-class-chip').classList.toggle('is-checked', cb.checked);
-        lastSavedSnapshot = formSnapshot();
       });
     });
   }
@@ -345,7 +365,7 @@
   function updateFieldLocks() {
     var ex = editingExam;
     var viewOnly = editorMode === 'edit' && ex && !isEditable(ex);
-    ['exedSubject', 'exedClassList', 'exedDepartment', 'exedType', 'exedDate',
+    ['exedTitle', 'exedSubject', 'exedClassList', 'exedDepartment', 'exedType', 'exedDate',
      'exedStart', 'exedEnd', 'exedRoom', 'exedInstructions'].forEach(function (id) {
       var el = els(id);
       if (!el) return;
@@ -355,10 +375,12 @@
         el.disabled = viewOnly;
       }
     });
+    var attBtn = els('exedAttachmentBtn');
+    if (attBtn) attBtn.disabled = viewOnly;
   }
 
   function formSnapshot() {
-    return JSON.stringify(collectForm());
+    return JSON.stringify(collectForm()) + '|atts:' + stagedAttachments.length;
   }
 
   function collectForm() {
@@ -367,6 +389,7 @@
       classIds.push(cb.value);
     });
     return {
+      title: els('exedTitle') ? els('exedTitle').value.trim() : '',
       subject_id: els('exedSubject').value,
       class_ids: classIds,
       department_id: els('exedDepartment').value,
@@ -377,6 +400,50 @@
       room_name: els('exedRoom').value.trim(),
       instructions: els('exedInstructions').value.trim()
     };
+  }
+
+  function renderAttachmentsList() {
+    var listEl = els('exedAttachmentList');
+    if (!listEl) return;
+    var existing = (editingExam && Array.isArray(editingExam.attachments)) ? editingExam.attachments : [];
+    var editable = editorMode === 'create' || (editingExam && isEditable(editingExam));
+    var html = '';
+    existing.forEach(function (att) {
+      html += '<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#F7F9F7] border border-[#DCE5DF] text-xs">' +
+        '<a href="' + esc(att.view_url || '#') + '" target="_blank" class="truncate text-[#176B45] hover:underline flex items-center gap-1.5">' +
+          C.iconHtml('documents', 13) + '<span>' + esc(att.name) + '</span>' +
+        '</a>' +
+        (editable ? '<button type="button" data-remove-att="' + esc(att.name) + '" class="text-slate-400 hover:text-[#C62828] p-0.5" aria-label="Remove attachment">' + C.iconHtml('close', 13) + '</button>' : '') +
+      '</div>';
+    });
+    stagedAttachments.forEach(function (f, i) {
+      html += '<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#E8F3ED] border border-[#BEE2CE] text-xs">' +
+        '<span class="truncate text-[#176B45] flex items-center gap-1.5">' + C.iconHtml('documents', 13) + '<span>' + esc(f.name) + ' (ready)</span></span>' +
+        '<button type="button" data-remove-staged-att="' + i + '" class="text-slate-500 hover:text-[#C62828] p-0.5" aria-label="Remove staged attachment">' + C.iconHtml('close', 13) + '</button>' +
+      '</div>';
+    });
+    listEl.innerHTML = html;
+    if (window.NGIS && typeof window.NGIS.hydrate === 'function') window.NGIS.hydrate(listEl);
+    Array.prototype.forEach.call(listEl.querySelectorAll('[data-remove-staged-att]'), function (btn) {
+      btn.addEventListener('click', function () {
+        var idx = parseInt(btn.getAttribute('data-remove-staged-att'), 10);
+        stagedAttachments.splice(idx, 1);
+        renderAttachmentsList();
+      });
+    });
+    Array.prototype.forEach.call(listEl.querySelectorAll('[data-remove-att]'), function (btn) {
+      btn.addEventListener('click', function () {
+        if (!editingExam) return;
+        var fname = btn.getAttribute('data-remove-att');
+        api('/api/exams/simple/' + encodeURIComponent(editingExam.id) + '/attachments/' + encodeURIComponent(fname), { method: 'DELETE' })
+          .then(function (json) {
+            if (json && json.data) editingExam = json.data;
+            renderAttachmentsList();
+            if (calendar) calendar.refresh();
+          })
+          .catch(function (err) { showEditorError(err.message || 'Could not remove attachment.'); });
+      });
+    });
   }
 
   function showEditorError(msg) {
@@ -429,7 +496,7 @@
       } else {
         danger.classList.add('hidden');
       }
-      if (ex.status === 'submitted' || (ex.status === 'published' && false)) {
+      if (ex.status === 'submitted' || ex.status === 'draft' || ex.status === 'needs_correction' || ex.status === 'approved') {
         cancel.classList.remove('hidden');
       } else {
         cancel.classList.add('hidden');
@@ -460,6 +527,7 @@
         requestAnimationFrame(function () { panel.classList.remove('panel-hidden-init'); });
       });
       // Prefill duplicated values.
+      if (els('exedTitle')) els('exedTitle').value = src.title ? (src.title + ' (Copy)') : '';
       els('exedSubject').value = src.subject_id || '';
       renderClassChips(src.class_ids || []);
       els('exedDepartment').value = src.department_id || '';
@@ -592,8 +660,21 @@
     setBusy(true, submitForReview ? 'Submitting…' : 'Saving…');
     try {
       var json = await api(url, { method: method, body: JSON.stringify(payload) });
-      setBusy(false);
       var saved = (json.data && (json.data.exam || json.data)) || null;
+      var savedId = saved && saved.id;
+      if (savedId && stagedAttachments.length) {
+        for (var ai = 0; ai < stagedAttachments.length; ai++) {
+          var fd = new FormData();
+          fd.append('file', stagedAttachments[ai]);
+          var attRes = await fetch('/api/exams/simple/' + encodeURIComponent(savedId) + '/attachments', {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: fd
+          });
+          await attRes.json().catch(function () { return {}; });
+        }
+      }
+      setBusy(false);
       var subjectName = (saved && saved.subject) || 'Examination';
       window.closeExamEditor(true);
       if (calendar) calendar.refresh();
@@ -604,6 +685,23 @@
             : (isNew ? 'Examination created as draft.' : 'Examination updated.'),
           'success'
         );
+      }
+      if (!isNew && json.undoAvailable && savedId && window.NGISUndo) {
+        window.NGISUndo.begin({
+          title: 'Examination updated',
+          description: subjectName + ' · Undo to restore previous details',
+          durationMs: 5000,
+          onUndo: function () {
+            return api('/api/exams/simple/' + encodeURIComponent(savedId) + '/undo-update', { method: 'POST' })
+              .then(function () {
+                if (calendar) calendar.refresh();
+                if (window.toast) window.toast('Previous examination details restored.', 'info');
+              })
+              .catch(function (err) {
+                if (window.toast) window.toast(err.message || 'Undo window expired.', 'warning');
+              });
+          }
+        });
       }
     } catch (err) {
       setBusy(false);
@@ -695,8 +793,59 @@
       },
       emptyText: 'No examinations scheduled',
       weekendText: 'Weekend',
-      allDeptLabel: 'All Departments'
+      allDeptLabel: 'All Departments',
+      alwaysShowFilters: true
     });
+
+    var subjEl = els('exedSubject');
+    if (subjEl) {
+      subjEl.addEventListener('change', function () {
+        var checked = [];
+        document.querySelectorAll('#exedClassList input[type=checkbox]:checked').forEach(function (cb) {
+          checked.push(cb.value);
+        });
+        renderClassChips(checked);
+      });
+    }
+
+    var attInput = els('exedAttachmentInput');
+    if (attInput) {
+      attInput.addEventListener('change', function () {
+        var file = attInput.files && attInput.files[0];
+        attInput.value = '';
+        if (!file) return;
+        var ext = (file.name.split('.').pop() || '').toLowerCase();
+        if (['pdf', 'png', 'jpg', 'jpeg', 'webp'].indexOf(ext) === -1) {
+          showEditorError('Unsupported attachment format. Please select a PDF or image file.');
+          return;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+          showEditorError('Attachment exceeds the 10 MB limit.');
+          return;
+        }
+        if (editorMode === 'edit' && editingExam && isEditable(editingExam)) {
+          var fd = new FormData();
+          fd.append('file', file);
+          fetch('/api/exams/simple/' + encodeURIComponent(editingExam.id) + '/attachments', {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: fd
+          })
+            .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+            .then(function (res) {
+              if (!res.ok || !res.j.success) throw new Error((res.j && res.j.error) || 'Upload failed.');
+              editingExam = res.j.data;
+              renderAttachmentsList();
+              if (calendar) calendar.refresh();
+              if (window.toast) window.toast('Attachment added.', 'success');
+            })
+            .catch(function (err) { showEditorError(err.message || 'Could not upload attachment.'); });
+        } else {
+          stagedAttachments.push(file);
+          renderAttachmentsList();
+        }
+      });
+    }
 
     calendar.refresh();
   });

@@ -28,10 +28,14 @@ body.student-exams-page {
   width: 100%;
   max-width: 1440px;
   margin: -68px auto 0;
-  padding: 0 24px 96px;
+  padding: 0 24px 24px;
   position: relative;
   z-index: 6;
   box-sizing: border-box;
+}
+
+#examsWorkspace {
+  transition: flex 250ms ease, width 250ms ease;
 }
 
 /* ── Master Calendar Card ── */
@@ -79,7 +83,7 @@ html body #examsWorkspace .exam-cal-card {
 /* Pill Department Selector matching reference */
 .exam-dept-pill-select {
   width: auto !important;
-  height: 38px;
+  height: 40px;
   min-width: 165px;
   max-width: 190px;
   padding: 0 32px 0 14px !important;
@@ -131,7 +135,7 @@ html body #examsWorkspace .exam-cal-card {
 
 .exam-search-input {
   width: 100% !important;
-  height: 38px;
+  height: 40px;
   padding: 0 32px 0 34px !important;
   border-radius: 9px !important;
   border: 1px solid #DCE5DF !important;
@@ -173,9 +177,9 @@ html body #examsWorkspace .exam-search-clear.is-visible {
 
 .exam-filter-select {
   width: auto !important;
-  max-width: 150px;
+  max-width: 155px;
   flex: 0 0 auto;
-  height: 38px;
+  height: 40px;
   padding: 0 28px 0 12px !important;
   border-radius: 9px !important;
   border: 1px solid #DCE5DF !important;
@@ -216,8 +220,8 @@ html body #examsWorkspace .exam-search-clear.is-visible {
 }
 
 .exam-nav-arrow {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 8px;
   border: 1px solid transparent;
   background: transparent;
@@ -428,7 +432,7 @@ html body #examsWorkspace .exam-year-select {
 /* ── Horizontal Examination Cards Grid ── */
 .exam-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 14px;
   width: 100%;
 }
@@ -442,7 +446,8 @@ html body #examsWorkspace .exam-card {
   background: var(--card-bg) !important;
   background-color: var(--card-bg) !important;
   border: 1px solid var(--card-border) !important;
-  border-radius: 14px !important;
+  border-radius: 12px !important;
+  max-width: 340px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -807,16 +812,29 @@ html body #examsWorkspace .exam-card-foot {
 
 /* ── Teacher: compact schedule rows (MVP compact standard) ── */
 .exam-calendar-teacher .exam-date-row {
+  padding: 9px 20px;
+  min-height: 52px;
+  box-sizing: border-box;
+  align-items: center;
+}
+
+.exam-calendar-teacher .exam-date-row:has(.exam-cards-grid) {
   padding: 12px 20px;
+  align-items: flex-start;
+}
+
+.exam-calendar-teacher .exam-date-row.is-weekend:not(:has(.exam-cards-grid)) {
+  padding: 6px 20px;
+  min-height: 44px;
 }
 
 .exam-calendar-teacher .exam-cal-header {
-  padding: 16px 20px 12px;
+  padding: 14px 20px 12px;
   gap: 12px;
 }
 
 .exam-calendar-teacher .exam-content-col {
-  min-height: 52px;
+  min-height: 34px;
 }
 
 .exam-calendar-teacher .exam-date-row:has(.exam-cards-grid) .exam-content-col,
@@ -870,7 +888,7 @@ html[data-theme="dark"] body #examsWorkspace .exam-cal-card {
 /* ── Tablet & Mobile Responsive (320px to 1920px) ── */
 @media (max-width: 1024px) {
   .student-exams-workspace {
-    padding: 0 16px 88px;
+    padding: 0 16px 16px;
   }
   .exam-cal-header {
     padding: 18px 20px 14px;
@@ -886,7 +904,10 @@ html[data-theme="dark"] body #examsWorkspace .exam-cal-card {
 @media (max-width: 768px) {
   .student-exams-workspace {
     margin-top: -54px;
-    padding: 0 12px 92px;
+    padding: 0 12px 16px;
+  }
+  html body #examsWorkspace .exam-card {
+    max-width: none;
   }
   .exam-cal-header {
     padding: 16px 14px 12px;

@@ -164,6 +164,17 @@ To integrate seamlessly with `assets/js/layout.js`, always include:
 6. **Queue tabs stay three equal-width buttons** (`.ngis-segmented`) with live counts; the upload/editing panel stays hidden until manual selection (Teacher Portal rule 9). Page title, divider, typography, semantic colors, and numbered pagination are untouched by compaction.
 7. **Reference implementation**: `teacher-reports.html` (compact MVP). Measure before/after with a Playwright probe (`kpiH ≈ 80`, header `44`, row `52`); reference runs live in `tests/rw_compact_default.png` / `tests/rw_compact_panel.png`.
 
+## Global Full-Viewport Layout Standard (No Bottom Gaps)
+> **PERMANENT RULE**: Every page must use the full available viewport with no artificial height, no dead reserved space, and no unnecessary scrollbars. All pages inherit the SAME shared responsive layout architecture — never patch layout per page.
+
+1. **Single source of truth for bottom-dock clearance**: the body-level rule in `assets/css/bottom-nav.css` (`@media (max-width:1024px) body { padding-bottom: calc(88px + env(safe-area-inset-bottom,0px)) }`) is the ONLY bottom navigation reservation. Individual containers (`.main`, `.page`, workspaces) must NEVER add their own dock padding — the old stacked `pb-28`/`pb-24`/108px/92px/84px container reservations were removed because they compounded to ~280px of dead space on mobile.
+2. **`min-height: 100vh/100dvh` is pinned on `body` only** (`assets/css/ui-cleanup.css`). Nested wrappers (`.shell`, `.main`, `.page`, portal view containers) inherit height naturally; duplicating viewport min-height on nested layers causes stacked scroll and bottom gaps. Exception: standalone splash screens (404, error, onboarding, access-denied, index) may center content in a viewport-height container.
+3. **No empty decorative footers, spacer divs, or trailing horizontal divider lines.** Footers only exist where they carry real content (transcript viewer, index). Fixed in-page bars (e.g. the Khmer-suite mobile actionbar, full-screen editor panels) MAY reserve their own clearance — fixed-position elements cannot rely on body padding.
+4. **No artificial page height**: never stretch tables, cards, or rows to fill empty vertical space; content aligns naturally from the top. Long pages scroll naturally.
+5. **Closing an on-demand sidebar/editor/panel must restore the full available content width** (flex layout returns to `flex-1`; no reserved blank column).
+6. **No unnecessary scrollbars**: page-level horizontal scroll is forbidden (`overflow-x: clip/hidden` at shell level); wide tables scroll only inside `.tp-table-scroll` / `.overflow-x-auto` containers.
+7. **When adding a new page**: copy the workspace pattern from an existing portal page (`tp-workspace` for Teacher, `.page` for Admin) and add NO layout CSS of your own. Verify with `tests/probe_layout_viewport.py` (loads every page at desktop + mobile widths and asserts no excess bottom whitespace, no horizontal overflow).
+
 ## Undo Notification System (Reversible Academic Actions)
 > **PERMANENT RULE**: All completed reversible academic actions (grade saves, report publishing, work uploads) use the shared Undo notification system — `assets/js/undo-toast.js` + `assets/css/undo-toast.css` (`window.NGISUndo.begin({ title, description, durationMs, onUndo, onExpire })`). Do NOT create per-page toast variants or duplicate countdown logic.
 

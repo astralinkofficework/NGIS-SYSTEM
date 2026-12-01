@@ -138,11 +138,16 @@
         els.filters.dept.innerHTML = dOpts;
         if (deptMap[state.selectedDept]) els.filters.dept.value = state.selectedDept;
         else { state.selectedDept = 'all'; els.filters.dept.value = 'all'; }
-        els.filters.dept.classList.toggle('is-hidden', Object.keys(deptMap).length <= 1);
+        els.filters.dept.classList.toggle('is-hidden', !config.alwaysShowFilters && Object.keys(deptMap).length <= 1);
       }
 
       if (hasFilter('subject')) {
         var subjMap = {};
+        if (state.profile && Array.isArray(state.profile.subjects)) {
+          state.profile.subjects.forEach(function (s) {
+            if (s && s.name) subjMap[s.name] = s.name;
+          });
+        }
         state.exams.forEach(function (ex) {
           if (ex.subject) subjMap[ex.subject] = ex.subject;
         });
@@ -152,12 +157,17 @@
           sOpts += '<option value="' + esc(s.toLowerCase()) + '">' + esc(s) + '</option>';
         });
         els.filters.subject.innerHTML = sOpts;
-        els.filters.subject.classList.toggle('is-hidden', subjKeys.length <= 1);
+        els.filters.subject.classList.toggle('is-hidden', !config.alwaysShowFilters && subjKeys.length <= 1);
         els.filters.subject.value = state.selectedSubject;
       }
 
       if (hasFilter('type')) {
         var typeMap = {};
+        if (state.profile && Array.isArray(state.profile.exam_types)) {
+          state.profile.exam_types.forEach(function (t) {
+            if (t && t.id) typeMap[t.id] = t.label || t.id;
+          });
+        }
         state.exams.forEach(function (ex) {
           if (ex.exam_type) typeMap[ex.exam_type] = ex.exam_type_label || ex.exam_type;
         });
@@ -167,12 +177,17 @@
           tOpts += '<option value="' + esc(t) + '">' + esc(typeMap[t]) + '</option>';
         });
         els.filters.type.innerHTML = tOpts;
-        els.filters.type.classList.toggle('is-hidden', typeKeys.length <= 1);
+        els.filters.type.classList.toggle('is-hidden', !config.alwaysShowFilters && typeKeys.length <= 1);
         els.filters.type.value = state.selectedType;
       }
 
       if (hasFilter('klass')) {
         var klassMap = {};
+        if (state.profile && Array.isArray(state.profile.classes)) {
+          state.profile.classes.forEach(function (c) {
+            if (c && c.name) klassMap[c.name] = c.name;
+          });
+        }
         state.exams.forEach(function (ex) {
           (ex.classes || []).forEach(function (c) { klassMap[c] = c; });
         });
@@ -182,7 +197,7 @@
           kOpts += '<option value="' + esc(c) + '">' + esc(c) + '</option>';
         });
         els.filters.klass.innerHTML = kOpts;
-        els.filters.klass.classList.toggle('is-hidden', klassKeys.length <= 1);
+        els.filters.klass.classList.toggle('is-hidden', !config.alwaysShowFilters && klassKeys.length <= 1);
         els.filters.klass.value = state.selectedKlass;
       }
 
@@ -343,7 +358,7 @@
         var dateStr = state.selectedYear + '-' + String(state.selectedMonthIndex + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
         var canAdd = config.onDateAdd && (!config.canAdd || config.canAdd(dateStr, isWeekend));
 
-        html += '<div class="exam-date-row' + (isToday ? ' is-today' : '') + '"' + (isToday ? ' id="examTodayRow"' : '') + '>';
+        html += '<div class="exam-date-row' + (isWeekend ? ' is-weekend' : '') + (isToday ? ' is-today' : '') + '"' + (isToday ? ' id="examTodayRow"' : '') + '>';
         html += '<div class="exam-date-col">' +
           '<span class="exam-date-num">' + day + '</span>' +
           '<span class="exam-date-day">' + DAY_NAMES[dow] + '</span>' +

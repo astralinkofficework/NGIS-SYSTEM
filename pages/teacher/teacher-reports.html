@@ -162,6 +162,148 @@ tailwind.config = {
   }
 
   /* Print Stylesheet: print the academic reports table */
+  /* ── Bulk Upload Wizard (3-step; blurred backdrop; compact steps 1-2,
+       wider review popup for step 3 — MASTER MVP spec) ── */
+  .bw-overlay { position: fixed; inset: 0; z-index: 95; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .bw-backdrop { position: absolute; inset: 0; background: rgba(15, 26, 20, 0.44); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; transition: opacity 220ms ease; }
+  .bw-overlay.bw-open .bw-backdrop { opacity: 1; }
+  .bw-card {
+    position: relative; width: 100%; max-width: 560px; max-height: calc(100dvh - 32px);
+    background: #FFFFFF; border: 1px solid #E1E9E3; border-radius: 16px;
+    box-shadow: 0 24px 64px -24px rgba(15, 26, 20, 0.35);
+    display: flex; flex-direction: column; overflow: hidden;
+    transform: scale(0.96) translateY(10px); opacity: 0;
+    transition: transform 250ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease, max-width 250ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .bw-overlay.bw-open .bw-card { transform: none; opacity: 1; }
+  .bw-card.bw-wide { max-width: 980px; }
+  .bw-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px; background: #E8F3ED; border-bottom: 1px solid #E1E9E3; }
+  .bw-header-title { display: flex; flex-direction: column; min-width: 0; }
+  .bw-header-title .t { font-size: 14px; font-weight: 500; color: #29352E; }
+  .bw-header-title .c { font-size: 11px; color: #64746A; margin-top: 1px; }
+  .bw-back-btn { display: none !important; align-items: center; gap: 4px; height: 30px; padding: 0 10px; border-radius: 9px; background: #FFFFFF; border: 1px solid #E1E9E3; font-size: 12px; color: #29352E; transition: background-color 150ms ease; }
+  @media (max-width: 1023px) { .bw-overlay.bw-open .bw-back-btn { display: inline-flex !important; } }
+  .bw-body { padding: 18px; overflow-y: auto; flex: 1; }
+  @media (max-width: 1023px) {
+    .bw-overlay { padding: 0; }
+    .bw-card, .bw-card.bw-wide { max-width: none; max-height: none; width: 100%; height: 100dvh; border-radius: 0; border: none; }
+  }
+
+  /* Step indicator */
+  .bw-steps-ind { display: flex; align-items: center; justify-content: center; gap: 0; padding: 14px 18px 0; }
+  .bw-step-pill { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: #64746A; transition: color 200ms ease; }
+  .bw-step-pill .n { width: 22px; height: 22px; border-radius: 9999px; border: 1px solid #C9D8CC; background: #F7F9F7; color: #64746A; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease; }
+  .bw-step-pill.active { color: #176B45; }
+  .bw-step-pill.active .n { background: #176B45; border-color: #176B45; color: #FFFFFF; }
+  .bw-step-pill.done .n { background: #E2F4EA; border-color: #176B45; color: #176B45; }
+  .bw-step-line { width: 46px; height: 1px; background: #C9D8CC; margin: 0 10px; }
+  @media (max-width: 480px) { .bw-step-line { width: 22px; } .bw-step-pill .lbl { display: none; } .bw-step-pill.active .lbl { display: inline; } }
+
+  /* Step transition */
+  .bw-slide-l { animation: bwSlideL 250ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .bw-slide-r { animation: bwSlideR 250ms cubic-bezier(0.16, 1, 0.3, 1); }
+  @keyframes bwSlideL { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: none; } }
+  @keyframes bwSlideR { from { opacity: 0; transform: translateX(-22px); } to { opacity: 1; transform: none; } }
+
+  /* Step 1 dropzone */
+  #bwDropzone { border: 1.5px dashed #C9D8CC; background: #FAFBFA; border-radius: 12px; text-align: center; padding: 26px 16px; cursor: pointer; transition: border-color 150ms ease, background-color 150ms ease; }
+  #bwDropzone:hover, #bwDropzone.drag-over { border-color: #176B45; background: #F2F7F4; }
+  .bw-dz-icon { width: 44px; height: 44px; border-radius: 9999px; background: #E8F3ED; color: #176B45; display: inline-flex; align-items: center; justify-content: center; }
+  .bw-dz-title { font-size: 14px; font-weight: 500; color: #29352E; margin-top: 10px; }
+  .bw-dz-sub { font-size: 12px; color: #64746A; margin-top: 3px; }
+  .bw-dz-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+  .bw-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 10px; font-size: 12.5px; font-weight: 500; transition: background-color 150ms ease, transform 150ms ease, opacity 150ms ease; }
+  .bw-btn:active { transform: scale(0.98); }
+  .bw-btn-primary { background: #176B45; color: #FFFFFF; border: 1px solid #176B45; }
+  .bw-btn-primary:hover { background: #155C3B; }
+  .bw-btn-secondary { background: #FFFFFF; color: #29352E; border: 1px solid #DCE5DF; }
+  .bw-btn-secondary:hover { background: #F7F9F7; }
+  .bw-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .bw-selection-card { margin-top: 14px; padding: 12px 14px; border: 1px solid #176B4529; background: #F2F7F4; border-radius: 12px; }
+  .bw-selection-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .bw-selection-count { font-size: 12.5px; font-weight: 500; color: #29352E; }
+  .bw-selection-names { font-size: 11.5px; color: #64746A; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bw-error-line { margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: #FBEAEA; border: 1px solid #C628284D; color: #C62828; font-size: 11.5px; line-height: 1.5; }
+  .bw-step1-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #E1E9E3; }
+  .bw-foot-hint { font-size: 11px; color: #64746A; }
+
+  /* Step 2 processing */
+  .bw-process { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 12px 0 4px; }
+  .bw-ring-wrap { position: relative; width: 128px; height: 128px; }
+  .bw-ring-wrap svg { transform: rotate(-90deg); }
+  .bw-ring-bg { stroke: #E1E9E3; }
+  .bw-ring-fg { stroke: #176B45; transition: stroke-dashoffset 400ms ease; }
+  .bw-ring-pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500; color: #29352E; }
+  .bw-activity { margin-top: 16px; font-size: 13.5px; font-weight: 500; color: #29352E; max-width: 92%; line-height: 1.5; }
+  .bw-process-stats { display: flex; align-items: center; gap: 14px; margin-top: 8px; font-size: 12px; color: #64746A; }
+  .bw-process-stats .sep { width: 1px; height: 12px; background: #E1E9E3; }
+  .bw-stages { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+  .bw-stage { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 11px; border-radius: 9999px; border: 1px solid #DCE5DF; background: #FFFFFF; color: #64746A; font-size: 11.5px; transition: color 200ms ease, border-color 200ms ease, background-color 200ms ease; }
+  .bw-stage.done { background: #E2F4EA; border-color: #176B45; color: #176B45; }
+  .bw-process-cancel { margin-top: 18px; }
+
+  /* Step 3 review table */
+  #bwReviewTabs { margin-bottom: 12px; }
+  #bwReviewTabs [role="tab"] { gap: 5px; }
+  #bwReviewTabs .tab-count { opacity: 0.75; font-size: 11px; }
+  .bw-review-scroll { margin: 0 -18px; padding: 0 18px; overflow: auto; }
+  .bw-review-table { width: 100%; border-collapse: collapse; }
+  .bw-review-table th { height: 44px; background: #E8F3ED; color: #3D5245; font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; text-align: left; padding: 0 12px; white-space: nowrap; }
+  .bw-review-table td { height: 52px; border-bottom: 1px solid #EEF2EF; padding: 6px 12px; font-size: 12.5px; color: #29352E; vertical-align: middle; }
+  .bw-review-table tr:last-child td { border-bottom: none; }
+  .bw-review-table tr.bw-row-excluded td { opacity: 0.45; }
+  .bw-col-num { width: 40px; color: #94A3B8; font-size: 11px; }
+  .bw-col-file { min-width: 190px; }
+  .bw-file-cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .bw-file-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 230px; }
+  .bw-file-meta { font-size: 10.5px; color: #64746A; }
+  .bw-dup-select { margin-top: 4px; height: 26px; max-width: 180px; font-size: 11px; border: 1px solid #DCE5DF; border-radius: 7px; background: #F7F9F7; color: #29352E; padding: 0 6px; }
+  .bw-col-preview { width: 52px; text-align: center; }
+  .bw-col-assign { min-width: 240px; }
+  .bw-assign-row { display: flex; align-items: center; gap: 8px; }
+  .bw-arrow { color: #94A3B8; flex-shrink: 0; display: inline-flex; }
+  .bw-assign-name { font-weight: 500; }
+  .bw-assign-meta { font-size: 10.5px; color: #64746A; }
+  .bw-assign-change { margin-top: 3px; font-size: 10.5px; color: #176B45; text-decoration: underline; text-underline-offset: 2px; }
+  .bw-assign-picker { position: relative; flex: 1; min-width: 0; }
+  .bw-assign-input { width: 100%; height: 32px; border: 1px solid #DCE5DF; border-radius: 8px; background: #F7F9F7; font-size: 12px; padding: 0 9px; color: #29352E; }
+  .bw-assign-input:focus { outline: none; background: #FFFFFF; border-color: #176B45; }
+  .bw-assign-reason { font-size: 10px; color: #967000; margin-top: 3px; line-height: 1.4; }
+  .bw-assign-dd { position: absolute; top: 34px; left: 0; right: 0; z-index: 30; max-height: 190px; overflow-y: auto; background: #FFFFFF; border: 1px solid #E1E9E3; border-radius: 10px; box-shadow: 0 12px 32px -12px rgba(15, 26, 20, 0.28); }
+  .bw-dd-opt { display: flex; flex-direction: column; width: 100%; text-align: left; padding: 8px 11px; border-bottom: 1px solid #F1F5F2; transition: background-color 130ms ease; }
+  .bw-dd-opt:last-child { border-bottom: none; }
+  .bw-dd-opt:hover { background: #F2F7F4; }
+  .bw-dd-opt.is-picked { background: #E8F3ED; }
+  .bw-dd-name { font-size: 12px; font-weight: 500; color: #29352E; }
+  .bw-dd-meta { font-size: 10px; color: #64746A; }
+  .bw-dd-none { padding: 10px 12px; font-size: 11.5px; color: #64746A; }
+  .bw-col-status { width: 110px; }
+  .bw-col-actions { width: 84px; text-align: right; white-space: nowrap; }
+  .bw-row-actions { display: inline-flex; gap: 4px; }
+  .bw-row-actions .bw-excluded-btn { color: #176B45; }
+  .bw-empty { text-align: center; color: #94A3B8; padding: 28px 0 !important; }
+  .bw-review-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 18px; border-top: 1px solid #E1E9E3; background: #FFFFFF; }
+  .bw-submit-summary { font-size: 11.5px; color: #64746A; }
+  .bw-submitting-inline { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #29352E; }
+
+  /* Completion */
+  .bw-done { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 22px 0 8px; }
+  .bw-done-check { width: 64px; height: 64px; border-radius: 9999px; background: #E2F4EA; color: #176B45; display: flex; align-items: center; justify-content: center; }
+  .bw-check-anim { animation: bwCheckPop 400ms cubic-bezier(0.16, 1, 0.3, 1); }
+  @keyframes bwCheckPop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: none; } 100% { transform: scale(1); opacity: 1; } }
+  .bw-done-title { margin-top: 14px; font-size: 15px; font-weight: 500; color: #29352E; }
+  .bw-done-summary { margin-top: 8px; font-size: 12.5px; color: #64746A; display: flex; align-items: center; gap: 8px; }
+  .bw-sum-ok { color: #176B45; }
+  .bw-sum-skip { color: #967000; }
+  .bw-sum-fail { color: #C62828; }
+  .bw-sum-dot { color: #C9D8CC; }
+  .bw-done-actions { display: flex; gap: 8px; margin-top: 18px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bw-card, .bw-backdrop, .bw-ring-fg, .bw-step-pill .n { transition: none !important; }
+    .bw-slide-l, .bw-slide-r, .bw-check-anim { animation: none !important; }
+  }
+
   @media print {
     body {
       background: #ffffff !important;
@@ -199,6 +341,7 @@ try {
 <link rel="stylesheet" href="../../assets/css/undo-toast.css">
 <script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
 <script src="../../assets/js/undo-toast.js" defer></script>
+<script src="../../assets/js/bulk-reports-wizard.js?v=1.0" defer></script>
 </head>
 
 <body data-role="teacher" data-portal="teacher" data-page="reports" class="bg-canvas text-slate-800 antialiased min-h-screen flex flex-col selection:bg-brand-100 selection:text-brand-900">
@@ -230,7 +373,7 @@ try {
   </header>
 
   <!-- Content Inner Container -->
-  <div class="tp-workspace p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-3.5 pb-28 lg:pb-12">
+  <div class="tp-workspace p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-3.5">
 
     <!-- BEGIN: PageTitleAndActions -->
     <div class="tp-page-header no-print">
@@ -248,7 +391,12 @@ try {
           <span>Print Selected</span>
         </button>
 
-        <button type="button" id="btnExportAllPDF" onclick="exportAllPDF()" class="tp-btn-primary">
+        <button type="button" id="btnBulkUpload" onclick="BWopen()" class="tp-btn-primary">
+          <span data-ngis-icon="folder" data-icon-size="16" aria-hidden="true"></span>
+          <span>Bulk Upload Reports</span>
+        </button>
+
+        <button type="button" id="btnExportAllPDF" onclick="exportAllPDF()" class="tp-btn-secondary">
           <span data-ngis-icon="download" data-icon-size="16" aria-hidden="true"></span>
           <span>Export All (PDF)</span>
         </button>
@@ -484,8 +632,173 @@ try {
 
   </div>
 
-
 </main>
+
+<!-- ═════════════════ Bulk Upload Reports Wizard (3-step) ═════════════════ -->
+<div id="bulkWizardOverlay" class="bw-overlay hidden" role="dialog" aria-modal="true" aria-label="Bulk upload academic reports">
+  <div class="bw-backdrop"></div>
+  <div class="bw-card" id="bwCard">
+    <div class="bw-header">
+      <div class="flex items-center gap-2 min-w-0">
+        <button type="button" class="bw-back-btn" onclick="BWclose()" aria-label="Back to reports">
+          <span data-ngis-icon="back" data-icon-size="15" aria-hidden="true"></span>
+          <span>Back</span>
+        </button>
+        <div class="bw-header-title">
+          <div class="t">Bulk Upload Reports</div>
+          <div class="c" id="bwContextLine">—</div>
+        </div>
+      </div>
+      <button type="button" class="p-1.5 rounded-lg text-[#3D5245] hover:bg-white/70 transition" onclick="BWclose()" aria-label="Close bulk upload">
+        <span data-ngis-icon="close" data-icon-size="18" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <div class="bw-steps-ind" id="bwStepsInd" aria-label="Wizard progress">
+      <span class="bw-step-pill active" data-step="1"><span class="n">1</span><span class="lbl">Upload</span></span>
+      <span class="bw-step-line"></span>
+      <span class="bw-step-pill" data-step="2"><span class="n">2</span><span class="lbl">Match Students</span></span>
+      <span class="bw-step-line"></span>
+      <span class="bw-step-pill" data-step="3"><span class="n">3</span><span class="lbl">Review</span></span>
+    </div>
+
+    <div class="bw-body" id="bwBody">
+      <!-- STEP 1 — Upload Reports -->
+      <div id="bwStep1">
+        <div id="bwDropzone" role="button" tabindex="0" aria-label="Drag and drop report files or a ZIP archive">
+          <input type="file" id="bwZipInput" class="hidden" accept=".zip">
+          <input type="file" id="bwFolderInput" class="hidden" webkitdirectory multiple>
+          <input type="file" id="bwFileInput" class="hidden" accept=".pdf,.png,.jpg,.jpeg,.webp" multiple>
+          <span class="bw-dz-icon"><span data-ngis-icon="upload" data-icon-size="20" aria-hidden="true"></span></span>
+          <div class="bw-dz-title">Drag &amp; drop report files here</div>
+          <div class="bw-dz-sub">ZIP archive or folder &middot; PDF, PNG, JPG &middot; up to 250 files &middot; 15 MB each</div>
+          <div class="bw-dz-actions">
+            <button type="button" class="bw-btn bw-btn-primary" onclick="event.stopPropagation(); BWpickZip()">
+              <span data-ngis-icon="archive" data-icon-size="15" aria-hidden="true"></span>
+              <span>Upload ZIP</span>
+            </button>
+            <button type="button" class="bw-btn bw-btn-secondary" onclick="event.stopPropagation(); BWpickFolder()">
+              <span data-ngis-icon="folder" data-icon-size="15" aria-hidden="true"></span>
+              <span>Select Folder</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="bwSelectionInfo" class="bw-selection-card hidden">
+          <div class="bw-selection-meta">
+            <span class="bw-selection-count" id="bwSelectionCount">—</span>
+            <button type="button" class="text-[11px] font-medium text-[#C62828] hover:underline" onclick="BWclearSelection()" aria-label="Remove selected files">Remove</button>
+          </div>
+          <div class="bw-selection-names" id="bwSelectionNames">—</div>
+        </div>
+
+        <div id="bwStep1Error" class="bw-error-line hidden" role="alert"></div>
+
+        <div class="bw-step1-footer">
+          <span class="bw-foot-hint">Files are matched to students automatically. You verify every assignment before submission.</span>
+          <button type="button" id="bwContinueBtn" class="bw-btn bw-btn-primary" onclick="BWstartProcessing()" disabled>
+            <span data-ngis-icon="arrowRight" data-icon-size="15" aria-hidden="true"></span>
+            <span>Continue</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2 — Processing & Matching (real backend progress) -->
+      <div id="bwStep2" class="hidden">
+        <div id="bwProcessError" class="bw-error-line hidden mb-3" role="alert"></div>
+        <div class="bw-process">
+          <div class="bw-ring-wrap" aria-hidden="true">
+            <svg width="128" height="128" viewBox="0 0 128 128">
+              <circle class="bw-ring-bg" cx="64" cy="64" r="52" fill="none" stroke-width="8"></circle>
+              <circle class="bw-ring-fg" id="bwRingFg" cx="64" cy="64" r="52" fill="none" stroke-width="8"
+                      stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"></circle>
+            </svg>
+            <span class="bw-ring-pct" id="bwRingPct">0%</span>
+          </div>
+          <div class="bw-activity" id="bwActivity">Starting bulk report processing...</div>
+          <div class="bw-process-stats">
+            <span id="bwFilesStat">—</span>
+            <span class="sep"></span>
+            <span>Elapsed <span id="bwElapsed">0s</span></span>
+          </div>
+          <div class="bw-stages" id="bwStages"></div>
+          <div class="bw-process-cancel">
+            <button type="button" id="bwCancelBtn" class="bw-btn bw-btn-secondary" onclick="BWcancel()">
+              <span data-ngis-icon="close" data-icon-size="14" aria-hidden="true"></span>
+              <span>Cancel</span>
+            </button>
+            <button type="button" id="bwProcessBackBtn" class="bw-btn bw-btn-secondary hidden" onclick="BWbackFromError()">Back to Upload</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3 — Review & Adjust Matches -->
+      <div id="bwStep3" class="hidden">
+        <div class="ngis-segmented" id="bwReviewTabs" role="tablist" aria-label="Filter reports by match status">
+          <button type="button" role="tab" data-tab="all" aria-selected="true" onclick="BWonReviewTab('all')">
+            <span>All</span><span class="tab-count" id="bwCountAll">(—)</span>
+          </button>
+          <button type="button" role="tab" data-tab="matched" aria-selected="false" onclick="BWonReviewTab('matched')">
+            <span>Matched</span><span class="tab-count" id="bwCountMatched">(—)</span>
+          </button>
+          <button type="button" role="tab" data-tab="review" aria-selected="false" onclick="BWonReviewTab('review')">
+            <span>Needs Review</span><span class="tab-count" id="bwCountReview">(—)</span>
+          </button>
+        </div>
+
+        <div class="bw-review-scroll">
+          <table class="bw-review-table" aria-label="Report verification table">
+            <thead>
+              <tr>
+                <th scope="col" class="bw-col-num">#</th>
+                <th scope="col">Report File</th>
+                <th scope="col" class="bw-col-preview" aria-label="Preview document"></th>
+                <th scope="col">Assigned Student</th>
+                <th scope="col" class="bw-col-status">Status</th>
+                <th scope="col" class="bw-col-actions" aria-label="Row actions"></th>
+              </tr>
+            </thead>
+            <tbody id="bwReviewBody"></tbody>
+          </table>
+        </div>
+        <input type="file" id="bwReplaceInput" class="hidden" accept=".pdf,.png,.jpg,.jpeg,.webp">
+      </div>
+    </div>
+
+    <div class="bw-review-footer" id="bwReviewFooterBtns">
+      <span class="bw-submit-summary" id="bwSubmitSummary">—</span>
+      <button type="button" id="bwSubmitBtn" class="bw-btn bw-btn-primary" onclick="BWsubmit()">
+        <span data-ngis-icon="check" data-icon-size="15" aria-hidden="true"></span>
+        <span>Submit Reports</span>
+      </button>
+    </div>
+
+    <!-- Submission progress (replaces footer buttons while submitting) -->
+    <div class="bw-review-footer hidden" id="bwSubmittingView">
+      <span class="bw-submitting-inline">
+        <svg class="animate-spin h-3.5 w-3.5 text-[#176B45]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+        <span>Submitting reports...</span>
+      </span>
+      <span class="bw-submit-summary" id="bwSubmitProgress" style="visibility:hidden"></span>
+    </div>
+
+    <!-- Completion summary -->
+    <div class="bw-body hidden" id="bwDoneView">
+      <div class="bw-done">
+        <div class="bw-done-check" id="bwDoneCheck">
+          <span data-ngis-icon="checkCircle" data-icon-size="30" aria-hidden="true"></span>
+        </div>
+        <div class="bw-done-title" id="bwDoneTitle">—</div>
+        <div class="bw-done-summary" id="bwDoneSummary"></div>
+        <div class="bw-done-actions">
+          <button type="button" id="bwRetryBtn" class="bw-btn bw-btn-secondary hidden" onclick="BWretryFailed()">Retry Failed</button>
+          <button type="button" class="bw-btn bw-btn-primary" onclick="BWdone()">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ═════════════════ /Bulk Upload Reports Wizard ═════════════════ -->
 
 <!-- Hero & Layout Engine Scripts -->
 <script>
@@ -1287,6 +1600,12 @@ window.HERO_CONFIG = {
     renderTable();
     loadServerTranscripts();
     initDropzone();
+  });
+
+  // Bulk upload wizard notifies the reports workspace after backend-confirmed
+  // submissions / undos — refresh statuses, table, tabs and KPIs in place.
+  window.addEventListener('ngis:transcripts-changed', () => {
+    loadServerTranscripts();
   });
 
 })();</script>

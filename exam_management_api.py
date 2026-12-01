@@ -90,14 +90,25 @@ DEPARTMENT_NAMES = {
     'dept-ict': 'ICT Department', 'ict': 'ICT Department',
 }
 
+CANONICAL_DEPARTMENT_IDS = {
+    'dept-eng': 'dept-eng', 'english': 'dept-eng', 'eng': 'dept-eng',
+    'dept-mat': 'dept-mat', 'math': 'dept-mat', 'maths': 'dept-mat', 'mathematics': 'dept-mat',
+    'dept-sci': 'dept-sci', 'science': 'dept-sci', 'phys': 'dept-sci', 'physics': 'dept-sci',
+    'dept-khm': 'dept-khm', 'khmer': 'dept-khm',
+    'dept-chn': 'dept-chn', 'chinese': 'dept-chn',
+    'dept-hum': 'dept-hum', 'history': 'dept-hum', 'social': 'dept-hum', 'social studies': 'dept-hum',
+    'dept-art': 'dept-art', 'art': 'dept-art', 'fine arts': 'dept-art',
+    'dept-ict': 'dept-ict', 'ict': 'dept-ict',
+}
+
 def _canonical_department_id(value):
     raw = str(value or '').strip()
     key = raw.lower()
-    if key in DEPARTMENT_NAMES:
-        return key
+    if key in CANONICAL_DEPARTMENT_IDS:
+        return CANONICAL_DEPARTMENT_IDS[key]
     for dept_id, dept_name in DEPARTMENT_NAMES.items():
         if key == dept_name.lower():
-            return dept_id
+            return CANONICAL_DEPARTMENT_IDS.get(dept_id, dept_id)
     return raw
 
 def _department_name(dept_id, fallback=''):
@@ -293,9 +304,25 @@ def _simplified_exam(row, conflict=False):
     d = dict(row)
     class_ids = _json_list(d.get('class_ids'))
     class_names = _json_list(d.get('class_names'))
-    dept_id = d.get('department_id') or ''
+    dept_id = _canonical_department_id(d.get('department_id') or '')
+    exam_id = d.get('id')
+    raw_atts = _json_list(d.get('attachments_json'))
+    attachments = []
+    for att in raw_atts:
+        if not isinstance(att, dict):
+            continue
+        fname = os.path.basename(str(att.get('name') or att.get('filename') or '').strip())
+        if not fname:
+            continue
+        attachments.append({
+            'name': fname,
+            'size': att.get('size') or '',
+            'type': 'image' if fname.lower().endswith(('.png', '.jpg', '.jpeg', '.webp')) else 'pdf',
+            'view_url': f'/api/exams/student/{exam_id}/attachments/{fname}',
+            'download_url': f'/api/exams/student/{exam_id}/attachments/{fname}?download=1',
+        })
     return {
-        'id': d.get('id'),
+        'id': exam_id,
         'title': d.get('title') or (d.get('subject_name', '') + ' — ' + _exam_type_label(d.get('exam_type'))),
         'subject_id': d.get('subject_id') or '',
         'subject': d.get('subject_name') or '',
@@ -312,6 +339,7 @@ def _simplified_exam(row, conflict=False):
         'room_name': d.get('room_name') or '',
         'room_badge': _extract_room_badge(d.get('room_name'), d.get('room_id')),
         'instructions': d.get('instructions') or '',
+        'attachments': attachments,
         'status': d.get('status') or 'draft',
         'status_label': _status_label(d.get('status'), d),
         'academic_status': d.get('academic_status') or '',
@@ -2085,14 +2113,17 @@ def get_student_exam_attachment(exam_id, filename):
 # Teachers create schedules, Principals review/publish, Admins monitor,
 # students only see published schedules for their own enrolled classes.
 
-def _simple_conflict(conn, exam_id, exam_date, start_time, end_time, class_ids, subject_id, exam_type):
+def _simple_conflict(conn, exam_id, exam_date, start_time, end_time, class_ids, subject_id, exam_type, room_name='', teacher_id=''):
     if not (exam_date and start_time and end_time):
         return None
     rows = conn.execute(
-        "SELECT id, title, class_ids, subject_id, exam_type, start_time, end_time "
-        "FROM exams WHERE exam_date=? AND status NOT IN ('cancelled', 'rejected')",
+        "SELECT id, title, class_ids, subject_id, exam_type, start_time, end_time, room_name, teacher_id "
+        "FROM exams WHERE exam_date=? AND status NOT IN ('cancelled', 'rejected', 'deleted')",
         (exam_date,),
     ).fetchall()
+    norm_room = str(room_name or '').strip().lower()
+    if norm_room in ('tba', 'room tba', ''):
+        norm_room = ''
     for row in rows:
         if exam_id and row['id'] == exam_id:
             continue
@@ -2104,6 +2135,13 @@ def _simple_conflict(conn, exam_id, exam_date, start_time, end_time, class_ids, 
                 sorted(shared)[0], row['title'], row['start_time'], row['end_time'])
         if subject_id and row['subject_id'] == subject_id and _canonical_exam_type(row['exam_type']) == exam_type:
             return "A {0} for this subject is already scheduled on this date.".format(EXAM_TYPES[exam_type])
+        row_room = str(row['room_name'] or '').strip().lower()
+        if norm_room and row_room and row_room == norm_room:
+            return "Classroom '{0}' is already booked for '{1}' at {2}–{3}.".format(
+                row['room_name'], row['title'], row['start_time'], row['end_time'])
+        if teacher_id and row['teacher_id'] == teacher_id:
+            return "You already have '{0}' scheduled at {1}–{2} on this date.".format(
+                row['title'], row['start_time'], row['end_time'])
     return None
 
 def _validate_simple_payload(conn, data, actor):
@@ -2311,7 +2349,8 @@ def list_simple_exams():
             exam = _simplified_exam(row)
             conflict = _simple_conflict(
                 conn, row['id'], row['exam_date'], row['start_time'], row['end_time'],
-                exam['class_ids'], row['subject_id'], exam['exam_type'])
+                exam['class_ids'], row['subject_id'], exam['exam_type'],
+                room_name=row['room_name'], teacher_id=row['teacher_id'])
             exam['conflict'] = bool(conflict)
             exam['conflict_message'] = conflict or ''
             if conflict:
@@ -2357,7 +2396,8 @@ def create_simple_exam():
             return error
         conflict = _simple_conflict(
             conn, None, payload['exam_date'], payload['start_time'], payload['end_time'],
-            payload['class_ids'], payload['subject_id'], payload['exam_type'])
+            payload['class_ids'], payload['subject_id'], payload['exam_type'],
+            room_name=payload.get('room_name', ''), teacher_id=actor.get('id', ''))
         if conflict:
             return jsonify({'success': False, 'error': conflict, 'code': 'CONFLICT'}), 409
 
@@ -2370,6 +2410,8 @@ def create_simple_exam():
             uuid.uuid4().hex[:6].upper(),
         )
         now_ts = _now()
+        raw_atts = data.get('attachments')
+        atts_json = json.dumps(raw_atts if isinstance(raw_atts, list) else [])
         conn.execute("""
             INSERT INTO exams (
                 id, title, exam_type, academic_year_id, term, campus_id, campus_name,
@@ -2390,7 +2432,7 @@ def create_simple_exam():
             payload['subject_id'], payload['subject_name'],
             actor['id'], actor['name'], json.dumps(payload['class_ids']), json.dumps(payload['class_names']),
             payload['exam_date'], payload['start_time'], payload['end_time'], 0,
-            '', payload.get('room_name', ''), 0, payload.get('instructions', ''), 0, 0, 0, '', '[]', '[]',
+            '', payload.get('room_name', ''), 0, payload.get('instructions', ''), 0, 0, 0, '', '[]', atts_json,
             status, academic, 'pending', 'not_started', '', '',
             actor['id'], actor['id'], now_ts, now_ts,
         ))
@@ -2420,19 +2462,24 @@ def update_simple_exam(exam_id):
         elif actor['role'] not in ('principal', 'superadmin', 'admin'):
             return jsonify({'success': False, 'error': 'Permission denied.'}), 403
 
-        payload, error = _validate_simple_payload(conn, request.get_json(silent=True) or {}, actor)
+        body_json = request.get_json(silent=True) or {}
+        payload, error = _validate_simple_payload(conn, body_json, actor)
         if error:
             return error
         conflict = _simple_conflict(
             conn, exam_id, payload['exam_date'], payload['start_time'], payload['end_time'],
-            payload['class_ids'], payload['subject_id'], payload['exam_type'])
+            payload['class_ids'], payload['subject_id'], payload['exam_type'],
+            room_name=payload.get('room_name', ''), teacher_id=current.get('teacher_id', ''))
         if conflict:
             return jsonify({'success': False, 'error': conflict, 'code': 'CONFLICT'}), 409
 
         was_published = current['status'] == 'published'
         new_status = current['status']
         new_academic = current['academic_status']
-        if actor['role'] == 'teacher' and current['academic_status'] == 'approved':
+        submit_now = bool(body_json.get('submit_for_review'))
+        if submit_now and current['status'] in ('draft', 'needs_correction', 'rejected'):
+            new_status, new_academic = 'submitted', 'pending'
+        elif actor['role'] == 'teacher' and current['academic_status'] == 'approved':
             new_status, new_academic = 'submitted', 'pending'
         now_ts = _now()
         conn.execute("""
@@ -2450,12 +2497,24 @@ def update_simple_exam(exam_id):
             payload.get('room_name', ''), payload.get('instructions', ''),
             new_status, new_academic, actor['id'], now_ts, exam_id,
         ))
+        undo_available = False
+        if not was_published and current['status'] in ('draft', 'needs_correction', 'rejected', 'submitted'):
+            EXAM_UNDO_LEDGER[exam_id] = {
+                'kind': 'update',
+                'previous': current,
+                'expectedUpdatedAt': now_ts,
+                'createdAt': time.time(),
+                'actorId': actor.get('id'),
+            }
+            undo_available = True
         _log_audit(exam_id, actor, 'update', current['status'], new_status, 'Examination schedule corrected.')
+        if submit_now and current['status'] != new_status:
+            _log_audit(exam_id, actor, 'submit', current['status'], 'submitted', 'Submitted to Principal for review.')
         if was_published:
             _log_audit(exam_id, actor, 'notify_students', 'published', 'published',
                        'Published schedule changed; affected students are notified on their calendar.')
         updated = conn.execute("SELECT * FROM exams WHERE id=?", (exam_id,)).fetchone()
-        return jsonify({'success': True, 'data': _simplified_exam(updated)})
+        return jsonify({'success': True, 'data': _simplified_exam(updated), 'undoAvailable': undo_available})
     finally:
         conn.close()
 
@@ -2613,6 +2672,137 @@ def undo_exam_cancel(exam_id):
         EXAM_UNDO_LEDGER.pop(exam_id, None)
         return jsonify({'success': True, 'data': _simplified_exam(restored),
                         'message': 'Cancellation undone. The schedule is back to its previous state.'})
+    finally:
+        conn.close()
+
+
+@exam_bp.route('/api/exams/simple/<exam_id>/undo-update', methods=['POST'])
+def undo_exam_update(exam_id):
+    """Server-validated Undo of an examination update (within window, if unmodified since)."""
+    init_exam_schema()
+    actor = _get_current_actor(request)
+    if actor['role'] not in ('teacher', 'principal', 'superadmin', 'admin'):
+        return jsonify({'success': False, 'error': 'Permission denied.'}), 403
+    entry = EXAM_UNDO_LEDGER.get(exam_id)
+    if not entry or entry.get('kind') != 'update' or time.time() - entry.get('createdAt', 0) > EXAM_UNDO_WINDOW_SECONDS:
+        EXAM_UNDO_LEDGER.pop(exam_id, None)
+        return jsonify({'success': False, 'error': 'The Undo window has expired.'}), 409
+    if actor['role'] == 'teacher' and entry.get('actorId') and entry.get('actorId') != actor['id']:
+        return jsonify({'success': False, 'error': 'Only the editing teacher can undo this update.'}), 403
+    conn = _conn()
+    try:
+        row = conn.execute("SELECT * FROM exams WHERE id=?", (exam_id,)).fetchone()
+        if not row:
+            return jsonify({'success': False, 'error': 'Examination not found.'}), 404
+        current = dict(row)
+        if current.get('updated_at') != entry.get('expectedUpdatedAt'):
+            EXAM_UNDO_LEDGER.pop(exam_id, None)
+            return jsonify({'success': False, 'error': 'Cannot undo because another change was already recorded.'}), 409
+        prev = entry.get('previous') or {}
+        now_ts = _now()
+        conn.execute("""
+            UPDATE exams SET
+                title=?, exam_type=?, campus_id=?, campus_name=?,
+                department_id=?, department_name=?, subject_id=?, subject_name=?,
+                class_ids=?, class_names=?, exam_date=?, start_time=?, end_time=?,
+                room_name=?, instructions=?, status=?, academic_status=?, updated_by=?, updated_at=?
+            WHERE id=?
+        """, (
+            prev.get('title'), prev.get('exam_type'), prev.get('campus_id'), prev.get('campus_name'),
+            prev.get('department_id'), prev.get('department_name'), prev.get('subject_id'), prev.get('subject_name'),
+            prev.get('class_ids'), prev.get('class_names'), prev.get('exam_date'), prev.get('start_time'), prev.get('end_time'),
+            prev.get('room_name') or '', prev.get('instructions') or '',
+            prev.get('status') or 'draft', prev.get('academic_status') or 'draft',
+            actor['id'], now_ts, exam_id,
+        ))
+        _log_audit(exam_id, actor, 'undo_update', current.get('status'), prev.get('status') or 'draft',
+                   'Update reversed via Undo notification.')
+        restored = conn.execute("SELECT * FROM exams WHERE id=?", (exam_id,)).fetchone()
+        EXAM_UNDO_LEDGER.pop(exam_id, None)
+        return jsonify({'success': True, 'data': _simplified_exam(restored),
+                        'message': 'Changes undone. Previous examination details restored.'})
+    finally:
+        conn.close()
+
+
+@exam_bp.route('/api/exams/simple/<exam_id>/attachments', methods=['POST'])
+def upload_simple_exam_attachment(exam_id):
+    """Upload a supporting PDF/image attachment to an editable examination."""
+    init_exam_schema()
+    actor = _get_current_actor(request)
+    if actor['role'] not in ('teacher', 'principal', 'superadmin', 'admin'):
+        return jsonify({'success': False, 'error': 'Permission denied.'}), 403
+    f = request.files.get('file')
+    if not f or not f.filename:
+        return jsonify({'success': False, 'error': 'Please choose a PDF or image file.'}), 400
+    orig_name = os.path.basename(f.filename.replace('\\', '/'))
+    ext = orig_name.rsplit('.', 1)[-1].lower() if '.' in orig_name else ''
+    if ext not in ('pdf', 'png', 'jpg', 'jpeg', 'webp'):
+        return jsonify({'success': False, 'error': f'Unsupported attachment format .{ext}. Only PDF and images are allowed.'}), 400
+    raw_bytes = f.read()
+    if not raw_bytes or len(raw_bytes) > 10 * 1024 * 1024:
+        return jsonify({'success': False, 'error': 'Attachment must be between 1 byte and 10 MB.'}), 400
+    if ext == 'pdf' and not raw_bytes.lstrip().startswith(b'%PDF-'):
+        return jsonify({'success': False, 'error': 'Invalid PDF file signature.'}), 400
+    if ext == 'png' and not raw_bytes.startswith(b'\x89PNG\r\n\x1a\n'):
+        return jsonify({'success': False, 'error': 'Invalid PNG file signature.'}), 400
+    if ext in ('jpg', 'jpeg') and not raw_bytes.startswith(b'\xff\xd8\xff'):
+        return jsonify({'success': False, 'error': 'Invalid JPEG file signature.'}), 400
+
+    conn = _conn()
+    try:
+        row = conn.execute("SELECT * FROM exams WHERE id=?", (exam_id,)).fetchone()
+        if not row:
+            return jsonify({'success': False, 'error': 'Examination not found.'}), 404
+        current = dict(row)
+        if actor['role'] == 'teacher':
+            if current['teacher_id'] != actor['id']:
+                return jsonify({'success': False, 'error': 'You can only attach files to schedules you created.'}), 403
+            if current['status'] == 'published':
+                return jsonify({'success': False, 'error': 'Published examinations cannot be altered directly.'}), 403
+        upload_dir = ROOT / 'assets' / 'uploads' / 'exams'
+        upload_dir.mkdir(parents=True, exist_ok=True)
+        clean_name = re.sub(r'[^a-zA-Z0-9_.\-]', '_', orig_name)
+        stored_name = f"{exam_id}_{uuid.uuid4().hex[:6]}_{clean_name}"
+        (upload_dir / stored_name).write_bytes(raw_bytes)
+
+        atts = _json_list(current.get('attachments_json'))
+        size_str = f"{len(raw_bytes)/1024:.1f} KB" if len(raw_bytes) < 1024*1024 else f"{len(raw_bytes)/(1024*1024):.2f} MB"
+        atts.append({'name': stored_name, 'label': orig_name, 'size': size_str})
+        conn.execute("UPDATE exams SET attachments_json=?, updated_by=?, updated_at=? WHERE id=?",
+                     (json.dumps(atts), actor['id'], _now(), exam_id))
+        updated = conn.execute("SELECT * FROM exams WHERE id=?", (exam_id,)).fetchone()
+        return jsonify({'success': True, 'data': _simplified_exam(updated)})
+    finally:
+        conn.close()
+
+
+@exam_bp.route('/api/exams/simple/<exam_id>/attachments/<path:filename>', methods=['DELETE'])
+def delete_simple_exam_attachment(exam_id, filename):
+    init_exam_schema()
+    actor = _get_current_actor(request)
+    if actor['role'] not in ('teacher', 'principal', 'superadmin', 'admin'):
+        return jsonify({'success': False, 'error': 'Permission denied.'}), 403
+    safe_name = os.path.basename(str(filename or '').strip())
+    conn = _conn()
+    try:
+        row = conn.execute("SELECT * FROM exams WHERE id=?", (exam_id,)).fetchone()
+        if not row:
+            return jsonify({'success': False, 'error': 'Examination not found.'}), 404
+        current = dict(row)
+        if actor['role'] == 'teacher' and (current['teacher_id'] != actor['id'] or current['status'] == 'published'):
+            return jsonify({'success': False, 'error': 'Permission denied for this examination.'}), 403
+        atts = [a for a in _json_list(current.get('attachments_json')) if isinstance(a, dict) and os.path.basename(str(a.get('name') or '')) != safe_name]
+        conn.execute("UPDATE exams SET attachments_json=?, updated_by=?, updated_at=? WHERE id=?",
+                     (json.dumps(atts), actor['id'], _now(), exam_id))
+        fpath = ROOT / 'assets' / 'uploads' / 'exams' / safe_name
+        if fpath.is_file():
+            try:
+                fpath.unlink()
+            except Exception:
+                pass
+        updated = conn.execute("SELECT * FROM exams WHERE id=?", (exam_id,)).fetchone()
+        return jsonify({'success': True, 'data': _simplified_exam(updated)})
     finally:
         conn.close()
 

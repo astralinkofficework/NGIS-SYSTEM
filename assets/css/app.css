@@ -1769,28 +1769,11 @@ html[data-theme="dark"] .nav-link.active span {
     100% { transform: scale(1); }
   }
 
-  /* ── Safe Area & Page Clearance ── */
-  .page,
-  .main > .page,
-  main.main > .page,
-  .main,
-  main,
-  .workspace-container,
-  .sr-workspace,
-  .student-exams-workspace,
-  .nb-main,
-  .dash-workspace,
-  body:has(.mob-bottomnav) .main,
-  body:has(#mobBottomNav) .main,
-  body:has(.mob-bottomnav) main,
-  body:has(#mobBottomNav) main,
-  body[data-role="student"] .page,
-  body.student-dashboard .page,
-  body:has(.mob-bottomnav) .page,
-  body:has(#mobBottomNav) .page,
-  .student-page-content {
-    padding-bottom: max(108px, calc(92px + env(safe-area-inset-bottom, 0px))) !important;
-  }
+  /* ── Safe Area & Page Clearance ──
+     Layout Rule (AGENTS.md): the body-level dock clearance in
+     bottom-nav.css is the single source of truth. Containers must not
+     reserve their own bottom-nav padding (previously stacked ~280px
+     of dead space on mobile). */
 
   /* Ensure sidebar and scrim are properly layered above bottomnav */
   .sidebar {
@@ -1822,8 +1805,10 @@ html[data-theme="dark"] .nav-link.active span {
 }
 
 /* ── Page ────────────────────────────────────────────────────── */
+/* Content padding only — the bottom-dock clearance lives solely on body
+   (bottom-nav.css, AGENTS.md Global Full-Viewport Layout Standard). */
 .page {
-  padding: var(--page-pad-y, 24px) var(--page-pad-x, 32px) 64px;
+  padding: var(--page-pad-y, 24px) var(--page-pad-x, 32px) 32px;
   max-width: var(--maxw, 1600px);
   width: 100%;
   margin: 0 auto;
@@ -1832,12 +1817,12 @@ html[data-theme="dark"] .nav-link.active span {
 }
 @media (max-width: 1024px) {
   .page {
-    padding: var(--space-5, 20px) var(--space-6, 24px) 48px;
+    padding: var(--space-5, 20px) var(--space-6, 24px) 24px;
   }
 }
 @media (max-width: 768px) {
   .page {
-    padding: var(--space-4, 16px) var(--space-4, 16px) max(108px, calc(92px + env(safe-area-inset-bottom, 0px)));
+    padding: var(--space-4, 16px) var(--space-4, 16px) 16px;
   }
 }
 .breadcrumb, nav.breadcrumb { display: none !important; }
@@ -2753,7 +2738,6 @@ table.tbl { width:100%; min-width:680px; border-collapse:collapse; }
   .bn-item.active .bn-label { font-weight: 500; transform: none !important; }
   .bn-badge { animation: none !important; box-shadow: none !important; background: #176B45 !important; }
   .bn-pop { animation: none !important; }
-  .page { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important; }
 }
 
 @media (max-width: 380px) {
@@ -2771,7 +2755,7 @@ table.tbl { width:100%; min-width:680px; border-collapse:collapse; }
     top: 0 !important; bottom: 0 !important; left: 0 !important; z-index: 1000 !important;
   }
   .sidebar.open { transform: translateX(0) !important; visibility: visible !important; pointer-events: auto !important; }
-  .main { margin-left: 0 !important; min-width: 0; padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important; }
+  .main { margin-left: 0 !important; min-width: 0; }
   .sidebar-expand-btn, .sidebar-collapse-btn {
   width: 32px; height: 32px; flex-shrink: 0;
   display: none; align-items: center; justify-content: center;
@@ -3545,9 +3529,5 @@ table th {
   -webkit-overflow-scrolling: touch;
 }
 
-/* 5. Mobile Bottom Navigation Clearance */
-@media (max-width: 768px) {
-  .main {
-    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
-  }
-}
+/* 5. Mobile Bottom Navigation Clearance — handled solely by the body-level
+   rule in bottom-nav.css (single source of truth; no container duplicates). */
