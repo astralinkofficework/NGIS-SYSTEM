@@ -106,9 +106,46 @@ tailwind.config = {
     }
   }
 
+  /* ── Master-Detail Responsive Layout (AGENTS.md Teacher Portal Rule 12) ──
+       Table occupies the full available width until a record is selected;
+       ≥1024px splits ~65/35; <1024px the evaluation drawer is a full-screen
+       panel that slides in from the right — it NEVER stacks under the table. */
+  #masterDetailGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+  @media (min-width: 1024px) {
+    #masterDetailGrid.drawer-open { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); }
+  }
+  #submissionsTableCard, #scoringDrawer { min-width: 0; }
+  #scoringDrawer { transition: opacity 250ms ease, transform 250ms ease; }
+  #scoringDrawer.drawer-closing { transition-duration: 200ms; }
+  #scoringDrawer.drawer-back-btn { display: none !important; }
+  @media (max-width: 1023px) {
+    /* Compact list rows: secondary columns move to the evaluation panel */
+    #submissionsTable .col-hide-mobile { display: none !important; }
+    #scoringDrawer.panel-open {
+      position: fixed; inset: 0; z-index: 70;
+      width: 100% !important; max-width: none !important; height: 100dvh;
+      border-radius: 0; box-shadow: none;
+      transform: translateX(0);
+    }
+    #scoringDrawer.panel-open.panel-hidden-init { transform: translateX(100%); opacity: 1; }
+    #scoringDrawer.panel-open .drawer-back-btn { display: inline-flex !important; }
+    #scoringDrawer.panel-open #drawerContent { overflow-y: auto; flex: 1; min-height: 0; -webkit-overflow-scrolling: touch; }
+    #scoringDrawer.panel-open .drawer-footer { flex-shrink: 0; padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
+    /* Lock background scrolling + hide both bottom navigations while open */
+    body.tp-panel-open { overflow: hidden !important; }
+    body.tp-panel-open #mobBottomNav,
+    body.tp-panel-open #ngisChipDock { display: none !important; }
+  }
+  @media (min-width: 1024px) {
+    #scoringDrawer.panel-hidden-init { opacity: 0; transform: translateX(24px); }
+    #scoringDrawer.panel-open .drawer-back-btn { display: none !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #scoringDrawer { transition: none !important; animation: none !important; }
+  }
+
   /* ── Evaluation workflow: row removal & panel swap animations ── */
-  tr.row-removing {
-    transition: height 0.28s ease, opacity 0.28s ease;
+  tr.row-removing {    transition: height 0.28s ease, opacity 0.28s ease;
     opacity: 0;
     overflow: hidden;
     pointer-events: none;
@@ -321,10 +358,10 @@ try {
     <!-- END: FilterToolbar -->
 
     <!-- BEGIN: TableAndDetailSplitLayout -->
-    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+    <div id="masterDetailGrid">
 
-      <!-- Left Column: Master Table -->
-      <section class="xl:col-span-8 tp-table-card flex flex-col justify-between" id="submissionsTableCard">
+      <!-- Left Column: Master Table (full width until a record is selected) -->
+      <section class="tp-table-card flex flex-col justify-between" id="submissionsTableCard">
         <div>
           <!-- Submission Queue Tabs + In-Card Search (canonical .ngis-segmented, AGENTS.md Rule 8) -->
           <div class="px-4 pt-4 pb-3 border-b border-slate-100 no-print">
@@ -367,12 +404,12 @@ try {
                   <th class="w-8 px-2.5 py-3 text-center font-medium" aria-label="Single student selection">
                     <span class="sr-only">Single student selection</span>
                   </th>
-                  <th class="w-9 px-2 py-3 text-center font-medium">#</th>
+                  <th class="w-9 px-2 py-3 text-center font-medium col-hide-mobile">#</th>
                   <th class="px-3 py-3 font-medium">Student &amp; ID</th>
                   <th class="px-2.5 py-3 font-medium">Class</th>
-                  <th class="px-3 py-3 font-medium">Submitted</th>
+                  <th class="px-3 py-3 font-medium col-hide-mobile">Submitted</th>
                   <th class="px-2.5 py-3 text-center font-medium">Status</th>
-                  <th class="px-2.5 py-3 text-center font-medium">Grade</th>
+                  <th class="px-2.5 py-3 text-center font-medium col-hide-mobile">Grade</th>
                   <th class="px-2.5 py-3 text-center font-medium">Action</th>
                 </tr>
               </thead>
@@ -396,23 +433,33 @@ try {
         </div>
       </section>
 
-            <!-- Right Column: Quick Review & Scoring Panel (Stuck to Page) -->
-      <section class="xl:col-span-4 bg-white border border-slate-200 rounded-xl p-5 shadow-xs flex flex-col justify-between xl:sticky xl:top-6 self-start w-full" id="scoringDrawer" role="region" aria-label="Evaluation Preview Drawer">
-        <div>
+            <!-- Right Column: Evaluation Preview Drawer (hidden until manual
+           selection; full-screen slide-in panel below 1024px — Rule 12) -->
+      <section class="hidden bg-white border border-slate-200 rounded-xl p-5 shadow-xs flex-col justify-between lg:sticky lg:top-6 self-start w-full" id="scoringDrawer" role="region" aria-label="Evaluation Preview Drawer">
+        <div id="drawerContent">
           <!-- Drawer Header -->
           <div class="flex items-start justify-between pb-4 border-b border-slate-200">
-            <div class="min-w-0 pr-2">
-              <div class="flex items-center gap-2">
-                <span class="inline-block w-2.5 h-2.5 rounded-full" id="drawerStatusDot"></span>
-                <span class="text-xs font-medium text-slate-500 uppercase tracking-wide">Evaluation Preview</span>
+            <div class="flex items-center gap-2 min-w-0">
+              <button type="button" onclick="window.closeEvaluationDrawer()" class="drawer-back-btn items-center gap-1 px-2 py-1 text-xs font-medium rounded-lg bg-white border border-[#E1E9E3] text-[#29352E] transition active:scale-95 flex-shrink-0" aria-label="Back to submissions">
+                <span data-ngis-icon="back" data-icon-size="16" aria-hidden="true"></span>
+                <span>Back</span>
+              </button>
+              <div class="min-w-0 pr-2">
+                <div class="flex items-center gap-2">
+                  <span class="inline-block w-2.5 h-2.5 rounded-full" id="drawerStatusDot"></span>
+                  <span class="text-xs font-medium text-slate-500 uppercase tracking-wide">Evaluation Preview</span>
+                </div>
+                <h3 class="text-base font-medium text-slate-900 mt-1 truncate" id="drawerStudentName">No student selected</h3>
+                <div class="text-xs text-slate-500 truncate" id="drawerStudentMeta">Select a submission to begin evaluation</div>
               </div>
-              <h3 class="text-base font-medium text-slate-900 mt-1 truncate" id="drawerStudentName">Sophea Chan</h3>
-              <div class="text-xs text-slate-500 truncate" id="drawerStudentMeta">ID: 2026-STD-0144 &bull; Calculus Problem Set 3</div>
             </div>
             <div class="flex items-center gap-2 flex-shrink-0">
               <span class="px-2 py-0.5 text-[10px] font-medium border rounded uppercase" id="drawerPenaltyBadge">
-                Late (-5%)
+                —
               </span>
+              <button type="button" onclick="window.closeEvaluationDrawer()" class="p-1.5 rounded-lg text-slate-500 hover:text-[#29352E] hover:bg-[#F7F9F7] transition" aria-label="Close evaluation panel">
+                <span data-ngis-icon="close" data-icon-size="18" aria-hidden="true"></span>
+              </button>
             </div>
           </div>
 
@@ -477,7 +524,7 @@ try {
         </div>
 
         <!-- Action Footer -->
-        <div class="pt-4 border-t border-slate-200 flex items-center gap-2 mt-4 bg-white py-1">
+        <div class="drawer-footer pt-4 border-t border-slate-200 flex items-center gap-2 mt-4 bg-white py-1">
           <button type="button" onclick="saveEvaluationDraft()" class="flex-1 py-2 px-3 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg transition active:scale-95 shadow-xs">
             Save as Draft
           </button>
@@ -1264,7 +1311,7 @@ window.HERO_CONFIG = {
     }
   ];
 
-  let selectedStudentId = '2026-STD-0144'; // Single-selection: only a single row may be selected
+  let selectedStudentId = null; // Single-selection: only a single row may be selected
   let searchQuery = '';
   let statusFilter = 'pending'; // Default queue: To Review (Late + Submitted, awaiting evaluation)
   let sortBy = 'date-desc';
@@ -1394,7 +1441,7 @@ window.HERO_CONFIG = {
         } else {
           actionBtn = `
             <div class="action-group justify-center">
-              <button type="button" onclick="window.openSubmissionPreview('${s.id}')" class="action-icon-btn primary" data-ngis-icon="checkCircle" aria-label="Review Submission for ${s.name}"></button>
+              <button type="button" onclick="window.reviewSubmission('${s.id}')" class="action-icon-btn primary" data-ngis-icon="checkCircle" aria-label="Review Submission for ${s.name}"></button>
             </div>`;
         }
 
@@ -1406,7 +1453,7 @@ window.HERO_CONFIG = {
             </td>
 
             <!-- # Index -->
-            <td class="px-2.5 py-3 border-r border-slate-200 text-center font-mono text-[11px] text-slate-500">
+            <td class="px-2.5 py-3 border-r border-slate-200 text-center font-mono text-[11px] text-slate-500 col-hide-mobile">
               ${globalIdx}
             </td>
 
@@ -1417,21 +1464,21 @@ window.HERO_CONFIG = {
                   ${s.initials}
                 </div>
                 <div class="min-w-0">
-                  <div class="font-medium text-slate-900 leading-tight">${s.name}</div>
-                  <div class="text-[10px] text-slate-500 font-mono">${s.id}</div>
+                  <div class="font-medium text-slate-900 leading-tight truncate">${s.name}</div>
+                  <div class="text-[10px] text-slate-500 font-mono whitespace-nowrap">${s.id}</div>
                 </div>
               </div>
             </td>
 
             <!-- Class -->
-            <td class="px-3 py-3 border-r border-slate-200 font-medium text-slate-600">
+            <td class="px-3 py-3 border-r border-slate-200 font-medium text-slate-600 whitespace-nowrap">
               ${s.class}
             </td>
 
             <!-- Submitted Date -->
-            <td class="px-4 py-3 border-r border-slate-200">
-              <div class="text-slate-800 font-medium">${s.submittedDate}</div>
-              <div class="text-[10px]" style="${s.status === 'Late' ? 'color:var(--state-warning-text,#B45309);font-weight:500' : s.status === 'Missing' ? 'color:var(--state-overdue-text,#B02A37);font-weight:500' : ''}">${s.submittedTime}</div>
+            <td class="px-4 py-3 border-r border-slate-200 col-hide-mobile">
+              <div class="text-slate-800 font-medium whitespace-nowrap">${s.submittedDate}</div>
+              <div class="text-[10px] whitespace-nowrap" style="${s.status === 'Late' ? 'color:var(--state-warning-text,#B45309);font-weight:500' : s.status === 'Missing' ? 'color:var(--state-overdue-text,#B02A37);font-weight:500' : ''}">${s.submittedTime}</div>
             </td>
 
             <!-- Status -->
@@ -1440,7 +1487,7 @@ window.HERO_CONFIG = {
             </td>
 
             <!-- Grade -->
-            <td class="px-3 py-3 border-r border-slate-200 text-center font-medium text-slate-900" id="tableGrade-${s.id}">
+            <td class="px-3 py-3 border-r border-slate-200 text-center font-medium text-slate-900 col-hide-mobile" id="tableGrade-${s.id}">
               ${gradeHTML}
             </td>
 
@@ -1535,10 +1582,10 @@ window.HERO_CONFIG = {
 
     const elDot = document.getElementById('drawerStatusDot');
     if (elDot) {
-      if (student.status === 'Late') elDot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-[#176B45]';
-      else if (student.status === 'Graded') elDot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-[#176B45]';
-      else if (student.status === 'Missing') elDot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-[#176B45]';
-      else elDot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-[#176B45]';
+      // Semantic colors: green = graded/success, amber = pending/late, red = missing.
+      if (student.status === 'Graded') elDot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-[#176B45]';
+      else if (student.status === 'Missing') elDot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-[#C62828]';
+      else elDot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-[#967000]';
     }
 
     const elName = document.getElementById('drawerStudentName');
@@ -1797,6 +1844,7 @@ window.HERO_CONFIG = {
     selectedStudentId = id;
     renderTable();
     updateScoringDrawer();
+    window.openEvaluationDrawer();
     // Keep the selected row visible (e.g. after pagination/filter changes).
     const row = document.querySelector('tr[data-student-id="' + id + '"]');
     if (row && opts.scroll) {
@@ -1811,9 +1859,61 @@ window.HERO_CONFIG = {
     }
   };
 
+  // ── On-demand evaluation drawer (AGENTS.md Rule 12) ──
+  // Hidden until a record is selected; full-screen slide-in panel <1024px.
+  let drawerScrollY = 0;
+
+  window.openEvaluationDrawer = function() {
+    const drawer = document.getElementById('scoringDrawer');
+    const grid = document.getElementById('masterDetailGrid');
+    if (!drawer || !drawer.classList.contains('hidden')) return; // already open
+    if (window.innerWidth < 1024 && !drawerScrollY) drawerScrollY = window.scrollY;
+    if (grid) grid.classList.add('drawer-open');
+    drawer.classList.remove('hidden');
+    drawer.classList.add('panel-open', 'panel-hidden-init');
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => drawer.classList.remove('panel-hidden-init'));
+    });
+    // Mobile/tablet: lock background scroll and hide both bottom navigations.
+    document.body.classList.add('tp-panel-open');
+    if (window.NGIS && typeof window.NGIS.hydrate === 'function') window.NGIS.hydrate(drawer);
+  };
+
+  window.closeEvaluationDrawer = function() {
+    const drawer = document.getElementById('scoringDrawer');
+    const grid = document.getElementById('masterDetailGrid');
+    if (!drawer || drawer.classList.contains('hidden')) return;
+    preserveUnsavedDraft();
+    drawer.classList.add('drawer-closing', 'panel-hidden-init');
+    setTimeout(() => {
+      drawer.classList.add('hidden');
+      drawer.classList.remove('panel-open', 'panel-hidden-init', 'drawer-closing');
+      if (grid) grid.classList.remove('drawer-open');
+    }, 200);
+    selectedStudentId = null;
+    document.body.classList.remove('tp-panel-open');
+    if (drawerScrollY) {
+      window.scrollTo(0, drawerScrollY);
+      drawerScrollY = 0;
+    }
+    clearScoringDrawer();
+    renderTable();
+  };
+
   window.onRowClick = function(e, id) {
     // Avoid double trigger if clicking buttons/checkboxes
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' || e.target.closest('button')) return;
+    // Re-clicking the selected row closes the panel (restore full width).
+    if (id === selectedStudentId) {
+      window.closeEvaluationDrawer();
+      return;
+    }
+    window.selectStudent(id);
+  };
+
+  // Review icon = open the evaluation workspace for that student
+  // (full-screen panel on mobile/tablet — never a stacked layout).
+  window.reviewSubmission = function(id) {
     window.selectStudent(id);
   };
 
@@ -2086,9 +2186,8 @@ window.HERO_CONFIG = {
     if (checked) {
       window.selectStudent(id, { scroll: true });
     } else if (id === selectedStudentId) {
-      selectedStudentId = null;
-      renderTable();
-      clearScoringDrawer();
+      // Unchecking the active row closes the panel and restores full width.
+      window.closeEvaluationDrawer();
     }
   };
 
@@ -2494,7 +2593,7 @@ window.HERO_CONFIG = {
   // Initialization
   document.addEventListener('DOMContentLoaded', () => {
     renderTable();
-    updateScoringDrawer();
+    clearScoringDrawer();
     updateTabCounts();
     syncSubmissionTabs();
     resolveBackendAssignmentId();
