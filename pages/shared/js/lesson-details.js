@@ -415,7 +415,7 @@ function _ldRenderLoadFail(r, body) {
     + '<h3>Document could not be loaded</h3>'
     + '<p>The file server may be unreachable or the resource may have been moved. Check your connection and try again.</p>'
     + '<div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">'
-    + '<button class="ld-btn ld-btn-primary" onclick="ldRender()"><span data-ngis-icon="view"></span> Retry</button>'
+    + '<button class="ld-btn ld-btn-primary" onclick="ldRender()"><span data-ngis-icon="refresh"></span> Retry</button>'
     + (r.src ? '<a class="ld-btn ld-btn-ghost" href="' + escHtml(r.src) + '" target="_blank" rel="noopener noreferrer"><span data-ngis-icon="open"></span> Open in new tab</a>' : '')
     + '</div>'
     + '</div>';

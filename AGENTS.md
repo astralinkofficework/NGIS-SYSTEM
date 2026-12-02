@@ -347,3 +347,14 @@ To integrate seamlessly with `assets/js/layout.js`, always include:
 - **No empty containers**: pass `icon: "none"` (or omit the badge markup) when a dialog needs no icon — the badge div must never render empty. The Student Portal dialog variant is intentionally badge-free.
 - **Fallback dialog** (`ngis-components.js`): renders real `data-ngis-icon` SVGs (never Material ligature text) and hydrates after mount. Note: ux-system.js overwrites `window.ngisConfirm` where both load; the fallback exists for pages without ux-system.
 - **Probe**: `tests/probe_dialog_icons_mvp.py` (18 checks: alias existence, warning triangle in danger container, 24px/48px geometry, all semantic tones, icon:none, all 4 portals desktop + mobile, page-wide hydration, zero JS errors) must stay green when touching dialogs or the icon engine.
+
+## Single-Back-Navigation Rule (Duplicate Button Prevention)
+> **PERMANENT STANDARD**: Never display two Back affordances serving the same navigation purpose within one view — on any page, portal, error state, empty state, detail view, dialog or upload workflow.
+
+- **One purpose = one button**: if a breadcrumb, mobile appbar back icon, or error card already navigates to the same destination as a page-level Back button, the page-level button MUST be removed (including its now-empty container — no leftover spacing). Preserve breadcrumb + mobile appbar back (they serve different breakpoints) but remove redundant page-level duplicates.
+- **Discovery**: audit at runtime, not by reading HTML alone — count simultaneously-visible back affordances grouped by navigation target (`href`/`onclick`). Reference auditor logic lives in `tests/probe_nav_dedupe_mvp.py` (`DUP_JS`). Dynamic error/empty states must be force-rendered before auditing.
+- **Error/empty-state cards**: contextual Back (e.g. "Back to Library") inside the card is correct ONLY when no page-level Back remains visible in that state. When both would show, keep the contextual one.
+- **Contextual labels required**: "Back to Library", "Back to Reports", "Back to Roster" — never a bare "Back" when the destination is known.
+- **Try Again semantics**: the retry icon is ALWAYS the refresh SVG (`data-ngis-icon="refresh"` — never the eye/view icon). Show "Try Again" only when a retry handler exists (`onRetry`); otherwise use "Reload Page"/"Refresh Page". Unrelated actions sharing the footer strip (Audit Logs, Export Dossier, Assign Faculty) stay — they are genuinely different purposes.
+- **Reference fixes**: `pages/shared/lesson-details.html` + `pages/shared/js/lesson-details.js` (eye→refresh), `pages/admin/admin-campus.html`, `pages/admin/admin-department-detail.html`, `pages/teacher/teacher-student-profile.html` (redundant page-level Back removed, breadcrumb kept).
+- **Probe**: `tests/probe_nav_dedupe_mvp.py` (28 checks across the 4 affected pages, desktop 1440 + mobile 390) must stay green; extend the runtime auditor when adding detail/detail-error pages.
