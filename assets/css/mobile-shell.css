@@ -1,0 +1,168 @@
+/**
+ * ============================================================================
+ * NGIS MOBILE SHELL — Global Safe-Area, Viewport & Overlay Architecture
+ * ----------------------------------------------------------------------------
+ * Permanent global standard (AGENTS.md "Mobile Viewport & Safe-Area Standard").
+ * ONE shared architecture for every portal page — no page-specific fullscreen
+ * workarounds, no duplicated env() padding, no grey strips, no exposed
+ * background gaps.
+ *
+ * Layers handled here:
+ *   1. Safe-area tokens (single source of truth for env(safe-area-inset-*))
+ *   2. Full-bleed app background (no grey strips above/below/behind overlays)
+ *   3. Sidebar drawer: full-viewport coverage + content inside the safe area
+ *   4. Scrim / backdrops: full-viewport coverage, above bottom navigation
+ *   5. Modals & mobile panels: safe-area padding, scrollable, keyboard-safe
+ *   6. Standalone / fullscreen PWA display-mode integration
+ *   7. Reduced-motion respect (transitions remain owned by their components)
+ * ============================================================================
+ */
+
+/* ── 1. Safe-area tokens — the ONLY place env() defaults are declared ────── */
+:root {
+  --ngis-sa-top: env(safe-area-inset-top, 0px);
+  --ngis-sa-bottom: env(safe-area-inset-bottom, 0px);
+  --ngis-sa-left: env(safe-area-inset-left, 0px);
+  --ngis-sa-right: env(safe-area-inset-right, 0px);
+}
+
+/* ── 2. Full-bleed application background ──────────────────────────────────
+   html carries the app background so overscroll, keyboard resize, PWA
+   status-bar blending and overlay edges never expose a grey strip. */
+html {
+  background: var(--token-bg, #F7F9F7) !important;
+  height: 100%;
+}
+html, body {
+  min-height: 100%;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+body {
+  /* Native-feel scroll anchoring: stops rubber-banding exposing html edges */
+  overscroll-behavior-y: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Unified scroll-lock class (layout.js + modal systems toggle this). */
+html.ngis-viewport-lock,
+html.ngis-viewport-lock body {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: none;
+}
+/* Allow the locked page's own fixed overlays to scroll internally. */
+html.ngis-viewport-lock .sidebar > .side-nav,
+html.ngis-viewport-lock .modal,
+html.ngis-viewport-lock .modal-dialog,
+html.ngis-viewport-lock .modal-card,
+html.ngis-viewport-lock .ngis-modal {
+  touch-action: auto;
+  overscroll-behavior: contain;
+}
+
+/* ── 3. Sidebar drawer — full-viewport coverage, content inside safe area ── */
+@media (max-width: 1024px) {
+  /* Guarantee the drawer reaches the absolute top & bottom of the viewport
+     (100dvh recalculates with the keyboard; svh pins the worst case). */
+  html body #sidebar.sidebar {
+    height: 100dvh !important;
+    min-height: 100svh !important;
+    box-sizing: border-box !important;
+    /* Green surface extends under the notch / Dynamic Island / home bar. */
+    padding-top: var(--ngis-sa-top) !important;
+    padding-bottom: var(--ngis-sa-bottom) !important;
+  }
+  /* Landscape notches: keep drawer content clear of the left speaker/url edge */
+  @media (orientation: landscape) {
+    html body #sidebar.sidebar {
+      padding-left: var(--ngis-sa-left) !important;
+    }
+  }
+}
+
+/* ── 4. Scrim & backdrops — full-viewport, above bottom navigation ───────── */
+.scrim,
+.drawer-backdrop,
+.modal-backdrop,
+.ngis-modal-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  height: 100dvh !important;
+  box-sizing: border-box !important;
+}
+/* Bottom navigation must never float above an active scrim or modal. */
+body:has(.scrim.show) .ngis-chip-dock,
+body:has(.scrim.show) #ngisChipDock,
+body:has(.drawer-backdrop:not([hidden])) .ngis-chip-dock,
+body:has(.modal-backdrop:not([hidden])) .ngis-chip-dock,
+body.ngis-viewport-lock .ngis-chip-dock,
+body.ngis-viewport-lock #ngisChipDock {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* ── 4b. Virtual keyboard — floating navigation must never overlap inputs ──
+   `body.ngis-kb-open` is toggled by layout.js via the VisualViewport API
+   (capability detection — no device sniffing). */
+body.ngis-kb-open .ngis-chip-dock,
+body.ngis-kb-open #ngisChipDock,
+body.ngis-kb-open .bottomnav,
+body.ngis-kb-open .mob-bottomnav {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* ── 5. Modals & panels — safe-area aware on touch devices ───────────────── */
+@media (max-width: 1024px) {
+  .modal-backdrop,
+  .drawer-backdrop,
+  .ngis-modal-backdrop {
+    padding:
+      calc(12px + var(--ngis-sa-top))
+      calc(12px + var(--ngis-sa-right))
+      calc(12px + var(--ngis-sa-bottom))
+      calc(12px + var(--ngis-sa-left)) !important;
+    align-items: flex-end; /* bottom-sheet feel on small screens */
+  }
+  .modal,
+  .modal-dialog,
+  .modal-card,
+  .ngis-modal {
+    max-height: calc(100dvh - 24px - var(--ngis-sa-top) - var(--ngis-sa-bottom)) !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* ── 6. Installed PWA (standalone / fullscreen) integration ────────────────
+   iOS black-translucent renders the status bar over the page: the app
+   background must extend edge-to-edge and the topbar must clear it. */
+@media all and (display-mode: standalone),
+       all and (display-mode: fullscreen),
+       all and (display-mode: minimal-ui) {
+  html {
+    /* Blend the status bar area with the topbar surface (white) so the
+       system clock / battery area reads as part of the app header. */
+    background: #FFFFFF !important;
+  }
+  /* Keep interactive app content out of the status-bar area. */
+  .ngis-mobile-header {
+    padding-top: var(--ngis-sa-top) !important;
+  }
+}
+
+/* ── 7. Reduced motion — overlay transitions belong to their components;
+      this file only guarantees no added motion. ──────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .scrim,
+  .drawer-backdrop,
+  .modal-backdrop,
+  .ngis-modal-backdrop {
+    transition: none !important;
+  }
+}

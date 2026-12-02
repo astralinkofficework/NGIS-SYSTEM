@@ -210,6 +210,99 @@
     }
   } catch (e) { /* graceful fallback */ }
 
+  /* ── NGIS MOBILE SHELL — global PWA / safe-area / viewport bootstrap ──
+     Permanent standard (AGENTS.md "Mobile Viewport & Safe-Area Standard").
+     Idempotent: guarantees on EVERY page that loads layout.js —
+       1. viewport meta includes viewport-fit=cover (notch edge-to-edge)
+       2. mobile-shell.css is loaded (centralized safe-area architecture)
+       3. PWA manifest + iOS apple-* metas + theme-color are present
+       4. virtual keyboard state tracked (body.ngis-kb-open) so floating
+          navigation and action footers never collide with the keyboard */
+  try {
+    if (!window.__NGIS_MOBILE_SHELL__) {
+      window.__NGIS_MOBILE_SHELL__ = true;
+      var _mRoot = (window.location.pathname || "").indexOf("/pages/") !== -1 ? "../../" : "";
+
+      /* 1. viewport-fit=cover — upgrade the existing meta if needed. */
+      var _vp = document.querySelector('meta[name="viewport"]');
+      if (!_vp) {
+        _vp = document.createElement("meta");
+        _vp.name = "viewport";
+        _vp.content = "width=device-width, initial-scale=1.0, viewport-fit=cover";
+        document.head.appendChild(_vp);
+      } else if (_vp.content.indexOf("viewport-fit=cover") === -1) {
+        _vp.content = _vp.content.replace(/\s*\/?$/, "") + ", viewport-fit=cover";
+      }
+
+      /* 2. Centralized safe-area / overlay architecture. */
+      if (!document.querySelector('link[href*="mobile-shell.css"]')) {
+        var _shellLink = document.createElement("link");
+        _shellLink.rel = "stylesheet";
+        _shellLink.setAttribute("data-ngis-shell", "");
+        _shellLink.href = _mRoot + "assets/css/mobile-shell.css?v=1.0";
+        document.head.appendChild(_shellLink);
+      }
+
+      /* 3. PWA identity: manifest + iOS standalone metas + icons. */
+      if (!document.querySelector('link[rel="manifest"]')) {
+        var _manifest = document.createElement("link");
+        _manifest.rel = "manifest";
+        _manifest.href = _mRoot + "manifest.webmanifest";
+        document.head.appendChild(_manifest);
+      }
+      if (!document.querySelector('link[rel="apple-touch-icon"]')) {
+        var _ati = document.createElement("link");
+        _ati.rel = "apple-touch-icon";
+        _ati.href = _mRoot + "assets/icons/apple-touch-icon.png";
+        document.head.appendChild(_ati);
+      }
+      if (!document.querySelector('meta[name="apple-mobile-web-app-capable"]')) {
+        var _am = document.createElement("meta");
+        _am.name = "apple-mobile-web-app-capable";
+        _am.content = "yes";
+        document.head.appendChild(_am);
+        var _ami = document.createElement("meta");
+        _ami.name = "mobile-web-app-capable";
+        _ami.content = "yes";
+        document.head.appendChild(_ami);
+      }
+      if (!document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')) {
+        var _asb = document.createElement("meta");
+        _asb.name = "apple-mobile-web-app-status-bar-style";
+        _asb.content = "black-translucent";
+        document.head.appendChild(_asb);
+      }
+      if (!document.querySelector('meta[name="apple-mobile-web-app-title"]')) {
+        var _at = document.createElement("meta");
+        _at.name = "apple-mobile-web-app-title";
+        _at.content = "NGIS";
+        document.head.appendChild(_at);
+      }
+      if (!document.querySelector('meta[name="theme-color"]')) {
+        var _tc = document.createElement("meta");
+        _tc.name = "theme-color";
+        _tc.content = "#176B45";
+        _tc.setAttribute("media", "(prefers-color-scheme: light)");
+        document.head.appendChild(_tc);
+      }
+
+      /* 4. Virtual keyboard tracking (capability-based, not device-sniffing).
+         `body.ngis-kb-open` lets CSS hide floating navigation and keep
+         action footers reachable while the keyboard is up. */
+      var _vv = window.visualViewport;
+      if (_vv && !_vv.__ngisKbBound) {
+        _vv.__ngisKbBound = true;
+        var _kbSync = function () {
+          var open = window.innerHeight - _vv.height > 120;
+          document.body.classList.toggle("ngis-kb-open", open);
+        };
+        _vv.addEventListener("resize", _kbSync);
+        _kbSync();
+      }
+    }
+  } catch (e) { /* mobile shell falls back to page-level defaults */ }
+
+
   /* Remembers which sidebar link the user clicked so the sidebar stays anchored
      to that exact section after navigation (matters when one page is reachable
      from more than one nav group). */
