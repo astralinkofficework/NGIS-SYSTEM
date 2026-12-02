@@ -409,3 +409,28 @@ These rules apply automatically to every existing and future page. The user must
 - [ ] roster rows show only the eye icon
 - [ ] no hardcoded user names — identity comes from /api/auth/me
 - [ ] reduced-motion respected; no console errors; no horizontal overflow at 320–1920px
+
+## Teacher Learning Materials — Permanent Rules (2026-12-02)
+
+### Lesson table (teacher-lessons.html and any page reusing the pattern)
+- Row actions are only Edit (pencil) and Delete (trash) — never Eye/Preview or Download in teacher management rows. Student-side viewing/downloading is unaffected.
+- Icons: thin outlined SVG via data-ngis-icon, 18px, with accessible aria-label + title tooltips; consistent vertical alignment.
+- Statistics shown must be verified data only. No hardcoded reach percentages, progress bars, "Cloud Vault Sync", or growth deltas. Student Views KPI is computed by summing lesson records.
+- Desktop keeps the compact table; below 640px render rows as responsive cards (data-label pattern) — never squeeze the desktop table. Pagination keeps bottom-nav clearance.
+
+### Lesson upload/edit popup
+- Desktop: compact centered dialog (max-w-xl, max-h 90vh). Mobile: full-screen form. Fixed header and footer; only the form body scrolls vertically; no horizontal movement; background scroll locked (NGIS_MODAL_LOCK + body.modal-open hides the bottom dock).
+- Toggle display via the page CSS pin (`#uploadModal.hidden{display:none!important}`) — never rely on Tailwind `hidden` vs `sm:flex` order.
+- Entrance 250ms, exit 200ms (is-closing class + setTimeout 200ms), respecting prefers-reduced-motion.
+
+### Wording (this workflow)
+- Upload Lesson (not "Upload Lesson for Class"), Class (not Target Class), Subject (not Subject & Unit), File Type (not Resource Format), PDF (not PDF Doc), Presentation (not Presentation Slide), Attach Files (not Course Documents & Materials), Views (not Views & Reach). No eyebrow text like "Academic Material Dispatch", no redundant helper descriptions, single required-asterisk per field.
+
+### File type selection
+- Equal-sized grid; selected = solid NGIS green (#176B45) with white text/icon; unselected = white with dark text; single selection only; 150ms transitions.
+
+### File upload UX
+- Dropzone fades out and collapses (250ms) once files are attached; compact file cards (200ms entrance) show filename, size, replace and remove icons; compact "Add Files" action; dropzone restores when the list empties. Validate type + 50MB per file. Multi-file upload preserved.
+
+### Search & filters
+- Reuse the ngis-search standard (icon left, clear icon right). Reset is an icon button (tp-btn-icon-reset) with aria-label, never an oversized text button.

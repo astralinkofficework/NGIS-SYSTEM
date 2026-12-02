@@ -170,6 +170,161 @@ select:focus-visible, input[type="text"]:not(.ngis-search-input):not(.sb-search-
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
+/* Modal visibility: Tailwind's sm:flex would override `hidden` on desktop,
+   so pin display here — hidden class always wins when present. */
+#uploadModal, #previewModal { display: flex !important; }
+#uploadModal.hidden, #previewModal.hidden { display: none !important; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   File Type selection grid (Module: single-select, NGIS green)
+   ═══════════════════════════════════════════════════════════════════ */
+.fmt-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 420px) {
+  .fmt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.fmt-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 56px;
+  padding: 8px 6px;
+  border: 1.5px solid #E1E9E3;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: #29352E;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+.fmt-option:active { transform: scale(0.97); }
+.fmt-option:hover { border-color: #176B45; }
+.fmt-option .fmt-icon { color: #6B7B71; display: inline-flex; transition: color 0.15s ease; }
+.fmt-option .fmt-label { font-size: 12px; line-height: 1.2; }
+.fmt-option.is-selected {
+  background: #176B45;
+  border-color: #176B45;
+  color: #FFFFFF;
+}
+.fmt-option.is-selected .fmt-icon { color: #FFFFFF; }
+.fmt-option input:focus-visible + .fmt-icon {
+  outline: 2px solid #176B45;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Popup entrance / exit animations (250ms in, 200ms out)
+   ═══════════════════════════════════════════════════════════════════ */
+@keyframes ngisPopupIn { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes ngisBackdropIn { from { opacity: 0; } to { opacity: 1; } }
+.ngis-popup-backdrop { animation: ngisBackdropIn 0.25s ease both; }
+.ngis-popup { animation: ngisPopupIn 0.25s ease both; }
+.ngis-popup.is-closing { animation: ngisPopupOut 0.2s ease both; }
+.ngis-popup-backdrop.is-closing { animation: ngisBackdropOut 0.2s ease both; }
+@keyframes ngisPopupOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px) scale(0.98); } }
+@keyframes ngisBackdropOut { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ngis-popup, .ngis-popup-backdrop, .ngis-popup.is-closing, .ngis-popup-backdrop.is-closing,
+  .dropzone-wrap, .file-card, .lesson-row { animation: none !important; transition: none !important; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Dropzone collapse (250ms) + compact file cards (200ms entrance)
+   ═══════════════════════════════════════════════════════════════════ */
+.dropzone-wrap {
+  max-height: 220px;
+  opacity: 1;
+  overflow: hidden;
+  transition: max-height 0.25s ease, opacity 0.25s ease, margin 0.25s ease;
+}
+.dropzone-wrap.is-collapsed {
+  max-height: 0;
+  opacity: 0;
+  margin-top: -10px;
+  pointer-events: none;
+}
+@keyframes fileCardIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.file-card { animation: fileCardIn 0.2s ease both; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   Reset filters icon button (recognizable SVG icon, no oversized text)
+   ═══════════════════════════════════════════════════════════════════ */
+.tp-btn-icon-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1.5px solid #E1E9E3;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #29352E;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+.tp-btn-icon-reset:hover { border-color: #176B45; color: #176B45; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   Responsive material table: compact cards on mobile (≤640px),
+   approved compact table on desktop. No clipped columns.
+   ═══════════════════════════════════════════════════════════════════ */
+@keyframes rowDelete { to { opacity: 0; transform: translateX(12px); max-height: 0; padding-top: 0; padding-bottom: 0; } }
+.lesson-row.is-deleting { animation: rowDelete 0.25s ease both; pointer-events: none; }
+
+@media (max-width: 640px) {
+  #materialsTable thead { display: none; }
+  #materialsTable, #materialsTable tbody {
+    display: block;
+    width: 100%;
+  }
+  #materialsTable tr {
+    display: block;
+    width: 100%;
+    border: 1px solid #E1E9E3;
+    border-radius: 12px;
+    background: #FFFFFF;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  #materialsTable td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 3px 0;
+    border: none;
+    width: 100%;
+    min-width: 0;
+  }
+  #materialsTable td::before {
+    content: attr(data-label);
+    font-size: 11px;
+    color: #87958B;
+    flex-shrink: 0;
+    text-align: left;
+  }
+  /* Hide meta cells that add no value on a card */
+  #materialsTable td.lesson-cell-index { display: none; }
+  #materialsTable td[data-label="Select"]::before { content: none; }
+  #materialsTable td[data-label="Lesson"] { display: block; }
+  #materialsTable td[data-label="Lesson"]::before { content: none; }
+  #materialsTable td[data-label="Lesson"] > div { max-width: 100%; }
+  #materialsTable td[data-label="Actions"] { padding-top: 8px; border-top: 1px dashed #E1E9E3; margin-top: 6px; }
+  #materialsTable td[data-label="Actions"]::before { content: none; }
+  #materialsTable td[data-label="Actions"] .lesson-actions { justify-content: flex-end; width: 100%; }
+}
+
+/* Keep pagination above the mobile bottom dock */
+@media (max-width: 1024px) {
+  #lessonsPaginationContainer { padding-bottom: calc(16px + 72px + env(safe-area-inset-bottom, 0px)); }
+}
+
 </style>
 
 
@@ -248,15 +403,15 @@ try {
       </div>
     </div>
 
-    <!-- Unified Key Metrics Strip -->
-    <div class="tp-kpi-grid tp-kpi-grid--4">
+    <!-- Unified Key Metrics Strip (computed from real lesson data only) -->
+    <div class="tp-kpi-grid tp-kpi-grid--3">
       <!-- Metric 1 -->
       <div class="tp-kpi-card">
         <span class="tp-kpi-label">Materials Published</span>
         <div class="tp-kpi-mid">
           <div class="tp-kpi-num-wrap">
-            <span class="tp-kpi-value" id="kpiMaterialsCount">4</span>
-            <span class="tp-kpi-unit">Handouts &amp; Decks</span>
+            <span class="tp-kpi-value" id="kpiMaterialsCount">0</span>
+            <span class="tp-kpi-unit">Lessons</span>
           </div>
           <span class="tp-kpi-icon" data-ngis-icon="book" data-icon-size="24" aria-hidden="true"></span>
         </div>
@@ -267,8 +422,8 @@ try {
         <span class="tp-kpi-label">Active Classes</span>
         <div class="tp-kpi-mid">
           <div class="tp-kpi-num-wrap">
-            <span class="tp-kpi-value" id="kpiCohortsCount">2</span>
-            <span class="tp-kpi-unit">Grades 10A &amp; 11B</span>
+            <span class="tp-kpi-value" id="kpiCohortsCount">0</span>
+            <span class="tp-kpi-unit">Classes</span>
           </div>
           <span class="tp-kpi-icon" data-ngis-icon="classes" data-icon-size="24" aria-hidden="true"></span>
         </div>
@@ -279,36 +434,27 @@ try {
         <span class="tp-kpi-label">Student Views</span>
         <div class="tp-kpi-mid">
           <div class="tp-kpi-num-wrap">
-            <span class="tp-kpi-value" id="kpiViewsCount">202</span>
-            <span class="tp-kpi-unit">+18.4%</span>
+            <span class="tp-kpi-value" id="kpiViewsCount">0</span>
+            <span class="tp-kpi-unit">Total</span>
           </div>
           <span class="tp-kpi-icon" data-ngis-icon="view" data-icon-size="24" aria-hidden="true"></span>
-        </div>
-      </div>
-
-      <!-- Metric 4 -->
-      <div class="tp-kpi-card">
-        <span class="tp-kpi-label">Cloud Vault Sync</span>
-        <div class="tp-kpi-mid">
-          <div class="tp-kpi-num-wrap">
-            <span class="tp-kpi-value">100%</span>
-            <span class="tp-kpi-unit">Synced</span>
-          </div>
-          <span class="tp-kpi-icon" data-ngis-icon="checkCircle" data-icon-size="24" aria-hidden="true"></span>
         </div>
       </div>
     </div>
 
     <!-- Streamlined Filter Bar -->
     <div class="tp-filter-bar no-print">
-      <div class="tp-search-box">
-        <span class="tp-search-icon" data-ngis-icon="search" data-icon-size="16" aria-hidden="true"></span>
-        <input class="tp-input" data-ngis-search-skip="true" id="lessonSearch" placeholder="Search lessons, files, topics..." type="search">
+      <div class="ngis-search">
+        <span class="ngis-search-icon" data-ngis-icon="search" data-icon-size="16" aria-hidden="true"></span>
+        <input class="ngis-search-input" data-ngis-search-skip="true" id="lessonSearch" placeholder="Search lessons, files, topics..." type="search" aria-label="Search lessons">
+        <button type="button" class="ngis-search-clear" id="lessonSearchClear" aria-label="Clear search" title="Clear search">
+          <span data-ngis-icon="close"></span>
+        </button>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
         <div class="relative">
-          <select class="tp-select appearance-none" id="classFilter">
+          <select class="tp-select appearance-none" id="classFilter" aria-label="Filter by class">
             <option value="all">All Classes</option>
             <option value="10A">Grade 10A</option>
             <option value="11B">Grade 11B</option>
@@ -316,15 +462,17 @@ try {
         </div>
 
         <div class="relative">
-          <select class="tp-select appearance-none" id="formatFilter">
-            <option value="all">All Formats</option>
-            <option value="pdf">PDF Docs</option>
-            <option value="deck">Presentation Slide</option>
+          <select class="tp-select appearance-none" id="formatFilter" aria-label="Filter by file type">
+            <option value="all">All File Types</option>
+            <option value="pdf">PDF</option>
+            <option value="deck">Presentation</option>
             <option value="doc">Worksheet</option>
           </select>
         </div>
 
-        <button class="tp-btn-secondary" id="resetFilters" type="button">Reset</button>
+        <button class="tp-btn-icon-reset" id="resetFilters" type="button" aria-label="Reset filters" title="Reset filters">
+          <span data-ngis-icon="reset" data-icon-size="16"></span>
+        </button>
       </div>
     </div>
 
@@ -341,10 +489,10 @@ try {
               <th class="px-2.5 py-3 font-medium">Title &amp; Topic</th>
               <th class="w-24 px-2 py-3 font-medium">Class</th>
               <th class="w-24 px-2 py-3 font-medium">Subject</th>
-              <th class="w-20 px-2 py-3 text-center font-medium">Format</th>
-              <th class="w-24 px-2 py-3 font-medium">Date</th>
-              <th class="w-32 px-2 py-3 font-medium">Views &amp; Reach</th>
-              <th class="w-24 px-2 py-3 text-center font-medium">Actions</th>
+              <th class="w-20 px-2 py-3 text-center font-medium">File Type</th>
+              <th class="w-20 px-2 py-3 font-medium">Date</th>
+              <th class="w-16 px-2 py-3 font-medium">Views</th>
+              <th class="w-20 px-2 py-3 text-center font-medium">Actions</th>
             </tr>
           </thead>
           <tbody class="font-body-sm text-body-sm text-on-surface" id="lessonsTbody">
@@ -361,119 +509,127 @@ try {
 </main>
 
 <!-- ========================================================== -->
-<!-- MODAL POPUP: 'Upload Lesson' Dialog                        -->
+<!-- MODAL POPUP: Upload / Edit Lesson                          -->
+<!-- Desktop: compact centered dialog · Mobile: full-screen form -->
+<!-- Fixed header + footer; only the form body scrolls          -->
 <!-- ========================================================== -->
-<div class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm transition-opacity duration-200" id="uploadModal" onclick="if(event.target === this) closeUploadModal()">
-  <div class="w-full max-w-2xl bg-surface-container-lowest rounded-xl shadow-sm border border-slate-200 border-outline-variant/60 overflow-hidden flex flex-col max-h-[92vh]">
-    <!-- Modal Header -->
-    <div class="p-space-md border-b border-outline-variant/60 flex items-start justify-between bg-surface-container-lowest">
-      <div>
-        <div class="flex items-center gap-space-xs">
-          <span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
-          <span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Academic Material Dispatch</span>
-        </div>
-        <h3 class="font-headline-md text-headline-md text-primary mt-1 font-medium">Upload Lesson for Class</h3>
-        <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Publish new curriculum handouts, slides, or problem sets for student access</p>
-      </div>
-      <button type="button" onclick="closeUploadModal()" class="w-8 h-8 rounded-lg border border-outline-variant/60 flex items-center justify-center text-on-surface-variant transition-colors" id="closeUploadBtn" aria-label="Close dialog">
+<div class="hidden fixed inset-0 z-50 bg-black/40 sm:flex sm:items-center sm:justify-center sm:p-4 ngis-popup-backdrop" id="uploadModal" onclick="if(event.target === this) closeUploadModal()">
+  <div class="w-full h-full sm:h-auto sm:max-h-[90vh] sm:max-w-xl bg-white sm:rounded-xl rounded-none shadow-sm border border-outline-variant/60 overflow-hidden flex flex-col ngis-popup" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
+    <!-- Modal Header (fixed) -->
+    <div class="shrink-0 px-space-md py-3 border-b border-outline-variant/60 flex items-center justify-between bg-white">
+      <h3 class="font-headline-md text-headline-md text-primary font-medium" id="uploadModalTitle">Upload Lesson</h3>
+      <button type="button" onclick="closeUploadModal()" class="w-9 h-9 rounded-lg border border-outline-variant/60 flex items-center justify-center text-on-surface-variant transition-colors" id="closeUploadBtn" aria-label="Close dialog">
         <span data-ngis-icon="close" class="text-[18px]"></span>
       </button>
     </div>
 
-    <!-- Modal Form Body -->
-    <form class="p-space-lg flex-1 overflow-y-auto space-y-space-md" id="uploadLessonForm" onsubmit="handleLessonSubmit(event)">
-      <!-- Field 1: Lesson Title -->
-      <div>
-        <label class="block font-label-md text-label-md text-on-surface mb-1 font-medium">
-          Lesson Title <span class="text-error">*</span>
-        </label>
-        <input class="w-full px-3 py-2 h-10 bg-surface-container-low border border-slate-300 rounded-lg font-body-md text-body-md text-on-surface placeholder-outline focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all" id="inputLessonTitle" name="title" placeholder="e.g. Calculus: Chain Rule &amp; Implicit Differentiation" required type="text" value="Calculus: Chain Rule &amp; Implicit Differentiation"/>
-        <p class="font-body-sm text-[12px] text-on-surface-variant mt-1">This will display as the primary syllabus topic in the student portal.</p>
-      </div>
-
-      <!-- Field 2: Target Cohort & Subject (Split Row) -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+    <!-- Modal Form Body (only this scrolls) -->
+    <form class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden" id="uploadLessonForm" onsubmit="handleLessonSubmit(event)">
+      <div class="p-space-lg space-y-space-md">
+        <!-- Field 1: Lesson Title -->
         <div>
-          <label class="block font-label-md text-label-md text-on-surface mb-1 font-medium">
-            Target Class <span class="text-error">*</span>
+          <label class="block font-label-md text-label-md text-on-surface mb-1 font-medium" for="inputLessonTitle">
+            Lesson Title <span class="text-error" aria-hidden="true">*</span>
           </label>
-          <select class="w-full px-3 py-2 h-10 bg-surface-container-low border border-slate-300 rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary-container cursor-pointer transition-all" id="selectClassId" name="classId" required>
-            <option value="10A">Grade 10A (Advanced Math)</option>
-            <option value="11B">Grade 11B (Pure Mathematics)</option>
-          </select>
+          <input class="w-full px-3 py-2 h-10 bg-surface-container-low border border-slate-300 rounded-lg font-body-md text-body-md text-on-surface placeholder-outline focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all" id="inputLessonTitle" name="title" placeholder="e.g. Calculus: Chain Rule" required type="text"/>
         </div>
-        <div>
-          <label class="block font-label-md text-label-md text-on-surface mb-1 font-medium">
-            Subject &amp; Unit <span class="text-error">*</span>
-          </label>
-          <select class="w-full px-3 py-2 h-10 bg-surface-container-low border border-slate-300 rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary-container cursor-pointer transition-all" id="selectSubjectId" name="subjectId" required>
-            <option value="Mathematics">Mathematics</option>
-            <option value="Physics">Physics</option>
-            <option value="Literature">Literature</option>
-          </select>
-        </div>
-      </div>
 
-      <!-- Field 3: Resource Format -->
-      <div>
-        <label class="block font-label-md text-label-md text-on-surface mb-1.5 font-medium">
-          Resource Format <span class="text-error">*</span>
-        </label>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-space-xs">
-          <label class="flex items-center gap-2 p-2 rounded-lg border border-primary-container bg-primary-container/10 cursor-pointer">
-            <input checked class="text-primary-container focus:ring-primary-container" name="resource_format" type="radio" value="pdf"/>
-            <span class="font-label-sm text-label-sm text-primary font-medium">PDF Doc</span>
-          </label>
-          <label class="flex items-center gap-2 p-2 rounded-lg border border-outline-variant/60 cursor-pointer transition-colors">
-            <input class="text-primary-container focus:ring-primary-container" name="resource_format" type="radio" value="deck"/>
-            <span class="font-body-sm text-body-sm text-on-surface font-normal">Presentation Slide</span>
-          </label>
-          <label class="flex items-center gap-2 p-2 rounded-lg border border-outline-variant/60 cursor-pointer transition-colors">
-            <input class="text-primary-container focus:ring-primary-container" name="resource_format" type="radio" value="doc"/>
-            <span class="font-body-sm text-body-sm text-on-surface font-normal">Worksheet</span>
-          </label>
-          <label class="flex items-center gap-2 p-2 rounded-lg border border-outline-variant/60 cursor-pointer transition-colors">
-            <input class="text-primary-container focus:ring-primary-container" name="resource_format" type="radio" value="video"/>
-            <span class="font-body-sm text-body-sm text-on-surface font-normal">Video Lecture</span>
-          </label>
-        </div>
-      </div>
-
-      <!-- Field 4: File Upload Area (Multi-file Support) -->
-      <div>
-        <div class="flex items-center justify-between mb-1">
-          <label class="block font-label-md text-label-md text-on-surface font-medium">
-            Course Documents &amp; Materials <span class="text-error">*</span>
-          </label>
-          <span class="text-xs text-outline font-normal" id="uploadFileCount">0 files attached</span>
-        </div>
-        <div id="lessonDropzone" onclick="document.getElementById('lessonFileInput').click()" class="p-4 border-2 border-dashed border-outline-variant rounded-xl bg-surface-container-low/50 text-center cursor-pointer flex flex-col items-center justify-center transition-colors">
-          <input type="file" id="lessonFileInput" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip" class="hidden" onchange="handleLessonFilesSelect(this.files)" />
-          <div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary-container mb-2">
-            <span class="material-symbols-outlined text-[22px]">cloud_upload</span>
+        <!-- Field 2: Class & Subject -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+          <div>
+            <label class="block font-label-md text-label-md text-on-surface mb-1 font-medium" for="selectClassId">
+              Class <span class="text-error" aria-hidden="true">*</span>
+            </label>
+            <select class="w-full px-3 py-2 h-10 bg-surface-container-low border border-slate-300 rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary-container cursor-pointer transition-all" id="selectClassId" name="classId" required>
+              <option value="10A">Grade 10A</option>
+              <option value="11B">Grade 11B</option>
+            </select>
           </div>
-          <p class="font-headline-sm text-sm text-on-surface font-medium">Drag &amp; drop files here, or <span class="text-[#0F5132] underline">browse files</span></p>
-          <p class="text-xs text-on-surface-variant mt-0.5">Supports PDF, DOCX, PPTX up to 50MB per file (multi-file allowed)</p>
+          <div>
+            <label class="block font-label-md text-label-md text-on-surface mb-1 font-medium" for="selectSubjectId">
+              Subject <span class="text-error" aria-hidden="true">*</span>
+            </label>
+            <select class="w-full px-3 py-2 h-10 bg-surface-container-low border border-slate-300 rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary-container cursor-pointer transition-all" id="selectSubjectId" name="subjectId" required>
+              <option value="Mathematics">Mathematics</option>
+              <option value="Physics">Physics</option>
+              <option value="Literature">Literature</option>
+            </select>
+          </div>
         </div>
 
-        <!-- Attached files list container -->
-        <div id="attachedFilesList" class="mt-2.5 space-y-1.5 max-h-40 overflow-y-auto"></div>
-      </div>
+        <!-- Field 3: File Type (single-select grid) -->
+        <div>
+          <label class="block font-label-md text-label-md text-on-surface mb-1.5 font-medium">
+            File Type <span class="text-error" aria-hidden="true">*</span>
+          </label>
+          <div class="fmt-grid" id="fmtGrid" role="radiogroup" aria-label="File type">
+            <label class="fmt-option is-selected">
+              <input checked class="sr-only" name="resource_format" type="radio" value="pdf"/>
+              <span class="fmt-icon" data-ngis-icon="file" data-icon-size="18" aria-hidden="true"></span>
+              <span class="fmt-label">PDF</span>
+            </label>
+            <label class="fmt-option">
+              <input class="sr-only" name="resource_format" type="radio" value="deck"/>
+              <span class="fmt-icon" data-ngis-icon="classes" data-icon-size="18" aria-hidden="true"></span>
+              <span class="fmt-label">Presentation</span>
+            </label>
+            <label class="fmt-option">
+              <input class="sr-only" name="resource_format" type="radio" value="doc"/>
+              <span class="fmt-icon" data-ngis-icon="documents" data-icon-size="18" aria-hidden="true"></span>
+              <span class="fmt-label">Worksheet</span>
+            </label>
+            <label class="fmt-option">
+              <input class="sr-only" name="resource_format" type="radio" value="video"/>
+              <span class="fmt-icon" data-ngis-icon="view" data-icon-size="18" aria-hidden="true"></span>
+              <span class="fmt-label">Video</span>
+            </label>
+          </div>
+        </div>
 
-      <!-- Modal Footer -->
-      <div class="pt-4 border-t border-outline-variant/60 flex items-center justify-between gap-space-sm">
-        <span class="font-body-sm text-[11px] text-outline">Verified Academic Dispatch</span>
-        <div class="flex items-center gap-space-sm">
-          <button onclick="closeUploadModal()" class="px-space-md py-2 rounded-lg border border-outline-variant/70 bg-surface-container-lowest font-label-md text-label-md text-on-surface transition-colors" id="cancelUploadBtn" type="button">
-            Cancel
-          </button>
-          <button class="px-space-lg py-2 rounded-lg bg-primary-container font-headline-sm text-label-md text-on-primary flex items-center gap-1.5 transition-colors shadow-xs font-medium" type="submit">
-            <span data-ngis-icon="check" class="text-[18px]"></span>
-            <span>Publish Lesson</span>
+        <!-- Field 4: Attach Files (multi-file) -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block font-label-md text-label-md text-on-surface font-medium">
+              Attach Files <span class="text-error" aria-hidden="true">*</span>
+            </label>
+            <span class="text-xs text-outline font-normal" id="uploadFileCount"></span>
+          </div>
+
+          <!-- Dropzone (fades out and collapses once a file is attached) -->
+          <div id="dropzoneWrap" class="dropzone-wrap">
+            <div id="lessonDropzone" onclick="document.getElementById('lessonFileInput').click()" class="p-4 border-2 border-dashed border-outline-variant rounded-xl bg-surface-container-low/50 text-center cursor-pointer flex flex-col items-center justify-center transition-colors" role="button" tabindex="0" aria-label="Add files: click or drop files here">
+              <input type="file" id="lessonFileInput" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip" class="hidden" onchange="handleLessonFilesSelect(this.files)" />
+              <div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary-container mb-2">
+                <span class="material-symbols-outlined text-[22px]">cloud_upload</span>
+              </div>
+              <p class="font-headline-sm text-sm text-on-surface font-medium">Drag &amp; drop files here, or <span class="text-[#0F5132] underline">browse files</span></p>
+              <p class="text-xs text-on-surface-variant mt-0.5">PDF, DOCX, PPTX up to 50MB per file</p>
+            </div>
+          </div>
+
+          <!-- Attached files list -->
+          <div id="attachedFilesList" class="mt-2.5 space-y-1.5"></div>
+
+          <!-- Compact Add Files action (visible when files are attached) -->
+          <input type="file" id="lessonReplaceInput" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip" class="hidden" onchange="handleReplaceFile(this.files)" />
+          <button type="button" id="addFilesBtn" onclick="document.getElementById('lessonFileInput').click()" class="hidden mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant/70 bg-white font-label-md text-label-md text-on-surface transition-colors" aria-label="Add more files">
+            <span data-ngis-icon="add" data-icon-size="16" aria-hidden="true"></span>
+            <span>Add Files</span>
           </button>
         </div>
       </div>
     </form>
+
+    <!-- Modal Footer (fixed) -->
+    <div class="shrink-0 px-space-md py-3 border-t border-outline-variant/60 bg-white flex items-center justify-end gap-space-sm">
+      <button onclick="closeUploadModal()" class="px-space-md py-2 rounded-lg border border-outline-variant/70 bg-white font-label-md text-label-md text-on-surface transition-colors" id="cancelUploadBtn" type="button">
+        Cancel
+      </button>
+      <button class="px-space-lg py-2 rounded-lg bg-primary-container font-headline-sm text-label-md text-on-primary flex items-center gap-1.5 transition-colors shadow-xs font-medium" type="submit" form="uploadLessonForm">
+        <span data-ngis-icon="check" class="text-[18px]" aria-hidden="true"></span>
+        <span id="uploadSubmitLabel">Upload</span>
+      </button>
+    </div>
   </div>
 </div>
 
@@ -503,7 +659,7 @@ try {
         </div>
         <div class="flex justify-between">
           <span class="text-on-surface-variant">File Format:</span>
-          <span class="font-medium text-primary" id="previewFormat">PDF Document</span>
+          <span class="font-medium text-primary" id="previewFormat">PDF</span>
         </div>
         <div class="flex justify-between">
           <span class="text-on-surface-variant">Digital Signature:</span>
@@ -564,7 +720,6 @@ window.HERO_CONFIG = {
       formatLabel: "PDF",
       date: "01 Jul 2026",
       views: "45 views",
-      reachPercent: 85
     },
     {
       id: 2,
@@ -578,7 +733,6 @@ window.HERO_CONFIG = {
       formatLabel: "PDF",
       date: "03 Jul 2026",
       views: "68 views",
-      reachPercent: 85
     },
     {
       id: 3,
@@ -592,7 +746,6 @@ window.HERO_CONFIG = {
       formatLabel: "PDF",
       date: "04 Jul 2026",
       views: "52 views",
-      reachPercent: 85
     },
     {
       id: 4,
@@ -606,7 +759,6 @@ window.HERO_CONFIG = {
       formatLabel: "PDF",
       date: "05 Jul 2026",
       views: "37 views",
-      reachPercent: 85
     }
   ];
 
@@ -677,18 +829,18 @@ window.HERO_CONFIG = {
       const formatIconName = m.format === 'deck' ? 'classes' : (m.format === 'doc' ? 'documents' : 'file');
 
       return `
-        <tr class="transition-colors group" data-cohort="${esc(m.cohort)}" data-format="${esc(m.format)}" data-title="${esc(m.title.toLowerCase())}">
-          <td class="px-3 py-3 text-center">
-            <input class="row-checkbox rounded border-outline-variant text-primary focus:ring-0 cursor-pointer" type="checkbox">
+        <tr class="lesson-row transition-colors group" data-lesson-id="${m.id}" data-cohort="${esc(m.cohort)}" data-format="${esc(m.format)}" data-title="${esc(m.title.toLowerCase())}">
+          <td class="px-3 py-3 text-center" data-label="Select">
+            <input class="row-checkbox rounded border-outline-variant text-primary focus:ring-0 cursor-pointer" type="checkbox" aria-label="Select ${esc(m.title)}">
           </td>
-          <td class="px-3 py-3 text-center font-label-md text-label-md text-outline font-mono">
+          <td class="px-3 py-3 text-center font-label-md text-label-md text-outline font-mono lesson-cell-index" data-label="#">
             ${startIdx + idx + 1}
           </td>
-          <td class="px-3.5 py-3">
+          <td class="px-3.5 py-3" data-label="Lesson">
             <div class="flex items-center gap-2.5">
               <span class="tp-outline-icon" data-ngis-icon="${formatIconName}" data-icon-size="18" aria-hidden="true"></span>
               <div class="min-w-0">
-                <div class="font-headline-sm text-[13px] leading-tight text-on-surface font-medium truncate transition-colors cursor-pointer" onclick="previewLessonById(${m.id})">
+                <div class="font-headline-sm text-[13px] leading-tight text-on-surface font-medium truncate" title="${esc(m.title)}">
                   ${esc(m.title)}
                 </div>
                 <div class="font-body-sm text-[11px] text-outline truncate mt-0.5">
@@ -697,41 +849,27 @@ window.HERO_CONFIG = {
               </div>
             </div>
           </td>
-          <td class="px-3 py-3">
+          <td class="px-3 py-3" data-label="Class">
             <span class="inline-flex px-2 py-0.5 rounded font-label-sm text-label-sm bg-surface-container text-on-surface font-medium">${esc(m.cohortLabel)}</span>
           </td>
-          <td class="px-3 py-3 font-label-md text-label-md text-on-surface-variant">
+          <td class="px-3 py-3 font-label-md text-label-md text-on-surface-variant" data-label="Subject">
             ${esc(m.subject)}
           </td>
-          <td class="px-3 py-3 text-center">
+          <td class="px-3 py-3 text-center" data-label="File Type">
             ${getFormatBadgeHtml(m.format)}
           </td>
-          <td class="px-3 py-3 text-on-surface-variant font-label-sm text-label-sm font-mono">
+          <td class="px-3 py-3 text-on-surface-variant font-label-sm text-label-sm font-mono" data-label="Date">
             ${esc(m.date)}
           </td>
-          <td class="px-3.5 py-3">
-            <div class="flex flex-col gap-1">
-              <div class="flex justify-between items-center text-[11px] font-label-sm">
-                <span class="text-on-surface font-medium">${esc(m.views)}</span>
-                <span class="text-secondary font-medium">${m.reachPercent}%</span>
-              </div>
-              <div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
-                <div class="h-full rounded-full bg-primary-container" style="width: ${m.reachPercent}%;"></div>
-              </div>
-            </div>
+          <td class="px-3.5 py-3 font-label-sm text-label-sm text-on-surface" data-label="Views">
+            ${esc(m.views)}
           </td>
-          <td class="px-3 py-3 text-center">
-            <div class="action-group">
-              <button class="action-icon-btn primary" aria-label="Download" type="button" onclick="downloadLesson(${m.id})">
-                <span data-ngis-icon="download"></span>
-              </button>
-              <button class="action-icon-btn primary" aria-label="View" type="button" onclick="previewLessonById(${m.id})">
-                <span data-ngis-icon="view"></span>
-              </button>
-              <button class="action-icon-btn" aria-label="Edit" type="button" onclick="openUploadModal()">
+          <td class="px-3 py-3 text-center" data-label="Actions">
+            <div class="action-group lesson-actions">
+              <button class="action-icon-btn" aria-label="Edit lesson" title="Edit lesson" type="button" onclick="openEditModal(${m.id})">
                 <span data-ngis-icon="edit"></span>
               </button>
-              <button class="action-icon-btn danger" aria-label="Delete" type="button" onclick="deleteLesson(${m.id})">
+              <button class="action-icon-btn danger" aria-label="Delete lesson" title="Delete lesson" type="button" onclick="deleteLesson(${m.id})">
                 <span data-ngis-icon="delete"></span>
               </button>
             </div>
@@ -762,6 +900,12 @@ window.HERO_CONFIG = {
     document.getElementById('kpiMaterialsCount').textContent = materials.length;
     const cohorts = new Set(materials.map(m => m.cohort));
     document.getElementById('kpiCohortsCount').textContent = cohorts.size;
+    // Views are summed from the actual lesson records — nothing hardcoded.
+    const totalViews = materials.reduce((sum, m) => {
+      const n = parseInt(String(m.views).replace(/[^0-9]/g, ''), 10);
+      return sum + (isNaN(n) ? 0 : n);
+    }, 0);
+    document.getElementById('kpiViewsCount').textContent = totalViews;
   }
 
   // Filter logic
@@ -785,10 +929,23 @@ window.HERO_CONFIG = {
   }
   window.filterTable = filterTable;
 
-  // Multi-file state and management
-  let attachedFiles = [
-    { name: 'calculus_chain_rule_handout.pdf', size: '4.2 MB', type: 'application/pdf' }
-  ];
+  // ── File type selection grid: one selection at a time, 150ms transition ──
+  function initFormatGrid() {
+    const grid = document.getElementById('fmtGrid');
+    if (!grid) return;
+    grid.querySelectorAll('input[name="resource_format"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        grid.querySelectorAll('.fmt-option').forEach(opt => opt.classList.remove('is-selected'));
+        if (radio.checked) radio.closest('.fmt-option').classList.add('is-selected');
+      });
+    });
+  }
+
+  // ── Multi-file state and management ──────────────────────────────────────
+  const MAX_FILE_BYTES = 50 * 1024 * 1024; // 50MB per file
+  const ALLOWED_EXT = ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'zip'];
+  let attachedFiles = [];
+  let replaceIndex = -1;
 
   function formatBytes(bytes) {
     if (bytes === 0) return '0 Bytes';
@@ -798,19 +955,57 @@ window.HERO_CONFIG = {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
   }
 
+  function validateFile(file) {
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (!ALLOWED_EXT.includes(ext)) {
+      if (window.toast) window.toast(`"${file.name}" is not a supported file type`, 'error');
+      return false;
+    }
+    if (file.size > MAX_FILE_BYTES) {
+      if (window.toast) window.toast(`"${file.name}" exceeds the 50MB limit`, 'error');
+      return false;
+    }
+    return true;
+  }
+
   window.handleLessonFilesSelect = function(files) {
     if (!files || !files.length) return;
+    let added = 0;
     for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      if (!attachedFiles.some(f => f.name === file.name)) {
+      if (!validateFile(files[i])) continue;
+      if (!attachedFiles.some(f => f.name === files[i].name)) {
         attachedFiles.push({
-          name: file.name,
-          size: formatBytes(file.size),
-          type: file.type || 'application/octet-stream'
+          name: files[i].name,
+          size: formatBytes(files[i].size),
+          type: files[i].type || 'application/octet-stream'
         });
+        added++;
       }
     }
+    document.getElementById('lessonFileInput').value = '';
     renderAttachedFiles();
+    if (added && window.toast) window.toast(`${added} file${added === 1 ? '' : 's'} attached`, 'success');
+  };
+
+  // Replace an attached file (keeps its position in the list)
+  window.handleReplaceFile = function(files) {
+    const input = document.getElementById('lessonReplaceInput');
+    if (!files || !files.length || replaceIndex < 0) { input.value = ''; return; }
+    const file = files[0];
+    if (!validateFile(file)) { input.value = ''; return; }
+    attachedFiles[replaceIndex] = {
+      name: file.name,
+      size: formatBytes(file.size),
+      type: file.type || 'application/octet-stream'
+    };
+    replaceIndex = -1;
+    input.value = '';
+    renderAttachedFiles();
+  };
+
+  window.replaceAttachedFile = function(index) {
+    replaceIndex = index;
+    document.getElementById('lessonReplaceInput').click();
   };
 
   window.removeAttachedFile = function(index) {
@@ -821,58 +1016,118 @@ window.HERO_CONFIG = {
   window.renderAttachedFiles = function() {
     const list = document.getElementById('attachedFilesList');
     const countEl = document.getElementById('uploadFileCount');
-    if (countEl) countEl.textContent = `${attachedFiles.length} file${attachedFiles.length === 1 ? '' : 's'} attached`;
+    const dropWrap = document.getElementById('dropzoneWrap');
+    const addBtn = document.getElementById('addFilesBtn');
+    if (countEl) countEl.textContent = attachedFiles.length ? `${attachedFiles.length} file${attachedFiles.length === 1 ? '' : 's'} attached` : '';
+    if (addBtn) addBtn.classList.toggle('hidden', attachedFiles.length === 0);
+    if (dropWrap) dropWrap.classList.toggle('is-collapsed', attachedFiles.length > 0);
     if (!list) return;
 
     if (attachedFiles.length === 0) {
-      list.innerHTML = `
-        <div class="p-2 rounded bg-surface-container-lowest border border-dashed border-outline-variant/60 text-center text-xs text-outline">
-          No files attached yet. Click above or drag files to add.
-        </div>
-      `;
+      list.innerHTML = '';
       return;
     }
 
     list.innerHTML = attachedFiles.map((file, idx) => {
-      const isPdf = file.name.endsWith('.pdf');
-      const isSlide = file.name.endsWith('.ppt') || file.name.endsWith('.pptx');
+      const isPdf = file.name.toLowerCase().endsWith('.pdf');
+      const isSlide = file.name.toLowerCase().endsWith('.ppt') || file.name.toLowerCase().endsWith('.pptx');
       const iconName = isPdf ? 'picture_as_pdf' : (isSlide ? 'slideshow' : 'description');
       const iconColor = isPdf ? 'text-error' : 'text-[#0F5132]';
       return `
-        <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/70 text-on-surface text-xs shadow-xs">
+        <div class="file-card flex items-center justify-between px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/70 text-on-surface text-xs shadow-xs">
           <div class="flex items-center gap-2 min-w-0">
             <span class="material-symbols-outlined ${iconColor} text-[18px] shrink-0">${iconName}</span>
-            <span class="font-mono font-medium truncate max-w-[280px]">${esc(file.name)}</span>
+            <span class="truncate min-w-0" title="${esc(file.name)}">${esc(file.name)}</span>
             <span class="text-outline shrink-0">· ${file.size}</span>
           </div>
-          <button type="button" onclick="removeAttachedFile(${idx})" class="w-6 h-6 rounded flex items-center justify-center text-outline transition-colors" aria-label="Remove ${esc(file.name)}">
-            <span class="material-symbols-outlined text-[16px]">close</span>
-          </button>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="replaceAttachedFile(${idx})" class="w-7 h-7 rounded flex items-center justify-center text-on-surface-variant transition-colors hover:text-primary" aria-label="Replace ${esc(file.name)}" title="Replace file">
+              <span class="material-symbols-outlined text-[16px]">sync</span>
+            </button>
+            <button type="button" onclick="removeAttachedFile(${idx})" class="w-7 h-7 rounded flex items-center justify-center text-outline transition-colors hover:text-error" aria-label="Remove ${esc(file.name)}" title="Remove file">
+              <span class="material-symbols-outlined text-[16px]">close</span>
+            </button>
+          </div>
         </div>
       `;
     }).join('');
   };
 
-  // Modal helpers
+  // ── Modal helpers: 250ms entrance, 200ms exit, background scroll locked,
+  //    bottom nav hidden via body.modal-open, safe area stays pure white ──
+  let editingLessonId = null;
+
+  function showModal(el) {
+    el.classList.remove('hidden');
+    el.classList.add('flex');
+    if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.lock(); } else { document.body.style.overflow = 'hidden'; }
+    document.body.classList.add('modal-open');
+  }
+
+  function hideModal(el, done) {
+    const panel = el.querySelector('.ngis-popup') || el.firstElementChild;
+    const finish = function() {
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+      el.classList.remove('is-closing');
+      if (panel) panel.classList.remove('is-closing');
+      if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ''; }
+      document.body.classList.remove('modal-open');
+      if (typeof done === 'function') done();
+    };
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (panel && !reduced) {
+      el.classList.add('is-closing');
+      panel.classList.add('is-closing');
+      setTimeout(finish, 200); // 200ms exit
+    } else {
+      finish();
+    }
+  }
+
   window.openUploadModal = function() {
     const modal = document.getElementById('uploadModal');
-    if (modal) {
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.lock(); } else { document.body.style.overflow = "hidden"; }
-      document.body.classList.add('modal-open');
-      renderAttachedFiles();
+    if (!modal) return;
+    editingLessonId = null;
+    document.getElementById('uploadModalTitle').textContent = 'Upload Lesson';
+    document.getElementById('uploadSubmitLabel').textContent = 'Upload';
+    document.getElementById('uploadLessonForm').reset();
+    attachedFiles = [];
+    const grid = document.getElementById('fmtGrid');
+    if (grid) {
+      grid.querySelectorAll('.fmt-option').forEach(opt => opt.classList.remove('is-selected'));
+      const first = grid.querySelector('input[name="resource_format"]');
+      if (first) { first.checked = true; first.closest('.fmt-option').classList.add('is-selected'); }
     }
+    renderAttachedFiles();
+    showModal(modal);
+  };
+
+  window.openEditModal = function(id) {
+    const m = materials.find(x => x.id === id);
+    if (!m) return;
+    const modal = document.getElementById('uploadModal');
+    if (!modal) return;
+    editingLessonId = id;
+    document.getElementById('uploadModalTitle').textContent = 'Edit Lesson';
+    document.getElementById('uploadSubmitLabel').textContent = 'Save Changes';
+    document.getElementById('inputLessonTitle').value = m.title;
+    document.getElementById('selectClassId').value = m.cohort;
+    document.getElementById('selectSubjectId').value = m.subject;
+    const grid = document.getElementById('fmtGrid');
+    if (grid) {
+      grid.querySelectorAll('.fmt-option').forEach(opt => opt.classList.remove('is-selected'));
+      const radio = grid.querySelector(`input[name="resource_format"][value="${m.format}"]`) || grid.querySelector('input[name="resource_format"]');
+      if (radio) { radio.checked = true; radio.closest('.fmt-option').classList.add('is-selected'); }
+    }
+    attachedFiles = [{ name: m.fileName, size: m.fileSize, type: 'application/octet-stream' }];
+    renderAttachedFiles();
+    showModal(modal);
   };
 
   window.closeUploadModal = function() {
     const modal = document.getElementById('uploadModal');
-    if (modal) {
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ""; };
-      document.body.classList.remove('modal-open');
-    }
+    if (modal) hideModal(modal);
   };
 
   window.previewLessonById = function(id) {
@@ -914,10 +1169,10 @@ window.HERO_CONFIG = {
     if (window.NGIS_UX && typeof window.NGIS_UX.confirm === 'function') {
       confirmed = await window.NGIS_UX.confirm({
         title: 'Delete ' + title + '?',
-        description: 'This will remove the lesson material from student access and active download links.',
-        consequence: 'Students in linked classes will no longer be able to download this material.',
-        confirmLabel: 'Delete Material',
-        cancelLabel: 'Keep Material',
+        description: 'Students will no longer be able to view or download this material.',
+        consequence: 'Students in linked classes will lose access to this material.',
+        confirmLabel: 'Delete',
+        cancelLabel: 'Keep',
         isDestructive: true,
         isRecoverable: false,
         icon: 'trash3'
@@ -926,12 +1181,19 @@ window.HERO_CONFIG = {
       confirmed = confirm('Delete ' + title + '? This will remove it from student access.');
     }
     if (!confirmed) return;
+
+    // Fade + collapse the row first (250ms), then update state and re-render.
+    var row = document.querySelector('tr[data-lesson-id="' + id + '"]');
+    if (row && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      row.classList.add('is-deleting');
+      await new Promise(function(r) { setTimeout(r, 250); });
+    }
     materials = materials.filter(function(m) { return m.id !== id; });
     filterTable();
     if (window.NGIS_UX && typeof window.NGIS_UX.success === 'function') {
-      window.NGIS_UX.success('Lesson material deleted.');
+      window.NGIS_UX.success('Lesson deleted.');
     } else if (window.toast) {
-      window.toast('Lesson material deleted', 'success');
+      window.toast('Lesson deleted', 'success');
     }
   };
 
@@ -940,17 +1202,46 @@ window.HERO_CONFIG = {
     const title = document.getElementById('inputLessonTitle').value.trim();
     const cohort = document.getElementById('selectClassId').value;
     const subject = document.getElementById('selectSubjectId').value;
-    const format = document.querySelector('input[name="resource_format"]:checked').value;
+    const formatRadio = document.querySelector('input[name="resource_format"]:checked');
+
+    if (!formatRadio) {
+      alert('Please choose a file type.');
+      return;
+    }
+    const format = formatRadio.value;
 
     if (attachedFiles.length === 0) {
-      alert('Please attach at least one lesson document or handout.');
+      alert('Please attach at least one file.');
       return;
     }
 
     const primaryFile = attachedFiles[0];
+
+    if (editingLessonId !== null) {
+      // Edit: update the existing record in place.
+      const m = materials.find(x => x.id === editingLessonId);
+      if (m) {
+        m.title = title || m.title;
+        m.cohort = cohort;
+        m.cohortLabel = cohort === '10A' ? 'Grade 10A' : 'Grade 11B';
+        m.subject = subject;
+        m.format = format;
+        m.formatLabel = format.toUpperCase();
+        m.fileName = primaryFile.name;
+        m.fileSize = primaryFile.size + (attachedFiles.length > 1 ? ` (+${attachedFiles.length - 1} more)` : '');
+      }
+      hideModal(document.getElementById('uploadModal'), function() {
+        filterTable();
+        if (window.toast) window.toast('Lesson updated', 'success');
+      });
+      editingLessonId = null;
+      return;
+    }
+
+    // Create: add the new record.
     const newMat = {
       id: Date.now(),
-      title: title || 'New Lesson Topic',
+      title: title || 'New Lesson',
       fileName: primaryFile.name,
       fileSize: primaryFile.size + (attachedFiles.length > 1 ? ` (+${attachedFiles.length - 1} more)` : ''),
       cohort: cohort,
@@ -959,28 +1250,28 @@ window.HERO_CONFIG = {
       format: format,
       formatLabel: format.toUpperCase(),
       date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
-      views: '0 views',
-      reachPercent: 0
+      views: '0 views'
     };
 
     materials.unshift(newMat);
-    closeUploadModal();
-    filterTable();
-
-    if (window.NGIS_showOperationSuccess) {
-      window.NGIS_showOperationSuccess({
-        title: 'Lesson Material Published',
-        message: `"${newMat.title}" with ${attachedFiles.length} file(s) published to Grade ${cohort}.`
-      });
-    } else if (window.toast) {
-      window.toast('Lesson published to class vault', 'success');
-    }
+    hideModal(document.getElementById('uploadModal'), function() {
+      lessonsCurrentPage = 1;
+      filterTable();
+      if (window.NGIS_showOperationSuccess) {
+        window.NGIS_showOperationSuccess({
+          title: 'Lesson Published',
+          message: `"${newMat.title}" with ${attachedFiles.length} file(s) published to ${newMat.cohortLabel}.`
+        });
+      } else if (window.toast) {
+        window.toast('Lesson published', 'success');
+      }
+    });
   };
 
   window.exportLessonsCSV = function() {
-    let csv = 'Title,Class,Subject,Format,Date,Views,Reach\n';
+    let csv = 'Title,Class,Subject,File Type,Date,Views\n';
     materials.forEach(m => {
-      csv += `"${m.title}","${m.cohortLabel}","${m.subject}","${m.formatLabel}","${m.date}","${m.views}","${m.reachPercent}%"\n`;
+      csv += `"${m.title}","${m.cohortLabel}","${m.subject}","${m.formatLabel}","${m.date}","${m.views}"\n`;
     });
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
@@ -1003,6 +1294,20 @@ window.HERO_CONFIG = {
     if (searchInput) searchInput.addEventListener('input', filterTable);
     if (classFilter) classFilter.addEventListener('change', filterTable);
     if (formatFilter) formatFilter.addEventListener('change', filterTable);
+
+    // Clear icon on the right of the search field (ngis-search standard)
+    const searchClear = document.getElementById('lessonSearchClear');
+    if (searchClear) {
+      searchClear.addEventListener('click', () => {
+        if (searchInput) {
+          searchInput.value = '';
+          searchInput.focus();
+        }
+        filterTable();
+      });
+    }
+
+    initFormatGrid();
 
     if (resetBtn) {
       resetBtn.addEventListener('click', () => {
@@ -1042,6 +1347,13 @@ window.HERO_CONFIG = {
       dropzone.addEventListener('drop', (e) => {
         if (e.dataTransfer && e.dataTransfer.files) {
           handleLessonFilesSelect(e.dataTransfer.files);
+        }
+      });
+      // Keyboard access (Enter / Space) on the dropzone
+      dropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          document.getElementById('lessonFileInput').click();
         }
       });
     }
