@@ -517,7 +517,7 @@
             '</div>' : '') +
           '<div class="hero-date">' + dateStr + '</div>' +
           '<h1 class="hero-title">' + (C.title || 'Welcome to your dashboard') + '</h1>' +
-          ((typeof C.greeting === 'string') ? (C.greeting ? '<p class="hero-greeting">' + C.greeting + '</p>' : '') : '<p class="hero-greeting">Hello, ' + firstName + '! Ready for today?</p>') +
+          ((typeof C.greeting === 'string') ? (C.greeting ? '<p class="hero-greeting">' + C.greeting + '</p>' : '') : '<p class="hero-greeting">' + timeGreeting() + ', ' + firstName + '! Ready for today?</p>') +
         '</div>' +
       '</div>' : (activeRole === 'student' ? '<div class="hero-strip" aria-hidden="true"></div>' : '')) +
 
@@ -531,6 +531,58 @@
       window.NGIS.hydrate(newHero);
     }
   }
+
+  /* ── Time-based greeting (Master MVP Module 1 §04: follows device local time) ── */
+  function timeGreeting(now) {
+    var h = (now || new Date()).getHours();
+    if (h < 12) return 'Good morning';
+    if (h < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
+
+  /* ── Authenticated identity hydration (Module 1 §04: never hardcode names) ──
+     Fetches /api/auth/me and overrides the demo display name, avatar and
+     greeting with the real session user. Falls back silently to the existing
+     defaults when offline or running in demo mode without a session. */
+  function hydrateHeroIdentity() {
+    var call;
+    if (window.NGISAuth && typeof window.NGISAuth.api === 'function') {
+      call = window.NGISAuth.api('/api/auth/me');
+    } else if (typeof fetch === 'function') {
+      call = fetch('/api/auth/me', { credentials: 'same-origin' })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('no session')); });
+    } else {
+      return;
+    }
+    call.then(function (res) {
+      var user = res && res.data;
+      if (!user) return;
+      var full = [user.firstName, user.lastName].filter(Boolean).join(' ').trim();
+      if (!full) return;
+      var clean = full.replace(/^(Mr\.|Mrs\.|Ms\.|Dr\.|Prof\.|Coach)\s+/i, '').trim();
+      var first = clean.split(' ')[0] || clean;
+      document.querySelectorAll('.htb-chip-name, .htb-dd-name').forEach(function (el) { el.textContent = full; });
+      if (user.avatar) {
+        document.querySelectorAll('.htb-chip-avatar, .htb-dd-avatar').forEach(function (img) {
+          if (img.getAttribute('src') !== user.avatar) img.setAttribute('src', user.avatar);
+        });
+      }
+      var greetEl = document.querySelector('.hero-greeting');
+      if (greetEl) {
+        greetEl.textContent = timeGreeting() + ', ' + first + "! Here's your schedule and updates for today.";
+      }
+    }).catch(function () { /* demo / offline: keep page defaults */ });
+  }
+  hydrateHeroIdentity();
+
+  /* Greeting follows the device clock without a reload (Module 1 §04 [Added]) */
+  setInterval(function () {
+    var greetEl = document.querySelector('.hero-greeting');
+    if (!greetEl) return;
+    var afterComma = String(greetEl.textContent).split(',')[1] || '';
+    var first = (afterComma.trim().split(/\s+/)[0] || '').replace(/!+$/, '');
+    if (first) greetEl.textContent = timeGreeting() + ', ' + first + "! Here's your schedule and updates for today.";
+  }, 60000);
 
   /* ── Profile dropdown HTML ── */
   var ddRows = C.ddRows || rDef.ddRows || [];
