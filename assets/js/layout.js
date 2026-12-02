@@ -5169,6 +5169,15 @@
       document.querySelectorAll('[data-ngis-mobile-back="hero"]').forEach(function (el) { el.remove(); });
       if (document.querySelector('[data-ngis-mobile-back="auto"]')) return;
 
+      // Never show two Back buttons with the same purpose: if the page ships its
+      // own visible contextual back control (Back to Library / Back to Home /
+      // Back to News), keep it and skip the generic auto back entirely.
+      var contextual = document.querySelector('[data-ngis-back-contextual]');
+      if (contextual && window.getComputedStyle(contextual).display !== 'none' &&
+          contextual.offsetParent !== null) {
+        return;
+      }
+
       var compactHead = document.querySelector('.ngis-compact-header');
       if (compactHead) {
         compactHead.insertAdjacentHTML('afterbegin', createBackWrapHtml(''));

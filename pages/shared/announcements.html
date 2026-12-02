@@ -205,7 +205,7 @@
   <!-- ════════════ ARTICLE READER VIEW ════════════ -->
   <div id="annArticle">
     <div class="art-topbar">
-      <button type="button" class="art-back-btn" id="artBackBtn" onclick="backToPortal()">
+      <button type="button" class="art-back-btn" id="artBackBtn" data-ngis-back-contextual onclick="backToPortal()">
         <span data-ngis-icon="back"></span>
         <span>Back to News</span>
       </button>
@@ -859,6 +859,11 @@
     if (!art) return;
     S.curId = art.id;
 
+    // Article view has its own contextual "Back to News" — hide the generic
+    // page-level auto Back to avoid duplicate back buttons (AGENTS.md rule).
+    var autoBack = document.querySelector('[data-ngis-mobile-back="auto"]');
+    if (autoBack) autoBack.style.display = 'none';
+
     fetch('/api/news/' + encodeURIComponent(art.id), { credentials: 'same-origin' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (res) {
@@ -989,6 +994,8 @@
     if (ft) ft.classList.remove('visible');
     document.getElementById('annArticle').style.display = 'none';
     document.getElementById('annPortal').style.display = '';
+    var autoBack = document.querySelector('[data-ngis-mobile-back="auto"]');
+    if (autoBack) autoBack.style.display = '';
     if (location.hash && location.hash.indexOf('#/article/') === 0) {
       try { history.pushState({}, '', location.pathname + location.search); } catch (e) {}
     }
