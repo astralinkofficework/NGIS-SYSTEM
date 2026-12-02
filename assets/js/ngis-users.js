@@ -49,7 +49,7 @@
       extraFilterLabel: 'Class',
       fallbackUrl: 'admin-student-profiles.html',
       fallbackLabel: 'Open Student Profiles',
-      searchPlaceholder: 'Search student name, ID, or username...',
+      searchPlaceholder: 'Search student name or username...',
       columns: ['Student', 'Username', 'Campus', 'Class', 'Account Status', 'Last Login', 'Actions']
     },
     teachers: {

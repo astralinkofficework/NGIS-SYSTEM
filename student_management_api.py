@@ -87,7 +87,7 @@ def register_student_mgmt_routes(app, DB):
         if status != 'all':
             items = [i for i in items if (i.get('status') or '').lower() == status]
         if search:
-            items = [i for i in items if search in i.get('studentName', '').lower() or search in i.get('studentId', '').lower() or search in i.get('field', '').lower()]
+            items = [i for i in items if search in i.get('studentName', '').lower() or search in i.get('field', '').lower()]
 
         return jsonify({'data': items, 'total': len(items)})
 
@@ -237,7 +237,7 @@ def register_student_mgmt_routes(app, DB):
             if subject != 'all':
                 items = [i for i in items if (i.get('subject') or '').lower() == subject]
             if search:
-                items = [i for i in items if search in i.get('studentName', '').lower() or search in i.get('studentId', '').lower() or search in i.get('reason', '').lower()]
+                items = [i for i in items if search in i.get('studentName', '').lower() or search in i.get('reason', '').lower()]
 
             return jsonify({'data': items, 'total': len(items)})
 
@@ -524,18 +524,13 @@ def register_student_mgmt_routes(app, DB):
             reg['allocatedClass'] = target_class
             reg['approvedAt'] = datetime.now().strftime('%Y-%m-%d %H:%M')
 
-            # Generate new sequential student ID
+            # Student IDs are retired as school-facing identifiers
+            # (AGENTS.md "Student Identity Standard"). New students receive a
+            # randomly generated opaque INTERNAL key only — never displayed,
+            # never formatted like the retired "2026-STD-####" system.
+            from uuid import uuid4
+            new_student_id = f"SID-{uuid4().hex[:12]}"
             existing_students = DB.get('students', [])
-            max_num = 162
-            for s in existing_students:
-                sid = s.get('id', '')
-                if 'STD-' in sid:
-                    try:
-                        num = int(sid.split('STD-')[-1])
-                        if num > max_num: max_num = num
-                    except: pass
-            
-            new_student_id = f"2026-STD-{max_num+1:04d}"
             new_student = {
                 'id': new_student_id,
                 'name': reg.get('applicantName'),

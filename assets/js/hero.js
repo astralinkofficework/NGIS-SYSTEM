@@ -223,7 +223,6 @@
       name: 'Nrinphouneta Hok',
       roleMeta: 'Grade 10 • Term 2',
       avatar: 'https://images.pexels.com/photos/3785079/pexels-photo-3785079.jpeg?auto=compress&cs=tinysrgb&w=80',
-      id: 'Student ID: 2026-STD-0142',
       calendar: 'student-calendar.html',
       profile: 'student-profile.html',
       notif: 'student-notifications.html',
@@ -231,7 +230,6 @@
       ddRows: [
         { icon: 'school', text: 'Grade 10 - Section A' },
         { icon: 'star', text: 'GPA 3.85' },
-        { icon: 'badge', text: 'ID: 2026-STD-0142' }
       ]
     }
   };
@@ -553,7 +551,7 @@
         '</div>' +
         '<div>' +
           '<div class="htb-dd-name">' + userName + '</div>' +
-          '<div class="htb-dd-id">' + userId + '</div>' +
+          '<div class="htb-dd-id">' + (C.roleMeta || rDef.roleMeta || '') + '</div>' +
         '</div>' +
       '</div>' +
       '<div class="htb-dd-divider"></div>' +

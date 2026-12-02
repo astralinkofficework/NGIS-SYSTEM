@@ -212,7 +212,7 @@ def gen_students(classes, teacher_names):
                              random.choice([100, 100, 99])])
         status = random.choices(["active", "pending"], weights=[93, 7])[0]
         out.append({
-            "id": f"DMO-STD-{i:04d}",
+            "id": f"SID-{i:06d}",  # opaque INTERNAL key — never school-facing, never displayed
             "name": name,
             "gender": gender,
             "grade": f"Grade {cls['grade']}",
@@ -561,7 +561,7 @@ def gen_lost_found():
     items = [("lost", "Demo — Navy NGIS Hoodie", "clothing", "Covered Walkway B"),
              ("found", "Demo — Scientific Calculator fx-991", "electronics", "Room 210"),
              ("lost", "Demo — Khmer Literature Textbook G11", "books", "Library Reading Hall"),
-             ("found", "Demo — Student ID Card (demo holder)", "cards", "Canteen"),
+             ("found", "Demo — Library Card (demo holder)", "cards", "Canteen"),
              ("lost", "Demo — Black Water Bottle", "personal", "Basketball Court")]
     out = []
     for i, (typ, title, cat, loc) in enumerate(items, 1):

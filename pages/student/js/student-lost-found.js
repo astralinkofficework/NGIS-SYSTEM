@@ -352,7 +352,7 @@
       els.dialogInstrText.textContent = item.staffInstructions || (
         isLost
           ? 'If you locate this item, please hand it in to the Campus Reception Desk or Lost Property Office.'
-          : 'Please visit the collection location with your Student ID during school hours for verification and pickup.'
+          : 'Please visit the collection location in person during school hours for verification and pickup.'
       );
     }
 

@@ -499,7 +499,7 @@ try {
 
         <!-- Search Input -->
 
-        <div class="flex-1 max-w-lg ngis-search"><span class="material-symbols-outlined ngis-search-icon" aria-hidden="true">search</span><input id="rosterSearchInput" class="w-full ngis-search-input" placeholder="Search student name, ID, or email..." type="text"></div>
+        <div class="flex-1 max-w-lg ngis-search"><span class="material-symbols-outlined ngis-search-icon" aria-hidden="true">search</span><input id="rosterSearchInput" class="w-full ngis-search-input" placeholder="Search by student name or email..." type="text"></div>
 
 
 
@@ -563,7 +563,6 @@ try {
 
               <option value="gpa_desc">Sort: GPA (High to Low)</option>
 
-              <option value="id_asc">Sort: Student ID</option>
 
             </select>
 
@@ -629,7 +628,6 @@ try {
 
               </th>
 
-              <th class="py-3 px-space-md font-medium">Student ID</th>
 
               <th class="py-3 px-space-md font-medium">Student Name</th>
 
@@ -714,14 +712,6 @@ try {
       <div class="p-space-lg space-y-4 text-sm">
 
         <div class="grid grid-cols-2 gap-3 bg-surface-container-low/60 p-3.5 rounded-xl border border-surface-container">
-
-          <div>
-
-            <span class="text-xs text-outline block">Student ID</span>
-
-            <span id="modalStudentId" class="font-mono text-xs font-medium text-on-surface">2026-STD-0142</span>
-
-          </div>
 
           <div>
 
@@ -1112,7 +1102,6 @@ try {
 
       const name = (s.name || '').toLowerCase();
 
-      const id = (s.id || '').toLowerCase();
 
       const email = formatEmail(s).toLowerCase();
 
@@ -1267,12 +1256,6 @@ try {
           <td class="py-3.5 px-space-lg text-center">
 
             <input type="checkbox" class="rounded text-primary focus:ring-0 cursor-pointer" ${isChecked ? 'checked' : ''} onchange="toggleSelectStudent('${s.id}', this.checked)">
-
-          </td>
-
-          <td class="py-3.5 px-space-md font-body-sm text-body-sm font-medium text-on-surface-variant font-mono">
-
-            ${s.id}
 
           </td>
 
@@ -1497,11 +1480,9 @@ try {
 
       : (filteredStudents.length > 0 ? filteredStudents : allStudents);
 
-    const headers = ['Student ID', 'Full Name', 'Cohort', 'Institutional Email', 'Cumulative GPA', 'Standing Status'];
+    const headers = ['Full Name', 'Cohort', 'Institutional Email', 'Cumulative GPA', 'Standing Status'];
 
     const rows = exportList.map(s => [
-
-      s.id,
 
       `"${s.name.replace(/"/g, '""')}"`,
 
@@ -1581,8 +1562,7 @@ try {
 
     if (tagEl) tagEl.textContent = meta.tag || 'Enrolled Student';
 
-    if (idEl) idEl.textContent = student.id;
-
+    
     if (cohortEl) cohortEl.textContent = `Grade ${student.class || '10A'}`;
 
     if (gpaEl) gpaEl.textContent = `${(parseFloat(student.gpa) || 3.5).toFixed(2)} / 4.00`;
@@ -1726,7 +1706,8 @@ try {
 
 
 
-    const newId = `2026-STD-0${170 + allStudents.length}`;
+    // Opaque INTERNAL key only — school-facing Student IDs are retired
+    const newId = `SID-${Date.now().toString(36)}${Math.floor(Math.random()*1e4)}`;
 
     const newStudent = {
 
@@ -1770,7 +1751,7 @@ try {
 
     allStudents = raw.map(s => ({
 
-      id: s.id || `2026-STD-${Math.floor(1000 + Math.random()*9000)}`,
+      id: s.id || `SID-${Date.now().toString(36)}${Math.floor(Math.random()*1e4)}`,
 
       name: s.name || `${s.first_name || ''} ${s.last_name || ''}`.trim() || 'Enrolled Student',
 

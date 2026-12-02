@@ -154,7 +154,6 @@
 
       var headers = [
         'Request ID',
-        'Student ID',
         'Student Name',
         'Class',
         'Field Changed',
@@ -172,7 +171,6 @@
       records.forEach(function (r) {
         var row = [
           '"' + (r.id || '') + '"',
-          '"' + (r.studentId || '') + '"',
           '"' + (r.studentName || '').replace(/"/g, '""') + '"',
           '"' + (r.class || '') + '"',
           '"' + (r.field || '').replace(/"/g, '""') + '"',
@@ -1095,7 +1093,7 @@
       html += '<div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-xs">' +
         '<div class="relative flex-1 max-w-md">' +
           '<span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 flex items-center"><span class="material-symbols-outlined text-lg">search</span></span>' +
-          '<input type="text" id="assignSearchInput" value="' + (state.search || '') + '" placeholder="Search student name or ID..." class="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-1 focus:ring-[#176B45] min-h-[38px]">' +
+          '<input type="text" id="assignSearchInput" value="' + (state.search || '') + '" placeholder="Search by student name..." class="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-1 focus:ring-[#176B45] min-h-[38px]">' +
         '</div>' +
         '<div class="flex items-center gap-2">' +
           '<select id="assignClassFilter" class="text-xs py-2 px-3 rounded-lg border border-slate-200 bg-white font-medium text-slate-700 min-h-[38px] cursor-pointer">' +
@@ -1115,7 +1113,6 @@
         '<div class="overflow-x-auto"><table class="w-full text-left text-xs">' +
           '<thead class="bg-slate-50 text-slate-600 font-medium uppercase tracking-wider text-[11px] border-b border-slate-200/80">' +
             '<tr>' +
-              '<th class="px-4 py-3">Student ID</th>' +
               '<th class="px-4 py-3">Name</th>' +
               '<th class="px-4 py-3">Grade</th>' +
               '<th class="px-4 py-3">Current Class</th>' +
@@ -1363,7 +1360,7 @@
           '<h3 class="font-medium text-sm text-slate-800">Declare Authorized Exemption</h3>' +
           '<button type="button" id="closeExmModal" class="text-slate-400  cursor-pointer"><span class="material-symbols-outlined text-lg">close</span></button>' +
         '</div>' +
-        '<div><label class="block text-slate-500 mb-1">Student ID / Name</label><input type="text" id="modalExmStudent" value="2026-STD-0142 (Nrinphouneta Hok)" class="w-full p-2.5 border rounded-lg"></div>' +
+        '<div><label class="block text-slate-500 mb-1">Student Name</label><input type="text" id="modalExmStudent" value="Nrinphouneta Hok" class="w-full p-2.5 border rounded-lg"></div>' +
         '<div><label class="block text-slate-500 mb-1">Exempted Subject</label><select id="modalExmSubject" class="w-full p-2.5 border rounded-lg bg-white"><option>Physical Education</option><option>Khmer Literature & History</option><option>Introductory ICT</option><option>Swimming</option></select></div>' +
         '<div><label class="block text-slate-500 mb-1">Exemption Category</label><input type="text" id="modalExmCategory" value="Medical / Physician Order" class="w-full p-2.5 border rounded-lg"></div>' +
         '<div><label class="block text-slate-500 mb-1">Justification Reason</label><textarea id="modalExmReason" class="w-full p-2.5 border rounded-lg" rows="2" placeholder="Official medical or ministerial documentation rationale..."></textarea></div>' +
@@ -1473,7 +1470,6 @@
               '<tr>' +
                 '<th class="px-4 py-3">Rank</th>' +
                 '<th class="px-4 py-3">Student Name</th>' +
-                '<th class="px-4 py-3">Student ID</th>' +
                 '<th class="px-4 py-3">Class</th>' +
                 '<th class="px-4 py-3">Raw Score</th>' +
                 '<th class="px-4 py-3">Letter Grade</th>' +
@@ -1487,7 +1483,7 @@
         html += '<tr class="">' +
           '<td class="px-4 py-3 font-medium text-slate-800">#' + r.classRank + '</td>' +
           '<td class="px-4 py-3 font-medium text-slate-800">' + r.studentName + '</td>' +
-          '<td class="px-4 py-3 font-mono text-[11px] text-slate-400">' + r.studentId + '</td>' +
+           +
           '<td class="px-4 py-3">' + r.class + '</td>' +
           '<td class="px-4 py-3 font-medium text-slate-800">' + r.rawScore + '%</td>' +
           '<td class="px-4 py-3"><span class="px-2 py-0.5 rounded font-medium ' + (r.letterGrade === 'A' ? 'bg-[#E8F3ED] text-[#176B45]' : (r.letterGrade === 'F' ? 'bg-[#FDECEC] text-[#B02A37]' : 'bg-slate-100 text-slate-700')) + '">' + r.letterGrade + '</span></td>' +

@@ -1,7 +1,7 @@
 """Bulk Student Academic Report Upload & Automatic Matching API.
 
 Provides secure ZIP/folder ingestion, real-time stage progress tracking,
-magic-byte validation, intelligent Unicode/ID/name student matching within
+magic-byte validation, intelligent Unicode/name student matching within
 teacher-authorized scope, duplicate slot conflict detection, Principal-approval
 submission, server-validated batch Undo, and temporary storage cleanup.
 """
@@ -172,50 +172,18 @@ def _normalize_text_tokens(raw: str) -> tuple[str, list[str]]:
 def match_student_filename(filename: str, students: list[dict]) -> dict:
     """Match an uploaded report filename against authorized student records.
 
+    School-facing Student IDs are retired (AGENTS.md "Student Identity
+    Standard"): matching NEVER uses student IDs — only names.
+
     Priority order:
-      1. Exact Student ID
-      2. Exact Full Name (order-sensitive or token-set equal, unique in scope)
-      3. Unique Normalized Name (unique subset/surname/given-name token match)
-      4. Suggested Partial-Name Match (requires manual confirmation)
+      1. Exact Full Name (order-sensitive or token-set equal, unique in scope)
+      2. Unique Normalized Name (unique subset/surname/given-name token match)
+      3. Suggested Partial-Name Match (requires manual confirmation)
     """
     stem = Path(filename).stem
     norm_stem_raw = unicodedata.normalize("NFC", stem).strip()
-    upper_stem = norm_stem_raw.upper()
 
-    # 1. Exact Student ID match
-    id_hits = []
-    for st in students:
-        sid = str(st["id"]).upper()
-        if sid and sid in upper_stem:
-            id_hits.append(st)
-        else:
-            # Also match compact STD-0142 if unique
-            m = re.search(r"(STD-\d{3,6})", sid)
-            if m and m.group(1) in upper_stem:
-                id_hits.append(st)
-    if len(id_hits) == 1:
-        st = id_hits[0]
-        return {
-            "matchType": "exact_id",
-            "status": "Matched",
-            "studentId": st["id"],
-            "studentName": st["name"],
-            "confidence": 1.0,
-            "reason": f"Matched by Student ID ({st['id']})",
-            "suggestions": [{"id": st["id"], "name": st["name"], "class": st["classLabel"]}],
-        }
-    if len(id_hits) > 1:
-        return {
-            "matchType": "ambiguous",
-            "status": "Needs Review",
-            "studentId": None,
-            "studentName": None,
-            "confidence": 0.5,
-            "reason": "Multiple student IDs detected in filename. Select the correct student.",
-            "suggestions": [{"id": s["id"], "name": s["name"], "class": s["classLabel"]} for s in id_hits[:5]],
-        }
-
-    norm_stem, stem_tokens = _normalize_text_tokens(stem)
+    norm_stem, stem_tokens = _normalize_text_tokens(norm_stem_raw)
     if not stem_tokens:
         return {
             "matchType": "unmatched",
@@ -223,7 +191,7 @@ def match_student_filename(filename: str, students: list[dict]) -> dict:
             "studentId": None,
             "studentName": None,
             "confidence": 0.0,
-            "reason": "Filename contains no recognizable student name or ID.",
+            "reason": "Filename contains no recognizable student name.",
             "suggestions": [],
         }
 

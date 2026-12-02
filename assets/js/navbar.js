@@ -38,7 +38,6 @@
       name: "Seila Chan",
       role: "Student",
       roleMeta: "Grade 12 · Campus A",
-      id: "2026-STD-0142",
       email: "seila.chan@ngis.edu.kh",
       avatar: "https://images.pexels.com/photos/3785079/pexels-photo-3785079.jpeg?auto=compress&cs=tinysrgb&w=80",
       profileUrl: rootPrefix + "pages/student/student-profile.html",

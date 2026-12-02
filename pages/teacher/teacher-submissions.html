@@ -379,7 +379,7 @@ try {
 
             <!-- In-Card Student Search -->
             <div class="relative mt-3">
-              <input id="searchStudent" data-ngis-search-skip="true" oninput="onSearchInput(this.value)" class="tp-input w-full text-xs pl-9 pr-2.5" placeholder="Search by student name or ID..." type="search">
+              <input id="searchStudent" data-ngis-search-skip="true" oninput="onSearchInput(this.value)" class="tp-input w-full text-xs pl-9 pr-2.5" placeholder="Search by student name..." type="search">
               <span data-ngis-icon="search" data-icon-size="15" class="text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></span>
             </div>
           </div>
@@ -405,7 +405,7 @@ try {
                     <span class="sr-only">Single student selection</span>
                   </th>
                   <th class="w-9 px-2 py-3 text-center font-medium col-hide-mobile">#</th>
-                  <th class="px-3 py-3 font-medium">Student &amp; ID</th>
+                  <th class="px-3 py-3 font-medium">Student</th>
                   <th class="px-2.5 py-3 font-medium">Class</th>
                   <th class="px-3 py-3 font-medium col-hide-mobile">Submitted</th>
                   <th class="px-2.5 py-3 text-center font-medium">Status</th>
@@ -562,7 +562,7 @@ try {
               <h3 id="subPreviewStudentName" class="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">Sophea Chan</h3>
               <span id="subPreviewStatusBadge"></span>
             </div>
-            <p id="subPreviewStudentMeta" class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">ID: 2026-STD-0144 • Grade 10A • Calculus Problem Set 3</p>
+            <p id="subPreviewStudentMeta" class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">Grade 10A • Calculus Problem Set 3</p>
           </div>
         </div>
 
@@ -1341,7 +1341,6 @@ window.HERO_CONFIG = {
       const q = searchQuery.toLowerCase().trim();
       result = result.filter(s => 
         (s.name && s.name.toLowerCase().includes(q)) || 
-        (s.id && s.id.toLowerCase().includes(q)) ||
         (s.cohort && s.cohort.toLowerCase().includes(q)) ||
         (s.status && s.status.toLowerCase().includes(q))
       );
@@ -1465,7 +1464,6 @@ window.HERO_CONFIG = {
                 </div>
                 <div class="min-w-0">
                   <div class="font-medium text-slate-900 leading-tight truncate">${s.name}</div>
-                  <div class="text-[10px] text-slate-500 font-mono whitespace-nowrap">${s.id}</div>
                 </div>
               </div>
             </td>
@@ -1592,7 +1590,7 @@ window.HERO_CONFIG = {
     if (elName) elName.textContent = student.name;
 
     const elMeta = document.getElementById('drawerStudentMeta');
-    if (elMeta) elMeta.textContent = `ID: ${student.id} • Calculus Problem Set 3`;
+    if (elMeta) elMeta.textContent = `Calculus Problem Set 3`;
 
     const elPenalty = document.getElementById('drawerPenaltyBadge');
     if (elPenalty) {
@@ -1731,7 +1729,7 @@ window.HERO_CONFIG = {
     const inits = student.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
     if (elInitials) elInitials.textContent = inits || 'ST';
     if (elName) elName.textContent = student.name;
-    if (elMeta) elMeta.textContent = `ID: ${student.id} • ${student.cohort || 'Grade 10A'} • Calculus Problem Set 3`;
+    if (elMeta) elMeta.textContent = `${student.cohort || 'Grade 10A'} • Calculus Problem Set 3`;
     if (elAsgn) elAsgn.textContent = 'Calculus Problem Set 3: Derivatives & Optimization';
     if (elAuthor) elAuthor.textContent = `Author: ${student.name} (${student.cohort || 'Grade 10A'})`;
 

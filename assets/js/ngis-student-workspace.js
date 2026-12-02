@@ -359,7 +359,7 @@
       var q = state.search.toLowerCase().trim();
       return state.items.filter(function (item) {
         if (q) {
-          var hay = [item.studentName, item.studentId, item.id, item.field].join(' ').toLowerCase();
+          var hay = [item.studentName, item.field].join(' ').toLowerCase();
           if (hay.indexOf(q) === -1) return false;
         }
         if (state.tab === 'pending' && item.status !== 'pending') return false;
@@ -392,11 +392,11 @@
 
     function exportCsv() {
       var rows = filtered().map(function (r) {
-        return [r.id, r.studentId, r.studentName, r.class, r.field, r.previousValue, r.proposedValue,
+        return [r.id, r.studentName, r.class, r.field, r.previousValue, r.proposedValue,
           r.status, r.submittedBy, r.submittedAt, r.reviewedBy, r.comments];
       });
       downloadCsv('NGIS_Student_Update_Audit_Ledger.csv', [
-        'Request ID', 'Student ID', 'Student Name', 'Class', 'Field Changed', 'Current Value',
+        'Request ID', 'Student Name', 'Class', 'Field Changed', 'Current Value',
         'Proposed Amendment', 'Status', 'Submitted By', 'Submission Time', 'Reviewed By', 'Review Remarks'
       ], rows);
     }
@@ -487,7 +487,7 @@
           '<button type="button" class="smx-close" data-act="close-modal" aria-label="Close">' + icon('close', 'sm') + '</button></div>' +
         '<div class="smx-modal-body">' +
           '<div class="smx-info-grid">' +
-            '<div class="smx-info"><span class="label">Student</span><span class="value">' + esc(item.studentName) + ' (' + esc(item.studentId) + ')</span></div>' +
+            '<div class="smx-info"><span class="label">Student</span><span class="value">' + esc(item.studentName) + '</span></div>' +
             '<div class="smx-info"><span class="label">Cohort</span><span class="value">Grade ' + esc(item.class) + '</span></div>' +
             '<div class="smx-info"><span class="label">Submitted by</span><span class="value">' + esc(item.submittedBy) + '</span></div>' +
             '<div class="smx-info"><span class="label">Submitted at</span><span class="value">' + esc(item.submittedAt) + '</span></div>' +
@@ -601,7 +601,7 @@
           h.push('<tr>' +
             '<td class="center">' + rowCheckbox(r.id, !!state.selected[r.id]) + '</td>' +
             '<td><div class="smx-mono">' + esc(r.id) + '</div><div class="smx-muted">' + esc(r.timeAgo || r.submittedAt) + '</div></td>' +
-            '<td>' + personHtml(r.initials || initials(r.studentName), r.studentName, r.studentId + ' · Grade ' + (r.class || '')) + '</td>' +
+            '<td>' + personHtml(r.initials || initials(r.studentName), r.studentName, 'Grade ' + (r.class || '')) + '</td>' +
             '<td><div class="smx-nowrap">' + icon(fieldIcon, 'sm') + ' ' + esc(r.field) + '</div><div class="smx-muted">' + esc(r.fieldCategory || 'Profile amendment') + '</div></td>' +
             '<td><div class="smx-amend"><div class="smx-amend-old">' + esc(r.previousValue) + '</div>' +
               '<div class="smx-amend-new">' + icon('arrow_forward', 'sm') + esc(r.proposedValue) + '</div></div></td>' +

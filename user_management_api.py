@@ -690,8 +690,13 @@ def _filter_directory_rows(rows, args):
                 any(klass in (a.get('class') or '').lower() or klass in (a.get('class_id') or '').lower()
                     for a in (r.get('assignments') or []))]
     if search:
+        # Student IDs are retired as school-facing identifiers
+        # (AGENTS.md "Student Identity Standard"): the internal institutional
+        # id stays searchable for staff/faculty roles but is excluded from
+        # student search — students are found by name/username only.
         rows = [r for r in rows if search in (
-            (r['name'] or '') + ' ' + (r['institutional_id'] or '') + ' ' +
+            (r['name'] or '') + ' ' +
+            ((r['institutional_id'] or '') if r.get('display_role') != 'student' else '') + ' ' +
             ((r['account'] or {}).get('username') or '') + ' ' +
             (r['assignment'] or '') + ' ' + (r['campus'] or '') + ' ' +
             (r['display_role'] or '')).lower()]

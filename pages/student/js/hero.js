@@ -226,7 +226,7 @@
         '<img class="htb-dd-avatar" src="' + STUDENT.avatar + '" alt="' + STUDENT.name + '">' +
         '<div>' +
           '<div class="htb-dd-name">' + STUDENT.name + '</div>' +
-          '<div class="htb-dd-id">Student ID: ' + STUDENT.id + '</div>' +
+          '<div class="htb-dd-id">' + STUDENT.grade + ' · ' + STUDENT.class + '</div>' +
         '</div>' +
       '</div>' +
       '<div class="htb-dd-divider"></div>' +

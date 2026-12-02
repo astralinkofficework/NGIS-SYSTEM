@@ -637,7 +637,7 @@
         if (S.editingItemId === it.itemId) {
           assignCell =
             '<div class="bw-assign-picker"><input type="text" class="bw-assign-input" id="bwAssign_' + it.itemId + '"' +
-            ' placeholder="Search by student name or ID\u2026" value="" autocomplete="off" aria-label="Search students"' +
+            ' placeholder="Search by student name\u2026" value="" autocomplete="off" aria-label="Search students"' +
             ' oninput="BWassignFilter(\'' + it.itemId + '\', this.value)"' +
             ' onkeydown="BWassignKeydown(event, \'' + it.itemId + '\')">' +
             '<button type="button" class="bw-icon-btn" onclick="BWcloseAssignUI(true)" aria-label="Cancel student selection" title="Cancel"><span data-ngis-icon="close" data-icon-size="18"></span></button>' +
@@ -650,7 +650,7 @@
           if (st) {
             inner =
               '<div class="bw-assign-body"><div class="bw-assign-name">' + esc(st.name) + "</div>" +
-              '<div class="bw-assign-meta">' + esc(st.id) + " \u00b7 " + esc(st.classLabel) + "</div></div>" + editBtn;
+              '<div class="bw-assign-meta">' + esc(st.classLabel) + "</div></div>" + editBtn;
           } else {
             var sug = it.suggestedStudentId ? findStudent(it.suggestedStudentId) : null;
             inner =
@@ -836,7 +836,7 @@
             (it.studentId === s.id ? " is-picked" : "") + '" data-index="' + i + '"' +
             ' onclick="BWassignPick(\'' + itemId + '\',\'' + s.id + '\')">' +
             '<span class="bw-dd-name">' + esc(s.name) + (isSug ? '<span class="bw-dd-tag">Suggested</span>' : "") + "</span>" +
-            '<span class="bw-dd-meta">' + esc(s.id) + " \u00b7 " + esc(s.classLabel) + "</span></button>";
+            '<span class="bw-dd-meta">' + esc(s.classLabel) + "</span></button>";
         }).join("")
       : '<div class="bw-dd-none">No students match \u201c' + esc(q) + "\u201d in your authorized class.</div>";
 

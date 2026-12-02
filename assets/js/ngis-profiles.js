@@ -248,7 +248,7 @@
       '        <span class="ngis-search-icon text-slate-400 pointer-events-none flex items-center">',
       '          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>',
       '        </span>',
-      '        <input class="w-full text-xs placeholder:text-slate-400 text-slate-800" id="dirSearch" type="search" placeholder="Search ' + (IS_TEACHER ? 'teacher name, ID, code, subject or department...' : 'student name, ID, class or guardian...') + '">',
+      '        <input class="w-full text-xs placeholder:text-slate-400 text-slate-800" id="dirSearch" type="search" placeholder="Search ' + (IS_TEACHER ? 'teacher name, ID, code, subject or department...' : 'student name, class or guardian...') + '">',
       '        <button class="ngis-search-clear" id="clearSearch" type="button" aria-label="Clear search">',
       '          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>',
       '        </button>',
@@ -1279,7 +1279,6 @@
             '<h3 class="text-xs font-medium uppercase tracking-wider text-slate-400 mb-4">Official Student Credentials</h3>' +
             '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-y-5 gap-x-6 bg-slate-50/60 p-5 rounded-2xl border border-slate-100">' +
               cell('Full Name', esc(p.name)) +
-              cell('Student ID', '<span class="font-mono text-slate-800">' + esc(p.id) + '</span>') +
               cell('Gender', esc(genderVal || 'Not recorded')) +
               cell('Primary Grade', esc(p.grade || 'Not recorded')) +
               cell('Primary Class', p.class ? 'Class ' + esc(p.class) : 'Not recorded') +
@@ -1713,7 +1712,7 @@
         fieldRow('Gender', 'fxGender', (rec && rec.gender) || 'Male', null, ['Male', 'Female']),
         grades.length ? fieldRow('Grade level', 'fxGrade', rec && rec.grade, null, grades) : fieldRow('Grade level', 'fxGrade', rec && rec.grade),
         fieldRow('Class', 'fxClass', rec && rec.class),
-        fieldRow('Advisor (teacher name or ID)', 'fxAdvisor', rec && rec.advisor),
+        fieldRow('Advisor (teacher name)', 'fxAdvisor', rec && rec.advisor),
         fieldRow('Guardian name', 'fxParent', rec && rec.parentName),
         fieldRow('Guardian email', 'fxParentEmail', rec && rec.parentEmail, 'email'),
         fieldRow('Status', 'fxStatus', (rec && rec.status) || 'Enrolled', null, statuses),
