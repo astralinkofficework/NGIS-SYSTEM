@@ -56,3 +56,32 @@ Modules 2/4/5/7 core architecture: `modal-system.js` v2 + `modal-foundation.css`
 ## 9. Scores (self-assessed, static verification only)
 
 - UI/UX consistency: 88/100 · Responsiveness: 85/100 (both capped pending real-device verification)
+
+---
+
+# Addendum — Global Cross-Portal Pass (2026-12-02, later session)
+
+The original module prompts (global versions) were applied across all portals on top of the Teacher Portal pass.
+
+## Commits 4–7 (pushed to main)
+
+| Commit | Scope | Details |
+| --- | --- | --- |
+| 62560d8 | Duplicate Back buttons (global) | Root cause: layout.js injected the generic floating mobile Back on every non-dashboard page even when the page has its own contextual back. Fix: shared mechanism — layout.js skips auto Back when a visible `[data-ngis-back-contextual]` control exists. Applied to lesson-details ("Back to Library"), news ("Back to Home"), announcements ("Back to News", hidden/restored with article view). Verified: no eye icon on any Try Again control; refresh icon used everywhere. |
+| ee176eb | iOS status bar (global) | Added `apple-mobile-web-app-capable/status-bar-style=black-translucent/title=NGIS` to 114 pages missing them + `theme-color #FFFFFF` to the remaining 84 admin/principal/student pages. Manifest already #FFFFFF. Safe-area CSS verified white (`html{background:#FFFFFF!important}`). Every page (198) now declares white status-bar config. |
+| 4a7a50d | Student ID removal (global) | student-management.js: 5 render sites dropped visible studentId (request modal, verification list, exemptions/GPA/discipline tables); admin-campus "Student & SIS ID"→"Student" + mono ID line removed + search placeholder simplified; admin-logs log entry and student-services applicant line no longer show STU-* IDs. Remaining 2026-STD-*/STU-* occurrences are internal keys only (data attributes, JS payloads, onclick params). |
+| 4592ca2 | Language simplification (global) | 22 user-facing replacements across admin/principal/student/shared: Cohort→Class (headers, filters, KPIs, titles), Institutional Email→Email, Faculty Member→Teacher, Publication Status→Status. No internal/API renames. |
+
+## Verification (automated)
+
+- 0 pages missing theme-color or apple status-bar meta ✅
+- 0 visible studentId render sites in shared student-management.js ✅
+- 0 user-facing "Cohort" outside teacher portal ✅
+- 0 eye icons on Try Again buttons ✅
+- node --check on layout.js / hero.js / student-management.js ✅
+
+## Remaining (unchanged from main report)
+
+- Real-device testing (iOS Safari / PWA / Android) still outstanding.
+- Backend demo session key `2026-STD-0142` retained for enrollment matching (invisible to users).
+- Full Teacher Dashboard visual redesign deferred pending mockup approval.
