@@ -27,10 +27,12 @@
 }
 
 /* ── 2. Full-bleed application background ──────────────────────────────────
-   html carries the app background so overscroll, keyboard resize, PWA
-   status-bar blending and overlay edges never expose a grey strip. */
+   html carries a WHITE app background so the iOS status-bar area, overscroll,
+   keyboard resize, PWA blending and overlay edges never expose a grey-green
+   strip — the top safe area must always read as part of the white topbar.
+   Page content surfaces keep their own background colors. */
 html {
-  background: var(--token-bg, #F7F9F7) !important;
+  background: #FFFFFF !important;
   height: 100%;
 }
 html, body {
@@ -140,20 +142,33 @@ body.ngis-kb-open .mob-bottomnav {
 }
 
 /* ── 6. Installed PWA (standalone / fullscreen) integration ────────────────
-   iOS black-translucent renders the status bar over the page: the app
-   background must extend edge-to-edge and the topbar must clear it. */
+   iOS black-translucent renders the status bar over the page: html is already
+   white in every display mode (section 2), so the status-bar area blends into
+   the white topbar with no extra overrides needed here. */
 @media all and (display-mode: standalone),
        all and (display-mode: fullscreen),
        all and (display-mode: minimal-ui) {
-  html {
-    /* Blend the status bar area with the topbar surface (white) so the
-       system clock / battery area reads as part of the app header. */
-    background: #FFFFFF !important;
-  }
   /* Keep interactive app content out of the status-bar area. */
   .ngis-mobile-header {
     padding-top: var(--ngis-sa-top) !important;
   }
+}
+
+/* ── 4c. Status-bar blend guarantee ────────────────────────────────────────
+   Open overlays (drawer, modal, editor) legitimately cover the top safe area
+   with their fixed inset:0 backdrops. But NOTHING may leave a residual dim,
+   blur or tint on the status-bar area after an overlay closes: root surfaces
+   are never blurred, and backdrops animate opacity only — once removed/hidden
+   they are fully transparent and non-interactive. */
+html, body {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.scrim,
+.drawer-backdrop,
+.modal-backdrop,
+.ngis-modal-backdrop {
+  transition-property: opacity !important;
 }
 
 /* ── 7. Reduced motion — overlay transitions belong to their components;

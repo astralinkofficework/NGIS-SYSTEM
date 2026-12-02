@@ -42,9 +42,9 @@ def run():
               pg.evaluate("document.querySelector('meta[name=\\'apple-mobile-web-app-status-bar-style\\']')?.content === 'black-translucent'"))
         check("A5 no JS errors on load", not errors, errors[:2])
 
-        # html background token (no grey strips)
+        # html background token (white status-bar blend — no grey strips)
         html_bg = pg.evaluate("getComputedStyle(document.documentElement).backgroundColor")
-        check("A6 html carries app background", html_bg == "rgb(247, 249, 247)", html_bg)
+        check("A6 html carries white status-bar blend", html_bg == "rgb(255, 255, 255)", html_bg)
 
         # ── B. Sidebar drawer: full-viewport coverage + scroll lock ─────────
         pg.evaluate("window.toggleSidebar && window.toggleSidebar()")

@@ -239,7 +239,7 @@
         var _shellLink = document.createElement("link");
         _shellLink.rel = "stylesheet";
         _shellLink.setAttribute("data-ngis-shell", "");
-        _shellLink.href = _mRoot + "assets/css/mobile-shell.css?v=1.0";
+        _shellLink.href = _mRoot + "assets/css/mobile-shell.css?v=1.1";
         document.head.appendChild(_shellLink);
       }
 
@@ -281,10 +281,17 @@
       if (!document.querySelector('meta[name="theme-color"]')) {
         var _tc = document.createElement("meta");
         _tc.name = "theme-color";
-        _tc.content = "#176B45";
-        _tc.setAttribute("media", "(prefers-color-scheme: light)");
+        _tc.content = "#FFFFFF";
         document.head.appendChild(_tc);
       }
+      /* Centralized status-bar normalization: the top safe-area background
+         must ALWAYS match the white topbar. Upgrade any page-level static
+         theme-color (e.g. legacy #29352E / #176B45) and strip scheme media
+         restrictions so every device gets the same white status-bar blend. */
+      document.querySelectorAll('meta[name="theme-color"]').forEach(function (_m) {
+        if (_m.content !== "#FFFFFF") _m.content = "#FFFFFF";
+        if (_m.hasAttribute("media")) _m.removeAttribute("media");
+      });
 
       /* 4. Virtual keyboard tracking (capability-based, not device-sniffing).
          `body.ngis-kb-open` lets CSS hide floating navigation and keep
