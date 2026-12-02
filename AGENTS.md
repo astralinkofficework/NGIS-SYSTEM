@@ -394,6 +394,10 @@ These rules apply automatically to every existing and future page. The user must
 
 ### Teacher Dashboard
 - Approved layout: greeting/hero → 4 statistics cards → quick access → Today's Classes / Pending Actions / Principal Updates → Exams / Report Progress / Announcements. Greeting follows device local time and the authenticated teacher's name — never hardcode names. Every component uses real backend data (`/api/teacher/*`, permission-scoped).
+- The greeting hero lives in [teacher.html](file:///c:/Users/oudom/OneDrive/Desktop/NGIS-SYSTEM/pages/teacher/teacher.html) and is styled by `pages/teacher/css/teacher-workspace.css`; its data engine is `pages/teacher/js/teacher-dashboard.js` (skeletons → real data, per-section empty/error + retry). Don't move that data logic into the page.
+- The hero carries the standard structure (`div.tw-hero-text.tp-page-header > .tp-page-heading > .tp-title-row > h1.tp-page-title`). `assets/js/teacher-portal.js` runs `ensureTeacherPageHeader()` on every teacher page and, if `hasStandardPageHeader()` is false, it hijacks the first visible `<h1>` and rewrites it into `.tp-page-header--normalized`, **stripping its id**. Keeping the hero in this pattern makes the guard early-return, so `#twHeroGreeting` / `#twHeroDate` / `#twHeroSub` stay addressable. Never "simplify" the hero back to a bare `<h1>`.
+- Because `.tp-page-header` chrome (divider/margin/row-flip at ≥768px) is scoped `html body[data-role="teacher"]` in `assets/css/teacher-portal.css`, the hero neutralizes it with an equal-or-higher specificity block in `teacher-workspace.css` (`html body[data-role="teacher"] .tw-hero .tw-hero-text.tp-page-header`). Any hero restyle must keep those overrides.
+- Principal Updates are derived from teacher-scoped exam/transcript workflow data (`needs_correction` / `needs_revision` / `approved` / `published`). Never call `/api/principal/approvals` from a teacher page — it is principal-only (403).
 
 ### General
 - Fix shared architecture, never page patches. Analyze before coding. Test before claiming success. Reuse existing components. No new frameworks.
@@ -407,6 +411,7 @@ These rules apply automatically to every existing and future page. The user must
 - [ ] search inputs follow ngis-search design with clear button
 - [ ] user-facing text follows ngis-copy.js terminology dictionary
 - [ ] roster rows show only the eye icon
+- [ ] teacher dashboard hero keeps the `.tp-page-header` structure (one h1, no injected duplicate header)
 - [ ] no hardcoded user names — identity comes from /api/auth/me
 - [ ] reduced-motion respected; no console errors; no horizontal overflow at 320–1920px
 
@@ -421,10 +426,10 @@ These rules apply automatically to every existing and future page. The user must
 ### Lesson upload/edit popup
 - Desktop: compact centered dialog (max-w-xl, max-h 90vh). Mobile: full-screen form. Fixed header and footer; only the form body scrolls vertically; no horizontal movement; background scroll locked (NGIS_MODAL_LOCK + body.modal-open hides the bottom dock).
 - Toggle display via the page CSS pin (`#uploadModal.hidden{display:none!important}`) — never rely on Tailwind `hidden` vs `sm:flex` order.
-- Entrance 250ms, exit 200ms (is-closing class + setTimeout 200ms), respecting prefers-reduced-motion.
+- Entrance 250ms, exit 200ms through NGIS_MOTION and NGIS_MODAL, respecting prefers-reduced-motion.
 
 ### Wording (this workflow)
-- Upload Lesson (not "Upload Lesson for Class"), Class (not Target Class), Subject (not Subject & Unit), File Type (not Resource Format), PDF (not PDF Doc), Presentation (not Presentation Slide), Attach Files (not Course Documents & Materials), Views (not Views & Reach). No eyebrow text like "Academic Material Dispatch", no redundant helper descriptions, single required-asterisk per field.
+- Upload Lesson (not "Upload Lesson for Class"), Class (not Target Class), Subject (not Subject & Unit), File Type (not Resource Format), PDF (not PDF Doc), Presentation (not Presentation Slide), Attach Files (not Course Documents & Materials), Views (not Views & Reach). No eyebrow text like "Academic Material Dispatch", no redundant helper descriptions, one form-wide required-fields note and no repeated asterisks.
 
 ### File type selection
 - Equal-sized grid; selected = solid NGIS green (#176B45) with white text/icon; unselected = white with dark text; single selection only; 150ms transitions.
@@ -433,26 +438,41 @@ These rules apply automatically to every existing and future page. The user must
 - Dropzone fades out and collapses (250ms) once files are attached; compact file cards (200ms entrance) show filename, size, replace and remove icons; compact "Add Files" action; dropzone restores when the list empties. Validate type + 50MB per file. Multi-file upload preserved.
 
 ### Search & filters
-- Reuse the ngis-search standard (icon left, clear icon right). Reset is an icon button (tp-btn-icon-reset) with aria-label, never an oversized text button.
+- Reuse the ngis-search standard (icon left, clear icon right). Reset uses the refresh SVG icon button with aria-label, never an oversized text button.
 
 ## iOS Status Bar — Root Cause & Permanent Standard (2026-12-02)
 
 ### Root cause (identified, not patched)
 - `apple-mobile-web-app-status-bar-style=black-translucent` (static on 125 pages AND injected by layout.js) forces iOS standalone to render status text in WHITE and lets web content paint under the bar. Dimming overlays (`bg-black/40`) → grey; green heroes → green; hence the recurring "grey-green bar + icons turning white".
-- `theme-color` is IGNORED by iOS (Safari and standalone) — the previous fixes (white theme-color on 198 pages, white html/body backgrounds) could never resolve it. That is why the issue kept coming back.
+- `theme-color` support depends on Safari/iOS version and display mode — the previous fixes (white theme-color on 198 pages, white html/body backgrounds) could never resolve it. That is why the issue kept coming back.
 
 ### Permanent standard
 - `apple-mobile-web-app-status-bar-style` MUST be `default` everywhere. iOS then renders the bar itself: pure white, dark (black) system text/icons, outside the web viewport — no page, overlay, hero or overscroll can ever affect it. This is the centralized fix; page-level status-bar handling is forbidden.
 - `layout.js` owns the config: injects `default` when missing and REWRITES any other value at runtime. Pages not loading layout.js carry the metas statically.
 - `theme-color` stays `#FFFFFF` on every page (for Chrome/Android/desktop PWA), single tag, no `prefers-color-scheme` media split.
-- `manifest.webmanifest`: `theme_color`/`background_color` `#FFFFFF` unchanged. iOS ignores manifest colors; Android gets white.
+- `manifest.webmanifest`: `theme_color`/`background_color` `#FFFFFF` unchanged. Manifest colors are web hints; iOS controls native chrome and requires device validation.
 - Overlay hygiene: open/close must always pair lock/unlock; `NGIS_MODAL_LOCK.forceCleanup()` runs on bfcache `pageshow` and clears stray lock classes on `visibilitychange` residue.
 
 ### PWA cache
-- `service-worker.js` v2: network-first for HTML navigations (installed PWAs always run fresh markup), stale-while-revalidate for static assets, `/api/` and cross-origin NEVER cached (sessions preserved), versioned cache `ngis-static-v*` with old-cache deletion on activate. Bump `NGIS_CACHE_VERSION` on every release that changes markup/assets. Registered once, centrally, in `layout.js`.
+- `service-worker.js` v2.1: network-first scripts/styles/manifest; no session-specific navigation/API/upload caching; versioned `ngis-static-v*` shell caches, with only old NGIS shell caches deleted on activate. Bump `NGIS_CACHE_VERSION` on every release that changes markup/assets. Registered once, centrally, in `layout.js`.
 
 ### Automated regression gate (run before every merge)
 ```
 python3 tools/check_statusbar.py
 ```
 Checks: no black-translucent anywhere; status-bar-style=default on every static meta; theme-color=#FFFFFF with no media attr on every page (or layout.js coverage); manifest white; no JS injecting other status-bar values. Exits non-zero on violations.
+
+
+## Materials and Viewport Architecture - Verified Source Contract (2026-12-02)
+
+This section supersedes earlier page-local popup recommendations and absolute iOS guarantees above.
+
+- Teacher materials use `pages/teacher/js/teacher-lessons.js` and `css/teacher-lessons.css`. Desktop rows expose only Edit Lesson and Delete Lesson; mobile uses separate compact cards, so canonical table dimensions remain intact. Student viewing/downloading controls are retained.
+- Upload/edit uses `NGIS_MODAL.open/close` and the shared foundation anatomy (`ngis-modal-panel--form`, header/body/footer). Never restore a page-local timer-based modal system or add another bottom-dock padding reservation. Only the body scrolls. No ancestor `touch-action:none` on modal/sidebar locks: it prevents descendant touch scrolling.
+- File objects remain intact until multipart submission. `lesson_management_api.py` owns SQLite persistence, private attachment storage, content/type/size checks, class/subject/owner authorization and student access. Keep all attachments on edit unless explicitly removed/replaced. Never report success or animate deletion until backend success. Failed saves preserve the form and selected files.
+- Legacy seed view counts are unverified and display as an em dash. New counts measure actual authenticated student attachment opens, not unique reach; never invent percentages.
+- Equal-sized file-type radios use the native checked state as their single source of truth. Replacement actions use `swapHorizontal`, reset uses `refresh`. Dropzone outgoing content completes its 250ms collapse before 200ms file-card entrance. Motion/modal entrance/exit use centralized 250ms/200ms timings and honor reduced motion.
+- `layout.js` owns `NGIS_VIEWPORT`, deduplicating and normalizing viewport/status metadata on initial load, head mutations, and pageshow. Static initial Apple style remains `default`, theme-color white. Do not claim iOS ignores theme-color universally or that HTML can force native indicator colors on every iOS version.
+- Shared modal ownership is idempotent and keeps scroll locks until exit completes. `canClose` blocks dismissal during active submission. Restore handling reconciles live dialogs before cleaning stale locks; it must not unlock a visible dialog. Shared modal motion never animates a root backdrop filter.
+- Service worker `ngis-static-v2.1.0`: network-first shell scripts/styles/manifest, no authenticated document or API caching, private upload exclusion, offline connection screen, only old NGIS shell caches deleted. Keep cookies, localStorage, IndexedDB and unrelated caches. Update checks bypass the HTTP cache and run on resume; never force reload an unsaved form.
+- Regression gates: `py -3.14 tests/test_learning_materials_api.py`, `node tests/test_materials_shared.cjs`, `py -3.14 tools/check_statusbar.py`, and `py -3.14 tests/probe_learning_materials.py` where Playwright browser access is available. Browser/device results must be reported separately from API/source checks. Physical iPhone launch/login/logout/sidebar/upload/navigation/scroll/refresh/reopen remains mandatory before declaring the recurring iOS issue fixed.

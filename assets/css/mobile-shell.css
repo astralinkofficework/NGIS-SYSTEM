@@ -51,7 +51,6 @@ html.ngis-viewport-lock,
 html.ngis-viewport-lock body {
   overflow: hidden !important;
   overscroll-behavior: none !important;
-  touch-action: none;
 }
 /* Allow the locked page's own fixed overlays to scroll internally. */
 html.ngis-viewport-lock .sidebar > .side-nav,
@@ -71,7 +70,7 @@ html.ngis-viewport-lock .ngis-modal {
     height: 100dvh !important;
     min-height: 100svh !important;
     box-sizing: border-box !important;
-    /* Green surface extends under the notch / Dynamic Island / home bar. */
+    /* White drawer surface; content stays inside the safe area. */
     padding-top: var(--ngis-sa-top) !important;
     padding-bottom: var(--ngis-sa-bottom) !important;
   }
@@ -101,7 +100,9 @@ body:has(.scrim.show) #ngisChipDock,
 body:has(.drawer-backdrop:not([hidden])) .ngis-chip-dock,
 body:has(.modal-backdrop:not([hidden])) .ngis-chip-dock,
 body.ngis-viewport-lock .ngis-chip-dock,
-body.ngis-viewport-lock #ngisChipDock {
+body.ngis-viewport-lock #ngisChipDock,
+body.ngis-modal-open .ngis-chip-dock,
+body.ngis-modal-open #ngisChipDock {
   display: none !important;
   visibility: hidden !important;
   pointer-events: none !important;
@@ -142,9 +143,8 @@ body.ngis-kb-open .mob-bottomnav {
 }
 
 /* ── 6. Installed PWA (standalone / fullscreen) integration ────────────────
-   iOS black-translucent renders the status bar over the page: html is already
-   white in every display mode (section 2), so the status-bar area blends into
-   the white topbar with no extra overrides needed here. */
+   The default Apple status-bar style requests non-translucent system chrome.
+   Actual system colors remain controlled by iOS; verify on a physical device. */
 @media all and (display-mode: standalone),
        all and (display-mode: fullscreen),
        all and (display-mode: minimal-ui) {

@@ -1,535 +1,40 @@
 <!DOCTYPE html>
-
 <html lang="en">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-
 <meta name="theme-color" content="#FFFFFF">
-
 <meta name="apple-mobile-web-app-capable" content="yes">
-
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-
 <title>NGIS — Teacher Dashboard</title>
 
-
-
 <!-- Framework -->
-
 <link rel="stylesheet" href="../../assets/css/app.css?v=3.0">
-
 <link rel="stylesheet" href="../../assets/css/mvp-redesign.css">
 
-
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <!-- Third-party -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script src="../../assets/js/icons-3d.js?v=1.0" defer></script>
-
-
-
-<!-- Page styles (mirroring student design system) -->
-
-<link rel="stylesheet" href="../student/css/base.css">
-
-<link rel="stylesheet" href="../../assets/css/hero.css">
-
-<link rel="stylesheet" href="../student/css/profile.css">
-
-<link rel="stylesheet" href="../student/css/upcoming.css">
-
-<link rel="stylesheet" href="../student/css/subjects.css">
-
-<link rel="stylesheet" href="../student/css/calendar.css">
-
-<link rel="stylesheet" href="../student/css/announcements.css">
-
-<link rel="stylesheet" href="../student/css/quicklinks.css">
-
-<link rel="stylesheet" href="../student/css/overlap.css">
-
-<link rel="stylesheet" href="../student/css/responsive.css">
-
-<link rel="stylesheet" href="../student/css/student-inline.css">
-
-<link rel="stylesheet" href="../student/css/modal.css">
-
-<link rel="stylesheet" href="../../assets/css/interactions.css">
-
-<link rel="stylesheet" href="../../assets/css/ui-states.css">
-
-<link rel="stylesheet" href="../../assets/css/design-system.css">
-
-<link rel="stylesheet" href="../../assets/css/bottom-nav.css">
-
-
-
-<!-- Phosphor Icons for mobile UI glyphs -->
-
-<!-- Phosphor Icons for mobile UI glyphs -->
-
+<!-- Phosphor Icons (used by shared UI states) -->
 <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
 <!-- Tailwind CSS with preflight disabled to protect desktop styles -->
-
 <script src="https://cdn.tailwindcss.com"></script>
-
 <script>
-
-  tailwind.config = {
-
-    corePlugins: {
-
-      preflight: false
-
-    }
-
-  };
-
+  tailwind.config = { corePlugins: { preflight: false } };
 </script>
 
-
-
-<style>
-
-/* Standard responsive sidebar integration */
-
-
-
-/* Clean 3-Column Deck on Desktop (matching student reference design) */
-
-@media (min-width: 992px) {
-
-  .dash-overlap {
-
-    display: grid !important;
-
-    grid-template-columns: 240px minmax(0, 1fr) 280px !important;
-
-    gap: 16px !important;
-
-    max-width: 1280px !important;
-
-    margin: 16px auto 0 !important;
-
-    padding: 0 24px !important;
-
-    align-items: stretch !important;
-
-    box-sizing: border-box !important;
-
-    position: relative !important;
-
-    z-index: 20 !important;
-
-  }
-
-
-
-  .ov-profile,
-
-  .ov-upcoming,
-
-  .ov-deadlines {
-
-    grid-column: auto !important;
-
-    grid-row: 1 !important;
-
-    height: 335px !important;
-
-    max-height: 335px !important;
-
-    display: flex !important;
-
-    flex-direction: column !important;
-
-    box-sizing: border-box !important;
-
-  }
-
-
-
-  .ov-profile {
-
-    justify-content: space-between !important;
-
-  }
-
-
-
-  .ov-upcoming {
-
-    padding: 14px 16px !important;
-
-  }
-
-
-
-  .ov-upcoming .ov-inner-grid {
-
-    display: grid !important;
-
-    grid-template-columns: 0.95fr 0.95fr 1.25fr !important;
-
-    gap: 12px !important;
-
-    flex: 1 !important;
-
-    min-height: 0 !important;
-
-    padding: 6px 0 0 !important;
-
-  }
-
-
-
-  .ov-inner-panel {
-
-    display: flex !important;
-
-    flex-direction: column !important;
-
-    min-height: 0 !important;
-
-  }
-
-
-
-  .ov-inner-item {
-
-    padding: 5px 0 !important;
-
-  }
-
-}
-
-
-
-.dash-banner-section {
-
-  max-width: 1280px !important;
-
-  margin: 18px auto !important;
-
-  padding: 0 24px !important;
-
-  position: relative !important;
-
-  z-index: 10 !important;
-
-  width: 100% !important;
-
-  box-sizing: border-box !important;
-
-}
-
-
-
-.dash-banner-section .promo-slideshow {
-
-  width: 100% !important;
-
-  height: 165px !important;
-
-  border-radius: 16px !important;
-
-  overflow: hidden !important;
-
-  position: relative !important;
-
-  margin: 0 !important;
-
-  background: #29352E !important;
-
-  border: 1px solid #E1E9E3 !important;
-
-  box-sizing: border-box !important;
-
-}
-
-
-
-/* Tablet Responsive (769px to 991px) */
-
-@media (max-width: 991px) and (min-width: 769px) {
-
-  .dash-overlap {
-
-    display: grid !important;
-
-    grid-template-columns: 1fr 1fr !important;
-
-    gap: 16px !important;
-
-    padding: 0 16px !important;
-
-    margin-top: 16px !important;
-
-  }
-
-  .ov-profile {
-
-    grid-column: 1 / -1 !important;
-
-    display: flex !important;
-
-    flex-direction: row !important;
-
-    align-items: center !important;
-
-    flex-wrap: wrap !important;
-
-    gap: 12px !important;
-
-    padding: 14px 18px !important;
-
-    height: auto !important;
-
-    max-height: none !important;
-
-  }
-
-  .ov-profile-header {
-
-    flex-direction: row !important;
-
-    border-bottom: none !important;
-
-    border-right: 1px solid #F7F9F7 !important;
-
-    padding: 0 16px 0 0 !important;
-
-    gap: 12px !important;
-
-    text-align: left !important;
-
-  }
-
-  .ov-upcoming {
-
-    grid-column: 1 !important;
-
-    height: auto !important;
-
-    max-height: none !important;
-
-  }
-
-  .ov-deadlines {
-
-    grid-column: 2 !important;
-
-    height: auto !important;
-
-    max-height: none !important;
-
-  }
-
-  .dash-banner-section {
-
-    padding: 0 16px !important;
-
-  }
-
-}
-
-
-
-/* Small Tablets & Mobile Landscape (< 768px) */
-
-@media (max-width: 768px) {
-
-  .dash-overlap {
-
-    display: grid !important;
-
-    grid-template-columns: 1fr !important;
-
-    padding: 0 12px !important;
-
-    gap: 12px !important;
-
-    margin-top: 12px !important;
-
-  }
-
-  .ov-profile,
-
-  .ov-upcoming,
-
-  .ov-deadlines {
-
-    grid-column: 1 !important;
-
-    height: auto !important;
-
-    max-height: none !important;
-
-  }
-
-  .dash-banner-section {
-
-    padding: 0 12px !important;
-
-  }
-
-}
-
-
-
-/* Priority Tasks clean item metadata */
-
-.ov-deadline-info {
-
-  flex: 1;
-
-  min-width: 0;
-
-}
-
-.ov-deadline-meta {
-
-  display: flex;
-
-  align-items: center;
-
-  justify-content: space-between;
-
-  gap: 8px;
-
-  margin-top: 2px;
-
-}
-
-
-
-.teacher-mobile-view {
-
-  display: none;
-
-}
-
-@media (max-width: 991px) {
-
-  .teacher-desktop-view {
-
-    display: none !important;
-
-  }
-
-  .teacher-mobile-view {
-
-    display: flex !important;
-
-    flex-direction: column !important;
-
-  }
-
-}
-
-
-
-/* Strict Typography Constraint: NO BOLD FONTS */
-
-* {
-
-  font-weight: 400;
-
-}
-
-b, strong, th, h1, h2, h3, h4, h5, h6,
-
-.font-medium, .font-medium, .font-medium, .font-medium,
-
-[class*="font-medium"] {
-
-  font-weight: 500 !important;
-
-}
-
-
-
-/* Keep all inner panels completely transparent with no border lines */
-
-.ov-inner-panel,
-
-.ov-deadline-panel,
-
-.ov-panel-feed {
-
-  background: transparent !important;
-
-  background-color: transparent !important;
-
-  border: none !important;
-
-  border-top: none !important;
-
-  border-bottom: none !important;
-
-  border-left: none !important;
-
-  border-right: none !important;
-
-  box-shadow: none !important;
-
-  outline: none !important;
-
-}
-
-
-
-.ov-inner-head,
-
-.ov-deadline-head {
-
-  border-bottom: none !important;
-
-  border-top: none !important;
-
-  border: none !important;
-
-}
-
-
-
-.ov-inner-item,
-
-.ov-deadline-item {
-
-  border-bottom: none !important;
-
-  border-top: none !important;
-
-  border: none !important;
-
-}
-
-
-
-/* Pulse animation for live feed indicator */
-
-@keyframes feedPulse {
-
-  0% { transform: scale(0.95); opacity: 0.8; }
-
-  50% { transform: none !important; opacity: 1; }
-
-  100% { transform: scale(0.95); opacity: 0.8; }
-
-}
-
-</style>
-
+<!-- Page styles (NGIS student/shared design system) -->
+<link rel="stylesheet" href="../student/css/base.css">
+<link rel="stylesheet" href="../../assets/css/hero.css">
+<link rel="stylesheet" href="../student/css/modal.css">
+<link rel="stylesheet" href="../student/css/student-inline.css">
+<link rel="stylesheet" href="../../assets/css/interactions.css">
+<link rel="stylesheet" href="../../assets/css/ui-states.css">
+<link rel="stylesheet" href="../../assets/css/design-system.css">
+<link rel="stylesheet" href="../../assets/css/bottom-nav.css">
+<link rel="stylesheet" href="css/teacher-workspace.css">
 
 <script src="../../assets/js/auth.js"></script>
 <script src="../../assets/js/protect.js"></script>
@@ -545,1758 +50,295 @@ b, strong, th, h1, h2, h3, h4, h5, h6,
 
 <div class="main">
 
-<div class="teacher-desktop-view">
-
-
-
-<!-- ═══════════════ HERO BANNER ═══════════════ -->
-
-<!-- Built and injected by js/hero.js -->
-
+<!-- ═══════════════ HERO BANNER (top navigation, built by js/hero.js) ═══════════════ -->
 <header id="heroBanner" role="banner"></header>
 
-<div class="tp-workspace" style="padding-bottom:0;">
-  <div class="tp-page-header no-print">
-    <div class="tp-page-heading">
-      <div class="tp-title-row">
-        <span class="tp-title-icon" data-ngis-icon="dashboard" data-icon-size="24" aria-hidden="true"></span>
-        <h1 class="tp-page-title">Teacher Dashboard</h1>
+<!-- ═══════════════ GREETING HERO ═══════════════ -->
+<section class="tw-hero" aria-label="Daily overview">
+  <div class="tw-hero-body">
+    <div class="tw-hero-text tp-page-header no-print">
+      <div class="tp-page-heading">
+        <div class="tw-hero-date" id="twHeroDate"></div>
+        <div class="tp-title-row">
+          <h1 class="tp-page-title tw-hero-title" id="twHeroGreeting">Welcome back</h1>
+        </div>
+        <p class="tw-hero-sub tp-page-subtitle" id="twHeroSub">Your teaching workspace</p>
       </div>
-      <p class="tp-page-subtitle">Faculty schedule, grading queue, and assigned class overview.</p>
     </div>
-    <div class="tp-page-actions">
-      <a href="teacher-submissions.html" class="tp-btn-secondary">
-        <span data-ngis-icon="documents" data-icon-size="16" aria-hidden="true"></span>
-        <span>Grading Queue</span>
+    <div class="tw-hero-actions">
+      <a class="tw-btn tw-btn--primary" href="teacher-lessons.html">
+        <span data-ngis-icon="documents" aria-hidden="true"></span><span>Lesson Plans</span>
       </a>
-      <a href="teacher-reports.html" class="tp-btn-primary">
-        <span data-ngis-icon="grades" data-icon-size="16" aria-hidden="true"></span>
-        <span>Academic Reports</span>
+      <a class="tw-btn tw-btn--outline" href="teacher-submissions.html">
+        <span data-ngis-icon="grades" aria-hidden="true"></span><span>Grading Queue</span>
       </a>
+      <button type="button" class="tw-btn tw-btn--outline" onclick="window.openDigitalIdModal && window.openDigitalIdModal()">
+        <span data-ngis-icon="user" aria-hidden="true"></span><span>Faculty ID</span>
+      </button>
     </div>
   </div>
-</div>
+</section>
 
-<!-- ═══════════════ OVERLAPPING GRID ═══════════════ -->
+<div class="tw-shell">
 
-<div class="dash-overlap">
+  <!-- ═══════════════ STATISTICS OVERVIEW ═══════════════ -->
+  <section class="tw-section" aria-label="Overview statistics">
+    <div class="tw-stats" id="twStats"></div>
+  </section>
 
-
-
-<!-- Column 1: Faculty Profile Summary -->
-
-<div class="ov-profile">
-
-  <div class="ov-profile-header">
-
-    <img class="ov-avatar"
-
-      src="https://images.pexels.com/photos/3769021/pexels-photo-3769021.jpeg?auto=compress&cs=tinysrgb&w=160"
-
-      alt="Dr. Sarah Jenkins">
-
-    <div class="ov-profile-name" data-user="name">Dr. Sarah Jenkins</div>
-
-    <div class="ov-profile-grade">Senior Faculty &nbsp;·&nbsp; TCH-2026-088</div>
-
-    <span class="ov-profile-badge" style="background:#F7F9F7;color:#29352E;border-color:#F7F9F7">Active Faculty</span>
-
-  </div>
-
-  <div class="ov-profile-body">
-
-    <div class="ov-info-row">
-
-      <span class="mi">mail</span>sarah.jenkins@ngis.edu.kh
-
-    </div>
-
-    <div class="ov-info-row">
-
-      <span class="mi">phone</span>+855 12 987 654
-
-    </div>
-
-    <div class="ov-info-row">
-
-      <span class="mi">location_on</span>Room 302, Academic Wing B
-
-    </div>
-
-    <div class="ov-info-row">
-
-      <span class="mi">school</span>Secondary Math &amp; Statistics
-
-    </div>
-
-  </div>
-
-  <div class="ov-actions">
-
-    <button type="button" class="ov-btn-main" id="viewIdBtn"><span data-ngis-icon="user" data-icon-size="18" aria-hidden="true" style="margin-right:6px;"></span>Faculty ID</button>
-
-    <button type="button" class="ov-btn-ic" aria-label="Notifications" onclick="window.location.href='teacher-notifications.html'"><span class="mi">notifications</span></button>
-
-    <button type="button" class="ov-btn-ic" aria-label="Timetable" onclick="window.location.href='teacher-calendar.html'"><span class="mi">calendar_view_week</span></button>
-
-  </div>
-
-</div>
-
-
-
-<!-- Column 2: Teaching Schedule & Activity Feed -->
-
-<div class="ov-upcoming">
-
-  <div class="ov-card-head">
-
-    <div class="ov-card-title">
-
-      <img src="../../assets/images/icons-3d/timetable.png" width="22" height="22" class="ngis-3d-icon" alt="Timetable" style="display:inline-block;vertical-align:middle;margin-right:8px">Teaching Schedule
-
-    </div>
-
-    <a class="ov-card-link" href="teacher-calendar.html">View All</a>
-
-  </div>
-
-  <div class="ov-inner-grid">
-
-    <!-- Classes Today -->
-
-    <div class="ov-inner-panel">
-
-      <div class="ov-inner-head">
-
-        <span class="mi" style="color:#29352E">class</span>Classes Today
-
+  <!-- ═══════════════ QUICK ACCESS ═══════════════ -->
+  <section class="tw-section" aria-label="Quick access">
+    <div class="tw-card">
+      <div class="tw-card-head">
+        <h2 class="tw-card-title"><span data-ngis-icon="school" aria-hidden="true"></span>Quick Access</h2>
+        <a class="tw-card-link" href="teacher-services.html">All Services</a>
       </div>
-
-      <div class="ov-inner-item">
-
-        <div class="ov-inner-item-t">Grade 11-A · Calculus</div>
-
-        <div class="ov-inner-item-s">08:00 – 10:00 · Room 302</div>
-
-      </div>
-
-      <div class="ov-inner-item">
-
-        <div class="ov-inner-item-t">Grade 10-C · Statistics</div>
-
-        <div class="ov-inner-item-s">10:15 – 12:00 · Room 305</div>
-
-      </div>
-
-      <div class="ov-inner-item">
-
-        <div class="ov-inner-item-t">Grade 12-B · Pure Math</div>
-
-        <div class="ov-inner-item-s">13:30 – 15:00 · Room 304</div>
-
-      </div>
-
-      <div class="ov-inner-item">
-
-        <div class="ov-inner-item-t">Office Hours &amp; Mentoring</div>
-
-        <div class="ov-inner-item-s">15:15 – 16:30 · Room 302</div>
-
-      </div>
-
-      <div class="ov-inner-item">
-
-        <div class="ov-inner-item-t">Math Olympiad Workshop</div>
-
-        <div class="ov-inner-item-s">16:30 – 17:30 · Hall B</div>
-
-      </div>
-
-      <div class="ov-inner-item">
-
-        <div class="ov-inner-item-t">Staff Briefing</div>
-
-        <div class="ov-inner-item-s">Tomorrow · 08:00 AM</div>
-
-      </div>
-
-    </div>
-
-    <!-- Grading Queue -->
-
-    <div class="ov-inner-panel">
-
-      <div class="ov-inner-head">
-
-        <span class="mi" style="color:#000000">assignment</span>Grading Queue
-
-      </div>
-
-      <div class="ov-inner-item">
-
-        <div class="ov-inner-item-t">Calculus Problem Set 3</div>
-
-        <div class="ov-inner-item-s">32 Submitted · 18 Graded</div>
-
-      </div>
-
-      <div class="ov-inner-item">
-
-        <div class="ov-inner-item-t">Statistics Quiz Draft</div>
-
-        <div class="ov-inner-item-s">28 Students · Due Thu</div>
-
-      </div>
-
-      <div class="ov-inner-item">
-
-        <div class="ov-inner-item-t">Term 1 Assessment Audit</div>
-
-        <div class="ov-inner-item-s">Dept Review · Oct 24</div>
-
-      </div>
-
-      <div class="ov-inner-item">
-
-        <div class="ov-inner-item-t">Geometry Homework 2</div>
-
-        <div class="ov-inner-item-s">24 Pending Evaluation</div>
-
-      </div>
-
-      <div class="ov-inner-item">
-
-        <div class="ov-inner-item-t">AP Calculus Mock Test</div>
-
-        <div class="ov-inner-item-s">19 Papers Pending</div>
-
-      </div>
-
-      <div class="ov-inner-item">
-
-        <div class="ov-inner-item-t">Weekly Worksheet 4</div>
-
-        <div class="ov-inner-item-s">Graded · 94% Average</div>
-
-      </div>
-
-    </div>
-
-    <!-- Faculty Activity Feed -->
-
-    <div class="ov-inner-panel" style="padding:0;overflow:hidden;display:flex;flex-direction:column;align-self:start">
-
-      <div class="ov-inner-head" style="padding:8px 10px;margin:0;flex-shrink:0">
-
-        <span class="mi" style="color:#176B45;flex-shrink:0">rss_feed</span>
-
-        <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Activity Feed</span>
-
-        <span style="flex-shrink:0;display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:400;color:#176B45;letter-spacing:.04em">
-
-          <span style="width:6px;height:6px;border-radius:50%;background:#176B45;animation:feedPulse 1.4s ease-in-out infinite"></span>LIVE
-
-        </span>
-
-      </div>
-
-      <!-- Scrollable feed body -->
-
-      <div style="overflow-y:auto;max-height:243px">
-
-        <!-- Submission -->
-
-        <div style="display:flex;border-bottom:1px solid #F7F9F7">
-
-          <div style="width:3px;flex-shrink:0;background:#29352E;border-radius:0"></div>
-
-          <div style="flex:1;min-width:0;padding:7px 9px">
-
-            <div style="display:flex;align-items:center;gap:5px;margin-bottom:2px">
-
-              <span style="flex-shrink:0;font-size:9px;font-weight:400;text-transform:uppercase;letter-spacing:.05em;color:#29352E;background:#F7F9F7;padding:1px 5px;border-radius:3px;white-space:nowrap">Submission</span>
-
-              <span style="font-size:10px;color:#8FA095;margin-left:auto;flex-shrink:0;white-space:nowrap">14m ago</span>
-
-            </div>
-
-            <div style="font-size:11.5px;font-weight:400;color:#000000;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Sokha Chan submitted Calculus HW</div>
-
-            <div style="font-size:10px;color:#8FA095;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Grade 11-A · Problem Set 3</div>
-
-          </div>
-
-        </div>
-
-        <!-- Grading Update -->
-
-        <div style="display:flex;border-bottom:1px solid #F7F9F7">
-
-          <div style="width:3px;flex-shrink:0;background:#176B45"></div>
-
-          <div style="flex:1;min-width:0;padding:7px 9px">
-
-            <div style="display:flex;align-items:center;gap:5px;margin-bottom:2px">
-
-              <span style="flex-shrink:0;font-size:9px;font-weight:400;text-transform:uppercase;letter-spacing:.05em;color:#176B45;background:#F7F9F7;padding:1px 5px;border-radius:3px;white-space:nowrap">Gradebook</span>
-
-              <span style="font-size:10px;color:#8FA095;margin-left:auto;flex-shrink:0;white-space:nowrap">1h ago</span>
-
-            </div>
-
-            <div style="font-size:11.5px;font-weight:400;color:#000000;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Grade 11-A Gradebook Synchronized</div>
-
-            <div style="font-size:10px;color:#8FA095;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">32 Quiz Scores Logged · Term 1</div>
-
-          </div>
-
-        </div>
-
-        <!-- Department Notice -->
-
-        <div style="display:flex;border-bottom:1px solid #F7F9F7">
-
-          <div style="width:3px;flex-shrink:0;background:#000000"></div>
-
-          <div style="flex:1;min-width:0;padding:7px 9px">
-
-            <div style="display:flex;align-items:center;gap:5px;margin-bottom:2px">
-
-              <span style="flex-shrink:0;font-size:9px;font-weight:400;text-transform:uppercase;letter-spacing:.05em;color:#000000;background:#F7F9F7;padding:1px 5px;border-radius:3px;white-space:nowrap">Meeting</span>
-
-              <span style="font-size:10px;color:#8FA095;margin-left:auto;flex-shrink:0;white-space:nowrap">3h ago</span>
-
-            </div>
-
-            <div style="font-size:11.5px;font-weight:400;color:#000000;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Dept Coordination Meeting</div>
-
-            <div style="font-size:10px;color:#8FA095;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Conference Room B · Tue 15:30</div>
-
-          </div>
-
-        </div>
-
-        <!-- System Update -->
-
-        <div style="display:flex;border-bottom:1px solid #F7F9F7">
-
-          <div style="width:3px;flex-shrink:0;background:#29352E"></div>
-
-          <div style="flex:1;min-width:0;padding:7px 9px">
-
-            <div style="display:flex;align-items:center;gap:5px;margin-bottom:2px">
-
-              <span style="flex-shrink:0;font-size:9px;font-weight:400;text-transform:uppercase;letter-spacing:.05em;color:#29352E;background:#F7F9F7;padding:1px 5px;border-radius:3px;white-space:nowrap">System</span>
-
-              <span style="font-size:10px;color:#8FA095;margin-left:auto;flex-shrink:0;white-space:nowrap">5h ago</span>
-
-            </div>
-
-            <div style="font-size:11.5px;font-weight:400;color:#000000;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Term 1 Gradebook Export Ready</div>
-
-            <div style="font-size:10px;color:#8FA095;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Verified by Central Registrar</div>
-
-          </div>
-
-        </div>
-
-        <!-- Event -->
-
-        <div style="display:flex;border-bottom:1px solid #F7F9F7">
-
-          <div style="width:3px;flex-shrink:0;background:#29352E"></div>
-
-          <div style="flex:1;min-width:0;padding:7px 9px">
-
-            <div style="display:flex;align-items:center;gap:5px;margin-bottom:2px">
-
-              <span style="flex-shrink:0;font-size:9px;font-weight:400;text-transform:uppercase;letter-spacing:.05em;color:#29352E;background:#F7F9F7;padding:1px 5px;border-radius:3px;white-space:nowrap">Notice</span>
-
-              <span style="font-size:10px;color:#8FA095;margin-left:auto;flex-shrink:0;white-space:nowrap">Yesterday</span>
-
-            </div>
-
-            <div style="font-size:11.5px;font-weight:400;color:#000000;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">AS-Level Moderation Approved</div>
-
-            <div style="font-size:10px;color:#8FA095;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Cambridge Board Verification Completed</div>
-
-          </div>
-
-        </div>
-
-        <!-- Report Cards -->
-
-        <div style="display:flex">
-
-          <div style="width:3px;flex-shrink:0;background:#000000"></div>
-
-          <div style="flex:1;min-width:0;padding:7px 9px">
-
-            <div style="display:flex;align-items:center;gap:5px;margin-bottom:2px">
-
-              <span style="flex-shrink:0;font-size:9px;font-weight:400;text-transform:uppercase;letter-spacing:.05em;color:#000000;background:#F7F9F7;padding:1px 5px;border-radius:3px;white-space:nowrap">Grade</span>
-
-              <span style="font-size:10px;color:#8FA095;margin-left:auto;flex-shrink:0;white-space:nowrap">2d ago</span>
-
-            </div>
-
-            <div style="font-size:11.5px;font-weight:400;color:#000000;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Statistics Midterm Results Published</div>
-
-            <div style="font-size:10px;color:#8FA095;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Approved by Academic Principal</div>
-
-          </div>
-
-        </div>
-
-      </div><!-- /scroll body -->
-
-    </div>
-
-  </div>
-
-</div>
-
-
-
-<!-- Column 3: Priority Tasks (Spans 2 rows on desktop) -->
-
-<div class="ov-deadlines">
-
-  <div class="ov-card-head">
-
-    <div class="ov-card-title">
-
-      <img src="../../assets/images/icons-3d/alarm-clock.png" width="22" height="22" class="ngis-3d-icon" alt="Priority Tasks" style="display:inline-block;vertical-align:middle;margin-right:8px">Priority Tasks
-
-    </div>
-
-    <a class="ov-card-link" href="teacher-submissions.html">View All</a>
-
-  </div>
-
-  <!-- Grading & Submissions -->
-
-  <div class="ov-deadline-panel">
-
-    <div class="ov-deadline-head">
-
-      <img src="../../assets/images/icons-3d/pencil.png" width="20" height="20" class="ngis-3d-icon" alt="Grading" style="display:inline-block;vertical-align:middle;margin-right:6px">Pending Grading
-
-    </div>
-
-    <div class="ov-deadline-item">
-
-      <div class="ov-deadline-dot" style="background:var(--state-overdue,#DC3545)"></div>
-
-      <div class="ov-deadline-info">
-
-        <div class="ov-deadline-item-t">Calculus Problem Set 3</div>
-
-        <div class="ov-deadline-meta">
-
-          <span class="ov-deadline-item-s">Due: Today, 11:59 PM</span>
-
-          <span class="ov-tag" style="background:var(--state-overdue,#DC3545);color:#ffffff">Urgent</span>
-
-        </div>
-
-      </div>
-
-    </div>
-
-    <div class="ov-deadline-item">
-
-      <div class="ov-deadline-dot" style="background:var(--state-warning,#F28C28)"></div>
-
-      <div class="ov-deadline-info">
-
-        <div class="ov-deadline-item-t">Statistics Quiz Review</div>
-
-        <div class="ov-deadline-meta">
-
-          <span class="ov-deadline-item-s">Due: Oct 24, 05:00 PM</span>
-
-          <span class="ov-tag" style="background:var(--state-warning-bg,#FEF0E3);color:var(--state-warning-text,#B45309);border:1px solid #FAD1A5">Soon</span>
-
-        </div>
-
-      </div>
-
-    </div>
-
-    <div class="ov-deadline-item">
-
-      <div class="ov-deadline-dot" style="background:var(--state-neutral,#64746A)"></div>
-
-      <div class="ov-deadline-info">
-
-        <div class="ov-deadline-item-t">Pure Math Problem Set</div>
-
-        <div class="ov-deadline-meta">
-
-          <span class="ov-deadline-item-s">Due: Oct 28</span>
-
-          <span class="ov-tag" style="background:#F7F9F7;color:#000000;border:1px solid #E1E9E3">On track</span>
-
-        </div>
-
-      </div>
-
-    </div>
-
-  </div>
-
-  <!-- Faculty & Admin -->
-
-  <div class="ov-deadline-panel">
-
-    <div class="ov-deadline-head">
-
-      <span class="mi" data-ngis-icon="departments" style="color:#29352E">how_to_reg</span>Faculty &amp; Admin
-
-    </div>
-
-    <div class="ov-deadline-item">
-
-      <div class="ov-deadline-dot" style="background:var(--state-info,#2563EB)"></div>
-
-      <div class="ov-deadline-info">
-
-        <div class="ov-deadline-item-t">Grade 10-C Quiz Review</div>
-
-        <div class="ov-deadline-meta">
-
-          <span class="ov-deadline-item-s">Next: 10:15 AM · Room 305</span>
-
-          <span class="ov-tag" style="background:var(--state-info,#2563EB);color:#ffffff">Upcoming</span>
-
-        </div>
-
-      </div>
-
-    </div>
-
-    <div class="ov-deadline-item">
-
-      <div class="ov-deadline-dot" style="background:var(--state-neutral,#64746A)"></div>
-
-      <div class="ov-deadline-info">
-
-        <div class="ov-deadline-item-t">Cambridge Exam Moderation</div>
-
-        <div class="ov-deadline-meta">
-
-          <span class="ov-deadline-item-s">Oct 25, 03:00 PM</span>
-
-          <span class="ov-tag" style="background:#F7F9F7;color:#000000;border:1px solid #E1E9E3">Prepare</span>
-
-        </div>
-
-      </div>
-
-    </div>
-
-    <div class="ov-deadline-item">
-
-      <div class="ov-deadline-dot" style="background:var(--state-neutral,#64746A)"></div>
-
-      <div class="ov-deadline-info">
-
-        <div class="ov-deadline-item-t">Parent-Teacher Conference</div>
-
-        <div class="ov-deadline-meta">
-
-          <span class="ov-deadline-item-s">Oct 29 · 02:00 PM</span>
-
-          <span class="ov-tag" style="background:#F7F9F7;color:#29352E">Scheduled</span>
-
-        </div>
-
-      </div>
-
-    </div>
-
-  </div>
-
-</div>
-
-
-
-</div><!-- /.dash-overlap -->
-
-
-
-<!-- ═══════════════ DASHBOARD BANNER SECTION ═══════════════ -->
-
-<div class="dash-banner-section">
-
-<!-- Row 2, Col 1+2: Promo Slideshow (Deadlines spans both rows) -->
-
-<div class="promo-slideshow" id="promoSlideshow">
-
-  <div class="promo-track" id="promoTrack">
-
-    <div class="promo-slide"><img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=1200&h=320&fit=crop" alt="Academic Banner 1"></div>
-
-    <div class="promo-slide"><img src="https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=1200&h=320&fit=crop" alt="Academic Banner 2"></div>
-
-    <div class="promo-slide"><img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?w=1200&h=320&fit=crop" alt="Academic Banner 3"></div>
-
-  </div>
-
-  <!-- Full-image colour tint -->
-
-  <div class="promo-left" aria-hidden="true"></div>
-
-  <!-- Text on top of tint -->
-
-  <div class="promo-text">
-
-    <div class="promo-left-title">Empowering Academic<br>Excellence</div>
-
-    <div class="promo-left-sub">Inspiring critical thought, rigor, and discovery</div>
-
-  </div>
-
-  <button type="button" class="promo-arrow promo-prev" id="promoPrev" aria-label="Previous"><span class="mi">chevron_left</span></button>
-
-  <button type="button" class="promo-arrow promo-next" id="promoNext" aria-label="Next"><span class="mi">chevron_right</span></button>
-
-  <div class="promo-dots" id="promoDots">
-
-    <button type="button" class="promo-dot active" data-i="0"></button>
-
-    <button type="button" class="promo-dot" data-i="1"></button>
-
-    <button type="button" class="promo-dot" data-i="2"></button>
-
-  </div>
-
-</div>
-
-</div>
-
-
-
-<!-- ═══════════════ LOWER DASHBOARD ═══════════════ -->
-
-<div class="dash">
-
-
-
-<!-- ROW 2: MY CLASSES + CALENDAR ────────────────── -->
-
-<div class="row2">
-
-  <!-- My Assigned Classes -->
-
-  <div class="subj-card">
-
-    <div class="sec-head">
-
-      <div class="sec-head-l" style="display:flex;align-items:center;gap:8px;">
-
-        <img src="../../assets/images/icons-3d/classroom.png" width="22" height="22" class="ngis-3d-icon" alt="Classes">
-
-        <h3>My Assigned Classes</h3>
-
-        <span class="cnt">(6)</span>
-
-      </div>
-
-      <a href="teacher-roster.html" class="sec-link">View All</a>
-
-    </div>
-
-    <div class="subj-list">
-
-      <div class="subj-grid" id="subjGrid"></div>
-
-    </div>
-
-  </div>
-
-  <!-- Faculty Calendar -->
-
-  <div class="cal-card">
-
-    <div class="sec-head">
-
-      <div class="sec-head-l" style="display:flex;align-items:center;gap:8px;">
-
-        <img src="../../assets/images/icons-3d/calendar.png" width="22" height="22" class="ngis-3d-icon" alt="Calendar">
-
-        <h3>Faculty Calendar</h3>
-
-      </div>
-
-      <div style="display:flex;align-items:center;gap:8px">
-
-        <button type="button" class="cal-nav-btn"><span class="mi">chevron_left</span></button>
-
-        <span class="cal-month">November 2026</span>
-
-        <button type="button" class="cal-nav-btn"><span class="mi">chevron_right</span></button>
-
-        <a href="teacher-calendar.html" class="sec-link" style="margin-left:4px">View Full Timetable</a>
-
-      </div>
-
-    </div>
-
-    <div class="cal-inner">
-
-      <div class="cal-main">
-
-        <div class="cal-grid" id="calGrid"></div>
-
-      </div>
-
-      <div class="cal-side" id="calSide">
-
-        <div class="cal-side-title">Schedule on Nov 1</div>
-
-        <!-- JS populates events here -->
-
-      </div>
-
-    </div>
-
-  </div>
-
-</div>
-
-
-
-<!-- ROW 3: ANNOUNCEMENTS + QUICK LINKS ── -->
-
-<div class="row3" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;">
-
-  <!-- Announcements -->
-
-  <div class="ann-card">
-
-    <div class="sec-head">
-
-      <div class="sec-head-l" style="display:flex;align-items:center;gap:8px;">
-
-        <img src="../../assets/images/icons-3d/megaphone.png" width="22" height="22" class="ngis-3d-icon" alt="Announcements">
-
-        <h3>Department Announcements</h3>
-
-      </div>
-
-      <a href="../shared/announcements.html?portal=teacher" class="sec-link">View All</a>
-
-    </div>
-
-    <div class="ann-list">
-
-      <div class="ann-item">
-
-        <img class="ann-thumb"
-
-          src="https://images.pexels.com/photos/3184328/pexels-photo-3184328.jpeg?auto=compress&cs=tinysrgb&w=120"
-
-          alt="">
-
-        <div class="ann-body">
-
-          <div class="ann-title">Faculty Coordination Meeting</div>
-
-          <div class="ann-desc">Agenda: Term 1 assessment moderation & AS-Level preparations.</div>
-
-          <div class="ann-time">2 hours ago</div>
-
-        </div>
-
-      </div>
-
-      <div class="ann-item">
-
-        <img class="ann-thumb"
-
-          src="https://images.pexels.com/photos/256541/pexels-photo-256541.jpeg?auto=compress&cs=tinysrgb&w=120"
-
-          alt="">
-
-        <div class="ann-body">
-
-          <div class="ann-title">Library Resource Expansion</div>
-
-          <div class="ann-desc">New digital STEM research papers and math databases added.</div>
-
-          <div class="ann-time">1 day ago</div>
-
-        </div>
-
-      </div>
-
-      <div class="ann-item">
-
-        <img class="ann-thumb"
-
-          src="https://images.pexels.com/photos/1550337/pexels-photo-1550337.jpeg?auto=compress&cs=tinysrgb&w=120"
-
-          alt="">
-
-        <div class="ann-body">
-
-          <div class="ann-title">National Holiday Notice</div>
-
-          <div class="ann-desc">Campus will be closed for National Water Festival celebration.</div>
-
-          <div class="ann-time">2 days ago</div>
-
-        </div>
-
-      </div>
-
-    </div>
-
-  </div>
-
-
-
-  <!-- Quick Links -->
-
-  <div class="ql-card">
-
-    <div class="sec-head">
-
-      <div class="sec-head-l" style="display:flex;align-items:center;gap:8px;">
-
-        <img src="../../assets/images/icons-3d/briefcase.png" width="22" height="22" class="ngis-3d-icon" alt="Quick Actions">
-
-        <h3>Quick Actions</h3>
-
-      </div>
-
-    </div>
-
-    <div class="ql-body">
-
-      <div class="ql-grid">
-
-        <a class="ql-item" href="teacher-submissions.html">
-
-          <div class="ql-icon-wrap"><img src="../../assets/images/icons-3d/pencil.png" width="28" height="28" class="ngis-3d-icon" alt="Grade Work"></div>
-
-          <span class="ql-label">Grade Work</span>
-
+      <div class="tw-quick">
+        <a class="tw-quick-card" href="teacher-roster.html">
+          <span class="tw-quick-icon" data-ngis-icon="users" aria-hidden="true"></span>
+          <span class="tw-quick-label">Student Roster</span>
         </a>
-
-        <a class="ql-item" href="teacher-exams.html">
-
-          <div class="ql-icon-wrap"><img src="../../assets/images/icons-3d/trophy.png" width="28" height="28" class="ngis-3d-icon" alt="Exam Center"></div>
-
-          <span class="ql-label">Exam Center</span>
-
+        <a class="tw-quick-card" href="teacher-submissions.html">
+          <span class="tw-quick-icon" data-ngis-icon="documents" aria-hidden="true"></span>
+          <span class="tw-quick-label">Assignments &amp; Submissions</span>
         </a>
-
-        <a class="ql-item" href="teacher-roster.html">
-
-          <div class="ql-icon-wrap"><img src="../../assets/images/icons-3d/student-male.png" width="28" height="28" class="ngis-3d-icon" alt="Class Roster"></div>
-
-          <span class="ql-label">Class Roster</span>
-
+        <a class="tw-quick-card" href="teacher-reports.html">
+          <span class="tw-quick-icon" data-ngis-icon="report" aria-hidden="true"></span>
+          <span class="tw-quick-label">Academic Reports</span>
         </a>
-
-        <a class="ql-item" href="teacher-reports.html">
-
-          <div class="ql-icon-wrap"><img src="../../assets/images/icons-3d/bar-chart.png" width="28" height="28" class="ngis-3d-icon" alt="Gradebook"></div>
-
-          <span class="ql-label">Gradebook</span>
-
+        <a class="tw-quick-card" href="teacher-lessons.html">
+          <span class="tw-quick-icon" data-ngis-icon="book" aria-hidden="true"></span>
+          <span class="tw-quick-label">Learning Materials</span>
         </a>
-
-        <a class="ql-item" href="teacher-lessons.html">
-
-          <div class="ql-icon-wrap"><img src="../../assets/images/icons-3d/open-book.png" width="28" height="28" class="ngis-3d-icon" alt="Lesson Plans"></div>
-
-          <span class="ql-label">Lesson Plans</span>
-
+        <a class="tw-quick-card" href="teacher-exams.html">
+          <span class="tw-quick-icon" data-ngis-icon="exams" aria-hidden="true"></span>
+          <span class="tw-quick-label">Examinations &amp; Notices</span>
         </a>
-
-        <a class="ql-item" href="teacher-notifications.html" style="position:relative">
-
-          <div class="ql-icon-wrap">
-
-            <img src="../../assets/images/icons-3d/bell.png" width="28" height="28" class="ngis-3d-icon" alt="Notifications">
-
-            <span class="ql-badge" style="background:#29352E">3</span>
-
-          </div>
-
-          <span class="ql-label">Notifications</span>
-
+        <a class="tw-quick-card" href="teacher-calendar.html">
+          <span class="tw-quick-icon" data-ngis-icon="calendar" aria-hidden="true"></span>
+          <span class="tw-quick-label">Academic Calendar</span>
         </a>
+        <a class="tw-quick-card" href="teacher-incident-reports.html">
+          <span class="tw-quick-icon" data-ngis-icon="warning" aria-hidden="true"></span>
+          <span class="tw-quick-label">Incident Reports</span>
+        </a>
+        <a class="tw-quick-card" href="teacher-services.html">
+          <span class="tw-quick-icon" data-ngis-icon="grid" aria-hidden="true"></span>
+          <span class="tw-quick-label">Services Hub</span>
+        </a>
+      </div>
+    </div>
+  </section>
 
+  <!-- ═══════════════ TODAY / PENDING / UPDATES ═══════════════ -->
+  <section class="tw-section" aria-label="Daily tasks">
+    <div class="tw-deck tw-deck--3">
+
+      <div class="tw-card">
+        <div class="tw-card-head">
+          <h2 class="tw-card-title">
+            <span data-ngis-icon="timetable" aria-hidden="true"></span>Today's Classes
+            <span class="tw-count" id="twTodayCount"></span>
+          </h2>
+          <a class="tw-card-link" href="teacher-timetable.html">Full Timetable</a>
+        </div>
+        <div class="tw-list" id="twTodayList"></div>
       </div>
 
-      <div class="ql-divider"></div>
+      <div class="tw-card">
+        <div class="tw-card-head">
+          <h2 class="tw-card-title">
+            <span data-ngis-icon="documents" aria-hidden="true"></span>Pending Actions
+            <span class="tw-count" id="twPendingCount"></span>
+          </h2>
+          <a class="tw-card-link" href="teacher-submissions.html">Submissions</a>
+        </div>
+        <div class="tw-list" id="twPendingList"></div>
+      </div>
 
-      <div class="ql-grid">
-
-        <a class="ql-item" href="teacher-roster.html">
-
-          <div class="ql-icon-wrap"><img src="../../assets/images/icons-3d/classroom.png" width="28" height="28" class="ngis-3d-icon" alt="My Classes"></div>
-
-          <span class="ql-label">My Classes</span>
-
-        </a>
-
-        <a class="ql-item" href="teacher-calendar.html">
-
-          <div class="ql-icon-wrap"><img src="../../assets/images/icons-3d/timetable.png" width="28" height="28" class="ngis-3d-icon" alt="Timetable"></div>
-
-          <span class="ql-label">Timetable</span>
-
-        </a>
-
-        <a class="ql-item" href="teacher-departments.html">
-
-          <div class="ql-icon-wrap"><img src="../../assets/images/icons-3d/school.png" width="28" height="28" class="ngis-3d-icon" alt="Department"></div>
-
-          <span class="ql-label">Department</span>
-
-        </a>
-
-        <a class="ql-item" href="javascript:void(0)" onclick="window.openDigitalIdModal()">
-
-          <div class="ql-icon-wrap">
-
-            <img src="../../assets/images/icons-3d/training.png" width="28" height="28" class="ngis-3d-icon" alt="Faculty ID">
-
-          </div>
-
-          <span class="ql-label">Faculty ID</span>
-
-        </a>
-
-        <a class="ql-item" href="teacher-documents.html">
-
-          <div class="ql-icon-wrap"><img src="../../assets/images/icons-3d/documents.png" width="28" height="28" class="ngis-3d-icon" alt="Syllabus"></div>
-
-          <span class="ql-label">Syllabus</span>
-
-        </a>
-
-        <a class="ql-item" href="teacher-services.html">
-
-          <div class="ql-icon-wrap"><img src="../../assets/images/icons-3d/briefcase.png" width="28" height="28" class="ngis-3d-icon" alt="Services Hub"></div>
-
-          <span class="ql-label">Services Hub</span>
-
-        </a>
-
-        <a class="ql-item" href="teacher-lost-found.html">
-
-          <div class="ql-icon-wrap"><img src="../../assets/images/icons-3d/empty-box.png" width="28" height="28" class="ngis-3d-icon" alt="Lost &amp; Found"></div>
-
-          <span class="ql-label">Lost &amp; Found</span>
-
-        </a>
-
-        <a class="ql-item" href="teacher-profile.html">
-
-          <div class="ql-icon-wrap"><img src="../../assets/images/icons-3d/student-male.png" width="28" height="28" class="ngis-3d-icon" alt="My Profile"></div>
-
-          <span class="ql-label">My Profile</span>
-
-        </a>
-
+      <div class="tw-card">
+        <div class="tw-card-head">
+          <h2 class="tw-card-title">
+            <span data-ngis-icon="flag" aria-hidden="true"></span>Principal Updates
+            <span class="tw-count" id="twUpdatesCount"></span>
+          </h2>
+        </div>
+        <div class="tw-list" id="twUpdatesList"></div>
       </div>
 
     </div>
+  </section>
 
-  </div>
+  <!-- ═══════════════ EXAMS / REPORT PROGRESS / ANNOUNCEMENTS ═══════════════ -->
+  <section class="tw-section" aria-label="Academic overview">
+    <div class="tw-deck tw-deck--3">
 
-
-
-</div>
-
-
-
-</div><!-- /.dash -->
-
-
-
-</div><!-- /.teacher-desktop-view -->
-
-
-
-<!-- ═══════════════ MOBILE VIEW ═══════════════ -->
-
-<div class="teacher-mobile-view" id="teacherMobileView">
-
-  <div class="mobile-app-shell w-full min-h-screen flex flex-col bg-[#F7F9F7] text-[#000000] font-['Plus_Jakarta_Sans',sans-serif]">
-
-    
-
-    <!-- Mobile Page Title Header -->
-    <div class="px-3.5 pt-3 pb-1 shrink-0">
-      <div class="tp-page-header" style="margin-bottom: 12px;">
-        <div class="tp-page-heading">
-          <div class="tp-title-row">
-            <span class="tp-title-icon" data-ngis-icon="dashboard" data-icon-size="24" aria-hidden="true"></span>
-            <span class="tp-page-title">Teacher Dashboard</span>
-          </div>
+      <div class="tw-card">
+        <div class="tw-card-head">
+          <h2 class="tw-card-title">
+            <span data-ngis-icon="exams" aria-hidden="true"></span>Upcoming Examinations
+            <span class="tw-count" id="twExamsCount"></span>
+          </h2>
+          <a class="tw-card-link" href="teacher-exams.html">All Exams</a>
         </div>
+        <div class="tw-list" id="twExamsList"></div>
       </div>
-    </div>
 
-    <!-- Top Floating Hero Card -->
-
-    <div class="pt-safe px-3.5 pt-1 pb-2 shrink-0">
-
-      <div class="bg-[#29352E] text-white rounded-2xl p-5 shadow-sm relative overflow-hidden">
-
-        <!-- Top Row: Avatar + Greeting + Mail + Notifications -->
-
-        <div class="flex items-center justify-between mb-4">
-
-          <div class="flex items-center gap-3">
-
-            <button type="button" class="htb-hamburger hamburger-btn w-10 h-10 rounded-full bg-white/15 active:scale-95 border border-white/25 flex items-center justify-center text-white shrink-0 transition-all" aria-label="Open menu" aria-expanded="false" data-action="toggle-sidebar">
-
-              <span data-ngis-icon="menu" class="text-white" style="width:20px;height:20px;"></span>
-
-            </button>
-
-            <div class="relative cursor-pointer shrink-0" onclick="window.location.href='teacher-profile.html'">
-
-              <img src="https://images.pexels.com/photos/3769021/pexels-photo-3769021.jpeg?auto=compress&cs=tinysrgb&w=160" alt="Dr. Sarah Jenkins" class="w-11 h-11 rounded-full object-cover border-2 border-white/80">
-
-              <div class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#176B45] border border-white flex items-center justify-center text-white">
-
-                <span data-ngis-icon="checkCircle" style="width:10px;height:10px;"></span>
-
-              </div>
-
-            </div>
-
-            <div class="min-w-0">
-
-              <p class="text-[11px] text-white/80 font-medium tracking-wide">Good Day!</p>
-
-              <p class="text-base font-medium text-white leading-tight truncate" data-user="name">Dr. Sarah Jenkins</p>
-
-            </div>
-
-          </div>
-
-
-
-          <!-- Mail + Notification Actions -->
-
-          <div class="flex items-center gap-2 shrink-0">
-
-            <a href="../shared/announcements.html?portal=teacher" aria-label="Messages" class="w-10 h-10 rounded-full bg-white/15 active:scale-95 border border-white/25 flex items-center justify-center text-white relative transition-all">
-
-              <span data-ngis-icon="mail" style="width:18px;height:18px;"></span>
-
-            </a>
-
-            <button type="button" aria-label="Notifications" onclick="window.location.href='teacher-notifications.html'" class="w-10 h-10 rounded-full bg-white/15 active:scale-95 border border-white/25 flex items-center justify-center text-white relative transition-all">
-
-              <span data-ngis-icon="bell" style="width:18px;height:18px;"></span>
-
-              <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#176B45] ring-2 ring-[#29352E]"></span>
-
-            </button>
-
-          </div>
-
+      <div class="tw-card">
+        <div class="tw-card-head">
+          <h2 class="tw-card-title">
+            <span data-ngis-icon="report" aria-hidden="true"></span>Academic Report Progress
+            <span class="tw-count" id="twReportCount"></span>
+          </h2>
+          <a class="tw-card-link" href="teacher-reports.html">Reports</a>
         </div>
+        <div class="tw-progress" id="twReportProgress"></div>
+      </div>
 
-
-
-        <!-- Academic Standing Eye Metric Row -->
-
-        <div class="flex items-center justify-between text-white/85 text-xs font-medium mb-1">
-
-          <div class="flex items-center gap-1.5">
-
-            <span class="tracking-wide">Faculty Teaching Standing</span>
-
-            <span data-ngis-icon="view" class="text-white/85" style="width:14px;height:14px;"></span>
-
-          </div>
-
+      <div class="tw-card">
+        <div class="tw-card-head">
+          <h2 class="tw-card-title">
+            <span data-ngis-icon="megaphone" aria-hidden="true"></span>School Announcements
+            <span class="tw-count" id="twAnnCount"></span>
+          </h2>
+          <a class="tw-card-link" href="../shared/announcements.html?portal=teacher">View All</a>
         </div>
-
-
-
-        <!-- Large Hero Numbers -->
-
-        <div class="flex items-baseline gap-2 mb-4">
-
-          <span class="text-3xl font-normal tracking-tight text-white">84</span>
-
-          <span class="text-sm font-normal text-white/80">Enrolled Students · 4 Active Sections</span>
-
-        </div>
-
-
-
-        <!-- Two Glassmorphic Pill Buttons Side by Side -->
-
-        <div class="grid grid-cols-2 gap-2.5">
-
-          <button type="button" onclick="window.openDigitalIdModal()" class="w-full py-2.5 px-3 rounded-xl bg-white/15 active:scale-[0.98] border border-white/25 text-white font-medium text-xs flex items-center justify-center gap-2 transition-all">
-
-            <span data-ngis-icon="user" class="text-white" style="width:16px;height:16px;"></span>
-
-            <span>Faculty ID</span>
-
-          </button>
-
-          <button type="button" onclick="window.location.href='teacher-submissions.html'" class="w-full py-2.5 px-3 rounded-xl bg-white/15 active:scale-[0.98] border border-white/25 text-white font-medium text-xs flex items-center justify-center gap-2 transition-all">
-
-            <span data-ngis-icon="documents" class="text-white" style="width:16px;height:16px;"></span>
-
-            <span>Grading Queue</span>
-
-          </button>
-
-        </div>
-
-
-
+        <div class="tw-list" id="twAnnouncementsList"></div>
       </div>
 
     </div>
+  </section>
 
-
-
-    <!-- Main Content Container with Natural Document Scroll -->
-
-    <main class="w-full max-w-3xl mx-auto px-3.5 space-y-3.5 flex-1">
-
-
-
-      <!-- Notice Banner -->
-
-      <div onclick="window.location.href='../shared/announcements.html?portal=teacher'" class="bg-white border border-[#E1E9E3] rounded-xl p-3 flex items-center justify-between transition-all cursor-pointer">
-
-        <div class="flex items-center gap-3 min-w-0">
-
-          <div class="w-9 h-9 text-[#176B45] flex items-center justify-center shrink-0">
-            <span data-ngis-icon="megaphone" style="width:20px;height:20px;"></span>
-          </div>
-
-          <div class="min-w-0">
-
-            <h4 class="text-xs font-medium text-[#1E2923] truncate leading-tight">Annual STEM Carnival &amp; Olympiad</h4>
-
-            <p class="text-[11px] text-[#64746A] truncate mt-0.5">Faculty coordination meeting this Tuesday · Hall A</p>
-
-          </div>
-
-        </div>
-
-        <span data-ngis-icon="chevronRight" class="text-[#64746A] shrink-0 ml-2" style="width:16px;height:16px;"></span>
-
-      </div>
-
-
-
-      <!-- Quick Actions -->
-
-      <section data-purpose="quick-actions">
-
-        <h3 class="text-xs font-medium uppercase tracking-wider text-[#64746A] mb-2 px-0.5">Quick Actions</h3>
-
-        <div class="grid grid-cols-4 gap-2.5">
-
-          <!-- Timetable -->
-
-          <div onclick="window.location.href='teacher-timetable.html'" class="flex flex-col items-center justify-center p-3 rounded-xl bg-white border border-[#E1E9E3] transition-all cursor-pointer">
-
-            <div class="w-8 h-8 flex items-center justify-center mb-1.5 text-[#176B45]">
-              <span data-ngis-icon="timetable" style="width:22px;height:22px;"></span>
-            </div>
-
-            <span class="text-[11px] font-medium text-[#1E2923] text-center leading-tight">Timetable</span>
-
-          </div>
-
-          <!-- Grades -->
-
-          <div onclick="window.location.href='teacher-reports.html'" class="flex flex-col items-center justify-center p-3 rounded-xl bg-white border border-[#E1E9E3] transition-all cursor-pointer">
-
-            <div class="w-8 h-8 flex items-center justify-center mb-1.5 text-[#176B45]">
-              <span data-ngis-icon="grades" style="width:22px;height:22px;"></span>
-            </div>
-
-            <span class="text-[11px] font-medium text-[#1E2923] text-center leading-tight">Grades</span>
-
-          </div>
-
-          <!-- Tasks -->
-
-          <div onclick="window.location.href='teacher-submissions.html'" class="flex flex-col items-center justify-center p-3 rounded-xl bg-white border border-[#E1E9E3] transition-all cursor-pointer">
-
-            <div class="w-8 h-8 flex items-center justify-center mb-1.5 text-[#176B45]">
-              <span data-ngis-icon="documents" style="width:22px;height:22px;"></span>
-            </div>
-
-            <span class="text-[11px] font-medium text-[#1E2923] text-center leading-tight">Tasks</span>
-
-          </div>
-
-          <!-- Classes -->
-
-          <div onclick="window.location.href='teacher-roster.html'" class="flex flex-col items-center justify-center p-3 rounded-xl bg-white border border-[#E1E9E3] transition-all cursor-pointer">
-
-            <div class="w-8 h-8 flex items-center justify-center mb-1.5 text-[#176B45]">
-              <span data-ngis-icon="users" style="width:22px;height:22px;"></span>
-            </div>
-
-            <span class="text-[11px] font-medium text-[#1E2923] text-center leading-tight">Classes</span>
-
-          </div>
-
-        </div>
-
-      </section>
-
-
-
-      <!-- Campus & Faculty Services -->
-
-      <section data-purpose="faculty-services" class="mt-3">
-
-        <h3 class="text-xs font-medium uppercase tracking-wider text-[#64746A] mb-2 px-0.5">Faculty Services &amp; Campus</h3>
-
-        <div class="grid grid-cols-2 gap-2.5">
-
-          <div onclick="window.location.href='teacher-services.html'" class="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-[#E1E9E3] transition-all cursor-pointer">
-
-            <div class="ngis-icon-slot w-8 h-8 flex items-center justify-center shrink-0 text-[#176B45]">
-
-              <span data-ngis-icon="grid" style="width:20px;height:20px;"></span>
-
-            </div>
-
-            <div class="min-w-0">
-
-              <p class="text-xs font-medium text-[#1E2923] leading-tight truncate">Services Hub</p>
-
-              <p class="text-[10px] text-[#64746A] truncate">IT, AV &amp; repairs</p>
-
-            </div>
-
-          </div>
-
-          <div onclick="window.location.href='teacher-lost-found.html'" class="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-[#E1E9E3] transition-all cursor-pointer">
-
-            <div class="ngis-icon-slot w-8 h-8 flex items-center justify-center shrink-0 text-[#176B45]">
-
-              <span data-ngis-icon="lostFound" style="width:20px;height:20px;"></span>
-
-            </div>
-
-            <div class="min-w-0">
-
-              <p class="text-xs font-medium text-[#1E2923] leading-tight truncate">Lost &amp; Found</p>
-
-              <p class="text-[10px] text-[#64746A] truncate">Classroom items</p>
-
-            </div>
-
-          </div>
-
-        </div>
-
-      </section>
-
-
-
-      <!-- Upcoming Teaching Sessions & Submissions -->
-
-      <section class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm space-y-3" data-purpose="teaching-schedule">
-
-        <div class="flex items-center justify-between">
-
-          <div class="flex items-center gap-2">
-
-            <span class="w-2 h-2 rounded-full bg-[#176B45]"></span>
-
-            <h3 class="text-xs font-normal uppercase tracking-wider text-slate-700">Teaching Schedule &amp; Grading</h3>
-
-          </div>
-
-          <span class="text-xs font-normal text-[#29352E] bg-[#F7F9F7] px-2 py-0.5 rounded-full">Term 1 Active</span>
-
-        </div>
-
-        <!-- Breakdown List Items -->
-
-        <div class="space-y-1 pt-1 border-t border-slate-100">
-
-          <div onclick="window.location.href='teacher-submissions.html'" class="flex items-center justify-between p-2 rounded-xl cursor-pointer">
-
-            <div class="flex items-center gap-2.5 min-w-0">
-
-              <div class="w-8 h-8 text-[#29352E] flex items-center justify-center shrink-0">
-            <span data-ngis-icon="checkCircle"></span>
-          </div>
-
-              <div class="min-w-0">
-
-                <p class="text-xs font-medium text-slate-800 leading-tight truncate">Review Pending Submissions</p>
-
-                <p class="text-[10px] text-slate-500 truncate">Grade 11-A &amp; 10-C coursework ready</p>
-
-              </div>
-
-            </div>
-
-            <span data-ngis-icon="chevronRight" class="text-slate-400 shrink-0 ml-1"></span>
-
-          </div>
-
-
-
-          <div onclick="window.location.href='teacher-calendar.html'" class="flex items-center justify-between p-2 rounded-xl cursor-pointer">
-
-            <div class="flex items-center gap-2.5 min-w-0">
-
-              <div class="w-8 h-8 text-slate-700 flex items-center justify-center shrink-0">
-            <i class="ph-bold ph-calendar-check text-base"></i>
-          </div>
-
-              <div class="min-w-0">
-
-                <p class="text-xs font-medium text-slate-800 leading-tight truncate">Next Session: Grade 10-C Statistics</p>
-
-                <p class="text-[10px] text-slate-500 truncate">10:15 AM · Room 305 · 28 Students</p>
-
-              </div>
-
-            </div>
-
-            <i class="ph-bold ph-caret-right text-slate-400 text-xs shrink-0 ml-1"></i>
-
-          </div>
-
-        </div>
-
-      </section>
-
-
-
-      <!-- Recent Deadlines & Tasks -->
-
-      <section data-purpose="recent-tasks">
-
-        <div class="flex items-center justify-between mb-2 px-0.5">
-
-          <h3 class="text-xs font-normal uppercase tracking-wider text-slate-600">Grading Queue &amp; Deadlines</h3>
-
-          <div class="flex items-center gap-2">
-
-            <button type="button" aria-label="Filter" onclick="window.location.href='teacher-submissions.html'" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-xs transition-colors">
-
-              <i class="ph-bold ph-funnel text-xs"></i>
-
-            </button>
-
-            <a href="teacher-submissions.html" class="text-xs font-normal text-[#29352E]">View All</a>
-
-          </div>
-
-        </div>
-
-
-
-        <div class="space-y-2">
-
-          <!-- Task 1: Calculus Problem Set 3 (Urgent) -->
-
-          <div class="bg-white border border-slate-200/90 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-3">
-
-            <div class="flex items-center gap-3 min-w-0">
-
-              <div class="w-10 h-10 text-[#176B45] flex items-center justify-center shrink-0">
-            <i class="ph-bold ph-hourglass-high text-lg"></i>
-          </div>
-
-              <div class="min-w-0">
-
-                <div class="flex items-center gap-2">
-
-                  <h4 class="text-xs font-medium text-slate-800 truncate">Calculus Problem Set 3</h4>
-
-                  <span class="text-[9px] font-normal text-[#176B45] bg-[#F7F9F7] px-1.5 py-0.2 rounded">14 Left</span>
-
-                </div>
-
-                <p class="text-[11px] text-slate-500 truncate mt-0.5">Grade 11-A · Due Today</p>
-
-              </div>
-
-            </div>
-
-            <button type="button" onclick="window.location.href='teacher-submissions.html'" class="px-3 py-1.5 bg-[#000000] text-white text-xs font-normal rounded-xl shrink-0 transition-colors">
-
-              Grade
-
-            </button>
-
-          </div>
-
-
-
-          <!-- Task 2: Grade 10-C Statistics -->
-
-          <div class="bg-white border border-slate-200/90 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-3">
-
-            <div class="flex items-center gap-3 min-w-0">
-
-              <div class="w-10 h-10 text-[#29352E] flex items-center justify-center shrink-0">
-            <i class="ph-bold ph-clock text-lg"></i>
-          </div>
-
-              <div class="min-w-0">
-
-                <div class="flex items-center gap-2">
-
-                  <h4 class="text-xs font-medium text-slate-800 truncate">Grade 10-C Statistics</h4>
-
-                  <span class="text-[9px] font-normal text-[#29352E] bg-[#F7F9F7] px-1.5 py-0.2 rounded">Next Page</span>
-
-                </div>
-
-                <p class="text-[11px] text-slate-500 truncate mt-0.5">10:15 AM · Room 305</p>
-
-              </div>
-
-            </div>
-
-            <button type="button" onclick="window.location.href='teacher-lessons.html'" class="px-3 py-1.5 bg-slate-100 text-slate-700 text-xs font-normal rounded-xl shrink-0 transition-colors">
-
-              Open Lesson
-
-            </button>
-
-          </div>
-
-
-
-          <!-- Task 3: Cambridge Exam Moderation -->
-
-          <div class="bg-white border border-slate-200/90 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-3">
-
-            <div class="flex items-center gap-3 min-w-0">
-
-              <div class="w-10 h-10 text-slate-700 flex items-center justify-center shrink-0">
-            <i class="ph-bold ph-file-text text-lg"></i>
-          </div>
-
-              <div class="min-w-0">
-
-                <div class="flex items-center gap-2">
-
-                  <h4 class="text-xs font-medium text-slate-800 truncate">Cambridge AS Moderation</h4>
-
-                  <span class="text-[9px] font-normal text-slate-700 bg-slate-50 border-slate-200 px-1.5 py-0.2 rounded">Oct 25</span>
-
-                </div>
-
-                <p class="text-[11px] text-slate-500 truncate mt-0.5">Cambridge AS-Level Math papers</p>
-
-              </div>
-
-            </div>
-
-            <button type="button" onclick="window.location.href='teacher-submissions.html'" class="px-3 py-1.5 bg-slate-100 text-slate-700 text-xs font-normal rounded-xl shrink-0 transition-colors">
-
-              View
-
-            </button>
-
-          </div>
-
-        </div>
-
-      </section>
-
-
-
-    </main>
-
-
-
-
-
-
-
-  </div>
-
-</div>
-
-
+</div><!-- /.tw-shell -->
 
 </div><!-- /.main -->
 
-
-
 <!-- Digital Faculty ID Card Modal -->
-
 <div class="id-modal-overlay" id="idModal">
-
   <div class="id-modal-container">
-
     <div class="id-modal-header">
-
       <span class="id-modal-title" style="display:flex;align-items:center;gap:8px;"><img src="../../assets/images/icons-3d/training.png" width="28" height="28" class="ngis-3d-icon" alt="Faculty ID">Digital Faculty ID Card</span>
-
       <button type="button" class="id-close-btn" id="idCloseBtn" aria-label="Close modal">
-
         <span class="mi">close</span>
-
       </button>
-
     </div>
-
     <div class="id-modal-body">
-
       <div class="id-card-wrapper" id="idCardWrap">
-
         <div class="id-card-inner">
-
           <!-- Front Face -->
-
           <div class="id-card-face id-card-front">
-
             <div class="id-card-logo-area">
-
               <span class="id-card-school-name">New Gateway<br>International School</span>
-
             </div>
-
             <div class="id-card-photo-frame">
-
               <img class="id-card-photo" src="https://images.pexels.com/photos/3769021/pexels-photo-3769021.jpeg?auto=compress&cs=tinysrgb&w=160" alt="Dr. Sarah Jenkins">
-
             </div>
-
             <div class="id-card-name" data-user="name">Dr. Sarah Jenkins</div>
-
             <span class="id-card-title-badge">Senior Faculty Pass</span>
-
             <div class="id-card-details-grid">
-
               <div>
-
                 <div class="id-card-label">Department</div>
-
                 <div class="id-card-val">Mathematics &amp; Science</div>
-
               </div>
-
               <div>
-
                 <div class="id-card-label">Faculty ID</div>
-
                 <div class="id-card-val">TCH-2026-088</div>
-
               </div>
-
               <div>
-
                 <div class="id-card-label">Campus Office</div>
-
                 <div class="id-card-val">Room 302, Wing B</div>
-
               </div>
-
               <div>
-
                 <div class="id-card-label">Status</div>
-
                 <div class="id-card-val" style="color:#176B45">Active Faculty</div>
-
               </div>
-
             </div>
-
           </div>
-
           <!-- Back Face -->
-
           <div class="id-card-face id-card-back">
-
             <div class="id-card-back-header">Faculty Verification &amp; Security Regulations</div>
-
             <ul class="id-card-rules">
-
               <li>This pass remains the property of NGIS and is strictly non-transferable.</li>
-
               <li>Loss of card must be reported to the Academic Administration immediately.</li>
-
               <li>QR code is valid for campus gate access, smart classroom terminals, and lab security locks.</li>
-
               <li>Official usage is audited and subject to NGIS faculty code of conduct.</li>
-
             </ul>
-
             <div class="id-card-qr-area">
-
               <!-- SVG Offline QR Code -->
-
               <svg class="id-card-qr-svg" viewBox="0 0 21 21" style="image-rendering:pixelated;">
-
                 <rect x="0" y="0" width="7" height="7" fill="#000000" />
-
                 <rect x="1" y="1" width="5" height="5" fill="white" />
-
                 <rect x="2" y="2" width="3" height="3" fill="#000000" />
-
                 <rect x="14" y="0" width="7" height="7" fill="#000000" />
-
                 <rect x="15" y="1" width="5" height="5" fill="white" />
-
                 <rect x="16" y="2" width="3" height="3" fill="#000000" />
-
                 <rect x="0" y="14" width="7" height="7" fill="#000000" />
-
                 <rect x="1" y="15" width="5" height="5" fill="white" />
-
                 <rect x="2" y="16" width="3" height="3" fill="#000000" />
-
                 <rect x="14" y="14" width="3" height="3" fill="#000000" />
-
                 <rect x="15" y="15" width="1" height="1" fill="white" />
-
                 <rect x="8" y="2" width="2" height="1" fill="#000000" />
-
                 <rect x="11" y="1" width="1" height="3" fill="#000000" />
-
                 <rect x="9" y="5" width="3" height="1" fill="#000000" />
-
                 <rect x="8" y="8" width="1" height="5" fill="#000000" />
-
                 <rect x="10" y="10" width="4" height="1" fill="#000000" />
-
                 <rect x="12" y="7" width="2" height="2" fill="#000000" />
-
                 <rect x="18" y="9" width="2" height="2" fill="#000000" />
-
                 <rect x="5" y="9" width="2" height="3" fill="#000000" />
-
                 <rect x="15" y="18" width="3" height="1" fill="#000000" />
-
                 <rect x="9" y="15" width="1" height="4" fill="#000000" />
-
                 <rect x="18" y="15" width="1" height="3" fill="#000000" />
-
               </svg>
-
               <div style="font-size:8.5px;font-weight:400;color:#176B45;letter-spacing:0.5px">SCAN FOR GATE ACCESS / SMART LABS</div>
-
             </div>
-
             <div class="id-card-barcode-area">
-
               <!-- SVG Offline Barcode -->
-
               <svg class="id-card-barcode-svg" viewBox="0 0 100 20" preserveAspectRatio="none">
-
                 <rect x="0" y="0" width="2" height="20" fill="#000000" />
-
                 <rect x="3" y="0" width="1" height="20" fill="#000000" />
-
                 <rect x="6" y="0" width="3" height="20" fill="#000000" />
-
                 <rect x="10" y="0" width="1" height="20" fill="#000000" />
-
                 <rect x="13" y="0" width="2" height="20" fill="#000000" />
-
                 <rect x="17" y="0" width="4" height="20" fill="#000000" />
-
                 <rect x="22" y="0" width="1" height="20" fill="#000000" />
-
                 <rect x="25" y="0" width="2" height="20" fill="#000000" />
-
                 <rect x="29" y="0" width="3" height="20" fill="#000000" />
-
                 <rect x="34" y="0" width="1" height="20" fill="#000000" />
-
                 <rect x="36" y="0" width="2" height="20" fill="#000000" />
-
                 <rect x="40" y="0" width="4" height="20" fill="#000000" />
-
                 <rect x="46" y="0" width="1" height="20" fill="#000000" />
-
                 <rect x="48" y="0" width="3" height="20" fill="#000000" />
-
                 <rect x="53" y="0" width="2" height="20" fill="#000000" />
-
                 <rect x="57" y="0" width="1" height="20" fill="#000000" />
-
                 <rect x="60" y="0" width="4" height="20" fill="#000000" />
-
                 <rect x="66" y="0" width="2" height="20" fill="#000000" />
-
                 <rect x="70" y="0" width="1" height="20" fill="#000000" />
-
                 <rect x="73" y="0" width="3" height="20" fill="#000000" />
-
                 <rect x="78" y="0" width="2" height="20" fill="#000000" />
-
                 <rect x="82" y="0" width="4" height="20" fill="#000000" />
-
                 <rect x="88" y="0" width="1" height="20" fill="#000000" />
-
                 <rect x="91" y="0" width="3" height="20" fill="#000000" />
-
                 <rect x="96" y="0" width="2" height="20" fill="#000000" />
-
                 <rect x="99" y="0" width="1" height="20" fill="#000000" />
-
               </svg>
-
               <div style="font-size:8px;font-weight:400;color:#176B45;letter-spacing:1px">TCH-2026-088</div>
-
             </div>
-
           </div>
-
         </div>
-
       </div>
-
       <div class="id-card-flip-prompt">
-
         <span class="mi">sync_alt</span>
-
         <span>Click card to flip front/back</span>
-
       </div>
-
     </div>
-
     <div class="id-modal-footer">
-
       <span class="mi">wifi_off</span>
-
       <span>Faculty Pass Active (Demo Cached in Browser)</span>
-
     </div>
-
   </div>
-
 </div>
 
-
-
 <!-- ═══════════════ PAGE SCRIPTS ═══════════════ -->
-
 <script>
   window.HERO_CONFIG = {
     role: 'teacher',
@@ -2305,23 +347,12 @@ b, strong, th, h1, h2, h3, h4, h5, h6,
   };
 </script>
 <script src="js/hero.js"></script>
-
-<script src="js/classes.js"></script>
-
-<script src="js/calendar.js"></script>
-
 <script src="js/teacher-inline.js"></script>
-<script src="../../assets/js/dashboard-cms-client.js"></script>
+<script src="js/teacher-dashboard.js"></script>
 
 <!-- Layout engine (must be last) -->
-
 <script>window.PAGE = {"role":"teacher","active":"dashboard"};</script>
-
 <script src="../../assets/js/layout.js?v=3.0"></script>
 
-
-
 </body>
-
 </html>
-

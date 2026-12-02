@@ -1,10 +1,10 @@
 /**
  * ============================================================
  * NGIS Global Modal & Popup UI System (Enterprise 2026)
- * - Focused modal experience with background blur (backdrop-filter)
+ * - Shared opaque white panels with a separate dimming scrim
  * - Viewport-wide dimming covering sidebar, topbar, and main content
  * - Background scroll lock with scrollbar jump compensation
- * - Smooth entrance (200ms) and exit (160ms) animations
+ * - Shared entrance (250ms) and exit (200ms) animations
  * - Keyboard accessibility: focus trap, Escape key, focus restoration
  * - Protection of unsaved form data
  * - Strictly NO BOLD FONTS (maximum font-weight: 500)
@@ -13,6 +13,7 @@
 
 (function (window, document) {
   "use strict";
+  if (window.NGIS_MODAL) return;
 
   var activeModals = [];
   var lastActiveElement = null;
@@ -34,13 +35,14 @@
   }
 
   function lockScroll() {
-    if (activeModals.length > 1) return; // already locked
+    if (activeModals.length > 0) return; // acquired before adding the entry
     savedScrollY = window.scrollY || window.pageYOffset || 0;
     var sbWidth = getScrollbarWidth();
     var hasScrollbar = window.innerWidth > document.documentElement.clientWidth;
 
     document.documentElement.classList.add("ngis-modal-open");
     document.body.classList.add("ngis-modal-open");
+    if (window.NGIS_MODAL_LOCK) window.NGIS_MODAL_LOCK.lock();
     if (hasScrollbar && sbWidth > 0) {
       document.body.style.paddingRight = sbWidth + "px";
     }
@@ -51,6 +53,7 @@
     document.documentElement.classList.remove("ngis-modal-open");
     document.body.classList.remove("ngis-modal-open");
     document.body.style.paddingRight = "";
+    if (window.NGIS_MODAL_LOCK) window.NGIS_MODAL_LOCK.unlock();
     if (typeof savedScrollY === "number" && savedScrollY > 0) {
       window.scrollTo(0, savedScrollY);
     }
@@ -141,6 +144,7 @@
      */
     open: function (backdropEl, options) {
       if (!backdropEl) return;
+      if (activeModals.some(function (entry) { return entry.backdrop === backdropEl; })) return;
       options = options || {};
 
       lastActiveElement = document.activeElement;
@@ -216,6 +220,8 @@
         }
       }
       var entry = entryIdx !== -1 ? activeModals[entryIdx] : null;
+      if (!entry || entry.closing) return;
+      if (entry.options.canClose && !entry.options.canClose()) return;
 
       // Check for unsaved dirty changes if not forced
       if (!force && entry && entry.options && entry.options.confirmUnsaved && entry.box && isFormDirty(entry.box)) {
@@ -231,7 +237,7 @@
             icon: "exclamation-triangle"
           }).then(function (confirmed) {
             if (confirmed) {
-              close(backdropEl, true);
+              NGISModalSystem.close(backdropEl, true);
             }
           });
           return;
@@ -241,19 +247,18 @@
         }
       }
 
-      if (entryIdx !== -1) {
-        activeModals.splice(entryIdx, 1);
-      }
+      entry.closing = true; // Keep the lock until the exit animation completes.
 
       backdropEl.classList.remove("ngis-modal-active");
       backdropEl.classList.add("ngis-modal-exit");
 
       var cleanup = function () {
+        var currentIdx = activeModals.indexOf(entry);
+        if (currentIdx !== -1) activeModals.splice(currentIdx, 1);
         if (backdropEl && backdropEl.parentNode && !(entry && entry.options && entry.options.persist)) {
           backdropEl.parentNode.removeChild(backdropEl);
         } else if (entry && entry.options && entry.options.persist) {
           // Declarative static modals stay in the DOM — caller hides them
-          backdropEl.classList.remove("ngis-modal-backdrop-root");
           backdropEl.classList.remove("ngis-modal-exit");
           backdropEl.classList.remove("ngis-modal-active");
           if (entry.options._wasHidden) backdropEl.hidden = true;
@@ -273,7 +278,7 @@
         window.NGIS_MOTION.modalExit(backdropEl, entry ? entry.box : null, cleanup);
       } else {
         var prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        var duration = prefersReducedMotion ? 10 : 180;
+        var duration = prefersReducedMotion ? 0 : 200;
         setTimeout(cleanup, duration);
       }
     },
@@ -314,6 +319,16 @@
       },
       box: modalBox
     };
+  },
+
+  /** Preserve live dialogs on resume; release only disconnected/hidden entries. */
+  reconcile: function () {
+    var previousCount = activeModals.length;
+    activeModals = activeModals.filter(function (entry) {
+      return entry.backdrop.isConnected && !entry.backdrop.hidden &&
+        window.getComputedStyle(entry.backdrop).display !== 'none';
+    });
+    if (previousCount && !activeModals.length) unlockScroll();
   },
 
     /**

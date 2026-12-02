@@ -124,15 +124,23 @@
 
   /* Session restoration / bfcache: guarantee a clean surface whenever the
      page is re-shown (back/forward navigation, PWA resume). */
+  function hasVisibleOverlay() {
+    return Array.from(document.querySelectorAll("[role='dialog'], [aria-modal='true'], .scrim.show, #sidebar.open")).some(function (overlay) {
+      return overlay.getClientRects().length && getComputedStyle(overlay).visibility !== "hidden";
+    });
+  }
   window.addEventListener("pageshow", function (e) {
-    if (e.persisted) NGIS_MODAL_LOCK.forceCleanup();
+    if (e.persisted) {
+      if (window.NGIS_MODAL) window.NGIS_MODAL.reconcile();
+      if ((!window.NGIS_MODAL || !window.NGIS_MODAL.isOpen()) && !hasVisibleOverlay()) NGIS_MODAL_LOCK.forceCleanup();
+    }
   });
   document.addEventListener("visibilitychange", function () {
     /* If the app was resumed and no modal is tracked as open, clear residue. */
     if (!document.hidden && !NGIS_MODAL_LOCK._saved) {
       var b = document.body;
       if ((b.classList.contains("ngis-modal-open") || b.classList.contains("modal-open")) &&
-          !document.querySelector("[role='dialog']:not([hidden])")) {
+          !hasVisibleOverlay()) {
         NGIS_MODAL_LOCK.forceCleanup();
       }
     }
@@ -219,12 +227,12 @@
         const _mfLink = document.createElement("link");
         _mfLink.rel = "stylesheet";
         _mfLink.setAttribute("data-ngis-shell", "");
-        _mfLink.href = _root + "assets/css/modal-foundation.css?v=1.0";
+        _mfLink.href = _root + "assets/css/modal-foundation.css?v=1.1";
         document.head.appendChild(_mfLink);
       }
       if (!window.NGIS_MOTION && !document.querySelector('script[src*="motion.js"]')) {
         const _motionScript = document.createElement("script");
-        _motionScript.src = _root + "assets/js/motion.js?v=3.0";
+        _motionScript.src = _root + "assets/js/motion.js?v=3.1";
         _motionScript.defer = true;
         document.head.appendChild(_motionScript);
       }
@@ -285,7 +293,7 @@
         var _shellLink = document.createElement("link");
         _shellLink.rel = "stylesheet";
         _shellLink.setAttribute("data-ngis-shell", "");
-        _shellLink.href = _mRoot + "assets/css/mobile-shell.css?v=1.1";
+        _shellLink.href = _mRoot + "assets/css/mobile-shell.css?v=1.2";
         document.head.appendChild(_shellLink);
       }
 
@@ -339,14 +347,28 @@
         _tc.content = "#FFFFFF";
         document.head.appendChild(_tc);
       }
-      /* Centralized status-bar normalization: the top safe-area background
-         must ALWAYS match the white topbar. Upgrade any page-level static
-         theme-color (e.g. legacy #29352E / #176B45) and strip scheme media
-         restrictions so every device gets the same white status-bar blend. */
-      document.querySelectorAll('meta[name="theme-color"]').forEach(function (_m) {
-        if (_m.content !== "#FFFFFF") _m.content = "#FFFFFF";
-        if (_m.hasAttribute("media")) _m.removeAttribute("media");
+      /* One metadata owner, including SPA head changes and bfcache restores.
+         iOS chooses system indicator styling; these are web hints, not native controls. */
+      function normalizeViewport() {
+        var approved = {"theme-color": "#FFFFFF", "apple-mobile-web-app-status-bar-style": "default", "viewport": "width=device-width, initial-scale=1.0, viewport-fit=cover"};
+        Object.keys(approved).forEach(function (name) {
+          var metas = Array.from(document.querySelectorAll('meta[name="' + name + '"]'));
+          if (!metas.length) {
+            var meta = document.createElement('meta'); meta.name = name;
+            document.head.appendChild(meta); metas.push(meta);
+          }
+          metas.slice(1).forEach(function (duplicate) { duplicate.remove(); });
+          var owner = metas[0];
+          if (owner.content !== approved[name]) owner.content = approved[name];
+          if (owner.hasAttribute('media')) owner.removeAttribute('media');
+        });
+      }
+      window.NGIS_VIEWPORT = {normalize: normalizeViewport};
+      normalizeViewport();
+      new MutationObserver(normalizeViewport).observe(document.head, {
+        subtree: true, childList: true, attributes: true, attributeFilter: ['content', 'name', 'media']
       });
+      window.addEventListener('pageshow', normalizeViewport);
 
       /* Service worker: single centralized registration (v2 — network-first
          HTML so installed PWAs never run outdated markup; /api/ never cached
@@ -354,7 +376,13 @@
       try {
         if ('serviceWorker' in navigator &&
             (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-          navigator.serviceWorker.register(_mRoot + "service-worker.js").catch(function () {});
+          navigator.serviceWorker.register(_mRoot + "service-worker.js", {updateViaCache: "none"})
+            .then(function (registration) {
+              registration.update().catch(function () {});
+              document.addEventListener('visibilitychange', function () {
+                if (!document.hidden) registration.update().catch(function () {});
+              });
+            }).catch(function () {});
         }
       } catch (_swErr) { /* SW unsupported — app runs normally */ }
 
@@ -4904,7 +4932,7 @@
   };
 
   /* Global Modal & Popup Controller bridge */
-  if (!window.NGIS_MODAL) {
+  if (!window.NGIS_MODAL && !document.querySelector('script[src*="modal-system.js"]')) {
     var modalScript = document.createElement('script');
     modalScript.src = (function() {
       var currentScript = document.currentScript;

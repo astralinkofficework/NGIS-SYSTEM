@@ -1,81 +1,54 @@
 #!/usr/bin/env python3
-"""
-NGIS status-bar regression check (PERMANENT prevention gate).
-
-Verifies across the whole repo:
-  1. No black-translucent / black apple status-bar-style anywhere (the root
-     cause of the recurring grey-green bar + white status icons).
-  2. Every page that carries an apple-mobile-web-app-status-bar-style meta
-     uses content="default" (iOS renders the bar itself: white + dark icons,
-     outside the web viewport).
-  3. Every theme-color meta is #FFFFFF with no prefers-color-scheme media
-     attribute.
-  4. Every page has theme-color (static, or covered by layout.js injection).
-  5. manifest.webmanifest theme_color and background_color are #FFFFFF.
-  6. No JS assigns a status-bar-style value other than "default".
-
-Exit code 0 = pass, 1 = violations found (use in CI / pre-merge).
-Usage: python3 tools/check_statusbar.py [repo_root]
-"""
-import glob
+"""Source regression gate only; cannot certify native iOS status indicators."""
+from html.parser import HTMLParser
+from pathlib import Path
 import json
-import os
 import re
 import sys
 
-root = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..')
-os.chdir(root)
+root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]
+class Head(HTMLParser):
+    def __init__(self):
+        super().__init__(); self.metas = []
+    def handle_starttag(self, tag, attrs):
+        if tag == 'meta': self.metas.append(dict(attrs))
 
 violations = []
-pages = sorted(glob.glob('pages/**/*.html', recursive=True) + glob.glob('index.html') + glob.glob('*.html'))
-pages = [p for p in pages if 'node_modules' not in p]
-
-for f in pages:
-    s = open(f, encoding='utf-8').read()
-
-    # 1. black-translucent is forbidden everywhere
-    if 'black-translucent' in s:
-        violations.append(f"{f}: contains forbidden 'black-translucent'")
-
-    # 2. status-bar-style must be default when present
-    for m in re.finditer(r'apple-mobile-web-app-status-bar-style"\s+content="([^"]*)"', s):
-        if m.group(1) != 'default':
-            violations.append(f"{f}: status-bar-style='{m.group(1)}' (must be 'default')")
-
-    # 3. theme-color must be #FFFFFF, no media attr
-    for m in re.finditer(r'name="theme-color"\s+content="([^"]*)"', s):
-        if m.group(1).upper() != '#FFFFFF':
-            violations.append(f"{f}: theme-color='{m.group(1)}' (must be #FFFFFF)")
-    for m in re.finditer(r'<meta[^>]*name="theme-color"[^>]*>', s):
-        if 'media=' in m.group(0):
-            violations.append(f"{f}: theme-color has a media attribute (scheme split forbidden)")
-
-# 4. pages that load layout.js are covered by its injection; others need the meta
-for f in pages:
-    s = open(f, encoding='utf-8').read()
-    if 'js/layout.js' not in s and 'name="theme-color"' not in s:
-        violations.append(f"{f}: no theme-color meta and does not load layout.js")
-
-# 5. manifest colors
-try:
-    manifest = json.load(open('manifest.webmanifest', encoding='utf-8'))
-    for key in ('theme_color', 'background_color'):
-        if manifest.get(key, '').upper() != '#FFFFFF':
-            violations.append(f"manifest.webmanifest: {key}='{manifest.get(key)}' (must be #FFFFFF)")
-except Exception as e:
-    violations.append(f"manifest.webmanifest: unreadable ({e})")
-
-# 6. JS must not set a different status-bar-style
-for f in glob.glob('assets/js/*.js') + glob.glob('pages/**/js/*.js', recursive=True):
-    s = open(f, encoding='utf-8').read()
-    for m in re.finditer(r'status-bar-style";?\s*\)?.*?content\s*=\s*"([^"]*)"', s, re.S):
-        if m.group(1) != 'default':
-            violations.append(f"{f}: JS injects status-bar-style='{m.group(1)}' (must be 'default')")
-
+pages = sorted(set(root.glob('*.html')) | set((root / 'pages').rglob('*.html')))
+for path in pages:
+    text = path.read_text(encoding='utf-8'); parser = Head(); parser.feed(text)
+    for name, expected in [('theme-color', '#FFFFFF'), ('apple-mobile-web-app-status-bar-style', 'default')]:
+        metas = [m for m in parser.metas if m.get('name', '').lower() == name]
+        if len(metas) > 1: violations.append(f'{path.relative_to(root)}: duplicate {name}')
+        for meta in metas:
+            if meta.get('content', '').lower() != expected.lower() or 'media' in meta:
+                violations.append(f'{path.relative_to(root)}: conflicting {name}')
+        if not metas and 'js/layout.js' not in text:
+            violations.append(f'{path.relative_to(root)}: missing {name} and shell bootstrap')
+manifest = json.loads((root / 'manifest.webmanifest').read_text(encoding='utf-8'))
+for field in ('theme_color', 'background_color'):
+    if manifest.get(field, '').upper() != '#FFFFFF': violations.append(f'manifest: conflicting {field}')
+layout = (root / 'assets/js/layout.js').read_text(encoding='utf-8')
+for path in list((root / 'assets').rglob('*.js')) + list((root / 'pages').rglob('*.js')):
+    text = path.read_text(encoding='utf-8')
+    for match in re.finditer(r'''([\w$]+)\.name\s*=\s*["'](theme-color|apple-mobile-web-app-status-bar-style)["']''', text):
+        assignment = re.search(re.escape(match[1]) + r'''\.content\s*=\s*["']([^"']+)["']''', text[match.end():match.end()+1500])
+        expected = '#ffffff' if match[2] == 'theme-color' else 'default'
+        if assignment and assignment[1].lower() != expected:
+            violations.append(f'{path.relative_to(root)}: conflicting dynamic {match[2]}')
+for contract in ('NGIS_VIEWPORT', 'MutationObserver(normalizeViewport)', 'NGIS_MODAL.reconcile()', 'updateViaCache: "none"'):
+    if contract not in layout: violations.append('layout missing ' + contract)
+motion = (root / 'assets/js/motion.js').read_text(encoding='utf-8')
+if 'backdropFilter:' in motion: violations.append('motion animates backdrop filter on the whole overlay')
+for name in ('ui-cleanup.css', 'mobile-ux.css', 'mobile-shell.css'):
+    text = (root / 'assets/css' / name).read_text(encoding='utf-8')
+    for match in re.finditer(r'([^{}]+)\{([^{}]+)\}', text):
+        if re.search(r'(?:html|body)[^,{}]*[.]?(?:modal-open|sidebar-open|ngis-viewport-lock)', match[1]) and re.search(r'touch-action\s*:\s*none', match[2]):
+            violations.append(name + ': ancestor scroll lock blocks internal touch scrolling')
+shell = (root / 'assets/css/mobile-shell.css').read_text(encoding='utf-8')
+if not re.search(r'html\s*\{[^}]*background:\s*#FFFFFF', shell): violations.append('shell root is not white')
+if 'env(safe-area-inset-top' not in shell: violations.append('missing central safe-area token')
 if violations:
-    print(f"FAIL — {len(violations)} status-bar violations:")
-    for v in violations:
-        print("  " + v)
-    sys.exit(1)
-
-print(f"PASS — {len(pages)} pages checked: status-bar-style=default, theme-color=#FFFFFF, manifest white, no scheme splits.")
+    print('FAIL: ' + str(len(violations)) + ' violations')
+    print('\n'.join(violations)); sys.exit(1)
+print(f'PASS: {len(pages)} unique pages; metadata, manifest, viewport ownership, safe-area and overlay source contracts. Physical iOS NOT tested.')

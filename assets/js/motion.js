@@ -36,8 +36,8 @@
       selection: 0.2,    // 200ms
       tooltip: 0.12,     // 120ms
       dropdown: 0.175,   // 175ms
-      modalEnter: 0.24,  // 240ms
-      modalExit: 0.18,   // 180ms
+      modalEnter: 0.25,  // 250ms
+      modalExit: 0.20,   // 200ms
       sidebar: 0.27,     // 270ms
       height: 0.22,      // 220ms
       shake: 0.3,        // 300ms
@@ -428,15 +428,15 @@
     if (window.gsap) {
       var tl = window.gsap.timeline({ onComplete: onComplete });
       tl.fromTo(backdropEl,
-        { opacity: 0, backdropFilter: "blur(0px)" },
-        { opacity: 1, backdropFilter: "blur(6px)", duration: TOKENS.duration.modalEnter, ease: "power1.out" },
+        { opacity: 0 },
+        { opacity: 1, duration: TOKENS.duration.modalEnter, ease: "power1.out" },
         0
       );
       if (boxEl) {
         tl.fromTo(boxEl,
           { scale: TOKENS.scale.entrance, y: 12, opacity: 0 },
           { scale: 1.0, y: 0, opacity: 1, duration: TOKENS.duration.modalEnter, ease: TOKENS.ease.out },
-          0.02
+          0
         );
       }
     } else {
@@ -459,7 +459,7 @@
       if (boxEl) {
         tl.to(boxEl, { scale: TOKENS.scale.entrance, y: 8, opacity: 0, duration: TOKENS.duration.modalExit, ease: TOKENS.ease.in }, 0);
       }
-      tl.to(backdropEl, { opacity: 0, backdropFilter: "blur(0px)", duration: TOKENS.duration.modalExit, ease: "power1.in" }, 0.02);
+      tl.to(backdropEl, { opacity: 0, duration: TOKENS.duration.modalExit, ease: "power1.in" }, 0);
     } else {
       scaleExit(boxEl, { duration: TOKENS.duration.modalExit, onComplete: onComplete });
     }
@@ -814,6 +814,17 @@
     scaleExit: scaleExit,
     modalEnter: modalEnter,
     modalExit: modalExit,
+    removeRecord: async function (element) {
+      if (!element || prefersReducedMotion() || !element.animate) return;
+      await element.animate([{opacity: 1}, {opacity: 0}], {duration: 150, fill: 'forwards'}).finished;
+      // Collapsing a table row requires releasing cell dimensions first.
+      element.classList.add('row-removing');
+      if (element.tagName === 'TR') {
+        element.querySelectorAll('td').forEach(function (cell) { cell.style.height = '0'; cell.style.paddingTop = '0'; cell.style.paddingBottom = '0'; });
+      }
+      element.style.overflow = 'hidden';
+      await element.animate([{height: element.getBoundingClientRect().height + 'px'}, {height: '0px'}], {duration: 100, fill: 'forwards'}).finished;
+    },
     expandHeight: expandHeight,
     showTooltip: showTooltip,
     hideTooltip: hideTooltip,

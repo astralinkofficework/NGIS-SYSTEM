@@ -258,6 +258,7 @@
       low.indexOf("assets/js/auth.js") !== -1 ||
       low.indexOf("_auth-bootstrap.js") !== -1 ||
       low.indexOf("assets/js/motion.js") !== -1 ||
+      low.indexOf("assets/js/modal-system.js") !== -1 ||
       low.indexOf("assets/js/ngis-router.js") !== -1 ||
       low.indexOf("assets/js/ux-system.js") !== -1 ||
       low.indexOf("assets/js/action-icons.js") !== -1 ||

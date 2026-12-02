@@ -145,10 +145,10 @@
 
         <div class="drawer-section-label">File</div>
         <label class="dropzone">
-          <input type="file" id="lesFile" accept=".pdf,video/*,image/*">
+          <input type="file" id="lesFile" accept=".pdf,.mp4,.mov,.webm,.png,.jpg,.jpeg,.gif,.webp">
           <span class="material-symbols-outlined">cloud_upload</span>
           <span>Click to upload or drag and drop</span>
-          <span class="faint" style="font-size:12px">PDF, video, or image — up to 200MB</span>
+          <span class="faint" style="font-size:12px">PDF, video, or image — up to 50MB</span>
         </label>
 
         <div class="drawer-section-label">Description</div>
@@ -193,6 +193,16 @@
 <script>
 (function () {
   var editingLessonRow = null;
+  var lessonRecords = [], lessonClasses = [], lessonSaving = false;
+  function safeLessonText(value) { return String(value == null ? '' : value).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function lessonKey(value) { return String(value || '').toLowerCase().replace(/grade|department|[^a-z0-9]/g, ''); }
+  async function lessonRequest(url, options) {
+    options = options || {};
+    var response = await fetch(url, Object.assign({}, options, {headers:{Authorization:'Bearer ' + NGISAuth.getToken()}}));
+    var result = await response.json();
+    if (!response.ok) throw new Error(result.error && result.error.message || 'The lesson could not be saved. Retry.');
+    return result.data;
+  }
 
   function rowActionsHtml(id) {
     return '<div class="action-group">' +
@@ -214,6 +224,7 @@
     if (editBtn) {
       var tr = editBtn.closest('tr');
       if (!tr) return;
+      if (!tr.dataset.lessonId) { window.toast('Wait for lessons to load, then try again.', 'error'); return; }
       editingLessonRow = tr;
       var titleEl = tr.querySelector('td:first-child span[style*="font-size:13px"]');
       var deptTd = tr.querySelector('td:nth-child(2)');
@@ -222,9 +233,9 @@
 
       document.getElementById('addLessonTitle').textContent = 'Edit Lesson';
       document.getElementById('lesTitle').value = titleEl ? titleEl.textContent.trim() : '';
-      if (deptTd) document.getElementById('lesDept').value = deptTd.textContent.trim();
+      if (deptTd) document.getElementById('lesDept').value = deptTd.textContent.trim().replace(/ Department$/i, '');
       if (classTd && classTd.textContent.trim() !== '—') document.getElementById('lesClass').value = classTd.textContent.trim();
-      if (campusTd) document.getElementById('lesCampus').value = campusTd.textContent.trim();
+      if (campusTd) Array.from(document.getElementById('lesCampus').options).forEach(function(option) { if (lessonKey(option.value) === lessonKey(campusTd.textContent)) option.selected = true; });
 
       var ov = document.querySelector('.drawer-overlay[data-drawer="addLessonDrawer"]');
       if (ov) ov.classList.add('show', 'open');
@@ -266,82 +277,54 @@
 
   async function loadLessons() {
     try {
-      const res = await NGISAuth.api('/api/lessons');
-      const items = res.data || [];
-      if (!items.length) return;
-      const tbody = document.querySelector('#lessonsTable tbody');
-      if (tbody) {
-        tbody.innerHTML = items.map(l => {
-          const ft = inferFileType({ type: l.fileType, name: l.fileName });
-          return `
-            <tr>
-              <td><div class="flex center gap8"><span class="row-ico ${ft.cls}" style="width:34px;height:34px"><span class="material-symbols-outlined">${ft.icon}</span></span><div><span style="font-size:13px">${l.title}</span><div class="faint" style="font-size:11px">${l.department || 'Academic'} Department</div></div></div></td>
-              <td>${l.department || 'General'}</td><td>${l.class_name || l.classId || 'All'}</td><td>Sen Sok</td><td>${l.date || todayLabel()}</td>
-              <td class="table-actions" style="text-align:right">${rowActionsHtml(l.id)}</td>
-            </tr>`;
-        }).join('');
-        if (window.NGIS) window.NGIS.hydrate(tbody);
-      }
-    } catch(e) {}
+      var loaded = await Promise.all([lessonRequest('/api/lessons'), lessonRequest('/api/lessons/context')]);
+      lessonRecords = loaded[0]; lessonClasses = loaded[1].classes;
+      var tbody = document.querySelector('#lessonsTable tbody');
+      tbody.innerHTML = lessonRecords.map(function(l) {
+        return '<tr data-lesson-id="' + l.id + '"><td><span style="font-size:13px">' + safeLessonText(l.title) + '</span></td><td>' + safeLessonText(l.department) + '</td><td>' + safeLessonText(l.class_name) + '</td><td>' + safeLessonText(l.campus || '') + '</td><td>' + safeLessonText(l.date) + '</td><td class="table-actions">' + rowActionsHtml(l.id) + '</td></tr>';
+      }).join('') || '<tr><td colspan="6">No lessons found.</td></tr>';
+      if (window.NGIS) window.NGIS.hydrate(tbody);
+    } catch (error) {
+      document.querySelector('#lessonsTable tbody').innerHTML = '<tr><td colspan="6">Lessons could not load. Refresh the page to retry.</td></tr>';
+      window.toast('Lessons could not load. Refresh the page to retry.', 'error');
+    }
   }
 
   async function saveLesson() {
-    var title = (document.getElementById('lesTitle').value || '').trim() || 'Untitled Lesson';
+    if (lessonSaving) return;
+    var title = document.getElementById('lesTitle').value.trim();
     var dept = document.getElementById('lesDept').value;
-    var cls = (document.getElementById('lesClass').value || '').trim() || '—';
+    var cls = document.getElementById('lesClass').value;
     var campus = document.getElementById('lesCampus').value;
-    var fileInput = document.getElementById('lesFile');
-    var file = fileInput && fileInput.files && fileInput.files[0];
-    var ft = inferFileType(file);
-
-    if (editingLessonRow) {
-      editingLessonRow.innerHTML =
-        '<td><div class="flex center gap8"><span class="row-ico ' + ft.cls + '" style="width:34px;height:34px"><span class="material-symbols-outlined">' + ft.icon + '</span></span><div><span style="font-size:13px">' + title + '</span><div class="faint" style="font-size:11px">' + dept + ' Department</div></div></div></td>' +
-        '<td>' + dept + '</td><td>' + cls + '</td><td>' + campus + '</td><td>' + todayLabel() + '</td>' +
-        '<td class="table-actions" style="text-align:right">' + rowActionsHtml() + '</td>';
-      editingLessonRow = null;
-      if (window.NGIS) window.NGIS.hydrate(document.getElementById('lessonsTable'));
-      window.toast('Lesson updated', 'success');
-    } else {
-      try {
-        await NGISAuth.api('/api/lessons', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            title: title,
-            department: dept,
-            classId: cls.toLowerCase().replace(/\s+/g, '-'),
-            class_name: cls,
-            fileType: file ? file.type : 'pdf',
-            fileName: file ? file.name : (title.toLowerCase().replace(/\s+/g, '_') + '.pdf')
-          })
-        });
-        window.toast('Lesson uploaded to repository', 'success');
-        loadLessons();
-      } catch(err) {
-        var tr = document.createElement('tr');
-        tr.innerHTML =
-          '<td><div class="flex center gap8"><span class="row-ico ' + ft.cls + '" style="width:34px;height:34px"><span class="material-symbols-outlined">' + ft.icon + '</span></span><div><span style="font-size:13px">' + title + '</span><div class="faint" style="font-size:11px">' + dept + ' Department</div></div></div></td>' +
-          '<td>' + dept + '</td><td>' + cls + '</td><td>' + campus + '</td><td>' + todayLabel() + '</td>' +
-          '<td class="table-actions" style="text-align:right">' + rowActionsHtml() + '</td>';
-        document.querySelector('#lessonsTable tbody').prepend(tr);
-        if (window.NGIS) window.NGIS.hydrate(tr);
-        window.toast('Lesson added to directory', 'success');
-      }
-    }
-
-    var ov = document.querySelector('.drawer-overlay[data-drawer="addLessonDrawer"]');
-    if (ov) ov.classList.remove('show', 'open');
-    document.getElementById('addLessonForm').reset();
+    var candidates = lessonClasses.filter(function(c) {
+      return lessonKey(c.name) === lessonKey(cls) && lessonKey(c.department) === lessonKey(dept) && lessonKey(c.campus) === lessonKey(campus);
+    });
+    if (!title || candidates.length !== 1) { window.toast('Enter a lesson title and an existing class in the selected campus and department.', 'error'); return; }
+    var existing = editingLessonRow && lessonRecords.find(function(l) {return String(l.id) === editingLessonRow.dataset.lessonId;});
+    var file = document.getElementById('lesFile').files[0];
+    if (!file && !(existing && existing.files && existing.files.length)) { window.toast('Attach a lesson file before saving.', 'error'); return; }
+    if (file && file.size > 50 * 1024 * 1024) { window.toast('Choose a file no larger than 50MB.', 'error'); return; }
+    var format = file ? (/\.(mp4|mov|webm)$/i.test(file.name) ? 'video' : /\.(png|jpe?g|gif|webp)$/i.test(file.name) ? 'image' : 'pdf') : existing.fileType;
+    var data = new FormData();
+    data.set('title',title); data.set('classId',candidates[0].id);
+    data.set('subjectId',existing && existing.subjectId || (candidates[0].subjects || [])[0] || dept);
+    data.set('fileType',format); data.set('description',document.getElementById('lesDesc').value);
+    data.set('keepFiles',JSON.stringify(existing ? (existing.files || []).slice(file ? 1 : 0).map(function(f){return f.id;}) : []));
+    if (file) data.append('files',file);
+    lessonSaving = true; document.getElementById('lesSaveBtn').disabled = true;
+    try {
+      await lessonRequest('/api/lessons' + (existing ? '/' + existing.id : ''), {method:existing ? 'PUT' : 'POST', body:data});
+      window.toast('Lesson saved', 'success');
+      var overlay = document.querySelector('.drawer-overlay[data-drawer="addLessonDrawer"]');
+      if (overlay) overlay.classList.remove('show','open');
+      document.getElementById('addLessonForm').reset(); editingLessonRow = null;
+      await loadLessons();
+    } catch(error) { window.toast(error.message, 'error'); }
+    finally { lessonSaving = false; document.getElementById('lesSaveBtn').disabled = false; }
   }
 
   window.deleteAdminLesson = async function(id) {
-    if (!id) {
-      var tr = event?.target?.closest('tr');
-      if (tr) tr.remove();
-      window.toast('Lesson deleted', 'error');
-      return;
-    }
+    if (!id) { window.toast('Reload lessons before deleting a record.', 'error'); return; }
     try {
       await NGISAuth.api('/api/lessons/' + id, { method: 'DELETE' });
       window.toast('Lesson deleted', 'success');

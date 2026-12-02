@@ -1,77 +1,32 @@
-// NGIS Service Worker — v2.0.0 (status-bar fix release)
-// Strategy:
-//   - HTML navigations: network-first (fallback to cache offline).
-//     Guarantees installed PWAs always run the latest markup (fixes the
-//     "outdated assets" class of status-bar regressions on iOS standalone).
-//   - Static assets (css/js/img/fonts): stale-while-revalidate.
-//   - /api/* and cross-origin: NEVER cached — preserves sessions and live data.
-// Cache invalidation: every release bumps NGIS_CACHE_VERSION; old caches are
-// deleted in activate. Data (sessions, localStorage, IndexedDB) is untouched.
-const NGIS_CACHE_VERSION = 'ngis-static-v2.0.0';
-const SHELL_ASSETS = [
-  'manifest.webmanifest',
-  'assets/icons/icon-192.png',
-  'assets/icons/icon-512.png',
-  'assets/icons/apple-touch-icon.png'
-];
-
-self.addEventListener('install', function (event) {
-  event.waitUntil(
-    caches.open(NGIS_CACHE_VERSION)
-      .then(function (cache) { return cache.addAll(SHELL_ASSETS).catch(function () {}); })
-      .then(function () { return self.skipWaiting(); })
-  );
+// Versioned public shell only. Never persist session-specific pages, APIs or uploads.
+const NGIS_CACHE_VERSION = 'ngis-static-v2.1.0';
+const SHELL_ASSETS = ['/manifest.webmanifest', '/assets/icons/icon-192.png', '/assets/icons/icon-512.png', '/assets/icons/apple-touch-icon.png'];
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(NGIS_CACHE_VERSION).then(cache => cache.addAll(SHELL_ASSETS)).then(() => self.skipWaiting()));
 });
-
-self.addEventListener('activate', function (event) {
-  event.waitUntil(
-    caches.keys()
-      .then(function (keys) {
-        return Promise.all(keys.map(function (key) {
-          if (key !== NGIS_CACHE_VERSION) return caches.delete(key);
-        }));
-      })
-      .then(function () { return self.clients.claim(); })
-  );
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('ngis-static-') && key !== NGIS_CACHE_VERSION).map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
-
-self.addEventListener('fetch', function (event) {
-  var req = event.request;
-  var url = new URL(req.url);
-
-  // Only handle same-origin GET requests.
-  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
-
-  // Never cache API traffic — sessions, auth and live data stay network-only.
-  if (url.pathname.startsWith('/api/')) return;
-
-  // HTML navigations: network-first with fallback (always fresh markup).
-  if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
-    event.respondWith(
-      fetch(req).then(function (res) {
-        var copy = res.clone();
-        caches.open(NGIS_CACHE_VERSION).then(function (c) { c.put(req, copy); });
-        return res;
-      }).catch(function () {
-        return caches.match(req).then(function (hit) {
-          return hit || caches.match('index.html');
-        });
-      })
-    );
-    return;
-  }
-
-  // Static assets: stale-while-revalidate (instant + self-updating).
-  event.respondWith(
-    caches.match(req).then(function (hit) {
-      var fetching = fetch(req).then(function (res) {
-        if (res && res.status === 200) {
-          var copy = res.clone();
-          caches.open(NGIS_CACHE_VERSION).then(function (c) { c.put(req, copy); });
-        }
-        return res;
-      }).catch(function () { return hit; });
-      return hit || fetching;
-    })
-  );
+self.addEventListener('fetch', event => {
+  const req = event.request, url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/') || url.pathname.startsWith('/assets/uploads/')) return;
+  // Fresh documents/scripts/styles prevent mixing old behavior with new markup.
+  const navigation = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
+  const executable = /\.(css|js|webmanifest)$/.test(url.pathname);
+  const publicAsset = url.pathname.startsWith('/assets/') && /\.(css|js|png|jpe?g|svg|webp|ico|woff2?)$/.test(url.pathname);
+  if (!navigation && !executable && !publicAsset) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(NGIS_CACHE_VERSION).catch(() => null);
+    try {
+      const response = await fetch(req, {cache: 'no-cache'});
+      if (cache && !navigation && response.ok && response.type !== 'opaque') await cache.put(req, response.clone()).catch(() => {});
+      return response;
+    } catch (error) {
+      if (cache && !navigation) {
+        const cached = await cache.match(req);
+        if (cached) return cached;
+      }
+      return new Response(navigation ? '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#FFFFFF"><meta name="apple-mobile-web-app-status-bar-style" content="default"><title>NGIS Offline</title><body style="background:#FFFFFF;color:#29352E;font-family:system-ui"><h1>Connection unavailable</h1><p>Reconnect, then refresh to open NGIS.</p></body>' : '', {status:503, headers:{'Content-Type': navigation ? 'text/html; charset=utf-8' : 'text/plain', 'Cache-Control':'no-store'}});
+    }
+  })());
 });

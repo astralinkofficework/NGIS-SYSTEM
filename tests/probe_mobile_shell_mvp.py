@@ -38,8 +38,11 @@ def run():
         check("A2 manifest link injected", pg.evaluate("!!document.querySelector('link[rel=manifest]')"))
         check("A3 mobile-shell.css loaded",
               pg.evaluate("!!document.querySelector('link[href*=\\'mobile-shell.css\\']')"))
-        check("A4 apple metas injected",
-              pg.evaluate("document.querySelector('meta[name=\\'apple-mobile-web-app-status-bar-style\\']')?.content === 'black-translucent'"))
+        # Status-bar style must be `default` (iOS paints pure-white bar, dark icons,
+        # outside the web viewport). `black-translucent` was the root cause of the
+        # recurring grey/green bar bug and is retired (commit 3ebc638).
+        check("A4 apple status-bar-style = default (no black-translucent)",
+              pg.evaluate("document.querySelector('meta[name=\\'apple-mobile-web-app-status-bar-style\\']')?.content === 'default'"))
         check("A5 no JS errors on load", not errors, errors[:2])
 
         # html background token (white status-bar blend — no grey strips)
