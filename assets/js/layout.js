@@ -97,8 +97,46 @@
       b.classList.remove("ngis-modal-open");
       document.documentElement.classList.remove("ngis-modal-open");
       window.scrollTo(s.x, s.y);
+    },
+    /* Guaranteed cleanup: removes every lingering overlay effect (scroll
+       lock, modal-open classes, inline overflow styles) regardless of who
+       opened it or whether its close handler ran. Used on session
+       restoration / bfcache navigation so overlays can never leak. */
+    forceCleanup: function () {
+      this._saved = null;
+      var b = document.body;
+      var h = document.documentElement;
+      b.style.position = "";
+      b.style.top = "";
+      b.style.left = "";
+      b.style.right = "";
+      b.style.width = "";
+      b.style.overflow = "";
+      h.style.overflow = "";
+      [b, h].forEach(function (el) {
+        el.classList.remove("ngis-modal-open", "modal-open", "overflow-hidden", "ngis-viewport-lock", "sidebar-open");
+      });
+      /* Close any open sidebars/scrim left behind */
+      document.querySelectorAll(".scrim.show").forEach(function (el) { el.classList.remove("show"); });
+      document.querySelectorAll("#sidebar.open").forEach(function (el) { el.classList.remove("open"); });
     }
   };
+
+  /* Session restoration / bfcache: guarantee a clean surface whenever the
+     page is re-shown (back/forward navigation, PWA resume). */
+  window.addEventListener("pageshow", function (e) {
+    if (e.persisted) NGIS_MODAL_LOCK.forceCleanup();
+  });
+  document.addEventListener("visibilitychange", function () {
+    /* If the app was resumed and no modal is tracked as open, clear residue. */
+    if (!document.hidden && !NGIS_MODAL_LOCK._saved) {
+      var b = document.body;
+      if ((b.classList.contains("ngis-modal-open") || b.classList.contains("modal-open")) &&
+          !document.querySelector("[role='dialog']:not([hidden])")) {
+        NGIS_MODAL_LOCK.forceCleanup();
+      }
+    }
+  });
 
   /* ── Shared Bootstrap-icon engine loader (idempotent) ──────────
      The sidebar renders icons as data-ngis-icon slots with their
@@ -277,9 +315,18 @@
       if (!document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')) {
         var _asb = document.createElement("meta");
         _asb.name = "apple-mobile-web-app-status-bar-style";
-        _asb.content = "black-translucent";
+        /* `default` = iOS renders the status bar itself: pure-white background,
+           dark (black) system text/icons, OUTSIDE the web viewport. No page,
+           hero, gradient or overlay can ever paint there. `black-translucent`
+           was the root cause of the recurring grey-green bar + white icons. */
+        _asb.content = "default";
         document.head.appendChild(_asb);
       }
+      /* Centralized ownership: correct ANY page-level status-bar-style that
+         is not `default` (e.g. legacy black-translucent / black). */
+      document.querySelectorAll('meta[name="apple-mobile-web-app-status-bar-style"]').forEach(function (_m) {
+        if (_m.content !== "default") _m.content = "default";
+      });
       if (!document.querySelector('meta[name="apple-mobile-web-app-title"]')) {
         var _at = document.createElement("meta");
         _at.name = "apple-mobile-web-app-title";
@@ -300,6 +347,16 @@
         if (_m.content !== "#FFFFFF") _m.content = "#FFFFFF";
         if (_m.hasAttribute("media")) _m.removeAttribute("media");
       });
+
+      /* Service worker: single centralized registration (v2 — network-first
+         HTML so installed PWAs never run outdated markup; /api/ never cached
+         so sessions and live data are untouched). */
+      try {
+        if ('serviceWorker' in navigator &&
+            (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+          navigator.serviceWorker.register(_mRoot + "service-worker.js").catch(function () {});
+        }
+      } catch (_swErr) { /* SW unsupported — app runs normally */ }
 
       /* 4. Virtual keyboard tracking (capability-based, not device-sniffing).
          `body.ngis-kb-open` lets CSS hide floating navigation and keep
