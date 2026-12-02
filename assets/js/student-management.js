@@ -325,7 +325,7 @@
           '</div>' +
           '<div class="p-6 space-y-4 overflow-y-auto text-xs">' +
             '<div class="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-xl space-y-1 border border-slate-100 dark:border-slate-800">' +
-              '<p class="text-slate-500 dark:text-slate-400 font-normal">Student: <span class="text-slate-800 dark:text-slate-100 font-medium">' + escapeHtml(item.studentName) + ' (' + escapeHtml(item.studentId) + ')</span> &bull; Class ' + escapeHtml(item.class) + '</p>' +
+              '<p class="text-slate-500 dark:text-slate-400 font-normal">Student: <span class="text-slate-800 dark:text-slate-100 font-medium">' + escapeHtml(item.studentName) + '</span> &bull; Class ' + escapeHtml(item.class) + '</p>' +
               '<p class="text-slate-500 dark:text-slate-400 font-normal">Submitted by: <span class="text-slate-700 dark:text-slate-300 font-medium">' + escapeHtml(item.submittedBy) + '</span> on ' + escapeHtml(item.submittedAt) + '</p>' +
             '</div>' +
             '<div>' +
@@ -754,9 +754,7 @@
                   '<div class="font-medium text-slate-800 dark:text-slate-100  transition-colors truncate">' +
                     escapeHtml(r.studentName) +
                   '</div>' +
-                  '<div class="flex items-center gap-1.5 text-[11px] text-slate-400 font-mono">' +
-                    '<span>' + escapeHtml(r.studentId) + '</span>' +
-                    '<span>&bull;</span>' +
+                  '<div class="flex items-center gap-1.5 text-[11px] text-slate-400">' +
                     '<span class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-sans font-medium">' + escapeHtml(r.class) + '</span>' +
                   '</div>' +
                 '</div>' +
@@ -1323,7 +1321,7 @@
 
         html += '<tr class=" transition-colors">' +
           '<td class="px-4 py-3 font-mono text-[11px] text-slate-500">' + e.id + '</td>' +
-          '<td class="px-4 py-3"><div class="font-medium text-slate-800">' + e.studentName + '</div><div class="text-[11px] text-slate-400 font-mono">' + e.studentId + '</div></td>' +
+          '<td class="px-4 py-3"><div class="font-medium text-slate-800">' + e.studentName + '</div></td>' +
           '<td class="px-4 py-3 font-medium text-slate-800">' + e.subject + '</td>' +
           '<td class="px-4 py-3 text-slate-600">' + e.category + '</td>' +
           '<td class="px-4 py-3 text-slate-500">' + e.duration + '</td>' +
@@ -1596,7 +1594,7 @@
           }).join('');
 
           html += '<tr class="">' +
-            '<td class="px-4 py-3"><div class="font-medium text-slate-800">' + f.studentName + '</div><div class="text-[11px] text-slate-400 font-mono">' + f.studentId + '</div></td>' +
+            '<td class="px-4 py-3"><div class="font-medium text-slate-800">' + f.studentName + '</div></td>' +
             '<td class="px-4 py-3">' + f.class + '</td>' +
             '<td class="px-4 py-3 font-medium text-[#B02A37]">' + f.gpa + '</td>' +
             '<td class="px-4 py-3">' + subjectsHtml + '</td>' +
@@ -1796,7 +1794,7 @@
             html += '<tr class="">' +
               '<td class="px-4 py-3 font-mono text-[11px] text-slate-500">' + d.id + '</td>' +
               '<td class="px-4 py-3 text-slate-500">' + d.incidentDate + '</td>' +
-              '<td class="px-4 py-3"><div class="font-medium text-slate-800">' + d.studentName + '</div><div class="text-[11px] text-slate-400 font-mono">' + d.studentId + ' · ' + d.class + '</div></td>' +
+              '<td class="px-4 py-3"><div class="font-medium text-slate-800">' + d.studentName + '</div><div class="text-[11px] text-slate-400">' + d.class + '</div></td>' +
               '<td class="px-4 py-3 font-medium text-slate-800">' + d.category + '</td>' +
               '<td class="px-4 py-3">' + sevBadge + '</td>' +
               '<td class="px-4 py-3 text-slate-600 max-w-xs truncate">' + d.actionTaken + '</td>' +
