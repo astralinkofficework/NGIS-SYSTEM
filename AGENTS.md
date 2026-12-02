@@ -361,3 +361,51 @@ To integrate seamlessly with `assets/js/layout.js`, always include:
 - **Try Again semantics**: the retry icon is ALWAYS the refresh SVG (`data-ngis-icon="refresh"` — never the eye/view icon). Show "Try Again" only when a retry handler exists (`onRetry`); otherwise use "Reload Page"/"Refresh Page". Unrelated actions sharing the footer strip (Audit Logs, Export Dossier, Assign Faculty) stay — they are genuinely different purposes.
 - **Reference fixes**: `pages/shared/lesson-details.html` + `pages/shared/js/lesson-details.js` (eye→refresh), `pages/admin/admin-campus.html`, `pages/admin/admin-department-detail.html`, `pages/teacher/teacher-student-profile.html` (redundant page-level Back removed, breadcrumb kept).
 - **Probe**: `tests/probe_nav_dedupe_mvp.py` (28 checks across the 4 affected pages, desktop 1440 + mobile 390) must stay green; extend the runtime auditor when adding detail/detail-error pages.
+
+## Teacher Portal Master MVP — Permanent Rules (2026-12-02)
+
+These rules apply automatically to every existing and future page. The user must never have to repeat them.
+
+### Status Bar & Safe Area
+- Always declare `<meta name="theme-color" content="#FFFFFF">` on every page. The top safe-area background is pure white (#FFFFFF), never grey, tinted or blurred.
+- Overlay backdrops never dim or blur the top safe area; closing an overlay restores everything immediately.
+
+### Topbar
+- Never reintroduce topbar blur, frosted glass, translucent topbar backgrounds or gradients. Blur only while a real modal or sidebar is open.
+
+### Popups & Modals
+- All popups use the centralized architecture (`modal-foundation.css` + `modal-system.js`): fixed viewport container, fixed header, fixed footer, scrollable body, no horizontal overflow, locked background, 44px controls, 16px mobile input text, safe-area and keyboard handling, reduced-motion support.
+- Incident report recipient verification is never bypassed.
+
+### Navigation
+- Never show two Back buttons with the same purpose. Contextual labels only. Try Again only when meaningful, with the refresh icon. Shared header and error-state components only.
+
+### Student IDs
+- Never generate school-facing Student IDs. Never display internal database identifiers in the UI. Never add Student ID fields to forms, tables, exports or profiles. Student full names are the primary visible identifier. Internal opaque keys stay invisible and are never replaced by names. Removed features (Attendance, Group Chat, Student ID, unnecessary GPA) are never reintroduced.
+
+### Search
+- Every search input inherits the centralized search design (`ngis-search.css`): search icon left, clear icon right, aligned, no duplicate icons, no horizontal overflow, 16px mobile input text. Search uses actual authorized records.
+
+### Language
+- Use simple English per the centralized copy registry (`ngis-copy.js`): Class (not Cohort), Email (not Institutional Email), Teacher (not Faculty Member), To Review (not Awaiting Evaluation), Total Students (not Cohort Enrolled), Student Status (not Academic Standing). Consistent terms across all portals. Never expose raw HTTP codes to users.
+
+### Student Roster
+- Row actions contain only the eye/view icon unless the user approves a change.
+
+### Teacher Dashboard
+- Approved layout: greeting/hero → 4 statistics cards → quick access → Today's Classes / Pending Actions / Principal Updates → Exams / Report Progress / Announcements. Greeting follows device local time and the authenticated teacher's name — never hardcode names. Every component uses real backend data (`/api/teacher/*`, permission-scoped).
+
+### General
+- Fix shared architecture, never page patches. Analyze before coding. Test before claiming success. Reuse existing components. No new frameworks.
+
+### Pre-merge checklist
+- [ ] theme-color #FFFFFF meta present on any new page
+- [ ] no topbar/safe-area blur outside the overlay layer
+- [ ] modals use modal-system.js architecture (fixed header/footer, scrollable body)
+- [ ] no duplicate Back buttons; error cards own the only Back/Try Again
+- [ ] no school-facing Student IDs in UI, exports, or placeholders
+- [ ] search inputs follow ngis-search design with clear button
+- [ ] user-facing text follows ngis-copy.js terminology dictionary
+- [ ] roster rows show only the eye icon
+- [ ] no hardcoded user names — identity comes from /api/auth/me
+- [ ] reduced-motion respected; no console errors; no horizontal overflow at 320–1920px
