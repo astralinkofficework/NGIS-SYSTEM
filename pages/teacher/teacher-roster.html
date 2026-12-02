@@ -479,7 +479,7 @@ try {
 
       <!-- Active Standing -->
       <div class="tp-kpi-card">
-        <span class="tp-kpi-label">Academic Standing</span>
+        <span class="tp-kpi-label">Student Status</span>
         <div class="tp-kpi-mid">
           <div class="tp-kpi-num-wrap">
             <span class="tp-kpi-value" id="kpiActiveStudents">27</span>
@@ -633,9 +633,9 @@ try {
 
               <th class="py-3 px-space-md font-medium">Student Name</th>
 
-              <th class="py-3 px-space-md font-medium">Cohort</th>
+              <th class="py-3 px-space-md font-medium">Class</th>
 
-              <th class="py-3 px-space-md font-medium">Institutional Email</th>
+              <th class="py-3 px-space-md font-medium">Email</th>
 
               <th class="py-3 px-space-md font-medium">GPA</th>
 
@@ -717,7 +717,7 @@ try {
 
           <div>
 
-            <span class="text-xs text-outline block">Enrolled Cohort</span>
+            <span class="text-xs text-outline block">Class</span>
 
             <span id="modalStudentCohort" class="font-medium text-on-surface">Grade 10-A</span>
 
@@ -957,7 +957,7 @@ try {
             <div class="p-12 text-center bg-rose-50 border border-rose-200 rounded-2xl my-6">
               <span class="material-symbols-outlined text-4xl mb-2 text-rose-500">lock</span>
               <h3 class="text-base font-medium text-rose-800">403 Forbidden — Access Restricted</h3>
-              <p class="text-xs text-rose-600 mt-1 max-w-md mx-auto">You are not assigned to teach this class section. Faculty members are only permitted to view academic records and rosters for classes they are assigned to teach.</p>
+              <p class="text-xs text-rose-600 mt-1 max-w-md mx-auto">You are not assigned to teach this class section. Teachers can only view academic records and rosters for the classes they are assigned to teach.</p>
               <a href="teacher.html" class="inline-flex items-center gap-1.5 mt-4 px-4 py-2 bg-white border border-rose-200 text-rose-700 text-xs font-medium rounded-lg transition">
                 <span class="material-symbols-outlined text-sm">arrow_back</span>
                 <span>Return to My Classes</span>
@@ -1309,14 +1309,8 @@ try {
 
           <td class="py-3.5 px-space-lg text-right table-actions">
             <div class="action-group">
-              <button type="button" onclick="openStudentModal('${s.id}')" class="action-icon-btn" aria-label="View Student Profile">
+              <button type="button" onclick="openStudentModal('${s.id}')" class="action-icon-btn" aria-label="View student">
                 <span data-ngis-icon="view"></span>
-              </button>
-              <button type="button" onclick="location.href='teacher-gradebook.html?studentId=${s.id}'" class="action-icon-btn" aria-label="Gradebook">
-                <span data-ngis-icon="grades"></span>
-              </button>
-              <button type="button" onclick="location.href='teacher-notifications.html?recipient=${encodeURIComponent(s.name)}'" class="action-icon-btn" aria-label="Direct Message">
-                <span data-ngis-icon="mail"></span>
               </button>
             </div>
           </td>
@@ -1482,7 +1476,7 @@ try {
 
       : (filteredStudents.length > 0 ? filteredStudents : allStudents);
 
-    const headers = ['Full Name', 'Cohort', 'Institutional Email', 'Cumulative GPA', 'Standing Status'];
+    const headers = ['Full Name', 'Class', 'Email', 'Cumulative GPA', 'Status'];
 
     const rows = exportList.map(s => [
 
@@ -1508,7 +1502,7 @@ try {
 
     link.setAttribute('href', encodedUri);
 
-    link.setAttribute('download', `ngis_roster_${document.getElementById('rosterClassFilter').value || 'cohort'}_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute('download', `ngis_roster_${document.getElementById('rosterClassFilter').value || 'class'}_${new Date().toISOString().slice(0, 10)}.csv`);
 
     document.body.appendChild(link);
 
@@ -1536,7 +1530,7 @@ try {
 
     const modal = document.getElementById('studentDetailModal');
 
-    const meta = STUDENT_META[student.id] || { tag: 'Student Enrollee', initials: getInitials(student.name) };
+    const meta = STUDENT_META[student.id] || { tag: 'Student', initials: getInitials(student.name) };
 
 
 
