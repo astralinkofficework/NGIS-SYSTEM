@@ -879,6 +879,65 @@
     box.classList.toggle("is-urgent", isUrgent);
   }
 
+  /* ── Context state machine (loading → ready | error) ──────────────────
+     The popup must NEVER sit in the static "Identifying…" placeholder:
+     it shows a compact spinner while retrieving the authenticated faculty
+     member and their assigned Principal, swaps to real names immediately
+     after completion, and offers an actionable Retry on failure. Submission
+     stays disabled until the recipient is verified. */
+  function renderContextPending() {
+    var banner = document.getElementById("incCreateContextSummary");
+    if (!banner) return;
+    banner.classList.remove("is-error");
+    banner.innerHTML =
+      '<span class="ngis-modal-context__spinner" aria-hidden="true"></span>' +
+      "<span>Verifying your faculty account and assigned Principal…</span>";
+    setCreateSubmitEnabled(false);
+  }
+
+  function renderContextError(err) {
+    var banner = document.getElementById("incCreateContextSummary");
+    if (!banner) return;
+    banner.classList.add("is-error");
+    banner.innerHTML =
+      '<span data-ngis-icon="warning" data-icon-size="15" aria-hidden="true"></span>' +
+      "<span>Could not verify the report recipient" +
+      (err && err.message ? " (" + esc(err.message) + ")" : "") +
+      ".</span>" +
+      '<button type="button" class="ngis-modal-context__retry" id="incContextRetryBtn">Retry</button>';
+    var retry = document.getElementById("incContextRetryBtn");
+    if (retry) retry.onclick = function () { ensureCreateContext(true); };
+    if (window.hydrateIcons) window.hydrateIcons(banner);
+    setCreateSubmitEnabled(false);
+  }
+
+  function setCreateSubmitEnabled(enabled) {
+    var btn = document.getElementById("incCreateSubmitBtn");
+    if (!btn) return;
+    btn.disabled = !enabled || Boolean(state.busyAction);
+    if (!enabled) btn.setAttribute("data-reason", "recipient-unverified");
+    else btn.removeAttribute("data-reason");
+  }
+
+  function renderContextReady() {
+    updateRoutingBanner();
+    setCreateSubmitEnabled(true);
+  }
+
+  async function ensureCreateContext(force) {
+    if (state.context && !force) { renderContextReady(); return; }
+    renderContextPending();
+    try {
+      var res = await api("/api/incidents/context");
+      state.context = res.data;
+      populateCreateModalOptions(state.context);
+      renderContextReady();
+    } catch (err) {
+      state.context = null;
+      renderContextError(err);
+    }
+  }
+
   function updateRoutingBanner() {
     var banner = document.getElementById("incCreateContextSummary");
     if (!banner || !state.context) return;
@@ -932,28 +991,55 @@
     }
 
     renderStagedFiles();
-    updateRoutingBanner();
     updateSafetyBanner();
 
     overlay.classList.add("is-open");
+
+    // Shared modal foundation: scroll lock + focus trap + Escape + restore,
+    // page keeps its own animation classes. No auto-focus on touch devices
+    // (never pop the keyboard over a form that was just opened).
+    if (window.NGIS_MODAL && typeof window.NGIS_MODAL.adopt === "function") {
+      state.modalAdapter = window.NGIS_MODAL.adopt(overlay, {
+        box: overlay.querySelector(".inc-modal-card"),
+        autoFocus: false,
+        onEscape: closeCreateModal
+      });
+    }
+
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
         overlay.classList.add("is-visible");
-        titleEl.focus();
+        var finePointer = !window.matchMedia ||
+          !window.matchMedia("(pointer: coarse)").matches;
+        if (finePointer) titleEl.focus();
       });
     });
+
+    ensureCreateContext();
   }
 
   function closeCreateModal() {
     var overlay = document.getElementById("incCreateModal");
     if (!overlay) return;
+    if (state.modalAdapter) {
+      state.modalAdapter.release();
+      state.modalAdapter = null;
+    }
     overlay.classList.remove("is-visible");
-    setTimeout(function () { overlay.classList.remove("is-open"); }, 220);
+    setTimeout(function () { overlay.classList.remove("is-open"); }, 200);
   }
 
   async function submitCreateReport() {
     if (state.busyAction) return;
     clearCreateError();
+
+    // Recipient must be verified before anything can be submitted —
+    // never route a confidential report on an unverified match.
+    if (!state.context) {
+      showCreateError("The report recipient is still being verified. Please wait a moment or use Retry.");
+      ensureCreateContext();
+      return;
+    }
 
     var title = (document.getElementById("incFieldTitle").value || "").trim();
     var category = document.getElementById("incFieldCategory").value;

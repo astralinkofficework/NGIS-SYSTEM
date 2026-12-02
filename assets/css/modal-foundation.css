@@ -1,0 +1,398 @@
+/* ============================================================================
+   NGIS GLOBAL MODAL FOUNDATION (v1.0) — PERMANENT SHARED ARCHITECTURE
+   ============================================================================
+   One centralized standard for EVERY popup, modal, dialog and form overlay
+   across all portals. Page-specific CSS may theme colors, but structure,
+   scroll behaviour, safe areas, control heights and animations come from here.
+
+   Standard modal anatomy (required):
+     .ngis-modal-panel
+     ├── .ngis-modal-panel__head   → white bg, title + outline icon + close,
+     │                               thin divider, compact typography
+     ├── .ngis-modal-panel__body   → the ONLY scrollable region
+     │                               (overscroll-behavior: contain)
+     └── .ngis-modal-panel__foot   → Cancel/Submit, 44–48px buttons,
+                                     bottom safe-area aware
+
+   Behavioural contract (enforced with modal-system.js):
+   • Desktop  (>640px): centered, max-width 620px, fade+scale 200ms.
+   • Mobile   (≤640px): long form dialogs become full-screen sheets with a
+     250ms slide-up; small confirmations stay compact + centered.
+   • Backdrop: rgba dim + blur covering the WHOLE viewport (topbar and bottom
+     navigation are below the overlay z-index — always hidden).
+   • Scroll: background locked (html/body overflow hidden), chaining prevented,
+     only the body scrolls; position restored on close by modal-system.js.
+   • Inputs: 44px height, 16px typography on mobile (prevents iOS input zoom).
+   • Footer respects env(safe-area-inset-bottom) for iOS PWA.
+   • Reduced motion: transitions collapse to near-instant.
+   ========================================================================== */
+
+:root {
+  --ngis-mfp-z: 950;               /* above topbar (50) and bottom nav (90) */
+  --ngis-mfp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ngis-mfp-dur-open: 200ms;
+  --ngis-mfp-dur-open-mobile: 250ms;
+  --ngis-mfp-dur-close: 200ms;
+  --ngis-mfp-control-h: 44px;
+}
+
+/* ── 1. Backdrop ─────────────────────────────────────────────────────────── */
+.ngis-modal-backdrop-root {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ngis-mfp-z);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+/* Legacy family aliases — page overlays adopt foundation behaviour simply by
+   carrying these class names alongside their existing ones. */
+.ngis-modal-backdrop-root > .ngis-modal-panel,
+.ngis-modal-backdrop-root > .modal,
+.ngis-modal-backdrop-root > .inc-modal-card {
+  position: relative;
+}
+
+.ngis-modal-scrim,
+.ngis-modal-backdrop-root .ngis-modal-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 26, 20, 0.44);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity var(--ngis-mfp-dur-close) ease;
+}
+
+.ngis-modal-backdrop-root.is-visible > .ngis-modal-scrim,
+.ngis-modal-backdrop-root.ngis-modal-active > .ngis-modal-scrim {
+  opacity: 1;
+}
+
+/* ── 2. Panel skeleton ───────────────────────────────────────────────────── */
+.ngis-modal-panel {
+  position: relative;
+  width: 100%;
+  max-width: 620px;
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #FFFFFF;
+  border: 1px solid #E1E9E3;
+  border-radius: 14px;
+  box-shadow: 0 24px 64px -24px rgba(15, 26, 20, 0.35);
+  opacity: 0;
+  transform: scale(0.97) translateY(8px);
+  transition:
+    opacity var(--ngis-mfp-dur-close) ease,
+    transform var(--ngis-mfp-dur-open) var(--ngis-mfp-ease);
+}
+
+.ngis-modal-backdrop-root.is-visible .ngis-modal-panel,
+.ngis-modal-backdrop-root.ngis-modal-active .ngis-modal-panel {
+  opacity: 1;
+  transform: none;
+}
+
+.ngis-modal-backdrop-root.ngis-modal-exit .ngis-modal-panel {
+  opacity: 0;
+  transform: scale(0.97) translateY(8px);
+}
+
+/* ── 3. Header — white, compact, thin divider ────────────────────────────── */
+.ngis-modal-panel__head,
+.ngis-modal-panel-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 16px;
+  background: #FFFFFF;              /* NEVER tinted/dark — blends with topbar */
+  border-bottom: 1px solid #E1E9E3; /* thin divider */
+}
+
+.ngis-modal-panel__title,
+.ngis-modal-panel-title {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 500;
+  color: #1E2923;
+}
+
+.ngis-modal-panel__sub {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #64746A;
+  margin-top: 1px;
+}
+
+.ngis-modal-panel__close {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #3D5245;
+  cursor: pointer;
+}
+
+.ngis-modal-panel__close:hover { background: #F1F6F2; }
+.ngis-modal-panel__close:focus-visible {
+  outline: 2px solid #176B45;
+  outline-offset: 1px;
+}
+
+/* ── 4. Body — the only scrollable region ────────────────────────────────── */
+.ngis-modal-panel__body,
+.ngis-modal-panel-body {
+  flex: 1 1 auto;
+  min-height: 0;                    /* enables inner scroll in flex column */
+  overflow-y: auto;
+  overscroll-behavior: contain;     /* no scroll chaining to the page */
+  -webkit-overflow-scrolling: touch;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+/* ── 5. Footer — actions, safe-area aware, never overlaps content ────────── */
+.ngis-modal-panel__foot,
+.ngis-modal-panel-foot {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  background: #FFFFFF;
+  border-top: 1px solid #E1E9E3;
+}
+
+.ngis-modal-panel__foot > button,
+.ngis-modal-panel-foot > button,
+.ngis-modal-panel .inc-btn-primary,
+.ngis-modal-panel .inc-btn-secondary {
+  min-height: 46px;
+  border-radius: 10px;
+}
+
+/* ── 6. Form controls — uniform heights, no iOS zoom ─────────────────────── */
+.ngis-modal-panel input[type="text"],
+.ngis-modal-panel input[type="email"],
+.ngis-modal-panel input[type="tel"],
+.ngis-modal-panel input[type="number"],
+.ngis-modal-panel input[type="date"],
+.ngis-modal-panel input[type="time"],
+.ngis-modal-panel input[type="datetime-local"],
+.ngis-modal-panel select,
+.ngis-modal-panel textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--ngis-mfp-control-h);
+  font-family: inherit;
+  font-size: 16px;                  /* ≥16px prevents iOS Safari auto-zoom */
+  line-height: 1.4;
+  color: #1E2923;
+  background: #FFFFFF;
+  border: 1px solid #CBD5CE;
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+
+.ngis-modal-panel textarea { min-height: 96px; resize: vertical; }
+
+.ngis-modal-panel select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%233D5245' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 34px;
+}
+
+.ngis-modal-panel label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: #29352E;
+  margin-bottom: 5px;
+}
+
+/* Exception to the global 14px input typography lock (design-system.css):
+   inside ANY modal overlay inputs stay ≥16px so iOS Safari can never
+   auto-zoom a form. Higher specificity + !important beats the master rule. */
+html body .ngis-modal-backdrop-root input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),
+html body .ngis-modal-backdrop-root select,
+html body .ngis-modal-backdrop-root textarea,
+html body .inc-modal-overlay input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),
+html body .inc-modal-overlay select,
+html body .inc-modal-overlay textarea,
+html body .modal-overlay input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),
+html body .modal-overlay select,
+html body .modal-overlay textarea {
+  font-size: 16px !important;
+  font-family: var(--font-body, var(--font-primary)) !important;
+}
+
+/* Accessible keyboard focus — visible but no decorative glow */
+.ngis-modal-panel input:focus-visible,
+.ngis-modal-panel select:focus-visible,
+.ngis-modal-panel textarea:focus-visible {
+  outline: 2px solid #176B45;
+  outline-offset: 0;
+  border-color: #176B45;
+}
+
+/* Dropdowns can never escape the panel */
+.ngis-modal-panel select { max-width: 100%; }
+
+/* ── 7. Shared loading / error / retry states ────────────────────────────── */
+.ngis-modal-context {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  border: 1px solid #E1E9E3;
+  border-radius: 10px;
+  background: #F7F9F7;
+  font-size: 12px;
+  color: #29352E;
+}
+
+.ngis-modal-context.is-error {
+  border-color: #F2C4C4;
+  background: #FDF6F6;
+  color: #7A2E2E;
+}
+
+.ngis-modal-context__spinner {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #CBD5CE;
+  border-top-color: #176B45;
+  border-radius: 50%;
+  animation: ngis-mfp-spin 800ms linear infinite;
+}
+
+@keyframes ngis-mfp-spin { to { transform: rotate(360deg); } }
+
+.ngis-modal-context__retry {
+  flex: 0 0 auto;
+  margin-left: auto;
+  border: 1px solid #176B45;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #176B45;
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 5px 12px;
+  min-height: 30px;
+  cursor: pointer;
+}
+
+.ngis-modal-context__retry:focus-visible {
+  outline: 2px solid #176B45;
+  outline-offset: 1px;
+}
+
+/* ── 8. Mobile: full-screen form sheets ──────────────────────────────────── */
+@media (max-width: 640px) {
+  .ngis-modal-backdrop-root { padding: 0; }
+
+  .ngis-modal-panel.ngis-modal-panel--form {
+    max-width: none;
+    max-height: none;
+    width: 100%;
+    height: 100dvh;
+    height: 100dvh;
+    border-radius: 0;
+    border: none;
+    transform: translateY(24px);
+    transition:
+      opacity var(--ngis-mfp-dur-close) ease,
+      transform var(--ngis-mfp-dur-open-mobile) var(--ngis-mfp-ease);
+  }
+
+  .ngis-modal-backdrop-root.ngis-modal-exit .ngis-modal-panel.ngis-modal-panel--form {
+    transform: translateY(24px);
+  }
+
+  .ngis-modal-panel__body,
+  .ngis-modal-panel-body {
+    padding: 16px;                  /* consistent 16px mobile padding */
+  }
+}
+
+/* Compact confirmations stay compact on mobile (opt-in class) */
+@media (max-width: 640px) {
+  .ngis-modal-panel.ngis-modal-panel--compact {
+    width: auto;
+    height: auto;
+    max-height: calc(100dvh - 48px);
+    margin: 0 16px;
+    border-radius: 14px;
+    transform: scale(0.97) translateY(8px);
+  }
+}
+
+/* ── 9. Reduced motion ───────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .ngis-modal-panel,
+  .ngis-modal-panel--form,
+  .ngis-modal-scrim,
+  .ngis-modal-backdrop-root .ngis-modal-scrim {
+    transition-duration: 1ms !important;
+  }
+  .ngis-modal-context__spinner { animation-duration: 1600ms; }
+}
+
+/* ── 10. Incident workspace adoption (shared component theming only) ─────── */
+/* The incident Create popup keeps its class names but inherits the
+   foundation contract: white header + divider, safe-area footer. */
+.inc-modal-overlay .inc-modal-card .inc-modal-head {
+  background: #FFFFFF;              /* was tinted #E8F3ED — now standard white */
+  border-bottom: 1px solid #E1E9E3;
+}
+
+.inc-modal-overlay .inc-modal-card .inc-modal-foot {
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+.inc-modal-overlay .inc-modal-card .inc-field input[type="text"],
+.inc-modal-overlay .inc-modal-card .inc-field input[type="datetime-local"],
+.inc-modal-overlay .inc-modal-card .inc-field select,
+.inc-modal-overlay .inc-modal-card .inc-field textarea {
+  font-size: 16px;
+  min-height: var(--ngis-mfp-control-h);
+}
+
+/* ui-cleanup §10.5 catches .inc-modal-card via [class*="modal-card"] and
+   clamps it with !important (max-height 88vh, border-radius 14px). Restore
+   the foundation contract for the incident family: desktop keeps the full
+   viewport cap, mobile becomes a true full-screen sheet. */
+.inc-modal-overlay .inc-modal-card {
+  max-height: calc(100dvh - 32px) !important;
+  width: 100% !important;
+}
+
+@media (max-width: 640px) {
+  .inc-modal-overlay .inc-modal-card {
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    height: 100dvh !important;
+    border-radius: 0 !important;
+    border: none !important;
+  }
+}

@@ -176,6 +176,14 @@
         _intLink.href = _root + "assets/css/interactions.css?v=3.0";
         document.head.appendChild(_intLink);
       }
+      /* Global Modal Foundation — shared responsive popup/form standard */
+      if (!document.querySelector('link[href*="modal-foundation.css"]')) {
+        const _mfLink = document.createElement("link");
+        _mfLink.rel = "stylesheet";
+        _mfLink.setAttribute("data-ngis-shell", "");
+        _mfLink.href = _root + "assets/css/modal-foundation.css?v=1.0";
+        document.head.appendChild(_mfLink);
+      }
       if (!window.NGIS_MOTION && !document.querySelector('script[src*="motion.js"]')) {
         const _motionScript = document.createElement("script");
         _motionScript.src = _root + "assets/js/motion.js?v=3.0";
@@ -4844,9 +4852,9 @@
     modalScript.src = (function() {
       var currentScript = document.currentScript;
       if (currentScript && currentScript.src) {
-        return currentScript.src.replace(/layout\.js.*$/, 'modal-system.js');
+        return currentScript.src.replace(/layout\.js.*$/, 'modal-system.js?v=2.0');
       }
-      return '../../assets/js/modal-system.js';
+      return '../../assets/js/modal-system.js?v=2.0';
     })();
     modalScript.defer = true;
     document.head.appendChild(modalScript);

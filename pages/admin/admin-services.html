@@ -1279,8 +1279,7 @@
           var matchQuery = !q ||
             String(r.id || '').toLowerCase().indexOf(q) !== -1 ||
             String(r.studentName || '').toLowerCase().indexOf(q) !== -1 ||
-            String(r.title || '').toLowerCase().indexOf(q) !== -1 ||
-            String(r.studentId || '').toLowerCase().indexOf(q) !== -1;
+            String(r.title || '').toLowerCase().indexOf(q) !== -1;
           var matchStatus = state.status === 'all' || r.status === state.status;
           var matchCampus = state.campus === 'all' || String(r.campus || '').toLowerCase() === state.campus.toLowerCase();
           var matchPriority = state.priority === 'all' || String(r.priority || '').toLowerCase() === state.priority.toLowerCase();
@@ -1407,7 +1406,7 @@
                 '</div>' +
                 '<div>' +
                   '<p class="font-medium text-slate-900 text-xs">' + esc(r.studentName || '—') + '</p>' +
-                  '<p class="text-[11px] text-slate-500 font-normal">' + esc(titleCase(r.role || 'Student')) + (r.studentId ? ' · ' + esc(r.studentId) : '') + '</p>' +
+                  '<p class="text-[11px] text-slate-500 font-normal">' + esc(titleCase(r.role || 'Student')) + '</p>' +
                 '</div>' +
               '</div>' +
             '</td>' +
@@ -1782,7 +1781,7 @@
       // Create new ticket submission
       function createTicket() {
         var f = document.getElementById('svCreateForm');
-        var req = ['requesterId', 'requesterName', 'category', 'type', 'title', 'campus'];
+        var req = ['requesterName', 'category', 'type', 'title', 'campus'];
         for (var i = 0; i < req.length; i++) {
           var el = f.elements[req[i]];
           if (!el || !String(el.value || '').trim()) {
@@ -1792,9 +1791,9 @@
           }
         }
         var payload = {
-          studentId: f.elements['requesterId'].value.trim(),
+          studentId: '',  // internal join key resolved server-side; never school-facing
           studentName: f.elements['requesterName'].value.trim(),
-          role: String(f.elements['requesterId'].value.trim()).startsWith('TCH') ? 'teacher' : 'student',
+          role: 'student',
           category: f.elements['category'].value,
           type: f.elements['type'].value.trim(),
           title: f.elements['title'].value.trim(),
@@ -1909,14 +1908,13 @@
       // Export CSV
       exportBtn.addEventListener('click', function() {
         var rows = filterAndSortData();
-        var headers = ['Ticket ID', 'Title', 'Requester', 'Requester ID', 'Role', 'Category', 'Campus', 'Priority', 'Status', 'Submitted'];
+        var headers = ['Ticket ID', 'Title', 'Requester', 'Role', 'Category', 'Campus', 'Priority', 'Status', 'Submitted'];
         var csvLines = [headers.join(',')];
         rows.forEach(function(r) {
           csvLines.push([
             r.id,
             r.title,
             r.studentName,
-            r.studentId,
             r.role,
             r.category,
             r.campus,

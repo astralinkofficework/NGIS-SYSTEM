@@ -151,7 +151,12 @@
       }
 
       backdropEl.classList.add("ngis-modal-backdrop-root");
-      var modalBox = backdropEl.querySelector('.smx-modal, .rp-modal, .ngis-modal, .ngis-modal-box, .id-modal-container, .modal, [role="dialog"]');
+      if (backdropEl.hidden) {
+        options._wasHidden = true;
+        backdropEl.hidden = false;
+      }
+      var modalBox = options.box ||
+        backdropEl.querySelector('.ngis-modal-panel, .smx-modal, .rp-modal, .ngis-modal, .ngis-modal-box, .id-modal-container, .modal, .inc-modal-card, [role="dialog"]:not(.ngis-modal-backdrop-root)');
       if (modalBox) {
         modalBox.classList.add("ngis-modal-box-root");
         snapshotForm(modalBox);
@@ -177,16 +182,19 @@
         });
       }
 
-      // Focus first interactive element or close button
+      // Focus policy: NEVER auto-focus inputs on touch/mobile devices —
+      // it needlessly pops the on-screen keyboard over the just-opened form.
       if (modalBox) {
+        var isTouch = window.matchMedia &&
+          window.matchMedia("(pointer: coarse)").matches;
         var focusables = getFocusableElements(modalBox);
         var firstInput = modalBox.querySelector('input:not([type="hidden"]), select, textarea');
-        if (firstInput && !options.noAutoFocus) {
+        if (options.autoFocus === false) {
+          // explicit opt-out: focus nothing (caller manages focus)
+        } else if (firstInput && !options.noAutoFocus && !isTouch) {
           firstInput.focus();
-        } else if (focusables.length) {
+        } else if (focusables.length && !isTouch) {
           focusables[0].focus();
-        } else {
-          modalBox.focus();
         }
       }
     },
@@ -241,14 +249,23 @@
       backdropEl.classList.add("ngis-modal-exit");
 
       var cleanup = function () {
-        if (backdropEl && backdropEl.parentNode) {
+        if (backdropEl && backdropEl.parentNode && !(entry && entry.options && entry.options.persist)) {
           backdropEl.parentNode.removeChild(backdropEl);
+        } else if (entry && entry.options && entry.options.persist) {
+          // Declarative static modals stay in the DOM — caller hides them
+          backdropEl.classList.remove("ngis-modal-backdrop-root");
+          backdropEl.classList.remove("ngis-modal-exit");
+          backdropEl.classList.remove("ngis-modal-active");
+          if (entry.options._wasHidden) backdropEl.hidden = true;
+          if (typeof entry.options.onPersistClosed === "function") {
+            entry.options.onPersistClosed(backdropEl);
+          }
         }
         unlockScroll();
 
         // Restore focus
         if (lastActiveElement && typeof lastActiveElement.focus === "function") {
-          try { lastActiveElement.focus(); } catch (err) {}
+          try { lastActiveElement.focus({ preventScroll: true }); } catch (err) { try { lastActiveElement.focus(); } catch (e2) {} }
         }
       };
 
@@ -261,12 +278,43 @@
       }
     },
 
-    /**
-     * Helper to check if any modal is currently open
-     */
-    isOpen: function () {
-      return activeModals.length > 0;
-    },
+  /**
+   * Helper to check if any modal is currently open
+   */
+  isOpen: function () {
+    return activeModals.length > 0;
+  },
+
+  /**
+   * adopt() — register a page-managed animated overlay with the shared
+   * system WITHOUT surrendering animation control. The page keeps its own
+   * open/close classes; NGIS_MODAL supplies scroll lock, focus trap,
+   * Escape handling and focus restoration.
+   * Returns an adapter; call adapter.release() when the overlay closes.
+   */
+  adopt: function (backdropEl, options) {
+    if (!backdropEl) return null;
+    options = options || {};
+    lastActiveElement = document.activeElement;
+    var modalBox = options.box ||
+      backdropEl.querySelector('.ngis-modal-panel, .smx-modal, .rp-modal, .ngis-modal, .ngis-modal-box, .id-modal-container, .modal, .inc-modal-card, [role="dialog"]:not(.ngis-modal-backdrop-root)');
+    if (modalBox) snapshotForm(modalBox);
+    lockScroll();
+    var entry = { backdrop: backdropEl, box: modalBox, options: options, adopted: true };
+    activeModals.push(entry);
+    return {
+      entry: entry,
+      release: function () {
+        var idx = activeModals.indexOf(entry);
+        if (idx !== -1) activeModals.splice(idx, 1);
+        unlockScroll();
+        if (lastActiveElement && typeof lastActiveElement.focus === "function") {
+          try { lastActiveElement.focus({ preventScroll: true }); } catch (err) { try { lastActiveElement.focus(); } catch (e2) {} }
+        }
+      },
+      box: modalBox
+    };
+  },
 
     /**
      * Top-most modal backdrop element
@@ -287,9 +335,62 @@
       // Don't close if disabled in options
       if (current.options && current.options.disableEsc) return;
       e.preventDefault();
-      NGISModalSystem.close(current.backdrop, false);
+      if (current.adopted) {
+        // Page-managed overlay: delegate to its own close routine
+        if (typeof current.options.onEscape === "function") {
+          current.options.onEscape(current.backdrop);
+        } else {
+          var closerBtn = (current.box || current.backdrop).querySelector("[data-modal-close]");
+          if (closerBtn) closerBtn.click();
+        }
+      } else {
+        NGISModalSystem.close(current.backdrop, false);
+      }
     }
   });
+
+  /* ── Global auto-discovery (declarative modals) ─────────────────────────
+     Every page can wire popups without custom JS:
+       <button data-modal-open="#id-of-overlay">…</button>
+       <div id="id-of-overlay" class="ngis-modal-backdrop-root" hidden>
+         … <button data-modal-close>…</button> …
+       </div>
+     Static overlays are adopted with persist:true (never removed from DOM),
+     scrolled-lock and focus-trap included. */
+  function bindDocument() {
+    if (bindDocument._done) return;
+    bindDocument._done = true;
+
+    document.addEventListener("click", function (e) {
+      var opener = e.target.closest ? e.target.closest("[data-modal-open]") : null;
+      if (opener) {
+        var sel = opener.getAttribute("data-modal-open");
+        var target = sel && document.querySelector(sel);
+        if (target) {
+          e.preventDefault();
+          NGISModalSystem.open(target, {
+            persist: true,
+            noAutoFocus: true,
+            confirmUnsaved: target.hasAttribute("data-modal-unsaved")
+          });
+          return;
+        }
+      }
+      var closer = e.target.closest ? e.target.closest("[data-modal-close]") : null;
+      if (closer) {
+        var overlay = closer.closest(".ngis-modal-backdrop-root");
+        if (overlay && NGISModalSystem.isOpen()) {
+          e.preventDefault();
+          NGISModalSystem.close(overlay);
+        }
+      }
+    });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindDocument);
+  } else {
+    bindDocument();
+  }
 
   window.NGIS_MODAL = NGISModalSystem;
 

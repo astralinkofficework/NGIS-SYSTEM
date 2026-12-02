@@ -741,7 +741,7 @@
           '<div class="smx-person">' +
             avatarHtml(r.name, r.photo, { interactive: true }) +
             '<div><div class="smx-person-name">' + esc(r.name) + '</div>' +
-            '<div class="smx-person-id smx-mono">' + esc(r.person_id) + '</div></div>' +
+            '<div class="smx-person-id smx-mono">' + esc((r.display_role || '').toLowerCase() === 'student' || /STD-\d|^SID-/.test(String(r.person_id || '')) ? (r.assignment || r.campus || 'Student') : r.person_id) + '</div></div>' +
           '</div>' +
         '</td>';
 
@@ -1262,7 +1262,7 @@
               avatarHtml(p.name, p.photo, { size: 'lg' }) +
               '<div class="smx-profile-banner-meta">' +
                 '<div class="smx-profile-banner-name">' + esc(p.name) + '</div>' +
-                '<div class="smx-profile-banner-sub"><span class="smx-mono">' + esc(p.person_id) + '</span><span>·</span>' +
+                '<div class="smx-profile-banner-sub"><span class="smx-mono">' + esc((p.display_role || '').toLowerCase() === 'student' || /STD-\d|^SID-/.test(String(p.person_id || '')) ? (p.assignment || p.campus || 'Student') : p.person_id) + '</span><span>·</span>' +
                   statusIndicatorHtml(a && a.id ? a.status : 'none') + '</div>' +
               '</div>' +
             '</div>' +
