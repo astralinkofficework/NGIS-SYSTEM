@@ -561,7 +561,7 @@
       if (!full) return;
       var clean = full.replace(/^(Mr\.|Mrs\.|Ms\.|Dr\.|Prof\.|Coach)\s+/i, '').trim();
       var first = clean.split(' ')[0] || clean;
-      document.querySelectorAll('.htb-chip-name, .htb-dd-name').forEach(function (el) { el.textContent = full; });
+      document.querySelectorAll('.htb-chip-name, .htb-dd-name, [data-user="name"]').forEach(function (el) { el.textContent = full; });
       if (user.avatar) {
         document.querySelectorAll('.htb-chip-avatar, .htb-dd-avatar').forEach(function (img) {
           if (img.getAttribute('src') !== user.avatar) img.setAttribute('src', user.avatar);
