@@ -371,7 +371,16 @@
     'receipt': 'documents', 'receipt-long': 'documents', 'redo': 'refresh',
     'rocket-launch': 'send', 'rss-feed': 'megaphone', 'smart-display': 'video',
     'table-view': 'grid', 'touch-app': 'play', 'tree-structure': 'departments',
-    'unfold-more': 'chevronDown', 'wifi-off': 'wifiOff', 'zoom-out': 'zoomOut', 'zoomout': 'zoomOut'
+    'unfold-more': 'chevronDown', 'wifi-off': 'wifiOff', 'zoom-out': 'zoomOut', 'zoomout': 'zoomOut',
+    /* Dialog & legacy names that previously rendered EMPTY (root-cause fix:
+       these were used by ux-system presets, teacher-management, modal-system,
+       admin pages and global-search but never existed in the registry). */
+    'trash3': 'delete', 'trash2': 'delete', 'trash-alt': 'delete', 'trash': 'delete',
+    'send-check': 'send', 'send-check-circle': 'send', 'box-arrow-right': 'logout',
+    'shield-exclamation': 'shieldExclamation', 'person-x': 'user',
+    'exclamation-triangle': 'warning', 'exclamation-triangle-fill': 'warning',
+    'exclamation-octagon': 'alertOctagon', 'exclamation-circle': 'alertCircle',
+    'clipboard': 'notebook', 'clipboard2': 'notebook', 'alarm-clock': 'clock', 'alarmclock': 'clock'
   };
 
   function resolve(name) {
@@ -731,6 +740,11 @@
   window.NGIS = window.NGIS || {};
   window.NGIS.icon = svgMarkup;
   window.NGIS.hydrate = hydrate;
+  /* Canonical alias — 7+ shared modules (ux-system dialogs, pagination,
+     exam calendars, search, academic calendar) call NGIS.hydrateIcons.
+     It never existed, so every dynamically injected icon silently
+     failed to render. Keep BOTH names forever. */
+  window.NGIS.hydrateIcons = hydrate;
   window.NGIS.icons = PATHS;
   window.NGIS_ICONS = PATHS;
   window.ActionDropdown = api.ActionDropdown;

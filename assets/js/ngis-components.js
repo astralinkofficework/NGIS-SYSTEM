@@ -72,10 +72,18 @@
   /* ── Confirm dialog ── */
   function confirmDialog(options) {
     if (window.NGIS_UX && typeof window.NGIS_UX.confirm === "function") {
+      /* Map legacy `kind` to the semantic icon so the delegated NGIS_UX
+         dialog renders the right icon + tone (danger/warning/success/info). */
+      var kindIcon = options.kind === "danger" ? "delete"
+        : options.kind === "warning" ? "warning"
+        : options.kind === "success" ? "checkCircle"
+        : options.kind === "info" ? "info"
+        : undefined;
       return window.NGIS_UX.confirm({
         title: options.title,
         description: options.description || options.desc,
         consequence: options.consequence,
+        icon: options.icon !== undefined ? options.icon : kindIcon,
         confirmLabel: options.confirmLabel,
         cancelLabel: options.cancelLabel,
         isDestructive: options.kind === "danger" || Boolean(options.isDestructive),
@@ -95,8 +103,12 @@
     overlay.innerHTML =
       '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">' +
       '<div class="modal-body">' +
+      /* Real outlined SVG from the shared NGIS icon engine — never ligature
+         text ("warning"), which only renders when a Material font applies. */
       '<div class="confirm-icon" aria-hidden="true">' +
-      (kind === "danger" ? "delete" : kind === "warning" ? "warning" : kind === "success" ? "check_circle" : "info") +
+      '<span data-ngis-icon="' +
+      (kind === "danger" ? "delete" : kind === "warning" ? "warning" : kind === "success" ? "checkCircle" : "info") +
+      '" data-icon-size="24"></span>' +
       "</div>" +
       '<h3 class="confirm-title" id="confirmTitle">' + title + "</h3>" +
       (desc ? '<p class="confirm-desc">' + desc + "</p>" : "") +
@@ -109,6 +121,12 @@
       "</div>";
     doc.body.appendChild(overlay);
     overlay.classList.add("open");
+
+    // Hydrate the dialog icon (works whether or not ux-system is present)
+    var _ngisIcon = window.NGIS && (window.NGIS.hydrateIcons || window.NGIS.hydrate);
+    if (typeof _ngisIcon === "function") {
+      _ngisIcon.call(window.NGIS, overlay);
+    }
 
     return new Promise(function (resolve) {
       var cleanup = function () {

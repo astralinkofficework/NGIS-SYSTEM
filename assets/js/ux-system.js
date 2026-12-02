@@ -69,7 +69,26 @@
       var consequence = opts.consequence || "";
       var confirmLabel = opts.confirmLabel || (isDestructive ? "Delete Record" : "Confirm Action");
       var cancelLabel = opts.cancelLabel || "Cancel";
-      var icon = opts.icon || (isDestructive ? "trash3" : "question-circle");
+      var icon = opts.icon !== undefined ? opts.icon : (isDestructive ? "trash" : "info");
+      /* Names MUST exist in the NGIS icon registry (action-icons.js).
+         "trash3" / "question-circle" never did — svgMarkup() returned an
+         empty string and the badge rendered blank. */
+      /* Semantic tone: danger | warning | success | info | primary.
+         Inferred from the icon when not passed explicitly (opts.tone). */
+      var TONE_MAP = {
+        danger: { trash: 1, delete: 1, trash2: 1, alertOctagon: 1 },
+        warning: { warning: 1, alertTriangle: 1, alertCircle: 1, shieldExclamation: 1, "shield-exclamation": 1 },
+        success: { check: 1, checkCircle: 1, check_circle: 1, success: 1, circleCheck: 1, send: 1, "send-check": 1 },
+        info: { info: 1, infoCircle: 1, info_circle: 1, questionCircle: 1, question_circle: 1 }
+      };
+      var tone = opts.tone ||
+        (isDestructive ? "danger" : "primary");
+      if (!opts.tone && !isDestructive) {
+        Object.keys(TONE_MAP).some(function (t) {
+          if (TONE_MAP[t][icon]) { tone = t; return true; }
+          return false;
+        });
+      }
 
       // Check if current context is Student Portal
       var isStudentPortal = Boolean(
@@ -133,9 +152,13 @@
             // Header with functional close button
             '<div class="ngis-dialog-header">' +
               '<div class="ngis-dialog-title-group">' +
-                '<div class="ngis-dialog-icon-badge ' + (isDestructive ? 'is-danger' : 'is-primary') + '">' +
-                  '<span data-ngis-icon="' + esc(icon) + '" aria-hidden="true"></span>' +
-                '</div>' +
+                /* Icon badge only when an icon is required — no empty containers.
+                   tone: is-danger | is-warning | is-success | is-info | is-primary */
+                (icon && icon !== "none"
+                  ? '<div class="ngis-dialog-icon-badge is-' + esc(tone) + '">' +
+                      '<span data-ngis-icon="' + esc(icon) + '" aria-hidden="true"></span>' +
+                    '</div>'
+                  : '') +
                 '<div class="min-w-0 flex-1">' +
                   '<h2 id="ngisDialogTitle" class="ngis-dialog-title">' + esc(title) + '</h2>' +
                   (isRecoverable
@@ -175,9 +198,11 @@
       document.body.appendChild(backdrop);
       document.body.classList.add("ngis-modal-open");
 
-      // Hydrate official Bootstrap Icons
-      if (window.NGIS && typeof window.NGIS.hydrateIcons === "function") {
-        window.NGIS.hydrateIcons(backdrop);
+      // Hydrate official Bootstrap Icons (hydrateIcons is the canonical alias;
+      // fall back to hydrate for engines that predate it).
+      var _hydrate = window.NGIS && (window.NGIS.hydrateIcons || window.NGIS.hydrate);
+      if (typeof _hydrate === "function") {
+        _hydrate.call(window.NGIS, backdrop);
       }
 
       var card = backdrop.querySelector(".ngis-dialog-card");
@@ -754,9 +779,10 @@
 
       container.innerHTML = html;
 
-      // Hydrate icons
-      if (window.NGIS && typeof window.NGIS.hydrateIcons === "function") {
-        window.NGIS.hydrateIcons(container);
+      // Hydrate icons (canonical alias with legacy fallback)
+      var _hh = window.NGIS && (window.NGIS.hydrateIcons || window.NGIS.hydrate);
+      if (typeof _hh === "function") {
+        _hh.call(window.NGIS, container);
       }
 
       // Wire action clicks
