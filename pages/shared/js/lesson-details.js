@@ -79,6 +79,7 @@ function ldInit() {
     _ldLoadTimer = null;
     _ldShow(_ldEl('ldLoading'), 'none');
     _ldShow(_ldEl('ldContent'), 'flex');
+    if (window.NGISBackNav) NGISBackNav.mount();
     ldRender();
   }, 220);
 }
@@ -92,6 +93,7 @@ function ldShowError(title, text) {
   var t = _ldEl('ldErrorTitle'); if (t) t.textContent = title;
   var d = _ldEl('ldErrorText'); if (d) d.textContent = text;
   _ldShow(_ldEl('ldError'), 'flex');
+  if (window.NGISBackNav) NGISBackNav.mount();
   document.title = 'NGIS — Lesson unavailable';
 }
 
