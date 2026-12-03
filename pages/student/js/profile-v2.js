@@ -5,7 +5,14 @@
 (function () {
   'use strict';
 
-  var ACTIVE_STUDENT_ID = '2026-STD-0142';
+  function profileFetch(url, options) {
+    var token = window.NGISAuth && NGISAuth.getToken ? NGISAuth.getToken() : localStorage.getItem('ngis_token');
+    options = Object.assign({}, options || {});
+    options.headers = Object.assign({}, options.headers || {}, {Authorization: 'Bearer ' + (token || '')});
+    return window.fetch(url, options);
+  }
+
+  var ACTIVE_STUDENT_ID = '';
   var TABS = [
     { key: 'personal', tab: 'pf2TabPersonal', pane: 'pf2PanePersonal' },
     { key: 'activity', tab: 'pf2TabActivity', pane: 'pf2PaneActivity' }
@@ -85,7 +92,16 @@
     try { u = window.NGISAuth && NGISAuth.getUser && NGISAuth.getUser(); } catch (e) {}
 
     // Fetch live profile from backend
-    fetch('/api/student/profile?student_id=' + encodeURIComponent(ACTIVE_STUDENT_ID))
+    var token = window.NGISAuth && NGISAuth.getToken ? NGISAuth.getToken() : localStorage.getItem('ngis_token');
+    var authHeaders = {Authorization: 'Bearer ' + (token || '')};
+    profileFetch('/api/auth/me', {headers: authHeaders, cache: 'no-store'})
+      .then(function (r) { if (!r.ok) throw new Error('Sign in to view your profile.'); return r.json(); })
+      .then(function (res) {
+        var actor = res.data || {};
+        if (actor.role !== 'student' || !actor.id) throw new Error('A student session is required.');
+        ACTIVE_STUDENT_ID = actor.id;
+        return profileFetch('/api/student/profile?student_id=' + encodeURIComponent(ACTIVE_STUDENT_ID), {headers: authHeaders, cache: 'no-store'});
+      })
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (res && res.success && res.student) {
@@ -102,7 +118,7 @@
           if (s.id) {
             ACTIVE_STUDENT_ID = s.id;
             var idEl = document.getElementById('pf2StudentId');
-            if (idEl) idEl.textContent = s.id;
+            if (idEl) idEl.hidden = true;
           }
           if (s.email) {
             var mailEl = document.getElementById('pf2Mail');
@@ -177,7 +193,7 @@
       var btn = form.querySelector('button[type="submit"]');
       if (btn) btn.disabled = true;
 
-      fetch('/api/student/profile?student_id=' + encodeURIComponent(ACTIVE_STUDENT_ID), {
+      profileFetch('/api/student/profile?student_id=' + encodeURIComponent(ACTIVE_STUDENT_ID), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -435,7 +451,7 @@
 
         var dataUrl = outCanvas.toDataURL('image/png', 0.92);
 
-        fetch('/api/student/profile/avatar?student_id=' + encodeURIComponent(ACTIVE_STUDENT_ID), {
+        profileFetch('/api/student/profile/avatar?student_id=' + encodeURIComponent(ACTIVE_STUDENT_ID), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ avatarBase64: dataUrl })
@@ -475,7 +491,7 @@
 
         removeBtn.disabled = true;
 
-        fetch('/api/student/profile/avatar?student_id=' + encodeURIComponent(ACTIVE_STUDENT_ID), {
+        profileFetch('/api/student/profile/avatar?student_id=' + encodeURIComponent(ACTIVE_STUDENT_ID), {
           method: 'DELETE'
         })
           .then(function (r) { return r.json(); })
@@ -589,7 +605,7 @@
       timeline.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:12px;">Loading student activities...</div>';
     }
 
-    fetch(url)
+    profileFetch(url)
       .then(function (r) { return r.json(); })
       .then(function (res) {
         activityState.isLoading = false;

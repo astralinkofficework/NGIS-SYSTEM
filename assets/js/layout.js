@@ -66,17 +66,21 @@
      Root-cause replacement for per-page `document.body.style.overflow`
      toggles, which do not restore scroll position on iOS and do not
      prevent scroll chaining. ─────────────────────────────────── */
-  window.NGIS_MODAL_LOCK = {
+  var viewportScrollLock = {
     _saved: null,
     lock: function () {
       if (this._saved) return; /* already locked */
       var y = window.scrollY || 0;
       var x = window.scrollX || 0;
-      this._saved = { x: x, y: y };
       var b = document.body;
+      var styles = {};
+      ['position', 'top', 'left', 'right', 'width', 'overflow'].forEach(function (name) {
+        styles[name] = {value: b.style.getPropertyValue(name), priority: b.style.getPropertyPriority(name)};
+      });
+      this._saved = { x: x, y: y, styles: styles };
       b.style.position = "fixed";
       b.style.top = (-y) + "px";
-      b.style.left = x + "px";
+      b.style.left = (-x) + "px";
       b.style.right = "0px";
       b.style.width = "100%";
       b.style.overflow = "hidden";
@@ -88,12 +92,11 @@
       var s = this._saved;
       this._saved = null;
       var b = document.body;
-      b.style.position = "";
-      b.style.top = "";
-      b.style.left = "";
-      b.style.right = "";
-      b.style.width = "";
-      b.style.overflow = "";
+      Object.keys(s.styles).forEach(function (name) {
+        var prior = s.styles[name];
+        if (prior.value) b.style.setProperty(name, prior.value, prior.priority);
+        else b.style.removeProperty(name);
+      });
       b.classList.remove("ngis-modal-open");
       document.documentElement.classList.remove("ngis-modal-open");
       window.scrollTo(s.x, s.y);
@@ -103,7 +106,7 @@
        opened it or whether its close handler ran. Used on session
        restoration / bfcache navigation so overlays can never leak. */
     forceCleanup: function () {
-      this._saved = null;
+      if (this._saved) this.unlock();
       var b = document.body;
       var h = document.documentElement;
       b.style.position = "";
@@ -122,12 +125,177 @@
     }
   };
 
+  /* ── NGIS_SCROLL_LOCK — the ONE scroll-lock owner ──────────────────
+     Permanent standard (AGENTS.md "Scroll Lock Standard").
+     Every overlay (modal, dialog, drawer, full-screen panel, wizard) must
+     acquire/release through this manager instead of touching body styles or
+     lock classes directly. Guarantees:
+       • reference counting  — nested overlays cannot unlock each other;
+       • single technique    — delegated to NGIS_MODAL_LOCK (position:fixed),
+         so the page never jumps and the exact scroll position is restored;
+       • self-healing        — a watchdog releases the lock as soon as no
+         visible overlay remains, so a missed close handler can never leave
+         the application permanently frozen;
+       • navigation safety   — released on pagehide/pageshow/route change. */
+  window.NGIS_SCROLL_LOCK = {
+    _owners: new Set(),
+    _timer: null,
+    _applied: false,
+    _overlaySelector: "[role='dialog'], [aria-modal='true'], dialog[open], .ngis-modal-backdrop-root:not([hidden]), .modal.show, .scrim.show, #sidebar.open, .ngis-workspace-panel.panel-open, .drawer.open, .mobile-drawer.open",
+    acquire: function (owner) {
+      this._owners.add(owner || "overlay");
+      viewportScrollLock.lock();
+      this._applied = true;
+      document.documentElement.classList.add("ngis-scroll-locked");
+      this._startWatch();
+    },
+    release: function (owner) {
+      if (owner) this._owners.delete(owner); else this._owners.clear();
+      this._sync();
+    },
+    releaseAll: function () {
+      this._owners.clear();
+      this._sync();
+    },
+    isLocked: function () { return this._owners.size > 0; },
+    _sync: function () {
+      if (this._owners.size > 0) return;
+      document.documentElement.classList.remove("ngis-scroll-locked");
+      /* Restore the viewport only after its final owner has released it. */
+      if (this._applied) viewportScrollLock.unlock();
+      this._applied = false;
+      this._stopWatch();
+    },
+    _hasVisibleOverlay: function () {
+      var list = document.querySelectorAll(this._overlaySelector);
+      for (var i = 0; i < list.length; i++) {
+        var el = list[i];
+        if (!el.getClientRects().length) continue;
+        var s = getComputedStyle(el);
+        if (s.visibility === "hidden" || s.display === "none" || parseFloat(s.opacity) < 0.05) continue;
+        var r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) return true;
+      }
+      return false;
+    },
+    _startWatch: function () {
+      if (this._timer) return;
+      var self = this;
+      this._timer = setInterval(function () {
+        if (!self._owners.size) { self._stopWatch(); return; }
+        if (!self._hasVisibleOverlay()) {
+          /* Owner forgot to release — the overlay is gone, so is the lock. */
+          self._owners.clear();
+          self._sync();
+          document.body.classList.remove('tp-panel-open', 'sidebar-open', 'modal-open');
+        }
+      }, 500);
+    },
+    _stopWatch: function () {
+      if (this._timer) { clearInterval(this._timer); this._timer = null; }
+    }
+  };
+
+  // Legacy callers share ownership with current dialogs and sidebars. An old
+  // unlock() must never unfreeze a different overlay that is still open.
+  window.NGIS_MODAL_LOCK = {
+    get _saved() { return viewportScrollLock._saved; },
+    lock: function () { window.NGIS_SCROLL_LOCK.acquire('legacy-modal'); },
+    unlock: function () { window.NGIS_SCROLL_LOCK.release('legacy-modal'); },
+    forceCleanup: function () {
+      if (window.NGIS_SCROLL_LOCK._hasVisibleOverlay()) return;
+      var hadSavedPosition = !!viewportScrollLock._saved;
+      window.NGIS_SCROLL_LOCK.releaseAll();
+      if (!hadSavedPosition) viewportScrollLock.forceCleanup();
+      document.body.classList.remove('tp-panel-open');
+    }
+  };
+
+  /* Hard release on real navigation / PWA resume. */
+  window.addEventListener("pagehide", function () {
+    if (window.NGIS_SCROLL_LOCK) window.NGIS_SCROLL_LOCK.releaseAll();
+  });
+  window.addEventListener("pageshow", function () {
+    var sidebar = document.querySelector('#sidebar.open');
+    if (sidebar && window.innerWidth <= 1024 && sidebar.getClientRects().length &&
+        getComputedStyle(sidebar).visibility !== 'hidden') {
+      window.NGIS_SCROLL_LOCK.acquire('sidebar');
+    }
+    if (window.NGIS_SCROLL_LOCK && !window.NGIS_SCROLL_LOCK._hasVisibleOverlay()) {
+      window.NGIS_SCROLL_LOCK.releaseAll();
+    }
+  });
+
+  /* ── Mobile topbar guard (belt & braces) ──────────────────────────
+     AGENTS.md "Mobile Topbar Standard": the topbar and the top safe area are
+     always solid #FFFFFF with no blur/filter. CSS already enforces this with
+     !important; this runtime pass catches a late stylesheet or inline style
+     that still slips a backdrop-filter onto the mobile header. */
+  (function () {
+    function stripBlur() {
+      if (window.innerWidth > 1024) return;
+      var nodes = document.querySelectorAll("header, .ngis-mobile-header, .mobile-appbar, #mobileAppBar, .tp-mobile-header");
+      for (var i = 0; i < nodes.length; i++) {
+        var el = nodes[i];
+        var r = el.getBoundingClientRect();
+        if (r.top > 2 || r.height < 30 || r.width < window.innerWidth * 0.8) continue;
+        var cs = getComputedStyle(el);
+        if (cs.position !== "fixed" && cs.position !== "sticky") continue;
+        if (cs.backdropFilter && cs.backdropFilter !== "none") {
+          el.style.setProperty("backdrop-filter", "none", "important");
+          el.style.setProperty("-webkit-backdrop-filter", "none", "important");
+        }
+        if (cs.filter && cs.filter !== "none") el.style.setProperty("filter", "none", "important");
+        if (cs.backgroundColor !== "rgb(255, 255, 255)") {
+          el.style.setProperty("background-color", "#FFFFFF", "important");
+          el.style.setProperty("background-image", "none", "important");
+        }
+      }
+    }
+    var t = null;
+    function schedule() { clearTimeout(t); t = setTimeout(stripBlur, 120); }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", schedule);
+    else schedule();
+    window.addEventListener("resize", schedule);
+    window.addEventListener("orientationchange", schedule);
+    window.addEventListener("pageshow", schedule);
+  })();
+
+  /* ── Dock geometry publisher ──────────────────────────────────────
+     Measures the real floating dock and publishes it as CSS variables, so
+     FABs, action bars, toasts and body clearance all derive from the actual
+     navigation height (plus safe-area) instead of hardcoded numbers. */
+  (function () {
+    function publish() {
+      var dock = document.getElementById("ngisChipDock") || document.querySelector(".ngis-chip-dock");
+      var root = document.documentElement;
+      if (!dock) return;
+      var cs = getComputedStyle(dock);
+      var visible = cs.display !== "none" && cs.visibility !== "hidden" && parseFloat(cs.opacity) > 0.05;
+      var h = Math.round(dock.getBoundingClientRect().height) || 64;
+      if (!visible) return;
+      root.style.setProperty("--ngis-dock-height", h + "px");
+      root.style.setProperty("--ngis-dock-clearance",
+        "calc(" + h + "px + var(--ngis-dock-edge) + var(--ngis-dock-gap) + env(safe-area-inset-bottom, 0px))");
+      root.style.setProperty("--ngis-fab-bottom", "var(--ngis-dock-clearance)");
+    }
+    function boot() {
+      publish();
+      var dock = document.getElementById("ngisChipDock") || document.querySelector(".ngis-chip-dock");
+      if (dock && window.ResizeObserver) new ResizeObserver(publish).observe(dock);
+      window.addEventListener("resize", publish);
+      window.addEventListener("orientationchange", function () { setTimeout(publish, 250); });
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+    else boot();
+    setTimeout(boot, 800); /* dock is injected by this same script */
+  })();
+
+
   /* Session restoration / bfcache: guarantee a clean surface whenever the
      page is re-shown (back/forward navigation, PWA resume). */
   function hasVisibleOverlay() {
-    return Array.from(document.querySelectorAll("[role='dialog'], [aria-modal='true'], .scrim.show, #sidebar.open")).some(function (overlay) {
-      return overlay.getClientRects().length && getComputedStyle(overlay).visibility !== "hidden";
-    });
+      return window.NGIS_SCROLL_LOCK._hasVisibleOverlay();
   }
   window.addEventListener("pageshow", function (e) {
     if (e.persisted) {
@@ -227,7 +395,7 @@
         const _mfLink = document.createElement("link");
         _mfLink.rel = "stylesheet";
         _mfLink.setAttribute("data-ngis-shell", "");
-        _mfLink.href = _root + "assets/css/modal-foundation.css?v=1.1";
+        _mfLink.href = _root + "assets/css/modal-foundation.css?v=1.2";
         document.head.appendChild(_mfLink);
       }
       if (!window.NGIS_MOTION && !document.querySelector('script[src*="motion.js"]')) {
@@ -1007,7 +1175,7 @@
 
     teacher:    { name:"Dr. Sarah Jenkins", role:"Head of Senior Faculty", initials:"SJ" },
 
-    student:    { name:"Nrinphouneta Hok", role:"Student · Grade 11-A",    initials:"NH" },
+    student:    { name:"Nrinphouneta Hok", role:"Student",    initials:"NH" },
 
     principal:  { name:"Dr. Ly Bunheng",  role:"Campus Principal",        initials:"LB" },
 
@@ -1957,7 +2125,7 @@
 
             <span class="avatar-fallback">${esc(user.initials)}</span>
 
-            <span><span class="nm">${esc(user.name)}</span><br><span class="rl">${esc(user.role)}</span></span>
+            <span><span class="nm">${esc(user.name)}</span><br><span class="rl" ${document.body.dataset.role === 'student' ? 'data-ngis-student-classes="self" data-main-compact' : ''}>${document.body.dataset.role === 'student' ? 'Main class not assigned' : esc(user.role)}</span></span>
 
             <span data-ngis-icon="chevronDown" data-icon-size="14" style="color:var(--faint)" aria-hidden="true"></span>
 
@@ -1995,7 +2163,7 @@
 
       { id: "submissions", label: "Work", icon: "documents", href: "pages/teacher/teacher-submissions.html" },
 
-      { id: "calendar", label: "Schedule", icon: "timetable", href: "pages/teacher/teacher-schedule.html" },
+      { id: "calendar", label: "Schedule", icon: "timetable", href: "pages/teacher/teacher-timetable.html" },
 
       { id: "profile", label: "Account", icon: "user", href: "pages/teacher/teacher-profile.html" },
 
@@ -2007,9 +2175,9 @@
 
       { id: "users", label: "Users", icon: "users", href: "pages/admin/admin-users-students.html" },
 
-      { id: "courses", label: "Courses", icon: "book", href: "pages/admin/admin-courses.html" },
+      { id: "classes", label: "Classes", icon: "classes", href: "pages/admin/admin-classes.html" },
 
-      { id: "reports", label: "Reports", icon: "report", href: "pages/admin/admin-reports.html" },
+      { id: "grades", label: "Grades", icon: "grades", href: "pages/admin/admin-grades.html" },
 
       { id: "settings", label: "Settings", icon: "settings", href: "pages/admin/admin-settings.html" },
 
@@ -2063,15 +2231,24 @@
 
     const file = (path.split('/').pop() || '').toLowerCase();
 
+    /* Detail pages inherit the tab of the module they belong to — they must
+       never light up an unrelated tab (e.g. the account Profile tab) just
+       because their filename contains "profile". AGENTS.md
+       "Detail Page Navigation Inheritance". */
+    const DETAIL_PARENT_TAB = {
+      'teacher-student-profile.html': 'classes'
+    };
+    if (DETAIL_PARENT_TAB[file]) return DETAIL_PARENT_TAB[file];
+
     if (file === `${role}.html` || (active === 'dashboard' && file.indexOf(`${role}-`) === -1)) return 'home';
 
     
 
     if (file.indexOf('notification') !== -1 || file.indexOf('announcement') !== -1 || file.indexOf('log') !== -1 || active === 'notifications' || active === 'announcements' || active === 'alerts' || active === 'logs') return 'alerts';
 
-    if (file.indexOf('profile') !== -1 || file.indexOf('setting') !== -1 || active === 'profile' || active === 'settings' || active === 'preferences') {
+    if (file === `${role}-profile.html` || file.indexOf('setting') !== -1 || active === 'profile' || active === 'settings' || active === 'preferences') {
 
-      return (role === 'admin' || role === 'superadmin' || role === 'principal' || role === 'staff') ? 'settings' : 'profile';
+      return (role === 'admin' || role === 'superadmin' || role === 'staff') ? 'settings' : 'profile';
 
     }
 
@@ -2079,7 +2256,9 @@
 
       if (file === 'teacher.html' || active === 'dashboard') return 'home';
 
-      if (file.indexOf('class') !== -1 || active === 'classes') return 'classes';
+      if (file.indexOf('class') !== -1 || file.indexOf('roster') !== -1 || active === 'classes' || active === 'roster') return 'classes';
+
+      if (file.indexOf('timetable') !== -1 || file.indexOf('calendar') !== -1 || active === 'calendar' || active === 'timetable') return 'calendar';
 
       if (file.indexOf('submission') !== -1 || file.indexOf('assignment') !== -1 || active === 'submissions' || active === 'assignments') return 'submissions';
 
@@ -2092,6 +2271,10 @@
     }
 
     if (role === 'admin' || role === 'superadmin') {
+
+      if (role === 'admin' && (file.indexOf('class') !== -1 || active === 'classes')) return 'classes';
+
+      if (role === 'admin' && (file.indexOf('grade') !== -1 || active === 'grades')) return 'grades';
 
       if (file.indexOf('user') !== -1 || active === 'users' || active === 'admins' || active === 'teachers' || active === 'students' || active === 'parents') return 'users';
 
@@ -2116,6 +2299,8 @@
     if (role === 'principal') {
 
       if (file === 'principal.html' || active === 'dashboard') return 'home';
+
+      if (file.indexOf('class') !== -1 || active === 'classes') return 'classes';
 
       if (file.indexOf('approval') !== -1 || active === 'approvals' || active === 'requests') return 'approvals';
 
@@ -3816,6 +4001,8 @@
 
     const openNav = () => {
 
+      if (!isDrawerMode()) return;
+
       if (sidebar.classList.contains("collapsed")) {
 
         // Expand the rail too, so desktop layout/storage stay truthful.
@@ -3828,6 +4015,8 @@
       scrim.classList.add("show");
 
       document.body.classList.add("sidebar-open");
+
+      window.NGIS_SCROLL_LOCK.acquire('sidebar');
 
       const bNavEl = document.getElementById("mobBottomNav") || document.getElementById("bottomnav");
 
@@ -3848,6 +4037,8 @@
       scrim.classList.remove("show");
 
       document.body.classList.remove("sidebar-open");
+
+      window.NGIS_SCROLL_LOCK.release('sidebar');
 
       const bNavEl = document.getElementById("mobBottomNav") || document.getElementById("bottomnav");
 
@@ -3912,6 +4103,8 @@
     const drawerMQ = window.matchMedia("(max-width: 1024px)");
 
     const onBreakpointCross = () => {
+
+      window.NGIS_SCROLL_LOCK.release('sidebar');
 
       // Drop any drawer state first, then restore the desktop rail preference.
 
@@ -4247,6 +4440,9 @@
 
       document.body.classList.toggle("sidebar-open", isOpen);
 
+      if (isOpen && isDrawerMode()) window.NGIS_SCROLL_LOCK.acquire('sidebar');
+      else window.NGIS_SCROLL_LOCK.release('sidebar');
+
       // Keep the layout companions truthful if the rail class is changed externally.
 
       const isCollapsed = sidebar.classList.contains("collapsed");
@@ -4478,6 +4674,7 @@
     }
 
     const sharedComponents = [
+      "assets/js/student-classes.js",
       "assets/js/ngis-copy.js",
       "assets/js/error-messages.js",
       "assets/js/error-boundary.js",
@@ -4937,9 +5134,9 @@
     modalScript.src = (function() {
       var currentScript = document.currentScript;
       if (currentScript && currentScript.src) {
-        return currentScript.src.replace(/layout\.js.*$/, 'modal-system.js?v=2.0');
+        return currentScript.src.replace(/layout\.js.*$/, 'modal-system.js?v=2.2');
       }
-      return '../../assets/js/modal-system.js?v=2.0';
+      return '../../assets/js/modal-system.js?v=2.2';
     })();
     modalScript.defer = true;
     document.head.appendChild(modalScript);
@@ -5319,5 +5516,42 @@
     window.setTimeout(onLayoutReadyAndNav, 40);
   });
   window.setTimeout(onLayoutReadyAndNav, 500);
+
+  /* ── Cinematic detail-page transition (shared, one implementation) ──────
+     Exit: current content fades out and slides 16px left (200ms).
+     Enter: new content fades in from 16px right (280ms).
+     Old and new content never overlap: the router swaps <main> only after
+     the exit class has been applied, and the enter animation starts on
+     `ngis:page-ready` (fired immediately after the swap).
+     Respects prefers-reduced-motion. */
+  (function () {
+    var reduce = function () {
+      try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+    };
+    var mainOf = function (el) { return el || document.querySelector('.shell > .main, .main, main'); };
+
+    document.addEventListener('ngis:before-navigate', function () {
+      if (reduce()) return;
+      var main = mainOf();
+      if (main) main.classList.add('ngis-page-exit');
+    });
+
+    document.addEventListener('ngis:page-ready', function (e) {
+      var main = mainOf(e && e.detail && e.detail.main);
+      if (!main) return;
+      main.classList.remove('ngis-page-exit');
+      if (reduce()) return;
+      main.classList.remove('ngis-page-enter');
+      void main.offsetWidth;
+      main.classList.add('ngis-page-enter');
+      window.setTimeout(function () { main.classList.remove('ngis-page-enter'); }, 340);
+    });
+
+    /* A cancelled navigation must not leave the page faded out. */
+    window.addEventListener('popstate', function () {
+      var main = mainOf();
+      if (main) main.classList.remove('ngis-page-exit');
+    });
+  })();
 })(window, document);
 

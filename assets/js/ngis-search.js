@@ -8,10 +8,10 @@
   'use strict';
 
   var READY = 'ngisSearchReady';
-  var WRAPPER_SELECTOR = '.ngis-search, .htb-search-wrap, .search, .sb-search-box, ' +
+  var WRAPPER_SELECTOR = '.ngis-search, .ngis-nav-search-wrap, .htb-search-wrap, .search, .sb-search-box, ' +
     '.sb-search-wrap, .hpd-search-input-wrap, .ann-search-input-wrap, ' +
     '.dir-search-wrap, .dir-search-input-wrap, .smx-search, .search-input-with-icon, ' +
-    '[data-purpose="filtering-controls"], .filter-bar, .oak-filter-search-wrap';
+    '.tp-search-box, .tp-search-wrap, .search-container, .oak-filter-search-wrap';
 
   var CLEAR_SELECTOR = '.ngis-search-clear, [aria-label*="Clear"], [aria-label*="clear"], ' +
     '[title*="Clear"], [title*="clear"], #clearSearch, #clearDeptSearch, #clearSearchBtn, ' +
@@ -50,13 +50,27 @@
 
     var cls = classNameOf(node);
     var text = String(node.textContent || '').trim();
-    if (/search|magnifying|ngis-search-icon/i.test(cls) || text === 'search') return true;
+    if (node.hasAttribute('data-ngis-icon') && node.getAttribute('data-ngis-icon') !== 'search') return false;
+    if (/ngis-search-(?:dropdown|results|content|empty|loading|footer|categories)/i.test(cls)) return false;
+    if (node.getAttribute('data-ngis-icon') === 'search') return true;
+    if (node.tagName.toUpperCase() === 'SVG') return true;
+    // Only glyphs and their alignment wrappers count. Result panels also have
+    // "search" in their class name and must never be removed as duplicate icons.
+    if (/(?:^|\s)(?:(?:ngis(?:-nav|-mobile)?|htb|sb|tp|smx)-)?search-icon(?:\s|$)/i.test(cls)) return true;
+    if (/^(I|SPAN)$/.test(node.tagName.toUpperCase()) &&
+        (/magnifying|ph-search/i.test(cls) || text === 'search')) return true;
+    if (node.querySelector('input, button, a, select, textarea, [role="listbox"], [role="dialog"]')) return false;
 
     var glyph = node.querySelector ? node.querySelector('i, svg, span') : null;
     if (!glyph) return false;
     var glyphCls = classNameOf(glyph);
-    if (/search|magnifying/i.test(glyphCls)) return true;
+    if (glyph.getAttribute('data-ngis-icon') === 'search' || /search-icon|magnifying/i.test(glyphCls)) return true;
     return !text && /^(I|SVG|SPAN)$/.test(glyph.tagName);
+  }
+
+  function syncValue(input) {
+    var wrapper = input && input.closest('.ngis-search');
+    if (wrapper) wrapper.classList.toggle('has-value', Boolean(String(input.value || '').length));
   }
 
   function findIcon(wrapper) {
@@ -105,8 +119,11 @@
   }
 
   function enhance(input) {
-    if (!input || input.getAttribute('data-ngis-search-skip') === 'true' ||
-        input.dataset[READY] || input.type === 'hidden') return;
+    if (!input || input.type === 'hidden') return;
+    if (input.dataset[READY]) { syncValue(input); return; }
+    // Existing controls may own their event handlers. They still inherit the
+    // shared geometry; skip prevents injecting icons or clear-button listeners.
+    var managedByPage = input.getAttribute('data-ngis-search-skip') === 'true';
 
     // Do not touch searchable dropdown menus or select-menus
     if (input.classList.contains('select-search') ||
@@ -126,10 +143,18 @@
     }
 
     var wrapper;
-    var parentIsSearchShell = parent.matches(WRAPPER_SELECTOR);
+    var parentIsSearchShell = parent.matches(WRAPPER_SELECTOR) &&
+      parent.querySelectorAll('input').length === 1 && !parent.querySelector('select, textarea');
     var parentHasIcon = Array.prototype.slice.call(parent.children).some(isIcon);
+    var compactSearchShell = parentHasIcon && parent.children.length <= 5 &&
+      parent.querySelectorAll('input').length === 1 && !parent.querySelector('select, textarea');
 
-    if (parentIsSearchShell || (parentHasIcon && parent.children.length <= 5)) {
+    if (managedByPage && !parentIsSearchShell && !compactSearchShell) {
+      input.dataset[READY] = 'true';
+      return;
+    }
+
+    if (parentIsSearchShell || compactSearchShell) {
       wrapper = parent;
     } else {
       wrapper = document.createElement('div');
@@ -161,6 +186,10 @@
     }
 
     wrapper.classList.add('ngis-search');
+    // Keep authored IDs, data attributes and handlers; remove duplicate search
+    // glyphs only, without touching dropdown contents or clear buttons.
+    var icons = Array.prototype.slice.call(wrapper.children).filter(isIcon);
+    icons.slice(1).forEach(function (node) { node.remove(); });
 
     if (wrapper.classList.contains('htb-search-wrap') ||
         wrapper.classList.contains('search') ||
@@ -179,6 +208,15 @@
 
     input.classList.add('ngis-search-input');
     input.setAttribute('data-ngis-search', 'true');
+
+    if (managedByPage) {
+      if (icons[0]) icons[0].classList.add('ngis-search-icon');
+      input.addEventListener('input', sync);
+      input.addEventListener('change', sync);
+      sync();
+      input.dataset[READY] = 'true';
+      return;
+    }
 
     if (!input.getAttribute('aria-label') && !(input.labels && input.labels.length)) {
       input.setAttribute('aria-label', String(input.placeholder || 'Search').trim());
@@ -200,16 +238,10 @@
     /* Wire or adopt clear button */
     var existingClear = null;
     try {
-      existingClear = wrapper.querySelector(CLEAR_SELECTOR);
+      existingClear = Array.prototype.slice.call(wrapper.children).find(function (node) {
+        return node.matches(CLEAR_SELECTOR);
+      }) || null;
     } catch (_) {}
-    if (!existingClear && wrapper.parentElement) {
-      try {
-        existingClear = wrapper.parentElement.querySelector(CLEAR_SELECTOR);
-      } catch (_) {}
-      if (existingClear && !wrapper.contains(existingClear)) {
-        wrapper.appendChild(existingClear);
-      }
-    }
 
     if (existingClear) {
       existingClear.classList.add('ngis-search-clear');
@@ -227,8 +259,7 @@
     }
 
     function sync() {
-      var hasVal = Boolean(String(input.value || '').length);
-      wrapper.classList.toggle('has-value', hasVal);
+      syncValue(input);
     }
 
     input.addEventListener('input', sync);
@@ -264,8 +295,7 @@
   function needsWork() {
     var list = candidates();
     for (var i = 0; i < list.length; i += 1) {
-      if (!list[i].dataset[READY] && list[i].getAttribute('data-ngis-search-skip') !== 'true' &&
-          list[i].type !== 'hidden') return true;
+      if (!list[i].dataset[READY] && list[i].type !== 'hidden') return true;
     }
     return false;
   }
@@ -293,6 +323,7 @@
 
   window.NGISSearch = {
     refresh: function () { init(); },
+    sync: syncValue,
     setLoading: function (input, loading) {
       if (!input) return;
       var wrapper = input.closest('.ngis-search') || input.parentElement;

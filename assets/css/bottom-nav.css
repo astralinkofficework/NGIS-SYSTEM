@@ -56,13 +56,134 @@
   }
 }
 
-/* ── 2. Content Bottom Clearance (Prevents bottom dock obscuring content) ───
+/* ── 2. Dock Metrics — SINGLE SOURCE OF TRUTH ───────────────────────────────
+   Every clearance value in the application derives from these four tokens.
+   layout.js measures the real dock at runtime and overwrites
+   --ngis-dock-height / --ngis-dock-clearance on :root, so a future change to
+   the dock dimensions needs no other edit (AGENTS.md "Bottom Navigation
+   Clearance Standard"). */
+:root {
+  --ngis-dock-height: 64px;          /* dock capsule height */
+  --ngis-dock-edge: 16px;            /* gap between dock and viewport bottom */
+  --ngis-dock-gap: 16px;             /* required gap above the dock */
+  /* Exact space the dock occupies, including safe-area: content must end here */
+  --ngis-dock-clearance: calc(var(--ngis-dock-height) + var(--ngis-dock-edge) + var(--ngis-dock-gap) + env(safe-area-inset-bottom, 0px));
+  /* Baseline for any floating action: dock top + 16px gap */
+  --ngis-fab-bottom: var(--ngis-dock-clearance);
+}
+
+/* ── 2a. Content Bottom Clearance (Prevents bottom dock obscuring content) ──
    SINGLE SOURCE OF TRUTH (AGENTS.md Layout Rule): the body-level clearance
    below is the ONLY dock reservation. Individual containers must NOT add
    their own padding-bottom for the dock. */
 @media (max-width: 1024px) {
   body {
-    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: var(--ngis-dock-clearance) !important;
+  }
+  /* While a full-screen panel/modal/drawer hides the dock, its space is
+     released so no dead gap is left behind (AGENTS.md: no excessive space). */
+  body.ngis-dock-hidden {
+    padding-bottom: 0 !important;
+  }
+}
+
+/* ── 2b. Floating Action Button — shared component ──────────────────────────
+   Any page-level FAB (`.ngis-fab`) sits one 16px gap above the dock, is
+   measured from the real dock height, and is withdrawn together with the dock
+   whenever an overlay owns the screen. Never position a FAB with a raw
+   `bottom:` pixel value — use this class or --ngis-fab-bottom. */
+.ngis-fab {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: var(--ngis-fab-bottom);
+  z-index: 88; /* strictly below the dock (90): a FAB can never cover it */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #176B45;
+  color: #FFFFFF;
+  box-shadow: 0 10px 24px -8px rgba(23, 107, 69, 0.55);
+  cursor: pointer;
+  transition: bottom 200ms cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 180ms ease, transform 180ms ease, visibility 180ms;
+}
+.ngis-fab:hover { background: #0F5132; }
+.ngis-fab:active { transform: scale(0.94); }
+.ngis-fab svg,
+.ngis-fab [data-ngis-icon] { width: 22px; height: 22px; }
+@media (min-width: 1025px) {
+  /* Desktop has no dock: the FAB returns to the plain 24px corner offset. */
+  .ngis-fab { bottom: 24px; }
+}
+body.ngis-dock-hidden .ngis-fab,
+body.ngis-modal-open .ngis-fab,
+body.modal-open .ngis-fab,
+body.sidebar-open .ngis-fab,
+body:has(dialog[open]) .ngis-fab {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+
+/* Wrapper for a page FAB that already carries its own visual styling.
+   Owns ONLY the geometry so no page needs a raw `bottom:` value. */
+.ngis-fab-anchor {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: var(--ngis-fab-bottom);
+  z-index: 88;
+  transition: bottom 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease, transform 180ms ease;
+}
+@media (min-width: 1025px) { .ngis-fab-anchor { bottom: 24px; } }
+body.ngis-modal-open .ngis-fab-anchor,
+body.modal-open .ngis-fab-anchor,
+body.sidebar-open .ngis-fab-anchor,
+body:has(dialog[open]) .ngis-fab-anchor {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+
+/* Mobile action bars (bottom-anchored toolbars) use the same baseline so they
+   can never sit behind or through the dock. */
+.ngis-mobile-actionbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 86;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: #FFFFFF;
+  border-top: 1px solid #E1E9E3;
+  transition: bottom 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+@media (max-width: 1024px) {
+  .ngis-mobile-actionbar { bottom: var(--ngis-fab-bottom); border-radius: 16px 16px 0 0; }
+}
+body.ngis-dock-hidden .ngis-mobile-actionbar,
+body.ngis-modal-open .ngis-mobile-actionbar,
+body.modal-open .ngis-mobile-actionbar,
+body.sidebar-open .ngis-mobile-actionbar {
+  bottom: 0 !important;
+}
+
+/* Toasts are floating surfaces too — keep them clear of the dock. */
+@media (max-width: 1024px) {
+  #toast,
+  .ngis-toast,
+  .toast {
+    bottom: calc(var(--ngis-dock-clearance) + 8px) !important;
+    z-index: 95 !important;
   }
 }
 
@@ -71,11 +192,11 @@
   display: block;
   position: fixed;
   left: 50%;
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--ngis-dock-edge) + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%) translateY(0);
   width: calc(100% - 32px);
   max-width: 480px;
-  height: 64px;
+  height: var(--ngis-dock-height);
   z-index: 90;
   pointer-events: auto;
   user-select: none;

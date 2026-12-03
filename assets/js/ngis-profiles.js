@@ -148,7 +148,7 @@
   function uniq(key) {
     var seen = {}, out = [];
     state.all.forEach(function (r) {
-      var v = (r[key] || '').toString().trim();
+      var v = ((!IS_TEACHER && key === 'grade' ? r.mainClass && r.mainClass.grade : r[key]) || '').toString().trim();
       if (v && !seen[v]) { seen[v] = 1; out.push(v); }
     });
     return out.sort();
@@ -159,10 +159,10 @@
     var rows = state.all.filter(function (r) {
       var hay = IS_TEACHER
         ? [r.name, r.id, r.email, r.subject, r.department, r.role, r.code, r.employee_id, r.specialization, r.notes]
-        : [r.name, r.id, r.grade, r.class, r.parentName, r.parentEmail, r.advisor];
+        : [r.name];
       if (q && !hay.some(function (v) { return String(v || '').toLowerCase().indexOf(q) !== -1; })) return false;
       if (state.dept !== 'ALL') {
-        var field = IS_TEACHER ? r.department : r.grade;
+        var field = IS_TEACHER ? r.department : r.mainClass && r.mainClass.grade;
         if (String(field || '').indexOf(state.dept) === -1) return false;
       }
       if (state.status !== 'ALL' && String(r.status || '').toLowerCase() !== state.status.toLowerCase()) return false;
@@ -663,7 +663,7 @@
       '<div class="w-7 h-7 rounded-full bg-[#E8F3ED] text-[#176B45] flex items-center justify-center font-medium text-xs shrink-0">' + esc(initials(r.name)) + '</div>' +
       '<div class="flex flex-col min-w-0">' +
       '<span data-act="view" data-id="' + esc(r.id) + '" class="font-medium text-sm text-slate-900  cursor-pointer truncate leading-tight">' + esc(r.name) + '</span>' +
-      '<span class="text-[11px] text-slate-500">' + esc(r.id) + (IS_TEACHER ? ' · ' + esc(r.role || 'Faculty') : ' · ' + esc(r.class || r.grade || 'Student')) + '</span>' +
+      '<span class="text-[11px] text-slate-500">' + (IS_TEACHER ? esc(r.id) + ' · ' + esc(r.role || 'Faculty') : '') + '</span>' +
       '</div></div>';
   }
 
@@ -1034,7 +1034,7 @@
           '</div>';
         return '<tr class="transition-colors group " data-id="' + esc(r.id) + '"><td class="py-3.5 pl-4 pr-2 align-middle"><input class="row-checkbox rounded border-slate-300 text-[#176B45] focus:ring-[#176B45]/20 focus:ring-offset-0 cursor-pointer accent-[#176B45]" type="checkbox" data-id="' + esc(r.id) + '"></td>' +
           '<td class="py-3.5 px-4 align-middle">' + nameCell(r) + '</td>' +
-          '<td class="py-3.5 px-4 align-middle"><div class="font-medium text-sm text-slate-900">' + esc(r.grade || '—') + '</div><div class="text-[11px] text-slate-500">' + esc(r.class || '—') + '</div></td>' +
+          '<td class="py-3.5 px-4 align-middle">' + NGISStudentClasses.html(r) + '</td>' +
           '<td class="py-3.5 px-4 align-middle font-medium text-sm text-slate-800">' + esc(r.advisor || '—') + '</td>' +
           '<td class="py-3.5 px-4 align-middle font-headline-sm text-sm font-medium text-[#176B45]">' + (r.gpaLive == null ? '—' : num(r.gpaLive)) + '</td>' +
           '<td class="py-3.5 px-4 align-middle font-medium text-sm text-slate-800">' + (r.openRequests || 0) + '</td>' +
@@ -1105,8 +1105,8 @@
     var err = p && p.__error;
 
     var khmerName = (p && (p.khmerName || p.khmer_name)) || '';
-    var gradeText = (p && p.grade) || '';
-    var classText = (p && p.class ? 'Section ' + p.class : '');
+    var gradeText = (p && p.mainClassLabel) || 'Main class not assigned';
+    var classText = ''; // Main Class is the only general placement summary.
     var idText = (p && p.id) || '';
 
     var head = '<div class="h-1 bg-[#176B45] shrink-0"></div>' +
@@ -1127,7 +1127,7 @@
                 (p && !err ? (
                   IS_TEACHER
                     ? '<span>' + esc(p.department || '') + '</span><span class="text-slate-300">•</span><span>' + esc(p.subject || '') + '</span><span class="text-slate-300">•</span><span class="font-mono text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded text-[11px]">' + esc(p.id) + '</span>'
-                    : '<span>' + esc(gradeText) + '</span><span class="text-slate-300">•</span><span>' + esc(classText) + '</span><span class="text-slate-300">•</span><span class="font-mono text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded text-[11px]">' + esc(idText) + '</span>'
+                    : NGISStudentClasses.html(p)
                 ) : 'Loading from live records…') +
               '</div>' +
             '</div>' +
@@ -1194,7 +1194,7 @@
   }
 
   function cell(label, valueHtml) {
-    return '<div><span class="text-[11px] font-medium uppercase tracking-wider text-slate-400 block">' + esc(label) + '</span><span class="text-sm font-medium text-slate-900 mt-1 block truncate">' + valueHtml + '</span></div>';
+    return '<div><span class="text-[11px] font-medium uppercase tracking-wider text-slate-400 block">' + esc(label) + '</span><div class="text-sm font-medium text-slate-900 mt-1">' + valueHtml + '</div></div>';
   }
   function chips(list) {
     if (!list || !list.length) return '<span class="text-slate-400">—</span>';
@@ -1271,8 +1271,8 @@
         var campusVal = p.campus || p.campusName || '';
         var residencyVal = p.residencyType || p.residency || '';
         var advisorVal = p.advisorName || '';
-        var enr0 = (p.enrollments && p.enrollments[0]) || {};
-        var placementVal = enr0.class_id || (p.class ? 'cls-' + String(p.class).toLowerCase() : '');
+        var placementVal = p.mainClassLabel || 'Main class not assigned';
+
 
         return '<section class="space-y-6">' +
           '<div>' +
@@ -1280,8 +1280,8 @@
             '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-y-5 gap-x-6 bg-slate-50/60 p-5 rounded-2xl border border-slate-100">' +
               cell('Full Name', esc(p.name)) +
               cell('Gender', esc(genderVal || 'Not recorded')) +
-              cell('Primary Grade', esc(p.grade || 'Not recorded')) +
-              cell('Primary Class', p.class ? 'Class ' + esc(p.class) : 'Not recorded') +
+
+              cell('Class Placement', NGISStudentClasses.html(p, true)) +
               cell('Advisor', '<span class="truncate" title="' + esc(advisorVal) + '">' + dash(advisorVal) + '</span>') +
               '<div><p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Enrolment Status</p>' +
               '<div class="inline-flex items-center gap-1.5 mt-1">' +
@@ -1291,7 +1291,7 @@
               (gpaVal
                 ? '<p class="text-sm font-medium text-slate-900 mt-1"><span class="text-base text-[#176B45] font-medium">' + esc(gpaVal) + '</span> <span class="text-slate-400 font-normal text-xs">/ 4.00</span></p>'
                 : '<p class="text-sm font-normal text-slate-400 mt-1">Not yet graded</p>') + '</div>' +
-              cell('Active Placement', p.enrollments && p.enrollments.length ? esc(placementVal) : 'Not recorded') +
+
               cell('Date of Birth', esc(dobVal || 'Not recorded')) +
               cell('Primary Campus', esc(campusVal || 'Not recorded')) +
               cell('Residency Type', esc(residencyVal || 'Not recorded')) +
@@ -1300,7 +1300,10 @@
         '</section>';
       }
       if (i === 1) {
-        var enrs = p.enrollments || [];
+        var enrs = (p.enrollments || []).slice().sort(function (a, b) {
+          var mainId = p.mainClass && p.mainClass.classId;
+          return Number(b.class_id === mainId) - Number(a.class_id === mainId);
+        });
         var enrRows = enrs.map(function (en) {
           var dName = en.department || '—';
           var gName = en.grade || p.grade || '—';
@@ -1491,7 +1494,7 @@
           .map(function (ls) {
             var isCurrent = String(ls.id) === String(p.id);
             var lsName = ls.name || ls.studentName || '—';
-            var lsMeta = 'ID: ' + esc(ls.id || '—') + (ls.class ? ' • Section ' + esc(ls.class) : '') + (ls.grade ? ' • ' + esc(ls.grade) : '');
+            var lsMeta = NGISStudentClasses.html(isCurrent ? p : ls);
             return '<div class="p-3.5 flex items-center justify-between  transition-colors">' +
               '<div class="flex items-center gap-3">' +
                 '<div class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-medium text-xs flex items-center justify-center shrink-0">' + esc(initials(lsName)) + '</div>' +
@@ -1710,8 +1713,7 @@
       fields = [
         fieldRow('Full name', 'fxName', rec && rec.name),
         fieldRow('Gender', 'fxGender', (rec && rec.gender) || 'Male', null, ['Male', 'Female']),
-        grades.length ? fieldRow('Grade level', 'fxGrade', rec && rec.grade, null, grades) : fieldRow('Grade level', 'fxGrade', rec && rec.grade),
-        fieldRow('Class', 'fxClass', rec && rec.class),
+        '<div class="lg:col-span-2">' + NGISStudentClasses.html(rec || {}) + '</div>',
         fieldRow('Advisor (teacher name)', 'fxAdvisor', rec && rec.advisor),
         fieldRow('Guardian name', 'fxParent', rec && rec.parentName),
         fieldRow('Guardian email', 'fxParentEmail', rec && rec.parentEmail, 'email'),
@@ -1752,16 +1754,8 @@
     } else {
       var currentRec = state.all.filter(function (r) { return String(r.id) === String(formEditId); })[0] || {};
       var enrs = currentRec.enrollments ? JSON.parse(JSON.stringify(currentRec.enrollments)) : [];
-      if (enrs.length > 0) {
-        if (fv('fxGrade')) enrs[0].grade = fv('fxGrade');
-        if (fv('fxClass')) {
-          enrs[0].class = fv('fxClass').replace('Grade ', '').split(' (')[0].trim();
-          enrs[0].class_id = 'cls-' + enrs[0].class.toLowerCase();
-        }
-        if (fv('fxStatus')) enrs[0].status = fv('fxStatus');
-      }
       body = {
-        name: fv('fxName'), gender: fv('fxGender'), grade: fv('fxGrade'), class: fv('fxClass'),
+        name: fv('fxName'), gender: fv('fxGender'),
         advisor: fv('fxAdvisor'), parentName: fv('fxParent'), parentEmail: fv('fxParentEmail'),
         status: fv('fxStatus'), enrollments: enrs, reason: fv('fxReason')
       };

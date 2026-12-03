@@ -246,7 +246,7 @@ To integrate seamlessly with `assets/js/layout.js`, always include:
    - `teacher-reports.html` and `teacher-submissions.html` (and any individual student evaluation page) MUST enforce strict manual single-row checkbox selection (0 initial selections, checking a row unchecks all others) with NO "Select All" control.
 4. **Pagination, Filters & Buttons**:
    - All paginated Teacher lists use `NGIS_PAGINATION.create(...)` (canonical `Previous | 1 | 2 | ... | Next Page` bar).
-   - Search inputs inside `.tp-filter-bar` / `.tp-search-box` MUST carry `data-ngis-search-skip="true"` so `ngis-search.js` does not inject a second overlapping magnifying glass or clear button. All `.tp-input` and `.tp-select` controls standardize on `38px` height (`8px` radius, `#CBD5CE` border).
+   - Search inputs inside `.tp-filter-bar` / `.tp-search-box` MUST carry `data-ngis-search-skip="true"` so `ngis-search.js` does not inject a second overlapping magnifying glass or clear button. All `.tp-input` and `.tp-select` controls standardize on `44px` height (`8px` radius, `#CBD5CE` border).
    - Primary buttons use `.tp-btn-primary` (`#176B45` fill, white text/icons); secondary buttons use `.tp-btn-secondary`.
 5. **Thin Outlined SVG Icons Only (No 3D Icons / Emojis in Teacher Portal)**:
    - Teacher Portal pages MUST use thin outlined 24×24 SVG icons (`stroke-width="1.5"`, `fill="none"`) via `NGIS.icon(name)` / `data-ngis-icon`. Never re-introduce Icons8 3D PNGs or emoji glyphs anywhere inside the Teacher Portal; `NGISTeacherPortal.replaceIcons()` enforces this dynamically on load and SPA transitions (`ngis:page-ready`).
@@ -476,3 +476,278 @@ This section supersedes earlier page-local popup recommendations and absolute iO
 - Shared modal ownership is idempotent and keeps scroll locks until exit completes. `canClose` blocks dismissal during active submission. Restore handling reconciles live dialogs before cleaning stale locks; it must not unlock a visible dialog. Shared modal motion never animates a root backdrop filter.
 - Service worker `ngis-static-v2.1.0`: network-first shell scripts/styles/manifest, no authenticated document or API caching, private upload exclusion, offline connection screen, only old NGIS shell caches deleted. Keep cookies, localStorage, IndexedDB and unrelated caches. Update checks bypass the HTTP cache and run on resume; never force reload an unsaved form.
 - Regression gates: `py -3.14 tests/test_learning_materials_api.py`, `node tests/test_materials_shared.cjs`, `py -3.14 tools/check_statusbar.py`, and `py -3.14 tests/probe_learning_materials.py` where Playwright browser access is available. Browser/device results must be reported separately from API/source checks. Physical iPhone launch/login/logout/sidebar/upload/navigation/scroll/refresh/reopen remains mandatory before declaring the recurring iOS issue fixed.
+
+
+## Global Scrolling Standard — Mouse Wheel, Touch & Scroll Lock (2026-12-03)
+
+### Root cause (verified, not patched)
+`overscroll-behavior: contain` was applied to **in-flow** content containers
+(`.table-responsive`, `.ngis-table-wrap`, `.exw-table-wrap`, `.scroll-container`,
+`.overflow-y-auto`). `overflow-x:auto` makes those wrappers compute
+`overflow-y:auto` with **zero vertical scroll range**, so the wrapper consumed the
+wheel/touch gesture and never chained it to the page. Result: the page did not
+scroll whenever the pointer was over a table — i.e. on almost every data page.
+This is why the "mouse wheel does not scroll" bug kept returning after page-level
+CSS patches.
+
+### Permanent rules
+- `overscroll-behavior: contain` is allowed **only on overlay scroll bodies**
+  (modal/dialog bodies, drawer bodies, `.side-nav`, dropdown panels). Never on
+  in-flow content containers.
+- In-flow scrollers use `overscroll-behavior-x: contain` (blocks iOS back-swipe)
+  and `overscroll-behavior-y: auto` (always chains to the page).
+- The viewport (`document.scrollingElement`) is the only page scroller. `body`
+  must never become a scroll container (`overflow-y: visible`).
+- No `overflow: hidden`/`clip` on `html`/`body` except through the lock manager.
+- No wheel/touch `preventDefault()` outside an overlay's own scroll body.
+
+### One scroll-lock owner
+- `NGIS_SCROLL_LOCK` (assets/js/layout.js) is the **only** scroll-lock API:
+  `acquire(owner)` / `release(owner)` / `releaseAll()`.
+- Reference-counted: nested overlays cannot unlock each other.
+- Self-healing: a 500ms watchdog releases the lock when no visible overlay
+  remains, so a missed close handler can never freeze the application.
+- Hard release on `pagehide`, `pageshow` and route change.
+- Legacy classes (`.modal-open`, `.sidebar-open`, `.ngis-modal-open`) are
+  **visual state only** (dock hiding, scrim). They must never be the only thing
+  keeping the page locked.
+
+## Bottom Navigation Clearance & Floating Action Standard (2026-12-03)
+
+- Four tokens in `bottom-nav.css` are the single source of truth:
+  `--ngis-dock-height` (64px), `--ngis-dock-edge` (16px),
+  `--ngis-dock-gap` (16px), `--ngis-dock-clearance` (height + edge + gap +
+  `env(safe-area-inset-bottom)`).
+- `layout.js` measures the real dock (ResizeObserver) and republishes
+  `--ngis-dock-height` / `--ngis-dock-clearance` / `--ngis-fab-bottom` on
+  `:root`. Never hardcode dock geometry anywhere else.
+- Body clearance is the **only** dock reservation (`body { padding-bottom:
+  var(--ngis-dock-clearance) }`). Containers must not add their own dock padding.
+- Floating actions use `.ngis-fab` (a full button) or `.ngis-fab-anchor`
+  (a wrapper for a pre-styled button). Both sit at `--ngis-fab-bottom`
+  (dock top + 16px) and `z-index: 88` — strictly **below** the dock (90), so a
+  FAB can never cover the navigation.
+- Bottom-anchored toolbars use `.ngis-mobile-actionbar`. Toasts use
+  `var(--ngis-dock-clearance) + 8px` on mobile.
+- FABs, action bars and toasts are withdrawn together with the dock while an
+  overlay is open (`body.ngis-modal-open`, `.modal-open`, `.sidebar-open`,
+  `dialog[open]`).
+- `body.ngis-dock-hidden` collapses the clearance for pages that legitimately
+  hide the dock — no dead space.
+- Never position a floating control with a raw `bottom:` pixel value.
+
+## Mobile Topbar & Status Bar — Permanent Appearance Standard (2026-12-03)
+
+- The mobile topbar and the top safe area are **always** solid `#FFFFFF`,
+  opacity 1, `backdrop-filter: none`, `filter: none`, no gradient, no mask,
+  no pseudo-element glass layer, no content visible behind them.
+- `mobile-shell.css` §8 is the enforcement point and uses `!important`;
+  `layout.js` additionally strips any late `backdrop-filter`/`filter`/tint from
+  a fixed/sticky topbar at runtime (belt and braces).
+- `apple-mobile-web-app-status-bar-style` stays `default`; `theme-color` stays
+  `#FFFFFF` on every page; manifest colors unchanged.
+- Backdrops may dim/blur **behind** an open modal, but they are siblings of the
+  page and must be removed on close. Nothing may leave a residual dim on the
+  top safe area.
+- Do not redesign the topbar (dimensions, icons, typography, functionality).
+
+## Search, Filter & Dropdown Standard (2026-12-03)
+
+Single component, owned by `assets/css/ngis-search.css` (spec-lock block at the
+end of the file wins over any page/portal rule):
+
+| Property | Value |
+|---|---|
+| Height | 44px (search, filter selects, dropdowns) |
+| Border radius | 8px |
+| Icon size | 18px, in-flow on the left (never absolutely positioned) |
+| Horizontal padding | 12–14px |
+| Gap between controls | 10–12px |
+| Font — desktop | 14px |
+| Font — mobile | 16px (prevents iOS focus zoom) |
+
+- Clear (X) appears on the right only while the field has a value
+  (`.ngis-search-clear`, 160ms fade/scale).
+- One icon per field. No duplicated icon + pseudo-element + background-image.
+- Desktop: search and filters in one row, equal heights. Tablet: wrap naturally.
+  Mobile: full-width search, filters underneath, two per row, no overflow.
+- Transitions 150–200ms; no hover overlays, glow borders or layout jumps.
+- Reuse `.ngis-search` / `.tp-select`. Do not create another search markup.
+
+## Detail Page Navigation Inheritance & Page Transitions (2026-12-03)
+
+- Detail pages inherit the navigation state of their **parent module**:
+  sidebar active link and mobile dock tab. Never highlight Dashboard, and never
+  highlight an unrelated tab because the filename contains a keyword.
+  Registered in `layout.js` (`DETAIL_PARENT_TAB`) and `chip-nav.js`
+  (`DETAIL_PARENT_TAB`). Current mapping:
+  `teacher-student-profile.html → Student Roster / Classes`.
+- Internal detail navigation must go through `NGISRouter.navigate()` — never
+  `window.location` — so the sidebar, topbar, dock and session stay mounted.
+- List state (search, filters, sort, page) persists in `sessionStorage`
+  (`ngis:roster:state`) and is restored on return; scroll position is restored
+  by the router's scroll memory.
+- Transitions (one implementation in `interactions.css` + `layout.js`):
+  exit = fade + `translateX(-16px)` 200ms; enter = fade from `translateX(16px)`
+  280ms; `cubic-bezier(0.22, 1, 0.36, 1)`. Old content never overlaps new
+  content; no white flash; `prefers-reduced-motion` disables both.
+
+## Teacher Student Profile — Permanent Content Rule (2026-12-03)
+
+`pages/teacher/teacher-student-profile.html` contains **only**:
+
+1. Student overview — avatar, full name, class, advisor, status, GPA (real
+   record only) and **Tasks Done as a single count**.
+2. Personal Information — full name, class, gender, campus, department, advisor,
+   status.
+3. Guardian & Contact — guardian, relationship, guardian email, phone.
+
+- **Never reintroduce** Academic & Grades or Teacher Observations tabs/panels,
+  academic charts, or observation forms. There is no tab navigation — the
+  single section is rendered directly under the overview.
+- "Tasks Done" shows the actual completed count only: no target, no slash, no
+  percentage, no progress bar. It is computed from the student's
+  submitted/graded submissions in their class. A failed request shows `—`,
+  never a misleading `0`.
+- Missing record fields render as `—` / "Not recorded". Never invent contact
+  details, achievements, roles or statistics. Never display school-facing
+  student IDs or internal identifiers.
+- Read-only. No editing controls.
+
+## Global Responsive Audit Gate (2026-12-03)
+
+```
+py -3.14 tests/probe_global_shell_audit.py --json scratch/audit.json
+```
+Server on `http://127.0.0.1:8933`. For every page × {mobile 390, desktop 1440}:
+wheel scrolling actually moves the page, no residual lock, no invisible
+blocking overlay, no page-level horizontal overflow, mobile topbar opaque with
+no blur, dock never covers a floating action (≥16px gap) and never covers the
+last content row, and search controls meet the table above.
+
+Additional gates that must stay green:
+`tests/check_ux_copy.py`, `tests/test_teacher_portal_standards.py`,
+`tests/test_no_attendance_and_ui_standards.py`, `tests/probe_pagination.py`,
+`tests/probe_learning_materials.py`.
+
+## Shared Responsive Controls and Editors (2026-12-03)
+
+These ownership rules supersede earlier 38px control rules and page-owned
+scroll-lock implementations.
+
+- `ngis-search.js` enhances only the search field, never a complete filter
+  toolbar. `ngis-search.css` owns its single white boundary, 44px height, 8px
+  radius, 18px in-flow icon, 14px desktop / 16px phone text, and clear action.
+  Inherit the application's current font. Do not append another spec-lock
+  stylesheet block or recreate search geometry in `ui-cleanup.css`.
+- `data-ngis-search-skip="true"` preserves page-owned search/clear handlers.
+  Recognizable search shells still inherit shared geometry without injected
+  controls. Do not move a neighboring filter's clear button into the search.
+- Every overlay uses `NGIS_SCROLL_LOCK` ownership. `NGIS_MODAL_LOCK` is a legacy
+  adapter into that same manager. A body class alone is never evidence of a live
+  overlay. Cleanup must preserve visible dialogs and original inline styles.
+- Desktop master/detail editors use `.ngis-workspace-panel`, with sibling
+  `.ngis-modal-panel__head`, `__body`, and `__foot` sections. Only the body scrolls.
+  Call `NGIS_PANEL.open(panel, {onEscape})` after making the panel visible and
+  `NGIS_PANEL.close(panel)` after its exit completes.
+- Through 1024px, `NGIS_PANEL` mounts editors on body outside transformed page
+  ancestors, adopts shared dialog focus/scroll handling, and hides the dock.
+  Above 1024px it restores their exact workspace position and releases the
+  background lock. Never leave a reserved panel column after close.
+- Mobile editor navigation has one contextual Back control; desktop uses Close.
+  Use `.ngis-panel-back` / `.ngis-panel-close` for shared responsive visibility.
+  Guard closing, switching students and repeated actions during submissions.
+- Visual viewport height/offset are published centrally by `modal-system.js`.
+  Use `--ngis-overlay-height` and `--ngis-overlay-top`, with dynamic-viewport
+  fallbacks, to keep headers and footers reachable when a keyboard opens.
+- Never simulate upload percentages or processing stages. When an endpoint
+  exposes no progress, display an indeterminate pending state until it responds.
+- Preserve secure internal IDs in requests and relationships; never put them in
+  report-panel metadata or other visible text.
+- The public shell cache is now `ngis-static-v2.2.1`. Activation deletes old NGIS
+  shell caches only; user sessions and unrelated caches are preserved.
+- Run `node tests/test_search_shared.cjs`,
+  `node tests/test_responsive_shared.cjs`, `node tests/test_materials_shared.cjs`,
+  and `py -3.14 -m unittest discover -s tests -p test_responsive_source.py`.
+  These verify behavior/source integration; they do not certify browser geometry.
+- The browser audit accepts `--widths` and `--heights` to cover the requested
+  responsive matrix. A blocked run exits nonzero and records `pages_tested: 0`.
+  Never reuse earlier screenshots or JSON as evidence for a new implementation.
+  Physical iOS Safari/PWA and Android validation remain separate requirements.
+
+### Follow-up navigation and overlay regression contracts
+
+- Search icon detection must recognize glyphs, not any class containing
+  `search`. Never remove a results dropdown, loading state or academic result
+  content during normalization. Programmatic query changes call
+  `NGISSearch.sync(input)` without dispatching another filtering request.
+- Each modal owns its focus-return target. A background dialog closing must
+  not take focus away from the top dialog; resizing an open editor to desktop
+  must not focus its former opener. Restore only connected targets.
+- On page restoration, visible retained dialogs and sidebars reacquire scroll
+  ownership. Visibility-hidden dialogs must leave both the modal stack and lock.
+- `tests/test_portal_navigation.cjs` checks the real shared sidebar/dock objects:
+  every target exists, primary portal scopes stay separate, and every mobile
+  target selects its own tab. Run it together with `tests/portal-routing.test.py`.
+  Do not require the retired Digital ID or superseded dashboard markup in tests.
+- Teacher Schedule opens `teacher-timetable.html`. Admin Classes and Grades
+  open `admin-classes.html` and `admin-grades.html`. Do not restore nonexistent
+  `teacher-schedule.html`, `admin-courses.html` or `admin-reports.html` targets.
+
+### Verification command and evidence
+
+- `py -3.14 tools/verify_responsive.py` is the combined source/API/browser entry
+  point. It starts/stops only its own local server, checks browser startup, runs
+  isolated material-write workflows and the complete requested viewport matrix.
+- `tests/browser_support.py` owns the optional `NGIS_QA_BROWSER` executable
+  selection for the shared browser probes. Never alter sandbox/security flags
+  or weaken application permissions to get tests running.
+- The command saves logs and a machine-readable summary. Failed viewport checks
+  capture actual screenshots. Browser failures, timeouts, skipped checks and
+  quick runs must never become a complete automated pass.
+- `tests/test_verification_runner.py` guards the summary status rules. Physical
+  iPhone/PWA/Android verification remains explicitly separate from automation.
+
+## Main Class Display & Priority (Permanent)
+
+The Main Class must always be the primary class shown in general student
+information. Additional Classes are secondary. Department-specific academic
+workflows must use the relevant class enrollment.
+
+- `student_classes.py` is the centralized resolver. The explicit assignment lives
+  in `student_main_classes` in the academic SQLite database, per student and
+  academic year. Never derive Main Class from array position, a legacy `class`
+  value, a grade, or a preferred department. Missing, inactive or previous-year
+  assignments display exactly `Main class not assigned`.
+- General dashboards, profiles, account information, directories, search and
+  identity cards consume `mainClassLabel` / `mainClass` and the shared
+  `assets/js/student-classes.js` component. Other Classes use secondary text or
+  an expandable disclosure. Internal student and class keys stay invisible.
+- Only verified Admin/Super Admin sessions within the student's authorized
+  campus/department scope can change Main Class. Use
+  `PUT /api/students/<internal-key>/main-class` with the selected enrollment,
+  current revision, academic year and change reason. The assignment and audit
+  commit atomically. Principal, teacher, parent and student sessions cannot
+  change it; actor headers cannot grant this permission.
+- A Main Class change never rewrites enrollments, grades, assignments, exams,
+  reports, lessons or timetables. Class-scoped roster responses carry an
+  explicit `contextClass`; academic consumers display that enrollment instead
+  of the general Main Class. Never replace internal relationships with names.
+- Never infer assignments during migration or account creation. Until an
+  administrator chooses an active current-year enrollment, the student remains
+  unassigned. The schema installer backs up the academic database before its
+  first additive migration. Removing an enrollment clears the affected Main
+  Class and preserves its revision ledger.
+- Reads are uncached. Shared components refresh on save, tab focus, visibility,
+  cross-tab notification and a 15-second visible-page interval. Preserve open
+  edits; stale revisions/years require a reload rather than silent overwrite.
+- Academic year activation normalizes configuration `SY-*` / full-year labels
+  to the existing academic year identity through
+  `academic_store.sync_current_academic_year`. Insert a missing catalog year
+  before setting it current; preserve enrollment and grade foreign keys. Never
+  move historical enrollments into a new year to make Main Class selectable.
+  New-account forms default to the actual configured current year.
+- Keep `py -3.14 -m unittest tests.test_student_main_class` and
+  `node tests/test_student_classes.cjs` green. The combined verification runner
+  includes both. Source/API checks never substitute for rendered browser or
+  physical-device verification.

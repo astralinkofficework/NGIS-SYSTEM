@@ -45,10 +45,9 @@
     const items = filtered();
     page = Math.min(page, Math.max(1, Math.ceil(items.length / 8)));
     const visible = items.slice((page - 1) * 8, page * 8);
-    const name = r => `<div class="lesson-name">${esc(r.title)}</div><div class="lesson-file-meta">${esc(r.fileName)}${r.files?.length > 1 ? ` · ${r.files.length} files` : ''}</div>`;
-    el('lessonsTbody').innerHTML = visible.map(r => `<tr data-lesson-id="${r.id}"><td>${name(r)}</td><td>${esc(r.class_name)}</td><td>${esc(r.subject_name)}</td><td>${esc(labels[r.fileType] || r.fileType)}</td><td>${esc(String(r.date || '').slice(0, 10))}</td><td>${r.views == null ? '—' : Number(r.views)}</td><td>${actionButtons(r)}</td></tr>`).join('') || '<tr><td colspan="7">No lessons found.</td></tr>';
-    el('materialCards').innerHTML = visible.map(r => `<article class="material-card" data-lesson-id="${r.id}"><div>${name(r)}</div><div class="material-card-meta">${esc(r.class_name)} · ${esc(r.subject_name)} · ${esc(labels[r.fileType] || r.fileType)}</div><div class="material-card-foot"><span>${esc(String(r.date || '').slice(0, 10))}${r.views == null ? '' : ` · ${Number(r.views)} views`}</span>${actionButtons(r)}</div></article>`).join('') || '<p>No lessons found.</p>';
-    hydrate(el('materialsTable')); hydrate(el('materialCards'));
+    const name = r => `<div class="lesson-name">${esc(r.title)}</div><div class="lesson-file-meta">${esc(r.fileName)}${r.files?.length > 1 ? ` · ${r.files.length} files` : ''}<span class="lesson-meta-date"> · ${esc(String(r.date || '').slice(0, 10))}</span></div>`;
+    el('lessonsTbody').innerHTML = visible.map(r => `<tr data-lesson-id="${r.id}"><td>${name(r)}</td><td>${esc(r.class_name)}</td><td class="col-subject">${esc(r.subject_name)}</td><td class="col-type">${esc(labels[r.fileType] || r.fileType)}</td><td class="col-date">${esc(String(r.date || '').slice(0, 10))}</td><td class="col-views">${r.views == null ? '—' : Number(r.views)}</td><td>${actionButtons(r)}</td></tr>`).join('') || '<tr><td colspan="7">No lessons found.</td></tr>';
+    hydrate(el('materialsTable'));
     if (paginator) paginator.update({totalItems:items.length, currentPage:page});
     else if (window.NGIS_PAGINATION) paginator = NGIS_PAGINATION.create({container:el('lessonsPaginationContainer'), totalItems:items.length, pageSize:8, currentPage:page, itemLabel:'materials', onPageChange:p => {page = p; render();}});
     el('kpiMaterialsCount').textContent = records.length;

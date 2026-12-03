@@ -14,7 +14,7 @@ async function main() {
   const body = element(), html = element(), box = element(), exits = [], handlers = {};
   const document = {body, documentElement:html, createElement:element, activeElement:{focus(){}}, readyState:'loading', addEventListener(name, cb){handlers[name]=cb;}};
   let locks = 0, unlocks = 0;
-  const window = {scrollY:120, innerWidth:390, scrollTo(){}, matchMedia:()=>({matches:false}), getComputedStyle:e=>({display:e.hidden?'none':'flex'}),
+  const window = {scrollY:120, innerWidth:390, addEventListener(){}, scrollTo(){}, matchMedia:()=>({matches:false}), getComputedStyle:e=>({display:e.hidden?'none':'flex'}),
     NGIS_MODAL_LOCK:{lock(){locks++;},unlock(){unlocks++;}}, NGIS_MOTION:{modalEnter(a,b,done){done();},modalExit(a,b,done){exits.push(done);}}};
   const context = {window, document, requestAnimationFrame:cb=>cb(), setTimeout, console};
   vm.runInNewContext(fs.readFileSync(path.join(root,'assets/js/modal-system.js'),'utf8'), context);
@@ -42,12 +42,12 @@ async function main() {
   const swHandlers = {}, deleted = [], writes = [], fetches = [];
   const cache = {addAll:async()=>{}, put:async(req,res)=>writes.push(req.url), match:async()=>undefined};
   const sw = {self:{location:{origin:'https://ngis.test'},clients:{claim:async()=>{}},skipWaiting:async()=>{},addEventListener(n,cb){swHandlers[n]=cb;}},
-    caches:{open:async()=>cache,keys:async()=>['other-app-cache','ngis-static-v2.0.0','ngis-static-v2.1.0'],delete:async key=>deleted.push(key)},
+    caches:{open:async()=>cache,keys:async()=>['other-app-cache','ngis-static-v2.0.0','ngis-static-v2.1.0','ngis-static-v2.2.0','ngis-static-v2.2.1'],delete:async key=>deleted.push(key)},
     URL,Response,fetch:async(req, options)=>{fetches.push(options);return new Response('fresh',{status:200});}};
   vm.runInNewContext(fs.readFileSync(path.join(root,'service-worker.js'),'utf8'), sw);
   let pending;
   swHandlers.activate({waitUntil:p=>pending=p}); await pending;
-  check(JSON.stringify(deleted) === '["ngis-static-v2.0.0"]', 'Cache activation deletes only old NGIS shell caches');
+  check(JSON.stringify(deleted) === '["ngis-static-v2.0.0","ngis-static-v2.1.0","ngis-static-v2.2.0"]', 'Cache activation deletes only old NGIS shell caches');
   async function dispatch(url, navigation=false) {
     let result;
     swHandlers.fetch({request:{url:'https://ngis.test'+url,method:'GET',mode:navigation?'navigate':'cors',headers:{get:()=>navigation?'text/html':''}},respondWith:p=>{result=p;}});

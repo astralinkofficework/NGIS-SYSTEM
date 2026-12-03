@@ -1,0 +1,20 @@
+from playwright.sync_api import sync_playwright
+BASE='http://127.0.0.1:8933'
+with sync_playwright() as p:
+    b=p.chromium.launch(); ctx=b.new_context(viewport={'width':1440,'height':900}); pg=ctx.new_page()
+    errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(BASE+'/pages/teacher/teacher-roster.html', wait_until='networkidle'); pg.wait_for_timeout(1500)
+    pg.fill('#rosterSearchInput','a'); pg.wait_for_timeout(400)
+    pg.select_option('#rosterClassFilter', pg.evaluate("()=>document.querySelector('#rosterClassFilter').options[1].value")); pg.wait_for_timeout(500)
+    before = pg.evaluate("()=>({rows:document.querySelectorAll('#rosterTableBody tr[data-student-id]').length, search:document.getElementById('rosterSearchInput').value, cls:document.getElementById('rosterClassFilter').value})")
+    print('before', before)
+    pg.evaluate("window.__m='alive'")
+    pg.evaluate("openStudentProfile(document.querySelector('#rosterTableBody tr').dataset.studentId)")
+    pg.wait_for_timeout(2500)
+    print('on profile, marker', pg.evaluate("()=>window.__m"), 'url', pg.url.split('/')[-1])
+    pg.go_back(); pg.wait_for_timeout(2500)
+    after = pg.evaluate("()=>({rows:document.querySelectorAll('#rosterTableBody tr[data-student-id]').length, search:(document.getElementById('rosterSearchInput')||{}).value, cls:(document.getElementById('rosterClassFilter')||{}).value, marker:window.__m})")
+    print('after back', after)
+    print('url', pg.url.split('/')[-1])
+    print('errors', errs[:3])
+    b.close()

@@ -3,6 +3,7 @@
 <html lang="en" data-theme="light">
 
 <head>
+  <script src="../../assets/js/student-classes.js"></script>
 
 <meta charset="utf-8"/>
 
@@ -699,7 +700,7 @@ try {
 
             <h3 id="modalStudentName" class="font-headline-sm text-headline-sm text-on-surface leading-tight">Student Name</h3>
 
-            <p id="modalStudentTag" class="font-label-sm text-label-sm text-secondary mt-0.5">Class Representative</p>
+            <p id="modalStudentTag" class="font-label-sm text-label-sm text-secondary mt-0.5">Active student</p>
 
           </div>
 
@@ -717,67 +718,39 @@ try {
 
       <div class="p-space-lg space-y-4 text-sm">
 
-        <div class="grid grid-cols-2 gap-3 bg-surface-container-low/60 p-3.5 rounded-xl border border-surface-container">
-
-          <div>
-
-            <span class="text-xs text-outline block">Class</span>
-
-            <span id="modalStudentCohort" class="font-medium text-on-surface">Grade 10-A</span>
-
+        <!-- Personal -->
+        <section class="rounded-xl border border-surface-container bg-surface-container-low/60 p-3.5">
+          <h4 class="flex items-center gap-2 text-xs font-medium text-on-surface mb-2">
+            <span data-ngis-icon="user" class="text-[16px] text-secondary"></span>
+            <span>Personal</span>
+          </h4>
+          <div class="flex items-start justify-between gap-3 py-1.5 border-b border-surface-container">
+            <span class="text-xs text-outline">Full Name</span>
+            <span id="modalStudentFullName" class="text-on-surface text-right">Student Name</span>
           </div>
-
-          <div>
-
-            <span class="text-xs text-outline block">Academic Advisor</span>
-
-            <span class="font-medium text-secondary">Dr. Sarah Jenkins</span>
-
+          <div class="flex items-start justify-between gap-3 py-1.5">
+            <span class="text-xs text-outline">Class</span>
+            <span id="modalStudentCohort" class="text-on-surface text-right">Grade 10-A</span>
           </div>
+        </section>
 
-          <div>
-
-            <span class="text-xs text-outline block">Cumulative GPA</span>
-
-            <span id="modalStudentGpa" class="font-medium text-primary">3.92 / 4.00</span>
-
+        <!-- Contact -->
+        <section class="rounded-xl border border-surface-container bg-surface-container-low/60 p-3.5">
+          <h4 class="flex items-center gap-2 text-xs font-medium text-on-surface mb-2">
+            <span data-ngis-icon="mail" class="text-[16px] text-secondary"></span>
+            <span>Contact</span>
+          </h4>
+          <div class="flex items-start justify-between gap-3 py-1.5 border-b border-surface-container">
+            <span class="text-xs text-outline">School Email</span>
+            <span id="modalStudentEmail" class="text-on-surface text-right break-all">n.hok@ngis.edu.kh</span>
           </div>
-
-        </div>
-
-
-
-        <div class="space-y-2">
-
-          <div class="flex items-center gap-2 text-xs text-on-surface-variant">
-
-            <span class="material-symbols-outlined text-[16px] text-outline">mail</span>
-
-            <span id="modalStudentEmail">n.hok@ngis.edu.kh</span>
-
+          <div class="flex items-start justify-between gap-3 py-1.5">
+            <span class="text-xs text-outline">Parent / Guardian</span>
+            <span id="modalStudentParent" class="text-on-surface text-right">Chan Dara Vuth</span>
           </div>
-
-          <div class="flex items-center gap-2 text-xs text-on-surface-variant">
-
-            <span class="material-symbols-outlined text-[16px] text-outline">supervisor_account</span>
-
-            <span id="modalStudentParent">Parent: Chan Dara Vuth</span>
-
-          </div>
-
-          <div class="flex items-center gap-2 text-xs text-on-surface-variant">
-
-            <span class="material-symbols-outlined text-[16px] text-outline">person</span>
-
-            <span id="modalStudentAdvisor">Faculty Advisor: Dr. Sarah Jenkins</span>
-
-          </div>
-
-        </div>
+        </section>
 
       </div>
-
-
 
       <div class="p-space-lg border-t border-surface-container bg-surface-container-low/40 flex items-center justify-end gap-2 flex-wrap">
 
@@ -789,19 +762,11 @@ try {
 
         </button>
 
-        <a id="modalBtnFullProfile" href="teacher-student-profile.html" class="px-4 py-2 rounded-lg bg-[#176B45] text-white font-label-md text-label-md transition flex items-center gap-1.5 hover:bg-[#0F5132]">
+        <button type="button" id="modalBtnFullProfile" onclick="openStudentProfile(window.__modalStudentId)" class="px-4 py-2 rounded-lg bg-[#176B45] text-white font-label-md text-label-md transition flex items-center gap-1.5 hover:bg-[#0F5132]">
 
           <span data-ngis-icon="user" class="text-[16px] text-white"></span>
 
           <span>View Full Profile</span>
-
-        </a>
-
-        <button type="button" id="modalBtnGradebook" class="px-4 py-2 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md transition flex items-center gap-1.5">
-
-          <span data-ngis-icon="check" class="text-[16px]"></span>
-
-          <span>Open Gradebook</span>
 
         </button>
 
@@ -986,47 +951,37 @@ try {
 
     } catch(err) {
 
-      console.warn('API students fetch failed, using fallback records:', err);
+      console.warn('Student roster could not be loaded:', err);
+      if (window.toast) window.toast('Student roster unavailable. Refresh to retry.', 'error');
 
     }
 
 
 
-    // Default authentic cohort data matching user specifications
-
-    return [
-
-      { id: '2026-STD-0142', name: 'Nrinphouneta Hok', class: '10A', email: 'n.hok@ngis.edu.kh', gpa: 3.92, status: 'active', parentName: 'Chan Dara Vuth', advisor: 'Dr. Sarah Jenkins' },
-
-      { id: '2026-STD-0144', name: 'Sophea Chan', class: '10A', email: 's.chan@ngis.edu.kh', gpa: 3.87, status: 'active', parentName: 'Chan Sopheap', advisor: 'Dr. Sarah Jenkins' },
-
-      { id: '2026-STD-0145', name: 'Virak Heng', class: '10A', email: 'v.heng@ngis.edu.kh', gpa: 3.65, status: 'active', parentName: 'Heng Sovann', advisor: 'Dr. Sarah Jenkins' },
-
-      { id: '2026-STD-0148', name: 'Kosal Rith Mony', class: '10A', email: 'k.rithmony@ngis.edu.kh', gpa: 3.78, status: 'active', parentName: 'Mony Vicheka', advisor: 'Dr. Sarah Jenkins' },
-
-      { id: '2026-STD-0151', name: 'Sreylin Vuth', class: '10A', email: 's.vuth@ngis.edu.kh', gpa: 3.55, status: 'active', parentName: 'Vuth Samath', advisor: 'Dr. Sarah Jenkins' },
-
-      { id: '2026-STD-0155', name: 'Heng Piseth', class: '10A', email: 'h.piseth@ngis.edu.kh', gpa: 3.89, status: 'active', parentName: 'Piseth Moly', advisor: 'Dr. Sarah Jenkins' },
-
-      { id: '2026-STD-0160', name: 'Emily Jenkins', class: '10A', email: 'e.jenkins@ngis.edu.kh', gpa: 3.45, status: 'active', parentName: 'Robert Jenkins', advisor: 'Dr. Sarah Jenkins' },
-
-      { id: '2026-STD-0162', name: 'Kevin Jenkins', class: '10A', email: 'k.jenkins@ngis.edu.kh', gpa: 3.72, status: 'active', parentName: 'Robert Jenkins', advisor: 'Dr. Sarah Jenkins' },
-
-      { id: '2026-STD-0165', name: 'Rith Mony Kosal', class: '10A', email: 'r.kosal@ngis.edu.kh', gpa: 3.68, status: 'active', parentName: 'Kosal Vuth', advisor: 'Dr. Sarah Jenkins' },
-
-      { id: '2026-STD-0168', name: 'Elena Seng', class: '10A', email: 'e.seng@ngis.edu.kh', gpa: 3.81, status: 'active', parentName: 'Seng Sok', advisor: 'Dr. Sarah Jenkins' },
-
-      { id: '2026-STD-0170', name: 'David Kim', class: '10A', email: 'd.kim@ngis.edu.kh', gpa: 3.58, status: 'active', parentName: 'Kim Min-jun', advisor: 'Dr. Sarah Jenkins' },
-
-      { id: '2026-STD-0172', name: 'Pich Sreyleak', class: '10A', email: 'p.sreyleak@ngis.edu.kh', gpa: 3.84, status: 'active', parentName: 'Pich Bunthoeun', advisor: 'Dr. Sarah Jenkins' },
-
-      { id: '2026-STD-0175', name: 'Chanthou Ly', class: '10A', email: 'c.ly@ngis.edu.kh', gpa: 3.70, status: 'active', parentName: 'Ly Vannak', advisor: 'Dr. Sarah Jenkins' }
-
-    ];
-
+    // Never invent student or placement records after a failed request.
+    return [];
   }
 
-
+  function rosterContext(student) {
+    var params = new URLSearchParams(window.location.search);
+    var id = params.get('classId') || params.get('class');
+    if (id) return id;
+    var filter = document.getElementById('rosterClassFilter');
+    var selected = filter && filter.value;
+    if (!selected || selected === 'ALL') return '';
+    var candidates = (student.classAssignments || []).filter(function (a) {
+      return String(a.className || '').replace(/^Grade\s*/i, '').replace(/[^0-9A-Za-z]/g, '').toUpperCase() === selected.replace(/[^0-9A-Za-z]/g, '').toUpperCase();
+    });
+    return candidates.length === 1 ? candidates[0].classId : '';
+  }
+  function rosterClassLabel(student) {
+    var context = rosterContext(student);
+    return context ? NGISStudentClasses.contextLabel(student, context) : NGISStudentClasses.label(student);
+  }
+  function rosterClassHtml(student) {
+    var context = rosterContext(student);
+    return context ? NGISStudentClasses.escape(NGISStudentClasses.contextLabel(student, context)) : NGISStudentClasses.html(student);
+  }
 
   function getInitials(name) {
 
@@ -1057,6 +1012,12 @@ try {
   }
 
 
+
+  function formatCohort(value) {
+    if (!value) return 'Grade 10-A';
+    const raw = String(value);
+    return `Grade ${raw.includes('-') ? raw : raw.replace(/(\d+)([A-Z])/i, '$1-$2')}`;
+  }
 
   function updateKpiCards() {
 
@@ -1090,6 +1051,40 @@ try {
 
 
 
+  /* ── Roster view state (AGENTS.md "Detail Page Navigation Inheritance") ──
+     Search, filters, sort and page survive a round-trip into a student
+     profile and back, so returning never resets the list. */
+  const ROSTER_STATE_KEY = 'ngis:roster:state';
+
+  function persistRosterState() {
+    try {
+      sessionStorage.setItem(ROSTER_STATE_KEY, JSON.stringify({
+        search: (document.getElementById('rosterSearchInput') || {}).value || '',
+        cls: (document.getElementById('rosterClassFilter') || {}).value || '',
+        status: (document.getElementById('rosterStatusFilter') || {}).value || '',
+        sort: (document.getElementById('rosterSortBy') || {}).value || '',
+        page: currentPage || 1
+      }));
+    } catch (e) {}
+  }
+
+  function restoreRosterState() {
+    let state = null;
+    try { state = JSON.parse(sessionStorage.getItem(ROSTER_STATE_KEY) || 'null'); } catch (e) {}
+    if (!state) return 1;
+    const set = (id, val) => {
+      const el = document.getElementById(id);
+      if (!el || val === undefined || val === null || val === '') return;
+      if (el.tagName === 'SELECT' && !Array.from(el.options).some(o => o.value === val)) return;
+      el.value = val;
+    };
+    set('rosterSearchInput', state.search);
+    set('rosterClassFilter', state.cls);
+    set('rosterStatusFilter', state.status);
+    set('rosterSortBy', state.sort);
+    return Math.max(1, parseInt(state.page, 10) || 1);
+  }
+
   function applyFilters() {
 
     const search = (document.getElementById('rosterSearchInput').value || '').trim().toLowerCase();
@@ -1111,17 +1106,16 @@ try {
 
       const email = formatEmail(s).toLowerCase();
 
-      const matchesSearch = !search || name.includes(search) || id.includes(search) || email.includes(search);
+      const matchesSearch = !search || name.includes(search) || email.includes(search);
 
 
 
       // Class match
 
-      const studentClass = (s.class || s.grade || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase();
 
       const targetClass = classVal.replace(/[^0-9A-Za-z]/g, '').toUpperCase();
 
-      const matchesClass = (classVal === 'ALL') || studentClass === targetClass || studentClass.includes(targetClass);
+      const matchesClass = (classVal === 'ALL') || (s.classAssignments || []).some(a => String(a.className || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase().replace(/^GRADE/, '') === targetClass.replace(/^GRADE/, ''));
 
 
 
@@ -1235,7 +1229,7 @@ try {
 
       const gpaVal = parseFloat(s.gpa) || 3.50;
 
-      const cohortDisplay = s.class ? `Grade ${s.class.includes('-') ? s.class : s.class.replace(/(\d+)([A-Z])/i, '$1-$2')}` : 'Grade 10-A';
+      const cohortDisplay = rosterClassHtml(s);
 
 
 
@@ -1257,7 +1251,7 @@ try {
 
       return `
 
-        <tr onclick="if(!event.target.closest('button, a, input')) openStudentModal('${s.id}')" class="transition-colors cursor-pointer" data-student-id="${s.id}">
+        <tr onclick="if(!event.target.closest('button, a, input, details, select, textarea')) openStudentModal('${s.id}')" class="transition-colors cursor-pointer" data-student-id="${s.id}">
 
           <td class="py-3.5 px-space-lg text-center">
 
@@ -1313,7 +1307,7 @@ try {
 
           <td class="py-3.5 px-space-lg text-right table-actions">
             <div class="action-group">
-              <button type="button" onclick="openStudentModal('${s.id}')" class="action-icon-btn" aria-label="View student">
+              <button type="button" onclick="openStudentProfile('${s.id}')" class="action-icon-btn" aria-label="View student profile">
                 <span data-ngis-icon="view"></span>
               </button>
             </div>
@@ -1358,6 +1352,8 @@ try {
             currentPage = nextPage;
 
             renderTable();
+
+            persistRosterState();
 
           }
 
@@ -1486,7 +1482,7 @@ try {
 
       `"${s.name.replace(/"/g, '""')}"`,
 
-      s.class || '10A',
+      rosterClassLabel(s),
 
       formatEmail(s),
 
@@ -1522,10 +1518,25 @@ try {
 
 
 
+  // Seamless detail navigation — reuses the shared SPA router so the sidebar,
+  // topbar and mobile dock stay mounted (AGENTS.md "Seamless Detail Navigation").
+  window.openStudentProfile = function(studentId) {
+    if (!studentId) return;
+    var url = 'teacher-student-profile.html?id=' + encodeURIComponent(studentId);
+    var student = allStudents.find(s => s.id === studentId);
+    var context = student && rosterContext(student);
+    if (context) url += '&classId=' + encodeURIComponent(context);
+    if (window.closeStudentModal) window.closeStudentModal();
+    if (window.NGISRouter && typeof window.NGISRouter.navigate === 'function') {
+      window.NGISRouter.navigate(url);
+    } else {
+      window.location.href = url;
+    }
+  };
+
   // Student Profile Detail Modal
 
   window.openStudentModal = function(studentId) {
-
     const student = allStudents.find(s => s.id === studentId) || filteredStudents.find(s => s.id === studentId);
 
     if (!student) return;
@@ -1542,36 +1553,31 @@ try {
 
     const tagEl = document.getElementById('modalStudentTag');
 
-    const idEl = document.getElementById('modalStudentId');
+    const fullNameEl = document.getElementById('modalStudentFullName');
 
     const cohortEl = document.getElementById('modalStudentCohort');
-
-    const gpaEl = document.getElementById('modalStudentGpa');
 
     const emailEl = document.getElementById('modalStudentEmail');
 
     const parentEl = document.getElementById('modalStudentParent');
 
-    const advisorEl = document.getElementById('modalStudentAdvisor');
-
     const avatarEl = document.getElementById('modalStudentAvatar');
 
 
 
+    window.__modalStudentId = student.id;
+
     if (nameEl) nameEl.textContent = student.name;
 
-    if (tagEl) tagEl.textContent = meta.tag || 'Enrolled Student';
+    if (tagEl) tagEl.textContent = student.status === 'active' ? 'Active student' : 'On leave';
 
-    
-    if (cohortEl) cohortEl.textContent = `Grade ${student.class || '10A'}`;
+    if (fullNameEl) fullNameEl.textContent = student.name;
 
-    if (gpaEl) gpaEl.textContent = `${(parseFloat(student.gpa) || 3.5).toFixed(2)} / 4.00`;
+    if (cohortEl) cohortEl.innerHTML = rosterClassHtml(student);
 
     if (emailEl) emailEl.textContent = formatEmail(student);
 
-    if (parentEl) parentEl.textContent = `Parent/Guardian: ${student.parentName || 'Authorized Family Contact'}`;
-
-    if (advisorEl) advisorEl.textContent = `Faculty Advisor: ${student.advisor || 'Dr. Sarah Jenkins'}`;
+    if (parentEl) parentEl.textContent = student.parentName || 'Authorized Family Contact';
 
 
 
@@ -1593,17 +1599,14 @@ try {
 
     const btnMsg = document.getElementById('modalBtnMessage');
 
-    const btnGrd = document.getElementById('modalBtnGradebook');
-
     const btnFull = document.getElementById('modalBtnFullProfile');
 
     if (btnFull) {
-      btnFull.href = 'teacher-student-profile.html?id=' + encodeURIComponent(student.id);
+      /* Seamless: navigate through the shared router (no full page reload). */
+      btnFull.onclick = () => window.openStudentProfile(student.id);
     }
 
     if (btnMsg) btnMsg.onclick = () => location.href = `teacher-notifications.html?recipient=${encodeURIComponent(student.name)}`;
-
-    if (btnGrd) btnGrd.onclick = () => location.href = `teacher-gradebook.html?studentId=${student.id}`;
 
 
 
@@ -1750,12 +1753,13 @@ try {
     const raw = await fetchStudentsData();
 
     allStudents = raw.map(s => ({
+      ...s,
 
       id: s.id || `SID-${Date.now().toString(36)}${Math.floor(Math.random()*1e4)}`,
 
       name: s.name || `${s.first_name || ''} ${s.last_name || ''}`.trim() || 'Enrolled Student',
 
-      class: s.class || s.grade || '10A',
+      class: s.class || '',
 
       email: s.email || '',
 
@@ -1783,7 +1787,7 @@ try {
 
 
 
-    if (searchInp) searchInp.addEventListener('input', applyFilters);
+    if (searchInp) searchInp.addEventListener('input', () => { applyFilters(); persistRosterState(); });
 
     if (classSel) classSel.addEventListener('change', (e) => {
 
@@ -1793,15 +1797,23 @@ try {
 
       applyFilters();
 
+      persistRosterState();
+
     });
 
-    if (statusSel) statusSel.addEventListener('change', applyFilters);
+    if (statusSel) statusSel.addEventListener('change', () => { applyFilters(); persistRosterState(); });
 
-    if (sortSel) sortSel.addEventListener('change', applyFilters);
+    if (sortSel) sortSel.addEventListener('change', () => { applyFilters(); persistRosterState(); });
 
 
+
+    // Restore the previous list state (search / filters / sort / page) so a
+    // round-trip into a student profile never resets the roster.
+    const restoredPage = restoreRosterState();
 
     applyFilters();
+
+    if (restoredPage > 1) window.changePage(restoredPage);
 
   });
 

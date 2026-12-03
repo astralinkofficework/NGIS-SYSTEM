@@ -36,6 +36,53 @@
   --ngis-mfp-control-h: 44px;
 }
 
+/* Shared master/detail editors. Desktop stays in its parent workspace; mobile
+   panels are mounted directly on body by NGIS_PANEL, outside page transforms. */
+html body .ngis-workspace-panel.panel-open:not(.hidden) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+  background: #FFFFFF;
+}
+.ngis-workspace-panel .ngis-panel-back { display: none; }
+.ngis-workspace-panel .ngis-panel-close,
+.ngis-workspace-panel .ngis-panel-back { min-width: 44px; min-height: 44px; }
+.ngis-workspace-panel .ngis-modal-panel__head { min-width: 0; }
+.ngis-workspace-panel .ngis-modal-panel__head > div { min-width: 0; }
+.ngis-workspace-panel .ngis-modal-panel__head h3 { white-space: normal; overflow-wrap: anywhere; }
+.ngis-workspace-panel .ngis-modal-panel__foot > button { flex: 1 1 0; min-width: 0; }
+.ngis-workspace-panel .ngis-modal-panel__body { overscroll-behavior: auto; }
+@media (max-width: 1024px) {
+  html body .ngis-workspace-panel.panel-open:not(.hidden) {
+    position: fixed !important;
+    inset: var(--ngis-overlay-top, 0px) 0 auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: var(--ngis-overlay-height, 100dvh) !important;
+    max-height: none !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    z-index: var(--ngis-mfp-z);
+    box-shadow: none;
+  }
+  html body .ngis-workspace-panel .ngis-panel-back { display: inline-flex !important; }
+  html body .ngis-workspace-panel .ngis-panel-close { display: none !important; }
+  html body .ngis-workspace-panel .ngis-modal-panel__head {
+    padding-top: max(13px, env(safe-area-inset-top, 0px));
+  }
+  html body .ngis-workspace-panel .ngis-modal-panel__body {
+    overscroll-behavior: contain !important;
+    touch-action: pan-y;
+  }
+  html body .ngis-workspace-panel :is(input:not([type=hidden]), select, textarea) {
+    min-height: var(--ngis-mfp-control-h);
+    font-size: 16px !important;
+  }
+}
+
 /* ── 1. Backdrop ─────────────────────────────────────────────────────────── */
 .ngis-modal-backdrop-root {
   position: fixed;
@@ -308,13 +355,18 @@ html body .modal-overlay textarea {
 
 /* ── 8. Mobile: full-screen form sheets ──────────────────────────────────── */
 @media (max-width: 640px) {
-  .ngis-modal-backdrop-root { padding: 0; }
+  .ngis-modal-backdrop-root {
+    padding: 0;
+    top: var(--ngis-overlay-top, 0px);
+    bottom: auto;
+    height: var(--ngis-overlay-height, 100dvh);
+  }
 
   .ngis-modal-panel.ngis-modal-panel--form {
     max-width: none;
     max-height: none;
     width: 100%;
-    height: 100dvh;
+    height: var(--ngis-overlay-height, 100dvh);
     border-radius: 0;
     border: none;
     transform: translateY(24px);
@@ -343,7 +395,7 @@ html body .modal-overlay textarea {
   .ngis-modal-panel.ngis-modal-panel--compact {
     width: auto;
     height: auto;
-    max-height: calc(100dvh - 48px);
+    max-height: calc(var(--ngis-overlay-height, 100dvh) - 48px);
     margin: 0 16px;
     border-radius: 14px;
     transform: scale(0.97) translateY(8px);
@@ -395,7 +447,7 @@ html body .modal-overlay textarea {
     width: 100% !important;
     max-width: none !important;
     max-height: none !important;
-    height: 100dvh !important;
+    height: var(--ngis-overlay-height, 100dvh) !important;
     border-radius: 0 !important;
     border: none !important;
   }

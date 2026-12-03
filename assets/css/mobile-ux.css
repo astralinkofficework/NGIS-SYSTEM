@@ -197,44 +197,58 @@ label.cursor-pointer,
 
 
 /* ============================================================================
-   5. CONTROL OVERSCROLL BEHAVIOR & BACKGROUND SCROLL LOCK
-   Prevent unwanted scroll chaining between nested containers & body.
+   5. SCROLL CHAINING & BACKGROUND SCROLL LOCK
+   ────────────────────────────────────────────────────────────────────────────
+   2026-12 ROOT CAUSE (do not regress):
+   `overscroll-behavior: contain` was applied to IN-FLOW content containers
+   (.table-responsive, .ngis-table-wrap, .exw-table-wrap, .scroll-container,
+   .overflow-y-auto). `overflow-x:auto` makes those wrappers compute
+   `overflow-y:auto` with ZERO vertical scroll range, and `contain` then
+   consumed the wheel/touch gesture instead of chaining it to the page — so
+   the page did not scroll whenever the pointer was over a table (most data
+   pages). Contain now applies ONLY to overlay scroll bodies, where blocking
+   the chain into the background page is the intended behaviour.
    ============================================================================ */
-.modal,
-.modal-dialog,
 .modal-body,
 .dialog-body,
-[role="dialog"],
-.exw-modal-card,
+.exw-modal-body,
 .ks-modal-body,
 .rp-modal-body,
-.sidebar,
-#mobileSidebar,
-.mobile-drawer,
+.ngis-modal-panel__body,
+.drawer-body,
 .drawer-content,
+.side-nav,
 .dropdown-menu,
 .ngis-dropdown-menu,
 .notification-panel,
 .notification-dropdown,
-.table-responsive,
-.ngis-table-wrap,
-.exw-table-wrap,
 .document-viewer,
-.scroll-container,
-.overflow-y-auto {
+[role="dialog"] .ngis-modal-scroll {
   overscroll-behavior: contain !important;
-  overscroll-behavior-y: contain !important;
   -webkit-overflow-scrolling: touch !important;
 }
 
-/* Background scroll lock when modal or mobile sidebar drawer is active */
+/* In-flow scrollers: block horizontal edge gestures (iOS back-swipe) only,
+   and always let the vertical wheel/touch gesture chain to the page. */
+.table-responsive,
+.ngis-table-wrap,
+.exw-table-wrap,
+.scroll-container,
+.overflow-y-auto,
+.tp-table-scroll {
+  overscroll-behavior-x: contain !important;
+  overscroll-behavior-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+/* Background scroll lock when modal or mobile sidebar drawer is active.
+   Visual-state classes only — the actual scroll lock is owned by
+   NGIS_SCROLL_LOCK (layout.js). Never rely on these alone to freeze scroll. */
 body.modal-open,
 body.sidebar-open,
 html.modal-open,
 html.sidebar-open {
-  overflow: hidden !important;
   overscroll-behavior: none;
-  height: 100% !important;
 }
 
 /* ============================================================================

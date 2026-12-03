@@ -154,6 +154,13 @@
     const path = (window.location.pathname || "").toLowerCase();
     const file = (path.split("/").pop() || "").toLowerCase();
 
+    /* Detail pages inherit the tab of the module they belong to — never an
+       unrelated tab just because the filename contains "profile". */
+    const DETAIL_PARENT_TAB = {
+      "teacher-student-profile.html": "roster"
+    };
+    if (DETAIL_PARENT_TAB[file]) return DETAIL_PARENT_TAB[file];
+
     // 1. Exact match on tab's href filename
     for (const tab of tabs) {
       const tabFile = (tab.href.split("/").pop() || "").toLowerCase();

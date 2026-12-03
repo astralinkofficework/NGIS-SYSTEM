@@ -16,9 +16,15 @@
   if (window.NGIS_MODAL) return;
 
   var activeModals = [];
-  var lastActiveElement = null;
   var scrollbarWidth = null;
   var savedScrollY = 0;
+
+  function restoreFocus(entry, wasTop) {
+    if (!wasTop || !entry.returnFocus || entry.returnFocus.isConnected === false) return;
+    if (typeof entry.returnFocus.focus !== 'function') return;
+    try { entry.returnFocus.focus({preventScroll: true}); }
+    catch (_) { try { entry.returnFocus.focus(); } catch (_ignored) {} }
+  }
 
   function getScrollbarWidth() {
     if (scrollbarWidth !== null) return scrollbarWidth;
@@ -42,7 +48,8 @@
 
     document.documentElement.classList.add("ngis-modal-open");
     document.body.classList.add("ngis-modal-open");
-    if (window.NGIS_MODAL_LOCK) window.NGIS_MODAL_LOCK.lock();
+    if (window.NGIS_SCROLL_LOCK) window.NGIS_SCROLL_LOCK.acquire("modal-system");
+    else if (window.NGIS_MODAL_LOCK) window.NGIS_MODAL_LOCK.lock();
     if (hasScrollbar && sbWidth > 0) {
       document.body.style.paddingRight = sbWidth + "px";
     }
@@ -53,7 +60,8 @@
     document.documentElement.classList.remove("ngis-modal-open");
     document.body.classList.remove("ngis-modal-open");
     document.body.style.paddingRight = "";
-    if (window.NGIS_MODAL_LOCK) window.NGIS_MODAL_LOCK.unlock();
+    if (window.NGIS_SCROLL_LOCK) window.NGIS_SCROLL_LOCK.release("modal-system");
+    else if (window.NGIS_MODAL_LOCK) window.NGIS_MODAL_LOCK.unlock();
     if (typeof savedScrollY === "number" && savedScrollY > 0) {
       window.scrollTo(0, savedScrollY);
     }
@@ -147,7 +155,7 @@
       if (activeModals.some(function (entry) { return entry.backdrop === backdropEl; })) return;
       options = options || {};
 
-      lastActiveElement = document.activeElement;
+      var returnFocus = document.activeElement;
 
       // Ensure backdrop is direct child of body so it is never trapped
       if (backdropEl.parentNode !== document.body) {
@@ -167,7 +175,7 @@
       }
 
       lockScroll();
-      activeModals.push({ backdrop: backdropEl, box: modalBox, options: options });
+      activeModals.push({ backdrop: backdropEl, box: modalBox, options: options, returnFocus: returnFocus });
 
       // Trigger smooth entrance animation with NGIS_MOTION or CSS fallback
       backdropEl.classList.remove("ngis-modal-exit");
@@ -254,6 +262,7 @@
 
       var cleanup = function () {
         var currentIdx = activeModals.indexOf(entry);
+        var wasTop = currentIdx !== -1 && currentIdx === activeModals.length - 1;
         if (currentIdx !== -1) activeModals.splice(currentIdx, 1);
         if (backdropEl && backdropEl.parentNode && !(entry && entry.options && entry.options.persist)) {
           backdropEl.parentNode.removeChild(backdropEl);
@@ -269,9 +278,7 @@
         unlockScroll();
 
         // Restore focus
-        if (lastActiveElement && typeof lastActiveElement.focus === "function") {
-          try { lastActiveElement.focus({ preventScroll: true }); } catch (err) { try { lastActiveElement.focus(); } catch (e2) {} }
-        }
+        restoreFocus(entry, wasTop);
       };
 
       if (window.NGIS_MOTION && typeof window.NGIS_MOTION.modalExit === 'function') {
@@ -299,36 +306,47 @@
    */
   adopt: function (backdropEl, options) {
     if (!backdropEl) return null;
+    var existing = activeModals.find(function (entry) { return entry.backdrop === backdropEl; });
+    if (existing && existing.adapter) return existing.adapter;
     options = options || {};
-    lastActiveElement = document.activeElement;
+    var returnFocus = document.activeElement;
     var modalBox = options.box ||
       backdropEl.querySelector('.ngis-modal-panel, .smx-modal, .rp-modal, .ngis-modal, .ngis-modal-box, .id-modal-container, .modal, .inc-modal-card, [role="dialog"]:not(.ngis-modal-backdrop-root)');
     if (modalBox) snapshotForm(modalBox);
     lockScroll();
-    var entry = { backdrop: backdropEl, box: modalBox, options: options, adopted: true };
+    var entry = { backdrop: backdropEl, box: modalBox, options: options, adopted: true, returnFocus: returnFocus };
     activeModals.push(entry);
-    return {
+    var released = false;
+    entry.adapter = {
       entry: entry,
-      release: function () {
+      release: function (releaseOptions) {
+        if (released) return;
+        released = true;
         var idx = activeModals.indexOf(entry);
+        var wasTop = idx !== -1 && idx === activeModals.length - 1;
         if (idx !== -1) activeModals.splice(idx, 1);
         unlockScroll();
-        if (lastActiveElement && typeof lastActiveElement.focus === "function") {
-          try { lastActiveElement.focus({ preventScroll: true }); } catch (err) { try { lastActiveElement.focus(); } catch (e2) {} }
-        }
+        if (!releaseOptions || releaseOptions.restoreFocus !== false) restoreFocus(entry, wasTop);
       },
       box: modalBox
     };
+    return entry.adapter;
   },
 
   /** Preserve live dialogs on resume; release only disconnected/hidden entries. */
   reconcile: function () {
     var previousCount = activeModals.length;
     activeModals = activeModals.filter(function (entry) {
+      var style = window.getComputedStyle(entry.backdrop);
       return entry.backdrop.isConnected && !entry.backdrop.hidden &&
-        window.getComputedStyle(entry.backdrop).display !== 'none';
+        style.display !== 'none' && style.visibility !== 'hidden';
     });
     if (previousCount && !activeModals.length) unlockScroll();
+    else if (activeModals.length && window.NGIS_SCROLL_LOCK) {
+      // pagehide releases the viewport before bfcache suspension. The retained
+      // dialog stack must own it again when the page is restored.
+      window.NGIS_SCROLL_LOCK.acquire('modal-system');
+    }
   },
 
     /**
@@ -408,5 +426,68 @@
   }
 
   window.NGIS_MODAL = NGISModalSystem;
+
+  // A desktop workspace panel becomes a dialog only at mobile/tablet widths.
+  // Move it outside transformed/overflow ancestors while it covers the viewport,
+  // and return it to its exact grid slot on close or when resizing to desktop.
+  var panels = new Map();
+  function syncPanel(state) {
+    var panel = state.panel;
+    var mobile = window.innerWidth <= 1024;
+    if (mobile && !state.adapter) {
+      state.marker = document.createComment('ngis-panel-position');
+      panel.parentNode.insertBefore(state.marker, panel);
+      document.body.appendChild(panel);
+      panel.setAttribute('role', 'dialog');
+      panel.setAttribute('aria-modal', 'true');
+      state.adapter = NGISModalSystem.adopt(panel, {box: panel, onEscape: state.onEscape});
+    } else if (!mobile && state.adapter) {
+      restorePanel(state, false);
+    }
+    document.body.classList.toggle('tp-panel-open', Array.from(panels.values()).some(function (item) { return !!item.adapter; }));
+  }
+  function restorePanel(state, restoreOpenerFocus) {
+    if (state.marker && state.marker.parentNode) {
+      state.marker.parentNode.insertBefore(state.panel, state.marker);
+      state.marker.remove();
+    }
+    state.marker = null;
+    if (state.role === null) state.panel.removeAttribute('role');
+    else state.panel.setAttribute('role', state.role);
+    if (state.ariaModal === null) state.panel.removeAttribute('aria-modal');
+    else state.panel.setAttribute('aria-modal', state.ariaModal);
+    if (state.adapter) state.adapter.release({restoreFocus: restoreOpenerFocus !== false});
+    state.adapter = null;
+  }
+  window.NGIS_PANEL = {
+    open: function (panel, options) {
+      if (!panel || panels.has(panel)) return;
+      var state = {panel: panel, role: panel.getAttribute('role'), ariaModal: panel.getAttribute('aria-modal'), onEscape: options && options.onEscape};
+      panels.set(panel, state);
+      syncPanel(state);
+    },
+    close: function (panel) {
+      var state = panels.get(panel);
+      if (!state) return;
+      panels.delete(panel);
+      restorePanel(state);
+      document.body.classList.toggle('tp-panel-open', Array.from(panels.values()).some(function (item) { return !!item.adapter; }));
+    }
+  };
+  window.addEventListener('resize', function () { panels.forEach(syncPanel); });
+  window.addEventListener('pageshow', function () { NGISModalSystem.reconcile(); });
+  document.addEventListener('ngis:page-destroy', function () {
+    Array.from(panels.keys()).forEach(function (panel) { window.NGIS_PANEL.close(panel); });
+    NGISModalSystem.reconcile();
+  });
+  if (window.visualViewport) {
+    var syncViewport = function () {
+      document.documentElement.style.setProperty('--ngis-overlay-height', window.visualViewport.height + 'px');
+      document.documentElement.style.setProperty('--ngis-overlay-top', window.visualViewport.offsetTop + 'px');
+    };
+    window.visualViewport.addEventListener('resize', syncViewport);
+    window.visualViewport.addEventListener('scroll', syncViewport);
+    syncViewport();
+  }
 
 })(window, document);

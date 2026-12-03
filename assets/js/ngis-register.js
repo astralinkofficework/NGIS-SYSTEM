@@ -58,7 +58,7 @@
       phone: (prefill && prefill.phone) || '',
       photo: (prefill && prefill.photo) || '',
       campus: (prefill && prefill.campus) || '',
-      academicYear: '2025-26',
+      academicYear: '',
       department: '',
       klass: '',
       enrollments: [],
@@ -765,6 +765,7 @@
             opts.dept_subjects_map = j.dept_subjects_map || {};
             opts.subjects_by_department = j.subjects_by_department || {};
             opts.academic_years = j.academic_years || opts.academic_years;
+            if (!form.academicYear) form.academicYear = j.current_academic_year || '';
             if (!form.campus && opts.campuses.length) form.campus = opts.campuses[0];
             if (!form.department && opts.departments.length) form.department = opts.departments[0];
             if (!form.klass && opts.classes.length) {

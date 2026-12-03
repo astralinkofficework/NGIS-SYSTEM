@@ -1597,21 +1597,26 @@ def global_search():
 @app.route('/api/students', methods=['GET'])
 
 def get_students():
-
-    return jsonify({'data': DB['students'], 'meta': {'total': len(DB['students'])}})
+    user, error = _academic_require()
+    if error: return error
+    rows = [s for s in DB['students'] if STUDENT_CLASSES.can_read(user, s)]
+    return jsonify({'data': rows, 'meta': {'total': len(rows)}})
 
 
 
 @app.route('/api/students/<id>', methods=['GET'])
 
 def get_student(id):
-
+    user, error = _academic_require()
+    if error: return error
     s = next((s for s in DB['students'] if s['id'] == id), None)
 
     if not s:
 
         return jsonify({'error': {'code': 'NOT_FOUND', 'message': 'Student not found'}}), 404
 
+    if not STUDENT_CLASSES.can_read(user, s):
+        return _academic_error('FORBIDDEN', 'This student is outside your access scope.', 403)
     return jsonify({'data': s})
 
 
@@ -5855,6 +5860,11 @@ def get_teacher_class_students(class_id):
     except Exception:
         pass
 
+    # Context projection only: an English roster displays the English class.
+    # Never mutate the student's legacy/general identity or enrollment keys.
+    context = {'classId': class_id, 'label': ' — '.join(str(x) for x in (dept_name, cls_obj.get('name')) if x)}
+    students = [dict(s, contextClass=context, **{'class': cls_code}) for s in students]
+
     return jsonify({'data': students, 'meta': {'total': len(students)}})
 
 
@@ -6020,12 +6030,21 @@ def get_student_dashboard():
 
 @app.route('/api/student/profile', methods=['GET', 'POST'])
 def handle_student_profile():
-    user = _academic_user() or {}
-    student_id = request.args.get('student_id') or (user.get('id') if user.get('role') == 'student' else '2026-STD-0142')
-    
+    user, error = _academic_require()
+    if error: return error
+    student_id = request.args.get('student_id') or (user.get('id') if user.get('role') == 'student' else None)
+    live_student = _student(student_id)
+    if not live_student or not STUDENT_CLASSES.can_read(user, live_student):
+        return _academic_error('FORBIDDEN', 'This student profile is outside your access scope.', 403)
+    if request.method == 'POST' and not (STUDENT_CLASSES.can_change(user, live_student) or
+            user.get('role') == 'student' and str(user.get('id')) == str(student_id)):
+        return _academic_error('FORBIDDEN', 'You cannot change this student profile.', 403)
     students = _load_json_file(STUDENTS_OVERLAY_FILE, []) or []
     student = next((s for s in students if str(s.get('id')) == str(student_id)), None)
-    
+    if student is None:
+        student = dict(live_student)
+        students.append(student)
+
     if request.method == 'POST':
         payload = request.get_json(silent=True) or {}
         first_name = payload.get('firstName', '').strip()
@@ -6054,6 +6073,8 @@ def handle_student_profile():
             except Exception as e:
                 print(f"Error saving students_overlay: {e}")
         
+        live_student.update(student)
+
         try:
             ACADEMIC.audit(
                 actor_id=student_id,
@@ -6073,22 +6094,8 @@ def handle_student_profile():
             'student': student
         })
         
-    return jsonify({
-        'success': True,
-        'student': student or {
-            'id': '2026-STD-0142',
-            'name': 'Nrinphouneta Hok',
-            'grade': 'Grade 10',
-            'class': '10A',
-            'email': 'nrinphouneta@ngis.edu.kh',
-            'phone': '+855 12 345 678',
-            'address': 'St. 210, Sangkat Tuol Svay Prey, Phnom Penh',
-            'dob': '2009-03-14',
-            'gender': 'Female',
-            'gpa': 3.87,
-            'advisor': 'Dr. Sarah Jenkins'
-        }
-    })
+    return jsonify({'success': True, 'student': student})
+
 
 
 @app.route('/api/student/profile/avatar', methods=['POST', 'DELETE'])
@@ -9121,18 +9128,7 @@ def principal_student_profile(student_id):
         except Exception:
             pass
 
-    if not data.get('enrollments'):
-        cls_name = (data.get('class') or '10A').replace('Grade ', '')
-        dept_name = 'Khmer Studies Department' if '12' in (data.get('grade') or '') else 'English Department'
-        data['enrollments'] = [{
-            'department': dept_name,
-            'department_id': 'dept-khm' if 'Khmer' in dept_name else 'dept-eng',
-            'grade': data.get('grade') or 'Grade 10',
-            'class': cls_name,
-            'class_id': f"cls-{cls_name.lower()}",
-            'academic_year': '2025-26',
-            'status': data.get('status', 'active')
-        }]
+    # No fabricated department or class when enrollment records are absent.
 
     return jsonify({'status': 'success', 'mode': 'demo' if PRINCIPAL_DEMO_MODE else 'live', 'data': data})
 
@@ -9809,8 +9805,10 @@ def admin_stats():
 @app.route('/api/admin/students', methods=['GET'])
 
 def admin_students():
-
-    return jsonify({'data': DB['students'], 'meta': {'total': len(DB['students'])}})
+    user, error = _academic_require(('admin', 'principal', 'superadmin'))
+    if error: return error
+    rows = [s for s in DB['students'] if STUDENT_CLASSES.can_read(user, s)]
+    return jsonify({'data': rows, 'meta': {'total': len(rows)}})
 
 
 
@@ -10228,6 +10226,17 @@ def principal_correct_attendance_retired():
 
 
 # ── Start ─────────────────────────────────────────────────────
+
+from student_classes import install as _install_student_classes
+STUDENT_CLASSES = _install_student_classes(
+    app, ACADEMIC, lambda: DB, _academic_user, _teacher_can_class, _parent_can_view)
+
+# Honor the actual administrator-selected school year. Never choose the first
+# configured year or infer a Main Class while repairing the cross-store catalog.
+from school_configuration_api import _load_config as _load_school_configuration
+_configured_years = [y for y in _load_school_configuration().get('school_years', []) if y.get('isCurrent')]
+if len(_configured_years) == 1:
+    ACADEMIC.sync_current_academic_year(_configured_years[0].get('id'), _configured_years[0].get('year'))
 
 if __name__ == '__main__':
 

@@ -38,12 +38,31 @@ html {
 html, body {
   min-height: 100%;
   min-height: 100dvh;
-  overflow-x: clip;
 }
-body {
-  /* Native-feel scroll anchoring: stops rubber-banding exposing html edges */
-  overscroll-behavior-y: none;
+/* ── 2a. Single page scroller (PERMANENT — AGENTS.md "Global Scrolling") ────
+   The viewport (document.scrollingElement) is the ONLY page scroller.
+   `body` must never become a scroll container: legacy sheets set
+   `body { overflow-x: hidden }`, which (because html is not `visible`) makes
+   body compute `overflow-y: auto` with zero scroll room. Combined with an
+   overscroll-behavior on body, mouse-wheel / keyboard scrolling was trapped
+   inside body and never reached the page (root cause of the 2026-12 "mouse
+   wheel does not scroll" bug). `clip` hides horizontal overflow WITHOUT
+   creating a scroll container. Lock states (.ngis-viewport-lock,
+   .ngis-modal-open, .sidebar-open) still override with their own rules. */
+html {
+  overflow-x: clip !important;
+  overscroll-behavior-y: none; /* no rubber-band edge exposure; on the viewport, not body */
+}
+html body {
+  overflow-x: clip !important;
+  overflow-y: visible !important; /* lock classes (.ngis-modal-open etc.) out-specify this */
+  overscroll-behavior: auto;
   -webkit-text-size-adjust: 100%;
+}
+/* Older WebKit without overflow:clip (iOS < 16) falls back to hidden on html only. */
+@supports not (overflow: clip) {
+  html { overflow-x: hidden !important; }
+  html body { overflow-x: visible !important; }
 }
 
 /* Unified scroll-lock class (layout.js + modal systems toggle this). */
@@ -179,5 +198,48 @@ html, body {
   .modal-backdrop,
   .ngis-modal-backdrop {
     transition: none !important;
+  }
+}
+
+/* ── 8. MOBILE TOPBAR & TOP SAFE AREA — SOLID WHITE, ZERO BLUR ────────────
+   PERMANENT (AGENTS.md "Mobile Topbar Standard"). This is the last word on
+   the mobile topbar surface: opaque #FFFFFF, no backdrop-filter, no filter,
+   no gradient/mask, opacity 1. Any page or component that reintroduces a
+   frosted-glass header is neutralised here — a page-specific override must
+   never be able to bring the blur back. Intentional modal backdrops may still
+   blur, but they are `position:fixed` siblings (never the topbar itself) and
+   are removed on close. ─────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .ngis-mobile-header,
+  .htb-topbar-mobile,
+  .ngis-topbar-mobile,
+  .mobile-appbar,
+  #mobileAppBar,
+  .tp-mobile-header,
+  body[data-portal] > header.sticky.top-0,
+  body[data-role] > header.sticky.top-0 {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    filter: none !important;
+    opacity: 1 !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+  /* Pseudo-element glass layers are the usual hidden culprit. */
+  .ngis-mobile-header::before,
+  .ngis-mobile-header::after,
+  .htb-topbar-mobile::before,
+  .htb-topbar-mobile::after,
+  .mobile-appbar::before,
+  .mobile-appbar::after,
+  body[data-portal] > header.sticky.top-0::before,
+  body[data-portal] > header.sticky.top-0::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    filter: none !important;
+    background-image: none !important;
   }
 }

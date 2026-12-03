@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="NGIS">
-<title>NGIS — Teacher Timetable & Calendar</title>
+<title>NGIS — Teacher Calendar &amp; Timetable</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -27,31 +27,12 @@
 <script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
 <script src="../../assets/js/khmer-suite-data.js"></script>
 <style>
-  .tt-tab-btn {
-    position:relative;
-    padding:8px 2px 11px;
-    border:0;
-    border-radius:0;
-    font-size:13px;
-    font-weight:400;
-    background:transparent;
-    color:#64746A;
-    cursor:pointer;
-    display:inline-flex;
-    align-items:center;
-    gap:6px;
-    transition:color 150ms ease, opacity 120ms ease;
+  /* ── Shared segmented control (44px per Timetable Standard) ───────────── */
+  html body .ttw-seg > :is(button, [role="tab"]) {
+    height: 44px !important;
   }
-  .tt-tab-btn::after {
-    content:""; position:absolute; left:2px; right:2px; bottom:4px;
-    height:2px; border-radius:2px; background:transparent;
-    transition:background-color 150ms ease;
-  }
-  .tt-tab-btn.active { background:transparent; border-color:transparent; color:#176B45; }
-  .tt-tab-btn.active::after { background:#176B45; }
-  
-  .tt-tab-btn:active { opacity:.82; }
-  .tt-tab-btn:focus-visible { outline:2px solid #176B45; outline-offset:2px; }
+  .ttw-seg { min-width: 340px; }
+
   .tt-chip {
     display:inline-flex; align-items:center; gap:5px;
     padding:3px 8px; border-radius:6px;
@@ -62,63 +43,13 @@
   .tt-chip.green {
     background:transparent; color:#176B45; border-color:transparent;
   }
-  .tt-chip.warn {
-    background:#FEF3C7; color:#B45309; border-color:#FDE68A;
-  }
-  .tt-grid-card {
-    background:#ffffff;
-    border-radius:18px;
-    border:1px solid var(--bdr, #E1E9E3);
-    box-shadow:0 4px 16px rgba(0, 0, 0, 0.02);
-    overflow:hidden;
-    margin-top:12px;
-  }
-  .teacher-lesson-card {
-    padding:8px 10px;
-    border-radius:8px;
-    border-left:3px solid #176B45;
-    transition:color 150ms ease, opacity 120ms ease;
-  }
-  .slot-unavail {
-    padding:14px 6px;
-    text-align:center;
-    font-size:11px;
-    color:#DC2626;
-    background:repeating-linear-gradient(45deg, #FEF2F2, #FEF2F2 6px, #FFF5F5 6px, #FFF5F5 12px);
-    border-radius:6px;
-    border:1px dashed #FCA5A5;
-  }
-  .slot-free {
-    padding:14px 6px;
-    text-align:center;
-    font-size:11px;
-    color:#8FA095;
-    background:#FAFCFA;
-    border-radius:6px;
-    border:1px dashed #E1E9E3;
-  }
-  .shift-divider td {
-    background:#F2F6F3;
-    padding:8px 14px;
-    font-size:11.5px;
-    font-weight:500;
-    color:#415247;
-    text-align:center;
-    letter-spacing:.5px;
-  }
-  .break-row td {
-    background:#FAFBF9;
-    padding:6px 12px;
-    font-size:11px;
-    color:#738479;
-    text-align:center;
-  }
+
   .ks-select {
-    padding:6px 12px;
-    border-radius:8px;
-    border:1px solid #C9D9CE;
-    font-size:13px;
-    font-weight:500;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #C9D9CE;
+    font-size: 13px;
+    font-weight: 500;
     background:#fff;
     color:#29352E;
     outline:none;
@@ -127,12 +58,196 @@
     border-color:#176B45;
     box-shadow:0 0 0 2px rgba(23,107,69,0.2);
   }
-  @media print {
-    .ks-no-print { display:none !important; }
-    .page { padding:0 !important; }
-    .tt-grid-card { border:1px solid #ccc !important; box-shadow:none !important; }
+
+  /* ── Teacher summary banner ───────────────────────────────────────────── */
+  .ttw-summary { padding:16px 20px; border-radius:12px; border:1px solid #E1E9E3; background:#FFFFFF; }
+  .ttw-kpi {
+    text-align:right; background:#F7FAF8; padding:10px 16px;
+    border-radius:10px; border:1px solid #E1E9E3;
   }
 
+  /* ── Timetable card ───────────────────────────────────────────────────── */
+  .ttw-card {
+    background:#fff;
+    border:1px solid #E1E9E3;
+    border-radius:12px;
+    overflow:hidden;
+    margin-top:16px;
+  }
+  .ttw-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .ttw-grid { display:grid; width:100%; }
+
+  /* Day header row */
+  .ttw-head {
+    height:46px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px; font-weight:500; color:#29352E;
+    background:#F7FAF8;
+    border-bottom:1px solid #E7EEE8;
+    border-right:1px solid #E7EEE8;
+  }
+  .ttw-head:last-child { border-right:0; }
+  .ttw-head-corner {
+    justify-content:flex-start; padding-left:14px;
+    font-size:11px; color:#64746A; text-transform:uppercase; letter-spacing:.5px;
+    position:sticky; left:0; z-index:3;
+  }
+
+  /* Time column */
+  .ttw-time {
+    position:sticky; left:0; z-index:2;
+    background:#fff;
+    display:flex; flex-direction:column; justify-content:center; gap:3px;
+    padding:8px 12px;
+    border-right:1px solid #E7EEE8;
+    border-bottom:1px solid #E7EEE8;
+    min-height:66px;
+  }
+  .ttw-time-name { font-size:12.5px; font-weight:500; color:#29352E; white-space:nowrap; }
+  .ttw-time-span {
+    font-size:11.5px; color:#8FA095;
+    font-variant-numeric:tabular-nums; white-space:nowrap;
+  }
+
+  /* Period cells */
+  .ttw-cell {
+    border-right:1px solid #E7EEE8;
+    border-bottom:1px solid #E7EEE8;
+    padding:5px;
+    min-height:66px;
+    display:flex;
+    background:#fff;
+  }
+  .ttw-cell:last-child { border-right:0; }
+  .ttw-lesson {
+    flex:1; border-radius:6px; padding:7px 10px;
+    display:flex; flex-direction:column; justify-content:center; gap:1px;
+    min-width:0;
+  }
+  .ttw-lesson-name { font-size:13.5px; font-weight:500; line-height:1.25; overflow-wrap:anywhere; }
+  .ttw-lesson-meta { font-size:11.5px; line-height:1.3; opacity:.85; }
+  .ttw-lesson-room { font-size:11px; line-height:1.3; opacity:.72; }
+  .ttw-empty { flex:1; }
+  .ttw-unavail {
+    flex:1; display:flex; align-items:center; justify-content:center;
+    font-size:11px; color:#A9B6AC; background:#FAFBFA; border-radius:6px;
+  }
+
+  /* Shift label + break rows */
+  .ttw-shift {
+    grid-column:1 / -1;
+    height:26px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:10.5px; font-weight:500; letter-spacing:.8px; text-transform:uppercase;
+    color:#8FA095;
+    background:#fff;
+    border-bottom:1px solid #E7EEE8;
+  }
+  .ttw-break {
+    grid-column:1 / -1;
+    height:42px;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    background:#FAFBFA;
+    border-bottom:1px solid #E7EEE8;
+    font-size:12px; color:#64746A;
+  }
+  .ttw-break-time { font-variant-numeric:tabular-nums; color:#8FA095; }
+
+  /* ── Mobile: day-focused schedule ─────────────────────────────────────── */
+  .ttw-mobile { display:none; }
+  .ttw-daybar {
+    display:flex; gap:6px; padding:3px;
+    background:#F7F9F7; border:1px solid #E1E9E3; border-radius:10px;
+    overflow-x:auto; -webkit-overflow-scrolling:touch;
+  }
+  .ttw-day-chip {
+    flex:1 1 0; min-width:48px; height:40px;
+    border-radius:8px; border:1px solid transparent;
+    background:transparent; color:#64746A;
+    font-size:12.5px; font-weight:500;
+    display:inline-flex; align-items:center; justify-content:center;
+    cursor:pointer; transition:background-color 150ms ease, color 150ms ease;
+  }
+  .ttw-day-chip.active { background:#176B45; color:#fff; border-color:#176B45; }
+  .ttw-day-chip:focus-visible { outline:2px solid #176B45; outline-offset:2px; }
+
+  .ttw-m-day-title { margin:16px 2px 6px; font-size:14px; font-weight:500; color:#29352E; }
+  .ttw-m-row {
+    display:flex; gap:10px; align-items:stretch;
+    padding:8px 0;
+    border-bottom:1px solid #EEF3EF;
+  }
+  .ttw-m-time {
+    width:88px; flex:none;
+    display:flex; flex-direction:column; justify-content:center; gap:3px;
+  }
+  .ttw-m-time-name { font-size:12.5px; font-weight:500; color:#29352E; }
+  .ttw-m-time-span { font-size:11px; color:#8FA095; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .ttw-m-block { flex:1; min-width:0; }
+  .ttw-m-block .ttw-lesson { min-height:56px; height:100%; }
+  .ttw-m-block .ttw-empty { min-height:56px; height:100%; }
+  .ttw-m-break {
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    height:40px; margin:6px 0;
+    background:#FAFBFA; border-radius:8px;
+    font-size:12px; color:#64746A;
+  }
+
+  /* Phones use the day-focused schedule; tablets keep the full grid
+     (with horizontal scroll inside the card only when necessary). */
+  @media (max-width: 560px) {
+    .ttw-desktop { display:none; }
+    .ttw-mobile { display:block; }
+    .ttw-card { margin-top:12px; }
+    /* Bottom dock clearance is owned by body { padding-bottom: var(--ngis-dock-clearance) }
+       in bottom-nav.css — no extra page-level padding here (single source of truth). */
+  }
+
+  /* ── Loading skeleton / empty / error ─────────────────────────────────── */
+  @keyframes ttwPulse { 0%, 100% { opacity:.5; } 50% { opacity:1; } }
+  .ttw-sk { padding:0; }
+  .ttw-sk-bar { height:46px; background:#F1F5F2; border-bottom:1px solid #E7EEE8; }
+  .ttw-sk-row { display:flex; gap:8px; padding:10px 12px; border-bottom:1px solid #F1F5F2; }
+  .ttw-sk-cell { height:44px; border-radius:6px; background:#F1F5F2; animation:ttwPulse 1.4s ease-in-out infinite; }
+  .ttw-state { padding:44px 20px; text-align:center; color:#738479; }
+  .ttw-state-title { font-size:14px; font-weight:500; color:#29352E; margin:0 0 4px; }
+  .ttw-state-text { font-size:13px; color:#738479; margin:0 0 14px; }
+  .ttw-retry {
+    display:inline-flex; align-items:center; gap:6px;
+    padding:8px 16px; border-radius:8px; border:1px solid #C9D9CE;
+    background:#fff; color:#176B45; font-size:13px; font-weight:500;
+    cursor:pointer; transition:background-color 150ms ease;
+  }
+  .ttw-retry:hover { background:#F4F9F6; }
+
+  /* ── View switch animation (fade out → slide in) ──────────────────────── */
+  .ttw-view { transition:opacity 180ms ease, transform 180ms ease; }
+  .ttw-view.ttw-anim-out { opacity:0; transform:translateY(6px); }
+  .ttw-view.ttw-anim-in { opacity:0; transform:translateY(8px); }
+  @media (prefers-reduced-motion: reduce) {
+    .ttw-view, .ttw-day-chip { transition:none !important; animation:none !important; }
+    .ttw-sk-cell { animation:none !important; }
+    .ttw-view.ttw-anim-out, .ttw-view.ttw-anim-in { opacity:1; transform:none; }
+  }
+
+  /* Class breakdown strip */
+  .ttw-hrs-chip {
+    background:#F7F9F7; padding:7px 12px; border-radius:8px;
+    border:1px solid #E1E9E3; font-size:12.5px; color:#29352E;
+    font-variant-numeric:tabular-nums;
+  }
+  .ttw-hrs-chip strong { font-weight:500; color:#176B45; }
+
+  @media print {
+    .ks-no-print { display:none !important; }
+    #heroBanner, .hero { display:none !important; }
+    .page { padding:0 !important; }
+    .ttw-card { border:1px solid #ccc !important; border-radius:0 !important; margin-top:10px !important; }
+    .ttw-scroll { overflow:visible !important; }
+    .ttw-lesson, .ttw-break, .ttw-head, .ttw-shift { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .ttw-grid { min-width:0 !important; }
+    @page { size:A4 landscape; margin:12mm; }
+  }
 </style>
 
 </head>
@@ -147,7 +262,7 @@
         <span class="tp-title-icon" data-ngis-icon="calendar" aria-hidden="true"></span>
         <h1 class="tp-page-title">Calendar &amp; Timetable</h1>
       </div>
-      <p class="tp-page-subtitle">Faculty weekly teaching schedule, subject periods, and monthly academic events.</p>
+      <p class="tp-page-subtitle">View your teaching schedule and school events.</p>
     </div>
     <div class="tp-page-actions">
       <button type="button" class="tp-btn-secondary" onclick="exportTeacherICS()">
@@ -161,134 +276,82 @@
     </div>
   </div>
 
-  <!-- Top View Switcher & Teacher Filter Bar -->
+  <!-- View Switcher & Teacher Filter Bar -->
   <div class="tp-filter-bar ks-no-print">
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button id="viewWeeklyBtn" class="tt-tab-btn active" onclick="switchTeacherView('weekly')">
+    <div class="ngis-segmented ttw-seg" role="tablist" aria-label="Calendar view">
+      <button id="viewWeeklyBtn" class="active" role="tab" aria-selected="true" onclick="switchTeacherView('weekly')">
         <span data-ngis-icon="timetable" style="width:16px;height:16px;" aria-hidden="true"></span>
         <span>Weekly Timetable</span>
       </button>
-      <button id="viewMonthlyBtn" class="tt-tab-btn" onclick="switchTeacherView('monthly')">
+      <button id="viewMonthlyBtn" role="tab" aria-selected="false" onclick="switchTeacherView('monthly')">
         <span data-ngis-icon="calendar" style="width:16px;height:16px;" aria-hidden="true"></span>
         <span>Monthly Calendar</span>
       </button>
     </div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
       <label for="teacherSelector" style="font-size:12.5px;color:#64746A;font-weight:500;">Select Teacher:</label>
-      <select id="teacherSelector" class="ks-select tp-select">
-        <option value="t_K1">Sok Dara (K1)</option>
+      <select id="teacherSelector" class="ks-select tp-select" aria-label="Select teacher timetable">
+        <option value="">Loading…</option>
       </select>
     </div>
   </div>
 
   <!-- VIEW 1: WEEKLY TEACHER TIMETABLE -->
-  <div id="teacherWeeklyView">
-    <!-- Teacher Summary Banner -->
-    <div class="card" style="padding:18px 22px;border-radius:12px;margin-bottom:16px;border:1px solid #E1E9E3;background:#FFFFFF;box-shadow:none;">
+  <div id="teacherWeeklyView" class="ttw-view">
+    <!-- Teacher Summary -->
+    <div class="ttw-summary" style="margin-bottom:0;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-        <div style="display:flex;align-items:center;gap:14px;">
+        <div style="display:flex;align-items:center;gap:14px;min-width:0;">
           <span class="tp-outline-icon" data-ngis-icon="user" style="width:26px;height:26px;" aria-hidden="true"></span>
-          <div>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <h3 style="margin:0;font-size:16px;font-weight:500;" id="teacherNameDisplay">Sok Dara</h3>
-              <span id="teacherCodeBadge" class="tt-chip green">K1</span>
-              <span id="teacherPublishBadge" class="tt-chip green"><span data-ngis-icon="checkCircle" style="width:14px;height:14px;"></span> Published</span>
+          <div style="min-width:0;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <h3 style="margin:0;font-size:16px;font-weight:500;" id="teacherNameDisplay">—</h3>
+              <span id="teacherCodeBadge" class="tt-chip green">—</span>
+              <span id="teacherPublishBadge" class="tt-chip green" style="display:none;"></span>
             </div>
-            <div style="display:flex;gap:12px;font-size:12px;color:#64746A;margin-top:4px;flex-wrap:wrap;">
-              <span id="teacherRoleDisplay">Teacher</span>
-              <span>·</span>
-              <span id="teacherEmpDisplay">EMP-2001</span>
-              <span>·</span>
-              <span id="teacherSpecDisplay">Specialization: Khmer Literature</span>
-              <span>·</span>
-              <span id="teacherMaxDaily">Max 5 periods/day</span>
+            <div style="display:flex;gap:10px;font-size:12px;color:#64746A;margin-top:4px;flex-wrap:wrap;">
+              <span id="teacherDeptDisplay">—</span>
+              <span aria-hidden="true">·</span>
+              <span id="teacherSubjectsDisplay">—</span>
             </div>
           </div>
         </div>
 
-        <!-- Workload Target KPI -->
-        <div style="display:flex;gap:12px;align-items:center;">
-          <div style="text-align:right;background:#F7FAF8;padding:10px 16px;border-radius:10px;border:1px solid #E1E9E3;">
-            <div style="font-size:11px;color:#64746A;font-weight:500;text-transform:uppercase;letter-spacing:0.04em;">Workload / Target</div>
-            <div style="font-size:18px;font-weight:500;color:#176B45;" id="teacherWorkloadKpi">14 / 14 hrs</div>
-          </div>
+        <!-- Teaching Hours KPI -->
+        <div class="ttw-kpi">
+          <div style="font-size:11px;color:#64746A;font-weight:500;text-transform:uppercase;letter-spacing:0.04em;">Teaching Hours</div>
+          <div style="font-size:18px;font-weight:500;color:#176B45;" id="teacherWorkloadKpi">—</div>
         </div>
       </div>
     </div>
 
     <!-- Timetable Grid Card -->
-    <div class="tt-grid-card tp-table-card anim-up">
-      <div class="tp-table-scroll">
-        <div id="teacherTimetableContainer">
-          <div style="text-align:center;padding:40px;color:#738479;">Loading teacher schedule…</div>
-        </div>
-      </div>
+    <div class="ttw-card">
+      <div id="teacherTimetableContainer" class="ttw-scroll"></div>
     </div>
 
     <!-- Class Breakdown Summary -->
-    <div class="card" style="padding:16px 20px;border-radius:12px;margin-top:16px;border:1px solid #E1E9E3;background:#FFFFFF;box-shadow:none;">
+    <div class="ttw-summary" id="classBreakdownCard" style="margin-top:16px;display:none;">
       <h4 style="margin:0 0 10px 0;font-size:13.5px;font-weight:500;color:#29352E;">Teaching Hours by Class</h4>
       <div id="classBreakdownStrip" style="display:flex;gap:10px;flex-wrap:wrap;"></div>
     </div>
   </div>
 
   <!-- VIEW 2: MONTHLY CALENDAR -->
-  <div id="teacherMonthlyView" style="display:none;">
+  <div id="teacherMonthlyView" class="ttw-view" style="display:none;">
     <div class="col-main mt4 anim-up">
       <div class="stack" style="flex:2">
         <div class="card">
           <div class="card-head">
-            <div style="display:flex;align-items:center;gap:8px;"><span class="tp-outline-icon" data-ngis-icon="calendar" style="width:20px;height:20px;"></span><h3>January 2026</h3></div>
+            <div style="display:flex;align-items:center;gap:8px;"><span class="tp-outline-icon" data-ngis-icon="calendar" style="width:20px;height:20px;"></span><h3 id="calMonthLabel">—</h3></div>
             <div class="flex gap4">
-              <button class="icon-btn" onclick="window.toast('Previous month','info')" aria-label="Previous month"><span data-ngis-icon="chevronLeft"></span></button>
-              <button class="btn btn-ghost btn-sm">Today</button>
-              <button class="icon-btn" onclick="window.toast('Next month','info')" aria-label="Next month"><span data-ngis-icon="chevronRight"></span></button>
+              <button class="icon-btn" onclick="calShift(-1)" aria-label="Previous month"><span data-ngis-icon="chevronLeft"></span></button>
+              <button class="btn btn-ghost btn-sm" onclick="calToday()">Today</button>
+              <button class="icon-btn" onclick="calShift(1)" aria-label="Next month"><span data-ngis-icon="chevronRight"></span></button>
             </div>
           </div>
           <div class="card-pad">
-            <div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:4px;margin-bottom:4px">
-              <div style="font-size:11px;font-weight:400;color:var(--muted);padding:6px">Sun</div>
-              <div style="font-size:11px;font-weight:400;color:var(--muted);padding:6px">Mon</div>
-              <div style="font-size:11px;font-weight:400;color:var(--muted);padding:6px">Tue</div>
-              <div style="font-size:11px;font-weight:400;color:var(--muted);padding:6px">Wed</div>
-              <div style="font-size:11px;font-weight:400;color:var(--muted);padding:6px">Thu</div>
-              <div style="font-size:11px;font-weight:400;color:var(--muted);padding:6px">Fri</div>
-              <div style="font-size:11px;font-weight:400;color:var(--muted);padding:6px">Sat</div>
-            </div>
-            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">
-              <div></div><div></div><div></div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px" onclick="window.toast('Jan 1 — New Year','info')">1</div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px" onclick="window.toast('Jan 2','info')">2</div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px">3</div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px">4</div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px">5</div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px">6</div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px">7</div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px">8</div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px">9</div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px">10</div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px">11</div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px">12</div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px">13</div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;flex-direction:column;border-radius:8px;cursor:pointer;font-size:13px;position:relative" onclick="window.toast('Exam schedule published','info')">14<div style="width:4px;height:4px;border-radius:50%;background:var(--accent);position:absolute;bottom:4px"></div></div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px">15</div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px">16</div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px">17</div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px">18</div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px">19</div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px">20</div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px">21</div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;flex-direction:column;border-radius:8px;cursor:pointer;font-size:13px;position:relative" onclick="window.toast('Lesson review scheduled','info')">22<div style="width:4px;height:4px;border-radius:50%;background:var(--success);position:absolute;bottom:4px"></div></div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px">23</div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;flex-direction:column;border-radius:8px;cursor:pointer;font-size:13px;position:relative">24<div style="width:4px;height:4px;border-radius:50%;background:var(--accent);position:absolute;bottom:4px"></div></div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px">25</div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px">26</div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-weight:400;font-size:13px;background:var(--accent);color:#fff">27</div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;flex-direction:column;border-radius:8px;cursor:pointer;font-size:13px;position:relative">28<div style="width:4px;height:4px;border-radius:50%;background:var(--danger);position:absolute;bottom:4px"></div></div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px">29</div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px">30</div>
-              <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px">31</div>
-            </div>
+            <div id="calGrid"></div>
           </div>
           <div class="card-pad" style="border-top:1px solid var(--border);display:flex;gap:16px;flex-wrap:wrap">
             <div class="flex center gap6" style="font-size:12px"><div style="width:8px;height:8px;border-radius:50%;background:var(--accent)"></div>Class event</div>
@@ -343,354 +406,680 @@
 (function () {
   'use strict';
 
-  var DAYS = ['ច័ន្ទ', 'អង្គារ', 'ពុធ', 'ព្រហស្បតិ៍', 'សុក្រ', 'សៅរ៍'];
-  var DAY_LABELS = {
-    'ច័ន្ទ': 'Monday',
-    'អង្គារ': 'Tuesday',
-    'ពុធ': 'Wednesday',
-    'ព្រហស្បតិ៍': 'Thursday',
-    'សុក្រ': 'Friday',
-    'សៅរ៍': 'Saturday'
+  /* ── Day configuration (labels resolved from actual configured days) ──── */
+  var DAY_EN = {
+    'ច័ន្ទ':     { full: 'Monday',    short: 'Mon' },
+    'អង្គារ':   { full: 'Tuesday',   short: 'Tue' },
+    'ពុធ':       { full: 'Wednesday', short: 'Wed' },
+    'ព្រហស្បតិ៍': { full: 'Thursday',  short: 'Thu' },
+    'សុក្រ':     { full: 'Friday',    short: 'Fri' },
+    'សៅរ៍':     { full: 'Saturday',  short: 'Sat' },
+    'អាទិត្យ':   { full: 'Sunday',    short: 'Sun' }
   };
+  var SHIFT_EN = { 'ព្រឹក': 'Morning', 'រសៀល': 'Afternoon' };
 
-  var MORNING_PERIODS = [
-    { p: 1, time: '07:00–07:50', label: 'Period 1' },
-    { p: 2, time: '07:55–08:45', label: 'Period 2' },
-    { break: true, time: '08:45–09:05', label: 'RECREATIONAL BREAK' },
-    { p: 3, time: '09:05–09:55', label: 'Period 3' },
-    { p: 4, time: '10:00–10:50', label: 'Period 4' },
-    { p: 5, time: '10:55–11:45', label: 'Period 5' }
-  ];
-
-  var AFTERNOON_PERIODS = [
-    { p: 1, time: '13:00–13:50', label: 'Period 1' },
-    { p: 2, time: '13:55–14:45', label: 'Period 2' },
-    { break: true, time: '14:45–15:05', label: 'AFTERNOON BREAK' },
-    { p: 3, time: '15:05–15:55', label: 'Period 3' },
-    { p: 4, time: '16:00–16:50', label: 'Period 4' },
-    { p: 5, time: '16:55–17:45', label: 'Period 5' }
-  ];
+  function dayLabel(kh) { return (DAY_EN[kh] && DAY_EN[kh].full) || kh; }
+  function dayShort(kh) { return (DAY_EN[kh] && DAY_EN[kh].short) || kh; }
 
   var state = {
-    teacherId: 't_K1',
+    teacherId: '',
     teachers: [],
+    days: [],
+    periods: [],            /* settings.periods [{number, shift, start, end, label}] */
     teacherInfo: null,
     lessons: [],
     isPublished: true,
-    version: 1
+    version: 1,
+    mobileDay: ''
   };
 
   function esc(s) {
     return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  function toEn(v, fn) { return window.KSData ? fn(v) : v; }
+
+  /* ── Time helpers ─────────────────────────────────────────────────────── */
+  function toMin(t) {
+    var p = String(t || '').split(':');
+    return (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0);
+  }
+
+  /* ── Subject color (centralized: store color → KSData palette fallback) ─ */
+  function subjectColor(lesson) {
+    if (window.KSData && window.KSData.getSubjectColor) {
+      return window.KSData.getSubjectColor(lesson.subject_code, lesson.subject_name, lesson.color);
+    }
+    return lesson.color || '#FED766';
+  }
+
+  function textColorFor(hex) {
+    var m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+    if (!m) return 'rgba(20,28,22,0.82)';
+    var v = parseInt(m[1], 16);
+    var r = (v >> 16) & 255, g = (v >> 8) & 255, b = v & 255;
+    var lum = 0.299 * r + 0.587 * g + 0.114 * b;
+    return lum > 150 ? 'rgba(24,32,26,0.85)' : '#FFFFFF';
+  }
+
+  function lessonSubject(lesson) {
+    return toEn(lesson.subject_name, function (v) { return window.KSData.toEnSubject(v); }) || lesson.subject_name;
+  }
+  function lessonClass(lesson) {
+    var raw = toEn(lesson.class_display, function (v) { return window.KSData.toEnClass(v); }) || lesson.class_display || '';
+    raw = String(raw);
+    return /^grade/i.test(raw) ? raw : ('Grade ' + raw);
+  }
+  function lessonRoom(lesson) {
+    if (!lesson.room) return '';
+    return toEn(lesson.room, function (v) { return window.KSData.toEnRoom(v); }) || '';
+  }
+
+  function lessonBlock(lesson, forMobile) {
+    var bg = subjectColor(lesson);
+    var fg = textColorFor(bg);
+    var room = lessonRoom(lesson);
+    var html = '<div class="ttw-lesson" style="background:' + esc(bg) + ';color:' + fg + ';">' +
+      '<div class="ttw-lesson-name">' + esc(lessonSubject(lesson)) + '</div>' +
+      '<div class="ttw-lesson-meta">' + esc(lessonClass(lesson)) + ' · ' + esc(lesson.teacher_code || '') + '</div>';
+    if (room) html += '<div class="ttw-lesson-room">' + esc(room) + '</div>';
+    html += '</div>';
+    return html;
+  }
+
+  /* ── Break rows derived from actual configured period gaps ────────────── */
+  function shiftPeriods(shift) {
+    return state.periods
+      .filter(function (p) { return p.shift === shift; })
+      .sort(function (a, b) { return a.number - b.number; });
+  }
+
+  function shiftRows(shift) {
+    var rows = [];
+    var list = shiftPeriods(shift);
+    list.forEach(function (p, i) {
+      rows.push({ type: 'period', period: p });
+      var next = list[i + 1];
+      if (next) {
+        var gap = toMin(next.start) - toMin(p.end);
+        if (gap >= 10) {
+          rows.push({ type: 'break', start: p.end, end: next.start, label: 'Break' });
+        }
+      }
+    });
+    return rows;
+  }
+
+  function lunchRow() {
+    var m = shiftPeriods('ព្រឹក');
+    var a = shiftPeriods('រសៀល');
+    if (!m.length || !a.length) return null;
+    var gap = toMin(a[0].start) - toMin(m[m.length - 1].end);
+    if (gap < 10) return null;
+    return { start: m[m.length - 1].end, end: a[0].start, label: gap >= 60 ? 'Lunch Break' : 'Break' };
+  }
+
+  function shiftsToRender() {
+    var shifts = [];
+    state.periods.forEach(function (p) {
+      if (shifts.indexOf(p.shift) === -1) shifts.push(p.shift);
+    });
+    /* keep canonical order when the settings provide both */
+    var canon = ['ព្រឹក', 'រសៀល'];
+    shifts.sort(function (x, y) {
+      var ix = canon.indexOf(x), iy = canon.indexOf(y);
+      return (ix === -1 ? 99 : ix) - (iy === -1 ? 99 : iy);
+    });
+    return shifts;
+  }
+
+  /* ── View switching (fade out → swap → slide in) ──────────────────────── */
+  var viewAnimating = false;
   window.switchTeacherView = function (mode) {
     var wView = document.getElementById('teacherWeeklyView');
     var mView = document.getElementById('teacherMonthlyView');
     var wBtn = document.getElementById('viewWeeklyBtn');
     var mBtn = document.getElementById('viewMonthlyBtn');
+    var showWeekly = mode === 'weekly';
+    if (showWeekly && wView.style.display !== 'none') { /* already visible */ }
+    if (!showWeekly && mView.style.display !== 'none') { /* already visible */ }
 
-    if (mode === 'weekly') {
-      wView.style.display = 'block';
-      mView.style.display = 'none';
-      wBtn.className = 'tt-tab-btn active';
-      mBtn.className = 'tt-tab-btn';
-    } else {
-      wView.style.display = 'none';
-      mView.style.display = 'block';
-      wBtn.className = 'tt-tab-btn';
-      mBtn.className = 'tt-tab-btn active';
-    }
+    wBtn.classList.toggle('active', showWeekly);
+    mBtn.classList.toggle('active', !showWeekly);
+    wBtn.setAttribute('aria-selected', showWeekly ? 'true' : 'false');
+    mBtn.setAttribute('aria-selected', showWeekly ? 'false' : 'true');
+
+    if (viewAnimating) return;
+    viewAnimating = true;
+    var target = showWeekly ? wView : mView;
+    var other = showWeekly ? mView : wView;
+
+    var current = other.style.display === 'none' ? target : other;
+    current.classList.add('ttw-anim-out');
+
+    window.setTimeout(function () {
+      current.classList.remove('ttw-anim-out');
+      current.style.display = 'none';
+      target.style.display = 'block';
+      target.classList.add('ttw-anim-in');
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () {
+          target.classList.remove('ttw-anim-in');
+          window.setTimeout(function () { viewAnimating = false; }, 200);
+        });
+      });
+    }, 190);
   };
 
-  async function loadTeachers() {
+  /* ── Data loading ─────────────────────────────────────────────────────── */
+  function renderSkeleton() {
+    var container = document.getElementById('teacherTimetableContainer');
+    if (!container) return;
+    var cols = Math.max(state.days.length, 5);
+    var html = '<div class="ttw-sk"><div class="ttw-sk-bar"></div>';
+    for (var r = 0; r < 7; r++) {
+      html += '<div class="ttw-sk-row"><div class="ttw-sk-cell" style="width:110px;flex:none;"></div>';
+      for (var c = 0; c < cols; c++) {
+        html += '<div class="ttw-sk-cell" style="flex:1;' + (r % 2 ? 'opacity:.6;' : '') + '"></div>';
+      }
+      html += '</div>';
+    }
+    html += '</div>';
+    container.innerHTML = html;
+  }
+
+  function renderError() {
+    var container = document.getElementById('teacherTimetableContainer');
+    if (!container) return;
+    container.innerHTML = '<div class="ttw-state">' +
+      '<p class="ttw-state-title">Could not load your timetable.</p>' +
+      '<p class="ttw-state-text">Check your connection, then try again.</p>' +
+      '<button type="button" class="ttw-retry" onclick="loadTeacherTimetable()">' +
+        '<span data-ngis-icon="refresh" style="width:16px;height:16px;" aria-hidden="true"></span>' +
+        '<span>Try Again</span></button></div>';
+    if (window.NGIS && window.NGIS.hydrate) window.NGIS.hydrate();
+  }
+
+  function renderNoTimetable() {
+    var container = document.getElementById('teacherTimetableContainer');
+    if (!container) return;
+    container.innerHTML = '<div class="ttw-state">' +
+      '<p class="ttw-state-title">No timetable available yet.</p>' +
+      '<p class="ttw-state-text">Your schedule will appear here once the school publishes it.</p></div>';
+    var badge = document.getElementById('teacherPublishBadge');
+    if (badge) badge.style.display = 'none';
+    var hrs = document.getElementById('classBreakdownCard');
+    if (hrs) hrs.style.display = 'none';
+  }
+
+  async function loadCatalog() {
     try {
       var res = await fetch('/api/timetable/state');
       if (res.ok) {
         var d = await res.json();
-        state.teachers = d.teachers || [];
+        var s = d.state || d;
+        state.teachers = s.teachers || [];
+        state.days = (s.settings && s.settings.days) || Object.keys(DAY_EN);
+        state.periods = (s.settings && s.settings.periods) || [];
+        state.catalogGrid = s.grid || d.grid_view || {};
       }
     } catch (e) {
-      console.warn('Failed to load teachers catalog:', e);
+      console.warn('Timetable catalog unavailable:', e);
     }
-    populateTeacherSelector();
+    if (!state.days.length) state.days = ['ច័ន្ទ', 'អង្គារ', 'ពុធ', 'ព្រហស្បតិ៍', 'សុក្រ', 'សៅរ៍'];
+    if (!state.periods.length) {
+      /* Derive from the shared build_periods() schedule so the grid still
+         renders when settings are unavailable. */
+      ['ព្រឹក', 'រសៀល'].forEach(function (shift, si) {
+        var startHour = 7 + si * 6;
+        for (var n = 1; n <= 5; n++) {
+          var startTotal = (startHour + (n - 1)) * 60;
+          var endTotal = startTotal + 50;
+          function fmt(total) {
+            var h = Math.floor(total / 60), m = total % 60;
+            return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+          }
+          state.periods.push({
+            number: n, shift: shift,
+            start: fmt(startTotal), end: fmt(endTotal),
+            label: shift + ' ' + n
+          });
+        }
+      });
+    }
+  }
+
+  function teacherLessonCount(id) {
+    var n = 0;
+    var grid = state.catalogGrid || {};
+    Object.keys(grid).forEach(function (k) {
+      var cell = grid[k] || {};
+      if (cell.teacher_id === id) n++;
+    });
+    return n;
+  }
+
+  function matchTeacherByName(t) {
+    if (!t) return null;
+    var names = [t.name, (t.firstName + ' ' + t.lastName).trim()].filter(Boolean).map(function (s) { return s.toLowerCase(); });
+    var code = String(t.code || '').toLowerCase();
+    var emp = String(t.employee_id || '').toLowerCase();
+    var found = null;
+    state.teachers.forEach(function (c) {
+      if (found) return;
+      var cn = String(c.name_en || c.name_kh || '').toLowerCase();
+      var ck = String(c.name_kh || '').toLowerCase();
+      var ccode = String(c.code || '').toLowerCase();
+      var cemp = String(c.employee_id || '').toLowerCase();
+      var hit = names.some(function (n) { return n && (n === cn || n === ck); })
+        || (code && ccode === code)
+        || (emp && cemp && emp === cemp);
+      if (hit) found = c;
+    });
+    return found;
+  }
+
+  async function resolveDefaultTeacher() {
+    /* 1. Explicit authorized deep link (?teacher= from Admin/Principal) */
+    var params = new URLSearchParams(window.location.search);
+    var tParam = params.get('teacher');
+    if (tParam && state.teachers.some(function (t) { return t.id === tParam; })) {
+      return tParam;
+    }
+    /* 2. Authenticated teacher identity matched against the timetable catalog */
+    try {
+      if (window.NGISAuth && typeof window.NGISAuth.api === 'function') {
+        var res = await window.NGISAuth.api('/api/teacher/me');
+        var me = res && res.data && res.data.teacher;
+        var match = matchTeacherByName(me);
+        if (match) return match.id;
+      }
+    } catch (e) { /* demo session continues below */ }
+    /* 3. Deterministic fallback: the catalog teacher with the most
+          scheduled lessons in the authoritative grid. */
+    var best = null, bestN = -1;
+    state.teachers.forEach(function (t) {
+      var n = teacherLessonCount(t.id);
+      if (n > bestN || (n === bestN && best && t.id < best.id)) { best = t; bestN = n; }
+    });
+    return best ? best.id : (state.teachers[0] && state.teachers[0].id) || '';
   }
 
   function populateTeacherSelector() {
     var sel = document.getElementById('teacherSelector');
     if (!sel) return;
     sel.innerHTML = '';
-
-    var params = new URLSearchParams(window.location.search);
-    var tParam = params.get('teacher');
-    if (tParam) state.teacherId = tParam;
-
-    var list = state.teachers && state.teachers.length ? state.teachers : [{
-      id: state.teacherId || 't_K1',
-      name_en: (state.teacherInfo && (state.teacherInfo.name_en || state.teacherInfo.name_kh)) || 'Sok Dara',
-      code: (state.teacherInfo && state.teacherInfo.code) || 'K1'
-    }];
-
-    list.forEach(function (t) {
+    state.teachers.forEach(function (t) {
       var opt = document.createElement('option');
       opt.value = t.id;
-      var tOptName = t.name_en || (window.KSData ? window.KSData.toEnTeacher(t.name_kh) : t.name_kh) || t.id;
-      opt.textContent = tOptName + ' (' + (t.code || (t.codes && t.codes[0]) || '') + ')';
+      var tName = toEn(t.name_en || t.name_kh, function (v) { return window.KSData.toEnTeacher(v); }) || t.name_kh || t.id;
+      opt.textContent = tName + ' (' + (t.code || (t.codes && t.codes[0]) || '') + ')';
       if (t.id === state.teacherId) opt.selected = true;
       sel.appendChild(opt);
     });
-
+    if (!state.teachers.length && state.teacherId) {
+      var opt = document.createElement('option');
+      opt.value = state.teacherId;
+      opt.textContent = state.teacherId;
+      sel.appendChild(opt);
+    }
     sel.onchange = function () {
       state.teacherId = sel.value;
       loadTeacherTimetable();
     };
   }
 
-  async function loadTeacherTimetable() {
-    var container = document.getElementById('teacherTimetableContainer');
-    if (container) container.innerHTML = '<div style="text-align:center;padding:40px;color:#738479;">Loading teacher schedule…</div>';
-
+  window.loadTeacherTimetable = async function () {
+    renderSkeleton();
     try {
       var res = await fetch('/api/timetable/published/teacher/' + encodeURIComponent(state.teacherId));
-      if (res.ok) {
-        var data = await res.json();
-        state.teacherInfo = data.teacher;
-        state.lessons = data.lessons || [];
-        state.isPublished = true;
-        state.version = data.version || 1;
-      } else {
-        // Fallback to active state
-        var sRes = await fetch('/api/timetable/state');
-        if (sRes.ok) {
-          var sData = await sRes.json();
-          var tch = (sData.teachers || []).find(function (t) { return t.id === state.teacherId; });
-          state.teacherInfo = tch || { id: state.teacherId, name_kh: 'Teacher', code: 'T1', target: 17, max_daily: 5 };
-          var placed = sData.placed || {};
-          var sMap = {}; (sData.subjects || []).forEach(function (s) { sMap[s.id] = s; });
-          var cMap = {}; (sData.classes || []).forEach(function (c) { cMap[c.id] = c; });
-          var lList = [];
-          Object.keys(placed).forEach(function (k) {
-            var parts = k.split('|');
-            var pVal = placed[k];
-            if (pVal.teacher_id === state.teacherId) {
-              var sub = sMap[pVal.subject_id] || {};
-              var cls = cMap[parts[3]] || {};
-              lList.push({
-                key: k,
-                day: parts[0],
-                shift: parts[1],
-                period: parseInt(parts[2], 10),
-                class_id: parts[3],
-                class_display: cls.display || parts[3],
-                subject_id: sub.id,
-                subject_name: sub.name_kh || sub.name_en || '',
-                subject_code: sub.code || '',
-                color: sub.color || '#176B45',
-                teacher_id: state.teacherId,
-                teacher_code: state.teacherInfo.code || '',
-                teacher_name: state.teacherInfo.name_kh || '',
-                room: cls.room || 'Room 101'
-              });
-            }
-          });
-          state.lessons = lList;
-          state.isPublished = false;
-        }
+      if (res.status === 404) {
+        state.lessons = [];
+        state.teacherInfo = null;
+        renderNoTimetable();
+        return;
       }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var data = await res.json();
+      state.teacherInfo = data.teacher || null;
+      state.lessons = data.lessons || [];
+      state.isPublished = true;
+      state.version = data.version || 1;
+      renderAll();
     } catch (e) {
-      console.error('Error fetching teacher timetable:', e);
+      console.error('Failed to load teacher timetable:', e);
+      renderError();
     }
+  };
 
-    renderTeacherTimetable();
-  }
-
-  function renderTeacherTimetable() {
-    var container = document.getElementById('teacherTimetableContainer');
-    if (!container) return;
-
+  /* ── Teacher summary ──────────────────────────────────────────────────── */
+  function renderSummary() {
     var t = state.teacherInfo || {};
-
-    // Update banner
     var nameEl = document.getElementById('teacherNameDisplay');
-    var tNameEn = t.name_en || (window.KSData ? window.KSData.toEnTeacher(t.name_kh) : t.name_kh) || 'Teacher';
+    var tNameEn = toEn(t.name_en || t.name_kh, function (v) { return window.KSData.toEnTeacher(v); }) || t.name_kh || 'Teacher';
     if (nameEl) nameEl.textContent = tNameEn;
 
     var codeEl = document.getElementById('teacherCodeBadge');
-    if (codeEl) codeEl.textContent = t.code || (t.codes && t.codes.join(', ')) || 'T';
+    if (codeEl) codeEl.textContent = t.code || (t.codes && t.codes.join(', ')) || '';
 
     var pubBadge = document.getElementById('teacherPublishBadge');
     if (pubBadge) {
-      if (state.isPublished) {
-        pubBadge.className = 'tt-chip green';
-        pubBadge.innerHTML = '<span class="material-symbols-outlined">verified</span> Published (v' + state.version + ')';
-      } else {
-        pubBadge.className = 'tt-chip warn';
-        pubBadge.innerHTML = '<span class="material-symbols-outlined">pending</span> Draft Timetable';
-      }
+      pubBadge.style.display = '';
+      pubBadge.className = 'tt-chip green';
+      pubBadge.innerHTML = '<span data-ngis-icon="checkCircle" style="width:14px;height:14px;"></span> Published' +
+        (state.version > 1 ? ' · v' + state.version : '');
     }
 
-    var roleEl = document.getElementById('teacherRoleDisplay');
-    var tPosEn = window.KSData ? window.KSData.toEnPosition(t.position) : (t.position || 'Teacher');
-    if (roleEl) roleEl.textContent = tPosEn;
+    /* Department from the teacher's specialization (shown in plain English) */
+    var deptEl = document.getElementById('teacherDeptDisplay');
+    var spec = toEn(t.specialization, function (v) { return window.KSData.toEnSubject(v); }) || t.specialization || '';
+    if (deptEl) deptEl.textContent = spec ? ('Department: ' + spec) : 'Teaching staff';
 
-    var empEl = document.getElementById('teacherEmpDisplay');
-    if (empEl) empEl.textContent = t.employee_id || 'ID: ' + t.id;
+    /* Assigned subjects derived from actual scheduled lessons */
+    var subjEl = document.getElementById('teacherSubjectsDisplay');
+    if (subjEl) {
+      var uniq = [];
+      state.lessons.forEach(function (l) {
+        var s = lessonSubject(l);
+        if (s && uniq.indexOf(s) === -1) uniq.push(s);
+      });
+      subjEl.textContent = uniq.length ? ('Subjects: ' + uniq.join(', ')) : 'No subjects assigned';
+    }
 
-    var specEl = document.getElementById('teacherSpecDisplay');
-    if (specEl) specEl.textContent = 'Specialization: ' + ((window.KSData ? window.KSData.toEnSubject(t.specialization) : t.specialization) || 'General');
-
-    var maxDailyEl = document.getElementById('teacherMaxDaily');
-    if (maxDailyEl) maxDailyEl.textContent = 'Max ' + (t.max_daily || 5) + ' periods/day';
-
-    var targetVal = t.target || 17;
-    var assignedVal = state.lessons.length;
-    var pct = Math.round((assignedVal / (targetVal || 1)) * 100);
+    /* Teaching hours: the school workload model counts scheduled periods */
     var kpiEl = document.getElementById('teacherWorkloadKpi');
-    if (kpiEl) kpiEl.textContent = assignedVal + ' / ' + targetVal + ' hrs (' + pct + '%)';
+    if (kpiEl) {
+      var target = t.target || 0;
+      kpiEl.textContent = state.lessons.length + (target ? ' / ' + target + ' hrs' : ' hrs');
+    }
+  }
 
-    // Index lessons
-    var lMap = {};
-    var classCounts = {};
+  function renderClassBreakdown() {
+    var card = document.getElementById('classBreakdownCard');
+    var strip = document.getElementById('classBreakdownStrip');
+    if (!card || !strip) return;
+    var counts = {};
     state.lessons.forEach(function (l) {
-      var k = l.day + '|' + l.shift + '|' + l.period;
-      lMap[k] = l;
-      var cName = l.class_display || l.class_id;
-      classCounts[cName] = (classCounts[cName] || 0) + 1;
+      var c = lessonClass(l);
+      counts[c] = (counts[c] || 0) + 1;
     });
+    var keys = Object.keys(counts).sort();
+    if (!keys.length) { card.style.display = 'none'; return; }
+    card.style.display = '';
+    var html = '';
+    keys.forEach(function (k) {
+      html += '<div class="ttw-hrs-chip"><strong>' + esc(k) + '</strong> — ' + counts[k] +
+        (counts[k] === 1 ? ' hour' : ' hours') + '</div>';
+    });
+    strip.innerHTML = html;
+  }
 
-    // Unavailability set
+  /* ── Weekly timetable: desktop grid ───────────────────────────────────── */
+  function renderGridHtml() {
+    var container = document.getElementById('teacherTimetableContainer');
+    if (!container) return;
+
+    var lMap = {};
+    state.lessons.forEach(function (l) {
+      lMap[l.day + '|' + l.shift + '|' + l.period] = l;
+    });
     var unavailSet = {};
-    (t.unavailable_slots || []).forEach(function (u) {
+    ((state.teacherInfo && state.teacherInfo.unavailable_slots) || []).forEach(function (u) {
       unavailSet[u] = true;
     });
 
-    // Class Breakdown Strip
-    var bdStrip = document.getElementById('classBreakdownStrip');
-    if (bdStrip) {
-      var bHtml = '';
-      var cKeys = Object.keys(classCounts);
-      if (cKeys.length) {
-        cKeys.sort().forEach(function (ck) {
-          bHtml += '<div style="background:#F7F9F7;padding:6px 12px;border-radius:8px;border:1px solid #E1E9E3;font-size:12px;">' +
-            '<span style="font-weight:500;color:#176B45;">Class ' + esc(ck) + ':</span> ' + classCounts[ck] + ' hrs</div>';
-        });
-      } else {
-        bHtml = '<span style="font-size:12px;color:#8FA095;">No teaching hours currently assigned</span>';
-      }
-      bdStrip.innerHTML = bHtml;
-    }
+    var days = state.days;
+    var shifts = shiftsToRender();
+    var colTemplate = '132px repeat(' + days.length + ', minmax(118px, 1fr))';
 
-    var hasAfternoon = state.lessons.some(function (l) { return l.shift === 'រសៀល'; });
+    var html = '<div class="ttw-grid" style="grid-template-columns:' + colTemplate + ';min-width:' +
+      (132 + days.length * 118) + 'px;">';
 
-    var html = '<table class="tp-table tbl" style="min-width:880px; border-collapse:collapse; width:100%;">' +
-      '<thead>' +
-        '<tr>' +
-          '<th style="width:120px;text-align:left;padding:10px 12px;">Time / Shift</th>';
-
-    DAYS.forEach(function (d) {
-      html += '<th style="text-align:left;padding:10px 12px;">' + DAY_LABELS[d] + '</th>';
+    /* Header row */
+    html += '<div class="ttw-head ttw-head-corner">Day / Period</div>';
+    days.forEach(function (d) {
+      html += '<div class="ttw-head">' + esc(dayLabel(d)) + '</div>';
     });
-    html += '</tr></thead><tbody>';
 
-    // Morning Shift
-    html += '<tr class="shift-divider"><td colspan="7">MORNING SHIFT (07:00 – 11:45)</td></tr>';
-
-    MORNING_PERIODS.forEach(function (item) {
-      if (item.break) {
-        html += '<tr class="break-row"><td class="faint mono" style="font-size:11.5px;padding:6px 12px;">' + item.time + '</td>' +
-          '<td colspan="6">' + item.label + '</td></tr>';
-        return;
-      }
-
-      html += '<tr>' +
-        '<td class="faint mono" style="font-size:11.5px;padding:8px 12px;">' +
-          '<div style="font-weight:500;color:var(--text);">' + item.label + '</div>' +
-          '<div style="font-size:10.5px;color:#8FA095;">' + item.time + '</div>' +
-        '</td>';
-
-      DAYS.forEach(function (d) {
-        var key = d + '|ព្រឹក|' + item.p;
-        var lesson = lMap[key];
-        var isUnavail = !!unavailSet[key];
-
-        html += '<td style="padding:6px;vertical-align:top;">';
-        if (lesson) {
-          var bg = lesson.color + '15';
-          html += '<div class="teacher-lesson-card" style="background:' + bg + ';border-left-color:' + lesson.color + '">' +
-            '<div style="display:flex;align-items:center;justify-content:space-between;">' +
-              '<span style="font-size:12px;font-weight:500;color:#1c2620;">Class ' + esc(lesson.class_display) + '</span>' +
-              '<span style="font-size:10px;padding:1px 5px;border-radius:4px;background:' + lesson.color + '25;color:' + lesson.color + ';">' + esc(lesson.subject_code) + '</span>' +
-            '</div>' +
-            '<div style="font-size:11.5px;color:#29352E;margin-top:2px;">' + esc(window.KSData ? window.KSData.toEnSubject(lesson.subject_name) : lesson.subject_name) + '</div>' +
-            '<div style="font-size:10.5px;color:#8FA095;margin-top:2px;">' + esc(window.KSData ? window.KSData.toEnRoom(lesson.room) : lesson.room) + '</div>' +
-          '</div>';
-        } else if (isUnavail) {
-          html += '<div class="slot-unavail">Unavailable</div>';
-        } else {
-          html += '<div class="slot-free">Free</div>';
+    shifts.forEach(function (shift, si) {
+      if (si > 0) {
+        var lunch = lunchRow();
+        if (lunch) {
+          html += '<div class="ttw-break"><span class="ttw-break-time">' + esc(lunch.start) + '–' + esc(lunch.end) +
+            '</span><span>·</span><span>' + esc(lunch.label) + '</span></div>';
         }
-        html += '</td>';
-      });
-      html += '</tr>';
-    });
+      }
+      html += '<div class="ttw-shift">' + esc(SHIFT_EN[shift] || shift) + '</div>';
 
-    // Lunch row
-    html += '<tr class="break-row" style="background:#EDF3F0;"><td class="faint mono" style="font-size:11.5px;padding:8px 12px;">11:45–13:00</td>' +
-      '<td colspan="6" style="font-weight:500;color:#29352E;">LUNCH REPAST (11:45 – 13:00)</td></tr>';
-
-    // Afternoon Shift
-    if (hasAfternoon) {
-      html += '<tr class="shift-divider"><td colspan="7">AFTERNOON SHIFT (13:00 – 17:45)</td></tr>';
-
-      AFTERNOON_PERIODS.forEach(function (item) {
-        if (item.break) {
-          html += '<tr class="break-row"><td class="faint mono" style="font-size:11.5px;padding:6px 12px;">' + item.time + '</td>' +
-            '<td colspan="6">' + item.label + '</td></tr>';
+      shiftRows(shift).forEach(function (row) {
+        if (row.type === 'break') {
+          html += '<div class="ttw-break"><span class="ttw-break-time">' + esc(row.start) + '–' + esc(row.end) +
+            '</span><span>·</span><span>' + esc(row.label) + '</span></div>';
           return;
         }
+        var p = row.period;
+        html += '<div class="ttw-time">' +
+          '<div class="ttw-time-name">' + esc(SHIFT_EN[p.shift] || p.shift) + ' ' + p.number + '</div>' +
+          '<div class="ttw-time-span">' + esc(p.start) + '–' + esc(p.end) + '</div></div>';
 
-        html += '<tr>' +
-          '<td class="faint mono" style="font-size:11.5px;padding:8px 12px;">' +
-            '<div style="font-weight:500;color:var(--text);">' + item.label + '</div>' +
-            '<div style="font-size:10.5px;color:#8FA095;">' + item.time + '</div>' +
-          '</td>';
-
-        DAYS.forEach(function (d) {
-          var key = d + '|រសៀល|' + item.p;
+        days.forEach(function (d) {
+          var key = d + '|' + p.shift + '|' + p.number;
           var lesson = lMap[key];
-          var isUnavail = !!unavailSet[key];
-
-          html += '<td style="padding:6px;vertical-align:top;">';
+          html += '<div class="ttw-cell">';
           if (lesson) {
-            var bg = lesson.color + '15';
-            html += '<div class="teacher-lesson-card" style="background:' + bg + ';border-left-color:' + lesson.color + '">' +
-              '<div style="display:flex;align-items:center;justify-content:space-between;">' +
-                '<span style="font-size:12px;font-weight:500;color:#1c2620;">Class ' + esc(lesson.class_display) + '</span>' +
-                '<span style="font-size:10px;padding:1px 5px;border-radius:4px;background:' + lesson.color + '25;color:' + lesson.color + ';">' + esc(lesson.subject_code) + '</span>' +
-              '</div>' +
-              '<div style="font-size:11.5px;color:#29352E;margin-top:2px;">' + esc(window.KSData ? window.KSData.toEnSubject(lesson.subject_name) : lesson.subject_name) + '</div>' +
-              '<div style="font-size:10.5px;color:#8FA095;margin-top:2px;">' + esc(window.KSData ? window.KSData.toEnRoom(lesson.room) : lesson.room) + '</div>' +
-            '</div>';
-          } else if (isUnavail) {
-            html += '<div class="slot-unavail">Unavailable</div>';
+            html += lessonBlock(lesson, false);
+          } else if (unavailSet[key]) {
+            html += '<div class="ttw-unavail">Unavailable</div>';
           } else {
-            html += '<div class="slot-free">Free</div>';
+            html += '<div class="ttw-empty"></div>';
           }
-          html += '</td>';
+          html += '</div>';
         });
-        html += '</tr>';
       });
-    }
+    });
 
-    html += '</tbody></table>';
-    container.innerHTML = html;
+    html += '</div>';
+    return html;
   }
 
-  // Dynamic RFC 5545 ICS Export for Teacher
+  /* ── Weekly timetable: mobile day-focused list ────────────────────────── */
+  function currentTeachingDay() {
+    var jsDay = new Date().getDay(); /* 0=Sun … 6=Sat */
+    var idx = jsDay - 1;             /* days[0] = Monday */
+    if (idx < 0 || idx >= state.days.length) idx = 0;
+    return state.days[idx];
+  }
+
+  function renderMobileHtml() {
+    if (!state.mobileDay || state.days.indexOf(state.mobileDay) === -1) {
+      state.mobileDay = currentTeachingDay();
+    }
+    var day = state.mobileDay;
+
+    var lMap = {};
+    state.lessons.forEach(function (l) {
+      if (l.day === day) lMap[l.shift + '|' + l.period] = l;
+    });
+    var unavailSet = {};
+    ((state.teacherInfo && state.teacherInfo.unavailable_slots) || []).forEach(function (u) {
+      if (u.split('|')[0] === day) unavailSet[u.split('|')[1] + '|' + u.split('|')[2]] = true;
+    });
+
+    var html = '<div class="ttw-daybar" role="group" aria-label="Teaching day">';
+    state.days.forEach(function (d) {
+      var active = d === day;
+      html += '<button type="button" class="ttw-day-chip' + (active ? ' active' : '') +
+        '" aria-pressed="' + (active ? 'true' : 'false') + '" onclick="selectMobileDay(\'' + d + '\')">' +
+        esc(dayShort(d)) + '</button>';
+    });
+    html += '</div>';
+
+    html += '<div class="ttw-m-day-title">' + esc(dayLabel(day)) + '</div>';
+
+    shiftsToRender().forEach(function (shift, si) {
+      if (si > 0) {
+        var lunch = lunchRow();
+        if (lunch) {
+          html += '<div class="ttw-m-break"><span class="ttw-break-time">' + esc(lunch.start) + '–' + esc(lunch.end) +
+            '</span><span>·</span><span>' + esc(lunch.label) + '</span></div>';
+        }
+      }
+      shiftRows(shift).forEach(function (row) {
+        if (row.type === 'break') {
+          html += '<div class="ttw-m-break"><span class="ttw-break-time">' + esc(row.start) + '–' + esc(row.end) +
+            '</span><span>·</span><span>' + esc(row.label) + '</span></div>';
+          return;
+        }
+        var p = row.period;
+        var key = p.shift + '|' + p.number;
+        html += '<div class="ttw-m-row">' +
+          '<div class="ttw-m-time">' +
+            '<div class="ttw-m-time-name">' + esc(SHIFT_EN[p.shift] || p.shift) + ' ' + p.number + '</div>' +
+            '<div class="ttw-m-time-span">' + esc(p.start) + '–' + esc(p.end) + '</div>' +
+          '</div>' +
+          '<div class="ttw-m-block">';
+        if (lMap[key]) {
+          html += lessonBlock(lMap[key], true);
+        } else if (unavailSet[key]) {
+          html += '<div class="ttw-unavail">Unavailable</div>';
+        } else {
+          html += '<div class="ttw-empty"></div>';
+        }
+        html += '</div></div>';
+      });
+    });
+
+    return html;
+  }
+
+  function renderWeekly() {
+    var container = document.getElementById('teacherTimetableContainer');
+    if (!container) return;
+    container.innerHTML =
+      '<div class="ttw-desktop">' + renderGridHtml() + '</div>' +
+      '<div class="ttw-mobile">' + renderMobileHtml() + '</div>';
+  }
+
+  window.selectMobileDay = function (day) {
+    if (state.mobileDay === day) return;
+    state.mobileDay = day;
+    var pane = document.getElementById('teacherTimetableContainer');
+    if (!pane) return;
+    pane.style.opacity = '0';
+    pane.style.transform = 'translateY(6px)';
+    pane.style.transition = 'opacity 160ms ease, transform 160ms ease';
+    window.setTimeout(function () {
+      var mobileWrap = pane.querySelector('.ttw-mobile');
+      if (mobileWrap) mobileWrap.innerHTML = renderMobileHtml();
+      pane.style.transform = 'translateY(-4px)';
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () {
+          pane.style.opacity = '1';
+          pane.style.transform = 'translateY(0)';
+        });
+      });
+    }, 170);
+  };
+
+  function renderAll() {
+    renderSummary();
+    renderWeekly();
+    renderClassBreakdown();
+    if (window.NGIS && window.NGIS.hydrate) window.NGIS.hydrate();
+  }
+
+  /* ── Monthly calendar (real months, existing event categories) ────────── */
+  var calState = null;
+  var CAL_EVENTS = {
+    /* existing published calendar notices, keyed by month index */
+    0: [
+      { day: 14, color: 'var(--accent)', title: 'Exam schedule published' },
+      { day: 22, color: 'var(--success)', title: 'Lesson review scheduled' },
+      { day: 24, color: 'var(--accent)', title: 'Class event' },
+      { day: 28, color: 'var(--danger)', title: 'Assignment due' }
+    ]
+  };
+
+  function ensureCalState() {
+    if (!calState) {
+      var now = new Date();
+      calState = { y: now.getFullYear(), m: now.getMonth() };
+    }
+  }
+
+  window.calShift = function (dir) {
+    ensureCalState();
+    calState.m += dir;
+    if (calState.m < 0) { calState.m = 11; calState.y--; }
+    if (calState.m > 11) { calState.m = 0; calState.y++; }
+    renderMonth();
+  };
+
+  window.calToday = function () {
+    var now = new Date();
+    calState = { y: now.getFullYear(), m: now.getMonth() };
+    renderMonth();
+  };
+
+  function renderMonth() {
+    ensureCalState();
+    var labelEl = document.getElementById('calMonthLabel');
+    var grid = document.getElementById('calGrid');
+    if (!labelEl || !grid) return;
+
+    var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'];
+    labelEl.textContent = MONTHS[calState.m] + ' ' + calState.y;
+
+    var first = new Date(calState.y, calState.m, 1);
+    var daysInMonth = new Date(calState.y, calState.m + 1, 0).getDate();
+    var lead = first.getDay(); /* 0=Sun */
+    var today = new Date();
+    var events = CAL_EVENTS[calState.m] || [];
+
+    var html = '<div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:4px;margin-bottom:4px">';
+    ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(function (d) {
+      html += '<div style="font-size:11px;font-weight:400;color:var(--muted);padding:6px">' + d + '</div>';
+    });
+    html += '</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">';
+
+    for (var i = 0; i < lead; i++) html += '<div></div>';
+    for (var d = 1; d <= daysInMonth; d++) {
+      var isToday = today.getFullYear() === calState.y && today.getMonth() === calState.m && today.getDate() === d;
+      var ev = events.find(function (e) { return e.day === d; });
+      var style = 'aspect-ratio:1;display:flex;align-items:center;justify-content:center;' +
+        'flex-direction:column;border-radius:8px;font-size:13px;position:relative;' +
+        (isToday ? 'background:var(--accent);color:#fff;font-weight:500;' : 'cursor:default;');
+      html += '<div style="' + style + '" ' + (ev ? 'title="' + esc(ev.title) + '"' : '') + '>' + d;
+      if (ev && !isToday) {
+        html += '<div style="width:4px;height:4px;border-radius:50%;background:' + ev.color + ';position:absolute;bottom:4px"></div>';
+      }
+      html += '</div>';
+    }
+    html += '</div>';
+    grid.innerHTML = html;
+  }
+
+  /* ── ICS export (actual configured period times, current week anchor) ─── */
   window.exportTeacherICS = function () {
     if (!state.lessons.length) {
       if (window.toast) window.toast('No teaching hours available for export', 'info');
       return;
+    }
+
+    function periodDef(shift, number) {
+      return state.periods.find(function (p) { return p.shift === shift && p.number === number; });
+    }
+
+    /* Anchor: Monday of the current week */
+    var now = new Date();
+    var monday = new Date(now);
+    monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+    function pad(n) { return n < 10 ? '0' + n : '' + n; }
+    function dateFor(dayIndex) {
+      var d = new Date(monday);
+      d.setDate(monday.getDate() + dayIndex);
+      return '' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
     }
 
     var lines = [
@@ -699,33 +1088,28 @@
       'PRODID:-//NGIS Cambodian School ERP//Teacher Timetable//KM',
       'CALSCALE:GREGORIAN',
       'METHOD:PUBLISH',
-      'X-WR-CALNAME:NGIS ' + (state.teacherInfo ? state.teacherInfo.name_kh : 'Teacher') + ' Schedule'
+      'X-WR-CALNAME:NGIS ' + (state.teacherInfo ? (state.teacherInfo.name_en || state.teacherInfo.name_kh) : 'Teacher') + ' Schedule'
     ];
 
-    var dayOffsetMap = { 'ច័ន្ទ': 0, 'អង្គារ': 1, 'ពុធ': 2, 'ព្រហស្បតិ៍': 3, 'សុក្រ': 4, 'សៅរ៍': 5 };
-
     state.lessons.forEach(function (l, idx) {
-      var pDef = (l.shift === 'ព្រឹក' ? MORNING_PERIODS : AFTERNOON_PERIODS).find(function (item) { return item.p === l.period; });
-      var timeStr = pDef ? pDef.time : '07:00–07:50';
-      var times = timeStr.split('–');
-      var sParts = times[0].split(':'), eParts = times[1].split(':');
+      var pDef = periodDef(l.shift, l.period);
+      if (!pDef) return;
+      var start = pDef.start.split(':');
+      var end = pDef.end.split(':');
+      var dayIndex = state.days.indexOf(l.day);
+      if (dayIndex === -1) return;
 
-      var off = dayOffsetMap[l.day] || 0;
-      var dateDay = 7 + off;
-      var dateStr = '202609' + (dateDay < 10 ? '0' + dateDay : dateDay);
-
-      var dtStart = dateStr + 'T' + sParts[0] + sParts[1] + '00';
-      var dtEnd = dateStr + 'T' + eParts[0] + eParts[1] + '00';
-
+      var dateStr = dateFor(dayIndex);
       lines.push('BEGIN:VEVENT');
       lines.push('UID:ngis-teacher-' + state.teacherId + '-' + idx + '@ngis.edu.kh');
-      lines.push('DTSTAMP:20260901T000000Z');
-      lines.push('DTSTART:' + dtStart);
-      lines.push('DTEND:' + dtEnd);
+      lines.push('DTSTAMP:' + dateStr + 'T000000Z');
+      lines.push('DTSTART:' + dateStr + 'T' + start[0] + start[1] + '00');
+      lines.push('DTEND:' + dateStr + 'T' + end[0] + end[1] + '00');
       lines.push('RRULE:FREQ=WEEKLY;COUNT=20');
-      lines.push('SUMMARY:Class ' + l.class_display + ' — ' + (window.KSData ? window.KSData.toEnSubject(l.subject_name) : l.subject_name) + ' (' + l.subject_code + ')');
-      lines.push('DESCRIPTION:NGIS School Schedule | Instructor: ' + (state.teacherInfo ? (state.teacherInfo.name_en || (window.KSData ? window.KSData.toEnTeacher(state.teacherInfo.name_kh) : state.teacherInfo.name_kh)) : state.teacherId));
-      lines.push('LOCATION:' + l.room);
+      lines.push('SUMMARY:' + lessonClass(l) + ' — ' + lessonSubject(l));
+      lines.push('DESCRIPTION:NGIS School Schedule | Instructor: ' +
+        (state.teacherInfo ? (state.teacherInfo.name_en || state.teacherInfo.name_kh) : state.teacherId));
+      lines.push('LOCATION:' + (lessonRoom(l) || 'School'));
       lines.push('END:VEVENT');
     });
 
@@ -741,7 +1125,15 @@
     if (window.toast) window.toast('Teacher schedule (.ICS) exported', 'success');
   };
 
-  loadTeachers().then(loadTeacherTimetable);
+  /* ── Init ─────────────────────────────────────────────────────────────── */
+  (async function init() {
+    renderSkeleton();
+    await loadCatalog();
+    state.teacherId = await resolveDefaultTeacher();
+    populateTeacherSelector();
+    renderMonth();
+    await loadTeacherTimetable();
+  })();
 
 })();
 </script>
@@ -757,7 +1149,7 @@
   notifLink: 'teacher-notifications.html',
   notifCount: 2,
   title: 'Calendar & Timetable',
-  greeting: 'Your teaching schedule and upcoming school events.',
+  greeting: 'View your teaching schedule and school events.',
   breadcrumbs: [{ label: 'Timetable' }],
   ddRows: [
     { icon: 'work', text: 'Mathematics Department' },
@@ -767,6 +1159,7 @@
     { icon: 'star', text: 'Senior Teacher' }
   ]
 };</script>
+<script src="../../assets/js/auth.js"></script>
 <script src="../../assets/js/hero.js"></script>
 <script>window.PAGE={role:"teacher",active:"calendar"};</script>
 <script src="../../assets/js/layout.js"></script>

@@ -143,16 +143,9 @@ def _log_audit(cfg, caller, section, action, prev_val, new_val, scope="School-wi
 
 def _sync_active_academic_year(year_id, year_str):
     # 1. Sync to SQLite academic.sqlite3 if available
-    if os.path.exists(SQLITE_DB_PATH):
-        try:
-            conn = sqlite3.connect(SQLITE_DB_PATH)
-            c = conn.cursor()
-            c.execute("UPDATE academic_years SET is_current = 0")
-            c.execute("UPDATE academic_years SET is_current = 1 WHERE name = ? OR id = ?", (year_str, year_id))
-            conn.commit()
-            conn.close()
-        except Exception as e:
-            print("SQLite sync error:", e)
+    import academic_store
+    if academic_store.DB_PATH.exists():
+        academic_store.sync_current_academic_year(year_id, year_str)
 
     # 2. Sync to timetable_state.json
     if os.path.exists(TIMETABLE_STATE_FILE):

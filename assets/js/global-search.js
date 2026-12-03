@@ -507,6 +507,7 @@
     const dKbd = document.getElementById('ngisDesktopSearchKbd');
     if (dInp && dClear) {
       const hasText = !!dInp.value.trim();
+      if (window.NGISSearch && typeof window.NGISSearch.sync === 'function') window.NGISSearch.sync(dInp);
       dClear.style.display = hasText ? 'inline-flex' : 'none';
       if (dKbd) dKbd.style.display = hasText ? 'none' : 'inline-flex';
     }
@@ -514,6 +515,7 @@
     const mInp = document.getElementById('ngisMobileSearchInput');
     const mClear = document.getElementById('ngisMobileSearchClear');
     if (mInp && mClear) {
+      if (window.NGISSearch && typeof window.NGISSearch.sync === 'function') window.NGISSearch.sync(mInp);
       mClear.style.display = mInp.value.trim() ? 'inline-flex' : 'none';
     }
   }

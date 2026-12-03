@@ -32,7 +32,7 @@ import secrets
 import time
 from datetime import datetime, timedelta
 
-from flask import Blueprint, current_app, jsonify, request
+from flask import Blueprint, current_app, has_app_context, jsonify, request
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(ROOT, 'data')
@@ -191,23 +191,8 @@ def _person_source(app_db, person_type):
 
 def _person_assignment(person, person_type):
     if person_type == 'student':
-        enrollments = person.get('enrollments') or []
-        if enrollments and isinstance(enrollments, list):
-            parts = []
-            for enr in enrollments:
-                dept = enr.get('department_name') or enr.get('department') or ''
-                short_dept = dept.replace(' Studies', '').replace(' Language', '').replace(' Department', '').strip()
-                cls = enr.get('class') or enr.get('class_name') or ''
-                grd = (enr.get('grade') or '').replace('Grade ', '').strip()
-                if short_dept and cls:
-                    parts.append(f"{short_dept} {cls}")
-                elif cls:
-                    parts.append(cls)
-                elif short_dept and grd:
-                    parts.append(f"{short_dept} Grade {grd}")
-            if parts:
-                return ' · '.join(parts)
-        return person.get('class') or person.get('grade', '')
+        service = current_app.extensions.get('student_classes') if has_app_context() else None
+        return service.resolve(person['id'])['mainClassLabel'] if service else 'Main class not assigned'
     if person_type == 'teacher':
         asgns = person.get('assignments') or []
         if asgns and isinstance(asgns, list):
@@ -1537,13 +1522,17 @@ def form_options():
             'IT Infrastructure Administrator',
             'Data & Operations Admin'
         ]
+    import academic_store
+    current_years = academic_store.query('SELECT id FROM academic_years WHERE is_current=1')
+    current_year = current_years[0]['id'].removeprefix('ay-') if len(current_years) == 1 else ''
+    available_years = [r['id'].removeprefix('ay-') for r in academic_store.query('SELECT id FROM academic_years ORDER BY name DESC')]
     return jsonify({'success': True, 'type': ptype,
                     'campuses': campuses, 'departments': departments,
                     'classes': classes, 'grades': grades, 'subjects': subjects,
                     'positions': positions,
                     'department_structure': dept_structure,
                     'subjects_by_department': dept_subjects_map,
-                    'academic_years': ['2025-26', '2026-27']})
+                    'academic_years': available_years, 'current_academic_year': current_year})
 
 
 # ── API: create brand-new person + login account (transactional) ──────────
@@ -2095,7 +2084,8 @@ def resolve_store_session(account_id):
     role = acc['person_type']
     return {'id': acc['person_id'], 'firstName': first, 'lastName': last,
             'name': acc['name'], 'email': acc.get('email') or acc['username'],
-            'role': role, 'portal': role, 'avatar': None}
+            'role': role, 'portal': role, 'avatar': None,
+            'campus': acc.get('campus', ''), 'department': acc.get('department', '')}
 
 
 # ── API: self-service password change (first-login + routine) ─────────────

@@ -1112,8 +1112,7 @@
           '<thead class="bg-slate-50 text-slate-600 font-medium uppercase tracking-wider text-[11px] border-b border-slate-200/80">' +
             '<tr>' +
               '<th class="px-4 py-3">Name</th>' +
-              '<th class="px-4 py-3">Grade</th>' +
-              '<th class="px-4 py-3">Current Class</th>' +
+                            '<th class="px-4 py-3">Main Class</th>' +
               '<th class="px-4 py-3">Advisor</th>' +
               '<th class="px-4 py-3">GPA</th>' +
               '<th class="px-4 py-3 text-right">Action</th>' +
@@ -1123,10 +1122,8 @@
 
       filteredStudents.forEach(function (s) {
         html += '<tr class=" transition-colors">' +
-          '<td class="px-4 py-3 font-mono text-[11px] text-slate-500">' + s.id + '</td>' +
           '<td class="px-4 py-3 font-medium text-slate-800">' + s.name + '</td>' +
-          '<td class="px-4 py-3 text-slate-600">' + s.grade + '</td>' +
-          '<td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#E8F3ED] text-[#176B45] border border-[#C8E3D3]">' + s.class + '</span></td>' +
+          '<td class="px-4 py-3">' + NGISStudentClasses.html(s) + '</td>' +
           '<td class="px-4 py-3 text-slate-500">' + (s.advisor || '—') + '</td>' +
           '<td class="px-4 py-3 font-medium text-slate-800">' + s.gpa + '</td>' +
           '<td class="px-4 py-3 text-right">' +
@@ -1194,7 +1191,7 @@
             '<label class="block text-[11px] font-medium uppercase tracking-wider text-slate-500 mb-1">Select Student</label>' +
             '<select id="modalStudentSelect" class="w-full text-xs p-2.5 rounded-lg border border-slate-200 bg-white font-medium text-slate-800 focus:ring-1 focus:ring-[#176B45]">';
       state.students.forEach(function (s) {
-        modalHtml += '<option value="' + s.id + '"' + (s.id === preselectedStudentId ? ' selected' : '') + '>' + s.name + ' (' + s.id + ') — Current: Class ' + s.class + '</option>';
+        modalHtml += '<option value="' + escapeHtml(s.id) + '"' + (s.id === preselectedStudentId ? ' selected' : '') + '>' + escapeHtml(s.name) + ' — ' + escapeHtml(NGISStudentClasses.label(s)) + '</option>';
       });
       modalHtml += '</select>' +
           '</div>' +

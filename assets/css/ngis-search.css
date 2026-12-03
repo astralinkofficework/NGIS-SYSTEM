@@ -1,115 +1,45 @@
-/* ==========================================================================
-   NGIS Shared Search Design System — Universal Standardization
-   Strict Universal Standard: Height 46px, Border-Radius 8px, 1px Neutral Border,
-   Left Search Icon, Centered Placeholder, Right Clear (X) on text,
-   14px horizontal padding, subtle accessible focus.
-   Governs ALL search bars across ALL portals (Student, Teacher, Principal, Admin, Super Admin, Shared).
-   ========================================================================== */
-
+/* NGIS search controls. One boundary, one icon and one set of dimensions.
+   Page-owned inputs retain their filtering and clear-button handlers. */
 :root {
-  --ngis-search-height: 46px;
+  --ngis-search-height: 44px;
   --ngis-search-radius: 8px;
   --ngis-search-border: #E1E9E3;
-  --ngis-search-border-hover: #CBD5CC;
   --ngis-search-bg: #FFFFFF;
   --ngis-search-text: #29352E;
-  --ngis-search-placeholder: #87958B;
-  --ngis-search-icon: #6B7B71;
+  --ngis-search-placeholder: #64746A;
+  --ngis-search-icon: #64746A;
   --ngis-search-focus: #176B45;
-  --ngis-search-focus-ring: rgba(23, 107, 69, 0.15);
-  --ngis-search-kbd-bg: #F8FAF8;
+  --ngis-search-kbd-bg: #F7F9F7;
 }
-
-[data-theme="dark"] {
-  --ngis-search-border: #29352E;
-  --ngis-search-border-hover: #435247;
-  --ngis-search-bg: #000000;
-  --ngis-search-text: #F7F9F7;
-  --ngis-search-placeholder: #9AAA9F;
-  --ngis-search-icon: #8FA095;
-  --ngis-search-focus: #4BB785;
-  --ngis-search-focus-ring: rgba(75, 183, 133, 0.20);
-  --ngis-search-kbd-bg: #18241E;
-}
-
-/* ── 1. CORE SEARCH CONTAINER (Owns the visual boundary) ──────────────── */
-.ngis-search,
-.ngis-nav-search-wrap,
-.htb-search-wrap,
-.sb-search-box,
-.search,
-.ann-search-input-wrap,
-.dir-search-wrap,
-.dir-search-input-wrap,
-.smx-search,
-.search-input-with-icon,
-.hpd-search-input-wrap,
-.ngis-search-wrap,
-.ngis-search-capsule,
-.table-search-wrap,
-.dna-search-wrap,
-.filter-search-wrap,
-[data-purpose="search-box"] {
+html body .ngis-search.ngis-search {
   display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: nowrap !important;
+  flex-flow: row nowrap !important;
   align-items: center !important;
-  gap: 10px !important;
-  width: 100%;
-  min-width: 0;
-  height: 46px !important;
-  min-height: 46px !important;
-  max-height: 46px !important;
-  padding: 0 14px !important;
-  background: var(--ngis-search-bg, #FFFFFF) !important;
-  background-color: var(--ngis-search-bg, #FFFFFF) !important;
-  border: 1px solid var(--ngis-search-border, #E1E9E3) !important;
-  border-radius: 8px !important;
-  box-shadow: none !important;
-  color: var(--ngis-search-text, #29352E) !important;
-  box-sizing: border-box !important;
   position: relative;
-  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  gap: 10px !important;
+  min-width: 0 !important;
+  width: 100%;
+  height: var(--ngis-search-height) !important;
+  min-height: var(--ngis-search-height) !important;
+  max-height: var(--ngis-search-height) !important;
+  padding: 0 13px !important;
+  border: 1px solid var(--ngis-search-border) !important;
+  border-radius: var(--ngis-search-radius) !important;
+  background: var(--ngis-search-bg) !important;
+  color: var(--ngis-search-text) !important;
+  box-sizing: border-box;
+  box-shadow: none !important;
+  transition: border-color 160ms ease;
 }
-
-/* Container Focus State (The ONLY visible focus indicator: subtle, accessible, no large glow) */
-.ngis-search:focus-within,
-.ngis-nav-search-wrap:focus-within,
-.htb-search-wrap:focus-within,
-.sb-search-box:focus-within,
-.search:focus-within,
-.ann-search-input-wrap:focus-within,
-.dir-search-wrap:focus-within {
-  border-color: var(--ngis-search-focus, #176B45) !important;
-  box-shadow: 0 0 0 2px var(--ngis-search-focus-ring, rgba(23, 107, 69, 0.15)) !important;
-  outline: none !important;
+html body .ngis-search.ngis-search:focus-within {
+  border-color: var(--ngis-search-focus) !important;
 }
-
-/* High-contrast keyboard focus indicator (WCAG 2.4.11 / 2.4.7) */
-.ngis-search:has(:focus-visible),
-.ngis-nav-search-wrap:has(:focus-visible),
-.htb-search-wrap:has(:focus-visible),
-.sb-search-box:has(:focus-visible) {
-  border-color: var(--ngis-search-focus, #176B45) !important;
-  box-shadow: 0 0 0 2px var(--ngis-search-focus-ring, rgba(23, 107, 69, 0.15)) !important;
+html body .ngis-search.ngis-search:has(:focus-visible) {
+  outline: 2px solid var(--ngis-search-focus);
+  outline-offset: 2px;
 }
-
-/* ── 2. CHILD INPUT (Completely transparent, NO inner borders or rings) ── */
-.ngis-search input,
-.ngis-search input.ngis-search-input,
-.ngis-search input[type="search"],
-.ngis-search input[type="text"],
-.ngis-search .ngis-search-input,
-.ngis-nav-search-input,
-input[type="search"].ngis-nav-search-input,
-.htb-search-wrap input,
-.sb-search-box input,
-.search input,
-.hpd-search-input-wrap input,
-.ann-search-input-wrap input,
-.dir-search-wrap input,
-.smx-search input {
-  flex: 1 1 auto !important;
+html body .ngis-search.ngis-search > input.ngis-search-input {
+  flex: 1 1 0% !important;
   min-width: 0 !important;
   width: 100% !important;
   height: 100% !important;
@@ -118,314 +48,118 @@ input[type="search"].ngis-nav-search-input,
   padding: 0 !important;
   margin: 0 !important;
   border: 0 !important;
-  border-width: 0 !important;
-  border-style: none !important;
-  outline: 0 !important;
-  outline-width: 0 !important;
-  outline-style: none !important;
-  background: transparent !important;
-  background-color: transparent !important;
-  box-shadow: none !important;
-  -webkit-box-shadow: none !important;
-  color: var(--ngis-search-text, #29352E) !important;
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
-  font-size: 13.5px !important;
-  font-weight: 400 !important;
-  line-height: 1.4 !important;
-  text-overflow: ellipsis;
-  box-sizing: border-box !important;
   border-radius: 0 !important;
-  appearance: none !important;
-  -webkit-appearance: none !important;
-}
-
-                                                          
-.ngis-search input:focus-visible,
-                                                          
-.ngis-search input:focus-visible,
-                                                          
-.ngis-search input:active,
-                                                          
-.ngis-nav-search-input:focus-visible,
-                                                          
-.htb-search-wrap input:focus-visible,
-                                                          
-.sb-search-box input:focus-visible,
-                                                          
-.search input:focus-visible{
-  border: 0 !important;
-  border-width: 0 !important;
   outline: 0 !important;
   background: transparent !important;
+  background-image: none !important;
   box-shadow: none !important;
-}
-
-/* Placeholder styling */
-.ngis-search input::placeholder,
-.ngis-nav-search-input::placeholder,
-.htb-search-wrap input::placeholder,
-.sb-search-box input::placeholder,
-.search input::placeholder {
-  color: var(--ngis-search-placeholder, #87958B) !important;
-  opacity: 1 !important;
+  color: var(--ngis-search-text) !important;
+  font-family: inherit !important;
+  font-size: 14px !important;
   font-weight: 400 !important;
-  font-size: 13.5px !important;
+  line-height: 20px !important;
+  text-overflow: ellipsis;
+  appearance: none;
 }
-
-/* Native WebKit clear button suppression */
-.ngis-search input[type="search"]::-webkit-search-cancel-button,
-.ngis-search input[type="search"]::-webkit-search-decoration,
-.ngis-nav-search-input::-webkit-search-cancel-button,
-.ngis-nav-search-input::-webkit-search-decoration {
-  -webkit-appearance: none !important;
-  appearance: none !important;
-  display: none !important;
+html body .ngis-search.ngis-search > input::placeholder {
+  color: var(--ngis-search-placeholder) !important;
+  font-size: inherit !important;
+  opacity: 1;
 }
-
-/* ── 3. SEARCH ICON (Left-aligned, 18px, no background shapes) ───────── */
-.ngis-search > .ngis-search-icon,
-.ngis-search > span[data-ngis-icon="search"],
-.ngis-search > [class*="material-symbols"],
-.ngis-search > [class*="ph-"],
-.ngis-search > svg.ngis-search-icon,
-.ngis-nav-search-icon,
-.htb-search-wrap > .htb-search-icon,
-.sb-search-box > .sb-search-icon,
-.search > span:first-child:not(input):not(button):not(kbd) {
+.ngis-search input::-webkit-search-cancel-button,
+.ngis-search input::-webkit-search-decoration { appearance: none; display: none; }
+html body .ngis-search.ngis-search > .ngis-search-icon {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
   flex: 0 0 18px !important;
   width: 18px !important;
   height: 18px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  overflow: hidden !important;
-  white-space: nowrap !important;
-  color: var(--ngis-search-icon, #6B7B71) !important;
-  font-size: 18px !important;
-  line-height: 1 !important;
-  position: static !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  pointer-events: none !important;
-  background: transparent !important;
-  border: none !important;
-  border-radius: 0 !important;
-}
-
-.ngis-search svg,
-.ngis-nav-search-icon svg,
-.htb-search-icon svg,
-.sb-search-icon svg {
-  width: 18px !important;
-  height: 18px !important;
-  display: block !important;
-  fill: none !important;
-  stroke: currentColor !important;
-  stroke-width: 1.5 !important;
-}
-
-/* ── 4. CLEAR BUTTON (Right-aligned, shows ONLY when input has text) ──── */
-.ngis-search .ngis-search-clear,
-.ngis-search > button[aria-label*="Clear"],
-.ngis-search > button[aria-label*="clear"],
-.ngis-search > button[title*="Clear"],
-.ngis-search > button[title*="clear"],
-.ngis-nav-search-clear,
-#clearSearch,
-#clearDeptSearch,
-#clearSearchBtn,
-#campusSearchClear,
-#searchClearBtn,
-#dept-search-clear {
-  flex: 0 0 20px !important;
-  width: 20px !important;
-  height: 20px !important;
-  display: none !important;
-  align-items: center !important;
-  justify-content: center !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  border: 0 !important;
-  border-radius: 50% !important;
-  background: transparent !important;
-  color: var(--ngis-search-icon, #6B7B71) !important;
-  font-size: 15px !important;
-  line-height: 1 !important;
-  cursor: pointer !important;
-  position: static !important;
-  transition: color 120ms ease, background-color 120ms ease;
-}
-
-.ngis-search .ngis-search-clear svg,
-.ngis-nav-search-clear svg {
-  width: 16px !important;
-  height: 16px !important;
-  display: block !important;
-  fill: none !important;
-  stroke: currentColor !important;
-  stroke-width: 1.5 !important;
-}
-
-/* Reveal clear button only when input has text */
-.ngis-search.has-value .ngis-search-clear,
-.ngis-search.has-value > button[aria-label*="Clear"],
-.ngis-search.has-value > button[aria-label*="clear"],
-.ngis-search.has-value > button[title*="Clear"],
-.ngis-search.has-value > button[title*="clear"],
-.ngis-search.has-value > #clearSearch,
-.ngis-search.has-value > #clearDeptSearch,
-.ngis-search.has-value > #clearSearchBtn,
-.ngis-search.has-value > #campusSearchClear,
-.ngis-search.has-value > #searchClearBtn,
-.ngis-search.has-value > #dept-search-clear,
-.ngis-nav-search-wrap.has-value .ngis-nav-search-clear,
-.htb-search-wrap.has-value .ngis-search-clear,
-.sb-search-box.has-value .ngis-search-clear,
-.search.has-value .ngis-search-clear,
-.ngis-search:has(input:not(:placeholder-shown)) .ngis-search-clear,
-.ngis-search:has(input:not(:placeholder-shown)) > #dept-search-clear,
-.ngis-nav-search-wrap:has(input:not(:placeholder-shown)) .ngis-nav-search-clear,
-.htb-search-wrap:has(input:not(:placeholder-shown)) .ngis-search-clear,
-.sb-search-box:has(input:not(:placeholder-shown)) .ngis-search-clear,
-.search:has(input:not(:placeholder-shown)) .ngis-search-clear {
-  display: inline-flex !important;
-}
-
-/* ── 5. KEYBOARD SHORTCUT BADGE (⌘K / Ctrl+K) ────────────────────────── */
-.ngis-search .ngis-search-kbd,
-.ngis-search kbd,
-.ngis-nav-search-kbd,
-.search kbd,
-.htb-search-kbd {
-  flex: 0 0 auto !important;
-  padding: 2px 7px !important;
-  border: 1px solid var(--ngis-search-border, #E1E9E3) !important;
-  border-radius: 6px !important;
-  background: var(--ngis-search-kbd-bg, #F8FAF8) !important;
-  color: var(--ngis-search-placeholder, #87958B) !important;
-  font-family: inherit !important;
-  font-size: 11px !important;
-  font-weight: 500 !important;
-  line-height: 1.2 !important;
-  white-space: nowrap !important;
   position: static !important;
   transform: none !important;
-  pointer-events: none !important;
-}
-
-/* Hide keyboard shortcut badge when user has typed text so clear button has full clearance */
-.ngis-search.has-value .ngis-search-kbd,
-.ngis-search.has-value kbd,
-.ngis-nav-search-wrap.has-value .ngis-nav-search-kbd,
-.htb-search-wrap.has-value .htb-search-kbd,
-.ngis-search:has(input:not(:placeholder-shown)) .ngis-search-kbd,
-.ngis-search:has(input:not(:placeholder-shown)) kbd,
-.ngis-nav-search-wrap:has(input:not(:placeholder-shown)) .ngis-nav-search-kbd,
-.htb-search-wrap:has(input:not(:placeholder-shown)) .htb-search-kbd {
-  display: none !important;
-}
-
-/* ── 6. TOPBAR / NAVBAR ON HERO TRANSPARENCY ─────────────────────────── */
-.ngis-navbar-on-hero .ngis-search,
-.ngis-navbar-on-hero .ngis-nav-search-wrap,
-.ngis-navbar-on-hero .search,
-.ngis-navbar-on-hero .htb-search-wrap,
-.hero.hero-main .htb-search-wrap,
-.hero:has(.hero-body) .htb-search-wrap {
+  margin: 0 !important;
+  padding: 0 !important;
+  color: var(--ngis-search-icon) !important;
   background: transparent !important;
-  background-color: transparent !important;
-  border: 1px solid rgba(255, 255, 255, 0.3) !important;
-  border-radius: 8px !important;
-  height: 46px !important;
-  min-height: 46px !important;
-  max-height: 46px !important;
-  color: #FFFFFF !important;
-  box-shadow: none !important;
+  border: 0 !important;
+  font-size: 18px !important;
+  pointer-events: none;
 }
-.ngis-navbar-on-hero .ngis-search input,
-.ngis-navbar-on-hero .ngis-nav-search-input,
-.ngis-navbar-on-hero .search input,
-.ngis-navbar-on-hero .htb-search-wrap input,
-.hero.hero-main .htb-search-wrap input,
-.hero:has(.hero-body) .htb-search-wrap input {
+html body .ngis-search > .ngis-search-icon svg {
+  width: 18px !important;
+  height: 18px !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 1.5 !important;
+}
+html body .ngis-search > .ngis-search-clear,
+html body .ngis-search > .ngis-nav-search-clear {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 32px !important;
+  width: 32px !important;
+  height: 36px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  position: static !important;
+  transform: none !important;
+  border: 0 !important;
   background: transparent !important;
-  background-color: transparent !important;
-  color: #FFFFFF !important;
+  color: var(--ngis-search-icon) !important;
+  cursor: pointer;
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 160ms ease;
 }
-.ngis-navbar-on-hero .ngis-search input::placeholder,
-.ngis-navbar-on-hero .ngis-nav-search-input::placeholder,
-.ngis-navbar-on-hero .search input::placeholder,
-.ngis-navbar-on-hero .htb-search-wrap input::placeholder,
-.hero.hero-main .htb-search-wrap input::placeholder,
-.hero:has(.hero-body) .htb-search-wrap input::placeholder {
-  color: rgba(255, 255, 255, 0.70) !important;
+html body .ngis-search > .ngis-search-clear svg,
+html body .ngis-search > .ngis-nav-search-clear svg { width: 18px !important; height: 18px !important; }
+html body .ngis-search:not(.has-value) > .ngis-search-clear,
+html body .ngis-search:not(.has-value) > .ngis-nav-search-clear,
+html body .ngis-search > .ngis-search-clear[hidden],
+html body .ngis-search > .ngis-search-clear.hidden { display: none !important; }
+.ngis-search kbd, .ngis-search-kbd, .ngis-nav-search-kbd {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border: 1px solid var(--ngis-search-border);
+  border-radius: 6px;
+  background: var(--ngis-search-kbd-bg);
+  color: var(--ngis-search-placeholder);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
 }
-.ngis-navbar-on-hero .ngis-search > .ngis-search-icon,
-.ngis-navbar-on-hero .ngis-nav-search-icon,
-.ngis-navbar-on-hero .search > span:first-child,
-.ngis-navbar-on-hero .htb-search-icon,
-.hero.hero-main .htb-search-icon,
-.hero:has(.hero-body) .htb-search-icon {
-  color: rgba(255, 255, 255, 0.85) !important;
+.ngis-search.has-value kbd { display: none !important; }
+.ngis-search.is-loading .ngis-search-icon { animation: ngis-search-pulse 900ms ease-in-out infinite; }
+@keyframes ngis-search-pulse { 50% { opacity: .35; } }
+.ngis-search-empty { padding: 16px; color: var(--ngis-search-placeholder); font-size: 14px; text-align: center; }
+.tp-filter-bar, .filter-toolbar, .ngis-filter-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
 }
-.ngis-navbar-on-hero .ngis-search .ngis-search-kbd,
-.ngis-navbar-on-hero .ngis-nav-search-kbd,
-.ngis-navbar-on-hero .search kbd,
-.hero.hero-main .htb-search-kbd,
-.hero:has(.hero-body) .htb-search-kbd {
-  background: transparent !important;
-  background-color: transparent !important;
-  border: 1px solid rgba(255, 255, 255, 0.3) !important;
-  color: rgba(255, 255, 255, 0.85) !important;
+html body :is(.tp-filter-bar, .filter-toolbar, .ngis-filter-bar) select,
+html body select.tp-select {
+  height: var(--ngis-search-height) !important;
+  min-width: 0;
+  border-radius: var(--ngis-search-radius) !important;
+  font-size: 14px;
 }
-.ngis-navbar-on-hero .ngis-search:focus-within,
-.ngis-navbar-on-hero .ngis-nav-search-wrap:focus-within,
-.hero.hero-main .htb-search-wrap:focus-within,
-.hero:has(.hero-body) .htb-search-wrap:focus-within {
-  background: transparent !important;
-  background-color: transparent !important;
-  border-color: rgba(255, 255, 255, 0.8) !important;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.20) !important;
+@media (max-width: 1024px) {
+  html body .ngis-search.ngis-search > input.ngis-search-input { font-size: 16px !important; }
+  html body :is(.tp-filter-bar, .filter-toolbar, .ngis-filter-bar) select,
+  html body select.tp-select { font-size: 16px; }
 }
-
-/* Loading state */
-.ngis-search.is-loading .ngis-search-icon {
-  animation: ngis-search-pulse 900ms ease-in-out infinite;
+@media (max-width: 767px) {
+  html body .ngis-search.ngis-search { width: 100% !important; max-width: 100% !important; }
+  html body .ngis-search kbd { display: none !important; }
+  :is(.tp-filter-bar, .filter-toolbar, .ngis-filter-bar) > .ngis-search { flex: 1 1 100%; }
+  :is(.tp-filter-bar, .filter-toolbar, .ngis-filter-bar) > select { flex: 1 1 calc(50% - 5px); width: auto !important; }
+  .lesson-filter-controls { display: flex; flex: 1 1 100%; flex-wrap: wrap; gap: 10px; }
+  .lesson-filter-controls > select { flex: 1 1 calc(50% - 5px); width: auto !important; }
 }
-
-@keyframes ngis-search-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
-}
-
-/* Empty results indicator */
-.ngis-search-empty {
-  padding: 24px 18px;
-  border: 1px dashed var(--ngis-search-border, #E1E9E3);
-  border-radius: var(--ngis-search-radius, 8px);
-  background: var(--ngis-search-bg, #FFFFFF);
-  color: var(--ngis-search-placeholder, #87958B);
-  font-size: 13px;
-  text-align: center;
-  margin: 12px 0;
-}
-
-/* ── 7. RESPONSIVE BEHAVIOR (Mobile 100% width, No horizontal overflow) ─ */
-@media (max-width: 640px) {
-  .ngis-search .ngis-search-kbd,
-  .ngis-search kbd,
-  .ngis-nav-search-kbd,
-  .search kbd,
-  .htb-search-kbd {
-    display: none !important;
-  }
-  .search,
-  .ngis-search,
-  .ann-search-input-wrap,
-  .dir-search-wrap {
-    max-width: 100% !important;
-    width: 100% !important;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .ngis-search, .ngis-search-clear { transition: none !important; }
+  .ngis-search.is-loading .ngis-search-icon { animation: none; }
 }
 
 /* ==========================================================================
@@ -590,7 +324,7 @@ input[type="search"].ngis-nav-search-input,
   background: none;
   color: inherit;
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   text-decoration: underline;
   padding: 0;

@@ -221,14 +221,14 @@
     student: {
       brandSub: 'STUDENT PORTAL',
       name: 'Nrinphouneta Hok',
-      roleMeta: 'Grade 10 • Term 2',
+      roleMeta: 'Main class not assigned',
       avatar: 'https://images.pexels.com/photos/3785079/pexels-photo-3785079.jpeg?auto=compress&cs=tinysrgb&w=80',
       calendar: 'student-calendar.html',
       profile: 'student-profile.html',
       notif: 'student-notifications.html',
       home: 'student.html',
       ddRows: [
-        { icon: 'school', text: 'Grade 10 - Section A' },
+        { icon: 'school', text: 'Student' },
         { icon: 'star', text: 'GPA 3.85' },
       ]
     }
@@ -496,7 +496,7 @@
               '<div class="htb-chip-name-row">' +
                 '<span class="htb-chip-name">' + userName + '</span>' +
               '</div>' +
-              '<span class="htb-chip-meta">' + roleMeta + '</span>' +
+              '<span class="htb-chip-meta"' + (activeRole === 'student' ? ' data-ngis-student-classes="self" data-main-compact' : '') + '>' + (activeRole === 'student' ? 'Main class not assigned' : roleMeta) + '</span>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -603,7 +603,7 @@
         '</div>' +
         '<div>' +
           '<div class="htb-dd-name">' + userName + '</div>' +
-          '<div class="htb-dd-id">' + (C.roleMeta || rDef.roleMeta || '') + '</div>' +
+          '<div class="htb-dd-id"' + (activeRole === 'student' ? ' data-ngis-student-classes="self"' : '') + '>' + (activeRole === 'student' ? 'Main class not assigned' : (C.roleMeta || rDef.roleMeta || '')) + '</div>' +
         '</div>' +
       '</div>' +
       '<div class="htb-dd-divider"></div>' +

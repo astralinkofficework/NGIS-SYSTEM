@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sqlite3
 import threading
 from datetime import datetime, timezone
@@ -17,6 +18,60 @@ from typing import Any, Iterable
 ROOT = Path(__file__).resolve().parent
 DB_PATH = Path(os.environ.get("NGIS_ACADEMIC_DB", str(ROOT / ".data" / "academic.sqlite3")))
 _LOCK = threading.RLock()
+
+
+def academic_year_key(value: str) -> str | None:
+    """Normalize configured year labels without choosing a default year."""
+    parts = re.findall(r'\d{2,4}', str(value or ''))
+    if len(parts) != 2 or len(parts[0]) != 4:
+        return None
+    start, end = int(parts[0]), int(parts[1])
+    if len(parts[1]) == 2:
+        end += start // 100 * 100
+        if end < start:
+            end += 100
+    return f'ay-{start}-{end % 100:02d}' if end == start + 1 else None
+
+
+def sync_current_academic_year(config_id: str, name: str) -> str:
+    """Mirror an explicitly activated school year, preserving all foreign keys.
+
+    Configuration uses SY-* and full year ranges; academic records use ay-* and
+    short ranges. The former UPDATE-only synchronization could clear every
+    is_current flag when these identifiers did not match.
+    """
+    key = academic_year_key(name)
+    if not key:
+        raise ValueError('Use an academic year range such as 2026-2027.')
+    with _LOCK:
+        conn = _conn()
+        try:
+            rows = list(conn.execute('SELECT * FROM academic_years'))
+            matches = [r for r in rows if academic_year_key(r['name']) == key or academic_year_key(r['id']) == key]
+            if len(matches) > 1:
+                raise ValueError('Resolve duplicate academic year records before activation.')
+            target = matches[0]['id'] if matches else key
+            if len([r for r in rows if r['is_current']]) == 1 and matches and matches[0]['is_current']:
+                return target
+            # Reversible checkpoint before changing the configured current year.
+            backup = DB_PATH.parent / ('pre-academic-year-sync-' + datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ') + '.sqlite3')
+            dest = sqlite3.connect(str(backup))
+            try:
+                conn.backup(dest)
+            finally:
+                dest.close()
+            conn.execute('BEGIN IMMEDIATE')
+            if not matches:
+                conn.execute('INSERT INTO academic_years VALUES (?,?,0,?)', (target, name, _now()))
+            conn.execute('UPDATE academic_years SET is_current=0 WHERE is_current<>0')
+            conn.execute('UPDATE academic_years SET is_current=1 WHERE id=?', (target,))
+            conn.commit()
+            return target
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
 
 SCHEMA = """
 PRAGMA foreign_keys = ON;

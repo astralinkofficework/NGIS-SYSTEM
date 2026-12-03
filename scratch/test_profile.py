@@ -1,0 +1,26 @@
+from playwright.sync_api import sync_playwright
+BASE='http://127.0.0.1:8933'
+with sync_playwright() as p:
+    b=p.chromium.launch()
+    for w,h,tag in [(1440,900,'desktop'),(390,844,'mobile')]:
+        ctx=b.new_context(viewport={'width':w,'height':h}); pg=ctx.new_page()
+        errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.goto(BASE+'/pages/teacher/teacher-roster.html', wait_until='networkidle'); pg.wait_for_timeout(1200)
+        sid=pg.evaluate("()=>document.querySelector('#rosterTableBody tr').dataset.studentId")
+        pg.evaluate(f"openStudentProfile('{sid}')")
+        pg.wait_for_timeout(2600)
+        print(f'--- {tag} url={pg.url}')
+        print(' marker(no reload):', pg.evaluate("()=>!!window.NGISRouter"))
+        print(' h1:', pg.locator('#pageHeaderTitle').inner_text())
+        print(' name:', pg.locator('#studentFullName').inner_text(), '| class:', pg.locator('#studentCohortBadge').inner_text())
+        print(' gpa:', pg.locator('#statGpa').inner_text(), '| tasks:', pg.locator('#statTasks').inner_text())
+        print(' personal:', [pg.locator('#infoFullName').inner_text(), pg.locator('#infoClass').inner_text(), pg.locator('#infoGender').inner_text(), pg.locator('#infoCampus').inner_text(), pg.locator('#infoDepartment').inner_text(), pg.locator('#infoAdvisor').inner_text(), pg.locator('#infoStatus').inner_text()])
+        print(' contact:', [pg.locator('#infoGuardian').inner_text(), pg.locator('#infoGuardianEmail').inner_text()])
+        print(' active nav:', pg.evaluate("()=>{const a=document.querySelector('.side-nav a.active, .side-nav a[aria-current=page]');return a?a.textContent.trim():null}"))
+        print(' dock active:', pg.evaluate("()=>{const a=document.querySelector('.ngis-chip-item.is-active');return a?a.getAttribute('aria-label'):null}"))
+        print(' tabs present:', pg.locator('.tab-btn').count(), '| academic:', pg.locator('#tabAcademic').count())
+        print(' overflow:', pg.evaluate("()=>document.documentElement.scrollWidth-innerWidth"))
+        print(' errors:', errs[:2])
+        pg.screenshot(path=f'scratch/profile_{tag}.png', full_page=True)
+        ctx.close()
+    b.close()

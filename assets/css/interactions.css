@@ -3005,3 +3005,34 @@ tr[data-selected="true"] td:first-child {
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   NGIS PAGE TRANSITIONS — single shared implementation (AGENTS.md
+   "Page Transition Standard"). Applied by layout.js on router events only.
+   Exit 200ms (-16px) · Enter 280ms (+16px → 0) · cubic-bezier(0.22,1,0.36,1)
+   ========================================================================== */
+.main.ngis-page-exit,
+main.ngis-page-exit {
+  opacity: 0;
+  transform: translateX(-16px);
+  transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.main.ngis-page-enter,
+main.ngis-page-enter {
+  animation: ngisPageEnter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ngisPageEnter {
+  from { opacity: 0; transform: translateX(16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main.ngis-page-exit,
+  main.ngis-page-exit { transition: none; opacity: 1; transform: none; }
+  .main.ngis-page-enter,
+  main.ngis-page-enter { animation: none; }
+}

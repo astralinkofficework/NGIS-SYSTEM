@@ -76,6 +76,14 @@ def execute_search(request, server_module):
     if not user:
         return {'error': 'Sign in to search NGIS.'}, 401
 
+    class_service = server_module.app.extensions.get('student_classes')
+
+    def student_visible(student):
+        return bool(class_service and class_service.can_read(user, student))
+
+    def student_class_label(student):
+        return class_service.resolve(student['id'])['mainClassLabel'] if class_service else 'Main class not assigned'
+
     authorization = request.headers.get('Authorization', '')
     store_prefix = 'Bearer um-session-'
     provisioned = authorization.startswith(store_prefix)
@@ -329,15 +337,15 @@ def execute_search(request, server_module):
 
         # Assigned Students
         for s in DB.get('students', []):
-            if s.get('classId') == 'cls-10a' or matches(f"{s.get('name')} {s.get('id')} student"):
-                if matches(f"{s.get('name')} {s.get('id')} {s.get('class')} student grade enrollment"):
+            if student_visible(s):
+                if matches(s.get('name', '')):
                     raw_results.append({
                         'id': f"tch-std-{s.get('id')}",
                         'title': s.get('name'),
-                        'meta': f"Assigned Students · ID: {s.get('id')} · Class {s.get('class', '10A')}",
+                        'meta': f"Assigned Students · Main Class: {student_class_label(s)}",
                         'category': 'Assigned Students',
                         'categoryId': 'students',
-                        'url': f"/pages/teacher/teacher-students.html?id={s.get('id')}",
+                        'url': f"/pages/teacher/teacher-student-profile.html?id={s.get('id')}",
                         'icon': 'people',
                         'icon3d': 'student-male'
                     })
@@ -456,14 +464,14 @@ def execute_search(request, server_module):
 
         # Students Directory
         for s in DB.get('students', []):
-            if matches(f"{s.get('name')} {s.get('id')} {s.get('class')} student enrollment"):
+            if student_visible(s) and matches(s.get('name', '')):
                 raw_results.append({
                     'id': f"prn-std-{s.get('id')}",
                     'title': s.get('name'),
-                    'meta': f"Students · ID: {s.get('id')} · Class {s.get('class', '10A')}",
+                    'meta': f"Students · Main Class: {student_class_label(s)}",
                     'category': 'Students',
                     'categoryId': 'students',
-                    'url': f"/pages/principal/principal-students.html?id={s.get('id')}",
+                    'url': f"/pages/principal/principal-student-profiles.html?open-profile={s.get('id')}",
                     'icon': 'people'
                 })
 
@@ -518,14 +526,14 @@ def execute_search(request, server_module):
     elif portal == 'admin':
         # Student Accounts
         for s in DB.get('students', []):
-            if matches(f"{s.get('name')} {s.get('id')} {s.get('email')} {s.get('class')} student account"):
+            if student_visible(s) and matches(s.get('name', '')):
                 raw_results.append({
                     'id': f"adm-std-{s.get('id')}",
                     'title': s.get('name'),
-                    'meta': f"Student Accounts · ID: {s.get('id')} · Class {s.get('class', '10A')}",
+                    'meta': f"Student Accounts · Main Class: {student_class_label(s)}",
                     'category': 'Student Accounts',
                     'categoryId': 'students',
-                    'url': f"/pages/admin/admin-users-students.html?q={s.get('id')}",
+                    'url': f"/pages/admin/admin-users-students.html?open-profile={s.get('id')}",
                     'icon': 'people'
                 })
 

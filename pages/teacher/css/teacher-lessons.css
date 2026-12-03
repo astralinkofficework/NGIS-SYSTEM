@@ -15,7 +15,6 @@ body[data-role="teacher"] .lesson-filter-controls select { height: var(--ngis-se
 .lesson-message:empty { display: none; }
 .lesson-message.is-error, #lessonFormError { color: #C62828; }
 #lessonFormError:empty { display: none; }
-.material-cards { display: none; }
 .lesson-form-stack { display: grid; gap: 14px; min-width: 0; }
 .lesson-form-stack > *, .lesson-form-stack input, .lesson-form-stack select { min-width: 0; max-width: 100%; }
 .lesson-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -42,13 +41,30 @@ body[data-role="teacher"] .lesson-filter-controls select { height: var(--ngis-se
 #addFilesBtn { justify-self: start; }
 #uploadModal[hidden], #addFilesBtn[hidden], #lessonSearchClear[hidden], #reloadLessons[hidden] { display: none; }
 @keyframes ngis-file-enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-@media (max-width: 640px) {
-  .materials-desktop { display: none; }
-  .material-cards { display: grid; gap: 10px; padding: 12px; }
-  .material-card { display: grid; gap: 8px; min-width: 0; border-bottom: 1px solid #E1E9E3; padding-bottom: 10px; background: white; }
-  .material-card-meta, .material-card-foot { font-size: 12px; color: #64746A; overflow-wrap: anywhere; }
-  .material-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .lesson-actions button { width: 44px; height: 44px; }
+/* Records always render as real table rows (one database line per lesson).
+   Narrow screens keep the same table and drop the two lowest-priority
+   columns, then scroll horizontally — same pattern as Student Roster. */
+#materialsTable { min-width: 100%; }
+#materialsTable td:first-child { min-width: 180px; }
+/* The date lives in the Date column on wide screens and inline with the
+   file meta on phones, so the row never needs a horizontal swipe. */
+.lesson-meta-date { display: none; }
+@media (max-width: 1023px) {
+  #materialsTable .col-subject,
+  #materialsTable .col-views { display: none; }
+}
+@media (max-width: 767px) {
+  #materialsTable { min-width: 100%; table-layout: fixed; }
+  #materialsTable .col-type,
+  #materialsTable .col-date { display: none; }
+  #materialsTable td:first-child { min-width: 0; }
+  #materialsTable th:nth-child(2), #materialsTable td:nth-child(2) { width: 68px; }
+  #materialsTable th:last-child, #materialsTable td:last-child { width: 88px; }
+  #materialsTable th, #materialsTable td { padding-left: 10px; padding-right: 10px; }
+  .lesson-meta-date { display: inline; }
+  .lesson-file-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lesson-actions { gap: 0; }
+  .lesson-actions button { width: 38px; height: 38px; }
   .lesson-fields { grid-template-columns: minmax(0, 1fr); }
   .lesson-upload-panel .fmt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lesson-filter-controls { width: 100%; }

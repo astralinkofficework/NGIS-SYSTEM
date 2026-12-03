@@ -619,22 +619,22 @@ try {
     <!-- END: AcademicReportsDataGrid -->
 
     <!-- On-Demand Transcript & Upload Panel (hidden until a student row is selected) -->
-    <aside id="transcriptPanel" class="hidden tp-table-card w-full xl:w-[400px] xl:shrink-0 xl:sticky xl:top-6 xl:max-h-[calc(100vh-6rem)] overflow-hidden flex-col" aria-label="Transcript upload panel">
+    <aside id="transcriptPanel" class="ngis-workspace-panel hidden tp-table-card w-full xl:w-[400px] xl:shrink-0 xl:sticky xl:top-6 xl:max-h-[calc(100vh-6rem)] overflow-hidden flex-col" aria-label="Transcript upload panel">
       <!-- Panel Header: label + mobile Back + close -->
-      <div class="px-4 py-3 bg-[#E8F3ED] border-b border-[#E1E9E3] flex items-center justify-between gap-2 no-print">
+      <div class="ngis-modal-panel__head no-print">
         <div class="flex items-center gap-2 min-w-0">
-          <button type="button" onclick="window.closeTranscriptPanel()" class="panel-back-btn items-center gap-1 px-2 py-1 text-xs font-medium rounded-lg bg-white border border-[#E1E9E3] text-[#29352E] transition active:scale-95" aria-label="Back to reports">
+          <button type="button" onclick="window.closeTranscriptPanel()" class="ngis-panel-back panel-back-btn items-center gap-1 px-2 py-1 text-xs font-medium rounded-lg bg-white border border-[#E1E9E3] text-[#29352E] transition active:scale-95" aria-label="Back to reports">
             <span data-ngis-icon="back" data-icon-size="16" aria-hidden="true"></span>
             <span>Back</span>
           </button>
           <div class="text-xs font-medium text-[#3D5245] uppercase tracking-wide leading-tight truncate">Transcript Upload</div>
         </div>
-        <button type="button" onclick="window.closeTranscriptPanel()" class="p-1.5 rounded-lg text-[#3D5245] hover:bg-white/70 transition" aria-label="Close panel">
+        <button type="button" onclick="window.closeTranscriptPanel()" class="ngis-panel-close ngis-modal-panel__close" aria-label="Close panel">
           <span data-ngis-icon="close" data-icon-size="18" aria-hidden="true"></span>
         </button>
       </div>
 
-      <div id="transcriptPanelBody" class="p-4 overflow-y-auto flex-1 flex flex-col">
+      <div id="transcriptPanelBody" class="ngis-modal-panel__body">
         <!-- Student Information -->
         <div id="panelStudentInfo" class="pb-3.5 border-b border-[#E1E9E3]">
           <div class="flex items-center justify-between gap-2">
@@ -745,18 +745,18 @@ try {
           </div>
         </div>
 
+      </div>
         <!-- Footer Actions -->
-        <div class="pt-4 border-t border-[#E1E9E3] mt-4 grid grid-cols-1 gap-2.5">
+        <div class="ngis-modal-panel__foot">
           <button type="button" id="panelSubmitBtn" disabled onclick="window.submitReportForApproval()" class="w-full py-2.5 rounded-xl text-xs font-medium text-white bg-[#176B45] hover:bg-[#155C3B] active:bg-[#114D33] transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2">
             <span data-ngis-icon="check" data-icon-size="15" aria-hidden="true"></span>
             <span id="panelSubmitText">Submit for Approval</span>
           </button>
           <button type="button" id="panelDraftBtn" disabled onclick="window.saveReportDraft()" class="w-full py-2.5 rounded-xl text-xs font-medium text-[#29352E] bg-white border border-[#E1E9E3] hover:bg-[#F7F9F7] active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2">
             <span data-ngis-icon="save" data-icon-size="15" aria-hidden="true"></span>
-            <span id="panelDraftText">Save as Draft</span>
+            <span id="panelDraftText">Save Draft</span>
           </button>
         </div>
-      </div>
     </aside>
     </div>
     <!-- END: On-Demand Transcript Panel Layout -->
@@ -1035,6 +1035,7 @@ window.HERO_CONFIG = {
   // ON-DEMAND TRANSCRIPT PANEL (opens/closes only on manual selection)
   // ═══════════════════════════════════════════════════════════════════
   window.selectReportStudent = function(studentId) {
+    if (panelBusy || reportPanelCloseTimer !== null) return;
     if (selectedReportStudentId === studentId) {
       window.closeTranscriptPanel();
       return;
@@ -1047,39 +1048,34 @@ window.HERO_CONFIG = {
     renderTable();
   };
 
-  let mobileScrollY = 0;
+  let reportPanelCloseTimer = null;
 
   window.closeTranscriptPanel = function(force) {
-    if (!force && !guardUnsavedChanges()) return;
+    if (reportPanelCloseTimer !== null || (!force && (panelBusy || !guardUnsavedChanges()))) return;
     const layout = document.getElementById('reportsMainLayout');
-    if (layout) layout.classList.remove('panel-open-layout');
     const panel = document.getElementById('transcriptPanel');
     if (!panel || panel.classList.contains('hidden')) {
       selectedReportStudentId = null;
       return;
     }
     panel.classList.add('panel-closing', 'panel-hidden-init');
-    setTimeout(() => {
+    reportPanelCloseTimer = setTimeout(() => {
       panel.classList.add('hidden');
       panel.classList.remove('panel-open', 'panel-hidden-init', 'panel-closing', 'flex');
-    }, 200);
+      if (window.NGIS_PANEL) window.NGIS_PANEL.close(panel);
+      if (layout) layout.classList.remove('panel-open-layout');
+      reportPanelCloseTimer = null;
+    }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200);
     selectedReportStudentId = null;
     reportsData.forEach(item => { item.selected = false; });
-    // Unlock background scroll and restore the bottom navigation + scroll pos.
-    document.body.classList.remove('tp-panel-open');
-    if (mobileScrollY) {
-      window.scrollTo(0, mobileScrollY);
-      mobileScrollY = 0;
-    }
     renderTable();
   };
 
   window.openTranscriptPanel = function() {
     const panel = document.getElementById('transcriptPanel');
-    if (!panel) return;
+    if (!panel || reportPanelCloseTimer !== null || panel.classList.contains('panel-open')) return;
     const layout = document.getElementById('reportsMainLayout');
     if (layout) layout.classList.add('panel-open-layout');
-    if (window.innerWidth < 1024 && !mobileScrollY) mobileScrollY = window.scrollY;
     panel.classList.remove('hidden');
     panel.classList.add('panel-open', 'panel-hidden-init', 'flex');
     requestAnimationFrame(() => {
@@ -1087,7 +1083,7 @@ window.HERO_CONFIG = {
     });
     // Hide the mobile bottom navigation and lock background scrolling while
     // the full-screen panel is active (restored on close).
-    document.body.classList.add('tp-panel-open');
+    if (window.NGIS_PANEL) window.NGIS_PANEL.open(panel, {onEscape: () => window.closeTranscriptPanel()});
     if (window.NGIS && typeof window.NGIS.hydrate === 'function') window.NGIS.hydrate(panel);
   };
 
@@ -1115,7 +1111,7 @@ window.HERO_CONFIG = {
     const statusEl = document.getElementById('panelStudentStatus');
 
     if (nameEl) nameEl.textContent = r.name;
-    if (metaEl) metaEl.textContent = r.id + ' · ' + r.class;
+    if (metaEl) metaEl.textContent = r.class || 'Class not recorded';
     if (deptEl) deptEl.textContent = 'English Language';
     if (yearEl) yearEl.textContent = '2025–2026';
     if (termEl) termEl.textContent = r.term || 'Semester 1';
@@ -1320,7 +1316,7 @@ window.HERO_CONFIG = {
     const progress = document.getElementById('panelUploadProgress');
     if (progress) progress.classList.toggle('hidden', !busy);
     if (busy) {
-      setProgress(12, text || 'Uploading transcript...');
+      setProgress(null, text || 'Uploading report...');
     }
   }
 
@@ -1328,8 +1324,11 @@ window.HERO_CONFIG = {
     const bar = document.getElementById('panelProgressBar');
     const pctEl = document.getElementById('panelProgressPct');
     const textEl = document.getElementById('panelProgressText');
-    if (bar) bar.style.width = pct + '%';
-    if (pctEl) pctEl.textContent = pct + '%';
+    if (bar) {
+      bar.style.width = pct === null ? '100%' : pct + '%';
+      bar.style.opacity = pct === null ? '0.35' : '1';
+    }
+    if (pctEl) pctEl.textContent = pct === null ? 'Working…' : pct + '%';
     if (textEl && text) textEl.textContent = text;
   }
 
@@ -1394,7 +1393,7 @@ window.HERO_CONFIG = {
     // Staged file → upload to backend (draft or pending approval).
     const file = panelStagedFile;
     setPanelBusy(true, asDraft ? 'Saving draft...' : 'Submitting for approval...');
-    setProgress(35, 'Encrypting and storing document...');
+    setProgress(null, 'Uploading report...');
 
     const fd = new FormData();
     fd.append('file', file);
@@ -1412,7 +1411,6 @@ window.HERO_CONFIG = {
     if (asDraft) fd.append('saveDraft', '1');
 
     try {
-      setTimeout(() => { if (panelBusy) setProgress(70, 'Assigning to ' + r.name + '...'); }, 250);
       const res = await fetch('/api/academic/transcripts/upload', {
         method: 'POST',
         headers: { 'Authorization': 'Bearer ' + authToken() },

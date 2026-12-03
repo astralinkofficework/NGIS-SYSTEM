@@ -50,7 +50,7 @@
       fallbackUrl: 'admin-student-profiles.html',
       fallbackLabel: 'Open Student Profiles',
       searchPlaceholder: 'Search student name or username...',
-      columns: ['Student', 'Username', 'Campus', 'Class', 'Account Status', 'Last Login', 'Actions']
+      columns: ['Student', 'Username', 'Campus', 'Main Class', 'Account Status', 'Last Login', 'Actions']
     },
     teachers: {
       module: 'teachers',
@@ -191,8 +191,13 @@
     return (window.PAGE && window.PAGE.userEmail) || 'admin@ngis.edu.kh';
   }
 
+  function accountHeaders() {
+    var token = window.NGISAuth && NGISAuth.getToken ? NGISAuth.getToken() : localStorage.getItem('ngis_token');
+    return { 'X-Actor': actor(), Authorization: 'Bearer ' + (token || '') };
+  }
+
   function fetchJson(url) {
-    return fetch(url, { headers: { 'X-Actor': actor() } }).then(function (r) {
+    return fetch(url, { headers: accountHeaders() }).then(function (r) {
       return r.json().then(function (j) {
         if (!r.ok) {
           var err = new Error((j && j.error) || ('HTTP ' + r.status));
@@ -208,7 +213,7 @@
   function postJson(url, body, method) {
     return fetch(url, {
       method: method || 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Actor': actor() },
+      headers: Object.assign(accountHeaders(), { 'Content-Type': 'application/json' }),
       body: JSON.stringify(body || {})
     }).then(function (r) {
       return r.json().then(function (j) { j.__status = r.status; return j; });
@@ -756,7 +761,7 @@
         middle =
           '<td data-label="Username">' + uname + '</td>' +
           '<td data-label="Campus"><span class="smx-cell-plain">' + esc(r.campus || '—') + '</span></td>' +
-          '<td data-label="Class"><span class="smx-cell-plain">' + esc(r.assignment || '—') + '</span></td>' +
+          '<td data-label="Main Class"><span class="smx-cell-plain">' + NGISStudentClasses.html(r) + '</span></td>' +
           '<td data-label="Account Status">' + statusIndicatorHtml(rowStatus) + '</td>' +
           '<td data-label="Last Login"><span class="smx-cell-muted smx-nowrap">' + esc(formatDateTime(a && a.last_login)) + '</span></td>';
       } else if (cfg.type === 'teacher') {
@@ -1252,7 +1257,7 @@
           var scopeOrAssign = cfg.type === 'admin'
             ? ((a && a.access_scope) || (a && a.role === 'SUPER_ADMIN' ? 'Full System Access' : 'Standard Admin Scope'))
             : (p.assignment || p.department || p.display_role || '—');
-          var assignLabel = cfg.type === 'student' ? 'Enrolled Class'
+          var assignLabel = cfg.type === 'student' ? 'Class Placement'
             : (cfg.type === 'teacher' ? 'Teaching Assignment'
             : (cfg.type === 'staff' ? 'Department / Position'
             : (cfg.type === 'admin' ? 'Access Scope' : 'Academic Oversight')));
@@ -1270,7 +1275,7 @@
               '<div class="smx-info"><span class="smx-info-label">Account Type</span><span>' + esc(ROLES_BY_TYPE[cfg.type]) + '</span></div>' +
               '<div class="smx-info"><span class="smx-info-label">Username</span><span class="smx-mono">' + esc((a && a.username) || 'Not provisioned') + '</span></div>' +
               '<div class="smx-info"><span class="smx-info-label">Campus</span><span>' + esc((a && a.campus) || p.campus || '—') + '</span></div>' +
-              '<div class="smx-info"><span class="smx-info-label">' + esc(assignLabel) + '</span><span>' + esc(scopeOrAssign) + '</span></div>' +
+              '<div class="smx-info"><span class="smx-info-label">' + esc(assignLabel) + '</span><span>' + (cfg.type === 'student' ? NGISStudentClasses.html(p, true) : esc(scopeOrAssign)) + '</span></div>' +
               '<div class="smx-info"><span class="smx-info-label">Email</span><span>' + esc((a && a.email) || 'Not set') + '</span></div>' +
               '<div class="smx-info"><span class="smx-info-label">Last Login</span><span>' + esc(formatDateTime(a && a.last_login)) + '</span></div>' +
             '</div>' +

@@ -37,7 +37,7 @@
     student: {
       name: "Seila Chan",
       role: "Student",
-      roleMeta: "Grade 12 · Campus A",
+      roleMeta: "Main class not assigned",
       email: "seila.chan@ngis.edu.kh",
       avatar: "https://images.pexels.com/photos/3785079/pexels-photo-3785079.jpeg?auto=compress&cs=tinysrgb&w=80",
       profileUrl: rootPrefix + "pages/student/student-profile.html",
@@ -347,7 +347,7 @@
           '<div class="ngis-account-header-info">' +
             '<div class="ngis-account-header-name">' + user.name + '</div>' +
             '<span class="ngis-account-header-role-badge">' + user.role + '</span>' +
-            '<div class="ngis-account-header-meta">' + user.roleMeta + '</div>' +
+            '<div class="ngis-account-header-meta"' + (role === 'student' ? ' data-ngis-student-classes="self"' : '') + '>' + (role === 'student' ? 'Main class not assigned' : user.roleMeta) + '</div>' +
           '</div>' +
         '</div>' +
         '<div class="ngis-account-menu-body">' +

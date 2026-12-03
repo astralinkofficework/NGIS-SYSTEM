@@ -1,5 +1,9 @@
 # NGIS Teacher Portal Unified Design System (MASTER MVP)
 
+Current responsive ownership is documented in
+[RESPONSIVE-ARCHITECTURE.md](RESPONSIVE-ARCHITECTURE.md). It supersedes older
+38px controls and page-owned panel scrolling described below.
+
 This specification defines the authoritative visual and architectural standard for the **NGIS Teacher Portal** (`pages/teacher/*.html` and shared pages loaded with `?portal=teacher`).  
 All styling rules in this guide are strictly scoped to `body[data-role="teacher"]` / `body[data-portal="teacher"]` via [`assets/css/teacher-portal.css`](../assets/css/teacher-portal.css) and [`assets/js/teacher-portal.js`](../assets/js/teacher-portal.js), leaving the Student, Admin, Principal, and Super Admin portals untouched.
 
@@ -102,7 +106,7 @@ Rules:
 
 - **Filter Bar (`.tp-filter-bar`)**: White `12px`-radius bordered container (`14px 16px` padding).
 - **Search Input (`.tp-search-box` + `.tp-input`)**: Must include `data-ngis-search-skip="true"` so `assets/js/ngis-search.js` does not add duplicate magnifying glasses or squished flex wrappers.
-- **Select Inputs (`.tp-select`)**: Standardized `38px` height, `8px` radius, `1px solid #CBD5CE`.
+- **Select Inputs (`.tp-select`)**: Standardized `44px` height, `8px` radius, `1px solid #CBD5CE`.
 - **Buttons**:
   - `.tp-btn-primary`: `#176B45` background, `#FFFFFF` text and icons (`Verb + Object` copy).
   - `.tp-btn-secondary`: `#FFFFFF` background, `1px solid #CBD5CE`, `#29352E` text.

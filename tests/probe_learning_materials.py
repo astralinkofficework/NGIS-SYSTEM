@@ -8,6 +8,7 @@ import sys
 from flask import send_from_directory
 from playwright.sync_api import sync_playwright
 from test_learning_materials_api import LearningMaterialsTests
+from browser_support import launch_browser
 
 ROOT = Path(__file__).resolve().parents[1]
 checks = 0
@@ -39,7 +40,7 @@ def main():
             response.close()
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch(timeout=10000)
+            browser = launch_browser(p)
             context = browser.new_context(viewport={'width': 1440, 'height': 900}, service_workers='block')
             context.route('http://ngis.test/**', route_request)
             pg = context.new_page()
@@ -81,7 +82,8 @@ def main():
                 pg.set_viewport_size({'width': width, 'height': 844})
                 pg.wait_for_timeout(300)
                 check(pg.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), f'No page overflow at {width}px')
-                check(pg.locator('#materialCards').is_visible() == (width <= 640), f'Responsive cards selected at {width}px')
+                check(pg.locator('#lessonsTbody tr[data-lesson-id]').first.is_visible(), f'Table row stays the record view at {width}px')
+                check(pg.locator('#materialCards').count() == 0, f'No card fallback replaces table rows at {width}px')
                 pg.evaluate('openUploadModal()')
                 pg.wait_for_timeout(300)
                 geo = pg.locator('.lesson-upload-panel').bounding_box()
