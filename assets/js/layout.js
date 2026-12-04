@@ -769,8 +769,6 @@
 
         { id:"campus-life", label:"CAMPUS LIFE", icon:"local_activity", links:[
 
-          { id:"services",       label:"Services Hub",              icon:"grid",          href:"pages/teacher/teacher-services.html" },
-
           { id:"lost-found",     label:"Lost & Found",              icon:"lostFound",     href:"pages/teacher/teacher-lost-found.html" },
 
         ]},
@@ -1983,7 +1981,6 @@
 
 
     const helpRaw = role === 'student' ? 'pages/student/student-services.html'
-      : role === 'teacher' ? 'pages/teacher/teacher-services.html'
       : role === 'principal' ? 'pages/principal/principal-services.html'
       : 'pages/admin/admin-services.html';
 

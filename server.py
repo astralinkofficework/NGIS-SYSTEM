@@ -133,6 +133,15 @@ def enforce_page_access():
         account = rp._account_by_username(actor, idstore)
         if not account:
             return None
+        # Services Hub is retired from the Teacher Portal only. Block direct
+        # URLs for authenticated teacher identities at the server level.
+        if path.endswith('/pages/teacher/teacher-services.html'):
+            role_l = str((account or {}).get('role') or '').lower()
+            if 'teacher' in role_l:
+                attempted = request.full_path.rstrip('?')
+                return redirect('/pages/shared/access-denied.html?attempted=' +
+                                urllib.parse.quote(attempted, safe='') +
+                                '&reason=access_denied', code=302)
         store = rp._store()
         doc = rp._resolve_access(account, (store.get('user_overrides') or {}).get(actor, {}))
         filename = path.rsplit('/', 1)[-1]
