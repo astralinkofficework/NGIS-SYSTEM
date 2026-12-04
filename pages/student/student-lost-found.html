@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="NGIS">
-<title>NGIS — Campus Lost &amp; Found</title>
+<title>NGIS — Lost &amp; Found</title>
 
 <link rel="stylesheet" href="../../assets/css/design-system.css">
 <link rel="stylesheet" href="../../assets/css/app.css?v=3.0">
@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="../../assets/css/ui-states.css">
 <link rel="stylesheet" href="../../assets/css/action-icons.css?v=1.13.2">
 <link rel="stylesheet" href="../../assets/css/ui-cleanup.css">
-<link rel="stylesheet" href="css/student-lost-found.css?v=1.0">
+<link rel="stylesheet" href="../../assets/css/lost-found.css?v=2.0">
 
 <script src="../../assets/js/auth.js"></script>
 <script src="../../assets/js/protect.js"></script>
@@ -29,100 +29,113 @@
 <body data-page="student" data-role="student" class="student-dashboard student-lf-page">
 <main class="main">
 
-  <!-- Official NGIS Hero Header (Injected dynamically by js/hero.js) -->
-  <header id="heroBanner" role="banner"></header>
-
-  <!-- Overlapping Read-Only Lost & Found Workspace -->
+  <!-- Photo-First Marketplace Workspace (shared Student/Teacher component) -->
   <div class="lf-shell">
 
-    <!-- Filter & Search Controls Card -->
-    <section class="lf-controls-card" aria-label="Search and filter lost and found items">
-      <div class="lf-controls-top">
-        <div class="lf-search-wrap">
-          <span class="lf-search-icon" aria-hidden="true"><span data-ngis-icon="search"></span></span>
-          <input type="text" id="lfSearchInput" data-ngis-search-skip="true" class="lf-search-input" placeholder="Search item name, description, or location…" aria-label="Search lost and found items">
-          <button type="button" id="lfClearSearchBtn" class="lf-search-clear" aria-label="Clear search">
-            <span data-ngis-icon="close"></span>
-          </button>
+    <!-- 1. Page Title & Reporting Actions -->
+    <section class="lf-titlebar" aria-label="Page title and reporting actions">
+      <div class="lf-title-heading">
+        <div class="lf-title-row">
+          <span class="lf-title-icon" data-ngis-icon="search" data-icon-size="24" aria-hidden="true"></span>
+          <h1 class="lf-page-title">Lost &amp; Found</h1>
         </div>
+        <p class="lf-page-sub">Find lost belongings or report found items.</p>
+      </div>
 
-        <select id="lfCampusSelect" class="lf-select" aria-label="Filter by campus">
-          <option value="all">All Campuses</option>
-          <option value="Sensok">Sensok Campus</option>
-          <option value="TK">Toul Kork (TK)</option>
-          <option value="Chroy Changvar">Chroy Changvar</option>
-        </select>
+      <div class="lf-titlebar-actions">
+        <button type="button" class="lf-btn lf-btn-ghost" data-report="lost">
+          <span data-ngis-icon="search" data-icon-size="16" aria-hidden="true"></span>
+          <span>Report Lost Item</span>
+        </button>
+        <button type="button" class="lf-btn lf-btn-primary" data-report="found">
+          <span data-ngis-icon="upload" data-icon-size="16" aria-hidden="true"></span>
+          <span>Report Found Item</span>
+        </button>
+      </div>
+    </section>
 
-        <select id="lfCategorySelect" class="lf-select" aria-label="Filter by category">
-          <option value="all">All Categories</option>
-          <option value="electronics">Electronics</option>
-          <option value="books">Books &amp; Stationery</option>
-          <option value="bottles">Water Bottles &amp; Flasks</option>
-          <option value="clothing">Clothing &amp; Uniforms</option>
-          <option value="supplies">ID Cards &amp; Badges</option>
-          <option value="bags">Bags &amp; Backpacks</option>
-          <option value="sports">Sports Equipment</option>
-          <option value="jewelry">Jewelry &amp; Accessories</option>
-          <option value="keys">Keys</option>
-          <option value="other">Other</option>
-        </select>
+    <!-- 2. Photo-Based Hero Banner -->
+    <section class="lf-hero" aria-label="Report an item">
+      <div class="lf-hero-content">
+        <h2 class="lf-hero-title">Lost something?<br>Found something?</h2>
+        <p class="lf-hero-sub">Help return items to their owners.</p>
+        <button type="button" class="lf-btn lf-btn-primary lf-hero-cta" data-report="lost">
+          <span data-ngis-icon="upload" data-icon-size="16" aria-hidden="true"></span>
+          <span>Report an Item</span>
+        </button>
+      </div>
+      <div class="lf-hero-photo">
+        <img src="../../assets/images/lost-found/hero-supplies.jpg" alt="School books and supplies on a desk" loading="lazy">
+      </div>
+    </section>
 
-        <button type="button" id="lfOpenUploadBtn" class="lf-upload-trigger">
-          <span data-ngis-icon="upload"></span>
-          <span>Upload Item</span>
+    <!-- 3. Visual Category Navigation -->
+    <nav class="lf-cats" id="lfCatNav" aria-label="Browse items by category">
+      <!-- Populated dynamically by the shared Lost & Found component -->
+    </nav>
+
+    <!-- 4. Status Filters, Search & Sorting -->
+    <section class="lf-toolbar" aria-label="Search and filter lost and found items">
+      <div class="lf-search-wrap">
+        <span class="lf-search-icon" aria-hidden="true"><span data-ngis-icon="search"></span></span>
+        <input type="text" id="lfSearchInput" data-ngis-search-skip="true" class="lf-search-input" placeholder="Search items…" aria-label="Search lost and found items">
+        <button type="button" id="lfClearSearchBtn" class="lf-search-clear" aria-label="Clear search">
+          <span data-ngis-icon="close"></span>
         </button>
       </div>
 
-      <div class="lf-controls-bottom">
-        <div class="lf-tabs" role="tablist" aria-label="Item Status Tabs">
+      <div class="lf-toolbar-row">
+        <div class="lf-tabs" role="tablist" aria-label="Item Status Filters">
           <button type="button" class="lf-tab-btn is-active" data-type="all" aria-pressed="true">
             <span>All Items</span>
             <span class="lf-tab-count" id="tabCountAll">0</span>
           </button>
-          <button type="button" class="lf-tab-btn" data-type="lost" aria-pressed="false">
-            <span>Lost Items</span>
-            <span class="lf-tab-count" id="tabCountLost">0</span>
-          </button>
           <button type="button" class="lf-tab-btn" data-type="found" aria-pressed="false">
-            <span>Found Items</span>
+            <span>Found</span>
             <span class="lf-tab-count" id="tabCountFound">0</span>
+          </button>
+          <button type="button" class="lf-tab-btn" data-type="lost" aria-pressed="false">
+            <span>Lost</span>
+            <span class="lf-tab-count" id="tabCountLost">0</span>
           </button>
         </div>
 
         <div class="lf-right-meta">
-          <span class="lf-result-count" id="lfResultCount">Loading…</span>
-          <div class="lf-view-toggle" role="group" aria-label="Layout view mode">
-            <button type="button" id="lfViewGridBtn" class="lf-view-btn is-active" aria-label="Grid view">
-              <span data-ngis-icon="dashboard"></span>
-            </button>
-            <button type="button" id="lfViewListBtn" class="lf-view-btn" aria-label="List view">
-              <span data-ngis-icon="documents"></span>
-            </button>
-          </div>
+          <select id="lfCampusSelect" class="lf-select" aria-label="Filter by campus">
+            <option value="all">All Campuses</option>
+            <option value="Sensok">Sensok Campus</option>
+            <option value="TK">Toul Kork (TK)</option>
+            <option value="Chroy Changvar">Chroy Changvar</option>
+          </select>
+          <select id="lfSortSelect" class="lf-select" aria-label="Sort items">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="name">Name A–Z</option>
+          </select>
         </div>
       </div>
     </section>
 
-    <!-- Published Lost & Found Items Catalog -->
-    <section id="lfGridContainer" class="lf-grid" aria-label="Published Lost and Found Catalog">
-      <!-- Populated dynamically by js/student-lost-found.js -->
+    <!-- 5. Photo-First Item Grid -->
+    <section id="lfGridContainer" class="lf-grid" aria-label="Lost and Found items" aria-live="polite">
+      <!-- Populated dynamically by the shared Lost & Found component -->
     </section>
 
-    <!-- Pagination Controls -->
+    <!-- 6. Pagination -->
     <div id="lfPaginationContainer" class="lf-pagination"></div>
 
   </div>
 </main>
 
-<!-- ═══════════════ STANDARDIZED ITEM DETAILS POPUP ═══════════════ -->
+<!-- ═══════════════ ITEM DETAILS (shared modal) ═══════════════ -->
 <div class="lf-detail-overlay" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="lfDialogTitle">
   <div class="lf-detail-dialog">
-    <!-- Left Column: Actual Item Photograph (Aspect Ratio Preserved) -->
+    <!-- Left: Actual Item Photograph (or neutral category placeholder) -->
     <div class="lf-dialog-photo-col" id="lfDialogPhotoCol">
       <!-- Populated dynamically -->
     </div>
 
-    <!-- Right Column: Structured Item Details + Single Close Footer -->
+    <!-- Right: Relevant Item Details -->
     <div class="lf-dialog-info-col">
       <div class="lf-dialog-header">
         <div class="lf-dialog-title-wrap">
@@ -147,7 +160,7 @@
         <div class="lf-instructions-box">
           <span class="lf-instructions-icon" aria-hidden="true"><span data-ngis-icon="info"></span></span>
           <div>
-            <div class="lf-section-label" id="lfDialogInstrLabel">Staff Instructions</div>
+            <div class="lf-section-label" id="lfDialogInstrLabel">Collection Instructions</div>
             <p class="lf-instructions-text" id="lfDialogInstrText"></p>
           </div>
         </div>
@@ -160,14 +173,14 @@
   </div>
 </div>
 
-<!-- ═══════════════ SINGLE ITEM UPLOAD POPUP ═══════════════ -->
+<!-- ═══════════════ REPORT ITEM FORM (shared reporting workflow) ═══════════════ -->
 <div class="lf-detail-overlay" id="lfUploadModal" role="dialog" aria-modal="true" aria-labelledby="lfUploadTitle">
   <form class="lf-upload-dialog" id="lfUploadForm" novalidate>
     <div class="lf-dialog-header">
       <div class="lf-dialog-title-wrap">
-        <h2 class="lf-dialog-title" id="lfUploadTitle" style="margin:0;">Upload Lost or Found Item</h2>
+        <h2 class="lf-dialog-title" id="lfUploadTitle" style="margin:0;">Report an Item</h2>
       </div>
-      <button type="button" class="lf-dialog-close-x" id="lfUploadCloseX" aria-label="Close upload dialog">
+      <button type="button" class="lf-dialog-close-x" id="lfUploadCloseX" aria-label="Close report form">
         <span data-ngis-icon="close"></span>
       </button>
     </div>
@@ -230,6 +243,7 @@
               <button type="button" class="lf-up-remove-photo" id="lfUpRemovePhoto" aria-label="Remove selected photo">
                 <span data-ngis-icon="close"></span>
               </button>
+              <span class="lf-up-replace-hint">Tap photo to replace</span>
             </div>
           </div>
         </div>
@@ -245,12 +259,12 @@
 
     <div class="lf-dialog-footer lf-up-footer">
       <button type="button" class="lf-dialog-close-btn" id="lfUploadCancelBtn">Cancel</button>
-      <button type="submit" class="lf-upload-submit-btn" id="lfUploadSubmitBtn">Upload Item</button>
+      <button type="submit" class="lf-upload-submit-btn" id="lfUploadSubmitBtn">Submit Report</button>
     </div>
   </form>
 </div>
 
-<!-- NGIS Shared Navigation & Hero Configuration -->
+<!-- NGIS Shared Navigation Configuration -->
 <script>
 window.PAGE = { role: 'student', active: 'lost-found' };
 (function () {
@@ -261,27 +275,16 @@ window.PAGE = { role: 'student', active: 'lost-found' };
   document.body.classList.add('ready');
 })();
 
+/* Back-navigation context only (this page renders its own photo hero) */
 window.HERO_CONFIG = {
-  title: 'Campus Lost & Found',
-  greeting: '',
-  name: 'Nrinphouneta Hok',
-  grade: 'Grade 10',
-  avatar: '../../assets/images/dashboard-student-portrait.jpg',
-  avatarSm: '../../assets/images/dashboard-student-portrait.jpg',
-  homeLink: 'student.html',
-  signOutLink: '../../index.html',
-  profileLink: 'student-profile.html',
-  notifLink: 'student-notifications.html',
-  chatLink: 'student-notifications.html',
-  notifCount: 3,
+  title: 'Lost & Found',
   breadcrumbs: [
     { label: 'Dashboard', href: 'student.html' },
     { label: 'Lost & Found' }
   ]
 };
 </script>
-<script src="js/hero.js"></script>
 <script src="../../assets/js/layout.js"></script>
-<script src="js/student-lost-found.js?v=1.0"></script>
+<script src="../../assets/js/lost-found-workspace.js?v=2.0"></script>
 </body>
 </html>

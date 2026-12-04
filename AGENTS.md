@@ -512,6 +512,19 @@ CSS patches.
   **visual state only** (dock hiding, scrim). They must never be the only thing
   keeping the page locked.
 
+### Shared Lost & Found component (PERMANENT — photo-first marketplace, updated 2026-12-04)
+- `assets/css/lost-found.css` and `assets/js/lost-found-workspace.js` are the single shared design/controller for Student and Teacher Lost & Found. Both portals load the same files; future improvements apply to both. Never create a second Lost & Found stylesheet or controller.
+- **Photo-first marketplace design (PERMANENT — do not regress to the information-heavy dashboard):** page order is (1) title + reporting actions, (2) photo hero banner, (3) visual category navigation, (4) search + status chips + sort, (5) photo-first item grid, (6) pagination. Statistics cards (Total Cataloged, In Faculty Custody, Pending Claims, Returned to Owner), list/grid view toggles and duplicated category dropdowns are removed — never restore them.
+- Main item cards display ONLY: the item photograph (aspect-ratio 4/3, object-fit cover, dimensions reserved), a solid Lost/Found status pill in the upper-right of the photo, the item name (max two lines), and `location · short date`. Never show reference numbers, custody details, reporter accounts, verification info, long descriptions or repeated category labels on cards.
+- Actual uploaded item photographs always receive visual priority (lazy-loaded, error-fallback to placeholder). Items without a photo show the generic category reference image faded with an explicit "No photo" tag — a generic category image must NEVER be presented as the actual item (`assets/images/lost-found/` + its `CREDITS.md`).
+- Category navigation uses consistent photographic tiles (one visual per backend category, equal dimensions, centered labels); selected state is solid NGIS green with white text. Categories must map to real backend records — never hardcode options that do not exist.
+- Semantic status badges are solid pills with white text: Found/Returned/Ready = green `#176B45`, Lost = red `#DC2626`, Pending Review = golden-yellow `#D97706`. No random status colors or duplicate badges.
+- Responsive grid: 4 columns ≥1280px, 3 ≥1024px, 2 below (including mobile two-column marketplace grid; 1 column only under 300px). Search control is 44px tall with left icon and right clear button. Skeleton loaders must match final card dimensions (photo + text lines) with no layout shift.
+- Reporting: both portals share the single existing reporting workflow (`POST /api/lost-found` + `/api/lost-found/upload`) via one modal; title-bar actions preset Lost/Found; the upload area fades and collapses when a valid photo is selected. No new fields, no second reporting system.
+- Teacher page keeps Report Lost Item / Report Found Item actions and may report items (teachers are LF staff on the backend) but has NO claim/recovery/admin management UI — those remain in Admin/Principal portals. Teacher Services Hub stays removed.
+- Existing role permissions and data sanitization (`sanitize_item_for_user`) remain the only privacy boundary; the frontend additionally avoids rendering reporter PII, claims, audit logs and private details on staff pages.
+
+
 ## Bottom Navigation Clearance & Floating Action Standard (2026-12-03)
 
 - Four tokens in `bottom-nav.css` are the single source of truth:

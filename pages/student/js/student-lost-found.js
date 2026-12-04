@@ -1,11 +1,30 @@
 /* ═══════════════════════════════════════════════════════════════════════
-   NGIS Student Portal — Campus Lost & Found (Read-Only Controller)
-   Fetches strictly from backend /api/lost-found without private PII or claims.
+   NGIS Shared Lost & Found — Photo-First Marketplace Controller
+   (Student + Teacher pages). Fetches strictly from /api/lost-found.
+   No fake records, no simulated responses, no private PII on cards.
    ═══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
 
   var ITEMS_PER_PAGE = 12;
+
+  /* Category metadata — keys match the backend's supported categories.
+     Images are generic category reference visuals, never item photos. */
+  var CATEGORY_META = {
+    all:         { label: 'All Items',        img: '../../assets/images/lost-found/cat-other.jpg' },
+    electronics: { label: 'Electronics',      img: '../../assets/images/lost-found/cat-electronics.jpg' },
+    clothing:    { label: 'Clothing',         img: '../../assets/images/lost-found/cat-clothing.jpg' },
+    books:       { label: 'Books',            img: '../../assets/images/lost-found/cat-books.jpg' },
+    bottles:     { label: 'Bottles',          img: '../../assets/images/lost-found/cat-bottles.jpg' },
+    supplies:    { label: 'IDs & Badges',     img: '../../assets/images/lost-found/cat-badge.jpg' },
+    bags:        { label: 'Bags',             img: '../../assets/images/lost-found/cat-bags.jpg' },
+    sports:      { label: 'Sports',           img: '../../assets/images/lost-found/cat-sports.jpg' },
+    jewelry:     { label: 'Accessories',      img: '../../assets/images/lost-found/cat-jewelry.jpg' },
+    keys:        { label: 'Keys',             img: '../../assets/images/lost-found/cat-keys.jpg' },
+    other:       { label: 'Other',            img: '../../assets/images/lost-found/cat-other.jpg' }
+  };
+
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   var state = {
     items: [],
@@ -16,10 +35,11 @@
     campus: 'all',
     category: 'all',
     search: '',
-    viewMode: 'grid',
+    sort: 'newest',
     page: 1,
     activeModalItem: null,
-    isClosing: false
+    isClosing: false,
+    swapTimer: null
   };
 
   var els = {};
@@ -57,11 +77,11 @@
     }
   }
 
-  function formatReportedDate(item) {
-    var d = item.date || '';
-    var t = item.time || '';
-    if (d && t) return d + ' · ' + t;
-    return d || t || 'Recently reported';
+  function shortDate(item) {
+    var d = String(item.date || '');
+    var m = d.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (m) return MONTHS[parseInt(m[2], 10) - 1] + ' ' + parseInt(m[3], 10);
+    return d || '';
   }
 
   function resolvePhotoSrc(item) {
@@ -76,30 +96,55 @@
     return raw;
   }
 
-  function renderPhotoPlaceholder() {
+  function categoryMeta(cat) {
+    var key = String(cat || 'other').toLowerCase();
+    return CATEGORY_META.hasOwnProperty(key) ? CATEGORY_META[key] : CATEGORY_META.other;
+  }
+
+  /* Neutral placeholder: generic category reference image + explicit
+     "No photo" tag so it is never mistaken for the actual item. */
+  function renderPhotoPlaceholder(cat) {
+    var meta = categoryMeta(cat);
     return (
-      '<div class="lf-photo-placeholder">' +
-        iconHtml('view', 24) +
-        '<span>No photograph available</span>' +
+      '<div class="lf-photo-ph" aria-label="No photograph available for this item">' +
+        '<img src="' + esc(meta.img) + '" alt="" aria-hidden="true" loading="lazy">' +
+        '<span class="lf-nophoto-tag">No photo</span>' +
       '</div>'
     );
   }
 
   window.lfOnImgError = function (imgEl) {
-    if (!imgEl || !imgEl.parentElement) return;
-    var parent = imgEl.parentElement;
-    var tag = parent.querySelector('.lf-status-tag');
+    if (!imgEl) return;
+    var media = imgEl.closest('.lf-card-media') || imgEl.parentElement;
+    if (!media) return;
+    var cat = media.getAttribute('data-cat') || 'other';
+    var tag = media.querySelector('.lf-status-tag');
     var tagHtml = tag ? tag.outerHTML : '';
-    parent.innerHTML = renderPhotoPlaceholder() + tagHtml;
-    hydrateIcons(parent);
+    media.innerHTML = renderPhotoPlaceholder(cat) + tagHtml;
+    hydrateIcons(media);
   };
 
+  /* ── Category navigation ── */
+  function renderCategoryNav() {
+    if (!els.catNav) return;
+    var html = '';
+    Object.keys(CATEGORY_META).forEach(function (key) {
+      var meta = CATEGORY_META[key];
+      html +=
+        '<button type="button" class="lf-cat-btn' + (state.category === key ? ' is-active' : '') + '"' +
+        ' data-cat="' + esc(key) + '" aria-pressed="' + (state.category === key ? 'true' : 'false') + '">' +
+          '<img class="lf-cat-img" src="' + esc(meta.img) + '" alt="" loading="lazy" aria-hidden="true">' +
+          '<span class="lf-cat-label">' + esc(meta.label) + '</span>' +
+        '</button>';
+    });
+    els.catNav.innerHTML = html;
+  }
+
   function updateTabCounts() {
-    var allCt = state.items.length;
     var lostCt = state.items.filter(function (i) { return i.type === 'lost'; }).length;
     var foundCt = state.items.filter(function (i) { return i.type === 'found'; }).length;
 
-    if (els.countAll) els.countAll.textContent = allCt;
+    if (els.countAll) els.countAll.textContent = state.items.length;
     if (els.countLost) els.countLost.textContent = lostCt;
     if (els.countFound) els.countFound.textContent = foundCt;
 
@@ -108,22 +153,42 @@
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
+
+    Array.prototype.forEach.call(
+      els.catBtns && els.catBtns.length ? els.catBtns : document.querySelectorAll('.lf-cat-btn'),
+      function (btn) {
+        var active = btn.getAttribute('data-cat') === state.category;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+  }
+
+  function sortItems(items) {
+    var arr = items.slice();
+    if (state.sort === 'oldest') {
+      arr.sort(function (a, b) { return String(a.date || '').localeCompare(String(b.date || '')); });
+    } else if (state.sort === 'name') {
+      arr.sort(function (a, b) { return String(a.title || '').localeCompare(String(b.title || '')); });
+    } else {
+      arr.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+    }
+    return arr;
   }
 
   function applyFilters(resetPage) {
     if (resetPage !== false) state.page = 1;
 
     var q = state.search.toLowerCase();
-    state.filtered = state.items.filter(function (item) {
+    state.filtered = sortItems(state.items.filter(function (item) {
       if (state.typeTab !== 'all' && item.type !== state.typeTab) return false;
       if (state.campus !== 'all' && String(item.campus || '').toLowerCase() !== state.campus.toLowerCase()) return false;
       if (state.category !== 'all' && String(item.category || '').toLowerCase() !== state.category.toLowerCase()) return false;
       if (q) {
-        var hay = [item.title, item.description, item.location, item.campus, item.category, item.collectionLocation].join(' ').toLowerCase();
+        var hay = [item.title, item.description, item.location, item.campus, item.category].join(' ').toLowerCase();
         if (hay.indexOf(q) === -1) return false;
       }
       return true;
-    });
+    }));
 
     if (els.resultCount) {
       els.resultCount.textContent = state.filtered.length + (state.filtered.length === 1 ? ' item' : ' items');
@@ -132,22 +197,23 @@
     renderCatalog();
   }
 
-  function renderCatalog() {
+  function renderSkeletons() {
     if (!els.grid) return;
-    els.grid.classList.toggle('is-list', state.viewMode === 'list');
+    els.grid.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map(function () {
+      return '<div class="lf-card lf-skel" aria-hidden="true">' +
+        '<div class="lf-sk-block lf-sk-media"></div>' +
+        '<div class="lf-sk-block lf-sk-line1"></div>' +
+        '<div class="lf-sk-block lf-sk-line2"></div>' +
+      '</div>';
+    }).join('');
+    if (els.pagination) els.pagination.innerHTML = '';
+  }
+
+  function renderCatalog(instant) {
+    if (!els.grid) return;
 
     if (state.loading) {
-      els.grid.innerHTML = [1, 2, 3, 4, 5, 6].map(function () {
-        return '<div class="lf-card" style="pointer-events:none">' +
-          '<div class="lf-card-media" style="opacity:0.6"></div>' +
-          '<div class="lf-card-body">' +
-            '<div style="height:12px;width:45%;background:#E1E9E3;border-radius:4px"></div>' +
-            '<div style="height:16px;width:80%;background:#E1E9E3;border-radius:4px"></div>' +
-            '<div style="height:28px;width:100%;background:#E1E9E3;border-radius:4px"></div>' +
-          '</div>' +
-        '</div>';
-      }).join('');
-      if (els.pagination) els.pagination.innerHTML = '';
+      renderSkeletons();
       return;
     }
 
@@ -155,9 +221,9 @@
       els.grid.innerHTML =
         '<div class="lf-state-card" role="alert">' +
           iconHtml('warning', 28) +
-          '<h3>Unable to load Lost &amp; Found items</h3>' +
+          '<h3>Could not load items. Try again.</h3>' +
           '<p>' + esc(state.error) + '</p>' +
-          '<button type="button" class="lf-btn-secondary" id="lfRetryBtn">Retry</button>' +
+          '<button type="button" class="lf-btn-secondary" id="lfRetryBtn">Try Again</button>' +
         '</div>';
       hydrateIcons(els.grid);
       var retry = document.getElementById('lfRetryBtn');
@@ -167,11 +233,14 @@
     }
 
     if (!state.filtered.length) {
+      var searched = state.search || state.category !== 'all' || state.campus !== 'all' || state.typeTab !== 'all';
       els.grid.innerHTML =
         '<div class="lf-state-card" data-empty-state="lost-found">' +
-          iconHtml('search', 28) +
-          '<h3>No matching items found</h3>' +
-          '<p>No published lost or found belongings match your current search or filter selection.</p>' +
+          iconHtml(searched ? 'search' : 'view', 28) +
+          (searched
+            ? '<h3>No matching items. Try another search.</h3>'
+            : '<h3>No items found.</h3>') +
+          '<p>Nothing in the Lost &amp; Found catalog matches your current selection.</p>' +
           '<button type="button" class="lf-btn-secondary" id="lfResetBtn">Clear Filters</button>' +
         '</div>';
       hydrateIcons(els.grid);
@@ -189,30 +258,23 @@
     els.grid.innerHTML = pageItems.map(function (item) {
       var isLost = item.type === 'lost';
       var imgSrc = resolvePhotoSrc(item);
-      var mediaHtml = imgSrc
-        ? '<img src="' + esc(imgSrc) + '" alt="' + esc(item.title) + '" loading="lazy" onerror="lfOnImgError(this)">'
-        : renderPhotoPlaceholder();
+      var catKey = String(item.category || 'other').toLowerCase();
+
+      var mediaInner = imgSrc
+        ? '<img class="lf-card-photo" src="' + esc(imgSrc) + '" alt="' + esc(item.title) + '" loading="lazy" decoding="async" onerror="lfOnImgError(this)">'
+        : renderPhotoPlaceholder(catKey);
 
       return (
-        '<article class="lf-card' + (state.viewMode === 'list' ? ' is-list-row' : '') + '" data-item-id="' + esc(item.id) + '" tabindex="0" role="button" aria-label="View details for ' + esc(item.title) + '">' +
-          '<div class="lf-card-media">' +
-            mediaHtml +
+        '<article class="lf-card" data-item-id="' + esc(item.id) + '" tabindex="0" role="button" aria-label="View details for ' + esc(item.title) + '">' +
+          '<div class="lf-card-media" data-cat="' + esc(catKey) + '">' +
+            mediaInner +
             '<span class="lf-status-tag ' + (isLost ? 'is-lost' : 'is-found') + '">' + (isLost ? 'Lost' : 'Found') + '</span>' +
           '</div>' +
           '<div class="lf-card-body">' +
-            '<div class="lf-card-meta">' +
-              '<span>' + esc(item.campus || 'Sensok') + ' Campus</span>' +
-              '<span>&bull;</span>' +
-              '<span>' + esc(formatReportedDate(item)) + '</span>' +
-            '</div>' +
             '<h3 class="lf-card-title">' + esc(item.title) + '</h3>' +
-            '<p class="lf-card-desc">' + esc(item.description || 'No description provided.') + '</p>' +
-            '<div class="lf-card-footer">' +
-              '<span class="lf-card-loc">' + esc((isLost ? 'Last seen: ' : 'Found at: ') + (item.location || 'Campus')) + '</span>' +
-              '<button type="button" class="lf-view-link" data-open-id="' + esc(item.id) + '">' +
-                iconHtml('view', 14) +
-                '<span>View Details</span>' +
-              '</button>' +
+            '<div class="lf-card-meta">' +
+              '<span>' + esc(item.location || 'Campus') + '</span>' +
+              (shortDate(item) ? '<span class="lf-meta-dot">&bull;</span><span>' + esc(shortDate(item)) + '</span>' : '') +
             '</div>' +
           '</div>' +
         '</article>'
@@ -220,6 +282,18 @@
     }).join('');
 
     hydrateIcons(els.grid);
+
+    /* Entrance transition: fade + slight slide (interruptible, 200ms) */
+    if (!instant && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      els.grid.classList.remove('is-swapping');
+      void els.grid.offsetWidth;
+      els.grid.classList.add('is-swapping');
+      if (state.swapTimer) clearTimeout(state.swapTimer);
+      state.swapTimer = setTimeout(function () {
+        if (els.grid) els.grid.classList.remove('is-swapping');
+      }, 220);
+    }
+
     renderPagination(totalPages, start, Math.min(start + pageItems.length, state.filtered.length));
   }
 
@@ -238,7 +312,7 @@
     btns += '<button type="button" class="lf-page-btn" data-page="' + (state.page + 1) + '"' + (state.page >= totalPages ? ' disabled' : '') + '>Next</button>';
 
     els.pagination.innerHTML =
-      '<div class="lf-result-count">Showing ' + (startIdx + 1) + '–' + endIdx + ' of ' + state.filtered.length + ' items</div>' +
+      '<div class="lf-result-count">Showing ' + (startIdx + 1) + '&ndash;' + endIdx + ' of ' + state.filtered.length + ' items</div>' +
       '<div class="lf-page-btns" role="navigation" aria-label="Pagination">' + btns + '</div>';
   }
 
@@ -250,9 +324,22 @@
     if (els.searchInput) els.searchInput.value = '';
     if (els.searchClear) els.searchClear.classList.remove('is-visible');
     if (els.campusSelect) els.campusSelect.value = 'all';
-    if (els.categorySelect) els.categorySelect.value = 'all';
     updateTabCounts();
     applyFilters(true);
+  }
+
+  /* ── Item detail modal ── */
+  function statusMeta(item) {
+    var s = String(item.status || 'active').toLowerCase();
+    if (s === 'returned') return { cls: 'is-returned', label: 'Returned' };
+    if (s === 'ready_for_collection') return { cls: 'is-found', label: 'Ready for Collection' };
+    if (s === 'matching' || s === 'verification' || s === 'claim_submitted') return { cls: 'is-pending', label: 'Pending Review' };
+    return null; /* active → show Lost/Found by type */
+  }
+
+  function campusLabel(item) {
+    var c = String(item.campus || 'Sensok').trim();
+    return /campus$/i.test(c) ? c : c + ' Campus';
   }
 
   async function openDetailModal(itemId) {
@@ -273,7 +360,6 @@
     state.activeModalItem = item;
     var isLost = item.type === 'lost';
 
-    // Photo Column (Preserves Aspect Ratio or Neutral Placeholder)
     var imgSrc = resolvePhotoSrc(item);
     if (els.dialogPhotoCol) {
       if (imgSrc) {
@@ -282,29 +368,30 @@
         var imgEl = document.getElementById('lfDialogImg');
         if (imgEl) {
           imgEl.onerror = function () {
-            els.dialogPhotoCol.innerHTML = renderPhotoPlaceholder();
-            hydrateIcons(els.dialogPhotoCol);
+            els.dialogPhotoCol.innerHTML = renderPhotoPlaceholder(item.category);
           };
         }
       } else {
-        els.dialogPhotoCol.innerHTML = renderPhotoPlaceholder();
+        els.dialogPhotoCol.innerHTML = renderPhotoPlaceholder(item.category);
         hydrateIcons(els.dialogPhotoCol);
       }
     }
 
-    // Header
+    var sm = statusMeta(item);
     if (els.dialogStatusTag) {
-      els.dialogStatusTag.className = 'lf-status-tag ' + (isLost ? 'is-lost' : 'is-found');
-      els.dialogStatusTag.textContent = isLost ? 'Lost Item' : 'Found Item';
+      if (sm) {
+        els.dialogStatusTag.className = 'lf-status-tag ' + sm.cls;
+        els.dialogStatusTag.textContent = sm.label;
+      } else {
+        els.dialogStatusTag.className = 'lf-status-tag ' + (isLost ? 'is-lost' : 'is-found');
+        els.dialogStatusTag.textContent = isLost ? 'Lost Item' : 'Found Item';
+      }
     }
     if (els.dialogTitle) els.dialogTitle.textContent = item.title || 'Lost & Found Item';
-
-    // Description
     if (els.dialogDesc) {
       els.dialogDesc.textContent = item.description || 'No additional description provided.';
     }
 
-    // Structured Facts Grid
     if (els.dialogFacts) {
       var locLabel = isLost ? 'Last Seen Location' : 'Location Found';
       var collectionRow = !isLost
@@ -312,17 +399,17 @@
             '<span class="lf-fact-icon" aria-hidden="true">' + iconHtml('departments', 15) + '</span>' +
             '<div>' +
               '<div class="lf-fact-label">Collection Location</div>' +
-              '<div class="lf-fact-value">' + esc(item.collectionLocation || (item.campus + ' Campus Reception Desk')) + '</div>' +
+              '<div class="lf-fact-value">' + esc(item.collectionLocation || campusLabel(item) + ' Reception Desk') + '</div>' +
             '</div>' +
           '</div>'
         : '';
 
-      els.dialogFacts.innerHTML =
+        els.dialogFacts.innerHTML =
         '<div class="lf-fact-item">' +
           '<span class="lf-fact-icon" aria-hidden="true">' + iconHtml('departments', 15) + '</span>' +
           '<div>' +
             '<div class="lf-fact-label">Campus</div>' +
-            '<div class="lf-fact-value">' + esc((item.campus || 'Sensok') + ' Campus') + '</div>' +
+            '<div class="lf-fact-value">' + esc(campusLabel(item)) + '</div>' +
           '</div>' +
         '</div>' +
         '<div class="lf-fact-item">' +
@@ -344,7 +431,6 @@
       hydrateIcons(els.dialogFacts);
     }
 
-    // Staff Instructions
     if (els.dialogInstrLabel) {
       els.dialogInstrLabel.textContent = isLost ? 'Return Instructions (If Found)' : 'Collection Instructions';
     }
@@ -362,12 +448,18 @@
       state.isClosing = false;
       els.detailOverlay.classList.remove('is-closing', 'hidden');
       els.detailOverlay.style.display = 'flex';
-      // Trigger reflow so transition runs smoothly
       void els.detailOverlay.offsetWidth;
       els.detailOverlay.classList.add('is-open');
-      if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.lock(); } else { document.body.style.overflow = "hidden"; }
+      if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.lock(); } else { document.body.style.overflow = 'hidden'; }
       if (els.dialogCloseX) els.dialogCloseX.focus();
     }
+  }
+
+  function formatReportedDate(item) {
+    var d = item.date || '';
+    var t = item.time || '';
+    if (d && t) return d + ' · ' + t;
+    return d || t || 'Recently reported';
   }
 
   function closeDetailModal() {
@@ -381,36 +473,39 @@
         els.detailOverlay.style.display = 'none';
         els.detailOverlay.classList.remove('is-closing');
       }
-      if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ""; };
+      if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ''; }
       state.isClosing = false;
       state.activeModalItem = null;
     }, 190);
   }
 
+  /* ── Report / upload modal (reused for Lost & Found reporting) ── */
   function resetUploadForm() {
     if (els.uploadForm) els.uploadForm.reset();
     if (els.upFile) els.upFile.value = '';
     if (els.upPreviewImg) els.upPreviewImg.src = '';
     if (els.upPreviewWrap) els.upPreviewWrap.hidden = true;
     if (els.upDropEmpty) els.upDropEmpty.hidden = false;
+    if (els.upDropzone) els.upDropzone.classList.remove('has-photo');
     if (els.upError) {
       els.upError.hidden = true;
       els.upError.textContent = '';
     }
     if (els.uploadSubmitBtn) {
       els.uploadSubmitBtn.disabled = false;
-      els.uploadSubmitBtn.textContent = 'Upload Item';
+      els.uploadSubmitBtn.textContent = 'Submit Report';
     }
   }
 
-  function openUploadModal() {
+  function openUploadModal(presetType) {
     if (!els.uploadOverlay) return;
     resetUploadForm();
+    if (presetType && els.upType) els.upType.value = presetType;
     els.uploadOverlay.classList.remove('is-closing', 'hidden');
     els.uploadOverlay.style.display = 'flex';
     void els.uploadOverlay.offsetWidth;
     els.uploadOverlay.classList.add('is-open');
-    if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.lock(); } else { document.body.style.overflow = "hidden"; }
+    if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.lock(); } else { document.body.style.overflow = 'hidden'; }
     if (els.upTitle) els.upTitle.focus();
   }
 
@@ -423,7 +518,7 @@
         els.uploadOverlay.style.display = 'none';
         els.uploadOverlay.classList.remove('is-closing');
       }
-      if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ""; };
+      if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ''; }
     }, 190);
   }
 
@@ -432,6 +527,7 @@
       if (els.upPreviewImg) els.upPreviewImg.src = '';
       if (els.upPreviewWrap) els.upPreviewWrap.hidden = true;
       if (els.upDropEmpty) els.upDropEmpty.hidden = false;
+      if (els.upDropzone) els.upDropzone.classList.remove('has-photo');
       return;
     }
     var reader = new FileReader();
@@ -439,6 +535,7 @@
       if (els.upPreviewImg) els.upPreviewImg.src = String(ev.target.result || '');
       if (els.upPreviewWrap) els.upPreviewWrap.hidden = false;
       if (els.upDropEmpty) els.upDropEmpty.hidden = true;
+      if (els.upDropzone) els.upDropzone.classList.add('has-photo');
     };
     reader.readAsDataURL(file);
   }
@@ -466,7 +563,7 @@
 
     if (els.uploadSubmitBtn) {
       els.uploadSubmitBtn.disabled = true;
-      els.uploadSubmitBtn.textContent = 'Uploading...';
+      els.uploadSubmitBtn.textContent = 'Submitting...';
     }
 
     try {
@@ -510,15 +607,15 @@
 
       closeUploadModal();
       await loadItems();
-      if (window.toast) window.toast('Item uploaded to Lost & Found.', 'success');
+      if (window.toast) window.toast('Item reported to Lost & Found.', 'success');
     } catch (err) {
       if (els.upError) {
-        els.upError.textContent = (err && err.message) ? err.message : 'Upload failed.';
+        els.upError.textContent = (err && err.message) ? err.message : 'Submission failed.';
         els.upError.hidden = false;
       }
       if (els.uploadSubmitBtn) {
         els.uploadSubmitBtn.disabled = false;
-        els.uploadSubmitBtn.textContent = 'Upload Item';
+        els.uploadSubmitBtn.textContent = 'Submit Report';
       }
     }
   }
@@ -570,9 +667,9 @@
       });
     }
 
-    if (els.categorySelect) {
-      els.categorySelect.addEventListener('change', function () {
-        state.category = els.categorySelect.value || 'all';
+    if (els.sortSelect) {
+      els.sortSelect.addEventListener('change', function () {
+        state.sort = els.sortSelect.value || 'newest';
         applyFilters(true);
       });
     }
@@ -585,35 +682,27 @@
       });
     });
 
-    if (els.viewGridBtn) {
-      els.viewGridBtn.addEventListener('click', function () {
-        state.viewMode = 'grid';
-        els.viewGridBtn.classList.add('is-active');
-        if (els.viewListBtn) els.viewListBtn.classList.remove('is-active');
-        renderCatalog();
-      });
-    }
-
-    if (els.viewListBtn) {
-      els.viewListBtn.addEventListener('click', function () {
-        state.viewMode = 'list';
-        els.viewListBtn.classList.add('is-active');
-        if (els.viewGridBtn) els.viewGridBtn.classList.remove('is-active');
-        renderCatalog();
+    if (els.catNav) {
+      els.catNav.addEventListener('click', function (e) {
+        var btn = e.target.closest('.lf-cat-btn');
+        if (!btn) return;
+        state.category = btn.getAttribute('data-cat') || 'all';
+        updateTabCounts();
+        applyFilters(true);
       });
     }
 
     if (els.grid) {
       els.grid.addEventListener('click', function (e) {
         var card = e.target.closest('.lf-card');
-        if (card) {
+        if (card && !card.classList.contains('lf-skel')) {
           openDetailModal(card.getAttribute('data-item-id'));
         }
       });
       els.grid.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' || e.key === ' ') {
           var card = e.target.closest('.lf-card');
-          if (card) {
+          if (card && !card.classList.contains('lf-skel')) {
             e.preventDefault();
             openDetailModal(card.getAttribute('data-item-id'));
           }
@@ -642,7 +731,12 @@
     if (els.dialogCloseX) els.dialogCloseX.addEventListener('click', closeDetailModal);
     if (els.dialogCloseBtn) els.dialogCloseBtn.addEventListener('click', closeDetailModal);
 
-    if (els.openUploadBtn) els.openUploadBtn.addEventListener('click', openUploadModal);
+    /* Reporting actions — one shared reporting workflow, preset status */
+    Array.prototype.forEach.call(els.reportBtns || [], function (btn) {
+      btn.addEventListener('click', function () {
+        openUploadModal(btn.getAttribute('data-report') || null);
+      });
+    });
     if (els.uploadCloseX) els.uploadCloseX.addEventListener('click', closeUploadModal);
     if (els.uploadCancelBtn) els.uploadCancelBtn.addEventListener('click', closeUploadModal);
     if (els.uploadOverlay) {
@@ -678,14 +772,14 @@
       searchInput: document.getElementById('lfSearchInput'),
       searchClear: document.getElementById('lfClearSearchBtn'),
       campusSelect: document.getElementById('lfCampusSelect'),
-      categorySelect: document.getElementById('lfCategorySelect'),
+      sortSelect: document.getElementById('lfSortSelect'),
+      catNav: document.getElementById('lfCatNav'),
+      catBtns: document.querySelectorAll('.lf-cat-btn'),
       tabBtns: document.querySelectorAll('.lf-tab-btn'),
       countAll: document.getElementById('tabCountAll'),
       countLost: document.getElementById('tabCountLost'),
       countFound: document.getElementById('tabCountFound'),
       resultCount: document.getElementById('lfResultCount'),
-      viewGridBtn: document.getElementById('lfViewGridBtn'),
-      viewListBtn: document.getElementById('lfViewListBtn'),
       grid: document.getElementById('lfGridContainer'),
       pagination: document.getElementById('lfPaginationContainer'),
       detailOverlay: document.getElementById('detailModal'),
@@ -699,7 +793,7 @@
       dialogScroll: document.getElementById('lfDialogScroll'),
       dialogCloseX: document.getElementById('lfDialogCloseX'),
       dialogCloseBtn: document.getElementById('lfDialogCloseBtn'),
-      openUploadBtn: document.getElementById('lfOpenUploadBtn'),
+      reportBtns: document.querySelectorAll('[data-report]'),
       uploadOverlay: document.getElementById('lfUploadModal'),
       uploadForm: document.getElementById('lfUploadForm'),
       uploadCloseX: document.getElementById('lfUploadCloseX'),
@@ -711,6 +805,7 @@
       upCategory: document.getElementById('lfUpCategory'),
       upLocation: document.getElementById('lfUpLocation'),
       upFile: document.getElementById('lfUpFile'),
+      upDropzone: document.getElementById('lfUpDropzone'),
       upDropEmpty: document.getElementById('lfUpDropEmpty'),
       upPreviewWrap: document.getElementById('lfUpPreviewWrap'),
       upPreviewImg: document.getElementById('lfUpPreviewImg'),
@@ -719,6 +814,7 @@
       upError: document.getElementById('lfUpError')
     };
 
+    renderCategoryNav();
     hydrateIcons(document);
     wireEvents();
     loadItems().then(function () {
