@@ -650,6 +650,9 @@ def execute_search(request, server_module):
 
     # ── Accessible Sidebar Navigation Pages (Universal) ───────────────
     pages = [p for p in access['pages'] if p['portal'] == portal and p['visible'] and p['allowed']]
+    if portal == 'teacher':
+        from services_policy import is_teacher_service_link
+        pages = [p for p in pages if not is_teacher_service_link(p)]
     for p in pages:
         href = p['href'].lstrip('/')
         if matches(f"{p.get('label')} {p.get('group')} {p.get('id')} {href} page nav"):

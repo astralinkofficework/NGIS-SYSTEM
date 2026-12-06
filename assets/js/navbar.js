@@ -920,7 +920,7 @@
     if (!document.querySelector('link[href*="navbar.css"]')) {
       var cssLink = document.createElement("link");
       cssLink.rel = "stylesheet";
-      cssLink.href = rootPrefix + "assets/css/navbar.css?v=2.0";
+        cssLink.href = rootPrefix + "assets/css/navbar.css?v=2.1";
       cssLink.setAttribute("data-ngis-shell", "");
       document.head.appendChild(cssLink);
     }

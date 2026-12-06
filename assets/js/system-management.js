@@ -659,12 +659,10 @@
     if (!root || root.previousElementSibling && root.previousElementSibling.classList.contains('ngis-sys-page-head')) return;
     var cfg = window.HERO_CONFIG || {};
     var title = cfg.title || document.title.replace(/^NGIS\s*[—-]\s*/i, '').replace(/\s*\|.*$/, '').trim() || 'System Settings';
-    var greeting = cfg.greeting || '';
     var header = document.createElement('header');
     header.className = 'ngis-sys-page-head mb-5';
     header.innerHTML =
-      '<h1 class="text-xl sm:text-2xl font-medium text-slate-900 tracking-tight">' + esc(title) + '</h1>' +
-      (greeting ? '<p class="text-xs sm:text-sm text-slate-500 mt-1">' + esc(greeting) + '</p>' : '');
+      '<h1 class="text-xl sm:text-2xl font-medium text-slate-900 tracking-tight">' + esc(title) + '</h1>';
     if (root.parentNode) {
       root.parentNode.insertBefore(header, root);
     }

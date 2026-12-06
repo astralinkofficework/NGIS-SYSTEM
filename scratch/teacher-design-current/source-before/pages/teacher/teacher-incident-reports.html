@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+
+<meta name="theme-color" content="#FFFFFF">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="NGIS">
+  <title>NGIS — Incident Reports | New Gateway International School</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <link rel="stylesheet" href="../../assets/css/app.css?v=3.2">
+  <link rel="stylesheet" href="../../assets/css/hero.css">
+  <link rel="stylesheet" href="../../assets/css/interactions.css">
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/status-badges.css">
+  <link rel="stylesheet" href="../../assets/css/skeleton-system.css">
+  <link rel="stylesheet" href="../../assets/css/undo-toast.css">
+  <link rel="stylesheet" href="../../assets/css/teacher-portal.css">
+  <link rel="stylesheet" href="../../assets/css/incident-reports.css?v=1.1">
+  <link rel="stylesheet" href="../../assets/css/action-icons.css?v=1.13.2">
+  <link rel="stylesheet" href="../../assets/css/ui-cleanup.css">
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { canvas: '#F7F9F7' },
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    .hidden { display: none !important; }
+    *, h1, h2, h3, h4, h5, h6, b, strong, th, td, button, span, div, input, select, textarea {
+      font-weight: 400;
+    }
+    .font-medium, h1, h2, h3, h4, button, [class*="font-medium"] {
+      font-weight: 500 !important;
+    }
+    html, body {
+      overflow-x: hidden !important;
+      background-color: #F7F9F7;
+      color: #29352E;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    @media (max-width: 1023px) {
+      #heroBanner, .hero, .hero-topbar, .hero-main, .hero-subpage {
+        display: none !important;
+      }
+    }
+  </style>
+
+  <script>
+    try {
+      localStorage.setItem('ngis-theme', 'light');
+      document.documentElement.setAttribute('data-theme', 'light');
+    } catch (e) {}
+  </script>
+  <script src="../../assets/js/auth.js"></script>
+  <script src="../../assets/js/protect.js"></script>
+  <script src="_auth-bootstrap.js"></script>
+  <script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
+  <script src="../../assets/js/undo-toast.js" defer></script>
+</head>
+
+<body data-role="teacher" data-portal="teacher" data-page="incident-reports" class="min-h-screen bg-[#F7F9F7] text-slate-800 antialiased flex flex-col">
+  <main class="main flex-1 min-w-0 flex flex-col">
+    <header id="heroBanner" role="banner"></header>
+
+    <!-- Mandatory Mobile / Tablet App Bar (AGENTS.md critical rule: <span>, never <h1>) -->
+    <header id="mobileMainAppbar" class="lg:hidden bg-transparent border-none px-4 py-3 flex items-center justify-between sticky top-0 z-30 no-print">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" class="hamburger-btn mobile-hamburger-btn p-1.5 -ml-1 text-slate-700 rounded-lg active:scale-95 transition flex items-center justify-center min-w-[38px] min-h-[38px]" data-action="toggle-sidebar" aria-label="Open menu" aria-expanded="false" title="Open navigation">
+          <span data-ngis-icon="menu" data-icon-size="20" aria-hidden="true"></span>
+        </button>
+        <div class="min-w-0 truncate">
+          <span class="text-sm font-medium text-slate-900 leading-tight truncate block">Incident Reports</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <button type="button" id="btnMobileCreateIncidentReport" class="px-3 py-1.5 rounded-lg bg-[#176B45] text-white text-xs font-medium transition active:scale-95 inline-flex items-center gap-1" aria-label="Create incident report">
+          <span data-ngis-icon="add" data-icon-size="14" aria-hidden="true"></span>
+          <span>Create</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="tp-workspace p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-3.5" id="incWorkspaceRoot">
+
+      <!-- Page Header + Straight Horizontal Divider -->
+      <div class="tp-page-header no-print">
+        <div class="tp-page-heading">
+          <div class="tp-title-row">
+            <span class="tp-title-icon" data-ngis-icon="shieldExclamation" data-icon-size="24" aria-hidden="true"></span>
+            <h1 class="tp-page-title">Incident Reports</h1>
+          </div>
+        </div>
+        <div class="tp-page-actions">
+          <button type="button" id="btnCreateIncidentReport" class="tp-btn-primary">
+            <span data-ngis-icon="add" data-icon-size="16" aria-hidden="true"></span>
+            <span>Create Report</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Chronological Timeline + On-Demand Detail Panel -->
+      <div class="inc-split-layout" id="incSplitLayout">
+        <div class="inc-timeline-pane" id="incTimelineContainer" aria-live="polite"></div>
+        <aside class="inc-detail-pane" id="incDetailPane" aria-label="Incident report details" aria-hidden="true"></aside>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Create Report Popup (Blurred Backdrop, Single-Step Form) -->
+  <div class="inc-modal-overlay" id="incCreateModal" role="dialog" aria-modal="true" aria-labelledby="incCreateModalTitle">
+    <div class="inc-modal-backdrop" id="incCreateBackdrop"></div>
+    <div class="inc-modal-card">
+      <div class="inc-modal-head">
+        <div class="inc-modal-title-wrap">
+          <span class="text-[#176B45] inline-flex" data-ngis-icon="shieldExclamation" data-icon-size="20" aria-hidden="true"></span>
+          <div>
+            <h2 class="inc-modal-title" id="incCreateModalTitle">Create Incident Report</h2>
+            <div class="inc-modal-sub">Confidential report delivered directly to your assigned Principal</div>
+          </div>
+        </div>
+        <button type="button" class="inc-detail-close" id="incCreateCloseBtn" aria-label="Close popup">
+          <span data-ngis-icon="close" data-icon-size="18" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <form id="incCreateForm" class="inc-modal-body" novalidate>
+        <div class="inc-form-context ngis-modal-context" id="incCreateContextSummary" aria-live="polite">
+          <span class="ngis-modal-context__spinner" aria-hidden="true"></span>
+          <span>Verifying your faculty account and assigned Principal…</span>
+        </div>
+
+        <p class="ngis-form-required-note text-[11.5px] text-[#64746A] m-0">All fields are required unless marked optional.</p>
+
+        <div id="incCreateError" class="inc-error-banner hidden" role="alert">
+          <span data-ngis-icon="warning" data-icon-size="15" class="shrink-0 mt-0.5" aria-hidden="true"></span>
+          <span id="incCreateErrorText">Please verify the form fields and try again.</span>
+        </div>
+
+        <div class="inc-field">
+          <label for="incFieldTitle">Report Title</label>
+          <input type="text" id="incFieldTitle" maxlength="160" placeholder="Brief, clear summary of the incident" required>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="inc-field">
+            <label for="incFieldCategory">Category</label>
+            <select id="incFieldCategory" required></select>
+          </div>
+          <div class="inc-field">
+            <label for="incFieldPriority">Priority</label>
+            <select id="incFieldPriority" required>
+              <option value="low">Low</option>
+              <option value="normal" selected>Normal</option>
+              <option value="high">High</option>
+              <option value="urgent">Urgent</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="inc-field">
+            <label for="incFieldDatetime">Incident Date &amp; Time</label>
+            <input type="datetime-local" id="incFieldDatetime" required>
+          </div>
+          <div class="inc-field">
+            <label for="incFieldInvolved">Student or Class Involved <span class="text-[#64746A]">(optional)</span></label>
+            <input type="text" id="incFieldInvolved" list="incInvolvedSuggestions" maxlength="160" placeholder="e.g. Grade 10A or student name">
+            <datalist id="incInvolvedSuggestions"></datalist>
+          </div>
+        </div>
+
+        <div class="inc-field">
+          <label for="incFieldDescription">Description of What Happened</label>
+          <textarea id="incFieldDescription" maxlength="5000" placeholder="Provide factual observations, context, and any immediate actions taken…" required></textarea>
+        </div>
+
+        <div class="inc-field">
+          <label>Supporting Attachments <span class="text-[#64746A]">(optional)</span></label>
+          <input type="file" id="incAttachmentInput" class="hidden" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.txt">
+          <div class="inc-dropzone" id="incDropzone" role="button" tabindex="0" aria-label="Upload supporting attachments">
+            <div class="text-[#176B45] inline-flex" data-ngis-icon="upload" data-icon-size="20" aria-hidden="true"></div>
+            <div class="text-xs font-medium text-[#1E2923] mt-1">Drop files here or click to browse</div>
+            <div class="text-[11px] text-[#64746A] mt-0.5">PDF, PNG, JPG, WEBP, DOCX, TXT · Up to 5 files (10 MB max each)</div>
+          </div>
+          <div id="incStagedFilesList" class="inc-att-list mt-2"></div>
+        </div>
+
+        <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-[#E1E9E3] bg-[#F7F9F7] cursor-pointer text-xs text-[#29352E]">
+          <input type="checkbox" id="incFieldEscalate" class="mt-0.5 rounded border-[#CBD5CE] text-[#176B45] focus:ring-[#176B45]">
+          <span>
+            <span class="font-medium block">Concern involves my assigned Principal</span>
+            <span class="text-[11px] text-[#64746A]">Route confidentially to School Administration Oversight instead of the campus Principal.</span>
+          </span>
+        </label>
+
+        <div class="inc-safety-notice" id="incCreateSafetyNotice">
+          <span data-ngis-icon="warning" data-icon-size="16" class="shrink-0 mt-0.5" aria-hidden="true"></span>
+          <span>Urgent safety or medical incidents must not rely solely on online reporting. Contact Campus Security or the Principal's Office immediately at <span id="incSafetyPhone" class="font-medium">+855 23 888 777</span>.</span>
+        </div>
+      </form>
+
+      <div class="inc-modal-foot">
+        <button type="button" class="inc-btn-secondary" id="incCreateCancelBtn">Cancel</button>
+        <button type="submit" form="incCreateForm" class="inc-btn-primary" id="incCreateSubmitBtn">
+          <span data-ngis-icon="send" data-icon-size="14" aria-hidden="true"></span>
+          <span id="incCreateSubmitText">Submit Report</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Attachment Preview Modal -->
+  <div class="inc-modal-overlay" id="incPreviewModal" role="dialog" aria-modal="true" aria-labelledby="incPreviewTitle">
+    <div class="inc-modal-backdrop" id="incPreviewBackdrop"></div>
+    <div class="inc-modal-card" style="max-width:780px">
+      <div class="inc-modal-head">
+        <div class="inc-modal-title-wrap">
+          <span class="text-[#176B45] inline-flex" data-ngis-icon="file" data-icon-size="18" aria-hidden="true"></span>
+          <h2 class="inc-modal-title truncate" id="incPreviewTitle">Attachment Preview</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" class="inc-att-btn" id="incPreviewDownloadBtn">
+            <span data-ngis-icon="download" data-icon-size="14" aria-hidden="true"></span>
+            <span>Download</span>
+          </button>
+          <button type="button" class="inc-detail-close" id="incPreviewCloseBtn" aria-label="Close preview">
+            <span data-ngis-icon="close" data-icon-size="18" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+      <div class="inc-modal-body" id="incPreviewBody"></div>
+    </div>
+  </div>
+
+  <script>
+    window.PAGE = { role: 'teacher', active: 'incident-reports' };
+    window.HERO_CONFIG = {
+      role: 'teacher',
+      title: 'Incident Reports',
+      name: 'Dr. Sarah Jenkins',
+      id: 'Teacher ID: TCH-2024-042',
+      grade: 'Mathematics Faculty',
+      breadcrumbs: [{ label: 'Teacher', href: 'teacher.html' }, { label: 'Incident Reports' }],
+      homeLink: 'teacher.html',
+      signOutLink: '../../index.html',
+      profileLink: 'teacher-profile.html'
+    };
+  </script>
+  <script src="../../assets/js/hero.js"></script>
+  <script src="../../assets/js/layout.js"></script>
+  <script src="../../assets/js/incident-reports.js?v=1.1"></script>
+  <script>
+    (function () {
+      function boot() {
+        if (window.NGISIncidentWorkspace && document.getElementById('incWorkspaceRoot')) {
+          window.NGISIncidentWorkspace.init({ mode: 'teacher' });
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+      } else {
+        boot();
+      }
+    })();
+  </script>
+</body>
+</html>

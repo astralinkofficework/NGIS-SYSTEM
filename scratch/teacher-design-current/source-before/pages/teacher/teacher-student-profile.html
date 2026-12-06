@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../../assets/js/student-classes.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFFFF">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="NGIS">
+  <title>NGIS — Student Profile | Teacher Portal</title>
+
+  <!-- Framework Stylesheets -->
+  <link rel="stylesheet" href="../../assets/css/app.css?v=3.2">
+  <link rel="stylesheet" href="../../assets/css/hero.css">
+  <link rel="stylesheet" href="../../assets/css/interactions.css">
+  <link rel="stylesheet" href="../../assets/css/ui-states.css">
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/action-icons.css?v=1.13.2">
+
+  <!-- Master Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Core Scripts -->
+  <script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      corePlugins: { preflight: false },
+      theme: {
+        extend: {
+          colors: {
+            brand: '#176B45',
+            'brand-dark': '#0F5132',
+            'brand-light': '#E8F3ED'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Strict Typography Constraint: NO BOLD FONTS (AGENTS.md) */
+    body, h1, h2, h3, h4, h5, h6, b, strong, th, td, button, span, div, input, select {
+      font-weight: 400;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+    .font-medium, h1, h2, h3, th, .btn-primary, [class*="font-medium"] {
+      font-weight: 500 !important;
+    }
+
+    .profile-card {
+      background: #FFFFFF;
+      border: 1px solid #E1E9E3;
+      border-radius: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+      transition: border-color 160ms ease;
+    }
+    .profile-card:hover { border-color: #CDD8D0; }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 11px 0;
+      border-bottom: 1px solid #F0F4F1;
+      font-size: 13.5px;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-label {
+      color: #64746A;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .info-val {
+      color: #29352E;
+      font-weight: 500;
+      text-align: right;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .info-val.is-empty { color: #9AAA9F; font-weight: 400; }
+
+    /* Detail-page entrance — part of the global NGIS transition system */
+    .ngis-detail-enter { animation: ngisDetailIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @keyframes ngisDetailIn {
+      from { opacity: 0; transform: translateX(16px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Loading skeleton (shared shell stays mounted) */
+    .sk-line {
+      height: 12px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #EEF3EF 25%, #F7FAF8 37%, #EEF3EF 63%);
+      background-size: 400% 100%;
+      animation: skShimmer 1.2s ease-in-out infinite;
+    }
+    @keyframes skShimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ngis-detail-enter { animation: none; }
+      .sk-line { animation: none; }
+    }
+    @media (max-width: 640px) {
+      .info-row { font-size: 13px; }
+      .info-val { text-align: right; }
+    }
+    /* ONE back action on mobile: the shared NGISBackNav pill in the app bar.
+       The breadcrumb trail is desktop context only, never a second Back. */
+    @media (max-width: 1023px) {
+      .tp-breadcrumb { display: none !important; }
+    }
+  </style>
+</head>
+<body data-portal="teacher" data-role="teacher" data-page="roster" class="bg-[#F7F9F7] text-[#29352E] antialiased min-h-screen">
+
+<main class="main">
+  <!-- Desktop Institutional Hero Topbar -->
+  <header id="heroBanner" role="banner"></header>
+
+  <!-- Mobile Appbar with Accessible Hamburger Menu (AGENTS.md Requirement) -->
+  <header class="lg:hidden bg-white border-b border-[#E1E9E3] px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-xs">
+    <div class="flex items-center gap-3 min-w-0">
+      <button type="button" class="hamburger-btn mobile-hamburger-btn p-2 -ml-1 text-[#29352E] rounded-lg active:scale-95 transition flex items-center justify-center min-w-[38px] min-h-[38px]" data-action="toggle-sidebar" aria-label="Open menu" aria-expanded="false" title="Open navigation">
+        <span data-ngis-icon="menu"></span>
+      </button>
+      <div class="min-w-0 truncate">
+        <span class="text-sm font-medium text-[#29352E] leading-tight truncate block">Student Profile</span>
+        <p class="text-[11px] text-[#64746A] leading-none mt-0.5 truncate" id="mobileStudentName">Loading…</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="teacher-roster.html" class="p-2 text-[#176B45] hover:bg-[#E8F3ED] rounded-lg transition" title="Back to Student Roster" aria-label="Back to Student Roster">
+        <span data-ngis-icon="back"></span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Workspace Page Container -->
+  <div class="tp-workspace page p-4 lg:p-8 max-w-[1400px] mx-auto flex flex-col gap-5 lg:pb-12" id="profileRoot">
+
+    <div class="tp-page-header no-print" role="region" aria-label="Student Profile Header">
+      <div class="tp-page-heading">
+        <!-- ONE back affordance: this breadcrumb. No duplicate Back button. -->
+        <nav class="tp-breadcrumb" aria-label="Breadcrumb navigation">
+          <a href="teacher-roster.html" aria-label="Back to Student Roster">
+            <span data-ngis-icon="back" data-icon-size="14" aria-hidden="true"></span>
+            <span>Student Roster</span>
+          </a>
+          <span aria-hidden="true">&gt;</span>
+          <span id="breadcrumbStudentName">Student Profile</span>
+        </nav>
+        <div class="tp-title-row">
+          <span class="tp-title-icon" data-ngis-icon="user" data-icon-size="24" aria-hidden="true"></span>
+          <h1 class="tp-page-title" id="pageHeaderTitle">Student Profile</h1>
+        </div>
+        <p class="tp-page-subtitle">Personal and contact information for this student.</p>
+      </div>
+    </div>
+
+    <!-- ── Loading state (shell stays mounted, no full-screen overlay) ── -->
+    <div id="profileLoading" class="profile-card p-6" role="status" aria-live="polite" aria-label="Loading student profile">
+      <div class="flex items-center gap-4">
+        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#EEF3EF]"></div>
+        <div class="flex-1 space-y-2.5">
+          <div class="sk-line" style="width:38%"></div>
+          <div class="sk-line" style="width:22%"></div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+        <div class="space-y-3"><div class="sk-line" style="width:70%"></div><div class="sk-line" style="width:55%"></div><div class="sk-line" style="width:62%"></div></div>
+        <div class="space-y-3"><div class="sk-line" style="width:60%"></div><div class="sk-line" style="width:48%"></div><div class="sk-line" style="width:66%"></div></div>
+      </div>
+    </div>
+
+    <!-- ── Error state (never falls back to another student) ── -->
+    <div id="profileError" class="profile-card p-8 hidden text-center" role="alert">
+      <span data-ngis-icon="warning" data-icon-size="28" class="text-[#B45309] inline-flex" aria-hidden="true"></span>
+      <h2 class="text-base font-medium text-[#29352E] mt-3" id="profileErrorTitle">This student could not be loaded</h2>
+      <p class="text-sm text-[#64746A] mt-1 max-w-md mx-auto" id="profileErrorText">Check your connection and try again.</p>
+      <div class="flex items-center justify-center gap-2 mt-5">
+        <a href="teacher-roster.html" class="px-4 py-2 rounded-lg border border-[#E1E9E3] text-[#29352E] text-sm transition hover:bg-[#F7F9F7]">Back to Roster</a>
+        <button type="button" id="retryProfile" class="px-4 py-2 rounded-lg bg-[#176B45] text-white text-sm transition hover:bg-[#0F5132]">Try Again</button>
+      </div>
+    </div>
+
+    <!-- ── Profile content ── -->
+    <div id="profileContent" class="hidden flex-col gap-5">
+
+      <!-- Student overview -->
+      <div class="profile-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="flex items-center gap-4 min-w-0">
+          <div class="relative shrink-0" id="studentAvatarWrap">
+            <div id="studentAvatar" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#E8F3ED] text-[#176B45] flex items-center justify-center text-xl font-medium overflow-hidden" aria-hidden="true">—</div>
+            <span class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-[#176B45] border-2 border-white" title="Active enrollment"></span>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h2 class="text-xl md:text-2xl font-medium text-[#29352E] truncate" id="studentFullName">—</h2>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#E8F3ED] text-[#176B45]" id="studentCohortBadge">—</span>
+            </div>
+            <p class="text-xs md:text-sm text-[#64746A] mt-1" id="studentMetaLine">—</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 border-t md:border-t-0 md:border-l border-[#E1E9E3] pt-4 md:pt-0 md:pl-6">
+          <div class="text-center">
+            <div class="text-2xl font-medium text-[#176B45]" id="statGpa">—</div>
+            <div class="text-xs text-[#64746A] uppercase tracking-wider mt-0.5">GPA</div>
+          </div>
+          <div class="w-px h-10 bg-[#E1E9E3]"></div>
+          <div class="text-center">
+            <!-- Actual completed count only — no target, no slash, no percentage -->
+            <div class="text-2xl font-medium text-[#29352E]" id="statTasks">—</div>
+            <div class="text-xs text-[#64746A] uppercase tracking-wider mt-0.5">Tasks Done</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Personal + Contact (side by side on desktop, stacked on mobile) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <section class="profile-card p-5" aria-labelledby="personalHeading">
+          <h3 class="text-base font-medium text-[#29352E] mb-3 flex items-center gap-2" id="personalHeading">
+            <span data-ngis-icon="user" class="text-[#176B45]"></span>
+            <span>Personal Information</span>
+          </h3>
+          <div class="info-row"><span class="info-label">Full Name</span><span class="info-val" id="infoFullName">—</span></div>
+          <div class="info-row"><span class="info-label">Class</span><span class="info-val" id="infoClass">—</span></div>
+          <div class="info-row"><span class="info-label">Gender</span><span class="info-val" id="infoGender">—</span></div>
+          <div class="info-row"><span class="info-label">Campus</span><span class="info-val" id="infoCampus">—</span></div>
+          <div class="info-row"><span class="info-label">Department</span><span class="info-val" id="infoDepartment">—</span></div>
+          <div class="info-row"><span class="info-label">Advisor</span><span class="info-val" id="infoAdvisor">—</span></div>
+          <div class="info-row"><span class="info-label">Status</span><span class="info-val" id="infoStatus">—</span></div>
+        </section>
+
+        <section class="profile-card p-5" aria-labelledby="contactHeading">
+          <h3 class="text-base font-medium text-[#29352E] mb-3 flex items-center gap-2" id="contactHeading">
+            <span data-ngis-icon="home" class="text-[#176B45]"></span>
+            <span>Guardian &amp; Contact</span>
+          </h3>
+          <div class="info-row"><span class="info-label">Guardian</span><span class="info-val" id="infoGuardian">—</span></div>
+          <div class="info-row"><span class="info-label">Relationship</span><span class="info-val is-empty" id="infoRelationship">Not recorded</span></div>
+          <div class="info-row"><span class="info-label">Guardian Email</span><span class="info-val" id="infoGuardianEmail">—</span></div>
+          <div class="info-row"><span class="info-label">Phone</span><span class="info-val is-empty" id="infoPhone">Not recorded</span></div>
+        </section>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<script>
+  window.PAGE = { role: 'teacher', active: 'roster' };
+  window.HERO_CONFIG = {
+    role: 'teacher',
+    active: 'roster',
+    isDashboard: false,
+    showHeroBody: false,
+    title: 'Student Profile',
+    breadcrumbs: [
+      { label: 'Student Roster', href: 'teacher-roster.html' },
+      { label: 'Student Profile' }
+    ]
+  };
+
+  (function () {
+    'use strict';
+
+    var loadingEl = document.getElementById('profileLoading');
+    var errorEl = document.getElementById('profileError');
+    var contentEl = document.getElementById('profileContent');
+    var errorTitle = document.getElementById('profileErrorTitle');
+    var errorText = document.getElementById('profileErrorText');
+    var requestSeq = 0;
+
+    function authToken() {
+      try {
+        return (window.getToken && window.getToken()) ||
+          localStorage.getItem('ngis_token') ||
+          localStorage.getItem('ngis_auth_token') || '';
+      } catch (e) { return ''; }
+    }
+
+    function api(path) {
+      var token = authToken();
+      return fetch(path, { headers: token ? { Authorization: 'Bearer ' + token } : {} })
+        .then(function (r) {
+          if (r.status === 401) { var e = new Error('unauthenticated'); e.code = 401; throw e; }
+          if (r.status === 403) { var f = new Error('forbidden'); f.code = 403; throw f; }
+          if (!r.ok) { var g = new Error('request-failed'); g.code = r.status; throw g; }
+          return r.json();
+        });
+    }
+
+    function cohortLabel(value) {
+      if (!value) return '—';
+      var raw = String(value);
+      return 'Grade ' + (raw.indexOf('-') !== -1 ? raw : raw.replace(/(\d+)([A-Z])/i, '$1-$2'));
+    }
+
+    function initials(name) {
+      return String(name || '').trim().split(/\s+/).slice(0, 2).map(function (p) { return p.charAt(0).toUpperCase(); }).join('');
+    }
+
+    function setText(id, value, emptyLabel) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var has = value !== null && value !== undefined && String(value).trim() !== '';
+      el.textContent = has ? value : (emptyLabel || '—');
+      el.classList.toggle('is-empty', !has);
+    }
+
+    function showError(title, message) {
+      loadingEl.classList.add('hidden');
+      contentEl.classList.add('hidden');
+      contentEl.classList.remove('flex');
+      errorEl.classList.remove('hidden');
+      errorTitle.textContent = title;
+      errorText.textContent = message;
+    }
+
+    function showContent() {
+      loadingEl.classList.add('hidden');
+      errorEl.classList.add('hidden');
+      contentEl.classList.remove('hidden');
+      contentEl.classList.add('flex');
+      contentEl.classList.remove('ngis-detail-enter');
+      void contentEl.offsetWidth; /* restart the entrance animation */
+      contentEl.classList.add('ngis-detail-enter');
+    }
+
+    /* Class context (campus/department) + completed tasks = this student's
+       submitted/graded work in their class. A failed request shows "—",
+       never a misleading 0. */
+    function loadClassContext(student, seq) {
+      var statTasks = document.getElementById('statTasks');
+      statTasks.textContent = '—';
+      var assignedIds = new Set((student.classAssignments || []).map(function (a) { return a.classId; }));
+      var contextId = new URLSearchParams(window.location.search).get('classId');
+      api('/api/teacher/classes').then(function (res) {
+        var classes = ((res && res.data) || []).filter(function (c) {
+          return assignedIds.has(c.id) && (!contextId || c.id === contextId);
+        });
+        if (!classes.length || seq !== requestSeq) return null;
+        setText('infoCampus', student.campus || Array.from(new Set(classes.map(function (c) { return c.campus; }).filter(Boolean))).join(', '));
+        setText('infoDepartment', Array.from(new Set(classes.map(function (c) { return c.department; }).filter(Boolean))).join(', '));
+        return Promise.all(classes.map(function (c) {
+          return api('/api/teacher/classes/' + encodeURIComponent(c.id) + '/submissions');
+        })).then(function (responses) {
+          if (seq !== requestSeq) return;
+          var done = new Set();
+          responses.forEach(function (subs) {
+            ((subs && subs.data) || []).forEach(function (item) {
+              if (String(item.studentId) === String(student.id) && ['submitted', 'graded', 'late'].includes(String(item.status || '').toLowerCase())) {
+                done.add(String(item.assignmentId) + ':' + String(item.studentId));
+              }
+            });
+          });
+          statTasks.textContent = String(done.size);
+        });
+      }).catch(function () { /* Unavailable totals remain unknown. */ });
+    }
+
+    function renderStudent(student, seq) {
+      var cohort = NGISStudentClasses.label(student);
+      document.title = 'NGIS — ' + student.name + ' | Student Profile';
+      document.getElementById('pageHeaderTitle').textContent = 'Student Profile';
+      document.getElementById('breadcrumbStudentName').textContent = student.name;
+      document.getElementById('mobileStudentName').textContent = cohort + ' • ' + student.name;
+
+      document.getElementById('studentFullName').textContent = student.name || '—';
+      document.getElementById('studentCohortBadge').innerHTML = NGISStudentClasses.html(student);
+
+      var meta = [];
+      if (student.advisor) meta.push('Advisor: ' + student.advisor);
+      if (student.status) meta.push(student.status === 'active' ? 'Active enrollment' : 'On leave');
+      document.getElementById('studentMetaLine').textContent = meta.join(' • ') || '—';
+
+      var avatarEl = document.getElementById('studentAvatar');
+      if (student.avatar) {
+        avatarEl.innerHTML = '';
+        var img = document.createElement('img');
+        img.src = student.avatar;
+        img.alt = '';
+        img.className = 'w-full h-full object-cover';
+        img.onerror = function () { avatarEl.textContent = initials(student.name); };
+        avatarEl.appendChild(img);
+      } else {
+        avatarEl.textContent = initials(student.name) || '—';
+      }
+
+      document.getElementById('statGpa').textContent =
+        (student.gpa === null || student.gpa === undefined || student.gpa === '') ? '—' : Number(student.gpa).toFixed(2);
+
+      setText('infoFullName', student.name);
+      setText('infoClass', cohort);
+      setText('infoGender', student.gender === 'F' ? 'Female' : student.gender === 'M' ? 'Male' : student.gender);
+      setText('infoAdvisor', student.advisor);
+      setText('infoStatus', student.status ? (student.status === 'active' ? 'Active' : 'On leave') : '');
+      setText('infoGuardian', student.parentName);
+      setText('infoGuardianEmail', student.parentEmail);
+
+      if (seq !== requestSeq) return;
+      showContent();
+      loadClassContext(student, seq);
+    }
+
+    function load() {
+      var seq = ++requestSeq;
+      var params = new URLSearchParams(window.location.search);
+      var id = params.get('id') || '';
+      loadingEl.classList.remove('hidden');
+      errorEl.classList.add('hidden');
+      contentEl.classList.add('hidden');
+      contentEl.classList.remove('flex');
+
+      if (!id) {
+        showError('No student selected', 'Open a student from the Student Roster to view their profile.');
+        return;
+      }
+
+      api('/api/students/' + encodeURIComponent(id)).then(function (res) {
+        if (seq !== requestSeq) return;
+        var student = res && res.data;
+        if (!student || !student.id) {
+          showError('Student not found', 'This student record is no longer available. Return to the roster and choose another student.');
+          return;
+        }
+        renderStudent(student, seq);
+      }).catch(function (err) {
+        if (seq !== requestSeq) return;
+        if (err && err.code === 403) {
+          showError('Access restricted', 'You are not assigned to this student\'s class, so their record is not available.');
+        } else if (err && err.code === 401) {
+          showError('Session expired', 'Sign in again to view student records.');
+        } else if (err && err.code === 404) {
+          showError('Student not found', 'This student record is no longer available.');
+        } else {
+          showError('This student could not be loaded', 'Check your connection and try again.');
+        }
+      });
+    }
+
+    document.getElementById('retryProfile').addEventListener('click', load);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load);
+    else load();
+
+    /* SPA re-entry: refresh the record when the router swaps in this page */
+    document.addEventListener('ngis:page-ready', function (e) {
+      if (e && e.detail && e.detail.url && String(e.detail.url).indexOf('teacher-student-profile') !== -1) load();
+    });
+  })();
+</script>
+
+<script src="../../assets/js/hero.js"></script>
+<script src="../../assets/js/layout.js?v=3.0"></script>
+</body>
+</html>

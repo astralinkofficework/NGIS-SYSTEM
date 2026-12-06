@@ -38,7 +38,7 @@
     var b = document.body;
     if (!b) return false;
     var r = (b.getAttribute("data-role") || b.getAttribute("data-portal") || "").toLowerCase();
-    if (r === "teacher") return true;
+    if (r) return r === "teacher";
     var p = (window.location.pathname || "").toLowerCase();
     return p.indexOf("/pages/teacher/") !== -1;
   }
@@ -61,6 +61,7 @@
     var imgs = scope.querySelectorAll ? scope.querySelectorAll('img.ngis-3d-icon, img[src*="icons-3d/"]') : [];
     for (var i = 0; i < imgs.length; i++) {
       var img = imgs[i];
+      if (img.closest && img.closest('.tw-quick, [data-purpose="quick-access"]')) continue;
       if (img.closest && img.closest(".brand-seal, .ngis-seal, [data-icon-preserve-fill='true']")) continue;
       var w = parseInt(img.getAttribute("width") || img.style.width || "22", 10) || 22;
       var size = Math.max(18, Math.min(28, w));
@@ -76,6 +77,7 @@
     var slots = scope.querySelectorAll ? scope.querySelectorAll('[data-ngis-3d]') : [];
     for (var j = 0; j < slots.length; j++) {
       var sl = slots[j];
+      if (sl.closest && sl.closest('.tw-quick, [data-purpose="quick-access"]')) continue;
       var key = sl.getAttribute("data-ngis-3d") || "";
       var sz = parseInt(sl.getAttribute("data-size") || "22", 10) || 22;
       sl.removeAttribute("data-ngis-3d");
@@ -188,14 +190,17 @@
           '<span class="tp-title-icon" data-ngis-icon="' + iconName + '" data-icon-size="24" aria-hidden="true"></span>' +
           '<h1 class="tp-page-title"></h1>' +
         '</div>' +
-        (subText ? '<p class="tp-page-subtitle"></p>' : '') +
       '</div>';
 
     wrap.querySelector(".tp-page-title").textContent = titleText;
-    if (subText) wrap.querySelector(".tp-page-subtitle").textContent = subText;
+    if (h1.id) wrap.querySelector('.tp-page-title').id = h1.id;
+    // Keep real context nodes and their listeners; discard generic header filler.
+    var keepContext = subEl && (subEl.hasAttribute('data-ngis-header-context') || subEl.hasAttribute('data-ngis-student-classes') || /academic year\s*\d/i.test(subText));
+    if (keepContext) wrap.querySelector('.tp-page-heading').appendChild(subEl);
 
-    if (subEl && subEl.parentNode) subEl.remove();
-    if (block !== h1 && block.children.length <= 2 && !block.querySelector(".tp-page-actions, button, select, input")) {
+    if (subEl && !keepContext && subEl.parentNode) subEl.remove();
+    if (block !== h1 && block.children.length <= 2 && !block.querySelector(".tp-page-actions, button, select, input, textarea, a[href], [data-action]")) {
+      if (block.id) wrap.id = block.id;
       block.parentNode.replaceChild(wrap, block);
     } else {
       h1.parentNode.replaceChild(wrap, h1);
@@ -240,11 +245,9 @@
           '<span class="tp-title-icon" data-ngis-icon="' + meta.icon + '" data-icon-size="24" aria-hidden="true"></span>' +
           '<h1 class="tp-page-title"></h1>' +
         '</div>' +
-        (meta.subtitle ? '<p class="tp-page-subtitle"></p>' : '') +
       '</div>';
 
     wrap.querySelector(".tp-page-title").textContent = meta.title;
-    if (meta.subtitle) wrap.querySelector(".tp-page-subtitle").textContent = meta.subtitle;
 
     if (annPortal) {
       annPortal.prepend(wrap);
@@ -262,16 +265,34 @@
     }
   }
 
+  function normalizeTeacherControls(root) {
+    if (!isTeacherPortal()) return;
+    var scope = root || document;
+    var controls = Array.prototype.slice.call(scope.querySelectorAll ? scope.querySelectorAll('input, select, textarea') : []);
+    if (scope.matches && scope.matches('input, select, textarea')) controls.unshift(scope);
+    controls.forEach(function (control) {
+      if (!control.closest || !control.closest('main, .tp-workspace, [role="dialog"], .ngis-workspace-panel')) return;
+      if (control.closest('#sidebar, .sidebar, #ngisChipDock, #mobBottomNav, .topbar, #bwAssignDropdown, [role="combobox"]')) return;
+      if (control.hasAttribute('data-tp-control-skip')) return;
+      var type = (control.getAttribute('type') || 'text').toLowerCase();
+      if (/^(hidden|file|radio|checkbox|range|color|button|submit|reset)$/.test(type)) return;
+      if (type === 'search' || control.matches('.ngis-search-input, [data-ngis-search-skip]') || control.closest('.ngis-search, .tp-search-box') || /search/i.test(control.getAttribute('placeholder') || '')) return;
+      control.classList.add(control.tagName === 'SELECT' ? 'tp-select' : control.tagName === 'TEXTAREA' ? 'tp-textarea' : 'tp-input');
+    });
+  }
+
   function syncTeacherPortal(root) {
     if (!isTeacherPortal()) return;
     var scope = root || document;
     replace3dIconsWithOutline(scope);
+    normalizeTeacherControls(scope);
     ensureTeacherPageHeader(scope.nodeType === 1 && scope.matches && scope.matches("main, .main") ? scope : null);
   }
 
   window.NGISTeacherPortal = {
     sync: syncTeacherPortal,
-    replaceIcons: replace3dIconsWithOutline
+    replaceIcons: replace3dIconsWithOutline,
+    normalizeControls: normalizeTeacherControls
   };
 
   if (document.readyState === "loading") {
@@ -291,10 +312,12 @@
     var tpObs = new MutationObserver(function (mutations) {
       if (!isTeacherPortal()) return;
       var has3d = false;
-      for (var i = 0; i < mutations.length && !has3d; i++) {
+      var hasControls = false;
+      for (var i = 0; i < mutations.length; i++) {
         var added = mutations[i].addedNodes;
         for (var j = 0; j < added.length; j++) {
           var n = added[j];
+          if (n.nodeType === 1 && ((n.matches && n.matches('input, select, textarea')) || (n.querySelector && n.querySelector('input, select, textarea')))) hasControls = true;
           if (n.nodeType === 1 && (
             (n.matches && n.matches('img.ngis-3d-icon, img[src*="icons-3d/"], [data-ngis-3d]')) ||
             (n.querySelector && n.querySelector('img.ngis-3d-icon, img[src*="icons-3d/"], [data-ngis-3d]'))
@@ -304,10 +327,11 @@
           }
         }
       }
-      if (!has3d) return;
+      if (!has3d && !hasControls) return;
       if (tpTimer) clearTimeout(tpTimer);
       tpTimer = setTimeout(function () {
         replace3dIconsWithOutline(document);
+        normalizeTeacherControls(document);
       }, 40);
     });
     if (document.body) {

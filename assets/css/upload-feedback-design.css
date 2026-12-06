@@ -1,0 +1,58 @@
+/* Review candidate: loaded only by docs/ui-previews/upload-feedback.html.
+   One card renderer for snapshots, desktop, phone and every portal context. */
+.uf-design-overlay {
+  --uf-green: #176B45; --uf-text: #29352E; --uf-muted: #64746A;
+  position: fixed; inset: var(--ngis-overlay-top, 0px) 0 auto;
+  height: var(--ngis-overlay-height, 100dvh); z-index: 31000;
+  display: grid; place-items: center; padding: 16px;
+  box-sizing: border-box; background: rgb(20 35 27 / 32%);
+  overscroll-behavior: contain;
+}
+.uf-design-card {
+  --uf-green: #176B45; --uf-text: #29352E; --uf-muted: #64746A;
+  width: min(400px, 100%); max-height: calc(var(--ngis-overlay-height, 100dvh) - 32px);
+  min-height: min(var(--uf-design-stable-height, 0px), calc(var(--ngis-overlay-height, 100dvh) - 32px));
+  padding: 32px; box-sizing: border-box; overflow-y: auto;
+  border-radius: 16px; background: #FFFFFF; color: var(--uf-text);
+  font-family: 'Satoshi', var(--font-primary, system-ui), sans-serif;
+  font-weight: 400; text-align: center; outline: none;
+}
+.uf-design-content { display: flex; flex-direction: column; align-items: center; gap: 16px; min-width: 0; }
+.uf-design-art { position: relative; display: grid; place-items: center; width: 88px; height: 88px; flex: 0 0 88px; color: var(--uf-green); background: transparent; }
+.uf-design-art > .uf-design-symbol { display: grid; place-items: center; width: 40px; height: 40px; }
+.uf-design-symbol svg { width: 36px; height: 36px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.uf-design-ring { position: absolute; inset: 0; width: 88px; height: 88px; transform: rotate(-90deg); fill: none; }
+.uf-design-ring circle { fill: none; stroke-width: 2; }
+.uf-design-ring .uf-design-track { stroke: #E1E9E3; }
+.uf-design-ring .uf-design-arc { stroke: #176B45; stroke-linecap: round; stroke-dasharray: 251.327; stroke-dashoffset: 251.327; transition: stroke-dashoffset 120ms linear; }
+.uf-design-card[data-state="uploading"].is-indeterminate .uf-design-ring { animation: uf-ring-turn 3s linear infinite; }
+.uf-design-card[data-state="uploading"].is-indeterminate .uf-design-arc { stroke-dasharray: 70 181.327; stroke-dashoffset: 0; }
+.uf-design-card[data-state="success"] .uf-design-art { background: #E8F3ED; border-radius: 50%; }
+.uf-design-card[data-state="error"] .uf-design-art { background: #FCEDEC; border-radius: 50%; color: #C62828; }
+.uf-design-check { stroke-dasharray: 26; stroke-dashoffset: 26; animation: uf-check-draw 600ms cubic-bezier(.22,1,.36,1) forwards; }
+.uf-design-card h2 { margin: 0; color: var(--uf-text); font-size: 22px; font-weight: 500; line-height: 1.3; letter-spacing: -.025em; }
+.uf-design-card p { margin: 0; font-size: 14px; font-weight: 400; line-height: 1.55; }
+.uf-design-file { width: 100%; overflow-wrap: anywhere; color: var(--uf-muted); }
+.uf-design-meter { width: 100%; display: grid; gap: 10px; }
+.uf-design-bar { height: 6px; width: 100%; overflow: hidden; background: #E9EEEA; border-radius: 999px; }
+.uf-design-bar > span { display: block; height: 100%; width: 0; background: #176B45; border-radius: inherit; transition: width 120ms linear; }
+.uf-design-card.is-indeterminate .uf-design-bar > span { width: 36%; animation: uf-bar-travel 2s ease-in-out infinite; }
+.uf-design-meta { display: flex; justify-content: space-between; gap: 8px; color: var(--uf-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.uf-design-percent { color: var(--uf-text); font-weight: 500; }
+.uf-design-message { color: var(--uf-muted); overflow-wrap: anywhere; }
+.uf-design-actions { display: flex; gap: 12px; width: 100%; }
+.uf-design-actions button { flex: 1 1 0; min-width: 0; min-height: 44px; border: 1px solid #E1E9E3; border-radius: 8px; background: #FFFFFF; padding: 10px 14px; font: inherit; font-size: 14px; font-weight: 500; color: var(--uf-text); cursor: pointer; transition: transform 100ms ease, opacity 150ms ease; }
+.uf-design-actions button.uf-design-primary { color: #FFFFFF; border-color: #176B45; background: #176B45; }
+.uf-design-actions button:active { transform: scale(.98); }
+.uf-design-actions button:focus-visible { outline: 2px solid #176B45; outline-offset: 3px; }
+.uf-design-actions button:disabled { opacity: .5; cursor: not-allowed; }
+.uf-design-card [hidden] { display: none !important; }
+.uf-design-snapshot { pointer-events: none; }
+@keyframes uf-ring-turn { to { transform: rotate(270deg); } }
+@keyframes uf-bar-travel { 0% { transform: translateX(-110%); } 100% { transform: translateX(390%); } }
+@keyframes uf-check-draw { to { stroke-dashoffset: 0; } }
+@media (max-width: 479px) { .uf-design-card { padding: 24px; } }
+@media (prefers-reduced-motion: reduce) {
+  .uf-design-card *, .uf-design-card.is-indeterminate .uf-design-ring, .uf-design-card.is-indeterminate .uf-design-bar > span { animation: none; transition: none; }
+  .uf-design-check { stroke-dashoffset: 0; }
+}

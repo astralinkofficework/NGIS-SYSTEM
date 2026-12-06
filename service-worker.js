@@ -1,5 +1,5 @@
 // Versioned public shell only. Never persist session-specific pages, APIs or uploads.
-const NGIS_CACHE_VERSION = 'ngis-static-v2.2.1';
+const NGIS_CACHE_VERSION = 'ngis-static-v2.3.7';
 const SHELL_ASSETS = ['/manifest.webmanifest', '/assets/icons/icon-192.png', '/assets/icons/icon-512.png', '/assets/icons/apple-touch-icon.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(NGIS_CACHE_VERSION).then(cache => cache.addAll(SHELL_ASSETS)).then(() => self.skipWaiting()));

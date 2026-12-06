@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NGIS Offline Page — Design Preview (Dev Only)</title>
+  <style>
+    body {
+      font-family: 'Satoshi', 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: #F4F7F5;
+      margin: 0;
+      padding: 24px;
+      color: #29352E;
+    }
+    .preview-head { max-width: 1100px; margin: 0 auto 16px; }
+    .preview-head h1 { font-size: 20px; font-weight: 500; margin: 0 0 4px; }
+    .preview-head p { font-size: 13px; color: #5E6E64; margin: 0; }
+    .state-bar {
+      max-width: 1100px;
+      margin: 0 auto 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .state-bar button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid #CBE0D3;
+      background: #FFFFFF;
+      color: #176B45;
+      cursor: pointer;
+      transition: border-color 120ms, background 120ms;
+    }
+    .state-bar button:hover { border-color: #176B45; }
+    .state-bar button.is-active { background: #176B45; color: #FFFFFF; border-color: #176B45; }
+    .state-bar .hint { font-size: 12px; color: #7A8A80; margin-left: 4px; }
+    .frame-wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #DCE7E0;
+      background: #FFFFFF;
+    }
+    .frame-wrap iframe {
+      display: block;
+      width: 100%;
+      height: 620px;
+      border: 0;
+      background: #FFFFFF;
+    }
+    .width-controls { max-width: 1100px; margin: 0 auto 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .width-controls button {
+      font-family: inherit; font-size: 12px; padding: 7px 12px;
+      border-radius: 8px; border: 1px solid #DCE7E0; background: #FFF; cursor: pointer; color: #29352E;
+    }
+    .width-controls button.is-active { border-color: #176B45; color: #176B45; font-weight: 500; }
+  </style>
+</head>
+<body>
+  <div class="preview-head">
+    <h1>Global Offline Page — Design Preview</h1>
+    <p>Development-only harness. Simulated results are injected via the <code>?ngis-sim=</code> query parameter and are never active in the real offline page. Click the buttons inside the frame to exercise Retrying / Checking states.</p>
+  </div>
+
+  <div class="state-bar" id="stateBar">
+    <button data-sim="offline" class="is-active">Default offline (server down)</button>
+    <button data-sim="online">Server reachable (restored flow)</button>
+    <span class="hint">Retrying / Checking / Still-unavailable states: click Try Again or Check Connection inside the frame.</span>
+  </div>
+
+  <div class="width-controls" id="widthControls">
+    <button data-w="100%">Full</button>
+    <button data-w="1024px">1024 (tablet-landscape)</button>
+    <button data-w="768px">768 (tablet)</button>
+    <button data-w="390px">390 (mobile)</button>
+    <button data-w="320px">320 (compact)</button>
+  </div>
+
+  <div class="frame-wrap">
+    <iframe id="previewFrame" title="Offline page preview" src="../pages/shared/offline.html?ngis-sim=offline"></iframe>
+  </div>
+
+  <script>
+    var frame = document.getElementById("previewFrame");
+    var stateBtns = document.querySelectorAll("#stateBar button");
+    var widthBtns = document.querySelectorAll("#widthControls button");
+    var wrap = document.querySelector(".frame-wrap");
+    var activeSim = "offline";
+
+    stateBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        stateBtns.forEach(function (b) { b.classList.remove("is-active"); });
+        btn.classList.add("is-active");
+        activeSim = btn.getAttribute("data-sim");
+        frame.src = "../pages/shared/offline.html?ngis-sim=" + activeSim + "&t=" + Date.now();
+      });
+    });
+
+    widthBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        widthBtns.forEach(function (b) { b.classList.remove("is-active"); });
+        btn.classList.add("is-active");
+        wrap.style.maxWidth = btn.getAttribute("data-w");
+      });
+    });
+    widthBtns[0].classList.add("is-active");
+  </script>
+</body>
+</html>

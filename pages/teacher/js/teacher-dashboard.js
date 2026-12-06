@@ -467,18 +467,6 @@
     setText('#twHeroDate', new Date().toLocaleDateString(undefined, {
       weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
     }));
-    updateHeroSub();
-  }
-
-  function updateHeroSub() {
-    var teacher = STATE.teacher || {};
-    var bits = [];
-    if (teacher.department) bits.push(teacher.department);
-    if (STATE.classes !== null) {
-      var n = STATE.classes.length;
-      bits.push(n + (n === 1 ? ' class assigned' : ' classes assigned'));
-    }
-    setText('#twHeroSub', bits.join(' · ') || 'Your teaching workspace');
   }
 
   /* ── Loaders ───────────────────────────────────────────────── */
@@ -500,7 +488,7 @@
     var box = $('#twStats');
     return api('/api/teacher/classes').then(function (res) {
       STATE.classes = payload(res) || [];
-      renderStats(); renderPending(); updateHeroSub();
+      renderStats(); renderPending();
     }, function () {
       STATE.classes = [];
       if (box && STATE.exams !== null) errorState(box, 'stats');

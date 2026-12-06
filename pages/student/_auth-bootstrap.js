@@ -26,7 +26,9 @@
 
       const gradeEl = document.querySelector(".ov-profile-grade");
       if (gradeEl && student) {
-        gradeEl.innerHTML = `${student.grade || ""} &nbsp;·&nbsp; ${student.student_number || ""}`;
+        gradeEl.setAttribute('data-ngis-student-classes', 'self');
+        if (!gradeEl.querySelector('.ngis-main-class-label')) gradeEl.textContent = 'Main class not assigned';
+        if (window.NGISStudentClasses) NGISStudentClasses.refresh();
       }
 
       // Update email/phone if present

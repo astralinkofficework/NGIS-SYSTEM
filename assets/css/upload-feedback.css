@@ -1,0 +1,64 @@
+/* Compact feedback only. Shared modal-system owns focus and background locks. */
+/* Overlay anchor guard (root cause fix 2026-12): the global
+   [aria-busy="true"] submission guard in ui-states.css forces
+   `position: relative / pointer-events: none !important` on ANY element
+   reporting busy state — including this dialog root while an upload is in
+   flight. That collapsed the fixed full-screen overlay back into document
+   flow (dialog drifted off-viewport, "not responsive"). This root is a
+   modal overlay, never a submitting button, so re-assert overlay semantics
+   at higher specificity (0,2,0 beats the guard's 0,1,0 regardless of
+   stylesheet order). Never remove this guard. */
+.ngis-upload-feedback[role="dialog"] {
+  position: fixed !important;
+  pointer-events: auto !important;
+}
+.ngis-upload-feedback {
+  position: fixed; inset: var(--ngis-overlay-top, 0px) 0 auto;
+  height: var(--ngis-overlay-height, 100dvh); z-index: 31000; display: grid; place-items: center;
+  padding: 16px; box-sizing: border-box; background: rgba(20, 35, 27, .32);
+  backdrop-filter: blur(4px); overscroll-behavior: contain;
+  animation: ngis-upload-enter 200ms ease both;
+}
+.ngis-upload-feedback .ngis-upload-card {
+  width: min(400px, 100%); max-height: calc(var(--ngis-overlay-height, 100dvh) - 32px);
+  min-width: 0; max-width: 100%;
+  overflow-y: auto; box-sizing: border-box; padding: 28px 24px;
+  background: #FFFFFF; border-radius: 16px; color: #29352E; text-align: center;
+  font-family: var(--font-primary, sans-serif);
+}
+.ngis-upload-content {
+  display: flex; flex-direction: column; align-items: center;
+  width: 100%; min-width: 0; box-sizing: border-box; text-align: center;
+  animation: ngis-upload-enter 200ms ease both;
+}
+/* Own text alignment directly; page heading/paragraph styles must not win
+   through the cascade merely because the card inherited its alignment. */
+.ngis-upload-feedback[role="dialog"] .ngis-upload-card :is(h2, p) {
+  width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box;
+  text-align: center !important; white-space: normal; overflow-wrap: anywhere;
+}
+.ngis-upload-icon { display: inline-flex; align-items: center; justify-content: center; width: 76px; height: 76px; color: #176B45; background: transparent; }
+.ngis-upload-icon [data-ngis-icon], .ngis-upload-icon svg { width: 56px; height: 56px; }
+.ngis-upload-feedback[data-state="uploading"] .ngis-upload-icon { animation: ngis-upload-lift 1.2s ease-in-out infinite; }
+.ngis-upload-feedback[data-state="error"] .ngis-upload-icon { color: #C62828; }
+.ngis-upload-feedback[data-state="success"] .ngis-upload-icon { animation: ngis-upload-enter 300ms ease both; }
+.ngis-upload-feedback[data-state="error"] .ngis-upload-icon { animation: ngis-upload-enter 200ms ease both; }
+.ngis-upload-feedback h2 { margin: 12px 0 8px; font-size: 20px; line-height: 1.3; font-weight: 500; }
+.ngis-upload-feedback p { font-size: 14px; line-height: 1.5; font-weight: 400; overflow-wrap: anywhere; margin: 0; }
+.ngis-upload-detail { color: #64746A; }
+.ngis-upload-progress { width: 100%; flex-shrink: 0; height: 5px; border-radius: 8px; background: #E1E9E3; overflow: hidden; margin-top: 20px; }
+.ngis-upload-progress[hidden] { display: none; }
+.ngis-upload-progress > span { display: block; height: 100%; background: #176B45; transition: width 150ms ease; }
+.ngis-upload-progress.is-indeterminate > span { width: 35%; animation: ngis-upload-progress 1.2s ease-in-out infinite; }
+.ngis-upload-feedback .ngis-upload-error:not(:empty) { margin-top: 16px; }
+.ngis-upload-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; min-width: 0; }
+.ngis-upload-actions:not(:empty) { margin-top: 20px; }
+.ngis-upload-actions button { min-height: 44px; max-width: 100%; padding: 10px 16px; border: 1px solid #E1E9E3; border-radius: 8px; background: #FFFFFF; color: #29352E; font: inherit; font-size: 14px; font-weight: 500; text-align: center; cursor: pointer; }
+.ngis-upload-actions button:focus-visible { outline: 2px solid #176B45; outline-offset: 2px; }
+.ngis-upload-actions button:active { transform: scale(.98); }
+@keyframes ngis-upload-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes ngis-upload-lift { 50% { transform: translateY(-4px); } }
+@keyframes ngis-upload-progress { from { transform: translateX(-100%); } to { transform: translateX(390%); } }
+@media (prefers-reduced-motion: reduce) {
+  .ngis-upload-feedback, .ngis-upload-feedback *, .ngis-upload-feedback[data-state="uploading"] .ngis-upload-icon { animation: none; transition: none; }
+}

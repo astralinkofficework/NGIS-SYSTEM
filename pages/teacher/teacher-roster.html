@@ -430,7 +430,7 @@ try {
 
        ═══════════════════════════════════════════════════════════════════ -->
 
-  <div class="tp-workspace page max-w-[1600px] mx-auto flex flex-col">
+  <div class="tp-workspace page flex flex-col">
 
     <!-- Top Command Bar: Unified Header & Actions -->
     <div class="tp-page-header no-print">
@@ -439,7 +439,7 @@ try {
           <span class="tp-title-icon" data-ngis-icon="users" data-icon-size="24" aria-hidden="true"></span>
           <h1 class="tp-page-title">Student Roster</h1>
         </div>
-        <p class="tp-page-subtitle">Academic Year 2024–2025</p>
+        <p class="tp-page-subtitle" id="rosterAcademicYearContext" data-ngis-header-context>Academic year loading...</p>
       </div>
 
       <!-- Quick Action Controls -->
@@ -463,7 +463,7 @@ try {
         <span class="tp-kpi-label">Total Cohort Roster</span>
         <div class="tp-kpi-mid">
           <div class="tp-kpi-num-wrap">
-            <span class="tp-kpi-value" id="kpiTotalStudents">27</span>
+            <span class="tp-kpi-value" id="kpiTotalStudents">—</span>
             <span class="tp-kpi-unit">Students</span>
           </div>
           <span class="tp-kpi-icon" data-ngis-icon="users" data-icon-size="24" aria-hidden="true"></span>
@@ -475,7 +475,7 @@ try {
         <span class="tp-kpi-label">Cohort Cumulative GPA</span>
         <div class="tp-kpi-mid">
           <div class="tp-kpi-num-wrap">
-            <span class="tp-kpi-value" id="kpiAvgGpa">3.72</span>
+            <span class="tp-kpi-value" id="kpiAvgGpa">—</span>
             <span class="tp-kpi-unit">/ 4.00</span>
           </div>
           <span class="tp-kpi-icon" data-ngis-icon="grades" data-icon-size="24" aria-hidden="true"></span>
@@ -487,7 +487,7 @@ try {
         <span class="tp-kpi-label">Student Status</span>
         <div class="tp-kpi-mid">
           <div class="tp-kpi-num-wrap">
-            <span class="tp-kpi-value" id="kpiActiveStudents">27</span>
+            <span class="tp-kpi-value" id="kpiActiveStudents">—</span>
             <span class="tp-kpi-unit">Active</span>
           </div>
           <span class="tp-kpi-icon" data-ngis-icon="checkCircle" data-icon-size="24" aria-hidden="true"></span>
@@ -506,7 +506,7 @@ try {
 
         <!-- Search Input -->
 
-        <div class="flex-1 max-w-lg ngis-search"><span class="material-symbols-outlined ngis-search-icon" aria-hidden="true">search</span><input id="rosterSearchInput" class="w-full ngis-search-input" placeholder="Search by student name or email..." type="text"></div>
+        <div class="flex-1 max-w-lg ngis-search"><span class="material-symbols-outlined ngis-search-icon" aria-hidden="true">search</span><input id="rosterSearchInput" class="w-full ngis-search-input" placeholder="Search by student name..." type="text"></div>
 
 
 
@@ -520,15 +520,7 @@ try {
 
             <select id="rosterClassFilter" class="appearance-none bg-surface-container-low pl-3.5 pr-8 py-2 rounded-lg font-label-md text-label-md text-on-surface border border-transparent cursor-pointer focus:outline-none focus:border-secondary">
 
-              <option value="10A" selected>Class: Grade 10-A</option>
-
-              <option value="10B">Class: Grade 10-B</option>
-
-              <option value="11A">Class: Grade 11-A</option>
-
-              <option value="11B">Class: Grade 11-B</option>
-
-              <option value="ALL">Class: All Cohorts</option>
+              <option value="ALL" selected>Class: All assigned classes</option>
 
             </select>
 
@@ -603,7 +595,7 @@ try {
 
           <span class="w-2 h-2 rounded-full bg-secondary"></span>
 
-          <span>Showing <strong class="text-on-surface font-medium" id="feedbackCount">27 students</strong> in <span class="bg-surface-container-low px-2 py-0.5 rounded text-primary font-medium" id="feedbackCohortLabel">Grade 10-A</span></span>
+          <span>Showing <strong class="text-on-surface font-medium" id="feedbackCount">Loading students...</strong> in <span class="bg-surface-container-low px-2 py-0.5 rounded text-primary font-medium" id="feedbackCohortLabel">All assigned classes</span></span>
 
         </div>
 
@@ -621,7 +613,8 @@ try {
 
       <!-- Modern Student Roster Table -->
 
-      <div class="w-full table-responsive tp-table-scroll">
+      <div id="rosterTableState" class="ngis-table-state" hidden></div>
+      <div id="rosterTableScroll" class="w-full table-responsive tp-table-scroll ngis-table-region">
 
         <table class="tp-table w-full text-left min-w-[840px]">
 
@@ -805,6 +798,12 @@ try {
   const ITEMS_PER_PAGE = 8; // Matching the user's 8 items per page specification
 
   let allStudents = [];
+  let rosterLoadState = "loading";
+  let rosterLoadMessage = "Loading students...";
+  let rosterLoading = false;
+  let rosterAcademicYear = '';
+  let rosterDisposed = false;
+  document.addEventListener('ngis:page-destroy', () => { rosterDisposed = true; });
 
   let filteredStudents = [];
 
@@ -905,62 +904,79 @@ try {
 
 
   async function fetchStudentsData() {
-
-    try {
-
-      const token = (window.getToken && window.getToken()) || localStorage.getItem('ngis_token');
-      const params = new URLSearchParams(window.location.search);
-      const classIdParam = params.get('classId') || params.get('class');
-      const fetchUrl = classIdParam ? `/api/teacher/classes/${encodeURIComponent(classIdParam)}/students` : '/api/students';
-
-      const res = await fetch(fetchUrl, {
-
-        headers: token ? { 'Authorization': `Bearer ${token}` } : {}
-
-      });
-
-      if (res.status === 403) {
-        const tableCard = document.querySelector('[data-purpose="roster-table"]') || document.querySelector('table');
-        if (tableCard) {
-          tableCard.innerHTML = `
-            <div class="p-12 text-center bg-rose-50 border border-rose-200 rounded-2xl my-6">
-              <span class="material-symbols-outlined text-4xl mb-2 text-rose-500">lock</span>
-              <h3 class="text-base font-medium text-rose-800">403 Forbidden — Access Restricted</h3>
-              <p class="text-xs text-rose-600 mt-1 max-w-md mx-auto">You are not assigned to teach this class section. Teachers can only view academic records and rosters for the classes they are assigned to teach.</p>
-              <a href="teacher.html" class="inline-flex items-center gap-1.5 mt-4 px-4 py-2 bg-white border border-rose-200 text-rose-700 text-xs font-medium rounded-lg transition">
-                <span class="material-symbols-outlined text-sm">arrow_back</span>
-                <span>Return to My Classes</span>
-              </a>
-            </div>
-          `;
-        }
-        return [];
-      }
-
-      if (res.ok) {
-
-        const json = await res.json();
-
-        if (json.data && Array.isArray(json.data)) {
-
-          return json.data;
-
-        }
-
-      }
-
-    } catch(err) {
-
-      console.warn('Student roster could not be loaded:', err);
-      if (window.toast) window.toast('Student roster unavailable. Refresh to retry.', 'error');
-
+    const token = (window.NGISAuth && window.NGISAuth.getToken && window.NGISAuth.getToken()) ||
+      (window.getToken && window.getToken()) || localStorage.getItem('ngis_token');
+    const params = new URLSearchParams(window.location.search);
+    const classId = params.get('classId') || params.get('class');
+    const url = classId ? `/api/teacher/classes/${encodeURIComponent(classId)}/students` : '/api/students';
+    const res = await fetch(url, {cache: 'no-store', headers: token ? {'Authorization': `Bearer ${token}`} : {}});
+    if (!res.ok) {
+      const error = new Error('Student roster could not be loaded.');
+      error.status = res.status;
+      throw error;
     }
-
-
-
-    // Never invent student or placement records after a failed request.
-    return [];
+    const json = await res.json();
+    if (json.success === false || json.error || !Array.isArray(json.data) || json.data.some(s => !s.id)) {
+      throw new Error('Student roster response could not be confirmed.');
+    }
+    rosterAcademicYear = typeof json.meta?.academicYear?.label === 'string' ? json.meta.academicYear.label : '';
+    return json.data;
   }
+
+  function syncClassOptions() {
+    const select = document.getElementById('rosterClassFilter');
+    if (!select) return;
+    const previous = select.value;
+    const choices = new Map();
+    allStudents.forEach(student => {
+      (student.classAssignments || []).forEach(a => {
+        if (a.classId) choices.set(a.classId, a.label || a.className || 'Assigned class');
+      });
+      if (student.contextClass && student.contextClass.classId) {
+        choices.set(student.contextClass.classId, student.contextClass.label || 'Selected class');
+      }
+    });
+    select.replaceChildren();
+    const option = (value, label) => {
+      const el = document.createElement('option'); el.value = value; el.textContent = label; select.appendChild(el);
+    };
+    option('ALL', 'Class: All assigned classes');
+    [...choices].sort((a,b) => a[1].localeCompare(b[1])).forEach(([id,label]) => option(id,label));
+    select.value = choices.has(previous) ? previous : 'ALL';
+  }
+
+  async function loadRoster() {
+    if (rosterLoading) return;
+    rosterLoading = true;
+    rosterLoadState = 'loading'; rosterLoadMessage = 'Loading students...';
+    updateKpiCards(); renderTable();
+    try {
+      const raw = await fetchStudentsData();
+      if (rosterDisposed) return;
+      allStudents = raw.map(s => ({...s,
+        name: s.name || `${s.first_name || ''} ${s.last_name || ''}`.trim() || 'Enrolled Student',
+        email: s.email || '', gpa: s.gpa == null || s.gpa === '' ? null : Number(s.gpa),
+        status: s.status || 'active', parentName: s.parentName || s.parent_name || '', advisor: s.advisor || ''
+      }));
+      rosterLoadState = 'ready';
+      syncClassOptions();
+      const restoredPage = restoreRosterState();
+      applyFilters();
+      if (restoredPage > 1) window.changePage(restoredPage);
+    } catch (error) {
+      if (rosterDisposed) return;
+      rosterLoadState = 'error';
+      rosterLoadMessage = error.status === 401 ? 'Your session has expired. Sign in again to load students.' :
+        error.status === 409 ? 'The active academic year is unavailable. Ask an administrator to activate one academic year, then retry loading.' :
+        error.status === 403 ? 'This roster is outside your assigned classes. Return to My Classes or contact an administrator.' :
+        error.status === 404 ? 'This class is unavailable. Return to My Classes to choose an assigned class.' :
+        'Students could not be loaded. Check your connection, then retry loading the roster.';
+      updateKpiCards(); renderTable();
+      const pagination = document.getElementById('rosterPagination');
+      if (pagination) pagination.hidden = true;
+    } finally { rosterLoading = false; }
+  }
+  window.retryRosterLoad = loadRoster;
 
   function rosterContext(student) {
     var params = new URLSearchParams(window.location.search);
@@ -969,6 +985,7 @@ try {
     var filter = document.getElementById('rosterClassFilter');
     var selected = filter && filter.value;
     if (!selected || selected === 'ALL') return '';
+    if ((student.classAssignments || []).some(a => a.classId === selected)) return selected;
     var candidates = (student.classAssignments || []).filter(function (a) {
       return String(a.className || '').replace(/^Grade\s*/i, '').replace(/[^0-9A-Za-z]/g, '').toUpperCase() === selected.replace(/[^0-9A-Za-z]/g, '').toUpperCase();
     });
@@ -1025,7 +1042,8 @@ try {
 
     const active = filteredStudents.filter(s => s.status === 'active').length;
 
-    const avgGpa = total > 0 ? (filteredStudents.reduce((sum, s) => sum + (parseFloat(s.gpa) || 3.5), 0) / total).toFixed(2) : '0.00';
+    const knownGrades = filteredStudents.map(s => s.gpa).filter(g => g !== null && g !== '' && Number.isFinite(Number(g))).map(Number);
+    const avgGpa = knownGrades.length ? (knownGrades.reduce((sum, g) => sum + g, 0) / knownGrades.length).toFixed(2) : '—';
 
 
 
@@ -1036,16 +1054,20 @@ try {
     const kpiAct = document.getElementById('kpiActiveStudents');
 
     const feedbackCount = document.getElementById('feedbackCount');
+    const yearContext = document.getElementById('rosterAcademicYearContext');
+    if (yearContext) yearContext.textContent = rosterLoadState === 'ready' && rosterAcademicYear
+      ? 'Academic year ' + rosterAcademicYear
+      : rosterLoadState === 'loading' ? 'Academic year loading...' : 'Academic year unavailable';
 
 
 
-    if (kpiTotal) kpiTotal.textContent = total;
+    if (kpiTotal) kpiTotal.textContent = rosterLoadState === 'ready' ? total : '—';
 
-    if (kpiGpa) kpiGpa.textContent = avgGpa;
+    if (kpiGpa) kpiGpa.textContent = rosterLoadState === 'ready' ? avgGpa : '—';
 
-    if (kpiAct) kpiAct.textContent = active;
+    if (kpiAct) kpiAct.textContent = rosterLoadState === 'ready' ? active : '—';
 
-    if (feedbackCount) feedbackCount.textContent = `${total} students`;
+    if (feedbackCount) feedbackCount.textContent = rosterLoadState === 'ready' ? `${total} students` : rosterLoadState === 'loading' ? 'Loading students...' : 'Roster unavailable';
 
   }
 
@@ -1090,6 +1112,9 @@ try {
     const search = (document.getElementById('rosterSearchInput').value || '').trim().toLowerCase();
 
     const classVal = document.getElementById('rosterClassFilter').value;
+    const classOption = Array.from(document.getElementById('rosterClassFilter').options).find(o => o.value === classVal);
+    const cohortLabel = document.getElementById('feedbackCohortLabel');
+    if (cohortLabel && classOption) cohortLabel.textContent = classOption.textContent.replace(/^Class:\s*/, '');
 
     const statusVal = document.getElementById('rosterStatusFilter').value;
 
@@ -1106,7 +1131,7 @@ try {
 
       const email = formatEmail(s).toLowerCase();
 
-      const matchesSearch = !search || name.includes(search) || email.includes(search);
+      const matchesSearch = !search || name.includes(search);
 
 
 
@@ -1115,7 +1140,8 @@ try {
 
       const targetClass = classVal.replace(/[^0-9A-Za-z]/g, '').toUpperCase();
 
-      const matchesClass = (classVal === 'ALL') || (s.classAssignments || []).some(a => String(a.className || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase().replace(/^GRADE/, '') === targetClass.replace(/^GRADE/, ''));
+      const matchesClass = classVal === 'ALL' || (s.contextClass && s.contextClass.classId === classVal) ||
+        (s.classAssignments || []).some(a => a.classId === classVal || String(a.className || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase().replace(/^GRADE/, '') === targetClass.replace(/^GRADE/, ''));
 
 
 
@@ -1168,6 +1194,21 @@ try {
     const tbody = document.getElementById('rosterTableBody');
 
     if (!tbody) return;
+    const statePanel = document.getElementById('rosterTableState');
+    const tableRegion = document.getElementById('rosterTableScroll');
+
+    if (rosterLoadState !== 'ready') {
+      if (tableRegion) tableRegion.hidden = true;
+      tbody.innerHTML = '';
+      if (!statePanel) return;
+      statePanel.hidden = false;
+      statePanel.setAttribute('role', rosterLoadState === 'error' ? 'alert' : 'status');
+      statePanel.innerHTML = `
+        <p>${rosterLoadMessage}</p>
+        ${rosterLoadState === 'error' ? '<button type="button" class="btn btn-secondary" onclick="retryRosterLoad()">Retry Loading</button> <a href="teacher.html">Return to My Classes</a>' : ''}
+      `;
+      return;
+    }
 
 
 
@@ -1180,27 +1221,18 @@ try {
 
 
     if (pageItems.length === 0) {
-
-      tbody.innerHTML = `
-
-        <tr>
-
-          <td colspan="9" class="py-12 text-center text-on-surface-variant">
-
-            <div class="flex flex-col items-center justify-center gap-2">
-
+      if (tableRegion) tableRegion.hidden = true;
+      tbody.innerHTML = '';
+      if (!statePanel) return;
+      statePanel.hidden = false;
+      statePanel.setAttribute('role','status');
+      statePanel.innerHTML = `
               <span class="material-symbols-outlined text-4xl text-outline opacity-40">person_search</span>
 
-              <p class="font-medium text-sm">No students match your active filters</p>
+              <p class="font-medium text-sm">${allStudents.length ? 'No students match your active filters' : 'No students are assigned to your current academic scope'}</p>
+              ${allStudents.length ? '' : '<p class="text-sm">' + (rosterAcademicYear ? 'Academic year: ' + NGISStudentClasses.escape(rosterAcademicYear) + '. ' : '') + 'Ask an administrator to check your class assignments and the active academic year.</p>'}
 
-              <button type="button" onclick="resetRosterFilters()" class="text-xs text-secondary mt-1 font-medium">Reset Filters</button>
-
-            </div>
-
-          </td>
-
-        </tr>
-
+              ${allStudents.length ? '<button type="button" onclick="resetRosterFilters()" class="btn btn-secondary">Reset Filters</button>' : '<a href="teacher.html">Return to My Classes</a>'}
       `;
 
       return;
@@ -1209,6 +1241,8 @@ try {
 
 
 
+    if (statePanel) statePanel.hidden = true;
+    if (tableRegion) tableRegion.hidden = false;
     tbody.innerHTML = pageItems.map((s, index) => {
 
       const meta = STUDENT_META[s.id] || {
@@ -1227,7 +1261,7 @@ try {
 
       const isChecked = selectedStudentIds.has(s.id);
 
-      const gpaVal = parseFloat(s.gpa) || 3.50;
+      const gpaVal = s.gpa == null ? null : Number(s.gpa);
 
       const cohortDisplay = rosterClassHtml(s);
 
@@ -1295,7 +1329,7 @@ try {
 
           <td class="py-3.5 px-space-md font-headline-sm text-headline-sm font-medium text-primary">
 
-            ${gpaVal.toFixed(2)}
+            ${gpaVal !== null && Number.isFinite(gpaVal) ? gpaVal.toFixed(2) : '—'}
 
           </td>
 
@@ -1328,6 +1362,7 @@ try {
     // Canonical Teacher Portal pagination: reuse NGIS_PAGINATION (AGENTS.md
     // Pagination Design Standard). Hand-rolled bars are forbidden.
     const pagContainer = document.getElementById('rosterPagination');
+    if (pagContainer) pagContainer.hidden = rosterLoadState !== 'ready';
 
     if (pagContainer && window.NGIS_PAGINATION && typeof window.NGIS_PAGINATION.create === 'function') {
 
@@ -1454,7 +1489,7 @@ try {
 
     document.getElementById('rosterSearchInput').value = '';
 
-    document.getElementById('rosterClassFilter').value = '10A';
+    document.getElementById('rosterClassFilter').value = 'ALL';
 
     document.getElementById('rosterStatusFilter').value = 'ALL';
 
@@ -1469,6 +1504,7 @@ try {
   // CSV Export Utility
 
   window.exportRosterCSV = function() {
+    if (rosterLoadState !== 'ready') return;
 
     const exportList = selectedStudentIds.size > 0
 
@@ -1486,7 +1522,7 @@ try {
 
       formatEmail(s),
 
-      s.gpa || 3.50,
+      s.gpa == null || !Number.isFinite(Number(s.gpa)) ? '' : s.gpa,
 
       s.status || 'active'
 
@@ -1502,7 +1538,10 @@ try {
 
     link.setAttribute('href', encodedUri);
 
-    link.setAttribute('download', `ngis_roster_${document.getElementById('rosterClassFilter').value || 'class'}_${new Date().toISOString().slice(0, 10)}.csv`);
+    const classControl = document.getElementById('rosterClassFilter');
+    const choice = Array.from(classControl.options).find(o => o.value === classControl.value);
+    const classLabel = (choice && choice.textContent || 'assigned_classes').replace(/[^\p{L}\p{N}]+/gu, '_');
+    link.setAttribute('download', `ngis_roster_${classLabel}_${new Date().toISOString().slice(0, 10)}.csv`);
 
     document.body.appendChild(link);
 
@@ -1750,31 +1789,6 @@ try {
 
   document.addEventListener('DOMContentLoaded', async () => {
 
-    const raw = await fetchStudentsData();
-
-    allStudents = raw.map(s => ({
-      ...s,
-
-      id: s.id || `SID-${Date.now().toString(36)}${Math.floor(Math.random()*1e4)}`,
-
-      name: s.name || `${s.first_name || ''} ${s.last_name || ''}`.trim() || 'Enrolled Student',
-
-      class: s.class || '',
-
-      email: s.email || '',
-
-      gpa: parseFloat(s.gpa || 3.50),
-
-      status: s.status || 'active',
-
-      parentName: s.parentName || s.parent_name || 'Primary Guardian',
-
-      advisor: s.advisor || 'Dr. Sarah Jenkins'
-
-    }));
-
-
-
     // Attach filter listeners
 
     const searchInp = document.getElementById('rosterSearchInput');
@@ -1807,13 +1821,7 @@ try {
 
 
 
-    // Restore the previous list state (search / filters / sort / page) so a
-    // round-trip into a student profile never resets the roster.
-    const restoredPage = restoreRosterState();
-
-    applyFilters();
-
-    if (restoredPage > 1) window.changePage(restoredPage);
+    await loadRoster();
 
   });
 

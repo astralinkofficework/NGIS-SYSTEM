@@ -1,0 +1,2541 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>NGIS — Upload Design Preview</title>
+<style>
+/* ============================================================
+   NGIS ERP — Global Action Buttons, Row Actions & SVG Icon System
+   Single source of truth for every action control in the product.
+
+   Actions  : .action-group > .action-icon-btn  (icon-only, compact)
+   Labelled : .action-btn-pill                   (icon + text)
+   Menus    : .action-dropdown > .action-dropdown-menu > .action-dropdown-item
+
+   Palette (official NGIS)
+   - Forest Green : #176B45   primary actions
+   - Pure White   : #FFFFFF
+   - Warm Orange  : #F28C28   attention actions
+   - Soft Mint    : #E8F3ED   selected / subtle surfaces
+   - Off White    : #F7F9F7   hover surface
+   - Dark Charcoal: #29352E   default icon colour
+   - Danger       : #BA1A1A / #FDF2F2
+
+   Interaction rules: no colour circles, no lifting, no scaling,
+   no bouncing — neutral surfaces and a visible keyboard focus ring.
+   ============================================================ */
+
+:root {
+  --ngis-action-fg:             #29352E;
+  --ngis-action-fg-muted:       #64746A;
+  --ngis-action-primary:        #176B45;
+  --ngis-action-primary-strong: #125638;
+  --ngis-action-accent:         #F28C28;
+  --ngis-action-danger:         #BA1A1A;
+  --ngis-action-surface:        #FFFFFF;
+  --ngis-action-hover:          #F7F9F7;
+  --ngis-action-selected:       #E8F3ED;
+  --ngis-action-border:         #E1E9E3;
+  --ngis-action-accent-soft:    #FFF4EB;
+  --ngis-action-danger-soft:    #FDF2F2;
+  --ngis-action-focus:          rgba(23, 107, 69, 0.35);
+}
+
+[data-theme="dark"],
+html[data-theme="dark"] {
+  --ngis-action-fg:          #E8F3ED;
+  --ngis-action-fg-muted:    #8FA095;
+  --ngis-action-surface:     #18231D;
+  --ngis-action-hover:       rgba(255, 255, 255, 0.07);
+  --ngis-action-selected:    #1F2E26;
+  --ngis-action-border:      rgba(225, 233, 227, 0.15);
+  --ngis-action-accent-soft: #2E2218;
+  --ngis-action-danger-soft: rgba(186, 26, 26, 0.16);
+}
+
+/* ── 1. Action Group Container ───────────────────────────────── */
+.action-group {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+td.table-actions,
+td .action-group,
+th.table-actions {
+  text-align: right;
+}
+
+/* ── 2. Compact Icon Button (icon-only row actions) ──────────── */
+.action-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ngis-action-fg);
+  cursor: pointer;
+  flex-shrink: 0;
+  line-height: 0;
+  box-shadow: none;
+  transform: none;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  -webkit-appearance: none;
+  appearance: none;
+  user-select: none;
+  text-decoration: none;
+}
+
+.action-icon-btn:focus-visible {
+  outline: 2px solid var(--ngis-action-primary);
+  outline-offset: 1px;
+  background: var(--ngis-action-hover);
+}
+
+.action-icon-btn:disabled,
+.action-icon-btn[disabled],
+.action-icon-btn[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ── 3. Icon Colour Variants (meaning based, not decorative) ─── */
+.action-icon-btn.primary,
+.action-icon-btn.is-primary {
+  color: var(--ngis-action-primary);
+}
+
+.action-icon-btn.accent,
+.action-icon-btn.is-accent {
+  color: var(--ngis-action-accent);
+}
+
+/* Destructive actions stay clearly distinguishable */
+.action-icon-btn.danger,
+.action-icon-btn.is-danger {
+  color: var(--ngis-action-danger);
+}
+
+/* Secondary actions collapse into the More menu on small screens */
+@media (max-width: 767px) {
+  .action-icon-btn.collapse-mobile {
+    display: none;
+  }
+}
+
+/* ── 4. SVG Icon Normalisation (24×24 thin outlined stroke SVGs) ── */
+.action-icon-btn svg,
+.action-btn-pill svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  display: block;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.action-dropdown-item svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  display: block;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+/* Icon placeholder before hydration (avoids layout jump) */
+[data-ngis-icon]:empty {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+}
+
+.ngis-icon-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  font-size: inherit;
+  vertical-align: middle;
+}
+
+.ngis-icon-inline svg {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* Safety: mask unhydrated font ligatures so raw code identifiers never appear to users */
+span.material-symbols-outlined:not([data-ngis-converted]):empty,
+span.material-symbols:not([data-ngis-converted]):empty {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+}
+
+/* Normalised icon-font glyphs (Material/Phosphor -> Bootstrap SVG).
+   Sized in em so they inherit the host's original font-size utility,
+   keeping prior visual scale while switching to the official glyph. */
+.ngis-icon-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  vertical-align: middle;
+}
+.ngis-icon-inline svg {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  display: block;
+}
+
+/* ── 4b. Global icon standards (24×24 thin outlined SVG system) ──
+   Sizes follow the NGIS icon scale; colors come from the palette
+   tokens above. Icons inherit text color unless a semantic role
+   class is applied — no random per-icon colors. */
+svg.bi,
+svg.ngis-svg-icon {
+  display: inline-block;
+  vertical-align: -0.125em;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Size scale */
+.ngis-icon-sm svg.bi, svg.bi.ngis-icon-sm       { width: 14px; height: 14px; }
+.ngis-icon-md svg.bi, svg.bi.ngis-icon-md       { width: 16px; height: 16px; }
+.ngis-icon-lg svg.bi, svg.bi.ngis-icon-lg       { width: 20px; height: 20px; }
+.ngis-icon-xl svg.bi, svg.bi.ngis-icon-xl       { width: 24px; height: 24px; }
+.ngis-icon-empty svg.bi, svg.bi.ngis-icon-empty { width: 36px; height: 36px; }
+
+/* Semantic color roles */
+.ngis-icon-primary svg.bi, svg.bi.ngis-icon-primary { color: var(--ngis-action-primary); }
+.ngis-icon-muted svg.bi,   svg.bi.ngis-icon-muted   { color: var(--ngis-action-fg-muted); }
+.ngis-icon-danger svg.bi,  svg.bi.ngis-icon-danger  { color: var(--ngis-action-danger); }
+.ngis-icon-warning svg.bi, svg.bi.ngis-icon-warning { color: var(--ngis-action-accent); }
+
+/* Icon-only buttons: guaranteed accessible target + visible focus */
+.action-icon-btn:focus-visible,
+.action-btn-pill:focus-visible,
+.action-dropdown-toggle:focus-visible {
+  outline: 2px solid var(--ngis-action-primary);
+  outline-offset: 2px;
+}
+.action-icon-btn:disabled,
+.action-btn-pill:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Decorative icon slots are never announced twice */
+span[data-ngis-icon] { display: inline-flex; line-height: 0; }
+
+/* ── 4c. Context sizes — navigation, top bar, buttons & feature cards ──
+   Section headings: 16px | Sidebar nav: 20px | Table actions: 16–18px |
+   Buttons: 18–20px | Topbar: 22px | Mobile bottom nav: 24px | Feature cards: 24–28px */
+.nav-group-icon svg,
+.nav-icon.nav-group-icon svg,
+.nav-group-label svg:first-child {
+  width: 16px;
+  height: 16px;
+}
+.nav-icon:not(.nav-group-icon) svg,
+.nav-link-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.ngl-nestedchevron svg,
+.ngl-subchevron svg,
+.ngl-subchevron-static svg {
+  width: 14px;
+  height: 14px;
+}
+.htb-ctrl-btn svg,
+.htb-hamburger svg,
+.ngis-nav-btn svg,
+.topbar svg.ngis-svg-icon,
+header.topbar [data-ngis-icon] svg {
+  width: 22px;
+  height: 22px;
+}
+.htb-search-icon svg {
+  width: 18px;
+  height: 18px;
+}
+.htb-crumb-home svg,
+.htb-crumb-item svg,
+.htb-sep svg {
+  width: 14px;
+  height: 14px;
+}
+.htb-dd-row svg {
+  width: 16px;
+  height: 16px;
+}
+td.table-actions svg,
+.table-actions svg,
+table .action-icon-btn svg,
+table .action-btn-pill svg {
+  width: 18px;
+  height: 18px;
+}
+.btn svg.ngis-svg-icon,
+button:not(.action-icon-btn):not(.ngis-mobile-btn):not(.htb-ctrl-btn):not(.ngis-nav-btn) svg.ngis-svg-icon {
+  width: 18px;
+  height: 18px;
+}
+.bottom-nav svg,
+.ngis-bottom-nav svg,
+.ngis-chip-icon svg {
+  width: 24px;
+  height: 24px;
+}
+.feature-card svg.ngis-svg-icon,
+.quick-action-icon svg,
+.ngis-feature-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* ── 5. Labelled Action Pill (icon + text) ───────────────────── */
+.action-btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  border-radius: 8px;
+  border: 1px solid var(--ngis-action-border);
+  background: var(--ngis-action-surface);
+  color: var(--ngis-action-fg);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  text-decoration: none;
+  user-select: none;
+}
+
+.action-btn-pill:focus-visible {
+  outline: 2px solid var(--ngis-action-primary);
+  outline-offset: 1px;
+}
+
+.action-btn-pill.primary {
+  background: var(--ngis-action-primary);
+  border-color: var(--ngis-action-primary);
+  color: #FFFFFF;
+}
+
+/* ── 5.1. Strict Table Row Actions: Icon-Only Enforcement ──────── */
+td.table-actions .action-btn-pill,
+td .action-group .action-btn-pill,
+.table-actions .action-group .action-btn-pill {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  border-radius: 8px !important;
+}
+
+td.table-actions .action-btn-pill > span:not([data-ngis-icon]):not(.ngis-icon-inline),
+td .action-group .action-btn-pill > span:not([data-ngis-icon]):not(.ngis-icon-inline),
+.table-actions .action-group button > span:not([data-ngis-icon]):not(.ngis-icon-inline) {
+  display: none !important;
+}
+
+.action-btn-pill.danger {
+  background: var(--ngis-action-surface);
+  border-color: var(--ngis-action-danger);
+  color: var(--ngis-action-danger);
+}
+
+.action-btn-pill:disabled,
+.action-btn-pill[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ── 6. Action Dropdown Menu (More options) ──────────────────── */
+.action-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.action-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 60;
+  min-width: 184px;
+  padding: 4px;
+  margin: 0;
+  list-style: none;
+  background: var(--ngis-action-surface);
+  border: 1px solid var(--ngis-action-border);
+  border-radius: 10px;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.04);
+  display: none;
+}
+
+.action-dropdown-menu.show {
+  display: block;
+}
+
+/* When the menu would be clipped by a scroll container, JS pins it
+   to the viewport with fixed positioning. */
+.action-dropdown-menu.is-floating {
+  position: fixed;
+  top: auto;
+  right: auto;
+}
+
+.action-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ngis-action-fg);
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.action-dropdown-item:focus-visible{
+  background: var(--ngis-action-selected);
+  color: var(--ngis-action-primary);
+  outline: none;
+}
+
+.action-dropdown-item.danger {
+  color: var(--ngis-action-danger);
+}
+.action-dropdown-item.danger:focus-visible{
+  background: var(--ngis-action-danger-soft);
+  color: var(--ngis-action-danger);
+}
+
+.action-dropdown-item:disabled,
+.action-dropdown-item[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.action-dropdown-divider {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--ngis-action-border);
+}
+
+/* ── 7. Tooltips Decommissioned ───────────────────────────────── */
+[data-tooltip]::before,
+[data-tooltip]::after {
+  content: none !important;
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* ── 8. Responsive Action Columns ────────────────────────────── */
+@media (max-width: 768px) {
+  .action-group {
+    gap: 4px;
+  }
+  .action-icon-btn {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action-icon-btn,
+  .action-btn-pill,
+  .action-dropdown-item {
+    transition: none;
+  }
+}
+
+</style>
+<style>
+/* ============================================================================
+   NGIS GLOBAL MODAL FOUNDATION (v1.0) — PERMANENT SHARED ARCHITECTURE
+   ============================================================================
+   One centralized standard for EVERY popup, modal, dialog and form overlay
+   across all portals. Page-specific CSS may theme colors, but structure,
+   scroll behaviour, safe areas, control heights and animations come from here.
+
+   Standard modal anatomy (required):
+     .ngis-modal-panel
+     ├── .ngis-modal-panel__head   → white bg, title + outline icon + close,
+     │                               thin divider, compact typography
+     ├── .ngis-modal-panel__body   → the ONLY scrollable region
+     │                               (overscroll-behavior: contain)
+     └── .ngis-modal-panel__foot   → Cancel/Submit, 44–48px buttons,
+                                     bottom safe-area aware
+
+   Behavioural contract (enforced with modal-system.js):
+   • Desktop  (>640px): centered, max-width 620px, fade+scale 250ms.
+   • Mobile   (≤640px): long form dialogs become full-screen sheets with a
+     250ms slide-up; small confirmations stay compact + centered.
+   • Backdrop: separate dimming scrim covering the viewport (topbar and bottom
+     navigation are below the overlay z-index — always hidden).
+   • Scroll: background locked (html/body overflow hidden), chaining prevented,
+     only the body scrolls; position restored on close by modal-system.js.
+   • Inputs: 44px height, 16px typography on mobile (prevents iOS input zoom).
+   • Footer respects env(safe-area-inset-bottom) for iOS PWA.
+   • Reduced motion: transitions collapse to near-instant.
+   ========================================================================== */
+
+:root {
+  --ngis-mfp-z: 950;               /* above topbar (50) and bottom nav (90) */
+  --ngis-mfp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ngis-mfp-dur-open: 250ms;
+  --ngis-mfp-dur-open-mobile: 250ms;
+  --ngis-mfp-dur-close: 200ms;
+  --ngis-mfp-control-h: 44px;
+}
+
+/* Shared master/detail editors. Desktop stays in its parent workspace; mobile
+   panels are mounted directly on body by NGIS_PANEL, outside page transforms. */
+html body .ngis-workspace-panel.panel-open:not(.hidden) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+  background: #FFFFFF;
+}
+.ngis-workspace-panel .ngis-panel-back { display: none; }
+.ngis-workspace-panel .ngis-panel-close,
+.ngis-workspace-panel .ngis-panel-back { min-width: 44px; min-height: 44px; }
+.ngis-workspace-panel .ngis-modal-panel__head { min-width: 0; }
+.ngis-workspace-panel .ngis-modal-panel__head > div { min-width: 0; }
+.ngis-workspace-panel .ngis-modal-panel__head h3 { white-space: normal; overflow-wrap: anywhere; }
+.ngis-workspace-panel .ngis-modal-panel__foot > button { flex: 1 1 0; min-width: 0; }
+.ngis-workspace-panel .ngis-modal-panel__body { overscroll-behavior: auto; }
+@media (max-width: 1024px) {
+  html body .ngis-workspace-panel.panel-open:not(.hidden) {
+    position: fixed !important;
+    inset: var(--ngis-overlay-top, 0px) 0 auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: var(--ngis-overlay-height, 100dvh) !important;
+    max-height: none !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    z-index: var(--ngis-mfp-z);
+    box-shadow: none;
+  }
+  html body .ngis-workspace-panel .ngis-panel-back { display: inline-flex !important; }
+  html body .ngis-workspace-panel .ngis-panel-close { display: none !important; }
+  html body .ngis-workspace-panel .ngis-modal-panel__head {
+    padding-top: max(13px, env(safe-area-inset-top, 0px));
+  }
+  html body .ngis-workspace-panel .ngis-modal-panel__body {
+    overscroll-behavior: contain !important;
+    touch-action: pan-y;
+  }
+  html body .ngis-workspace-panel :is(input:not([type=hidden]), select, textarea) {
+    min-height: var(--ngis-mfp-control-h);
+    font-size: 16px !important;
+  }
+}
+
+/* ── 1. Backdrop ─────────────────────────────────────────────────────────── */
+.ngis-modal-backdrop-root {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ngis-mfp-z);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.ngis-modal-backdrop-root[hidden] { display: none; }
+
+/* Legacy family aliases — page overlays adopt foundation behaviour simply by
+   carrying these class names alongside their existing ones. */
+.ngis-modal-backdrop-root > .ngis-modal-panel,
+.ngis-modal-backdrop-root > .modal,
+.ngis-modal-backdrop-root > .inc-modal-card {
+  position: relative;
+}
+
+.ngis-modal-scrim,
+.ngis-modal-backdrop-root .ngis-modal-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 26, 20, 0.44);
+  opacity: 0;
+  transition: opacity var(--ngis-mfp-dur-close) ease;
+}
+
+.ngis-modal-backdrop-root.is-visible > .ngis-modal-scrim,
+.ngis-modal-backdrop-root.ngis-modal-active > .ngis-modal-scrim {
+  opacity: 1;
+}
+
+/* ── 2. Panel skeleton ───────────────────────────────────────────────────── */
+.ngis-modal-panel {
+  position: relative;
+  width: 100%;
+  max-width: 620px;
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #FFFFFF;
+  border: 1px solid #E1E9E3;
+  border-radius: 14px;
+  box-shadow: 0 24px 64px -24px rgba(15, 26, 20, 0.35);
+  opacity: 0;
+  transform: scale(0.97) translateY(8px);
+  transition:
+    opacity var(--ngis-mfp-dur-close) ease,
+    transform var(--ngis-mfp-dur-open) var(--ngis-mfp-ease);
+}
+
+.ngis-modal-backdrop-root.is-visible .ngis-modal-panel,
+.ngis-modal-backdrop-root.ngis-modal-active .ngis-modal-panel {
+  opacity: 1;
+  transform: none;
+}
+
+.ngis-modal-backdrop-root.ngis-modal-exit .ngis-modal-panel {
+  opacity: 0;
+  transform: scale(0.97) translateY(8px);
+}
+
+/* ── 3. Header — white, compact, thin divider ────────────────────────────── */
+.ngis-modal-panel__head,
+.ngis-modal-panel-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 16px;
+  background: #FFFFFF;              /* NEVER tinted/dark — blends with topbar */
+  border-bottom: 1px solid #E1E9E3; /* thin divider */
+}
+
+.ngis-modal-panel__title,
+.ngis-modal-panel-title {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 500;
+  color: #1E2923;
+}
+
+.ngis-modal-panel__sub {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #64746A;
+  margin-top: 1px;
+}
+
+.ngis-modal-panel__close {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #3D5245;
+  cursor: pointer;
+}
+
+.ngis-modal-panel__close:hover { background: #F1F6F2; }
+.ngis-modal-panel__close:focus-visible {
+  outline: 2px solid #176B45;
+  outline-offset: 1px;
+}
+
+/* ── 4. Body — the only scrollable region ────────────────────────────────── */
+.ngis-modal-panel__body,
+.ngis-modal-panel-body {
+  flex: 1 1 auto;
+  min-height: 0;                    /* enables inner scroll in flex column */
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;     /* no scroll chaining to the page */
+  -webkit-overflow-scrolling: touch;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+/* ── 5. Footer — actions, safe-area aware, never overlaps content ────────── */
+.ngis-modal-panel__foot,
+.ngis-modal-panel-foot {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  background: #FFFFFF;
+  border-top: 1px solid #E1E9E3;
+}
+
+.ngis-modal-panel__foot > button,
+.ngis-modal-panel-foot > button,
+.ngis-modal-panel .inc-btn-primary,
+.ngis-modal-panel .inc-btn-secondary {
+  min-height: 46px;
+  border-radius: 10px;
+}
+
+/* ── 6. Form controls — uniform heights, no iOS zoom ─────────────────────── */
+.ngis-modal-panel input[type="text"],
+.ngis-modal-panel input[type="email"],
+.ngis-modal-panel input[type="tel"],
+.ngis-modal-panel input[type="number"],
+.ngis-modal-panel input[type="date"],
+.ngis-modal-panel input[type="time"],
+.ngis-modal-panel input[type="datetime-local"],
+.ngis-modal-panel select,
+.ngis-modal-panel textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--ngis-mfp-control-h);
+  font-family: inherit;
+  font-size: 16px;                  /* ≥16px prevents iOS Safari auto-zoom */
+  line-height: 1.4;
+  color: #1E2923;
+  background: #FFFFFF;
+  border: 1px solid #CBD5CE;
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+
+.ngis-modal-panel textarea { min-height: 96px; resize: vertical; }
+
+.ngis-modal-panel select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%233D5245' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 34px;
+}
+
+.ngis-modal-panel label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: #29352E;
+  margin-bottom: 5px;
+}
+
+/* Exception to the global 14px input typography lock (design-system.css):
+   inside ANY modal overlay inputs stay ≥16px so iOS Safari can never
+   auto-zoom a form. Higher specificity + !important beats the master rule. */
+html body .ngis-modal-backdrop-root input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),
+html body .ngis-modal-backdrop-root select,
+html body .ngis-modal-backdrop-root textarea,
+html body .inc-modal-overlay input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),
+html body .inc-modal-overlay select,
+html body .inc-modal-overlay textarea,
+html body .modal-overlay input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),
+html body .modal-overlay select,
+html body .modal-overlay textarea {
+  font-size: 16px !important;
+  font-family: var(--font-body, var(--font-primary)) !important;
+}
+
+/* Accessible keyboard focus — visible but no decorative glow */
+.ngis-modal-panel input:focus-visible,
+.ngis-modal-panel select:focus-visible,
+.ngis-modal-panel textarea:focus-visible {
+  outline: 2px solid #176B45;
+  outline-offset: 0;
+  border-color: #176B45;
+}
+
+/* Dropdowns can never escape the panel */
+.ngis-modal-panel select { max-width: 100%; }
+
+/* ── 7. Shared loading / error / retry states ────────────────────────────── */
+.ngis-modal-context {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  border: 1px solid #E1E9E3;
+  border-radius: 10px;
+  background: #F7F9F7;
+  font-size: 12px;
+  color: #29352E;
+}
+
+.ngis-modal-context.is-error {
+  border-color: #F2C4C4;
+  background: #FDF6F6;
+  color: #7A2E2E;
+}
+
+.ngis-modal-context__spinner {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #CBD5CE;
+  border-top-color: #176B45;
+  border-radius: 50%;
+  animation: ngis-mfp-spin 800ms linear infinite;
+}
+
+@keyframes ngis-mfp-spin { to { transform: rotate(360deg); } }
+
+.ngis-modal-context__retry {
+  flex: 0 0 auto;
+  margin-left: auto;
+  border: 1px solid #176B45;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #176B45;
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 5px 12px;
+  min-height: 30px;
+  cursor: pointer;
+}
+
+.ngis-modal-context__retry:focus-visible {
+  outline: 2px solid #176B45;
+  outline-offset: 1px;
+}
+
+/* ── 8. Mobile: full-screen form sheets ──────────────────────────────────── */
+@media (max-width: 640px) {
+  .ngis-modal-backdrop-root {
+    padding: 0;
+    top: var(--ngis-overlay-top, 0px);
+    bottom: auto;
+    height: var(--ngis-overlay-height, 100dvh);
+  }
+
+  .ngis-modal-panel.ngis-modal-panel--form {
+    max-width: none;
+    max-height: none;
+    width: 100%;
+    height: var(--ngis-overlay-height, 100dvh);
+    border-radius: 0;
+    border: none;
+    transform: translateY(24px);
+    transition:
+      opacity var(--ngis-mfp-dur-close) ease,
+      transform var(--ngis-mfp-dur-open-mobile) var(--ngis-mfp-ease);
+  }
+  .ngis-modal-panel--form .ngis-modal-panel__head {
+    padding-top: calc(13px + env(safe-area-inset-top, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  .ngis-modal-backdrop-root.ngis-modal-exit .ngis-modal-panel.ngis-modal-panel--form {
+    transform: translateY(24px);
+  }
+
+  .ngis-modal-panel__body,
+  .ngis-modal-panel-body {
+    padding: 16px;                  /* consistent 16px mobile padding */
+  }
+}
+
+/* Compact confirmations stay compact on mobile (opt-in class) */
+@media (max-width: 640px) {
+  .ngis-modal-panel.ngis-modal-panel--compact {
+    width: auto;
+    height: auto;
+    max-height: calc(var(--ngis-overlay-height, 100dvh) - 48px);
+    margin: 0 16px;
+    border-radius: 14px;
+    transform: scale(0.97) translateY(8px);
+  }
+}
+
+/* ── 9. Reduced motion ───────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .ngis-modal-panel,
+  .ngis-modal-panel--form,
+  .ngis-modal-scrim,
+  .ngis-modal-backdrop-root .ngis-modal-scrim {
+    transition-duration: 1ms !important;
+  }
+  .ngis-modal-context__spinner { animation-duration: 1600ms; }
+}
+
+/* ── 10. Incident workspace adoption (shared component theming only) ─────── */
+/* The incident Create popup keeps its class names but inherits the
+   foundation contract: white header + divider, safe-area footer. */
+.inc-modal-overlay .inc-modal-card .inc-modal-head {
+  background: #FFFFFF;              /* was tinted #E8F3ED — now standard white */
+  border-bottom: 1px solid #E1E9E3;
+}
+
+.inc-modal-overlay .inc-modal-card .inc-modal-foot {
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+.inc-modal-overlay .inc-modal-card .inc-field input[type="text"],
+.inc-modal-overlay .inc-modal-card .inc-field input[type="datetime-local"],
+.inc-modal-overlay .inc-modal-card .inc-field select,
+.inc-modal-overlay .inc-modal-card .inc-field textarea {
+  font-size: 16px;
+  min-height: var(--ngis-mfp-control-h);
+}
+
+/* ui-cleanup §10.5 catches .inc-modal-card via [class*="modal-card"] and
+   clamps it with !important (max-height 88vh, border-radius 14px). Restore
+   the foundation contract for the incident family: desktop keeps the full
+   viewport cap, mobile becomes a true full-screen sheet. */
+.inc-modal-overlay .inc-modal-card {
+  max-height: calc(100dvh - 32px) !important;
+  width: 100% !important;
+}
+
+@media (max-width: 640px) {
+  .inc-modal-overlay .inc-modal-card {
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    height: var(--ngis-overlay-height, 100dvh) !important;
+    border-radius: 0 !important;
+    border: none !important;
+  }
+}
+
+</style>
+<style>
+/* Review candidate: loaded only by docs/ui-previews/upload-feedback.html.
+   One card renderer for snapshots, desktop, phone and every portal context. */
+.uf-design-overlay {
+  --uf-green: #176B45; --uf-text: #29352E; --uf-muted: #64746A;
+  position: fixed; inset: var(--ngis-overlay-top, 0px) 0 auto;
+  height: var(--ngis-overlay-height, 100dvh); z-index: 31000;
+  display: grid; place-items: center; padding: 16px;
+  box-sizing: border-box; background: rgb(20 35 27 / 32%);
+  overscroll-behavior: contain;
+}
+.uf-design-card {
+  --uf-green: #176B45; --uf-text: #29352E; --uf-muted: #64746A;
+  width: min(400px, 100%); max-height: calc(var(--ngis-overlay-height, 100dvh) - 32px);
+  min-height: min(var(--uf-design-stable-height, 0px), calc(var(--ngis-overlay-height, 100dvh) - 32px));
+  padding: 32px; box-sizing: border-box; overflow-y: auto;
+  border-radius: 16px; background: #FFFFFF; color: var(--uf-text);
+  font-family: 'Satoshi', var(--font-primary, system-ui), sans-serif;
+  font-weight: 400; text-align: center; outline: none;
+}
+.uf-design-content { display: flex; flex-direction: column; align-items: center; gap: 16px; min-width: 0; }
+.uf-design-art { position: relative; display: grid; place-items: center; width: 88px; height: 88px; flex: 0 0 88px; color: var(--uf-green); background: transparent; }
+.uf-design-art > .uf-design-symbol { display: grid; place-items: center; width: 40px; height: 40px; }
+.uf-design-symbol svg { width: 36px; height: 36px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.uf-design-ring { position: absolute; inset: 0; width: 88px; height: 88px; transform: rotate(-90deg); fill: none; }
+.uf-design-ring circle { fill: none; stroke-width: 2; }
+.uf-design-ring .uf-design-track { stroke: #E1E9E3; }
+.uf-design-ring .uf-design-arc { stroke: #176B45; stroke-linecap: round; stroke-dasharray: 251.327; stroke-dashoffset: 251.327; transition: stroke-dashoffset 120ms linear; }
+.uf-design-card[data-state="uploading"].is-indeterminate .uf-design-ring { animation: uf-ring-turn 3s linear infinite; }
+.uf-design-card[data-state="uploading"].is-indeterminate .uf-design-arc { stroke-dasharray: 70 181.327; stroke-dashoffset: 0; }
+.uf-design-card[data-state="success"] .uf-design-art { background: #E8F3ED; border-radius: 50%; }
+.uf-design-card[data-state="error"] .uf-design-art { background: #FCEDEC; border-radius: 50%; color: #C62828; }
+.uf-design-check { stroke-dasharray: 26; stroke-dashoffset: 26; animation: uf-check-draw 600ms cubic-bezier(.22,1,.36,1) forwards; }
+.uf-design-card h2 { margin: 0; color: var(--uf-text); font-size: 22px; font-weight: 500; line-height: 1.3; letter-spacing: -.025em; }
+.uf-design-card p { margin: 0; font-size: 14px; font-weight: 400; line-height: 1.55; }
+.uf-design-file { width: 100%; overflow-wrap: anywhere; color: var(--uf-muted); }
+.uf-design-meter { width: 100%; display: grid; gap: 10px; }
+.uf-design-bar { height: 6px; width: 100%; overflow: hidden; background: #E9EEEA; border-radius: 999px; }
+.uf-design-bar > span { display: block; height: 100%; width: 0; background: #176B45; border-radius: inherit; transition: width 120ms linear; }
+.uf-design-card.is-indeterminate .uf-design-bar > span { width: 36%; animation: uf-bar-travel 2s ease-in-out infinite; }
+.uf-design-meta { display: flex; justify-content: space-between; gap: 8px; color: var(--uf-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.uf-design-percent { color: var(--uf-text); font-weight: 500; }
+.uf-design-message { color: var(--uf-muted); overflow-wrap: anywhere; }
+.uf-design-actions { display: flex; gap: 12px; width: 100%; }
+.uf-design-actions button { flex: 1 1 0; min-width: 0; min-height: 44px; border: 1px solid #E1E9E3; border-radius: 8px; background: #FFFFFF; padding: 10px 14px; font: inherit; font-size: 14px; font-weight: 500; color: var(--uf-text); cursor: pointer; transition: transform 100ms ease, opacity 150ms ease; }
+.uf-design-actions button.uf-design-primary { color: #FFFFFF; border-color: #176B45; background: #176B45; }
+.uf-design-actions button:active { transform: scale(.98); }
+.uf-design-actions button:focus-visible { outline: 2px solid #176B45; outline-offset: 3px; }
+.uf-design-actions button:disabled { opacity: .5; cursor: not-allowed; }
+.uf-design-card [hidden] { display: none !important; }
+.uf-design-snapshot { pointer-events: none; }
+@keyframes uf-ring-turn { to { transform: rotate(270deg); } }
+@keyframes uf-bar-travel { 0% { transform: translateX(-110%); } 100% { transform: translateX(390%); } }
+@keyframes uf-check-draw { to { stroke-dashoffset: 0; } }
+@media (max-width: 479px) { .uf-design-card { padding: 24px; } }
+@media (prefers-reduced-motion: reduce) {
+  .uf-design-card *, .uf-design-card.is-indeterminate .uf-design-ring, .uf-design-card.is-indeterminate .uf-design-bar > span { animation: none; transition: none; }
+  .uf-design-check { stroke-dashoffset: 0; }
+}
+
+</style>
+<style>
+/* Preview workspace only. No production portal loads this stylesheet. */
+* { box-sizing:border-box; }
+:root { --lab-green:#176B45; --lab-ink:#29352E; --lab-muted:#64746A; --lab-line:#E1E9E3; }
+html { background:#FFFFFF; scroll-behavior:smooth; }
+body { margin:0; background:#FFFFFF; color:var(--lab-ink); font:14px/1.5 'Satoshi',system-ui,sans-serif; }
+button,select { font:inherit; }
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { outline:2px solid var(--lab-green); outline-offset:3px; }
+.lab-topbar { min-height:76px; max-width:1328px; margin:auto; display:flex; align-items:center; justify-content:space-between; padding:16px 32px; gap:16px; }
+.lab-brand { display:flex; align-items:center; gap:16px; color:var(--lab-muted); text-decoration:none; font-size:13px; }
+.lab-wordmark { color:var(--lab-green); font-size:21px; font-weight:500; letter-spacing:-1px; }
+.lab-divider { width:1px; height:20px; background:var(--lab-line); }
+.lab-badge { padding:5px 10px; border-radius:999px; background:#F1F5F2; color:var(--lab-muted); font-size:12px; white-space:nowrap; }
+.lab-main { max-width:1264px; margin:32px auto 0; padding:0 32px 32px; }
+.lab-intro { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin-bottom:32px; }
+.lab-eyebrow { margin:0 0 12px; color:var(--lab-green); font-size:12px; font-weight:500; }
+.lab-intro h1 { margin:0 0 12px; font-size:clamp(28px,3.2vw,42px); line-height:1.2; font-weight:500; letter-spacing:-1.7px; }
+.lab-lead { margin:0; color:var(--lab-muted); font-size:15px; }
+.lab-context { display:grid; gap:8px; min-width:160px; }
+.lab-context label { color:var(--lab-muted); font-size:12px; }
+.lab-context select { min-height:44px; border:1px solid var(--lab-line); border-radius:8px; padding:0 12px; background:white; color:var(--lab-ink); }
+.lab-workspace { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr); gap:24px; align-items:start; }
+.lab-stage { min-width:0; border:1px solid var(--lab-line); border-radius:16px; }
+.lab-stage-head { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:20px 24px; }
+.lab-stage-head h2 { margin:0; font-size:15px; font-weight:500; }
+.lab-stage-head p { margin:4px 0 0; color:var(--lab-muted); font-size:12px; }
+.lab-status { color:var(--lab-muted); font-size:11px; white-space:nowrap; }
+.lab-canvas { min-height:450px; display:grid; place-items:center; padding:24px; background:#F7F9F7; }
+.lab-card-mount { width:min(400px,100%); }
+.lab-card-mount .uf-design-card { border:1px solid #E1E9E3; max-height:none; }
+.lab-stage-foot { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 24px; }
+.lab-stage-foot > span { color:var(--lab-muted); font-size:11px; }
+.lab-tabs { display:flex; padding:3px; background:#F1F5F2; border-radius:8px; gap:3px; }
+.lab-tabs button { border:0; border-radius:6px; min-height:38px; padding:8px 12px; color:var(--lab-muted); background:transparent; cursor:pointer; font-size:12px; }
+.lab-tabs button.is-selected { background:#176B45; color:#FFFFFF; }
+.lab-controls { min-width:0; padding:24px; border:1px solid var(--lab-line); border-radius:16px; }
+.lab-control-heading { display:flex; align-items:center; gap:10px; }
+.lab-control-heading > span { display:inline-flex; color:var(--lab-green); width:20px; height:20px; }
+.lab-control-heading h2 { margin:0; font-size:18px; font-weight:500; letter-spacing:-.4px; }
+.lab-helper { margin:8px 0 20px; color:var(--lab-muted); font-size:13px; }
+.lab-scenarios { display:grid; gap:8px; }
+.lab-scenario { width:100%; min-height:48px; display:flex; align-items:center; gap:12px; text-align:left; padding:10px 12px; border:1px solid var(--lab-line); border-radius:8px; background:white; color:var(--lab-ink); cursor:pointer; transition:transform 100ms ease; }
+.lab-scenario:active { transform:scale(.98); }
+.lab-scenario > span:first-child { display:inline-flex; width:18px; height:18px; flex:0 0 18px; color:var(--lab-green); }
+.lab-scenario-label { min-width:0; flex:1; font-size:13px; }
+.lab-scenario-duration { font-size:11px; color:var(--lab-muted); white-space:nowrap; }
+.lab-switch { display:flex; align-items:center; gap:10px; margin-top:20px; min-height:44px; font-size:13px; cursor:pointer; }
+.lab-switch input { width:18px; height:18px; accent-color:var(--lab-green); margin:0; }
+.lab-timing { display:flex; gap:10px; padding-top:16px; margin-top:12px; border-top:1px solid var(--lab-line); }
+.lab-timing > span { display:inline-flex; flex:0 0 16px; width:16px; height:16px; color:var(--lab-muted); margin-top:2px; }
+.lab-timing p { margin:0; font-size:12px; color:var(--lab-muted); }
+.lab-principles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:32px; margin-top:32px; padding:24px 0; }
+.lab-principles > div { min-width:0; }
+.lab-principles span { color:var(--lab-green); display:inline-flex; width:22px; height:22px; }
+.lab-principles h2 { margin:10px 0 6px; font-size:14px; font-weight:500; }
+.lab-principles p { margin:0; color:var(--lab-muted); font-size:12px; }
+.lab-note { margin:12px 0 0; color:var(--lab-muted); font-size:12px; }
+html.ngis-modal-open,body.ngis-modal-open { overflow:hidden; }
+@media(min-width:1440px) { .lab-main { margin-top:48px; } }
+@media(max-width:1024px) { .lab-main { padding:0 24px 24px; } .lab-workspace { grid-template-columns:minmax(0,1.2fr) minmax(280px,1fr); gap:16px; } .lab-controls { padding:20px; } .lab-stage-head,.lab-stage-foot { flex-wrap:wrap; } }
+@media(max-width:767px) { .lab-topbar { min-height:64px; padding:16px; } .lab-main { margin-top:20px; padding:0 16px 24px; } .lab-intro { display:grid; margin-bottom:24px; gap:20px; } .lab-intro h1 { letter-spacing:-1px; } .lab-context { grid-template-columns:auto minmax(130px,1fr); align-items:center; } .lab-context select { font-size:16px; } .lab-workspace { grid-template-columns:minmax(0,1fr); } .lab-canvas { min-height:400px; padding:16px; } .lab-controls { padding:20px; } .lab-stage-head,.lab-stage-foot { padding:16px; } .lab-principles { grid-template-columns:1fr; gap:20px; margin-top:24px; } .lab-tabs { width:100%; } .lab-tabs button { flex:1; min-height:44px; } .lab-status { display:none; } }
+@media(max-width:374px) { .lab-main { padding-inline:12px; } .lab-brand { gap:10px; } .lab-badge { font-size:11px; } .lab-canvas { padding:12px; } }
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .lab-scenario { transition:none; } }
+
+</style>
+<script>
+/* ============================================================
+   NGIS ERP — Global Action Icon & Dropdown Engine
+   Single source of truth for every action icon in the product.\n   Icons: OFFICIAL BOOTSTRAP ICONS (bootstrap-icons v1.13.2, SVG baked in).
+
+   Public API
+   ----------
+   NGIS.icon(name)             -> SVG markup string (for JS templates)
+   <span data-ngis-icon="x">   -> auto-hydrated into the SVG on load
+                                     and on every dynamic insertion
+   NGIS.hydrate(root)          -> hydrate a subtree on demand
+   NGIS.ActionDropdown.open/close/toggle/closeAll
+
+   Legacy aliases kept for existing callers:
+   window.NGIS_ICONS, window.ActionDropdown
+
+   Vanilla JS only — no build step, no dependencies.
+   ============================================================ */
+
+(function () {
+  'use strict';
+  /* Single-instance guard: two copies of this file must never fight over
+     hydration (last writer would downgrade freshly hydrated icons). */
+  if (window.__NGIS_ACTION_ICONS_ACTIVE__) return;
+  window.__NGIS_ACTION_ICONS_ACTIVE__ = true;
+
+  /* ── 1. Icon catalogue — UNIFIED THIN OUTLINED SVGs (Feather/Tabler MIT) ──
+     24x24 viewBox, fill="none", stroke="currentColor", stroke-width="1.5",
+     stroke-linecap="round", stroke-linejoin="round". Sizes/colors come
+     from action-icons.css and design-system.css context rules. */
+  var PATHS = {
+    circle: '<circle cx="12" cy="12" r="9"/>',
+    menu: '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>',
+    home: '<path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><polyline points="9 21 9 13 15 13 15 21"/>',
+    dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+    grades: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/>',
+    timetable: '<path d="M11.795 21H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><circle cx="18" cy="18" r="4"/><path d="M18 16.5v1.5l1 1"/><path d="M15 3v4"/><path d="M7 3v4"/><path d="M3 11h16"/>',
+    notebook: '<rect x="5" y="3" width="15" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="3" y1="7" x2="6" y2="7"/><line x1="3" y1="12" x2="6" y2="12"/><line x1="3" y1="17" x2="6" y2="17"/><line x1="12" y1="8" x2="17" y2="8"/><line x1="12" y1="12" x2="17" y2="12"/>',
+    classes: '<path d="M2 5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5z"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>',
+    documents: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
+    message: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    view: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+    edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>',
+    delete: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+    more: '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+    upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+    add: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+    minus: '<line x1="5" y1="12" x2="19" y2="12"/>',
+    search: '<circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+    filter: '<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
+    sort: '<polyline points="7 8 12 3 17 8"/><polyline points="7 16 12 21 17 16"/>',
+    refresh: '<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
+    check: '<polyline points="20 6 9 17 4 12"/>',
+    checkCircle: '<circle cx="12" cy="12" r="9"/><polyline points="8.5 12.5 11 15 15.5 9.5"/>',
+    close: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+    print: '<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+    copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    open: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>',
+    play: '<polygon points="6 4 20 12 6 20 6 4"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+    back: '<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
+    arrowRight: '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>',
+    chevronDown: '<polyline points="6 9 12 15 18 9"/>',
+    chevronUp: '<polyline points="18 15 12 9 6 15"/>',
+    chevronLeft: '<polyline points="15 18 9 12 15 6"/>',
+    chevronRight: '<polyline points="9 18 15 12 9 6"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14a5.5 5.5 0 0 1 4 5.5"/>',
+    lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    unlock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.5"/>',
+    key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="M11 12l9-9"/><path d="M17 6l3 3"/>',
+    block: '<circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/>',
+    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/>',
+    bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+    calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>',
+    folder: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+    file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',
+    book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+    school: '<path d="M22 10v6"/><path d="M2 10l10-5 10 5-10 5-10-5z"/><path d="M6 12v5c0 2 2.7 3 6 3s6-1 6-3v-5"/>',
+    archive: '<polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5" rx="1"/><line x1="10" y1="12" x2="14" y2="12"/>',
+    restore: '<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>',
+    star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+    bookmark: '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
+    bookmarkAdded: '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><polyline points="9 10 11 12 15 8"/>',
+    flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>',
+    link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+    send: '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
+    share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>',
+    tag: '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1"/>',
+    info: '<circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+    warning: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+    eyeOff: '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>',
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+    list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+    phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.86 19.86 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.86 19.86 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/>',
+    mapPin: '<path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+    power: '<path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/>',
+    logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+    save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>',
+    image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
+    award: '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/>',
+    report: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+    comment: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+    zoomIn: '<circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>',
+    fullscreen: '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>',
+    qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><line x1="14" y1="14" x2="21" y2="14"/><line x1="14" y1="18" x2="17" y2="18"/><line x1="21" y1="18" x2="21" y2="21"/><line x1="17" y1="21" x2="21" y2="21"/>',
+    teachers: '<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/><circle cx="12" cy="9" r="2"/><path d="M9 14a3 3 0 0 1 6 0"/>',
+    departments: '<path d="M22 10v6"/><path d="M2 10l10-5 10 5-10 5-10-5z"/><path d="M6 12v5c0 2 2.7 3 6 3s6-1 6-3v-5"/>',
+    lostFound: '<path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="M16.5 9.4L7.55 4.24"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" y1="22" x2="12" y2="12"/><circle cx="18.5" cy="15.5" r="2.5"/><line x1="20.27" y1="17.27" x2="22" y2="19"/>',
+    megaphone: '<path d="M18 8a3 3 0 0 1 0 6"/><path d="M10 8v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-5"/><path d="M12 8l4.524-3.77A.9.9 0 0 1 18 4.922v12.156a.9.9 0 0 1-1.476.692L12 14H4a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1h8"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+    sidebarToggle: '<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/>',
+    carousel: '<rect x="6" y="4" width="12" height="16" rx="2"/><path d="M2 7v10"/><path d="M22 7v10"/>',
+    uiChecks: '<rect x="3" y="4" width="18" height="16" rx="2"/><polyline points="7 10 9 12 13 8"/><line x1="7" y1="16" x2="17" y2="16"/>',
+    exams: '<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/>',
+    building: '<rect x="4" y="3" width="16" height="18" rx="1"/><line x1="9" y1="21" x2="9" y2="16"/><line x1="15" y1="21" x2="15" y2="16"/><line x1="8" y1="7" x2="10" y2="7"/><line x1="14" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/>',
+    activity: '<polyline points="22 12 18 12 15 20 9 4 6 12 2 12"/>',
+    inventory: '<path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+    personCheckFill: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><polyline points="16 11 18 13 22 9"/>',
+    swap: '<polyline points="17 2 21 6 17 10"/><line x1="3" y1="6" x2="21" y2="6"/><polyline points="7 22 3 18 7 14"/><line x1="21" y1="18" x2="3" y2="18"/>',
+    newspaper: '<path d="M4 4h14v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4z"/><path d="M18 8h2a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2h-1"/><line x1="8" y1="8" x2="14" y2="8"/><line x1="8" y1="12" x2="14" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/>',
+    dashboardCustom: '<rect x="3" y="3" width="7" height="18" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    calendarWeek: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><rect x="7" y="13" width="3" height="3"/><rect x="14" y="13" width="3" height="3"/>',
+    bank: '<polygon points="12 2 2 7 22 7 12 2"/><line x1="4" y1="10" x2="4" y2="18"/><line x1="9" y1="10" x2="9" y2="18"/><line x1="15" y1="10" x2="15" y2="18"/><line x1="20" y1="10" x2="20" y2="18"/><line x1="2" y1="21" x2="22" y2="21"/>',
+    translate: '<path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><line x1="3" y1="12" x2="21" y2="12"/>',
+    microscope2: '<circle cx="7" cy="12" r="3"/><circle cx="17" cy="12" r="3"/><line x1="10" y1="12" x2="14" y2="12"/><path d="M4 19h16"/>',
+    lightbulb: '<path d="M9 18h6"/><path d="M10 21h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/>',
+    richtext: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/>',
+    health: '<rect x="3" y="4" width="18" height="16" rx="2"/><polyline points="6 12 9 12 11 8 13 16 15 12 18 12"/>',
+    food: '<path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/>',
+    sports: '<path d="M6 9H4a2 2 0 0 1-2-2V5h4"/><path d="M18 9h2a2 2 0 0 0 2-2V5h-4"/><path d="M6 3h12v7a6 6 0 0 1-12 0V3z"/><line x1="12" y1="16" x2="12" y2="21"/><line x1="8" y1="21" x2="16" y2="21"/>',
+    music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    palette: '<circle cx="13.5" cy="6.5" r=".75"/><circle cx="17.5" cy="10.5" r=".75"/><circle cx="8.5" cy="7.5" r=".75"/><circle cx="6.5" cy="12.5" r=".75"/><path d="M12 2a10 10 0 0 0 0 20 2 2 0 0 0 2-2v-.5a2 2 0 0 1 2-2h1.5a4.5 4.5 0 0 0 4.5-4.5A9.97 9.97 0 0 0 12 2z"/>',
+    computer: '<rect x="2" y="4" width="20" height="13" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>',
+    code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+    calculator: '<rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/><line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16.01" y2="15"/>',
+    arrowUp: '<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>',
+    stars: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 3l.7 1.8L21.5 5.5 19.7 6.2 19 8l-.7-1.8L16.5 5.5l1.8-.7L19 3z"/>',
+    shieldExclamation: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',
+    wifiOff: '<line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>',
+    zoomOut: '<circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/>',
+    database: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/>',
+    sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+    bolt: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+    cloudOff: '<path d="M22.61 16.95A5 5 0 0 0 18 10h-1.26a8 8 0 0 0-7.05-6M5 5a8 8 0 0 0 4 15h9a5 5 0 0 0 1.7-.3"/><line x1="1" y1="1" x2="23" y2="23"/>',
+    pause: '<circle cx="12" cy="12" r="9"/><line x1="10" y1="15" x2="10" y2="9"/><line x1="14" y1="15" x2="14" y2="9"/>',
+    headphones: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>',
+    camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+    video: '<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>',
+    smartphone: '<rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>',
+    tablet: '<rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>',
+    grip: '<circle cx="9" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="18" r="1"/>',
+    heart: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+    alertOctagon: '<polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',
+    alertCircle: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',
+    swapHorizontal: '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
+    wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+    briefcase: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+    paperclip: '<path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
+    incident: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>'
+  };
+
+  /* Friendly aliases → canonical key */
+  var ALIASES = {
+    /* Navigation & Sidebar Aliases */
+    'co_present': 'teachers',
+    'assignment_ind': 'user',
+    'verified_user': 'shield',
+    'group_add': 'users',
+    'support_agent': 'user',
+    'account_balance': 'bank',
+    'bar_chart': 'report',
+    'menu_book': 'book',
+    'location_city': 'building',
+    'calendar_view_week': 'calendarWeek',
+    'calendar_month': 'calendar',
+    'date_range': 'calendar',
+    'view_week': 'calendarWeek',
+    'inventory_2': 'lostFound',
+    'dashboard_customize': 'dashboardCustom',
+    'view_quilt': 'grid',
+    'grid_view': 'grid',
+    'grid-four': 'grid',
+    'services': 'grid',
+    'local_activity': 'activity',
+    'business_center': 'building',
+    'how_to_reg': 'personCheckFill',
+    'circle': 'circle',
+    'help_outline': 'help',
+    'help-outline': 'help',
+    'help-circle': 'help',
+    'question': 'help',
+    'support': 'help',
+    'menu_open': 'sidebarToggle',
+    'menu-open': 'sidebarToggle',
+    'view_carousel': 'carousel',
+    'view-carousel': 'carousel',
+    'megaphone': 'megaphone',
+    'announcements': 'megaphone',
+    'announcement': 'megaphone',
+    'lost-found': 'lostFound',
+    'lostfound': 'lostFound',
+    'package': 'lostFound',
+    'package-search': 'lostFound',
+    'notebook': 'notebook',
+    'book-open': 'notebook',
+    'chalkboard-teacher': 'teachers',
+    'chalkboard': 'classes',
+    'chart-bar': 'report',
+    'books': 'book',
+    'buildings': 'building',
+    'calendar-blank': 'calendar',
+    /* Master action mapping aliases */
+    'wifi-slash': 'wifiOff', 'arrows-clockwise': 'refresh', 'arrow-clockwise': 'refresh',
+    'arrow-counter-clockwise': 'restore', 'warning-circle': 'warning',
+    'shield-warning': 'shieldExclamation', 'lock-key': 'lock',
+    'clock-countdown': 'clock', 'sign-out': 'logout', 'arrow-right': 'arrowRight',
+    'caret-right': 'chevronRight', 'caret-left': 'chevronLeft', 'caret-down': 'chevronDown',
+    'caret-up': 'chevronUp', 'user-plus': 'user', 'chalkboard-simple': 'classes',
+    'users-three': 'users', 'check-circle': 'checkCircle', 'calendar-check': 'calendar',
+    house: 'home', 'home-page': 'home', main: 'home',
+    overview: 'dashboard', board: 'dashboard',
+    gradebook: 'grades', scoring: 'grades',
+    schedule: 'timetable', routine: 'timetable',
+    roster: 'users', enrolled: 'users',
+    student: 'user', teacher: 'user', principal: 'user', admin: 'shield',
+    eye: 'view', 'eye-line': 'view', preview: 'view',
+    pencil: 'edit', 'edit-2': 'edit', 'edit-3': 'edit', create: 'edit', write: 'edit',
+    trash: 'delete', 'trash-2': 'delete', remove: 'delete', bin: 'delete', 'delete-forever': 'delete',
+    ellipsis: 'more', 'more-vertical': 'more', 'more-horizontal': 'more', options: 'more', menu: 'more',
+    'external-link': 'open', 'open-in-new': 'open', external: 'open', launch: 'open', linkExternal: 'open',
+    'play-circle': 'play', 'play-circle-outline': 'play', 'play-circle-fill': 'play', enter: 'play', start: 'play',
+    gear: 'settings', cog: 'settings', config: 'settings', sliders: 'settings',
+    plus: 'add', 'plus-circle': 'add', new: 'add',
+    magnifier: 'search', 'magnifying-glass': 'search', find: 'search',
+    funnel: 'filter', funnelX: 'filter', 'filter-list': 'filter', filterList: 'filter',
+    'sort-arrows': 'sort', arrowsSort: 'sort', swap: 'sort',
+    reload: 'refresh', sync: 'refresh', 'rotate-cw': 'refresh',
+    approve: 'check', ok: 'check', tick: 'check', done: 'check', accept: 'check', confirm: 'check',
+    reject: 'close', x: 'close', cancel: 'close', 'x-circle': 'close', deny: 'close',
+    printer: 'print', 'content-copy': 'copy', duplicate: 'copy', clone: 'copy',
+    'arrow-back': 'back', 'arrow-left': 'back', previous: 'back',
+    expand: 'chevronDown', 'expand-more': 'chevronDown', collapse: 'chevronUp', 'expand-less': 'chevronUp',
+    'chevron-down': 'chevronDown', 'chevron-up': 'chevronUp', 'chevron-left': 'chevronLeft', 'chevron-right': 'chevronRight',
+    person: 'user', profile: 'user', account: 'user', 'account-circle': 'user',
+    group: 'users', people: 'users', teams: 'users',
+    password: 'key', credential: 'key', credentials: 'key', 'lock-reset': 'key', reset: 'key',
+    ban: 'block', suspend: 'block', forbidden: 'block', disabled: 'block',
+    security: 'shield', privacy: 'shield', verified: 'shield',
+    email: 'mail', message: 'mail', envelope: 'mail',
+    notification: 'bell', alarm: 'bell', 'notifications': 'bell', campaign: 'megaphone',
+    date: 'calendar',
+    time: 'clock', history: 'clock', recent: 'clock',
+    directory: 'folder', collections: 'folder', 'folder-open': 'folder',
+    document: 'file', docs: 'file', 'file-text': 'documents', transcript: 'file', assignment: 'file',
+    lesson: 'book', curriculum: 'book', course: 'book', 'menu-book': 'book', subject: 'book', subjects: 'book',
+    'class': 'school', classes: 'school', 'graduation-cap': 'departments', grade: 'school',
+    archiveBox: 'archive', 'move-to-archive': 'archive', box: 'archive',
+    undo: 'restore', 'restore-page': 'restore', recover: 'restore',
+    favorite: 'star', favourite: 'star', featured: 'star', 'workspace-premium': 'star', premium: 'star',
+    'bookmark-border': 'bookmark', 'bookmark-added': 'bookmarkAdded', bookmarked: 'bookmarkAdded', 'save-to-library': 'bookmark',
+    reportFlag: 'flag', 'report-problem': 'flag', priority: 'flag',
+    url: 'link', attach: 'link', 'insert-link': 'link',
+    submit: 'send', paperPlane: 'send', publish: 'send', 'send': 'send',
+    'share-2': 'share', 'ios-share': 'share', export: 'share',
+    label: 'tag', tags: 'tag', category: 'tag', 'sell': 'tag',
+    'info-circle': 'info', about: 'info',
+    alert: 'warning', 'alert-triangle': 'warning', attention: 'warning',
+    'circle-alert': 'alertCircle', 'alert-circle': 'alertCircle', 'circle_alert': 'alertCircle',
+    'alert-octagon': 'alertOctagon', 'octagon-alert': 'alertOctagon',
+    'swap-horizontal': 'swapHorizontal', 'swap_horizontal': 'swapHorizontal', swap: 'swapHorizontal',
+    replace: 'swapHorizontal', 'replace-arrows': 'swapHorizontal',
+    'arrow-left-right': 'swapHorizontal', 'arrows-left-right': 'swapHorizontal',
+    'eye-off': 'eyeOff', hide: 'eyeOff', 'visibility-off': 'eyeOff',
+    'dashboard-view': 'dashboard', 'view-module': 'grid', cards: 'grid',
+    'list-view': 'list', rows: 'list', table: 'list', 'table-rows': 'list',
+    telephone: 'phone', call: 'phone', contact: 'phone',
+    location: 'mapPin', address: 'mapPin', place: 'mapPin', campus: 'mapPin', 'location-city': 'mapPin',
+    shutdown: 'power', offline: 'power', deactivate: 'power',
+    signout: 'logout', exit: 'logout', 'log-out': 'logout',
+    disk: 'save', download2: 'download', picture: 'image', photo: 'image', avatar: 'image',
+    certificate: 'award', medal: 'award', badge: 'award', 'workspace-premium-2': 'award', 'emoji_events': 'award', trophy: 'sports', quiz: 'uiChecks', 'quiz-2': 'uiChecks', assignment: 'uiChecks', fact_check: 'uiChecks', 'task_alt': 'checkCircle',
+    analytics: 'report', 'assessment': 'report', 'bar-chart': 'report', stats: 'report', reports: 'report',
+
+    /* ── Material Symbols names that appear in NAV configs & pages ── */
+    apartment: 'building', domain: 'building', business: 'building',
+    'local-activity': 'activity', 'inventory-2': 'inventory',
+    'how-to-reg': 'personCheckFill', grading: 'grades', 'folder-shared': 'folder',
+    'swap-horiz': 'swap', newspaper: 'newspaper',
+    'dashboard-customize': 'dashboardCustom', 'calendar-view-week': 'calendarWeek',
+    'account-balance': 'bank', translate: 'translate', language: 'globe',
+    science: 'lightbulb', biotech: 'health', psychology: 'lightbulb',
+    draw: 'edit', 'history-edu': 'richtext', public: 'globe', 'pin-drop': 'mapPin',
+    'medical-services': 'health', restaurant: 'food', 'sports-soccer': 'sports',
+    'music-note': 'music', palette: 'palette', computer: 'computer',
+    code: 'code', markdown: 'code', functions: 'calculator',
+    'signpost-split': 'departments', 'person-vcard': 'user',
+    /* ── Legacy Material Symbols action names ─────────────────
+       (underscores are normalised to hyphens by resolve(), so
+        material `more_vert` reaches us as `more-vert`)         */
+    visibility: 'view',
+    'more-vert': 'more', 'more-horiz': 'more', 'more-vert-fill': 'more',
+    'file-download': 'download', 'file-upload': 'upload', 'upload-file': 'upload',
+    'download-for-offline': 'download', 'download-done': 'download',
+    'edit-note': 'edit', 'edit-document': 'edit', 'edit-square': 'edit', 'edit-fill': 'edit',
+    'delete-outline': 'delete', 'delete-forever-fill': 'delete',
+    'filter-alt': 'filter', 'filter-alt-off': 'filter', 'filter-list-alt': 'filter',
+    'swap-vert': 'sort', 'sort-by-alpha': 'sort', 'swap-vert-fill': 'sort',
+    'arrow-forward': 'chevronRight', 'arrow-forward-ios': 'chevronRight',
+    'arrow-back-ios': 'chevronLeft',
+    'calendar-month': 'calendar', calendar_today: 'calendar',
+    'power-settings-new': 'power', 'grid-view': 'grid', 'list-alt': 'list',
+    'location-on': 'mapPin', 'place-fill': 'mapPin',
+    description: 'file', drafts: 'file', 'article': 'file', 'task': 'file',
+    unarchive: 'restore', 'settings-backup-restore': 'restore',
+    remove: 'minus', 'add-circle': 'add', 'add-box': 'add', 'add-circle-outline': 'add',
+    'check-circle': 'checkCircle', 'task-alt': 'checkCircle', 'done-all': 'checkCircle', 'rule': 'checkCircle',
+    'person-workspace': 'teachers', 'diagram-3': 'departments', 'clipboard-check': 'exams', 'journal-check': 'grades',
+    'mark-email-read': 'mail', 'forward-to-inbox': 'send', 'outbox': 'send',
+    'person-add': 'user', 'manage-accounts': 'user', 'person-outline': 'user',
+    groups: 'users', 'co-present': 'users', 'diversity-3': 'users',
+    'admin-panel-settings': 'shield', 'gpp-good': 'shield', 'verified-user': 'shield',
+    'gpp-maybe': 'shield', 'gpp_maybe': 'shield', 'gpp-bad': 'shieldExclamation', 'gpp_bad': 'shieldExclamation',
+    'verified': 'checkCircle', 'verified_user': 'shield', 'security': 'shield',
+    'assignment': 'documents', 'assignment-turned-in': 'documents',
+    'arrow-up': 'arrowUp', 'arrow_up': 'arrowUp', 'north': 'arrowUp',
+    'sparkle': 'stars', 'sparkles': 'stars', 'magic': 'stars', 'gemini': 'stars', 'auto-awesome': 'stars', 'auto_awesome': 'stars',
+    'menu-book': 'book', 'menu_book': 'book',
+    'lock-open': 'unlock', 'no-accounts': 'block', 'push-pin': 'flag',
+    'local-offer': 'tag', tune: 'settings', insights: 'report', 'trending-up': 'report',
+    pending: 'clock', 'hourglass-empty': 'clock', 'schedule-send': 'send',
+    'toggle-on': 'check', 'toggle-off': 'close', 'launch-fill': 'open',
+    'open-in-new-off': 'open', 'system-update-alt': 'refresh', 'autorenew': 'refresh',
+    'view-list': 'list', 'view-module-fill': 'grid', 'table-chart': 'report',
+    'school-fill': 'school', 'folder-fill': 'folder', 'badge-fill': 'award',
+    'notifications-active': 'bell', 'notifications': 'bell', 'grid-on': 'grid',
+    'account-tree': 'folder', 'zoom-in': 'zoomIn', 'qr-code': 'qr', 'qr-2': 'qr',
+    calculate: 'book', 'function': 'book', 'comment': 'comment', 'chat-bubble': 'comment',
+    'chat': 'comment', 'fullscreen': 'fullscreen', 'open-in-full': 'fullscreen',
+    'unfolds-more': 'fullscreen', 'add-to-photos': 'fullscreen', 'key-vertical': 'key',
+    /* Comprehensive page/module aliases */
+    'add-location-alt': 'mapPin', 'location-off': 'mapPin', 'room': 'mapPin', 'travel-explore': 'mapPin',
+    'add-task': 'checkCircle', 'apps': 'grid', 'space-dashboard': 'dashboard',
+    'arrow-down-left': 'arrowRight', 'arrow-downward': 'download',
+    'arrow-square-out': 'open', 'arrows-left-right': 'swap', 'sync-alt': 'swap', 'swipe': 'swap',
+    'assignment-late': 'warning', 'assignment-return': 'restore', 'pending-actions': 'clock',
+    'attachment': 'link', 'auto-fix-high': 'stars', 'avg-pace': 'activity',
+    'bolt': 'bolt', 'cast-connected': 'computer', 'circle-dashed': 'circle', 'circle-notch': 'refresh',
+    'cloud-off': 'cloudOff', 'cloud-sync': 'refresh', 'cloud-upload': 'upload', 'sync-saved-locally': 'checkCircle',
+    'content-paste': 'copy', 'database': 'database', 'storage': 'database',
+    'desktop-windows': 'computer', 'laptop-code': 'computer', 'display-settings': 'sliders',
+    'phone-iphone': 'smartphone', 'tablet-mac': 'tablet',
+    'difference': 'copy', 'download-simple': 'download', 'drag-indicator': 'grip',
+    'event': 'calendar', 'event-available': 'checkCircle', 'event-busy': 'calendar',
+    'event-note': 'notebook', 'event-upcoming': 'calendarWeek', 'view-timeline': 'calendarWeek',
+    'featured-play-list': 'list', 'feedback': 'comment', 'forum': 'comment', 'rate-review': 'comment',
+    'floppy-disk': 'save', 'format-quote': 'richtext', 'formula': 'calculator',
+    'gauge': 'activity', 'speed': 'activity', 'monitoring': 'activity', 'monitor-heart': 'health',
+    'gavel': 'shield', 'handshake': 'checkCircle', 'headphones': 'headphones',
+    'home-repair-service': 'settings', 'hourglass': 'clock', 'hourglass-high': 'clock', 'hourglass-top': 'clock', 'timer': 'clock',
+    'identification-badge': 'user', 'identification-card': 'user', 'students': 'users', 'supervisor-account': 'users',
+    'inbox': 'mail', 'left-panel-close': 'sidebarToggle', 'local-shipping': 'lostFound',
+    'login': 'logout', 'meeting-room': 'building', 'stairs': 'building', 'room-service': 'bell',
+    'military-tech': 'award', 'notification-important': 'bell', 'notifications-off': 'bell',
+    'pause-circle': 'pause', 'pencil-simple': 'edit', 'pencil-simple-line': 'edit',
+    'perm-media': 'image', 'photo-camera': 'camera', 'picture-as-pdf': 'documents',
+    'pin': 'flag', 'post-add': 'add', 'qr-code-2': 'qr', 'radar': 'search', 'search-off': 'search',
+    'receipt': 'documents', 'receipt-long': 'documents', 'redo': 'refresh',
+    'rocket-launch': 'send', 'rss-feed': 'megaphone', 'smart-display': 'video',
+    'table-view': 'grid', 'touch-app': 'play', 'tree-structure': 'departments',
+    'unfold-more': 'chevronDown', 'wifi-off': 'wifiOff', 'zoom-out': 'zoomOut', 'zoomout': 'zoomOut',
+    /* Dialog & legacy names that previously rendered EMPTY (root-cause fix:
+       these were used by ux-system presets, teacher-management, modal-system,
+       admin pages and global-search but never existed in the registry). */
+    'trash3': 'delete', 'trash2': 'delete', 'trash-alt': 'delete', 'trash': 'delete',
+    'send-check': 'send', 'send-check-circle': 'send', 'box-arrow-right': 'logout',
+    'shield-exclamation': 'shieldExclamation', 'person-x': 'user',
+    'exclamation-triangle': 'warning', 'exclamation-triangle-fill': 'warning',
+    'exclamation-octagon': 'alertOctagon', 'exclamation-circle': 'alertCircle',
+    'clipboard': 'notebook', 'clipboard2': 'notebook', 'alarm-clock': 'clock', 'alarmclock': 'clock'
+  };
+
+  function resolve(name) {
+    if (!name) return null;
+    var k = String(name).trim();
+    if (PATHS[k]) return k;
+    if (ALIASES[k] && PATHS[ALIASES[k]]) return ALIASES[k];
+    var lower = k.toLowerCase();
+    if (PATHS[lower]) return lower;
+    if (ALIASES[lower] && PATHS[ALIASES[lower]]) return ALIASES[lower];
+    /* camelCase → kebab fallbacks */
+    var kebab = lower.replace(/[_\s]+/g, '-');
+    if (PATHS[kebab]) return kebab;
+    if (ALIASES[kebab] && PATHS[ALIASES[kebab]]) return ALIASES[kebab];
+    var compact = kebab.replace(/-/g, '');
+    if (PATHS[compact]) return compact;
+    return null;
+  }
+
+  function svgMarkup(name, size) {
+    var key = resolve(name);
+    if (!key) return '';
+    size = size || 18;
+    /* Thin outlined 24x24 SVG standard (stroke-width 1.5, currentColor). */
+    return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size +
+      '" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ' +
+      'role="img" aria-hidden="true" focusable="false" ' +
+      'class="bi ngis-svg-icon">' + PATHS[key] + '</svg>';
+  }
+
+  /* ── 2. Hydration ─────────────────────────────────────────── */
+  /* Idempotent: an element already hydrated with the same icon+size is
+     skipped, so a full-document refresh() never rewrites the DOM. This
+     breaks the MutationObserver → refresh → innerHTML → MutationObserver
+     feedback loop that previously kept the main thread busy forever. */
+  function hydrate(root) {
+    root = root || document;
+    var nodes = root.querySelectorAll ? root.querySelectorAll('[data-ngis-icon]') : [];
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      var name = el.getAttribute('data-ngis-icon');
+      if (name === 'self') continue;
+      var size = el.getAttribute('data-icon-size') || 18;
+      var key = resolve(name);
+      if (!key) continue;
+      var stamp = key + ':' + size;
+      if (el.__ngisIconStamp === stamp) continue;
+      var markup = svgMarkup(key, size);
+      if (!markup) continue;
+      el.innerHTML = markup;
+      el.__ngisIconStamp = stamp;
+    }
+  }
+
+  /* ── 2b. Icon-font → SVG normaliser (scoped to action controls) ──
+     Converts leftover Material Symbols / Phosphor font glyphs that
+     live inside genuine action controls into the shared outline SVG,
+     so every row / button action uses one consistent icon system.
+     Deliberately skips the sidebar, nav, hamburger and JS-managed
+     (id'd) glyph so layout-critical icons are never touched.       */
+  var GLYPH_SEL = 'span.material-symbols-outlined, span.material-symbols, i.ph, i.ph-bold, i.ph-fill, i.ph-light, i.ph-thin, i.ph-duotone';
+  var EXCLUDE_CLOSEST = '.ngis-3d-icon, .brand-logo, [data-icon-preserve-fill]';
+  var EXCLUDE_SELF = '[data-icon-preserve-fill], .ngis-3d-icon';
+  var ACTION_CLASS_RE = /action-icon|icon-btn|kebab|row-action|table-action|dropdown-toggle/i;
+  var VERB_RE = /view|edit|delet|remove|close|download|upload|print|copy|approv|reject|refresh|reload|export|\bqr\b|zoom|fullscreen|full ?screen|previous|next|more|option|setting|\badd\b|\bnew\b|search|filter|\bsort\b|\bopen\b|\bback\b|expand|collapse|notif|bell|share|send|launch|\bnote|comment|feedback|preview|override|publish|restore|archiv|block|suspend|reset|password|override/i;
+
+  function interactiveAncestor(el) {
+    return el.closest ? el.closest('button, a[href], [role="button"], td, th, .action-group') : null;
+  }
+
+  function isActionContext(glyph, host) {
+    if (!host) return false;
+    var hay = (host.getAttribute('title') || '') + ' ' +
+      (host.getAttribute('aria-label') || '') + ' ' +
+      (host.getAttribute('onclick') || '') + ' ' +
+      (host.className || '') + ' ' +
+      ((host.textContent || '').slice(0, 40));
+    if (ACTION_CLASS_RE.test(host.className || '')) return true;
+    return VERB_RE.test(hay);
+  }
+
+  function normalizeIconFonts(root) {
+    root = root || document;
+    if (!root.querySelectorAll) return;
+    var glyphs = root.querySelectorAll(GLYPH_SEL);
+    for (var i = 0; i < glyphs.length; i++) {
+      var g = glyphs[i];
+      if (g.hasAttribute('data-ngis-icon')) continue;          /* already a slot   */
+      if (g.getAttribute('data-ngis-converted')) continue;     /* already done     */
+      if (g.matches && g.matches(EXCLUDE_SELF)) continue;
+      if (g.closest && g.closest(EXCLUDE_CLOSEST)) continue;
+      var name = (g.textContent || '').trim();
+      if (!name && g.className) {
+        var pm = String(g.className).match(/\bph-(?!bold\b|fill\b|duotone\b|light\b|thin\b)([a-z0-9-]+)\b/i);
+        if (pm) name = pm[1];
+      }
+      if (!name) continue;
+      var key = resolve(name);
+      if (!key) {
+        if (/shield|security|lock|protect|gpp/i.test(name)) key = 'shield';
+        else if (/check|verif|ok/i.test(name)) key = 'checkCircle';
+        else if (/warn|alert|error/i.test(name)) key = 'warning';
+        else if (/star|fav/i.test(name)) key = 'star';
+        else if (/user|person|profile/i.test(name)) key = 'user';
+        else if (/file|doc|page/i.test(name)) key = 'documents';
+        else if (/folder|dir/i.test(name)) key = 'folder';
+        else if (/arrow.?up|north/i.test(name)) key = 'arrowUp';
+        else if (/spark|magic|gemini/i.test(name)) key = 'stars';
+      }
+      if (!key) continue;
+      var svg = svgMarkup(key);
+      if (!svg) continue;
+      g.setAttribute('data-ngis-converted', key);
+      /* Drop the font classes so the ligature font stops applying,
+         keep any sizing/colour utility classes and inherit via 1em. */
+      g.classList.remove('material-symbols-outlined', 'material-symbols', 'ph', 'ph-bold', 'ph-fill', 'ph-light', 'ph-thin', 'ph-duotone');
+      g.classList.add('ngis-icon-inline');
+      g.setAttribute('aria-hidden', 'true');
+      g.textContent = '';
+      g.insertAdjacentHTML('afterbegin', svg);
+    }
+  }
+
+  /* ── 3. Action dropdown engine ────────────────────────────── */
+  var openMenuEl = null;
+  var openTriggerEl = null;
+
+  function isVisible(el) {
+    return !!(el && el.offsetParent !== null);
+  }
+
+  function hasClippingAncestor(el) {
+    var p = el.parentElement;
+    while (p && p !== document.body && p.nodeType === 1) {
+      var st = window.getComputedStyle(p);
+      if (st.overflow !== 'visible' || st.overflowX !== 'visible' || st.overflowY !== 'visible') {
+        return true;
+      }
+      p = p.parentElement;
+    }
+    return false;
+  }
+
+  function placeMenu(menu, trigger) {
+    var tr = trigger.getBoundingClientRect();
+    var rect = menu.getBoundingClientRect();
+    var vw = window.innerWidth || document.documentElement.clientWidth;
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    var margin = 8;
+
+    var left = tr.right - rect.width;
+    if (left < margin) left = margin;
+    if (left + rect.width > vw - margin) left = vw - margin - rect.width;
+
+    var top = tr.bottom + 6;
+    if (top + rect.height > vh - margin) {
+      top = tr.top - rect.height - 6;
+      if (top < margin) top = Math.max(margin, vh - margin - rect.height);
+    }
+
+    menu.style.left = Math.round(left) + 'px';
+    menu.style.top = Math.round(top) + 'px';
+  }
+
+  function closeAll() {
+    var menus = document.querySelectorAll('.action-dropdown-menu.show');
+    for (var i = 0; i < menus.length; i++) {
+      menus[i].classList.remove('show', 'is-floating');
+      menus[i].style.left = '';
+      menus[i].style.top = '';
+      var t = menus[i].__ngisTrigger;
+      if (t) t.setAttribute('aria-expanded', 'false');
+    }
+    openMenuEl = null;
+    openTriggerEl = null;
+  }
+
+  function dropMenuEl(el) {
+    if (!el) return null;
+    var direct = el.querySelector ? el.querySelector('.action-dropdown-menu') : null;
+    if (direct) return direct;
+    var dd = el.closest && el.closest('.action-dropdown');
+    return dd ? dd.querySelector('.action-dropdown-menu') : null;
+  }
+
+  /* ── 4. Standalone-upgradable icon buttons ────────────────── */
+  function openMenu(menu, trigger) {
+    if (!menu) return;
+    var isOpen = menu.classList.contains('show') && openMenuEl === menu;
+    closeAll();
+    if (isOpen) return;
+
+    menu.classList.add('show');
+    menu.__ngisTrigger = trigger || null;
+    if (trigger) trigger.setAttribute('aria-expanded', 'true');
+
+    if (hasClippingAncestor(menu)) {
+      menu.classList.add('is-floating');
+      placeMenu(menu, trigger || menu);
+    }
+    openMenuEl = menu;
+    openTriggerEl = trigger || null;
+  }
+
+  function toggle(target, trigger) {
+    var menu = dropMenuEl(target);
+    if (!menu) return;
+    if (menu.classList.contains('show') && openMenuEl === menu) closeAll();
+    else openMenu(menu, trigger || target);
+  }
+
+  function items(menu) {
+    return Array.prototype.filter.call(
+      menu.querySelectorAll('.action-dropdown-item'),
+      function (it) { return !it.disabled && it.getAttribute('aria-disabled') !== 'true'; }
+    );
+  }
+
+  function focusItem(menu, index) {
+    var list = items(menu);
+    if (!list.length) return;
+    if (index < 0) index = list.length - 1;
+    if (index >= list.length) index = 0;
+    list[index].focus();
+  }
+
+  /* ── 5. Global listeners (delegated, single instance) ─────── */
+  function bind() {
+    if (bind._done) return;
+    bind._done = true;
+
+    document.addEventListener('click', function (e) {
+      var item = e.target.closest && e.target.closest('.action-dropdown-item');
+      if (item) {
+        /* Choosing an action always closes the menu it belongs to */
+        closeAll();
+        return;
+      }
+      var trigger = e.target.closest && e.target.closest('[data-dropdown-toggle], .action-dropdown > [data-ngis-icon="more"], .action-dropdown-toggle');
+      if (trigger) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggle(trigger, trigger);
+        return;
+      }
+      if (!e.target.closest || !e.target.closest('.action-dropdown-menu')) {
+        closeAll();
+      }
+    }, true);
+
+    document.addEventListener('keydown', function (e) {
+      var menu = openMenuEl;
+      if (!menu) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeAll();
+        if (openTriggerEl && openTriggerEl.focus) openTriggerEl.focus();
+        return;
+      }
+      if (e.key === 'Tab') { closeAll(); return; }
+      var active = document.activeElement;
+      var insideMenu = menu.contains(active);
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (!insideMenu) focusItem(menu, 0);
+        else {
+          var list = items(menu);
+          focusItem(menu, list.indexOf(active) + 1);
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!insideMenu) focusItem(menu, -1);
+        else {
+          var l2 = items(menu);
+          focusItem(menu, l2.indexOf(active) - 1);
+        }
+      } else if (e.key === 'Home') {
+        e.preventDefault(); focusItem(menu, 0);
+      } else if (e.key === 'End') {
+        e.preventDefault(); focusItem(menu, -1);
+      }
+    });
+
+    /* Trigger keyboard: Enter/Space/ArrowDown opens */
+    document.addEventListener('keydown', function (e) {
+      var trigger = e.target.closest && e.target.closest('[data-dropdown-toggle], .action-dropdown-toggle');
+      if (!trigger) return;
+      if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
+        var menu = dropMenuEl(trigger);
+        if (!menu) return;
+        e.preventDefault();
+        openMenu(menu, trigger);
+        focusItem(menu, 0);
+      }
+    });
+
+    var reposition = function () {
+      if (openMenuEl && openMenuEl.classList.contains('is-floating') && openMenuEl.__ngisTrigger) {
+        placeMenu(openMenuEl, openMenuEl.__ngisTrigger);
+      } else if (openMenuEl) {
+        closeAll();
+      }
+    };
+    window.addEventListener('resize', reposition, { passive: true });
+    window.addEventListener('scroll', reposition, { passive: true, capture: true });
+  }
+
+  /* ── 6. Mutation observer: hydrate dynamically added rows ─── */
+  function refresh(root) { hydrate(root); normalizeIconFonts(root); }
+
+  function observe() {
+    if (!window.MutationObserver || observe._done) return;
+    observe._done = true;
+    var pending = false;
+    var observer = new MutationObserver(function () {
+      if (pending) return;
+      pending = true;
+      window.requestAnimationFrame(function () {
+        pending = false;
+        /* Refresh the whole document: late mutation batches that arrived
+           while `pending` was true would otherwise be dropped, leaving
+           asynchronously rendered nav/slots (e.g. published-nav sidebars)
+           permanently un-hydrated. */
+        refresh(document);
+        /* Keep any open menu anchored to its trigger */
+        if (openMenuEl && openMenuEl.classList.contains('is-floating') && openMenuEl.__ngisTrigger) {
+          placeMenu(openMenuEl, openMenuEl.__ngisTrigger);
+        }
+      });
+    });
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+  }
+
+  /* ── 7. Boot ──────────────────────────────────────────────── */
+  function boot() {
+    refresh(document);
+    bind();
+    observe();
+  }
+
+  /* ── 8. Public API ────────────────────────────────────────── */
+  var api = {
+    icon: svgMarkup,
+    iconNames: Object.keys(PATHS),
+    hydrate: hydrate,
+    hydrateAll: function () { refresh(document); },
+    normalize: normalizeIconFonts,
+    /* ActionDropdown */
+    ActionDropdown: {
+      open: function (target, trigger) { var m = dropMenuEl(target); if (m) openMenu(m, trigger || target); },
+      close: closeAll,
+      closeAll: closeAll,
+      toggle: toggle
+    }
+  };
+
+  window.NGIS = window.NGIS || {};
+  window.NGIS.icon = svgMarkup;
+  window.NGIS.hydrate = hydrate;
+  /* Canonical alias — 7+ shared modules (ux-system dialogs, pagination,
+     exam calendars, search, academic calendar) call NGIS.hydrateIcons.
+     It never existed, so every dynamically injected icon silently
+     failed to render. Keep BOTH names forever. */
+  window.NGIS.hydrateIcons = hydrate;
+  window.NGIS.icons = PATHS;
+  window.NGIS_ICONS = PATHS;
+  window.ActionDropdown = api.ActionDropdown;
+  window.NGISActionIcons = api.ActionDropdown;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+
+  /* Hydrate immediately as well (icon slots may exist before DOMContentLoaded) */
+  if (document.readyState === 'interactive' || document.readyState === 'complete') {
+    refresh(document);
+  }
+})();
+
+</script>
+<script>
+/**
+ * ============================================================
+ * NGIS Global Modal & Popup UI System (Enterprise 2026)
+ * - Shared opaque white panels with a separate dimming scrim
+ * - Viewport-wide dimming covering sidebar, topbar, and main content
+ * - Background scroll lock with scrollbar jump compensation
+ * - Shared entrance (250ms) and exit (200ms) animations
+ * - Keyboard accessibility: focus trap, Escape key, focus restoration
+ * - Protection of unsaved form data
+ * - Strictly NO BOLD FONTS (maximum font-weight: 500)
+ * ============================================================
+ */
+
+(function (window, document) {
+  "use strict";
+  if (window.NGIS_MODAL) return;
+
+  var activeModals = [];
+  var scrollbarWidth = null;
+  var savedScrollY = 0;
+
+  function restoreFocus(entry, wasTop) {
+    if (!wasTop || !entry.returnFocus || entry.returnFocus.isConnected === false) return;
+    if (typeof entry.returnFocus.focus !== 'function') return;
+    try { entry.returnFocus.focus({preventScroll: true}); }
+    catch (_) { try { entry.returnFocus.focus(); } catch (_ignored) {} }
+  }
+
+  function getScrollbarWidth() {
+    if (scrollbarWidth !== null) return scrollbarWidth;
+    var outer = document.createElement("div");
+    outer.style.visibility = "hidden";
+    outer.style.overflow = "scroll";
+    outer.style.msOverflowStyle = "scrollbar";
+    document.body.appendChild(outer);
+    var inner = document.createElement("div");
+    outer.appendChild(inner);
+    scrollbarWidth = outer.offsetWidth - inner.offsetWidth;
+    outer.parentNode.removeChild(outer);
+    return scrollbarWidth;
+  }
+
+  function lockScroll() {
+    if (activeModals.length > 0) return; // acquired before adding the entry
+    savedScrollY = window.scrollY || window.pageYOffset || 0;
+    var sbWidth = getScrollbarWidth();
+    var hasScrollbar = window.innerWidth > document.documentElement.clientWidth;
+
+    document.documentElement.classList.add("ngis-modal-open");
+    document.body.classList.add("ngis-modal-open");
+    if (window.NGIS_SCROLL_LOCK) window.NGIS_SCROLL_LOCK.acquire("modal-system");
+    else if (window.NGIS_MODAL_LOCK) window.NGIS_MODAL_LOCK.lock();
+    if (hasScrollbar && sbWidth > 0) {
+      document.body.style.paddingRight = sbWidth + "px";
+    }
+  }
+
+  function unlockScroll() {
+    if (activeModals.length > 0) return; // other modals still open
+    document.documentElement.classList.remove("ngis-modal-open");
+    document.body.classList.remove("ngis-modal-open");
+    document.body.style.paddingRight = "";
+    if (window.NGIS_SCROLL_LOCK) window.NGIS_SCROLL_LOCK.release("modal-system");
+    else if (window.NGIS_MODAL_LOCK) window.NGIS_MODAL_LOCK.unlock();
+    if (typeof savedScrollY === "number" && savedScrollY > 0) {
+      window.scrollTo(0, savedScrollY);
+    }
+  }
+
+  function getFocusableElements(container) {
+    if (!container) return [];
+    var selectors = [
+      'a[href]',
+      'button:not([disabled])',
+      'input:not([disabled]):not([type="hidden"])',
+      'select:not([disabled])',
+      'textarea:not([disabled])',
+      '[tabindex]:not([tabindex="-1"])'
+    ];
+    var nodes = Array.prototype.slice.call(container.querySelectorAll(selectors.join(',')));
+    return nodes.filter(function (el) {
+      return el.offsetWidth > 0 || el.offsetHeight > 0 || el === document.activeElement;
+    });
+  }
+
+  function handleTabKey(e, modalBox) {
+    var focusables = getFocusableElements(modalBox);
+    if (!focusables.length) {
+      e.preventDefault();
+      return;
+    }
+    var first = focusables[0];
+    var last = focusables[focusables.length - 1];
+
+    if (e.shiftKey) {
+      if (document.activeElement === first || !modalBox.contains(document.activeElement)) {
+        e.preventDefault();
+        last.focus();
+      }
+    } else {
+      if (document.activeElement === last || !modalBox.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  }
+
+  function snapshotForm(modalBox) {
+    if (!modalBox) return;
+    var inputs = modalBox.querySelectorAll('input:not([type="hidden"]):not([type="button"]):not([type="submit"]), textarea, select');
+    for (var i = 0; i < inputs.length; i++) {
+      var inp = inputs[i];
+      if (inp.type === 'checkbox' || inp.type === 'radio') {
+        inp.setAttribute('data-initial-checked', inp.checked ? '1' : '0');
+      } else {
+        inp.setAttribute('data-initial-val', inp.value || '');
+      }
+    }
+  }
+
+  function isFormDirty(modalBox) {
+    if (!modalBox) return false;
+    var inputs = modalBox.querySelectorAll('input:not([type="hidden"]):not([type="button"]):not([type="submit"]), textarea, select');
+    for (var i = 0; i < inputs.length; i++) {
+      var inp = inputs[i];
+      if (inp.type === 'checkbox' || inp.type === 'radio') {
+        var initChecked = inp.getAttribute('data-initial-checked');
+        if (initChecked !== null) {
+          if ((inp.checked ? '1' : '0') !== initChecked) return true;
+        } else if (inp.checked !== inp.defaultChecked) {
+          return true;
+        }
+      } else {
+        var initVal = inp.getAttribute('data-initial-val');
+        if (initVal !== null) {
+          if (inp.value !== initVal) return true;
+        } else if (inp.tagName === 'SELECT') {
+          // select without snapshot is not dirty by default
+          continue;
+        } else {
+          var def = inp.defaultValue || '';
+          if (inp.value !== def && inp.value.trim() !== '') return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  var NGISModalSystem = {
+    /**
+     * Mounts and animates an existing or newly created modal backdrop
+     */
+    open: function (backdropEl, options) {
+      if (!backdropEl) return;
+      if (activeModals.some(function (entry) { return entry.backdrop === backdropEl; })) return;
+      options = options || {};
+
+      var returnFocus = document.activeElement;
+
+      // Ensure backdrop is direct child of body so it is never trapped
+      if (backdropEl.parentNode !== document.body) {
+        document.body.appendChild(backdropEl);
+      }
+
+      backdropEl.classList.add("ngis-modal-backdrop-root");
+      if (backdropEl.hidden) {
+        options._wasHidden = true;
+        backdropEl.hidden = false;
+      }
+      var modalBox = options.box ||
+        backdropEl.querySelector('.ngis-modal-panel, .smx-modal, .rp-modal, .ngis-modal, .ngis-modal-box, .id-modal-container, .modal, .inc-modal-card, [role="dialog"]:not(.ngis-modal-backdrop-root)');
+      if (modalBox) {
+        modalBox.classList.add("ngis-modal-box-root");
+        snapshotForm(modalBox);
+      }
+
+      lockScroll();
+      activeModals.push({ backdrop: backdropEl, box: modalBox, options: options, returnFocus: returnFocus });
+
+      // Trigger smooth entrance animation with NGIS_MOTION or CSS fallback
+      backdropEl.classList.remove("ngis-modal-exit");
+      backdropEl.classList.add("ngis-modal-enter");
+
+      if (window.NGIS_MOTION && typeof window.NGIS_MOTION.modalEnter === 'function') {
+        window.NGIS_MOTION.modalEnter(backdropEl, modalBox, function () {
+          backdropEl.classList.add("ngis-modal-active");
+          backdropEl.classList.remove("ngis-modal-enter");
+        });
+      } else {
+        void backdropEl.offsetWidth;
+        requestAnimationFrame(function () {
+          backdropEl.classList.add("ngis-modal-active");
+          backdropEl.classList.remove("ngis-modal-enter");
+        });
+      }
+
+      // Focus policy: NEVER auto-focus inputs on touch/mobile devices —
+      // it needlessly pops the on-screen keyboard over the just-opened form.
+      if (modalBox) {
+        var isTouch = window.matchMedia &&
+          window.matchMedia("(pointer: coarse)").matches;
+        var focusables = getFocusableElements(modalBox);
+        var firstInput = modalBox.querySelector('input:not([type="hidden"]), select, textarea');
+        if (options.autoFocus === false) {
+          // explicit opt-out: focus nothing (caller manages focus)
+        } else if (firstInput && !options.noAutoFocus && !isTouch) {
+          firstInput.focus();
+        } else if (focusables.length && !isTouch) {
+          focusables[0].focus();
+        }
+      }
+    },
+
+    /**
+     * Gracefully closes and animates out the modal
+     */
+    close: function (backdropEl, force) {
+      if (!backdropEl && activeModals.length > 0) {
+        backdropEl = activeModals[activeModals.length - 1].backdrop;
+      }
+      if (!backdropEl) return;
+
+      var entryIdx = -1;
+      for (var i = 0; i < activeModals.length; i++) {
+        if (activeModals[i].backdrop === backdropEl) {
+          entryIdx = i;
+          break;
+        }
+      }
+      var entry = entryIdx !== -1 ? activeModals[entryIdx] : null;
+      if (!entry || entry.closing) return;
+      if (entry.options.canClose && !entry.options.canClose()) return;
+
+      // Check for unsaved dirty changes if not forced
+      if (!force && entry && entry.options && entry.options.confirmUnsaved && entry.box && isFormDirty(entry.box)) {
+        if (window.NGIS_UX && typeof window.NGIS_UX.confirm === "function") {
+          window.NGIS_UX.confirm({
+            title: "Discard Unsaved Changes?",
+            description: "You have unsaved edits in this form. Closing will discard your pending modifications.",
+            consequence: "Unsaved form data will be permanently discarded.",
+            confirmLabel: "Discard Changes",
+            cancelLabel: "Keep Editing",
+            isDestructive: true,
+            isRecoverable: false,
+            icon: "exclamation-triangle"
+          }).then(function (confirmed) {
+            if (confirmed) {
+              NGISModalSystem.close(backdropEl, true);
+            }
+          });
+          return;
+        } else {
+          var leave = window.confirm("You have unsaved changes in this form. Discard changes and close?");
+          if (!leave) return;
+        }
+      }
+
+      entry.closing = true; // Keep the lock until the exit animation completes.
+
+      backdropEl.classList.remove("ngis-modal-active");
+      backdropEl.classList.add("ngis-modal-exit");
+
+      var cleanup = function () {
+        var currentIdx = activeModals.indexOf(entry);
+        var wasTop = currentIdx !== -1 && currentIdx === activeModals.length - 1;
+        if (currentIdx !== -1) activeModals.splice(currentIdx, 1);
+        if (backdropEl && backdropEl.parentNode && !(entry && entry.options && entry.options.persist)) {
+          backdropEl.parentNode.removeChild(backdropEl);
+        } else if (entry && entry.options && entry.options.persist) {
+          // Declarative static modals stay in the DOM — caller hides them
+          backdropEl.classList.remove("ngis-modal-exit");
+          backdropEl.classList.remove("ngis-modal-active");
+          if (entry.options._wasHidden) backdropEl.hidden = true;
+          if (typeof entry.options.onPersistClosed === "function") {
+            entry.options.onPersistClosed(backdropEl);
+          }
+        }
+        unlockScroll();
+
+        // Restore focus
+        restoreFocus(entry, wasTop);
+      };
+
+      if (window.NGIS_MOTION && typeof window.NGIS_MOTION.modalExit === 'function') {
+        window.NGIS_MOTION.modalExit(backdropEl, entry ? entry.box : null, cleanup);
+      } else {
+        var prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var duration = prefersReducedMotion ? 0 : 200;
+        setTimeout(cleanup, duration);
+      }
+    },
+
+  /**
+   * Helper to check if any modal is currently open
+   */
+  isOpen: function () {
+    return activeModals.length > 0;
+  },
+
+  /**
+   * adopt() — register a page-managed animated overlay with the shared
+   * system WITHOUT surrendering animation control. The page keeps its own
+   * open/close classes; NGIS_MODAL supplies scroll lock, focus trap,
+   * Escape handling and focus restoration.
+   * Returns an adapter; call adapter.release() when the overlay closes.
+   */
+  adopt: function (backdropEl, options) {
+    if (!backdropEl) return null;
+    var existing = activeModals.find(function (entry) { return entry.backdrop === backdropEl; });
+    if (existing && existing.adapter) return existing.adapter;
+    options = options || {};
+    var returnFocus = document.activeElement;
+    var modalBox = options.box ||
+      backdropEl.querySelector('.ngis-modal-panel, .smx-modal, .rp-modal, .ngis-modal, .ngis-modal-box, .id-modal-container, .modal, .inc-modal-card, [role="dialog"]:not(.ngis-modal-backdrop-root)');
+    if (modalBox) snapshotForm(modalBox);
+    lockScroll();
+    var entry = { backdrop: backdropEl, box: modalBox, options: options, adopted: true, returnFocus: returnFocus };
+    activeModals.push(entry);
+    var released = false;
+    entry.adapter = {
+      entry: entry,
+      release: function (releaseOptions) {
+        if (released) return;
+        released = true;
+        var idx = activeModals.indexOf(entry);
+        var wasTop = idx !== -1 && idx === activeModals.length - 1;
+        if (idx !== -1) activeModals.splice(idx, 1);
+        unlockScroll();
+        if (!releaseOptions || releaseOptions.restoreFocus !== false) restoreFocus(entry, wasTop);
+      },
+      box: modalBox
+    };
+    return entry.adapter;
+  },
+
+  /** Preserve live dialogs on resume; release only disconnected/hidden entries. */
+  reconcile: function () {
+    var previousCount = activeModals.length;
+    activeModals = activeModals.filter(function (entry) {
+      var style = window.getComputedStyle(entry.backdrop);
+      return entry.backdrop.isConnected && !entry.backdrop.hidden &&
+        style.display !== 'none' && style.visibility !== 'hidden';
+    });
+    if (previousCount && !activeModals.length) unlockScroll();
+    else if (activeModals.length && window.NGIS_SCROLL_LOCK) {
+      // pagehide releases the viewport before bfcache suspension. The retained
+      // dialog stack must own it again when the page is restored.
+      window.NGIS_SCROLL_LOCK.acquire('modal-system');
+    }
+  },
+
+    /**
+     * Top-most modal backdrop element
+     */
+    current: function () {
+      return activeModals.length ? activeModals[activeModals.length - 1].backdrop : null;
+    }
+  };
+
+  // Global keydown handler: Tab trapping & Escape to close
+  document.addEventListener("keydown", function (e) {
+    if (!activeModals.length) return;
+    var current = activeModals[activeModals.length - 1];
+
+    if (e.key === "Tab") {
+      handleTabKey(e, current.box || current.backdrop);
+    } else if (e.key === "Escape") {
+      // Don't close if disabled in options
+      if (current.options && current.options.disableEsc) return;
+      e.preventDefault();
+      if (current.adopted) {
+        // Page-managed overlay: delegate to its own close routine
+        if (typeof current.options.onEscape === "function") {
+          current.options.onEscape(current.backdrop);
+        } else {
+          var closerBtn = (current.box || current.backdrop).querySelector("[data-modal-close]");
+          if (closerBtn) closerBtn.click();
+        }
+      } else {
+        NGISModalSystem.close(current.backdrop, false);
+      }
+    }
+  });
+
+  /* ── Global auto-discovery (declarative modals) ─────────────────────────
+     Every page can wire popups without custom JS:
+       <button data-modal-open="#id-of-overlay">…</button>
+       <div id="id-of-overlay" class="ngis-modal-backdrop-root" hidden>
+         … <button data-modal-close>…</button> …
+       </div>
+     Static overlays are adopted with persist:true (never removed from DOM),
+     scrolled-lock and focus-trap included. */
+  function bindDocument() {
+    if (bindDocument._done) return;
+    bindDocument._done = true;
+
+    document.addEventListener("click", function (e) {
+      var opener = e.target.closest ? e.target.closest("[data-modal-open]") : null;
+      if (opener) {
+        var sel = opener.getAttribute("data-modal-open");
+        var target = sel && document.querySelector(sel);
+        if (target) {
+          e.preventDefault();
+          NGISModalSystem.open(target, {
+            persist: true,
+            noAutoFocus: true,
+            confirmUnsaved: target.hasAttribute("data-modal-unsaved")
+          });
+          return;
+        }
+      }
+      var closer = e.target.closest ? e.target.closest("[data-modal-close]") : null;
+      if (closer) {
+        var overlay = closer.closest(".ngis-modal-backdrop-root");
+        if (overlay && NGISModalSystem.isOpen()) {
+          e.preventDefault();
+          NGISModalSystem.close(overlay);
+        }
+      }
+    });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindDocument);
+  } else {
+    bindDocument();
+  }
+
+  window.NGIS_MODAL = NGISModalSystem;
+
+  // A desktop workspace panel becomes a dialog only at mobile/tablet widths.
+  // Move it outside transformed/overflow ancestors while it covers the viewport,
+  // and return it to its exact grid slot on close or when resizing to desktop.
+  var panels = new Map();
+  function syncPanel(state) {
+    var panel = state.panel;
+    var mobile = window.innerWidth <= 1024;
+    if (mobile && !state.adapter) {
+      state.marker = document.createComment('ngis-panel-position');
+      panel.parentNode.insertBefore(state.marker, panel);
+      document.body.appendChild(panel);
+      panel.setAttribute('role', 'dialog');
+      panel.setAttribute('aria-modal', 'true');
+      state.adapter = NGISModalSystem.adopt(panel, {box: panel, onEscape: state.onEscape});
+    } else if (!mobile && state.adapter) {
+      restorePanel(state, false);
+    }
+    document.body.classList.toggle('tp-panel-open', Array.from(panels.values()).some(function (item) { return !!item.adapter; }));
+  }
+  function restorePanel(state, restoreOpenerFocus) {
+    if (state.marker && state.marker.parentNode) {
+      state.marker.parentNode.insertBefore(state.panel, state.marker);
+      state.marker.remove();
+    }
+    state.marker = null;
+    if (state.role === null) state.panel.removeAttribute('role');
+    else state.panel.setAttribute('role', state.role);
+    if (state.ariaModal === null) state.panel.removeAttribute('aria-modal');
+    else state.panel.setAttribute('aria-modal', state.ariaModal);
+    if (state.adapter) state.adapter.release({restoreFocus: restoreOpenerFocus !== false});
+    state.adapter = null;
+  }
+  window.NGIS_PANEL = {
+    open: function (panel, options) {
+      if (!panel || panels.has(panel)) return;
+      var state = {panel: panel, role: panel.getAttribute('role'), ariaModal: panel.getAttribute('aria-modal'), onEscape: options && options.onEscape};
+      panels.set(panel, state);
+      syncPanel(state);
+    },
+    close: function (panel) {
+      var state = panels.get(panel);
+      if (!state) return;
+      panels.delete(panel);
+      restorePanel(state);
+      document.body.classList.toggle('tp-panel-open', Array.from(panels.values()).some(function (item) { return !!item.adapter; }));
+    }
+  };
+  window.addEventListener('resize', function () { panels.forEach(syncPanel); });
+  window.addEventListener('pageshow', function () { NGISModalSystem.reconcile(); });
+  document.addEventListener('ngis:page-destroy', function () {
+    Array.from(panels.keys()).forEach(function (panel) { window.NGIS_PANEL.close(panel); });
+    NGISModalSystem.reconcile();
+  });
+  if (window.visualViewport) {
+    var syncViewport = function () {
+      document.documentElement.style.setProperty('--ngis-overlay-height', window.visualViewport.height + 'px');
+      document.documentElement.style.setProperty('--ngis-overlay-top', window.visualViewport.offsetTop + 'px');
+    };
+    window.visualViewport.addEventListener('resize', syncViewport);
+    window.visualViewport.addEventListener('scroll', syncViewport);
+    syncViewport();
+  }
+
+})(window, document);
+
+</script>
+<script>
+/* Frontend review candidate. No requests, storage, File objects or live hooks.
+   Only the isolated preview page loads this file. */
+(function (window, document) {
+  'use strict';
+  if (window.NGIS_UPLOAD_DESIGN) return;
+  const ease = 'cubic-bezier(.22,1,.36,1)';
+  const timing = Object.freeze({entrance:350,exit:250,resultEntrance:400,check:600,successHold:1800,close:300,normal:6000,slow:11000});
+  const scenarios = Object.freeze({
+    success:{label:'Test Successful Upload',duration:timing.normal},
+    error:{label:'Test Failed Upload',duration:timing.normal,fail:true},
+    multiple:{label:'Test Multiple Files',duration:timing.normal,count:12},
+    partial:{label:'Test Multiple-file Failure',duration:timing.normal,count:12,fail:true,failed:2},
+    slow:{label:'Test Slow Upload',duration:timing.slow},
+    unknown:{label:'Test Unknown Progress',duration:timing.normal,unknown:true},
+    retry:{label:'Test Retry Recovery',duration:timing.normal,fail:true}
+  });
+  let active = null;
+  const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function animate(el, frames, duration) {
+    if (reduced() || !el.animate) return Promise.resolve();
+    return el.animate(frames,{duration,easing:ease,fill:'both'}).finished.catch(() => {});
+  }
+  function symbol(state) {
+    if (state === 'success') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path class="uf-design-check" d="m5 12 4 4L19 6"/></svg>';
+    if (state === 'error') return '<span data-ngis-icon="warning"></span>';
+    return '<span data-ngis-icon="upload"></span>';
+  }
+  function formatBytes(bytes) { return (Math.max(0,bytes) / 1048576).toFixed(1) + ' MB'; }
+  function card(options) {
+    options = options || {};
+    const el = document.createElement('section');
+    el.className = 'uf-design-card'; el.tabIndex = -1;
+    el.innerHTML = '<div class="uf-design-content"><div class="uf-design-art" aria-hidden="true"><svg class="uf-design-ring" viewBox="0 0 88 88"><circle class="uf-design-track" cx="44" cy="44" r="40"/><circle class="uf-design-arc" cx="44" cy="44" r="40"/></svg><span class="uf-design-symbol"></span></div><h2 aria-live="polite" aria-atomic="true"></h2><p class="uf-design-file"></p><div class="uf-design-meter"><div class="uf-design-bar" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100"><span></span></div><div class="uf-design-meta"><span class="uf-design-bytes"></span><span class="uf-design-percent"></span></div></div><p class="uf-design-message"></p><div class="uf-design-actions"></div></div>';
+    const content = el.querySelector('.uf-design-content');
+    let state = '', value = Object.assign({state:'uploading',filename:'Academic_Report.pdf',fileCount:1,totalBytes:4404019,progress:0},options);
+    function action(label,callback,primary) {
+      const btn = document.createElement('button'); btn.type='button';btn.textContent=label;
+      if (primary) btn.className='uf-design-primary';
+      btn.addEventListener('click',callback);return btn;
+    }
+    function progress() {
+      const unknown = value.progress == null;
+      const pct = unknown ? 0 : Math.max(0,Math.min(100,value.progress));
+      el.classList.toggle('is-indeterminate',unknown);
+      const bar = el.querySelector('.uf-design-bar');
+      if (unknown) bar.removeAttribute('aria-valuenow'); else bar.setAttribute('aria-valuenow',String(Math.round(pct)));
+      bar.firstElementChild.style.width = unknown ? '' : pct + '%';
+      el.querySelector('.uf-design-arc').style.strokeDashoffset = String(251.327*(1-pct/100));
+      el.querySelector('.uf-design-percent').textContent = unknown ? '' : Math.round(pct) + '%';
+      el.querySelector('.uf-design-bytes').textContent = unknown ? 'Upload in progress' : formatBytes(value.totalBytes*pct/100) + ' of ' + formatBytes(value.totalBytes);
+      if (value.state==='uploading' && value.fileCount>1) el.querySelector('.uf-design-file').textContent = unknown ? value.fileCount + ' files' : Math.min(value.fileCount,Math.floor(pct/100*value.fileCount)) + ' of ' + value.fileCount + ' files';
+    }
+    function paint(next) {
+      value=Object.assign(value,next); const changed=state!==value.state;state=value.state;
+      el.dataset.state=state;el.setAttribute('aria-busy',String(state==='uploading'));
+      const icon=el.querySelector('.uf-design-symbol');
+      if(changed){icon.innerHTML=symbol(state);if(window.NGIS)(window.NGIS.hydrateIcons||window.NGIS.hydrate)(icon);}
+      const ring=el.querySelector('.uf-design-ring');
+      if(state==='uploading')ring.removeAttribute('hidden');else ring.setAttribute('hidden','');
+      el.querySelector('h2').textContent=value.title || (state==='uploading'?(value.fileCount>1?'Uploading files...':'Uploading file...'):state==='success'?(value.fileCount>1?value.fileCount+' files uploaded':'Upload successful'):'Upload failed');
+      el.querySelector('.uf-design-file').textContent=value.fileCount>1 ? value.fileCount+' files' : value.filename;
+      el.querySelector('.uf-design-meter').hidden=state!=='uploading';
+      const message=el.querySelector('.uf-design-message');
+      message.textContent=state==='error'?(value.message||'Check your connection and try again.'):'';message.hidden=!message.textContent;
+      const actions=el.querySelector('.uf-design-actions');actions.replaceChildren();
+      if(!value.snapshot){
+        if(state==='error') {actions.appendChild(action('Cancel Upload',value.onCancel));if(value.onRetry)actions.appendChild(action('Try Again',value.onRetry,true));}
+        else if(state==='uploading'&&value.onCancel) actions.appendChild(action('Cancel Preview',value.onCancel));
+      }
+      actions.hidden=!actions.children.length;
+      progress();
+    }
+    paint(value);
+    return {element:el,content,paint,progress(next){value.progress=next;progress();},value:()=>Object.assign({},value)};
+  }
+  function open(options) {
+    options=options||{};
+    if(active)active.dispose();
+    const returnFocus=document.activeElement;
+    const root=document.createElement('div');root.className='uf-design-overlay';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Upload preview');
+    const view=card(options);root.appendChild(view.element);document.body.appendChild(root);
+    if(view.element.getBoundingClientRect&&view.element.style.setProperty)view.element.style.setProperty('--uf-design-stable-height',view.element.getBoundingClientRect().height+'px');
+    const adapter=window.NGIS_MODAL ? window.NGIS_MODAL.adopt(root,{box:view.element,disableEsc:true,autoFocus:false}) : null;
+    if(!adapter&&window.NGIS_SCROLL_LOCK)window.NGIS_SCROLL_LOCK.acquire('upload-design');
+    let closed=false,version=0,frame=null,hold=null;
+    function cancelActivity(){if(frame!==null)window.cancelAnimationFrame(frame);frame=null;if(hold!==null)window.clearTimeout(hold);hold=null;}
+    function dispose(){if(closed)return;closed=true;version++;cancelActivity();root.remove();if(adapter)adapter.release();else if(window.NGIS_SCROLL_LOCK)window.NGIS_SCROLL_LOCK.release('upload-design');if(active===handle)active=null;}
+    async function close(){if(closed)return;const own=++version;cancelActivity();await animate(root,[{opacity:1},{opacity:0}],timing.close);if(own!==version||closed)return;dispose();if(options.onComplete)options.onComplete();if(returnFocus&&returnFocus.isConnected&&returnFocus.focus)returnFocus.focus({preventScroll:true});}
+    async function state(next) {
+      if(closed)return false;
+      const own=++version;
+      cancelActivity();
+      view.element.querySelectorAll('button').forEach(button=>{button.disabled=true;});
+      await animate(view.content,[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-12px)'}],timing.exit);
+      if(closed||own!==version)return false;
+      view.paint(next);
+      await animate(view.content,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],timing.resultEntrance);
+      if(closed||own!==version)return false;
+      if(next.state==='success')hold=window.setTimeout(close,timing.successHold);
+      return true;
+    }
+    const handle={state,close,dispose,progress:value=>{if(!closed)view.progress(value);},run(scenario){
+      if(closed)return;cancelActivity();const runVersion=++version;const config=typeof scenario==='string'?scenarios[scenario]:scenario;
+      if(!config)return;
+      view.paint({state:'uploading',title:'',message:'',progress:config.unknown?null:0});
+      const start=window.performance.now();
+      function step(now){if(closed||runVersion!==version)return;const fraction=Math.max(0,Math.min(1,(now-start)/config.duration));
+        const pct=(1-Math.pow(1-fraction,1.4))*(config.fail?68:100);
+        if(!config.unknown)view.progress(pct);
+        if(fraction<1)frame=window.requestAnimationFrame(step);
+        else {frame=null;state({state:config.fail?'error':'success',message:config.failed?config.failed+' files could not be uploaded. Try the remaining files again.':''});}
+      }
+      frame=window.requestAnimationFrame(step);
+    }};
+    active=handle;view.element.focus({preventScroll:true});
+    animate(root,[{opacity:0},{opacity:1}],timing.entrance);
+    return handle;
+  }
+  function demo(name,options){
+    options=options||{};const config=scenarios[name]||scenarios.success;let handle;
+    const filename=options.longFilename?'Academic_Report_Grade_12_Semester_One_2026_English_Department_Final_Reviewed_Copy.pdf':options.filename||'Academic_Report.pdf';
+    const settings={filename,fileCount:config.count||1,totalBytes:config.count?25165824:4404019,progress:config.unknown?null:0,onCancel:()=>handle.close(),onRetry:()=>{handle.state({state:'uploading',message:'',progress:0}).then(changed=>{if(changed)handle.run(Object.assign({},config,{fail:false,failed:0}));});},onComplete:options.onComplete};
+    handle=open(settings);handle.run(config);return handle;
+  }
+  window.NGIS_UPLOAD_DESIGN={card,open,demo,scenarios,timing,cancel:()=>{if(active)active.dispose();}};
+  document.addEventListener('ngis:page-destroy',()=>{if(active)active.dispose();});
+})(window,document);
+
+</script>
+<script>
+/* Development-only controls. Never loaded by a production portal page. */
+(function(window,document){
+  'use strict';
+  document.addEventListener('DOMContentLoaded',function(){
+    const design=window.NGIS_UPLOAD_DESIGN;if(!design)return;
+    const mount=document.getElementById('snapshotMount');let snapshot;
+    function show(state){
+      if(snapshot)snapshot.element.remove();
+      snapshot=design.card({snapshot:true,state,progress:68,filename:document.getElementById('longFilename').checked?'Academic_Report_Grade_12_Semester_One_2026_English_Department_Final_Reviewed_Copy.pdf':'Academic_Report.pdf'});
+      snapshot.element.classList.add('uf-design-snapshot');mount.appendChild(snapshot.element);
+      document.querySelectorAll('button[data-state]').forEach(button=>{const selected=button.dataset.state===state;button.classList.toggle('is-selected',selected);button.setAttribute('aria-pressed',String(selected));});
+    }
+    const icons={success:'upload',error:'warning',multiple:'documents',partial:'documents',slow:'clock',unknown:'refresh',retry:'refresh'};
+    Object.keys(design.scenarios).forEach(key=>{
+      const scenario=design.scenarios[key],button=document.createElement('button');button.type='button';button.className='lab-scenario';button.dataset.demo=key;
+      button.innerHTML='<span data-ngis-icon="'+icons[key]+'" aria-hidden="true"></span><span class="lab-scenario-label"></span><span class="lab-scenario-duration"></span>';
+      button.querySelector('.lab-scenario-label').textContent=scenario.label;button.querySelector('.lab-scenario-duration').textContent=scenario.duration/1000+' sec';
+      button.addEventListener('click',()=>{document.getElementById('demoStatus').textContent='Demo running';design.demo(key,{longFilename:document.getElementById('longFilename').checked,onComplete:()=>{document.getElementById('demoStatus').textContent='Ready to preview';}});});
+      document.getElementById('scenarioList').appendChild(button);
+    });
+    document.querySelectorAll('button[data-state]').forEach(button=>button.addEventListener('click',()=>show(button.dataset.state)));
+    document.getElementById('longFilename').addEventListener('change',()=>show('uploading'));
+    document.getElementById('portalContext').addEventListener('change',event=>{document.getElementById('contextLabel').textContent=event.target.value+' Portal · same component across every portal';});
+    show('uploading');if(window.NGIS)(window.NGIS.hydrateIcons||window.NGIS.hydrate)(document);
+  });
+})(window,document);
+
+</script>
+</head>
+<body>
+<header class="lab-topbar"><a class="lab-brand" href="#main"><span class="lab-wordmark">NGIS</span><span class="lab-divider" aria-hidden="true"></span><span>Design preview</span></a><span class="lab-badge">Frontend only</span></header>
+<main id="main" class="lab-main">
+  <section class="lab-intro">
+    <div><p class="lab-eyebrow">One experience. Every portal.</p><h1>Files in. Confidence out.</h1><p class="lab-lead">A calmer upload experience. Try the animations before they go live.</p></div>
+    <div class="lab-context"><label for="portalContext">Preview context</label><select id="portalContext"><option>Teacher</option><option>Student</option><option>Admin</option><option>Principal</option><option>Super Admin</option><option>Parent</option><option>Shared</option></select></div>
+  </section>
+  <div class="lab-workspace">
+    <section class="lab-stage" aria-labelledby="stageTitle">
+      <div class="lab-stage-head"><div><h2 id="stageTitle">The shared upload card</h2><p id="contextLabel">Teacher Portal · same component across every portal</p></div><span class="lab-status" id="demoStatus" role="status">Ready to preview</span></div>
+      <div class="lab-canvas" id="demoCanvas"><div class="lab-card-mount" id="snapshotMount"></div></div>
+      <div class="lab-stage-foot"><div class="lab-tabs" role="group" aria-label="Inspect upload states"><button class="is-selected" type="button" data-state="uploading" aria-pressed="true">Uploading</button><button type="button" data-state="success" aria-pressed="false">Success</button><button type="button" data-state="error" aria-pressed="false">Error</button></div><span>Static state preview</span></div>
+    </section>
+    <aside class="lab-controls" aria-labelledby="testTitle">
+      <div class="lab-control-heading"><span data-ngis-icon="upload" aria-hidden="true"></span><h2 id="testTitle">Try the experience</h2></div>
+      <p class="lab-helper">No file selection. Nothing is uploaded or saved.</p>
+      <div class="lab-scenarios" id="scenarioList"></div>
+      <label class="lab-switch"><input type="checkbox" id="longFilename"><span>Use a long filename</span></label>
+      <div class="lab-timing"><span data-ngis-icon="clock" aria-hidden="true"></span><p>Standard demos run for 6 seconds. The slow demo runs for 11 seconds.</p></div>
+    </aside>
+  </div>
+  <section class="lab-principles" aria-label="Upload design principles">
+    <div><span data-ngis-icon="upload" aria-hidden="true"></span><h2>Just three states</h2><p>Uploading, Success and Error. One clear next step.</p></div>
+    <div><span data-ngis-icon="checkCircle" aria-hidden="true"></span><h2>Space to see the result</h2><p>A drawn checkmark and a brief confirmation before closing.</p></div>
+    <div><span data-ngis-icon="refresh" aria-hidden="true"></span><h2>Easy to recover</h2><p>Errors stay visible. Retry the demo or cancel at any time.</p></div>
+  </section>
+  <p class="lab-note">Design review only. These are simulated filenames, sizes and results. Existing uploads and permissions are unchanged.</p>
+</main>
+</body></html>

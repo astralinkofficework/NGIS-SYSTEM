@@ -316,6 +316,25 @@ To integrate seamlessly with `assets/js/layout.js`, always include:
 - **Icons & motion**: thin outlined 24×24 SVG only (shared action-icons engine, hydrated after any JS injection); ~150ms transitions; `prefers-reduced-motion` respected.
 - **Tests**: `tests/test_error_pages.py` (Playwright, all pages × desktop/mobile: centering, 44px equal-height buttons, side-by-side/stacked layouts, overflow, role-aware dashboard links, Go Back fallback, server 404/500 routes) must stay green.
 
+## Global Offline Page (Connection Unavailable) — PERMANENT
+> **PERMANENT STANDARD (approved 2026-12)**: When the application genuinely cannot be reached (failed navigation, network offline, server unavailable), EVERY portal — Student, Teacher, Admin, Principal, Super Admin, login pages, all authorized routes, and installed-PWA mode — MUST display the ONE approved offline page: `pages/shared/offline.html`. Do NOT create per-portal offline pages, and do NOT redesign this page without explicit authorization.
+
+- **Architecture**: `pages/shared/offline.html` is fully **self-contained** (inline CSS, inline JS, inline SVG illustration; zero external requests) so it renders identically with the network completely dead. `service-worker.js` precaches it at install (`SHELL_ASSETS`, cache `ngis-static-v2.4.0`) and returns the cached copy for any failed **navigation**; the URL stays on the originally requested route (retry = reload of that same route — no portal switch, no redirect loop). A legacy inline plain-text string remains only as last-resort fallback if the precache is missing.
+- **No app shell**: NO top navigation, NO NGIS logo header, NO "School Management System" text, NO sidebar, NO bottom navigation, NO footer, NO troubleshooting cards, router instructions, or IT-support sections. Standalone full-screen interface (normal pages untouched).
+- **Structure (exactly this, nothing more)**: centered illustration (inline SVG: laptop + disconnected plugs + Wi-Fi arcs + red warning badge + leaves on a soft circle) → title "Connection unavailable" → two actions. **No supporting message paragraph** — deliberately removed in the approved 2026-12 revision; do not re-add it. Plus subtle decorative wave shapes (#EAF4EE / #D7EADF) at top-right, bottom-left, bottom-right that must never cause overflow.
+- **Buttons**: "Try Again" = solid `#176B45`, white text, white refresh SVG icon, 10px radius, 48px height; "Check Connection" = white surface, thin green border (#D7EADF), green text, green Wi-Fi SVG icon, same dimensions. Desktop: side by side (16px gap, ≥200px width each); mobile (≤767px): stacked full-width, 12px gap. Feedback is a single inline line under the buttons — never a popup.
+- **Connection logic (accuracy rules)**: reachability probe is `fetch('/api/__ngis-conn-probe__?t=…', {cache:'no-store'})` — the service worker never intercepts `/api/`, so ANY response (even 401/404) proves the server is reachable; a thrown error means it is not. `navigator.onLine` only chooses the failure wording ("No internet connection." vs "NGIS is currently unavailable."). Never display fake success; "Connection restored." appears only after a real probe succeeds, followed by fade-out → reload of the original route. Single-flight guards prevent concurrent retries; the `online` event auto-probes. Valid 403/404 responses are NEVER replaced by the offline page.
+- **Motion & typography**: staggered entrance (bg 250ms → illustration 600ms → title 350ms → buttons 350ms, `cubic-bezier(0.22, 1, 0.36, 1)`), subtle Wi-Fi/warning/plug loops, `prefers-reduced-motion` disables everything. App font stack exactly as `design-system.css`: `'Plus Jakarta Sans', 'Kantumruy Pro', system-ui` via the same Google Fonts link as normal pages. Title #1C5236 (weight 500, 24px→42px by breakpoint); white background, `theme-color` #FFFFFF, safe-area insets, `100dvh` centering, 24px padding.
+- **Dev preview only**: `docs/ui-previews/offline-preview.html` drives states via `?ngis-sim=offline|online` — that query parameter is the ONLY way simulation activates.
+- **Tests**: `tests/probe_offline_page.py` (Playwright, 58 checks) must stay green.
+
+## Shared Upload Feedback — Overlay Anchor Guard (2026-12)
+> **PERMANENT**: every real upload across portals uses `assets/js/upload-feedback.js` + `assets/css/upload-feedback.css` (Uploading → Success/Error; no fake progress or processing screens).
+
+- **Overlay anchor guard (root cause fix 2026-12)**: the dialog root reports `aria-busy="true"` while uploading, and the global `[aria-busy="true"]` submission guard in `ui-states.css` would otherwise force `position: relative / pointer-events: none !important` onto it — collapsing the fixed full-screen overlay back into document flow (dialog drifts off-viewport; "not responsive" bug). `upload-feedback.css` therefore declares `.ngis-upload-feedback[role="dialog"] { position: fixed !important; pointer-events: auto !important; }` (specificity 0,2,0 beats the guard's 0,1,0). NEVER remove this guard; never add global `[aria-busy]` layout rules without checking overlay roots.
+- **Geometry contract**: in every state (uploading/success/error), the backdrop must cover the viewport, the card stays centered horizontally and vertically, all text/buttons remain inside the viewport at 320–1920px and landscape, and Cancel/Try Again remain clickable during busy state.
+- **Tests**: `tests/probe_upload_feedback_live.py` (45 checks) must stay green. (`tests/probe_upload_feedback.py` covers the design-review demo overlay via the port-8933 preview server.)
+
 ## Modal & Popup Standard (Scroll Lock, Dropdowns, Icon Actions)
 > **PERMANENT STANDARD**: Every modal, popup, dialog and drawer across all portals MUST follow this standard. Root-cause components — never per-page `document.body.style.overflow` toggles.
 
@@ -751,3 +770,177 @@ workflows must use the relevant class enrollment.
   `node tests/test_student_classes.cjs` green. The combined verification runner
   includes both. Source/API checks never substitute for rendered browser or
   physical-device verification.
+
+
+## Teacher Portal Layout Ownership — 2026-12-05
+
+- The Teacher-only master design prompt governs page layout; preserve every
+  module's purpose and all existing academic/upload/approval permissions.
+- `teacher-portal.css` owns spacing tokens 4/8/12/16/20/24/32/40px and responsive
+  gutters 12px (<375), 16px (375–640), 20px (641–1024), 24px (1025–1439),
+  32px (1440+). Page/workspace width is fluid with no per-page cap or padding
+  utilities. Dashboard hero and content consume the same gutter.
+- `compact-tables.css` alone owns table padding, row/header geometry and text;
+  never recreate those dimensions in Teacher CSS. Keep search, status badges,
+  pagination, shell navigation and modal/scroll ownership in their shared owners.
+- Body alone reserves the mobile dock. Never add a second dashboard/workspace
+  reservation. Do not resize or restyle the protected topbar/dock as cards.
+- `NGISTeacherPortal.normalizeControls()` adopts Teacher-owned fields through
+  `.tp-input`, `.tp-select`, `.tp-textarea`. Preserve values, handlers, required
+  and disabled states. Search/shell controls, special inputs and comboboxes keep
+  their owners. Use `data-tp-control-skip` for a justified purpose-specific field.
+  An explicit non-Teacher role never normalizes on a stale route.
+- Header normalization preserves live H1/wrapper IDs and real context nodes;
+  omit generic descriptions and retain current class/year context. Preserve the
+  authenticated Dashboard greeting and existing approved Quick Access 3D art;
+  all functional controls/navigation remain outlined SVGs.
+- Run `node tests/test_teacher_controls.cjs` plus Teacher standards, shared search,
+  responsive/editor, material cache and navigation regressions. Dependency/source
+  discovery and behavior checks do not certify rendered layouts or devices.
+- Keep the current bulk wizard and real matching checklist in this layout task.
+  Do not connect demo upload code to live workflows or alter backend behavior.
+- Read `docs/TEACHER-PORTAL-DESIGN-SYSTEM.md` for the current ownership table.
+  Capture new before/after evidence only through actual browser runs; never reuse
+  older screenshots or invent a UI score when the browser is blocked.
+
+## Shared Upload Feedback — All Portals (2026-12-05)
+
+- The user's latest directive authorizes the centered responsive live upload
+  popup across all upload pages. `assets/js/layout.js` loads
+  `upload-feedback.js` and `upload-feedback.css`; the router retains the observer.
+- Use one shared popup for real multipart requests and saved encoded profile,
+  registration and announcement images. Local selection/preview is not success.
+  Keep demo assets isolated; never introduce artificial progress or success.
+- Async bulk uploads explicitly own feedback until backend readiness. Preserve
+  the matching checklist, manual review, duplicate decisions, permissions,
+  Principal approval and Undo. Cancellation requires backend confirmation.
+- Upload text and icons stay centered; long filenames wrap inside the card.
+  Retain the fixed-overlay aria-busy guard and shared modal/scroll ownership.
+- Current public-shell cache: `ngis-static-v2.3.7`. Never cache private uploads.
+- Run `test_upload_feedback.cjs`, `test_upload_rollout.cjs`,
+  `test_bulk_upload_feedback.cjs`, `test_news_upload_recovery.cjs` and shared
+  responsive/material/navigation checks. Source/VM tests do not certify rendered
+  browser geometry; use `tests/probe_upload_feedback_live.py` for that gate.
+
+## Mobile Bottom Navigation Contract (2026-12-05)
+
+This fixed component contract supersedes older dock dimensions, clearance
+formulas, measurement instructions and small-phone shrinking. Restore the approved appearance; do not
+create per-page navigation variants.
+
+- `assets/css/bottom-nav.css` alone owns dock geometry: 64px border-box height,
+  minimum and maximum; 48px item height in every state; 24px outlined icons;
+  8px track padding; 16px horizontal clearance; 16px bottom offset plus one
+  safe-area inset; 999px capsule radius; 480px maximum width; one non-wrapping
+  horizontal row. Labels may truncate; the component must never grow vertically.
+- The dock/track/items reset inherited padding, margins, aspect ratio and flex
+  stretching through component selectors. Desktop and short-viewport hiding
+  remain responsive. Fullscreen dialogs, drawers and keyboards hide the dock;
+  closing them restores its original geometry and releases only their lock.
+- Never write measured DOM height to `--ngis-dock-height` or use a ResizeObserver
+  to size the element being observed. Never reserve clearance on nested content.
+  Body alone reserves 64px + 16px edge + 16px gap + one bottom safe-area inset;
+  hidden/absent dock states release this reservation. Do not infer a visible
+  popup merely from a retained backdrop lacking a `[hidden]` attribute.
+- The actual `#ngisGlobalNavbar` and retained sticky application headers are
+  covered by the mobile white-surface/zero-filter policy in `mobile-shell.css`.
+  Keep modal backdrops separate from the header itself. Recheck after SPA loads.
+- Roster loading and failures show unavailable statistics, never zero counts.
+  Only a successful validated response may show a genuinely empty roster. Derive
+  class filters from authorized returned placements; preserve academic-year and
+  class permissions. Never move historical enrollments to fill an empty screen.
+- Public-shell release cache is `ngis-static-v2.3.7`; private APIs/uploads remain
+  uncached. Navigation assets are loaded centrally and survive SPA navigation.
+- Run `node tools/verify_mobile_navigation.cjs`. Its inventory covers all shell
+  pages; it must report `incomplete` if browser/API verification is blocked.
+  `tests/probe_mobile_navigation.py` covers viewport sizes, all active items,
+  scrolling, popup hide/restore and a simulated safe-area inset. Source/VM
+  assertions do not certify rendered geometry or physical iOS/Android/PWA use.
+
+### Navigation follow-up verification (2026-12-06)
+
+- Center the dock structurally with left/right anchoring and automatic inline
+  margins. Do not depend on a translateX transform for layout: the shared
+  reduced-motion layer clears transforms. Hide/show transforms are vertical only.
+- Shared modal ownership determines whether the dock is hidden. A retained
+  `.modal.show` node alone is not evidence of an open popup.
+- `tests/probe_navigation_styles.py` renders the real component and local page
+  styles in Chrome without API access. Its fixtures must remain clearly separate
+  from full application-route, backend and physical-device verification.
+- `tools/verify_mobile_navigation.cjs` must accept browser evidence only from its
+  unique current run, successful process and complete page/viewport matrix. Failed
+  assertions stay failures; stale, partial and missing results must never pass.
+- Run `node tests/test_mobile_navigation_runner.cjs` when changing verification
+  reporting. No test may label a partial fixture run as a complete pass.
+
+### Roster recovery and academic-year context
+
+- The roster heading and empty state use the academic year returned by the
+  authorized API; never hardcode a previous year in the page title context.
+- A missing or ambiguous active year is a configuration error for the teacher
+  roster, not a confirmed zero. Preserve administrator directory access and
+  historical enrollment relationships.
+- Loading/error/empty panels use `.ngis-table-state` outside the horizontally
+  scrolling `.ngis-table-region`. Recovery controls must remain reachable on a
+  narrow screen without horizontal scrolling.
+- Shared Teacher workspaces and table cards explicitly own their declared
+  column orientation. Essential structural rules cannot depend solely on an
+  external utility stylesheet.
+- `tests/probe_live_navigation_steps.py` tests real portal routes and the lesson
+  dialog, plus isolated browser fault injection for roster failures. External
+  dependency errors keep the overall report partial even when these checks pass.
+
+## Teacher Services Hub Retirement and Independent Lost & Found (2026-12-06)
+
+- Teacher Portal must not contain Services Hub: never reintroduce it in sidebar,
+  dashboard, help shortcuts, mobile navigation, global search or future pages.
+- `services_policy.py` owns the backend restriction. Teacher sessions cannot use
+  shared service-request APIs or another portal's Services page. The retired
+  Teacher HTML route remains denied even in anonymous previews.
+- Preserve Services Hub in Student, Admin, Principal and other authorized portals.
+  Shared service-request APIs require an existing authenticated session; existing
+  Admin/Principal consumers attach their normal token. Historical requests remain
+  intact, including old Teacher requests required by administrative oversight.
+- Navigation retirement filters apply to effective published, draft, cached and
+  permissions/search views. Keep stored version/audit history. Reject future
+  navigation publication that tries to restore Teacher Services Hub.
+- Teacher must retain independent Lost & Found navigation and Quick Access.
+  `assets/js/lost-found-view.js` is its shared Student/Teacher catalog, detail and
+  upload markup. Both use `pages/student/css/student-lost-found.css` and
+  `pages/student/js/student-lost-found.js`; role selects the surrounding header
+  and existing authenticated API permissions, never a duplicate catalog design.
+  Preserve photos, descriptions, locations, collection details and backend data.
+- Keep dashboard Quick Access Icons8 3D art, with functional navigation/actions
+  using thin outlined SVGs. No empty shortcut cards or placeholder grid cells.
+- Never remove shared functionality without checking its consumers and tests.
+
+## Minimal Global Page Titles (2026-12-06)
+
+This section supersedes earlier recommendations for optional generic subtitles
+and dashboard supporting paragraphs (including the old `twHeroSub` requirement).
+
+- Every page title and hero section stays minimal: do not render unnecessary
+  descriptive paragraphs beneath its title. Remove rendering at the source;
+  never hide paragraphs with CSS or a global text-deleting observer.
+- `assets/js/hero.js`, the Student hero builder, exam/system/workspace builders
+  and dashboard CMS hydration obey this rule, including SPA and future pages.
+- Keep titles, icons, dates, Back controls, page actions, search, hero decoration,
+  article/lesson descriptions, form instructions, validation/error recovery,
+  record references and meaningful academic context. A class name alone or an
+  element class/ID never determines whether it is removable.
+- Real Main Class and current year context are meaningful data, not generic
+  descriptions. Preserve `data-ngis-header-context` and
+  `data-ngis-student-classes`. Generic paragraph IDs are not preservation rules.
+- The Main Class is always primary in general student information; Additional
+  Classes remain secondary. Department-specific academic workflows must use the
+  actual enrollment for that department, never Main Class or array position.
+  `student_classes.py` remains authoritative; only authorized Admin/Super Admin
+  sessions may change Main Class. Never infer or backfill assignments.
+- Shared heroes size naturally after description removal. Retain only the space
+  needed by real overlapping controls; no fixed empty description heights.
+- Run `tools/audit_page_headers.py` and `tests/test_page_title_descriptions.py`.
+  The structural source migration and preservation manifest are in
+  `docs/audit/title-description-removal.json`; inspect context before reusing it.
+- Also run Teacher Services policy, Main Class API/component, portal navigation,
+  shared responsive/modal and status-bar checks. Browser evidence must record
+  dependency/runtime failures separately; blocked delivery is never full sign-off.

@@ -26,12 +26,12 @@
 
   function getAuthToken() {
     if (window.NGISAuth && typeof window.NGISAuth.getToken === 'function') {
-      return window.NGISAuth.getToken() || 'mock-jwt-token-student';
+      return window.NGISAuth.getToken() || '';
     }
     try {
-      return localStorage.getItem('ngis_token') || 'mock-jwt-token-student';
+      return localStorage.getItem('ngis_token') || '';
     } catch (e) {
-      return 'mock-jwt-token-student';
+      return '';
     }
   }
 

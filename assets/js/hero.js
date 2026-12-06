@@ -374,7 +374,6 @@
   function buildCompactHeaderHtml(cfg) {
     cfg = cfg || {};
     var cTitle = cfg.title || document.title.replace(/^NGIS\s*[-—•]\s*/, '').split('|')[0].trim() || 'Detail View';
-    var cSub = cfg.subtitle || cfg.description || '';
     var cIcon = cfg.icon || 'user';
     var cBreadcrumbs = cfg.breadcrumbs || [];
     var cBackLink = cfg.backLink || (cBreadcrumbs.length > 0 && cBreadcrumbs[0].href ? cBreadcrumbs[0].href : null);
@@ -420,7 +419,6 @@
         '</div>' +
         '<div class="ngis-compact-header-text">' +
           '<h1 class="ngis-compact-header-title">' + cTitle + '</h1>' +
-          (cSub ? '<p class="ngis-compact-header-subtitle">' + cSub + '</p>' : '') +
         '</div>' +
       '</div>' +
     '</div>';
@@ -517,7 +515,6 @@
             '</div>' : '') +
           '<div class="hero-date">' + dateStr + '</div>' +
           '<h1 class="hero-title">' + (C.title || 'Welcome to your dashboard') + '</h1>' +
-          ((typeof C.greeting === 'string') ? (C.greeting ? '<p class="hero-greeting">' + C.greeting + '</p>' : '') : '<p class="hero-greeting">' + timeGreeting() + ', ' + firstName + '! Ready for today?</p>') +
         '</div>' +
       '</div>' : (activeRole === 'student' ? '<div class="hero-strip" aria-hidden="true"></div>' : '')) +
 
@@ -567,22 +564,9 @@
           if (img.getAttribute('src') !== user.avatar) img.setAttribute('src', user.avatar);
         });
       }
-      var greetEl = document.querySelector('.hero-greeting');
-      if (greetEl) {
-        greetEl.textContent = timeGreeting() + ', ' + first + "! Here's your schedule and updates for today.";
-      }
     }).catch(function () { /* demo / offline: keep page defaults */ });
   }
   hydrateHeroIdentity();
-
-  /* Greeting follows the device clock without a reload (Module 1 §04 [Added]) */
-  setInterval(function () {
-    var greetEl = document.querySelector('.hero-greeting');
-    if (!greetEl) return;
-    var afterComma = String(greetEl.textContent).split(',')[1] || '';
-    var first = (afterComma.trim().split(/\s+/)[0] || '').replace(/!+$/, '');
-    if (first) greetEl.textContent = timeGreeting() + ', ' + first + "! Here's your schedule and updates for today.";
-  }, 60000);
 
   /* ── Profile dropdown HTML ── */
   var ddRows = C.ddRows || rDef.ddRows || [];

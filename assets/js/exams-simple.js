@@ -215,7 +215,7 @@
         '<div class="exw-head">' +
           '<div class="tp-page-heading"><div class="tp-title-row">' + iconMarkup +
           '<h1 class="exw-page-title">' + esc(config.title) + '</h1></div>' +
-          (config.subtitle ? '<p class="exw-page-sub">' + esc(config.subtitle) + '</p>' : '') + '</div>' +
+          '</div>' +
           '<div class="exw-inline-actions tp-page-actions">' + (config.actions || '') + '</div>' +
         '</div>' +
         '<div class="exw-counts" id="exwCounts"></div>' +

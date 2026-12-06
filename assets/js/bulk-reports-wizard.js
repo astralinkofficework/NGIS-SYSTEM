@@ -41,6 +41,17 @@
   var MAX_FILE_BYTES = 15 * 1024 * 1024;
   var ALLOWED_EXT = ["pdf", "png", "jpg", "jpeg", "webp"];
   var POLL_MS = 500;
+  var uploadFeedback = null, uploadRun = 0, uploadStarting = false;
+  var statusBusy = false, statusFailures = 0, uploadCancelling = false;
+
+  function releaseUploadFeedback() {
+    uploadRun++;
+    uploadStarting = false;
+    statusBusy = false;
+    uploadCancelling = false;
+    if (uploadFeedback) uploadFeedback.close();
+    uploadFeedback = null;
+  }
   var RING_C = 2 * Math.PI * 48; // r=48
 
   var $ = function (id) { return document.getElementById(id); };
@@ -164,6 +175,7 @@
   };
 
   window.BWclose = function (force) {
+    if (!force && uploadStarting) return;
     if (!force && S.step === 2 && S.batchId && !S.submitting) {
       if (!window.confirm("Processing is still running. Cancel the bulk upload and close?")) return;
       BWcancel(true);
@@ -172,6 +184,7 @@
     var overlay = $("bulkWizardOverlay");
     if (!overlay) return;
     overlay.classList.remove("bw-open");
+    releaseUploadFeedback();
     if (window.NGIS_MODAL_LOCK) NGIS_MODAL_LOCK.unlock();
     else document.body.style.overflow = "";
     setTimeout(function () { overlay.classList.add("hidden"); }, 220);
@@ -204,6 +217,7 @@
 
   function resetWizard() {
     stopTimers();
+    releaseUploadFeedback();
     S.mode = null; S.zipFile = null; S.files = [];
     S.batchId = null; S.items = []; S.students = [];
     S.reviewFilter = "all"; S.reviewQuery = "";
@@ -431,7 +445,12 @@
   }
 
   window.BWstartProcessing = function () {
-    if (S.submitting) return;
+    if (S.submitting || uploadStarting || S.step === 2) return;
+    if (!(S.mode === "zip" ? S.zipFile : S.files.length)) return;
+    releaseUploadFeedback();
+    var run = uploadRun;
+    uploadStarting = true;
+    statusFailures = 0;
     var p = currentContextParams();
     var fd = new FormData();
     fd.append("classGrade", p.classGrade);
@@ -442,9 +461,16 @@
     fd.append("academicYear", p.academicYear);
     if (S.mode === "zip") fd.append("zipFile", S.zipFile);
     else S.files.forEach(function (f) { fd.append("files", f, f.name); });
+    if (window.NGIS_UPLOAD) {
+      window.NGIS_UPLOAD.ignore(fd);
+      uploadFeedback = window.NGIS_UPLOAD.begin({
+        files: S.mode === "zip" ? [S.zipFile] : S.files,
+        onReturn: function () { BWbackFromError(); }
+      });
+    }
 
     showStep(2);
-    setRing(2);
+    setRing(0);
     paintChecklist({ completedStages: [], stage: "extracting" });
     $("bwActivity").textContent = "Uploading selected files...";
     $("bwFilesStat").textContent = "Detecting files...";
@@ -464,15 +490,20 @@
     })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (_ref) {
+        if (run !== uploadRun) return;
+        uploadStarting = false;
         var ok = _ref.ok, j = _ref.j;
         if (!ok || !j.success || !j.batchId) {
           throw new Error((j && j.error && j.error.message) || "Bulk upload could not be started.");
         }
         S.batchId = j.batchId;
+        if (uploadFeedback) uploadFeedback.setCancel(function () { BWcancel(); });
         paintProcessing(j);
         S.pollTimer = setInterval(pollStatus, POLL_MS);
       })
       .catch(function (err) {
+        if (run !== uploadRun) return;
+        uploadStarting = false;
         stopTimers();
         showProcessingError(err.message || "Upload failed. Please try again.");
       });
@@ -480,6 +511,7 @@
 
   function paintProcessing(d) {
     setRing(d.percent || 0);
+    if (uploadFeedback && Number.isFinite(d.percent)) uploadFeedback.progress(d.percent);
     $("bwActivity").textContent = d.activity || "Processing...";
     // Never show "0 of 0 files" — the backend total is not known during upload.
     $("bwFilesStat").textContent = d.totalFiles
@@ -489,15 +521,22 @@
   }
 
   function pollStatus() {
-    if (!S.batchId) return;
+    if (!S.batchId || statusBusy) return;
+    var run = uploadRun;
+    statusBusy = true;
     fetch("/api/academic/transcripts/bulk/" + encodeURIComponent(S.batchId) + "/status", {
       headers: { "Authorization": "Bearer " + token() }
     })
-      .then(function (r) { return r.json(); })
+      .then(function (r) { return r.json().then(function (j) {
+        if (!r.ok || !j || !j.success) throw new Error("Upload status could not be confirmed.");
+        return j;
+      }); })
       .then(function (j) {
-        if (!j || !j.success) return;
+        if (run !== uploadRun) return;
+        statusFailures = 0;
         if (j.status === "ready") {
           stopTimers();
+          if (uploadFeedback) uploadFeedback.success();
           S.existingByStudent = j.existingByStudent || {};
           S.items = (j.items || []).map(function (it) {
             return Object.assign({}, it, {
@@ -517,10 +556,17 @@
           paintProcessing(j);
         }
       })
-      .catch(function () { /* transient network hiccup; next tick retries */ });
+      .catch(function () {
+        if (run !== uploadRun) return;
+        if (++statusFailures >= 3) {
+          stopTimers();
+          showProcessingError("Upload status could not be confirmed. Check your connection, then return to the form.");
+        }
+      }).finally(function () { if (run === uploadRun) statusBusy = false; });
   }
 
   function showProcessingError(msg) {
+    if (uploadFeedback) uploadFeedback.error(msg);
     var el = $("bwProcessError");
     if (!el) return;
     el.textContent = msg;
@@ -531,20 +577,38 @@
   }
 
   window.BWcancel = function (silent) {
+    if (uploadStarting || uploadCancelling) return;
+    uploadCancelling = true;
     var bid = S.batchId;
     stopTimers();
+    // Invalidate any status response already in flight before cancelling.
+    var run = ++uploadRun;
+    statusBusy = false;
+    if (uploadFeedback) uploadFeedback.setCancel(null);
     var finish = function () {
+      releaseUploadFeedback();
       S.batchId = null;
       showStep(1);
+      if (silent) BWclose(true);
       if (!silent) toast("Bulk upload cancelled. Temporary files were removed.", "info");
     };
     if (!bid) { finish(); return; }
     fetch("/api/academic/transcripts/bulk/" + encodeURIComponent(bid) + "/cancel", {
       method: "POST", headers: { "Authorization": "Bearer " + token() }
-    }).then(function () { finish(); }).catch(function () { finish(); });
+    }).then(function (r) { return r.json().then(function (j) {
+      if (run !== uploadRun) return;
+      if (!r.ok || !j.success) throw new Error("Cancellation could not be confirmed.");
+      finish();
+    }); }).catch(function () {
+      if (run !== uploadRun) return;
+      uploadCancelling = false;
+      showProcessingError("Cancellation could not be confirmed. Check your connection before trying again.");
+    });
   };
 
   window.BWbackFromError = function () {
+    releaseUploadFeedback();
+    stopTimers();
     var el = $("bwProcessError"); if (el) el.classList.add("hidden");
     $("bwProcessBackBtn").classList.add("hidden");
     S.batchId = null;
@@ -1159,6 +1223,7 @@
   }
 
   function finishSubmission(sub) {
+    stopTimers();
     S.submitting = false;
     S.lastSubmission = sub;
     var failed = (sub.results || []).filter(function (r) { return r.status === "failed"; });
@@ -1261,6 +1326,11 @@
     S.batchId = null;
     BWclose(true);
   };
+
+  document.addEventListener("ngis:page-destroy", function () {
+    releaseUploadFeedback();
+    stopTimers();
+  });
 
   /* ════════════════════ Wiring ════════════════════ */
 

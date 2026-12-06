@@ -1029,6 +1029,9 @@ def _nav_pages():
 
     def walk(portal, group, items):
         for item in items or []:
+            from services_policy import is_teacher_service_link
+            if portal == 'teacher' and is_teacher_service_link(item):
+                continue
             if item.get('visible') is False:
                 continue
             href = item.get('href') or ''

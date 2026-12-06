@@ -593,7 +593,7 @@ async function loadRequests() {
   }
 
   try {
-    const res = await fetch("/api/service-requests");
+    const res = await fetch("/api/service-requests", {headers: {Authorization: "Bearer " + NGISAuth.getToken()}});
     if (!res.ok) throw new Error("Could not load from API");
     const json = await res.json();
     const data = json.data || [];
@@ -941,7 +941,7 @@ async function updateRequestBackend(reqId, newStatus, actionNote) {
   try {
     const res = await fetch(`/api/service-requests/${reqId}`, {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + NGISAuth.getToken() },
       body: JSON.stringify(payload)
     });
     if (!res.ok) throw new Error("API update failed");

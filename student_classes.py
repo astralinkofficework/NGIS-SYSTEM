@@ -68,16 +68,24 @@ class StudentClasses:
             g._main_class_year = year
         return year
 
-    def enrollments(self, sid):
+    def enrollments(self, sid, academic_year=None):
         year = self.year()
+        if academic_year and str(academic_year).lower() != 'all':
+            key = self.store.academic_year_key(academic_year)
+            matches = [row for row in self.store.query('SELECT id, name FROM academic_years')
+                       if str(academic_year) == row['id'] or key and self.store.academic_year_key(row['name']) == key]
+            year = matches[0]['id'] if len(matches) == 1 else None
         if not year:
             return []
         if has_request_context():
             if not hasattr(g, '_main_class_enrollments'):
                 g._main_class_enrollments = {}
+            if year not in g._main_class_enrollments:
+                by_student = {}
                 for row in self.store.query("SELECT * FROM enrollments WHERE academic_year_id=? AND lower(status)='active'", (year,)):
-                    g._main_class_enrollments.setdefault(row['student_id'], []).append(row)
-            return g._main_class_enrollments.get(sid, [])
+                    by_student.setdefault(row['student_id'], []).append(row)
+                g._main_class_enrollments[year] = by_student
+            return g._main_class_enrollments[year].get(sid, [])
         return self.store.query("SELECT * FROM enrollments WHERE student_id=? AND academic_year_id=? AND lower(status)='active'", (sid, year))
 
     def assignment(self, enr):

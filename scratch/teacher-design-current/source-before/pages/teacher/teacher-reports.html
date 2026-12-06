@@ -1,0 +1,1891 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+
+<meta name="theme-color" content="#FFFFFF">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="NGIS">
+<title>NGIS — Official Academic Reports &amp; Transcripts | New Gateway International School</title>
+
+<!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <!-- Phosphor Icons for Mobile Hamburger Menu (AGENTS.md Critical Rule) -->
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+<!-- NGIS Stylesheets -->
+<link rel="stylesheet" href="../../assets/css/app.css?v=3.2">
+<link rel="stylesheet" href="../../assets/css/hero.css">
+<link rel="stylesheet" href="../../assets/css/interactions.css">
+<link rel="stylesheet" href="../../assets/css/design-system.css">
+<script src="../../assets/js/icons-3d.js?v=1.0" defer></script>
+
+<!-- Tailwind CSS CDN with Forms & Container Plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        brand: {
+          50: '#F7F9F7',
+          100: '#F7F9F7',
+          200: '#E1E9E3',
+          500: '#29352E',
+          700: '#29352E',
+          800: '#000000',
+          900: '#000000',
+        },
+        canvas: '#F7F9F7',
+      },
+      fontFamily: {
+        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['"Plus Jakarta Sans"', 'monospace'],
+      },
+    },
+  },
+};
+</script>
+
+<style data-purpose="custom-rules">
+  .hidden {
+    display: none !important;
+  }
+  /* ── Strict Typography Constraint: NO BOLD FONTS (AGENTS.md) ── */
+  *, h1, h2, h3, h4, h5, h6, b, strong, th, td, button, span, div, input, select {
+    font-weight: 400;
+  }
+  .font-medium, .stat-val, .badge, th, h1, h2, h3, h4,
+  .font-medium, .font-medium, .font-medium, .font-medium,
+  [class*="font-medium"], [class*="font-medium"], [class*="font-medium"], [class*="font-medium"], [class*="font-medium"] {
+    font-weight: 500 !important;
+  }
+
+  html, body {
+    overflow-x: hidden !important;
+    background-color: #F7F9F7;
+    color: #000000;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+    /* Upload & Responsive Motion Animations */
+
+  /* ── On-Demand Transcript Panel (250ms slide-in, 200ms slide-out;
+        full-screen on mobile with scroll-lock + hidden bottom nav) ── */
+  #transcriptPanel { transition: opacity 250ms ease, transform 250ms ease; }
+  #transcriptPanel.panel-closing { transition-duration: 200ms; }
+  #transcriptPanel.panel-hidden-init { opacity: 0; transform: translateX(24px); }
+  #transcriptPanel.panel-open { display: flex; }
+  @media (max-width: 1023px) {
+    #transcriptPanel.panel-open {
+      position: fixed; inset: 0; z-index: 70;
+      width: 100% !important; max-width: none !important; height: 100dvh;
+      border-radius: 0; border-left: none; border-right: none;
+    }
+    /* Lock background scrolling and hide the bottom navigation (both the
+       legacy bar and the chip dock) while the panel is active. */
+    body.tp-panel-open { overflow: hidden !important; }
+    body.tp-panel-open #mobBottomNav,
+    body.tp-panel-open #ngisChipDock { display: none !important; }
+    #transcriptPanel.panel-open #transcriptPanelBody {
+      padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));
+    }
+  }
+  .panel-back-btn { display: none !important; }
+  @media (max-width: 1023px) {
+    #transcriptPanel.panel-open .panel-back-btn { display: inline-flex !important; }
+  }
+  /* Respect reduced-motion preferences (AGENTS.md motion rule) */
+  @media (prefers-reduced-motion: reduce) {
+    #transcriptPanel, #transcriptPanel * { transition: none !important; animation: none !important; }
+    tr.row-removing { transition: none !important; }
+  }
+  /* Panel-open state keeps a hook on the layout for column adaptation */
+  /* Row removal transition when a report leaves the pending pool */
+  tr.row-removing { transition: opacity 280ms ease, transform 280ms ease; opacity: 0; transform: translateX(12px); }
+
+  /* ── Report Status Segmented Tabs (canonical .ngis-segmented system) ── */
+  #reportTabs { width: 100%; }
+  #reportTabs [role="tab"] { gap: 6px; }
+  #reportTabs .tab-count { opacity: 0.75; font-size: 11px; }
+  #reportTabs > [role="tab"].active .tab-count { opacity: 0.92; }
+
+  /* ── Panel dropzone (approved screenshot design) ── */
+  #panelDropzone {
+    border: 1.5px dashed #C9D8CC;
+    background: #FAFBFA;
+    border-radius: 12px;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+  #panelDropzone:hover, #panelDropzone.drag-over { border-color: #176B45; background: #F2F7F4; }
+
+  @keyframes dropzonePop {
+    0% { transform: scale(0.97); opacity: 0.8; }
+    50% { transform: none !important; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .animate-dropzone-pop {
+    animation: dropzonePop 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  /* ── Upload state machine: dropzone collapses (250ms) when a valid file is
+       staged; the compact file card fades in (200ms) in its place. ── */
+  #panelDropzone { overflow: hidden; }
+  #panelDropzone.dz-collapsing {
+    transition: opacity 250ms ease, max-height 250ms ease,
+                padding 250ms ease, margin 250ms ease, border-width 250ms ease;
+    max-height: 0 !important; opacity: 0;
+    padding-top: 0; padding-bottom: 0; margin-top: 0; border-width: 0;
+  }
+  #panelDropzone.dz-restoring {
+    transition: opacity 250ms ease, max-height 250ms ease,
+                padding 250ms ease, margin 250ms ease, border-width 250ms ease;
+  }
+  #panelStagedFile { overflow: hidden; }
+  #panelStagedFile.filecard-closing {
+    transition: opacity 200ms ease, max-height 200ms ease,
+                padding 200ms ease, margin 200ms ease;
+    max-height: 0 !important; opacity: 0; padding-top: 0; padding-bottom: 0; margin-top: 0;
+  }
+  @keyframes fileCardIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  .animate-filecard-in { animation: fileCardIn 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  @media (prefers-reduced-motion: reduce) {
+    #panelDropzone, #panelStagedFile { transition: none !important; }
+    .animate-filecard-in { animation: none !important; }
+  }
+
+  @keyframes rowHighlight {
+    0% { background-color: rgba(23, 107, 69, 0.16); }
+    50% { background-color: rgba(23, 107, 69, 0.08); }
+    100% { background-color: transparent; }
+  }
+  .animate-row-highlight {
+    animation: rowHighlight 2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  /* Crisp hairline spreadsheet dividers */
+  .table-hairline th,
+  .table-hairline td {
+    border-bottom: 1px solid #E1E9E3;
+    border-right: 1px solid #F7F9F7;
+  }
+  .table-hairline th:last-child,
+  .table-hairline td:last-child {
+    border-right: none;
+  }
+
+  /* Subtle scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #F7F9F7;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #E1E9E3;
+    border-radius: 3px;
+  }
+
+  @media (max-width: 1023px) {
+    #heroBanner, .hero, .hero-topbar, .hero-main, .hero-subpage {
+      display: none !important;
+    }
+  }
+
+  /* Print Stylesheet: print the academic reports table */
+  /* ── Bulk Upload Wizard v2 (white header, compact steps, scroll-locked
+       review workspace, inline editors — MASTER MVP redesign spec) ── */
+  .bw-overlay { position: fixed; inset: 0; z-index: 95; display: flex; align-items: center; justify-content: center; padding: 16px; overscroll-behavior: contain; }
+  .bw-backdrop { position: absolute; inset: 0; background: rgba(15, 26, 20, 0.44); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; transition: opacity 220ms ease; }
+  .bw-overlay.bw-open .bw-backdrop { opacity: 1; }
+  .bw-card {
+    position: relative; width: 100%; max-width: 600px; max-height: min(90dvh, calc(100dvh - 32px));
+    background: #FFFFFF; border: 1px solid #E1E9E3; border-radius: 16px;
+    box-shadow: 0 24px 64px -24px rgba(15, 26, 20, 0.35);
+    display: flex; flex-direction: column; overflow: hidden;
+    transform: scale(0.96) translateY(10px); opacity: 0;
+    transition: transform 250ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease, max-width 250ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .bw-overlay.bw-open .bw-card { transform: none; opacity: 1; }
+  .bw-card.bw-wide { max-width: 1140px; }
+
+  /* Header: pure white, title / Back / Close vertically aligned, thin divider */
+  .bw-header { display: flex; align-items: center; gap: 10px; padding: 14px 18px; background: #FFFFFF; border-bottom: 1px solid #E1E9E3; flex-shrink: 0; }
+  .bw-back-btn { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px; border-radius: 9px; background: #FFFFFF; border: 1px solid #E1E9E3; font-size: 12px; color: #29352E; flex-shrink: 0; transition: background-color 150ms ease; }
+  .bw-back-btn:hover { background: #F7F9F7; }
+  .bw-header-title { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .bw-header-title .t { font-size: 14px; font-weight: 500; color: #29352E; }
+  .bw-header-title .c { font-size: 11px; color: #64746A; margin-top: 1px; }
+  .bw-close-btn { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; color: #3D5245; flex-shrink: 0; transition: background-color 150ms ease; }
+  .bw-close-btn:hover { background: #F2F7F4; }
+  .bw-body { padding: 18px; overflow-y: auto; flex: 1; min-height: 0; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  /* Review step: popup itself stops scrolling; only table content scrolls */
+  .bw-body.bw-body-review { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
+  /* Step wrapper must join the flex height chain, otherwise the review table
+     grows to full content height and gets clipped instead of scrolling. */
+  .bw-body.bw-body-review > div { flex: 1 1 0%; min-height: 0; }
+  .bw-body.bw-body-review #bwStep3 { display: flex; flex-direction: column; overflow: hidden; }
+
+  /* Step indicator */
+  .bw-steps-ind { display: flex; align-items: center; justify-content: center; gap: 0; padding: 14px 18px 0; flex-shrink: 0; }
+  .bw-step-pill { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: #64746A; transition: color 200ms ease; }
+  .bw-step-pill .n { width: 22px; height: 22px; border-radius: 9999px; border: 1px solid #C9D8CC; background: #F7F9F7; color: #64746A; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease; }
+  .bw-step-pill.active { color: #176B45; }
+  .bw-step-pill.active .n { background: #176B45; border-color: #176B45; color: #FFFFFF; }
+  .bw-step-pill.done .n { background: #176B45; border-color: #176B45; color: #FFFFFF; }
+  .bw-step-line { width: 46px; height: 1px; background: #C9D8CC; margin: 0 10px; }
+  @media (max-width: 480px) { .bw-step-line { width: 22px; } .bw-step-pill .lbl { display: none; } .bw-step-pill.active .lbl { display: inline; } }
+
+  /* Step transition */
+  .bw-slide-l { animation: bwSlideL 250ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .bw-slide-r { animation: bwSlideR 250ms cubic-bezier(0.16, 1, 0.3, 1); }
+  @keyframes bwSlideL { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: none; } }
+  @keyframes bwSlideR { from { opacity: 0; transform: translateX(-22px); } to { opacity: 1; transform: none; } }
+
+  /* Step 1 dropzone + compact file preview card */
+  #bwDropzone { border: 1.5px dashed #C9D8CC; background: #FAFBFA; border-radius: 12px; text-align: center; padding: 24px 16px; cursor: pointer; transition: border-color 150ms ease, background-color 150ms ease; }
+  #bwDropzone:hover, #bwDropzone.drag-over { border-color: #176B45; background: #F2F7F4; }
+  .bw-dz-title { font-size: 13.5px; font-weight: 500; color: #29352E; margin-top: 8px; }
+  .bw-dz-sub { font-size: 11.5px; color: #64746A; margin-top: 3px; }
+  .bw-dz-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 13px; }
+  .bw-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 10px; font-size: 12.5px; font-weight: 500; transition: background-color 150ms ease, transform 150ms ease, opacity 150ms ease; }
+  .bw-btn:active { transform: scale(0.98); }
+  .bw-btn-primary { background: #176B45; color: #FFFFFF; border: 1px solid #176B45; }
+  .bw-btn-primary:hover { background: #155C3B; }
+  .bw-btn-secondary { background: #FFFFFF; color: #29352E; border: 1px solid #DCE5DF; }
+  .bw-btn-secondary:hover { background: #F7F9F7; }
+  .bw-btn-danger { background: #FFFFFF; color: #C62828; border: 1px solid #E5C4C4; }
+  .bw-btn-danger:hover { background: #FBEAEA; }
+  .bw-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .bw-file-card {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+    border: 1px solid #176B4529; background: #F7F9F7; border-radius: 12px;
+    animation: bwCardIn 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes bwCardIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .bw-file-card-icon { width: 38px; height: 38px; border-radius: 10px; background: #E8F3ED; color: #176B45; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .bw-file-card-body { min-width: 0; flex: 1; }
+  .bw-file-card-name { font-size: 13px; font-weight: 500; color: #29352E; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bw-file-card-meta { font-size: 11.5px; color: #64746A; margin-top: 2px; }
+  .bw-file-card-actions { display: inline-flex; gap: 6px; flex-shrink: 0; }
+  .bw-mini-btn { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border-radius: 8px; background: #FFFFFF; border: 1px solid #DCE5DF; font-size: 11.5px; color: #29352E; transition: background-color 150ms ease; }
+  .bw-mini-btn:hover { background: #F2F7F4; }
+  .bw-error-line { margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: #FBEAEA; border: 1px solid #C628284D; color: #C62828; font-size: 11.5px; line-height: 1.5; }
+  .bw-step1-footer { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #E1E9E3; }
+  .bw-foot-hint { font-size: 11px; color: #64746A; margin-right: auto; }
+
+  /* Step 2 — green progress ring + vertical animated checklist */
+  .bw-process { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 8px 0 4px; }
+  .bw-ring-wrap { position: relative; width: 118px; height: 118px; }
+  .bw-ring-wrap svg { transform: rotate(-90deg); }
+  .bw-ring-bg { stroke: #EEF2EF !important; }
+  .bw-ring-fg { stroke: #176B45 !important; transition: stroke-dashoffset 400ms ease; }
+  .bw-ring-pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 21px; font-weight: 500; color: #29352E; }
+  .bw-activity { margin-top: 14px; font-size: 13px; font-weight: 500; color: #29352E; max-width: 100%; line-height: 1.5; }
+  .bw-process-stats { display: flex; align-items: center; gap: 14px; margin-top: 6px; font-size: 12px; color: #64746A; }
+  .bw-process-stats .sep { width: 1px; height: 12px; background: #E1E9E3; }
+  .bw-checklist { width: 100%; max-width: 380px; margin: 16px auto 0; text-align: left; }
+  .bw-check-row { display: flex; align-items: center; gap: 10px; padding: 7px 4px; border-bottom: 1px solid #F1F5F2; transition: opacity 200ms ease; }
+  .bw-check-row:last-child { border-bottom: none; }
+  .bw-check-icon { width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: #C9D8CC; }
+  .bw-check-row.done .bw-check-icon { color: #176B45; }
+  .bw-check-label { flex: 1; font-size: 12.5px; color: #64746A; min-width: 0; }
+  .bw-check-row.done .bw-check-label { color: #29352E; }
+  .bw-check-row.active .bw-check-label { color: #176B45; }
+  .bw-check-note { font-size: 11.5px; color: #94A3B8; flex-shrink: 0; }
+  .bw-check-row.done .bw-check-note { color: #176B45; }
+  .bw-check-row.active .bw-check-note { color: #176B45; }
+  .bw-check-row.was-waiting { opacity: 0.85; }
+  .bw-spin { width: 14px; height: 14px; border-radius: 9999px; border: 2px solid #DCE5DF; border-top-color: #176B45; animation: bwSpin 700ms linear infinite; }
+  @keyframes bwSpin { to { transform: rotate(360deg); } }
+  .bw-process-cancel { margin-top: 16px; }
+
+  /* Step 3 — review workspace (tabs + search fixed, only rows scroll) */
+  .bw-step3-head { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; flex-shrink: 0; }
+  .bw-step3-head .ngis-segmented { flex: 1; min-width: 0; }
+  #bwReviewTabs [role="tab"] { gap: 5px; }
+  #bwReviewTabs .tab-count { opacity: 0.75; font-size: 11px; }
+  .bw-review-search { position: relative; width: 210px; flex-shrink: 0; }
+  .bw-review-search input { width: 100%; height: 34px; border: 1px solid #DCE5DF; border-radius: 9px; background: #FFFFFF; font-size: 12px; padding: 0 10px 0 30px; color: #29352E; }
+  .bw-review-search input:focus { outline: none; border-color: #176B45; }
+  .bw-review-search .bw-search-ic { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: #94A3B8; display: inline-flex; }
+  .bw-review-scroll { margin: 0 -18px; padding: 0 18px; overflow: auto; flex: 1; min-height: 0; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .bw-review-table { width: 100%; border-collapse: collapse; }
+  .bw-review-table thead th { position: sticky; top: 0; z-index: 2; height: 44px; background: #E8F3ED; color: #3D5245; font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; text-align: left; padding: 0 12px; white-space: nowrap; }
+  .bw-review-table td { height: 52px; border-bottom: 1px solid #EEF2EF; padding: 6px 12px; font-size: 12.5px; color: #29352E; vertical-align: middle; }
+  .bw-review-table tr:last-child td { border-bottom: none; }
+  .bw-review-table tr.bw-row-excluded td { opacity: 0.55; }
+  .bw-row-in { animation: bwRowIn 220ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  @keyframes bwRowIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .bw-row-out td { border-bottom-color: transparent !important; }
+  .bw-row-out { transition: opacity 180ms ease; opacity: 0 !important; }
+  .bw-col-num { width: 40px; color: #94A3B8; font-size: 11px; }
+  .bw-col-file { min-width: 190px; }
+  .bw-file-cell { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .bw-file-preview-btn { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; color: #3D5245; flex-shrink: 0; transition: background-color 130ms ease; }
+  .bw-file-preview-btn:hover { background: #F2F7F4; }
+  .bw-file-body { min-width: 0; }
+  .bw-file-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 230px; }
+  .bw-file-meta { font-size: 10.5px; color: #64746A; }
+  .bw-col-assign { min-width: 230px; }
+  .bw-assign-view { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .bw-assign-body { min-width: 0; flex: 1; }
+  .bw-assign-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bw-assign-meta { font-size: 10.5px; color: #64746A; }
+  .bw-assign-select { font-size: 12.5px; color: #64746A; cursor: pointer; }
+  .bw-assign-suggest { font-size: 10px; color: #967000; margin-top: 2px; line-height: 1.4; }
+  .bw-edit-btn { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; color: #176B45; flex-shrink: 0; transition: background-color 130ms ease; }
+  .bw-edit-btn:hover { background: #E8F3ED; }
+  .bw-assign-picker { position: relative; display: flex; align-items: center; gap: 6px; width: 100%; }
+  .bw-assign-input { flex: 1; min-width: 0; height: 32px; border: 1px solid #176B45; border-radius: 8px; background: #FFFFFF; font-size: 12px; padding: 0 9px; color: #29352E; }
+  .bw-assign-input:focus { outline: none; }
+  .bw-assign-dd { position: fixed; z-index: 120; max-height: 240px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; max-width: calc(100vw - 24px); background: #FFFFFF; border: 1px solid #E1E9E3; border-radius: 10px; box-shadow: 0 12px 32px -12px rgba(15, 26, 20, 0.28); animation: bwCardIn 160ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .bw-dd-opt { display: flex; flex-direction: column; width: 100%; text-align: left; padding: 7px 11px; border-bottom: 1px solid #F1F5F2; transition: background-color 130ms ease; }
+  .bw-dd-opt:last-child { border-bottom: none; }
+  .bw-dd-opt:hover, .bw-dd-opt.is-active { background: #F2F7F4; }
+  .bw-dd-opt.is-picked { background: #E8F3ED; }
+  .bw-dd-name { font-size: 12px; font-weight: 500; color: #29352E; display: flex; align-items: center; gap: 6px; }
+  .bw-dd-tag { font-size: 9.5px; color: #967000; border: 1px solid #96700040; border-radius: 9999px; padding: 0 6px; line-height: 15px; }
+  .bw-dd-meta { font-size: 10px; color: #64746A; }
+  .bw-dd-none { padding: 10px 12px; font-size: 11.5px; color: #64746A; }
+  .bw-col-status { width: 150px; }
+  .bw-status-cell { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+  .bw-resolve-btn { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; color: #176B45; flex-shrink: 0; transition: background-color 130ms ease, transform 130ms ease; }
+  .bw-resolve-btn:hover { background: #E8F3ED; }
+  .bw-resolve-btn:active { transform: scale(0.92); }
+  .bw-resolve-row td { height: auto; padding: 4px 12px 12px 52px; background: #FAFBFA; border-bottom: 1px solid #EEF2EF; }
+  .bw-resolve-inner { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; animation: bwCardIn 180ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .bw-resolve-note { font-size: 11px; color: #64746A; margin-right: auto; min-width: 160px; }
+  .bw-col-actions { width: 84px; text-align: right; white-space: nowrap; }
+  .bw-row-actions { display: inline-flex; gap: 2px; }
+  .bw-icon-btn { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; color: #3D5245; transition: background-color 130ms ease, color 130ms ease; }
+  .bw-icon-btn:hover { background: #F2F7F4; }
+  .bw-icon-btn.bw-include-btn { color: #176B45; }
+  .bw-icon-btn.bw-danger-hover:hover { color: #C62828; }
+  .bw-empty { text-align: center; color: #94A3B8; padding: 28px 0 !important; }
+
+  /* Sticky submission footer */
+  .bw-review-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 18px; border-top: 1px solid #E1E9E3; background: #FFFFFF; flex-shrink: 0; }
+  .bw-submit-summary { font-size: 11.5px; color: #64746A; }
+  .bw-submit-summary .bw-sum-part { white-space: nowrap; }
+  .bw-submitting-inline { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #29352E; }
+
+  /* Completion */
+  .bw-done { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 22px 0 8px; }
+  .bw-done-check { width: 64px; height: 64px; border-radius: 9999px; background: #E2F4EA; color: #176B45; display: flex; align-items: center; justify-content: center; }
+  .bw-check-anim { animation: bwCheckPop 400ms cubic-bezier(0.16, 1, 0.3, 1); }
+  @keyframes bwCheckPop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: none; } 100% { transform: scale(1); opacity: 1; } }
+  .bw-done-title { margin-top: 14px; font-size: 15px; font-weight: 500; color: #29352E; }
+  .bw-done-summary { margin-top: 8px; font-size: 12.5px; color: #64746A; display: flex; align-items: center; gap: 8px; }
+  .bw-sum-ok { color: #176B45; }
+  .bw-sum-skip { color: #967000; }
+  .bw-sum-fail { color: #C62828; }
+  .bw-sum-dot { color: #C9D8CC; }
+  .bw-done-actions { display: flex; gap: 8px; margin-top: 18px; }
+
+  /* Mobile: full-screen wizard; review rows become compact editable cards */
+  @media (max-width: 1023px) {
+    .bw-overlay { padding: 0; }
+    .bw-card, .bw-card.bw-wide { max-width: none; max-height: none; width: 100%; height: 100dvh; border-radius: 0; border: none; }
+  }
+  @media (max-width: 640px) {
+    .bw-review-search { flex: 1 1 100%; width: auto; max-width: none; }
+    .bw-step3-head { flex-wrap: wrap; row-gap: 8px; }
+    .bw-review-table, .bw-review-table tbody, .bw-review-table tr, .bw-review-table td { display: block; width: 100%; }
+    .bw-review-table thead { display: none; }
+    .bw-review-table tr { padding: 10px 0 8px; border-bottom: 1px solid #EEF2EF; }
+    .bw-review-table td { height: auto; padding: 3px 0; border-bottom: none; }
+    .bw-review-table td.bw-col-num { display: none; }
+    .bw-col-file .bw-file-name { max-width: 100%; }
+    .bw-col-assign { min-width: 0; }
+    .bw-col-status, .bw-col-actions { width: auto; display: flex; align-items: center; }
+    .bw-col-actions { justify-content: flex-end; }
+    .bw-resolve-row td { padding: 4px 0 8px 0; }
+    .bw-review-footer { flex-wrap: wrap; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bw-card, .bw-backdrop, .bw-ring-fg, .bw-step-pill .n { transition: none !important; }
+    .bw-slide-l, .bw-slide-r, .bw-check-anim, .bw-row-in, .bwCardIn, .bw-spin { animation: none !important; }
+    .bw-spin { animation: none !important; border-top-color: #176B45; }
+  }
+
+  @media print {
+    body {
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+    #heroBanner, header, .no-print, .hamburger-btn, nav, #mobBottomNav, #scrim, .no-print-area,
+    #transcriptPanel, .tp-filter-bar, #reportsPaginationContainer {
+      display: none !important;
+    }
+    .page, main {
+      padding: 0 !important;
+      max-width: 100% !important;
+    }
+    #reportsTableCard {
+      box-shadow: none !important;
+      border: none !important;
+    }
+  }
+</style>
+
+<!-- Enforce Light Mode (No Dark Toggle) -->
+<script>
+try {
+  localStorage.setItem('ngis-theme', 'light');
+  document.documentElement.setAttribute('data-theme', 'light');
+} catch(e) {}
+</script>
+<script src="../../assets/js/auth.js"></script>
+<script src="../../assets/js/protect.js"></script>
+<script src="_auth-bootstrap.js"></script>
+
+<!-- NGIS global action-icon engine -->
+<link rel="stylesheet" href="../../assets/css/action-icons.css?v=1.13.2">
+<link rel="stylesheet" href="../../assets/css/status-badges.css?v=1.1">
+<link rel="stylesheet" href="../../assets/css/ui-cleanup.css">
+<link rel="stylesheet" href="../../assets/css/undo-toast.css">
+<script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
+<script src="../../assets/js/student-avatars.js"></script>
+<script src="../../assets/js/undo-toast.js" defer></script>
+<script src="../../assets/js/bulk-reports-wizard.js?v=2.0" defer></script>
+</head>
+
+<body data-role="teacher" data-portal="teacher" data-page="reports" class="bg-canvas text-slate-800 antialiased min-h-screen flex flex-col selection:bg-brand-100 selection:text-brand-900">
+<main class="main flex-1 flex flex-col min-w-0">
+
+  <!-- Desktop Hero Banner -->
+  <div id="heroBanner" class="hidden lg:block no-print"></div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       MANDATORY MOBILE / TABLET APP BAR (AGENTS.md CRITICAL RULE)
+       Visible on screen width <= 1024px (lg:hidden) with accessible hamburger button
+       ═══════════════════════════════════════════════════════════════════ -->
+  <header class="lg:hidden bg-transparent border-none px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-xs no-print">
+    <div class="flex items-center gap-3 min-w-0">
+      <button type="button" class="hamburger-btn mobile-hamburger-btn p-1.5 -ml-1 text-slate-700 rounded-lg active:scale-95 transition flex items-center justify-center min-w-[38px] min-h-[38px]" data-action="toggle-sidebar" aria-label="Open menu" aria-expanded="false">
+        <i class="ph-bold ph-list text-xl"></i>
+      </button>
+      <div class="min-w-0 truncate">
+        <span class="text-sm font-medium text-slate-900 leading-tight truncate block">Official Academic Reports</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 flex-shrink-0">
+      <button type="button" onclick="exportAllPDF()" class="p-2 rounded-lg text-slate-600 transition" aria-label="Export PDF">
+        <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </button>
+
+    </div>
+  </header>
+
+  <!-- Content Inner Container -->
+  <div class="tp-workspace p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-3.5">
+
+    <!-- BEGIN: PageTitleAndActions -->
+    <div class="tp-page-header no-print">
+      <div class="tp-page-heading">
+        <div class="tp-title-row">
+          <span class="tp-title-icon" data-ngis-icon="grades" data-icon-size="24" aria-hidden="true"></span>
+          <h1 class="tp-page-title">Official Academic Reports</h1>
+        </div>
+      </div>
+
+      <!-- Action Buttons Bar -->
+      <div class="tp-page-actions">
+        <button type="button" id="btnPrintSelected" onclick="printSelected()" class="tp-btn-secondary">
+          <span data-ngis-icon="print" data-icon-size="16" aria-hidden="true"></span>
+          <span>Print Selected</span>
+        </button>
+
+        <button type="button" id="btnBulkUpload" onclick="BWopen()" class="tp-btn-primary">
+          <span data-ngis-icon="folder" data-icon-size="16" aria-hidden="true"></span>
+          <span>Bulk Upload Reports</span>
+        </button>
+
+        <button type="button" id="btnExportAllPDF" onclick="exportAllPDF()" class="tp-btn-secondary">
+          <span data-ngis-icon="download" data-icon-size="16" aria-hidden="true"></span>
+          <span>Export All (PDF)</span>
+        </button>
+      </div>
+    </div>
+    <!-- END: PageTitleAndActions -->
+
+    <!-- BEGIN: OperationalMetricsStrip -->
+    <section aria-label="Operational Metrics" class="tp-kpi-grid tp-kpi-grid--2" data-purpose="summary-kpis">
+      <!-- KPI 1 -->
+      <div class="tp-kpi-card">
+        <span class="tp-kpi-label">Total Students</span>
+        <div class="tp-kpi-mid">
+          <div class="tp-kpi-num-wrap">
+            <span class="tp-kpi-value" id="kpiEnrolled">17</span>
+            <span class="tp-kpi-unit" id="kpiCohortPill">Students · Grade 10A</span>
+          </div>
+          <span class="tp-kpi-icon" data-ngis-icon="users" data-icon-size="24" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <!-- KPI 2 -->
+      <div class="tp-kpi-card">
+        <span class="tp-kpi-label">Publication Status</span>
+        <div class="tp-kpi-mid">
+          <div class="tp-kpi-num-wrap">
+            <span class="tp-kpi-value" id="kpiPubStatus">0 / 17</span>
+            <span class="tp-kpi-unit" id="kpiPubPct">0% Published</span>
+          </div>
+          <span class="tp-kpi-icon" data-ngis-icon="grades" data-icon-size="24" aria-hidden="true"></span>
+        </div>
+      </div>
+    </section>
+    <!-- END: OperationalMetricsStrip -->
+    <!-- Filter bar removed: class/term/search live in the compact in-card toolbar;
+         status filtering is handled entirely by the three queue tabs -->
+
+    <!-- BEGIN: AcademicReportsDataGrid -->
+    <!-- BEGIN: On-Demand Transcript Panel Layout (table full width by default;
+         panel slides in only on manual selection — AGENTS.md Teacher Portal Rule 9) -->
+    <div class="flex flex-col xl:flex-row gap-3.5 items-start" id="reportsMainLayout">
+    <div class="tp-table-card flex-1 min-w-0 w-full" id="reportsTableCard">
+      <!-- Report Status Tabs + In-Card Search (canonical .ngis-segmented, AGENTS.md Rule 8) -->
+      <div class="px-4 pt-4 pb-3 border-b border-slate-100 no-print">
+        <div class="ngis-segmented" id="reportTabs" role="tablist" aria-label="Filter reports by status">
+          <button type="button" role="tab" id="tabAll" class="active" aria-selected="true" aria-controls="reports-table" onclick="onReportTabChange('all')">
+            <span>All</span><span class="tab-count" id="tabCountAll">(—)</span>
+          </button>
+          <button type="button" role="tab" id="tabToUpload" aria-selected="false" aria-controls="reports-table" onclick="onReportTabChange('upload')">
+            <span>To Upload</span><span class="tab-count" id="tabCountUpload">(—)</span>
+          </button>
+          <button type="button" role="tab" id="tabSubmitted" aria-selected="false" aria-controls="reports-table" onclick="onReportTabChange('submitted')">
+            <span>Submitted</span><span class="tab-count" id="tabCountSubmitted">(—)</span>
+          </button>
+        </div>
+
+        <!-- Compact Toolbar: search + class + term in one row -->
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          <div class="relative flex-1 min-w-[180px]">
+            <input id="searchReportInput" data-ngis-search-skip="true" oninput="onSearchInput(this.value)" class="tp-input w-full text-xs pl-9 pr-2.5" placeholder="Search by student name..." type="search">
+            <span data-ngis-icon="search" data-icon-size="15" class="text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></span>
+          </div>
+          <select id="cohort-select" onchange="onCohortChange(this.value)" class="w-auto py-1.5 pl-3 pr-8 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:border-brand-700 focus:ring-1 focus:ring-brand-700 text-slate-700 shadow-2xs cursor-pointer" aria-label="Filter by class">
+            <option value="10A" selected>Grade 10A</option>
+            <option value="10B">Grade 10B</option>
+            <option value="11A">Grade 11A</option>
+            <option value="12A">Grade 12A</option>
+          </select>
+          <select id="term-select" onchange="onTermChange(this.value)" class="w-auto py-1.5 pl-3 pr-8 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:border-brand-700 focus:ring-1 focus:ring-brand-700 text-slate-700 shadow-2xs cursor-pointer" aria-label="Filter by term">
+            <option selected>Semester 1</option>
+            <option>Semester 2</option>
+            <option>Full Year 2025/26</option>
+          </select>
+        </div>
+      </div>
+      <div class="tp-table-scroll">
+        <table class="tp-table table-hairline min-w-[680px]" id="reports-table">
+          <thead>
+            <tr>
+              <th class="w-10 px-4 py-3 text-center font-medium" scope="col" aria-label="Select student">
+                <span class="sr-only">Select</span>
+              </th>
+              <th class="w-12 px-3 py-3 text-center font-medium" scope="col">#</th>
+              <th class="px-4 py-3 text-center font-medium" scope="col" aria-label="Student photo">
+                <span class="sr-only">Student photo</span>
+              </th>
+              <th class="px-5 py-3 font-medium" scope="col">Student Full Name</th>
+              <th class="px-4 py-3 font-medium" scope="col">Class &amp; Stream</th>
+              <th class="px-4 py-3 font-medium" scope="col">Term</th>
+              <th class="px-4 py-3 font-medium" scope="col">Report Status</th>
+              <th class="px-4 py-3 text-right font-medium" scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="reportsTableBody" class="text-xs">
+            <!-- Populated via JavaScript -->
+          </tbody>
+        </table>
+      </div>
+      <!-- Canonical Pagination Controls Bar -->
+      <div id="reportsPaginationContainer" class="px-4 py-3 bg-white border-t border-[#E1E9E3] no-print"></div>
+    </div>
+    <!-- END: AcademicReportsDataGrid -->
+
+    <!-- On-Demand Transcript & Upload Panel (hidden until a student row is selected) -->
+    <aside id="transcriptPanel" class="ngis-workspace-panel hidden tp-table-card w-full xl:w-[400px] xl:shrink-0 xl:sticky xl:top-6 xl:max-h-[calc(100vh-6rem)] overflow-hidden flex-col" aria-label="Transcript upload panel">
+      <!-- Panel Header: label + mobile Back + close -->
+      <div class="ngis-modal-panel__head no-print">
+        <div class="flex items-center gap-2 min-w-0">
+          <button type="button" onclick="window.closeTranscriptPanel()" class="ngis-panel-back panel-back-btn items-center gap-1 px-2 py-1 text-xs font-medium rounded-lg bg-white border border-[#E1E9E3] text-[#29352E] transition active:scale-95" aria-label="Back to reports">
+            <span data-ngis-icon="back" data-icon-size="16" aria-hidden="true"></span>
+            <span>Back</span>
+          </button>
+          <div class="text-xs font-medium text-[#3D5245] uppercase tracking-wide leading-tight truncate">Transcript Upload</div>
+        </div>
+        <button type="button" onclick="window.closeTranscriptPanel()" class="ngis-panel-close ngis-modal-panel__close" aria-label="Close panel">
+          <span data-ngis-icon="close" data-icon-size="18" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <div id="transcriptPanelBody" class="ngis-modal-panel__body">
+        <!-- Student Information -->
+        <div id="panelStudentInfo" class="pb-3.5 border-b border-[#E1E9E3]">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-base font-medium text-slate-900 leading-tight truncate" id="panelStudentName">—</h3>
+            <span id="panelStudentStatus" class="flex-shrink-0"></span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5" id="panelStudentMeta">—</p>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-[11px] text-slate-500">
+            <span>Department: <span class="text-slate-700" id="panelStudentDept">—</span></span>
+            <span>Year: <span class="text-slate-700" id="panelStudentYear">2025–2026</span></span>
+            <span>Term: <span class="text-slate-700" id="panelStudentTerm">Semester 1</span></span>
+          </div>
+          <a id="panelFullViewerLink" href="../shared/transcript-viewer.html" target="_blank" class="inline-flex items-center gap-1 mt-2 text-[11px] font-medium text-[#176B45] hover:underline" aria-label="Open Official Academic Transcript Viewer">
+            <span data-ngis-icon="open" data-icon-size="13" aria-hidden="true"></span>
+            <span>View &amp; print full transcript</span>
+          </a>
+        </div>
+
+        <!-- Error banner -->
+        <div id="panelErrorAlert" class="hidden mt-3 p-2.5 rounded-xl bg-[#FBEAEA] border border-[#C62828] text-[#C62828] text-[11px] flex items-start gap-2">
+          <span data-ngis-icon="warning" data-icon-size="15" aria-hidden="true" class="flex-shrink-0 mt-0.5"></span>
+          <span class="flex-1" id="panelErrorMessage">Please check the file and try again.</span>
+          <button type="button" onclick="document.getElementById('panelErrorAlert').classList.add('hidden')" class="flex-shrink-0" aria-label="Dismiss error">
+            <span data-ngis-icon="close" data-icon-size="14" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <!-- Existing Uploaded Document (shown when the student has a server record) -->
+        <div id="panelExistingDoc" class="hidden mt-3.5 space-y-2.5">
+          <div class="p-3 bg-[#F7F9F7] border border-[#E1E9E3] rounded-xl">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-lg bg-white border border-[#E1E9E3] flex items-center justify-center text-[#176B45] flex-shrink-0">
+                <span data-ngis-icon="documents" data-icon-size="18" aria-hidden="true"></span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-medium text-slate-900 truncate" id="panelDocFileName">—</div>
+                <div class="text-[11px] text-slate-500 mt-0.5" id="panelDocMeta">—</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 mt-2.5">
+              <button type="button" onclick="window.downloadServerTranscript(window.__panelDocId, window.__panelDocName)" class="px-2.5 py-1 text-[11px] font-medium rounded-lg bg-white border border-[#E1E9E3] text-[#29352E] transition active:scale-95 flex items-center gap-1">
+                <span data-ngis-icon="download" data-icon-size="13" aria-hidden="true"></span>
+                <span>Download</span>
+              </button>
+              <button type="button" onclick="window.stageReplacementFile()" class="px-2.5 py-1 text-[11px] font-medium rounded-lg bg-white border border-[#E1E9E3] text-[#29352E] transition active:scale-95 flex items-center gap-1">
+                <span data-ngis-icon="upload" data-icon-size="13" aria-hidden="true"></span>
+                <span>Replace File</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Drag & Drop Upload Dropzone (approved screenshot design) -->
+        <div id="panelDropzone" class="mt-3.5 p-5 text-center cursor-pointer"
+             onclick="document.getElementById('panelFileInput').click()"
+             role="button" tabindex="0" aria-label="Upload transcript document: PDF, PNG, JPG or WEBP"
+             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('panelFileInput').click();}">
+          <input type="file" id="panelFileInput" class="hidden" accept=".pdf,image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" onchange="window.onPanelFileSelected(this)">
+          <div class="w-11 h-11 mx-auto rounded-full bg-[#E8F3ED] flex items-center justify-center text-[#176B45]">
+            <span data-ngis-icon="upload" data-icon-size="20" aria-hidden="true"></span>
+          </div>
+          <div class="text-sm font-medium text-[#29352E] mt-2.5">Upload transcript</div>
+          <div class="text-xs text-slate-500 mt-1">PDF, PNG, JPG or WEBP</div>
+          <button type="button" tabindex="-1" class="mt-3 px-4 py-1.5 text-xs font-medium rounded-lg bg-white border border-[#E1E9E3] text-[#29352E] transition active:scale-95">
+            Browse files
+          </button>
+          <p class="text-[10px] text-slate-400 mt-2.5">Drag and drop supported &bull; up to 15&nbsp;MB</p>
+        </div>
+
+        <!-- Staged Local File Card (valid file chosen — replaces the dropzone) -->
+        <div id="panelStagedFile" class="hidden mt-3.5 p-3 bg-[#F2F7F4] border border-[#176B45]/25 rounded-xl">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-lg bg-white border border-[#E1E9E3] flex items-center justify-center text-[#176B45] flex-shrink-0">
+              <span data-ngis-icon="documents" data-icon-size="18" aria-hidden="true"></span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="text-xs font-medium text-slate-900 truncate" id="panelStagedFileName">—</div>
+                <span id="panelStagedStatus" class="status-badge status-pending flex-shrink-0" style="min-height:20px;padding:2px 9px;font-size:10.5px">Ready to Submit</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5" id="panelStagedFileSize">—</div>
+            </div>
+            <div class="flex items-center gap-1 flex-shrink-0">
+              <button type="button" onclick="window.previewStagedFile(event)" class="p-1.5 rounded-lg text-slate-500 hover:text-[#176B45] transition" aria-label="Preview selected file" title="Preview">
+                <span data-ngis-icon="view" data-icon-size="16" aria-hidden="true"></span>
+              </button>
+              <button type="button" onclick="window.replacePanelStagedFile(event)" class="p-1.5 rounded-lg text-slate-500 hover:text-[#176B45] transition" aria-label="Replace selected file" title="Replace">
+                <span data-ngis-icon="upload" data-icon-size="16" aria-hidden="true"></span>
+              </button>
+              <button type="button" onclick="window.clearPanelStagedFile(event)" class="p-1.5 rounded-lg text-slate-400 hover:text-[#C62828] transition" aria-label="Remove selected file" title="Remove">
+                <span data-ngis-icon="close" data-icon-size="16" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Upload Progress -->
+        <div id="panelUploadProgress" class="hidden mt-3.5 p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="flex items-center gap-2 font-medium text-slate-800" id="panelProgressLabel">
+              <svg class="animate-spin h-3.5 w-3.5 text-[#176B45]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+              <span id="panelProgressText">Uploading transcript...</span>
+            </span>
+            <span class="font-mono text-slate-800 font-medium" id="panelProgressPct">0%</span>
+          </div>
+          <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+            <div id="panelProgressBar" class="bg-[#176B45] h-full rounded-full transition-all duration-300 ease-out" style="width: 10%"></div>
+          </div>
+        </div>
+
+      </div>
+        <!-- Footer Actions -->
+        <div class="ngis-modal-panel__foot">
+          <button type="button" id="panelSubmitBtn" disabled onclick="window.submitReportForApproval()" class="w-full py-2.5 rounded-xl text-xs font-medium text-white bg-[#176B45] hover:bg-[#155C3B] active:bg-[#114D33] transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+            <span data-ngis-icon="check" data-icon-size="15" aria-hidden="true"></span>
+            <span id="panelSubmitText">Submit for Approval</span>
+          </button>
+          <button type="button" id="panelDraftBtn" disabled onclick="window.saveReportDraft()" class="w-full py-2.5 rounded-xl text-xs font-medium text-[#29352E] bg-white border border-[#E1E9E3] hover:bg-[#F7F9F7] active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+            <span data-ngis-icon="save" data-icon-size="15" aria-hidden="true"></span>
+            <span id="panelDraftText">Save Draft</span>
+          </button>
+        </div>
+    </aside>
+    </div>
+    <!-- END: On-Demand Transcript Panel Layout -->
+
+  </div>
+
+</main>
+
+<!-- ═════════════════ Bulk Upload Reports Wizard (3-step) ═════════════════ -->
+<div id="bulkWizardOverlay" class="bw-overlay hidden" role="dialog" aria-modal="true" aria-label="Bulk upload academic reports">
+  <div class="bw-backdrop"></div>
+  <div class="bw-card" id="bwCard">
+    <div class="bw-header">
+      <button type="button" class="bw-back-btn" id="bwBackBtn" onclick="BWback()" aria-label="Back">
+        <span data-ngis-icon="back" data-icon-size="15" aria-hidden="true"></span>
+        <span>Back</span>
+      </button>
+      <div class="bw-header-title">
+        <div class="t">Bulk Upload Reports</div>
+        <div class="c" id="bwContextLine">—</div>
+      </div>
+      <button type="button" class="bw-close-btn" onclick="BWclose()" aria-label="Close bulk upload">
+        <span data-ngis-icon="close" data-icon-size="18" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <div class="bw-steps-ind" id="bwStepsInd" aria-label="Wizard progress">
+      <span class="bw-step-pill active" data-step="1"><span class="n">1</span><span class="lbl">Upload</span></span>
+      <span class="bw-step-line"></span>
+      <span class="bw-step-pill" data-step="2"><span class="n">2</span><span class="lbl">Match Students</span></span>
+      <span class="bw-step-line"></span>
+      <span class="bw-step-pill" data-step="3"><span class="n">3</span><span class="lbl">Review</span></span>
+    </div>
+
+    <div class="bw-body" id="bwBody">
+      <!-- STEP 1 — Upload Reports -->
+      <div id="bwStep1">
+        <div id="bwDropzone" role="button" tabindex="0" aria-label="Drag and drop report files or a ZIP archive">
+          <input type="file" id="bwZipInput" class="hidden" accept=".zip">
+          <input type="file" id="bwFolderInput" class="hidden" webkitdirectory multiple>
+          <input type="file" id="bwFileInput" class="hidden" accept=".pdf,.png,.jpg,.jpeg,.webp" multiple>
+          <span class="text-[#176B45] inline-flex" data-ngis-icon="upload" data-icon-size="22" aria-hidden="true"></span>
+          <div class="bw-dz-title">Drag &amp; drop report files here</div>
+          <div class="bw-dz-sub">ZIP archive or folder &middot; PDF, PNG, JPG, WEBP &middot; up to 250 files &middot; 15 MB each</div>
+          <div class="bw-dz-actions">
+            <button type="button" class="bw-btn bw-btn-primary" onclick="event.stopPropagation(); BWpickZip()">
+              <span data-ngis-icon="archive" data-icon-size="15" aria-hidden="true"></span>
+              <span>Upload ZIP</span>
+            </button>
+            <button type="button" class="bw-btn bw-btn-secondary" onclick="event.stopPropagation(); BWpickFolder()">
+              <span data-ngis-icon="folder" data-icon-size="15" aria-hidden="true"></span>
+              <span>Select Folder</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Compact file preview card (replaces the empty dropzone once a valid file is selected) -->
+        <div id="bwFileCard" class="bw-file-card hidden">
+          <span class="bw-file-card-icon" data-ngis-icon="archive" data-icon-size="18" aria-hidden="true"></span>
+          <div class="bw-file-card-body">
+            <div class="bw-file-card-name" id="bwFileName">—</div>
+            <div class="bw-file-card-meta" id="bwFileMeta">—</div>
+          </div>
+          <div class="bw-file-card-actions">
+            <button type="button" class="bw-mini-btn" onclick="BWreplaceSelection()" aria-label="Replace selected file">
+              <span data-ngis-icon="swapHorizontal" data-icon-size="13" aria-hidden="true"></span>
+              <span>Replace</span>
+            </button>
+            <button type="button" class="bw-mini-btn" onclick="BWclearSelection()" aria-label="Remove selected file">
+              <span data-ngis-icon="delete" data-icon-size="13" aria-hidden="true"></span>
+              <span>Remove</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="bwStep1Error" class="bw-error-line hidden" role="alert"></div>
+
+        <div class="bw-step1-footer">
+          <span class="bw-foot-hint">Files are matched automatically. You verify every assignment before submission.</span>
+          <button type="button" id="bwContinueBtn" class="bw-btn bw-btn-primary" onclick="BWstartProcessing()" disabled>
+            <span data-ngis-icon="arrowRight" data-icon-size="15" aria-hidden="true"></span>
+            <span>Continue</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2 — Processing & Matching (real backend progress) -->
+      <div id="bwStep2" class="hidden">
+        <div id="bwProcessError" class="bw-error-line hidden mb-3" role="alert"></div>
+        <div class="bw-process">
+          <div class="bw-ring-wrap" aria-hidden="true">
+            <svg width="118" height="118" viewBox="0 0 118 118">
+              <circle class="bw-ring-bg" cx="59" cy="59" r="48" fill="none" stroke-width="8"></circle>
+              <circle class="bw-ring-fg" id="bwRingFg" cx="59" cy="59" r="48" fill="none" stroke-width="8"
+                      stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"></circle>
+            </svg>
+            <span class="bw-ring-pct" id="bwRingPct">0%</span>
+          </div>
+          <div class="bw-activity" id="bwActivity">Preparing bulk report processing...</div>
+          <div class="bw-process-stats">
+            <span id="bwFilesStat">Detecting files...</span>
+            <span class="sep"></span>
+            <span>Elapsed <span id="bwElapsed">0s</span></span>
+          </div>
+          <div class="bw-checklist" id="bwChecklist" aria-live="polite"></div>
+          <div class="bw-process-cancel">
+            <button type="button" id="bwCancelBtn" class="bw-btn bw-btn-secondary" onclick="BWcancel()">
+              <span data-ngis-icon="close" data-icon-size="14" aria-hidden="true"></span>
+              <span>Cancel</span>
+            </button>
+            <button type="button" id="bwProcessBackBtn" class="bw-btn bw-btn-secondary hidden" onclick="BWbackFromError()">Back to Upload</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3 — Review & Adjust Matches -->
+      <div id="bwStep3" class="hidden">
+        <div class="bw-step3-head">
+          <div class="ngis-segmented" id="bwReviewTabs" role="tablist" aria-label="Filter reports by match status">
+            <button type="button" role="tab" data-tab="all" aria-selected="true" onclick="BWonReviewTab('all')">
+              <span>All</span><span class="tab-count" id="bwCountAll">(—)</span>
+            </button>
+            <button type="button" role="tab" data-tab="matched" aria-selected="false" onclick="BWonReviewTab('matched')">
+              <span>Matched</span><span class="tab-count" id="bwCountMatched">(—)</span>
+            </button>
+            <button type="button" role="tab" data-tab="review" aria-selected="false" onclick="BWonReviewTab('review')">
+              <span>Needs Review</span><span class="tab-count" id="bwCountReview">(—)</span>
+            </button>
+          </div>
+          <div class="bw-review-search">
+            <span class="bw-search-ic" aria-hidden="true"><span data-ngis-icon="search" data-icon-size="14"></span></span>
+            <input type="search" id="bwReviewSearch" data-ngis-search-skip="true" autocomplete="off" placeholder="Search file or student..." aria-label="Search review rows" oninput="BWonReviewSearch(this.value)">
+          </div>
+        </div>
+
+        <div class="bw-review-scroll" id="bwReviewScroll">
+          <table class="bw-review-table" aria-label="Report verification table">
+            <thead>
+              <tr>
+                <th scope="col" class="bw-col-num">#</th>
+                <th scope="col">Report File</th>
+                <th scope="col" class="bw-col-assign">Assigned Student</th>
+                <th scope="col" class="bw-col-status">Status</th>
+                <th scope="col" class="bw-col-actions" aria-label="Row actions"></th>
+              </tr>
+            </thead>
+            <tbody id="bwReviewBody"></tbody>
+          </table>
+        </div>
+        <input type="file" id="bwReplaceInput" class="hidden" accept=".pdf,.png,.jpg,.jpeg,.webp">
+      </div>
+    </div>
+
+    <div class="bw-review-footer" id="bwReviewFooterBtns">
+      <span class="bw-submit-summary" id="bwSubmitSummary">—</span>
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <button type="button" id="bwExcludeUnresolvedBtn" class="bw-btn bw-btn-secondary" onclick="BWexcludeUnresolved()">
+          <span data-ngis-icon="delete" data-icon-size="14" aria-hidden="true"></span>
+          <span>Exclude Unresolved</span>
+        </button>
+        <button type="button" id="bwSubmitBtn" class="bw-btn bw-btn-primary" onclick="BWsubmit()">
+          <span data-ngis-icon="check" data-icon-size="15" aria-hidden="true"></span>
+          <span>Submit Reports (<span id="bwSubmitCount">0</span>)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Submission progress (replaces footer buttons while submitting) -->
+    <div class="bw-review-footer hidden" id="bwSubmittingView">
+      <span class="bw-submitting-inline">
+        <svg class="animate-spin h-3.5 w-3.5 text-[#176B45]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+        <span>Submitting reports...</span>
+      </span>
+      <span class="bw-submit-summary" id="bwSubmitProgress" style="visibility:hidden"></span>
+    </div>
+
+    <!-- Completion summary -->
+    <div class="bw-body hidden" id="bwDoneView">
+      <div class="bw-done">
+        <div class="bw-done-check" id="bwDoneCheck">
+          <span data-ngis-icon="checkCircle" data-icon-size="30" aria-hidden="true"></span>
+        </div>
+        <div class="bw-done-title" id="bwDoneTitle">—</div>
+        <div class="bw-done-summary" id="bwDoneSummary"></div>
+        <div class="bw-done-actions">
+          <button type="button" id="bwRetryBtn" class="bw-btn bw-btn-secondary hidden" onclick="BWretryFailed()">Retry Failed</button>
+          <button type="button" class="bw-btn bw-btn-primary" onclick="BWdone()">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ═════════════════ /Bulk Upload Reports Wizard ═════════════════ -->
+
+<!-- Hero & Layout Engine Scripts -->
+<script>
+window.PAGE = { role: 'teacher', active: 'reports' };
+window.HERO_CONFIG = {
+  role: 'teacher',
+  active: 'reports',
+  isDashboard: false,
+  title: 'Official Academic Reports',
+  breadcrumbs: [{ label: 'Teacher', href: 'teacher.html' }, { label: 'Official Reports' }]
+};
+</script>
+<script src="../../assets/js/hero.js"></script>
+<script src="../../assets/js/layout.js"></script>
+
+<script>
+(function() {
+  "use strict";
+
+  // ═══════════════════════════════════════════════════════════════════
+  // Official Academic Reports — On-Demand Transcript Upload Workspace
+  // Reuses: .ngis-segmented tabs, NGIS_STATUS, NGIS_PAGINATION, NGISUndo,
+  // tp-* design system, server-validated Undo ledger (AGENTS.md Rules 7-9).
+  // ═══════════════════════════════════════════════════════════════════
+
+  let reportsCurrentPage = 1;
+  const REPORTS_PER_PAGE = 8;
+  let selectedReportStudentId = null;
+  let reportsPaginator = null;
+  let reportTab = 'all'; // 'all' | 'upload' | 'submitted' — All is default on every fresh page entry
+  let searchQuery = '';
+  let serverTranscripts = [];
+  let panelStagedFile = null;        // File chosen but not yet uploaded
+  let panelBusy = false;
+  let activePreviewStudentId = null;
+
+  const MAX_FILE_BYTES = 15 * 1024 * 1024;
+  const ALLOWED_EXT = ['pdf', 'png', 'jpg', 'jpeg', 'webp'];
+
+  const authToken = () => (window.NGISAuth && NGISAuth.getToken()) || 'mock-jwt-token-teacher';
+
+  // 17 Grade 10A students matching exact user specifications & backend DB
+  let reportsData = [
+    { id: '2026-STD-0142', name: 'Nrinphouneta Hok', class: 'Grade 10A', term: 'Semester 1', status: 'Published', date: 'Oct 24', gpa: 3.87, selected: false },
+    { id: '2026-STD-0144', name: 'Sophea Chan',      class: 'Grade 10A', term: 'Semester 1', status: 'Published', date: 'Oct 24', gpa: 3.55, selected: false },
+    { id: '2026-STD-0145', name: 'Virak Heng',        class: 'Grade 10A', term: 'Semester 1', status: 'Unpublished', date: 'Ready', gpa: 3.65, selected: false },
+    { id: '2026-STD-0148', name: 'Kosal Rith Mony',   class: 'Grade 10A', term: 'Semester 1', status: 'Published', date: 'Oct 24', gpa: 3.72, selected: false },
+    { id: '2026-STD-0151', name: 'Sreylin Vuth',      class: 'Grade 10A', term: 'Semester 1', status: 'Unpublished', date: 'Ready', gpa: 3.92, selected: false },
+    { id: '2026-STD-0155', name: 'Heng Piseth',       class: 'Grade 10A', term: 'Semester 1', status: 'Published', date: 'Oct 24', gpa: 3.45, selected: false },
+    { id: '2026-STD-0160', name: 'Emily Jenkins',     class: 'Grade 10A', term: 'Semester 1', status: 'Published', date: 'Oct 24', gpa: 3.98, selected: false },
+    { id: '2026-STD-0162', name: 'Kevin Jenkins',     class: 'Grade 10A', term: 'Semester 1', status: 'Published', date: 'Oct 24', gpa: 3.70, selected: false },
+    { id: '2026-STD-0168', name: 'Linda Chea',        class: 'Grade 10A', term: 'Semester 1', status: 'Published', date: 'Oct 24', gpa: 3.85, selected: false },
+    { id: '2026-STD-0171', name: 'Vicheka Meas',      class: 'Grade 10A', term: 'Semester 1', status: 'Unpublished', date: 'Ready', gpa: 3.68, selected: false },
+    { id: '2026-STD-0174', name: 'Dara Panha',        class: 'Grade 10A', term: 'Semester 1', status: 'Published', date: 'Oct 24', gpa: 3.75, selected: false },
+    { id: '2026-STD-0177', name: 'Bormey Sen',        class: 'Grade 10A', term: 'Semester 1', status: 'Published', date: 'Oct 24', gpa: 3.82, selected: false },
+    { id: '2026-STD-0182', name: 'Kimleng Seng',      class: 'Grade 10A', term: 'Semester 1', status: 'Unpublished', date: 'Ready', gpa: 3.50, selected: false },
+    { id: '2026-STD-0185', name: 'Nathalie Pich',     class: 'Grade 10A', term: 'Semester 1', status: 'Published', date: 'Oct 24', gpa: 3.95, selected: false },
+    { id: '2026-STD-0189', name: 'Rithy Kong',        class: 'Grade 10A', term: 'Semester 1', status: 'Unpublished', date: 'Ready', gpa: 3.40, selected: false },
+    { id: '2026-STD-0193', name: 'Thida Bun',         class: 'Grade 10A', term: 'Semester 1', status: 'Published', date: 'Oct 24', gpa: 3.88, selected: false },
+    { id: '2026-STD-0199', name: 'Sarath Om',         class: 'Grade 10A', term: 'Semester 1', status: 'Published', date: 'Oct 24', gpa: 3.62, selected: false }
+  ];
+
+  // ── Workflow stage mapping (tabs): To Upload = needs upload or correction ──
+  function stageOf(r) {
+    if (r.status === 'Pending Approval' || r.status === 'Published') return 'submitted';
+    return 'upload'; // Unpublished, Draft, Needs Revision, Rejected
+  }
+
+  function formatBytes(bytes) {
+    if (bytes === undefined || bytes === null || isNaN(bytes)) return '';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+
+  function statusBadgeHtml(status) {
+    if (window.NGIS_STATUS && typeof window.NGIS_STATUS.render === 'function') {
+      return window.NGIS_STATUS.render(status);
+    }
+    return '<span class="status-badge status-pending">' + status + '</span>';
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // ON-DEMAND TRANSCRIPT PANEL (opens/closes only on manual selection)
+  // ═══════════════════════════════════════════════════════════════════
+  window.selectReportStudent = function(studentId) {
+    if (panelBusy || reportPanelCloseTimer !== null) return;
+    if (selectedReportStudentId === studentId) {
+      window.closeTranscriptPanel();
+      return;
+    }
+    if (!guardUnsavedChanges()) return;
+    selectedReportStudentId = studentId;
+    reportsData.forEach(item => { item.selected = (item.id === studentId); });
+    fillTranscriptPanel(studentId);
+    window.openTranscriptPanel();
+    renderTable();
+  };
+
+  let reportPanelCloseTimer = null;
+
+  window.closeTranscriptPanel = function(force) {
+    if (reportPanelCloseTimer !== null || (!force && (panelBusy || !guardUnsavedChanges()))) return;
+    const layout = document.getElementById('reportsMainLayout');
+    const panel = document.getElementById('transcriptPanel');
+    if (!panel || panel.classList.contains('hidden')) {
+      selectedReportStudentId = null;
+      return;
+    }
+    panel.classList.add('panel-closing', 'panel-hidden-init');
+    reportPanelCloseTimer = setTimeout(() => {
+      panel.classList.add('hidden');
+      panel.classList.remove('panel-open', 'panel-hidden-init', 'panel-closing', 'flex');
+      if (window.NGIS_PANEL) window.NGIS_PANEL.close(panel);
+      if (layout) layout.classList.remove('panel-open-layout');
+      reportPanelCloseTimer = null;
+    }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200);
+    selectedReportStudentId = null;
+    reportsData.forEach(item => { item.selected = false; });
+    renderTable();
+  };
+
+  window.openTranscriptPanel = function() {
+    const panel = document.getElementById('transcriptPanel');
+    if (!panel || reportPanelCloseTimer !== null || panel.classList.contains('panel-open')) return;
+    const layout = document.getElementById('reportsMainLayout');
+    if (layout) layout.classList.add('panel-open-layout');
+    panel.classList.remove('hidden');
+    panel.classList.add('panel-open', 'panel-hidden-init', 'flex');
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => panel.classList.remove('panel-hidden-init'));
+    });
+    // Hide the mobile bottom navigation and lock background scrolling while
+    // the full-screen panel is active (restored on close).
+    if (window.NGIS_PANEL) window.NGIS_PANEL.open(panel, {onEscape: () => window.closeTranscriptPanel()});
+    if (window.NGIS && typeof window.NGIS.hydrate === 'function') window.NGIS.hydrate(panel);
+  };
+
+  // Protect unsaved changes when switching students or closing the panel.
+  function guardUnsavedChanges() {
+    if (panelStagedFile && !panelBusy) {
+      const ok = window.confirm('You have chosen a transcript file that has not been submitted yet. Discard it?');
+      if (ok) clearStagedFileState();
+      return ok;
+    }
+    return true;
+  }
+
+  // Fill the on-demand panel with the selected student's transcript workspace.
+  function fillTranscriptPanel(studentId) {
+    const r = reportsData.find(item => item.id === studentId);
+    if (!r) return;
+    activePreviewStudentId = studentId;
+
+    const nameEl = document.getElementById('panelStudentName');
+    const metaEl = document.getElementById('panelStudentMeta');
+    const deptEl = document.getElementById('panelStudentDept');
+    const yearEl = document.getElementById('panelStudentYear');
+    const termEl = document.getElementById('panelStudentTerm');
+    const statusEl = document.getElementById('panelStudentStatus');
+
+    if (nameEl) nameEl.textContent = r.name;
+    if (metaEl) metaEl.textContent = r.class || 'Class not recorded';
+    if (deptEl) deptEl.textContent = 'English Language';
+    if (yearEl) yearEl.textContent = '2025–2026';
+    if (termEl) termEl.textContent = r.term || 'Semester 1';
+    if (statusEl) statusEl.innerHTML = statusBadgeHtml(r.status);
+
+    const viewer = document.getElementById('panelFullViewerLink');
+    if (viewer) {
+      viewer.href = '../shared/transcript-viewer.html?name=' + encodeURIComponent(r.name) +
+        '&id=' + encodeURIComponent(r.id) + '&gpa=' + (Number(r.gpa) || 0).toFixed(2);
+    }
+
+    clearStagedFileState();
+    hidePanelError();
+    renderPanelDocument();
+  }
+
+  // Render the upload state machine:
+  //   State A (no file)  → dropzone visible, staged card hidden
+  //   State B (file ok)  → dropzone collapses out of layout, file card in
+  // The saved server document card (if any) always stays visible above both.
+  let dropzoneCollapsed = false;
+
+  function collapseDropzone() {
+    const dz = document.getElementById('panelDropzone');
+    if (!dz || dz.classList.contains('hidden') || dropzoneCollapsed) return;
+    dz.style.maxHeight = dz.scrollHeight + 'px';
+    void dz.offsetHeight; // force reflow so the transition starts from full size
+    dz.classList.add('dz-collapsing');
+    dropzoneCollapsed = true;
+    setTimeout(() => {
+      dz.classList.add('hidden');
+      dz.classList.remove('dz-collapsing');
+      dz.style.maxHeight = '';
+    }, 250);
+  }
+
+  function restoreDropzone() {
+    const dz = document.getElementById('panelDropzone');
+    if (!dz || !dropzoneCollapsed) return;
+    dropzoneCollapsed = false;
+    dz.classList.remove('hidden', 'dz-collapsing');
+    dz.classList.add('dz-restoring');
+    dz.style.maxHeight = '0px';
+    dz.style.opacity = '0';
+    void dz.offsetHeight;
+    dz.style.maxHeight = dz.scrollHeight + 'px';
+    dz.style.opacity = '';
+    setTimeout(() => {
+      dz.classList.remove('dz-restoring');
+      dz.style.maxHeight = '';
+    }, 260);
+  }
+
+  function renderPanelDocument() {
+    const existingWrap = document.getElementById('panelExistingDoc');
+    const stagedCard = document.getElementById('panelStagedFile');
+    const tr = serverTranscripts.find(t => t.studentId === selectedReportStudentId);
+
+    if (tr && existingWrap) {
+      existingWrap.classList.remove('hidden');
+      window.__panelDocId = tr.id;
+      window.__panelDocName = tr.fileName || 'transcript.pdf';
+      const nameEl = document.getElementById('panelDocFileName');
+      const metaEl = document.getElementById('panelDocMeta');
+      if (nameEl) nameEl.textContent = tr.fileName || 'transcript.pdf';
+      if (metaEl) {
+        metaEl.textContent = (tr.fileSize || '') +
+          (tr.uploadedAt ? ' · Uploaded ' + new Date(tr.uploadedAt).toLocaleDateString() : '') +
+          (tr.uploadedBy ? ' by ' + tr.uploadedBy : '');
+      }
+    } else if (existingWrap) {
+      existingWrap.classList.add('hidden');
+      window.__panelDocId = null;
+      window.__panelDocName = null;
+    }
+
+    if (panelStagedFile && stagedCard) {
+      // State B — file card only; the dropzone collapses away entirely.
+      collapseDropzone();
+      stagedCard.classList.remove('hidden', 'filecard-closing');
+      stagedCard.classList.add('animate-filecard-in');
+      const n = document.getElementById('panelStagedFileName');
+      const s = document.getElementById('panelStagedFileSize');
+      if (n) n.textContent = panelStagedFile.name;
+      if (s) s.textContent = formatBytes(panelStagedFile.size) + ' · Ready to submit';
+      window.__stagedPreviewUrl = URL.createObjectURL(panelStagedFile);
+    } else {
+      // State A — dropzone visible, no file card.
+      restoreDropzone();
+      if (stagedCard) stagedCard.classList.add('hidden');
+      if (window.__stagedPreviewUrl) {
+        URL.revokeObjectURL(window.__stagedPreviewUrl);
+        window.__stagedPreviewUrl = null;
+      }
+    }
+    updatePanelActions();
+  }
+
+  // Submit stays disabled until a valid file is staged or an existing
+  // draft/returned report can be promoted; Draft needs a staged file.
+  function updatePanelActions() {
+    const submitBtn = document.getElementById('panelSubmitBtn');
+    const draftBtn = document.getElementById('panelDraftBtn');
+    const tr = serverTranscripts.find(t => t.studentId === selectedReportStudentId);
+    const wf = tr ? (tr.workflow || '').toLowerCase() : '';
+    const promotable = !panelStagedFile && tr && ['draft', 'needs_revision', 'rejected'].includes(wf);
+    if (submitBtn) submitBtn.disabled = panelBusy || (!panelStagedFile && !promotable);
+    if (draftBtn) draftBtn.disabled = panelBusy || !panelStagedFile;
+  }
+
+  // ── Staged file selection + drag & drop ──
+  window.onPanelFileSelected = function(input) {
+    const file = input.files && input.files[0];
+    if (file) stagePanelFile(file);
+  };
+
+  function stagePanelFile(file) {
+    if (!file || !selectedReportStudentId) return;
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (!ALLOWED_EXT.includes(ext)) {
+      showPanelError('File format .' + ext + ' is not allowed. Only PDF and image formats (.png, .jpg, .webp) are accepted.');
+      return; // invalid replacement never touches the existing selection
+    }
+    if (file.size > MAX_FILE_BYTES) {
+      showPanelError('File size (' + formatBytes(file.size) + ') exceeds the 15 MB limit. Please choose a smaller file.');
+      return;
+    }
+    hidePanelError();
+    panelStagedFile = file;
+    const input = document.getElementById('panelFileInput');
+    if (input) input.value = '';
+    renderPanelDocument();
+  }
+
+  // State C — replace: open the file picker directly from the file card.
+  // The current selection stays until the replacement passes validation.
+  window.replacePanelStagedFile = function(e) {
+    if (e) e.stopPropagation();
+    const input = document.getElementById('panelFileInput');
+    if (input) input.click();
+  };
+
+  // Preview the staged (local) file without uploading anything.
+  window.previewStagedFile = function(e) {
+    if (e) e.stopPropagation();
+    if (!panelStagedFile) return;
+    const url = window.__stagedPreviewUrl || URL.createObjectURL(panelStagedFile);
+    window.open(url, '_blank');
+  };
+
+  window.stageReplacementFile = function() {
+    const input = document.getElementById('panelFileInput');
+    if (input) input.click();
+  };
+
+  window.clearPanelStagedFile = function(e) {
+    if (e) e.stopPropagation();
+    clearStagedFileState();
+  };
+
+  function clearStagedFileState() {
+    const hadFile = !!panelStagedFile;
+    panelStagedFile = null;
+    const input = document.getElementById('panelFileInput');
+    if (input) input.value = '';
+    if (window.__stagedPreviewUrl) {
+      URL.revokeObjectURL(window.__stagedPreviewUrl);
+      window.__stagedPreviewUrl = null;
+    }
+    if (!hadFile) return;
+    // State D — animate the file card out, then restore the dropzone.
+    const stagedCard = document.getElementById('panelStagedFile');
+    if (stagedCard && !stagedCard.classList.contains('hidden')) {
+      stagedCard.classList.add('filecard-closing');
+      setTimeout(() => {
+        stagedCard.classList.add('hidden');
+        stagedCard.classList.remove('filecard-closing', 'animate-filecard-in');
+        renderPanelDocument(); // restores the dropzone + footer state
+      }, 200);
+    } else {
+      renderPanelDocument();
+    }
+  }
+
+  function showPanelError(msg) {
+    const alertEl = document.getElementById('panelErrorAlert');
+    const msgEl = document.getElementById('panelErrorMessage');
+    if (msgEl) msgEl.textContent = msg;
+    if (alertEl) alertEl.classList.remove('hidden');
+  }
+
+  function hidePanelError() {
+    const alertEl = document.getElementById('panelErrorAlert');
+    if (alertEl) alertEl.classList.add('hidden');
+  }
+
+  function setPanelBusy(busy, text) {
+    panelBusy = busy;
+    const submitBtn = document.getElementById('panelSubmitBtn');
+    const draftBtn = document.getElementById('panelDraftBtn');
+    [submitBtn, draftBtn].forEach(b => { if (b) b.disabled = busy; });
+    const progress = document.getElementById('panelUploadProgress');
+    if (progress) progress.classList.toggle('hidden', !busy);
+    if (busy) {
+      setProgress(null, text || 'Uploading report...');
+    }
+  }
+
+  function setProgress(pct, text) {
+    const bar = document.getElementById('panelProgressBar');
+    const pctEl = document.getElementById('panelProgressPct');
+    const textEl = document.getElementById('panelProgressText');
+    if (bar) {
+      bar.style.width = pct === null ? '100%' : pct + '%';
+      bar.style.opacity = pct === null ? '0.35' : '1';
+    }
+    if (pctEl) pctEl.textContent = pct === null ? 'Working…' : pct + '%';
+    if (textEl && text) textEl.textContent = text;
+  }
+
+  // Drag & drop wiring on the dropzone.
+  function initDropzone() {
+    const dz = document.getElementById('panelDropzone');
+    if (!dz) return;
+    ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => {
+      e.preventDefault(); e.stopPropagation(); dz.classList.add('drag-over');
+    }));
+    ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => {
+      e.preventDefault(); e.stopPropagation(); dz.classList.remove('drag-over');
+    }));
+    dz.addEventListener('drop', e => {
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) stagePanelFile(file);
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // SAVE AS DRAFT / SUBMIT FOR APPROVAL (single shared upload pipeline)
+  // ═══════════════════════════════════════════════════════════════════
+  window.saveReportDraft = async function() {
+    await uploadTranscript(true);
+  };
+
+  window.submitReportForApproval = async function() {
+    await uploadTranscript(false);
+  };
+
+  async function uploadTranscript(asDraft) {
+    const studentId = selectedReportStudentId;
+    const r = reportsData.find(item => item.id === studentId);
+    if (!r || panelBusy) return;
+
+    const existing = serverTranscripts.find(t => t.studentId === studentId);
+
+    // No staged file: submit an existing draft/returned report for approval,
+    // or explain what is missing.
+    if (!panelStagedFile) {
+      if (!existing) {
+        showPanelError('Please choose a transcript file (PDF, PNG, JPG or WEBP) before submitting.');
+        return;
+      }
+      const wf = (existing.workflow || '').toLowerCase();
+      if (asDraft) {
+        if (window.toast) window.toast('This report is already saved as a draft.', 'info');
+        return;
+      }
+      if (wf === 'pending_approval') {
+        showPanelError('This report is already awaiting Principal approval. Upload a replacement file to revise it.');
+        return;
+      }
+      if (wf === 'published') {
+        showPanelError('Published reports follow the revision and approval workflow. Upload a corrected file to submit a new version.');
+        return;
+      }
+      promoteDraftForApproval(existing);
+      return;
+    }
+
+    // Staged file → upload to backend (draft or pending approval).
+    const file = panelStagedFile;
+    setPanelBusy(true, asDraft ? 'Saving draft...' : 'Submitting for approval...');
+    setProgress(null, 'Uploading report...');
+
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('studentId', r.id);
+    fd.append('studentName', r.name);
+    fd.append('classGrade', r.class);
+    fd.append('department', 'english');
+    fd.append('departmentLabel', 'English Language');
+    fd.append('category', 'semester');
+    fd.append('academicYear', '2025–2026');
+    fd.append('reportingPeriod', 'Semester 1');
+    fd.append('term', 'Semester 1 (2025–2026)');
+    fd.append('title', r.class + ' Semester 1 Official Transcript');
+    fd.append('notes', '');
+    if (asDraft) fd.append('saveDraft', '1');
+
+    try {
+      const res = await fetch('/api/academic/transcripts/upload', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + authToken() },
+        body: fd
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        throw new Error((json && json.error && json.error.message) || 'Upload failed. Please try again.');
+      }
+
+      const uploadedId = (json.data && json.data.id) || null;
+      const wf = ((json.data && json.data.workflow) || 'pending_approval').toLowerCase();
+      const prevSnapshot = { status: r.status, date: r.date };
+
+      setProgress(100, 'Done');
+      // The file is now safely stored server-side — clear the staged state.
+      panelStagedFile = null;
+
+      // Refresh statuses from the backend source of truth.
+      await loadServerTranscripts();
+
+      if (asDraft) {
+        setPanelBusy(false);
+        if (window.toast) window.toast('Draft saved for ' + r.name + '.', 'success');
+        renderPanelDocument();
+        // Reversible action: Undo removes the draft within the window.
+        if (window.NGISUndo && uploadedId) {
+          window.NGISUndo.begin({
+            title: 'Draft saved',
+            description: r.name + ' · Undo to discard',
+            durationMs: 5000,
+            onUndo: function() {
+              return undoUploadById(uploadedId).then(() => {
+                renderPanelDocument();
+                renderTable();
+              }).catch(err => {
+                if (window.toast) window.toast(err.message || 'Undo window expired.', 'warning');
+              });
+            }
+          });
+        }
+      } else {
+        finishSubmission(r, uploadedId, 'undo-upload', prevSnapshot);
+      }
+    } catch (err) {
+      setPanelBusy(false);
+      showPanelError(err.message || 'Network error occurred during upload. Your existing records are unchanged.');
+    }
+  }
+
+  // Submit an existing draft/returned server record without re-uploading a file.
+  function promoteDraftForApproval(existing) {
+    const r = reportsData.find(item => item.id === selectedReportStudentId);
+    if (!r) return;
+    setPanelBusy(true, 'Submitting for approval...');
+    fetch('/api/academic/transcripts/' + encodeURIComponent(existing.id) + '/submit', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + authToken() }
+    })
+      .then(res => res.json().then(body => ({ ok: res.ok, body })))
+      .then(({ ok, body }) => {
+        if (!ok || body.success === false) {
+          throw new Error((body && body.error && body.error.message) || 'Submission failed.');
+        }
+        const prevSnapshot = { status: r.status, date: r.date };
+        setProgress(100, 'Done');
+        loadServerTranscripts().then(() => finishSubmission(r, existing.id, 'undo-submit', prevSnapshot));
+      })
+      .catch(err => {
+        setPanelBusy(false);
+        showPanelError(err.message || 'Submission failed. Your report is unchanged.');
+      });
+  }
+
+  // §11: confirm backend acceptance → animate row out → close panel → Undo toast.
+  function finishSubmission(r, recordId, undoEndpoint, prevSnapshot) {
+    setPanelBusy(false);
+    const studentId = r.id;
+    const studentName = r.name;
+
+    // Move the report into the Submitted category (row leaves the To Upload list).
+    r.status = 'Pending Approval';
+    r.date = 'Review';
+
+    window.closeTranscriptPanel(true);
+
+    // To Upload view: animate the row out of the queue. All view: keep the
+    // row in place and highlight it with its new Pending Approval status.
+    const row = document.querySelector('tr[data-student-id="' + studentId + '"]');
+    if (row && reportTab === 'upload') {
+      row.classList.add('row-removing');
+      setTimeout(() => {
+        renderTable();
+        const freshRow = document.querySelector('tr[data-student-id="' + studentId + '"]');
+        if (freshRow) {
+          freshRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }, 300);
+    } else {
+      renderTable();
+      const freshRow = document.querySelector('tr[data-student-id="' + studentId + '"]');
+      if (freshRow) {
+        freshRow.classList.add('animate-row-highlight');
+        freshRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        setTimeout(() => freshRow.classList.remove('animate-row-highlight'), 2200);
+      }
+    }
+
+    if (window.toast) window.toast('Report submitted for ' + studentName + '.', 'success');
+
+    // §12: Telegram-style Undo — server-validated reversal within the window.
+    if (window.NGISUndo && recordId) {
+      window.NGISUndo.begin({
+        title: 'Report submitted for approval',
+        description: studentName + ' · Undo to edit again',
+        durationMs: 5000,
+        onUndo: function() {
+          const endpoint = undoEndpoint === 'undo-submit'
+            ? '/api/academic/transcripts/' + encodeURIComponent(recordId) + '/undo-submit'
+            : '/api/academic/transcripts/' + encodeURIComponent(recordId) + '/undo-upload';
+          return fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + authToken() }
+          })
+            .then(res => res.json().then(body => ({ ok: res.ok, body })))
+            .then(({ ok, body }) => {
+              if (!ok || body.success === false) {
+                throw new Error((body && body.error && body.error.message) || 'Could not undo. Use the report revision workflow instead.');
+              }
+              // Restore the student row in the To Upload list, reopen the panel
+              // with the same student, and keep any staged file for editing.
+              r.status = prevSnapshot.status;
+              r.date = prevSnapshot.date;
+              renderTable();
+              loadServerTranscripts();
+              selectedReportStudentId = studentId;
+              reportsData.forEach(item => { item.selected = (item.id === studentId); });
+              fillTranscriptPanel(studentId);
+              window.openTranscriptPanel();
+              renderTable();
+              if (window.toast) window.toast('Changes restored.', 'info');
+            })
+            .catch(err => {
+              if (window.toast) window.toast(err.message || 'Undo failed.', 'warning');
+            });
+        }
+      });
+    }
+  }
+
+  function undoUploadById(uploadedId) {
+    return fetch('/api/academic/transcripts/' + encodeURIComponent(uploadedId) + '/undo-upload', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + authToken() }
+    }).then(res => res.json().then(body => ({ ok: res.ok, body }))).then(({ ok, body }) => {
+      if (!ok || body.success === false) {
+        throw new Error((body && body.error && body.error.message) || 'Undo window expired.');
+      }
+      loadServerTranscripts();
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // BACKEND SYNC — reflect the real approval workflow per student
+  // ═══════════════════════════════════════════════════════════════════
+  async function loadServerTranscripts() {
+    try {
+      const res = await fetch('/api/academic/transcripts', {
+        headers: { 'Authorization': 'Bearer ' + authToken() }
+      });
+      const json = await res.json();
+      if (json && json.success && Array.isArray(json.data)) {
+        serverTranscripts = json.data;
+        serverTranscripts.forEach(tr => {
+          const s = reportsData.find(item => item.id === tr.studentId);
+          if (s) {
+            const wf = (tr.workflow || '').toLowerCase();
+            if (wf === 'published' || tr.verified) {
+              s.status = 'Published';
+              s.date = tr.publishedAt ? new Date(tr.publishedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : s.date;
+            } else if (wf === 'rejected') {
+              s.status = 'Rejected';
+              s.date = 'Rejected';
+            } else if (wf === 'needs_revision') {
+              s.status = 'Needs Revision';
+              s.date = 'Revision';
+            } else if (wf === 'draft') {
+              s.status = 'Draft';
+              s.date = 'Draft';
+            } else {
+              s.status = 'Pending Approval';
+              s.date = 'Review';
+            }
+          }
+        });
+        renderTable();
+        if (selectedReportStudentId) renderPanelDocument();
+      }
+    } catch (err) {
+      console.warn('Failed to fetch server transcripts:', err);
+    }
+  }
+
+  function getDecisionNote(studentId) {
+    const tr = serverTranscripts.find(t => t.studentId === studentId);
+    return (tr && tr.decisionNote) ? String(tr.decisionNote) : '';
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // STATUS TABS (All / To Upload / Submitted — canonical .ngis-segmented)
+  // ═══════════════════════════════════════════════════════════════════
+  window.onReportTabChange = function(tab) {
+    reportTab = tab;
+    reportsCurrentPage = 1;
+    syncReportTabs();
+    renderTable();
+  };
+
+  function syncReportTabs() {
+    const ids = { all: 'tabAll', upload: 'tabToUpload', submitted: 'tabSubmitted' };
+    Object.entries(ids).forEach(([key, id]) => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      const active = key === reportTab;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+  }
+
+  function getFilteredReports() {
+    let result = [...reportsData];
+    if (reportTab === 'upload') result = result.filter(r => stageOf(r) === 'upload');
+    else if (reportTab === 'submitted') result = result.filter(r => stageOf(r) === 'submitted');
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase().trim();
+      result = result.filter(r => r.name.toLowerCase().includes(q) || r.id.toLowerCase().includes(q));
+    }
+    return result;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // TABLE RENDERING (centralized compact table standard)
+  // ═══════════════════════════════════════════════════════════════════
+  function renderTable() {
+    const tbody = document.getElementById('reportsTableBody');
+    if (!tbody) return;
+
+    // Round student profile picture (portrait where available, initials fallback)
+    const windowAvatar = (r) =>
+      (window.NGIS_STUDENT_AVATARS && typeof window.NGIS_STUDENT_AVATARS.html === 'function')
+        ? window.NGIS_STUDENT_AVATARS.html(r.id, r.name)
+        : '';
+
+    const filtered = getFilteredReports();
+    const totalCount = filtered.length;
+
+    const maxPages = Math.max(1, Math.ceil(totalCount / REPORTS_PER_PAGE));
+    if (reportsCurrentPage > maxPages) reportsCurrentPage = maxPages;
+
+    const startIdx = (reportsCurrentPage - 1) * REPORTS_PER_PAGE;
+    const endIdx = Math.min(startIdx + REPORTS_PER_PAGE, totalCount);
+    const pageRows = filtered.slice(startIdx, endIdx);
+
+    // Canonical pagination
+    const pagContainer = document.getElementById('reportsPaginationContainer');
+    if (pagContainer && window.NGIS_PAGINATION && typeof window.NGIS_PAGINATION.create === 'function') {
+      if (!reportsPaginator) {
+        reportsPaginator = window.NGIS_PAGINATION.create({
+          container: pagContainer,
+          contentContainer: tbody,
+          totalItems: totalCount,
+          pageSize: REPORTS_PER_PAGE,
+          currentPage: reportsCurrentPage,
+          itemLabel: 'reports',
+          onPageChange: function(nextPage) {
+            reportsCurrentPage = nextPage;
+            renderTable();
+          }
+        });
+      } else {
+        reportsPaginator.totalItems = totalCount;
+        reportsPaginator.currentPage = reportsCurrentPage;
+        reportsPaginator.render();
+      }
+    }
+
+    if (totalCount === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-slate-400 font-sans">' +
+        (searchQuery
+          ? 'No matching academic reports found for "' + searchQuery + '".'
+          : 'No reports in this view. Switch tabs or upload a transcript to get started.') +
+        '</td></tr>';
+    } else {
+      tbody.innerHTML = pageRows.map((r, idx) => {
+        const isSelected = r.id === selectedReportStudentId;
+        const selectedIndicator = isSelected ? 'selected-row border-l-4 border-[#0F5132]' : '';
+        const globalIdx = String(idx + 1).padStart(2, '0');
+        const tr = serverTranscripts.find(t => t.studentId === r.id);
+        const note = getDecisionNote(r.id);
+
+        // Compact status cell: badge only, plus actionable Principal feedback
+        // when a report was rejected/returned (never decorative sub-text).
+        const statusCol =
+          '<div class="flex flex-col items-start">' +
+          statusBadgeHtml(r.status) +
+          (note && (r.status === 'Needs Revision' || r.status === 'Rejected')
+            ? '<span class="text-[10px] text-[#C62828] mt-0.5 block truncate max-w-[180px]" title="' + note.replace(/"/g, '&quot;') + '">Feedback: ' + note + '</span>'
+            : '') +
+          '</div>';
+
+        // Standardized row actions (18px thin outlined SVG icons + tooltips):
+        // Eye = preview (NEVER opens the upload panel), Upload / Replace =
+        // transcript workspace, Download + Print only when a report exists.
+        const stage = stageOf(r);
+        const btn = (icon, label, fn) =>
+          '<button type="button" class="action-icon-btn" title="' + label + '" aria-label="' + label + ' — ' + r.name + '" onclick="event.stopPropagation(); ' + fn + '">' +
+          '<span data-ngis-icon="' + icon + '"></span></button>';
+        const actionParts = [];
+        if (tr) actionParts.push(btn('view', 'Preview report', 'window.previewReport(\'' + r.id + '\')'));
+        if (stage === 'upload') {
+          actionParts.push(btn('upload', tr ? 'Replace transcript' : 'Upload transcript', 'window.selectReportStudent(\'' + r.id + '\')'));
+        } else if (tr) {
+          actionParts.push(btn('upload', 'Replace transcript', 'window.selectReportStudent(\'' + r.id + '\')'));
+        }
+        if (tr) {
+          actionParts.push(btn('download', 'Download report', 'window.downloadServerTranscript(\'' + tr.id + '\', \'' + (tr.fileName || 'report.pdf').replace(/'/g, '') + '\')'));
+          actionParts.push(btn('print', 'Print report', 'window.printSingleReport(\'' + r.id + '\')'));
+        }
+        const actionCol = '<div class="action-group">' + actionParts.join('') + '</div>';
+
+        return '<tr onclick="window.selectReportStudent(\'' + r.id + '\')" class="transition-colors cursor-pointer ' + selectedIndicator + '" data-student-id="' + r.id + '">' +
+          '<td class="px-4 py-3.5 text-center">' +
+          '<input type="checkbox" ' + (r.selected ? 'checked' : '') + ' onclick="event.stopPropagation()" onchange="window.toggleRowCheck(\'' + r.id + '\', this.checked)" class="rounded border-slate-300 text-brand-700 focus:ring-brand-700 cursor-pointer" aria-label="Select ' + r.name + '">' +
+          '</td>' +
+          '<td class="px-3 py-3.5 text-center text-slate-400 font-mono">' + globalIdx + '</td>' +
+          '<td class="px-4 py-3.5 text-center">' + windowAvatar(r) + '</td>' +
+          '<td class="px-5 py-3.5 font-medium text-slate-900">' + r.name + '</td>' +
+          '<td class="px-4 py-3.5 text-slate-600 text-xs font-medium">' + r.class + '</td>' +
+          '<td class="px-4 py-3.5 text-slate-600 whitespace-nowrap">' + r.term + '</td>' +
+          '<td class="px-4 py-3.5">' + statusCol + '</td>' +
+          '<td class="px-4 py-3.5 text-right whitespace-nowrap table-actions">' + actionCol + '</td>' +
+          '</tr>';
+      }).join('');
+      if (window.NGIS) window.NGIS.hydrate(tbody);
+    }
+
+    updateKpis();
+  }
+
+  function updateKpis() {
+    const total = reportsData.length;
+    const published = reportsData.filter(r => r.status === 'Published').length;
+    const pubPct = total > 0 ? Math.round((published / total) * 100) : 0;
+
+    const elEnrolled = document.getElementById('kpiEnrolled');
+    const elPubStatus = document.getElementById('kpiPubStatus');
+    const elPubPct = document.getElementById('kpiPubPct');
+    if (elEnrolled) elEnrolled.textContent = String(total);
+    if (elPubStatus) elPubStatus.textContent = published + ' / ' + total;
+    if (elPubPct) elPubPct.textContent = pubPct + '% Published';
+
+    // Live tab counts (actual records — AGENTS.md Rule 8)
+    const cAll = document.getElementById('tabCountAll');
+    const cUpload = document.getElementById('tabCountUpload');
+    const cSubmitted = document.getElementById('tabCountSubmitted');
+    if (cAll) cAll.textContent = '(' + total + ')';
+    if (cUpload) cUpload.textContent = '(' + reportsData.filter(r => stageOf(r) === 'upload').length + ')';
+    if (cSubmitted) cSubmitted.textContent = '(' + reportsData.filter(r => stageOf(r) === 'submitted').length + ')';
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // ROW ACTIONS & MISC
+  // ═══════════════════════════════════════════════════════════════════
+  window.previewReport = function(id) {
+    // Eye icon = read-only preview in the transcript viewer.
+    // NEVER opens the upload workspace — that is the Upload/Replace action.
+    const r = reportsData.find(item => item.id === id);
+    if (!r) return;
+    const url = '../shared/transcript-viewer.html?name=' + encodeURIComponent(r.name) +
+      '&id=' + encodeURIComponent(r.id) + '&gpa=' + (Number(r.gpa) || 0).toFixed(2);
+    window.open(url, '_blank');
+  };
+
+  window.closePreviewModal = function() {
+    window.closeTranscriptPanel();
+  };
+
+  window.downloadServerTranscript = async function(transcriptId, fileName) {
+    if (!transcriptId) return;
+    try {
+      const res = await fetch('/api/academic/transcripts/download/' + encodeURIComponent(transcriptId), {
+        headers: { 'Authorization': 'Bearer ' + authToken() }
+      });
+      if (!res.ok) throw new Error('Download failed');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName || 'academic_report.pdf';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (err) {
+      if (window.toast) window.toast(err.message || 'Could not download report file', 'error');
+    }
+  };
+
+  window.printSingleReport = function(id) {
+    const r = reportsData.find(item => item.id === id);
+    if (!r) return;
+    const url = '../shared/transcript-viewer.html?name=' + encodeURIComponent(r.name) +
+      '&id=' + encodeURIComponent(r.id) + '&gpa=' + (Number(r.gpa) || 0).toFixed(2) + '&print=1';
+    window.open(url, '_blank');
+  };
+
+  window.printSelected = function() {
+    const selected = reportsData.filter(r => r.selected);
+    if (selected.length === 0) {
+      if (window.toast) window.toast('Please select at least 1 student report to print', 'warning');
+      return;
+    }
+    if (window.toast) window.toast('Preparing printable batch of ' + selected.length + ' reports...', 'info');
+    setTimeout(() => { window.print(); }, 300);
+  };
+
+  window.exportAllPDF = function() {
+    if (window.toast) window.toast('Compiling unified Grade 10A Official Academic Reports PDF...', 'success');
+  };
+
+  // Individual academic evaluation rule: single-row manual selection only.
+  window.toggleRowCheck = function(id, checked) {
+    if (checked) {
+      window.selectReportStudent(id);
+      return;
+    }
+    // Unchecking the active row closes the panel (guarded for unsaved files).
+    if (selectedReportStudentId === id) {
+      window.closeTranscriptPanel();
+    }
+  };
+
+  // GPA is computed by the academic system and displayed only in the transcript
+  // viewer — teachers never enter GPA manually on this page (compact MVP).
+
+  window.onSearchInput = function(val) {
+    searchQuery = val;
+    reportsCurrentPage = 1;
+    renderTable();
+  };
+
+  window.onCohortChange = function(cohort) {
+    const pill = document.getElementById('kpiCohortPill');
+    if (pill) pill.textContent = 'Students · Grade ' + cohort;
+    if (window.toast) window.toast('Loaded cohort Grade ' + cohort, 'info');
+  };
+
+  window.onTermChange = function(term) {
+    if (window.toast) window.toast('Viewing reports for ' + term, 'info');
+  };
+
+  // Initialization
+  document.addEventListener('DOMContentLoaded', () => {
+    syncReportTabs();
+    renderTable();
+    loadServerTranscripts();
+    initDropzone();
+  });
+
+  // Bulk upload wizard notifies the reports workspace after backend-confirmed
+  // submissions / undos — refresh statuses, table, tabs and KPIs in place.
+  window.addEventListener('ngis:transcripts-changed', () => {
+    loadServerTranscripts();
+  });
+
+})();</script>
+</body>
+</html>

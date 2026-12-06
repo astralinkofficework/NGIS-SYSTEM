@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>NGIS — Teacher Dashboard</title>
+
+<!-- Framework -->
+<link rel="stylesheet" href="../../assets/css/app.css?v=3.0">
+<link rel="stylesheet" href="../../assets/css/mvp-redesign.css">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+<!-- Phosphor Icons (used by shared UI states) -->
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+<!-- Tailwind CSS with preflight disabled to protect desktop styles -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = { corePlugins: { preflight: false } };
+</script>
+
+<!-- Page styles (NGIS student/shared design system) -->
+<link rel="stylesheet" href="../student/css/base.css">
+<link rel="stylesheet" href="../../assets/css/hero.css">
+<link rel="stylesheet" href="../student/css/modal.css">
+<link rel="stylesheet" href="../student/css/student-inline.css">
+<link rel="stylesheet" href="../../assets/css/interactions.css">
+<link rel="stylesheet" href="../../assets/css/ui-states.css">
+<link rel="stylesheet" href="../../assets/css/design-system.css">
+<link rel="stylesheet" href="../../assets/css/bottom-nav.css">
+<link rel="stylesheet" href="css/teacher-workspace.css">
+
+<script src="../../assets/js/auth.js"></script>
+<script src="../../assets/js/protect.js"></script>
+<script src="_auth-bootstrap.js"></script>
+
+<!-- NGIS global action-icon engine -->
+<link rel="stylesheet" href="../../assets/css/action-icons.css?v=1.13.2">
+<link rel="stylesheet" href="../../assets/css/ui-cleanup.css">
+<script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
+</head>
+
+<body data-page="teacher" data-role="teacher" class="teacher-dashboard">
+
+<div class="main">
+
+<!-- ═══════════════ HERO BANNER (top navigation, built by js/hero.js) ═══════════════ -->
+<header id="heroBanner" role="banner"></header>
+
+<!-- ═══════════════ GREETING HERO ═══════════════ -->
+<section class="tw-hero" aria-label="Daily overview">
+  <div class="tw-hero-body">
+    <div class="tw-hero-text tp-page-header no-print">
+      <div class="tp-page-heading">
+        <div class="tw-hero-date" id="twHeroDate"></div>
+        <div class="tp-title-row">
+          <h1 class="tp-page-title tw-hero-title" id="twHeroGreeting">Welcome back</h1>
+        </div>
+        <p class="tw-hero-sub tp-page-subtitle" id="twHeroSub">Your teaching workspace</p>
+      </div>
+    </div>
+    <div class="tw-hero-actions">
+      <a class="tw-btn tw-btn--primary" href="teacher-lessons.html">
+        <span data-ngis-icon="documents" aria-hidden="true"></span><span>Lesson Plans</span>
+      </a>
+      <a class="tw-btn tw-btn--outline" href="teacher-submissions.html">
+        <span data-ngis-icon="grades" aria-hidden="true"></span><span>Grading Queue</span>
+      </a>
+      <button type="button" class="tw-btn tw-btn--outline" onclick="window.openDigitalIdModal && window.openDigitalIdModal()">
+        <span data-ngis-icon="user" aria-hidden="true"></span><span>Faculty ID</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<div class="tw-shell">
+
+  <!-- ═══════════════ STATISTICS OVERVIEW ═══════════════ -->
+  <section class="tw-section" aria-label="Overview statistics">
+    <div class="tw-stats" id="twStats"></div>
+  </section>
+
+  <!-- ═══════════════ QUICK ACCESS ═══════════════ -->
+  <section class="tw-section" aria-label="Quick access">
+    <div class="tw-card">
+      <div class="tw-card-head">
+        <h2 class="tw-card-title"><span data-ngis-icon="school" aria-hidden="true"></span>Quick Access</h2>
+        <a class="tw-card-link" href="teacher-services.html">All Services</a>
+      </div>
+      <div class="tw-quick">
+        <a class="tw-quick-card" href="teacher-roster.html">
+          <span class="tw-quick-icon" data-ngis-icon="users" aria-hidden="true"></span>
+          <span class="tw-quick-label">Student Roster</span>
+        </a>
+        <a class="tw-quick-card" href="teacher-submissions.html">
+          <span class="tw-quick-icon" data-ngis-icon="documents" aria-hidden="true"></span>
+          <span class="tw-quick-label">Assignments &amp; Submissions</span>
+        </a>
+        <a class="tw-quick-card" href="teacher-reports.html">
+          <span class="tw-quick-icon" data-ngis-icon="report" aria-hidden="true"></span>
+          <span class="tw-quick-label">Academic Reports</span>
+        </a>
+        <a class="tw-quick-card" href="teacher-lessons.html">
+          <span class="tw-quick-icon" data-ngis-icon="book" aria-hidden="true"></span>
+          <span class="tw-quick-label">Learning Materials</span>
+        </a>
+        <a class="tw-quick-card" href="teacher-exams.html">
+          <span class="tw-quick-icon" data-ngis-icon="exams" aria-hidden="true"></span>
+          <span class="tw-quick-label">Examinations &amp; Notices</span>
+        </a>
+        <a class="tw-quick-card" href="teacher-calendar.html">
+          <span class="tw-quick-icon" data-ngis-icon="calendar" aria-hidden="true"></span>
+          <span class="tw-quick-label">Academic Calendar</span>
+        </a>
+        <a class="tw-quick-card" href="teacher-incident-reports.html">
+          <span class="tw-quick-icon" data-ngis-icon="warning" aria-hidden="true"></span>
+          <span class="tw-quick-label">Incident Reports</span>
+        </a>
+        <a class="tw-quick-card" href="teacher-services.html">
+          <span class="tw-quick-icon" data-ngis-icon="grid" aria-hidden="true"></span>
+          <span class="tw-quick-label">Services Hub</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ TODAY / PENDING / UPDATES ═══════════════ -->
+  <section class="tw-section" aria-label="Daily tasks">
+    <div class="tw-deck tw-deck--3">
+
+      <div class="tw-card">
+        <div class="tw-card-head">
+          <h2 class="tw-card-title">
+            <span data-ngis-icon="timetable" aria-hidden="true"></span>Today's Classes
+            <span class="tw-count" id="twTodayCount"></span>
+          </h2>
+          <a class="tw-card-link" href="teacher-timetable.html">Full Timetable</a>
+        </div>
+        <div class="tw-list" id="twTodayList"></div>
+      </div>
+
+      <div class="tw-card">
+        <div class="tw-card-head">
+          <h2 class="tw-card-title">
+            <span data-ngis-icon="documents" aria-hidden="true"></span>Pending Actions
+            <span class="tw-count" id="twPendingCount"></span>
+          </h2>
+          <a class="tw-card-link" href="teacher-submissions.html">Submissions</a>
+        </div>
+        <div class="tw-list" id="twPendingList"></div>
+      </div>
+
+      <div class="tw-card">
+        <div class="tw-card-head">
+          <h2 class="tw-card-title">
+            <span data-ngis-icon="flag" aria-hidden="true"></span>Principal Updates
+            <span class="tw-count" id="twUpdatesCount"></span>
+          </h2>
+        </div>
+        <div class="tw-list" id="twUpdatesList"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════ EXAMS / REPORT PROGRESS / ANNOUNCEMENTS ═══════════════ -->
+  <section class="tw-section" aria-label="Academic overview">
+    <div class="tw-deck tw-deck--3">
+
+      <div class="tw-card">
+        <div class="tw-card-head">
+          <h2 class="tw-card-title">
+            <span data-ngis-icon="exams" aria-hidden="true"></span>Upcoming Examinations
+            <span class="tw-count" id="twExamsCount"></span>
+          </h2>
+          <a class="tw-card-link" href="teacher-exams.html">All Exams</a>
+        </div>
+        <div class="tw-list" id="twExamsList"></div>
+      </div>
+
+      <div class="tw-card">
+        <div class="tw-card-head">
+          <h2 class="tw-card-title">
+            <span data-ngis-icon="report" aria-hidden="true"></span>Academic Report Progress
+            <span class="tw-count" id="twReportCount"></span>
+          </h2>
+          <a class="tw-card-link" href="teacher-reports.html">Reports</a>
+        </div>
+        <div class="tw-progress" id="twReportProgress"></div>
+      </div>
+
+      <div class="tw-card">
+        <div class="tw-card-head">
+          <h2 class="tw-card-title">
+            <span data-ngis-icon="megaphone" aria-hidden="true"></span>School Announcements
+            <span class="tw-count" id="twAnnCount"></span>
+          </h2>
+          <a class="tw-card-link" href="../shared/announcements.html?portal=teacher">View All</a>
+        </div>
+        <div class="tw-list" id="twAnnouncementsList"></div>
+      </div>
+
+    </div>
+  </section>
+
+</div><!-- /.tw-shell -->
+
+</div><!-- /.main -->
+
+<!-- Digital Faculty ID Card Modal -->
+<div class="id-modal-overlay" id="idModal">
+  <div class="id-modal-container">
+    <div class="id-modal-header">
+      <span class="id-modal-title" style="display:flex;align-items:center;gap:8px;"><img src="../../assets/images/icons-3d/training.png" width="28" height="28" class="ngis-3d-icon" alt="Faculty ID">Digital Faculty ID Card</span>
+      <button type="button" class="id-close-btn" id="idCloseBtn" aria-label="Close modal">
+        <span class="mi">close</span>
+      </button>
+    </div>
+    <div class="id-modal-body">
+      <div class="id-card-wrapper" id="idCardWrap">
+        <div class="id-card-inner">
+          <!-- Front Face -->
+          <div class="id-card-face id-card-front">
+            <div class="id-card-logo-area">
+              <span class="id-card-school-name">New Gateway<br>International School</span>
+            </div>
+            <div class="id-card-photo-frame">
+              <img class="id-card-photo" src="https://images.pexels.com/photos/3769021/pexels-photo-3769021.jpeg?auto=compress&cs=tinysrgb&w=160" alt="Dr. Sarah Jenkins">
+            </div>
+            <div class="id-card-name" data-user="name">Dr. Sarah Jenkins</div>
+            <span class="id-card-title-badge">Senior Faculty Pass</span>
+            <div class="id-card-details-grid">
+              <div>
+                <div class="id-card-label">Department</div>
+                <div class="id-card-val">Mathematics &amp; Science</div>
+              </div>
+              <div>
+                <div class="id-card-label">Faculty ID</div>
+                <div class="id-card-val">TCH-2026-088</div>
+              </div>
+              <div>
+                <div class="id-card-label">Campus Office</div>
+                <div class="id-card-val">Room 302, Wing B</div>
+              </div>
+              <div>
+                <div class="id-card-label">Status</div>
+                <div class="id-card-val" style="color:#176B45">Active Faculty</div>
+              </div>
+            </div>
+          </div>
+          <!-- Back Face -->
+          <div class="id-card-face id-card-back">
+            <div class="id-card-back-header">Faculty Verification &amp; Security Regulations</div>
+            <ul class="id-card-rules">
+              <li>This pass remains the property of NGIS and is strictly non-transferable.</li>
+              <li>Loss of card must be reported to the Academic Administration immediately.</li>
+              <li>QR code is valid for campus gate access, smart classroom terminals, and lab security locks.</li>
+              <li>Official usage is audited and subject to NGIS faculty code of conduct.</li>
+            </ul>
+            <div class="id-card-qr-area">
+              <!-- SVG Offline QR Code -->
+              <svg class="id-card-qr-svg" viewBox="0 0 21 21" style="image-rendering:pixelated;">
+                <rect x="0" y="0" width="7" height="7" fill="#000000" />
+                <rect x="1" y="1" width="5" height="5" fill="white" />
+                <rect x="2" y="2" width="3" height="3" fill="#000000" />
+                <rect x="14" y="0" width="7" height="7" fill="#000000" />
+                <rect x="15" y="1" width="5" height="5" fill="white" />
+                <rect x="16" y="2" width="3" height="3" fill="#000000" />
+                <rect x="0" y="14" width="7" height="7" fill="#000000" />
+                <rect x="1" y="15" width="5" height="5" fill="white" />
+                <rect x="2" y="16" width="3" height="3" fill="#000000" />
+                <rect x="14" y="14" width="3" height="3" fill="#000000" />
+                <rect x="15" y="15" width="1" height="1" fill="white" />
+                <rect x="8" y="2" width="2" height="1" fill="#000000" />
+                <rect x="11" y="1" width="1" height="3" fill="#000000" />
+                <rect x="9" y="5" width="3" height="1" fill="#000000" />
+                <rect x="8" y="8" width="1" height="5" fill="#000000" />
+                <rect x="10" y="10" width="4" height="1" fill="#000000" />
+                <rect x="12" y="7" width="2" height="2" fill="#000000" />
+                <rect x="18" y="9" width="2" height="2" fill="#000000" />
+                <rect x="5" y="9" width="2" height="3" fill="#000000" />
+                <rect x="15" y="18" width="3" height="1" fill="#000000" />
+                <rect x="9" y="15" width="1" height="4" fill="#000000" />
+                <rect x="18" y="15" width="1" height="3" fill="#000000" />
+              </svg>
+              <div style="font-size:8.5px;font-weight:400;color:#176B45;letter-spacing:0.5px">SCAN FOR GATE ACCESS / SMART LABS</div>
+            </div>
+            <div class="id-card-barcode-area">
+              <!-- SVG Offline Barcode -->
+              <svg class="id-card-barcode-svg" viewBox="0 0 100 20" preserveAspectRatio="none">
+                <rect x="0" y="0" width="2" height="20" fill="#000000" />
+                <rect x="3" y="0" width="1" height="20" fill="#000000" />
+                <rect x="6" y="0" width="3" height="20" fill="#000000" />
+                <rect x="10" y="0" width="1" height="20" fill="#000000" />
+                <rect x="13" y="0" width="2" height="20" fill="#000000" />
+                <rect x="17" y="0" width="4" height="20" fill="#000000" />
+                <rect x="22" y="0" width="1" height="20" fill="#000000" />
+                <rect x="25" y="0" width="2" height="20" fill="#000000" />
+                <rect x="29" y="0" width="3" height="20" fill="#000000" />
+                <rect x="34" y="0" width="1" height="20" fill="#000000" />
+                <rect x="36" y="0" width="2" height="20" fill="#000000" />
+                <rect x="40" y="0" width="4" height="20" fill="#000000" />
+                <rect x="46" y="0" width="1" height="20" fill="#000000" />
+                <rect x="48" y="0" width="3" height="20" fill="#000000" />
+                <rect x="53" y="0" width="2" height="20" fill="#000000" />
+                <rect x="57" y="0" width="1" height="20" fill="#000000" />
+                <rect x="60" y="0" width="4" height="20" fill="#000000" />
+                <rect x="66" y="0" width="2" height="20" fill="#000000" />
+                <rect x="70" y="0" width="1" height="20" fill="#000000" />
+                <rect x="73" y="0" width="3" height="20" fill="#000000" />
+                <rect x="78" y="0" width="2" height="20" fill="#000000" />
+                <rect x="82" y="0" width="4" height="20" fill="#000000" />
+                <rect x="88" y="0" width="1" height="20" fill="#000000" />
+                <rect x="91" y="0" width="3" height="20" fill="#000000" />
+                <rect x="96" y="0" width="2" height="20" fill="#000000" />
+                <rect x="99" y="0" width="1" height="20" fill="#000000" />
+              </svg>
+              <div style="font-size:8px;font-weight:400;color:#176B45;letter-spacing:1px">TCH-2026-088</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="id-card-flip-prompt">
+        <span class="mi">sync_alt</span>
+        <span>Click card to flip front/back</span>
+      </div>
+    </div>
+    <div class="id-modal-footer">
+      <span class="mi">wifi_off</span>
+      <span>Faculty Pass Active (Demo Cached in Browser)</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ PAGE SCRIPTS ═══════════════ -->
+<script>
+  window.HERO_CONFIG = {
+    role: 'teacher',
+    title: 'Teacher Dashboard',
+    greeting: ''
+  };
+</script>
+<script src="js/hero.js"></script>
+<script src="js/teacher-inline.js"></script>
+<script src="js/teacher-dashboard.js"></script>
+
+<!-- Layout engine (must be last) -->
+<script>window.PAGE = {"role":"teacher","active":"dashboard"};</script>
+<script src="../../assets/js/layout.js?v=3.0"></script>
+
+</body>
+</html>

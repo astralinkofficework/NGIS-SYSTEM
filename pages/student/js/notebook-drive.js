@@ -298,10 +298,11 @@
     if (pctEl) pctEl.textContent = pct.toFixed(1) + "%";
     if (lblEl) lblEl.textContent = fmtSize(st.used_bytes || 0) + " of " + fmtSize(st.quota_bytes || 0) + " used";
 
-    // Student Grade & Class Meta
+    // General identity uses the live shared Main Class resolver.
     var metaEl = document.getElementById("nbStudentScopeMeta");
     if (metaEl && data.student) {
-      metaEl.textContent = (data.student.grade || "") + (data.student.class ? " · " + data.student.class : "");
+      metaEl.setAttribute('data-ngis-student-classes', 'self');
+      if (window.NGISStudentClasses) NGISStudentClasses.refresh();
     }
 
     // Subject filter select (authentic student subjects)

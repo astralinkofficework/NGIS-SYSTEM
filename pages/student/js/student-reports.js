@@ -12,6 +12,7 @@
     search: '',
     records: [],
     enrollments: [],
+    student: null,
     activeEnrollment: null,
     counts: { all: 0, monthly: 0, semester: 0, annual: 0 },
     selectedId: null,
@@ -103,13 +104,21 @@
     var enr = state.activeEnrollment || {
       currentTerm: 'Semester 2',
       academicYear: '2025–2026',
-      gradeClass: 'Grade 10 — 10A',
+      gradeClass: 'Class enrollment unavailable',
       department: 'All Enrolled Programs',
       status: 'Active Enrolled'
     };
     if (els.infoTerm) els.infoTerm.textContent = enr.currentTerm || 'Semester 2';
     if (els.infoYear) els.infoYear.textContent = enr.academicYear || '2025–2026';
-    if (els.infoClass) els.infoClass.textContent = enr.gradeClass || 'Grade 10 — 10A';
+    if (els.infoClass) {
+      if (state.department === 'all') {
+        els.infoClass.innerHTML = window.NGISStudentClasses
+          ? NGISStudentClasses.html(state.student || {})
+          : '<span data-ngis-student-classes="' + esc(state.student && state.student.id || 'self') + '">Main class not assigned</span>';
+      } else {
+        els.infoClass.textContent = enr.gradeClass || 'Class enrollment unavailable';
+      }
+    }
     if (els.infoDept) els.infoDept.textContent = enr.department || 'All Enrolled Programs';
     if (els.infoStatus) {
       els.infoStatus.textContent = enr.status || 'Active Enrolled';
@@ -638,6 +647,7 @@
       state.loadingList = false;
       state.records = Array.isArray(json.data) ? json.data : [];
       state.enrollments = Array.isArray(json.enrollments) ? json.enrollments : [];
+      state.student = json.student || null;
       state.activeEnrollment = json.activeEnrollment || null;
       state.counts = json.counts || { all: 0, monthly: 0, semester: 0, annual: 0 };
 

@@ -31,10 +31,6 @@
           var heroTitle = document.querySelector('.hero-title');
           if (heroTitle && data.hero.title) heroTitle.textContent = data.hero.title;
 
-          var heroGreeting = document.querySelector('.hero-greeting');
-          var greetText = data.hero.greeting || data.hero.description;
-          if (heroGreeting && greetText) heroGreeting.textContent = greetText;
-
           var heroDate = document.querySelector('.hero-date');
           if (heroDate) {
             if (data.hero.date_visible === false) heroDate.style.display = 'none';

@@ -623,9 +623,6 @@
             '<h1 class="font-headline-lg text-xl sm:text-2xl lg:text-3xl text-primary tracking-tight font-medium break-words">' +
               'Data Entry &amp; Academic Records' +
             '</h1>' +
-            '<p class="font-body-sm text-body-sm text-on-surface-variant">' +
-              'Manage teacher roster, grade levels, curriculum subjects, class allocations, and scheduling constraints' +
-            '</p>' +
           '</div>' +
           '<div class="flex items-center gap-2 flex-wrap">' +
             '<a href="' + ROLE + '-teacher-class-assignment.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-forest-800  text-white font-label-md text-label-md shadow-xs transition-all font-medium">' +

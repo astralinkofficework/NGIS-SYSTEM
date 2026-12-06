@@ -305,7 +305,7 @@
       <section class="flex flex-col md:flex-row md:items-center justify-between gap-4" data-purpose="page-title-section">
         <div>
           <h1 class="text-2xl font-medium tracking-tight text-slate-900 hidden lg:block">Service Request Queue</h1>
-          <p class="text-xs sm:text-sm text-slate-500 font-normal mt-0.5 hidden lg:block">Real-time ticketing, institutional request dispatching, and resolution workflow.</p>
+
         </div>
         <!-- Header Quick Action Group -->
         <div class="flex items-center gap-2.5 flex-wrap">
@@ -672,7 +672,7 @@
 
         <!-- Two-Column Workspace Layout (Balanced 67% / 33% desktop, 1 column on mobile/tablet) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          
+
           <!-- LEFT MAIN CONTENT COLUMN (lg:col-span-8) -->
           <div class="lg:col-span-8 space-y-6">
 
@@ -1456,7 +1456,7 @@
       }
 
       function loadData() {
-        fetch('/api/service-requests', { cache: 'no-store' })
+        fetch('/api/service-requests', { cache: 'no-store', headers: { Authorization: 'Bearer ' + NGISAuth.getToken() } })
           .then(function(res) {
             if (!res.ok) throw new Error('HTTP ' + res.status);
             return res.json();
@@ -1616,7 +1616,7 @@
 
         fetch('/api/service-requests/' + encodeURIComponent(currentTicket.id), {
           method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + NGISAuth.getToken() },
           body: JSON.stringify(payload)
         })
           .then(function(res) {
@@ -1811,7 +1811,7 @@
         createSubmitBtn.disabled = true;
         fetch('/api/service-requests', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + NGISAuth.getToken() },
           body: JSON.stringify(payload)
         })
           .then(function(res) {

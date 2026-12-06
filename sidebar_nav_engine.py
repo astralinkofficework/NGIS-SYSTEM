@@ -23,6 +23,7 @@ import os
 import json
 import uuid
 import copy
+from services_policy import teacher_navigation, is_teacher_service_link
 from datetime import datetime
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -266,7 +267,17 @@ def _ensure_seeded():
 
 
 def get_nav_data():
-    return _ensure_seeded()
+    data = copy.deepcopy(_ensure_seeded())
+    # Current editor/runtime views obey retirement rules; stored versions remain
+    # available for audit and cannot restore the retired module when published.
+    for section in ('portals', 'defaults'):
+        config = data.get(section, {}).get('teacher')
+        if config:
+            cleaned = teacher_navigation(config)
+            if config.get('draft'):
+                cleaned['draft'] = teacher_navigation(config['draft'])
+            data[section]['teacher'] = cleaned
+    return data
 
 
 def _published_view(portal_cfg):
@@ -284,13 +295,15 @@ def get_published(portal):
     cfg = data.get('portals', {}).get(portal)
     if not cfg:
         return None
-    return _published_view(cfg)
+    view = _published_view(cfg)
+    return teacher_navigation(view) if portal == 'teacher' else view
 
 
 def get_all_published():
     """Returns { portal: published nav } for every configured portal (layout.js)."""
     data = get_nav_data()
-    return {p: _published_view(c) for p, c in data.get('portals', {}).items()}
+    return {p: teacher_navigation(_published_view(c)) if p == 'teacher' else _published_view(c)
+            for p, c in data.get('portals', {}).items()}
 
 
 def get_portal_state(portal):
@@ -412,6 +425,10 @@ def validate(portal, nav):
                                  "message": f'Item "{iid or "?"}" has no display label.', "item": iid})
 
             href = item.get('href')
+            if portal == 'teacher' and is_teacher_service_link(item):
+                findings.append({'severity': 'high', 'code': 'teacher_services_retired',
+                                 'message': 'Services Hub is unavailable in the Teacher Portal. Keep Lost & Found separate.',
+                                 'item': iid})
             if not item.get('children'):
                 if not href:
                     findings.append({"severity": "high", "code": "missing_destination",

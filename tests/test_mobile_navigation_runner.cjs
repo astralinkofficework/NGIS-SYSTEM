@@ -1,0 +1,23 @@
+const assert=require('node:assert/strict');
+const {browserResult,overallStatus,viewports}=require('../tools/verify_mobile_navigation.cjs');
+let checks=0;
+function check(actual,expected,label){assert.equal(actual,expected,label);checks++;console.log('PASS '+label);}
+const page='pages/teacher/teacher-roster.html',run='current-run';
+const complete={run_id:run,status:'passed',pages_tested:1,cases:viewports.map(v=>{const [width,height]=v.split('x').map(Number);return {page,width,height,status:'passed',checks:2};})};
+const result=(artifact,process={status:0})=>browserResult(process,artifact,[page],run).status;
+check(result(complete),'passed','Complete evidence from the current successful process can pass');
+check(result({...complete,run_id:'old-run'}),'blocked','Prior-run evidence is rejected');
+check(result(undefined),'blocked','Missing evidence never passes');
+check(result(complete,{status:null,error:new Error('Timeout')}),'blocked','A timed-out process cannot certify a pass');
+check(result(complete,{status:1}),'failed','An unsuccessful process cannot certify a pass');
+check(result({...complete,cases:[]}),'failed','Zero browser cases cannot pass');
+check(result({...complete,pages_tested:0}),'failed','Zero rendered pages cannot pass');
+check(result({...complete,cases:complete.cases.slice(1)}),'failed','A missing viewport fails completeness');
+check(result({...complete,cases:complete.cases.map(c=>({...c,checks:0}))}),'failed','Cases without executed assertions cannot pass');
+check(result({...complete,cases:[...complete.cases,{page,width:1,height:1,status:'failed'}]}),'failed','Any failed case remains a failure');
+check(result({...complete,status:'blocked',cases:[{page,width:320,height:700,status:'blocked',checks:5}]},{status:1}),'blocked','A dependency-blocked live browser run cannot pass');
+check(overallStatus({checks:[{status:'passed'}],browser:{status:'blocked'}}),'incomplete','Blocked browser remains incomplete');
+check(overallStatus({checks:[{status:'passed'}],browser:{status:'failed'}}),'failed','Browser failures are reported as failures');
+check(overallStatus({checks:[{status:'blocked'}],browser:{status:'passed'}}),'incomplete','Blocked source checks cannot be hidden by a browser pass');
+check(overallStatus({checks:[{status:'passed'}],browser:{status:'passed'}}),'passed','Only completed source and browser gates pass together');
+console.log(`${checks} navigation verification integrity checks passed.`);

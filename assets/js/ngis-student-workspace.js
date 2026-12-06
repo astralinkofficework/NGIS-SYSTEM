@@ -58,7 +58,6 @@
           '<h1 class="smx-title">' + esc(title) + '</h1>' +
           (badgeLabel ? badge(badgeLabel, 'ok') : '') +
         '</div>' +
-        '<p class="smx-sub">' + esc(sub) + '</p>' +
       '</div>' +
       '<div class="smx-head-actions">' + (actionsHtml || '') + '</div>' +
     '</section>';

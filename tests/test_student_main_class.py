@@ -225,7 +225,8 @@ class MainClassTests(unittest.TestCase):
 
     def install_real_handlers(self):
         """Run actual server handler bodies with isolated stores, not server seed writes."""
-        names = {'get_students','get_student','admin_students','handle_student_profile','get_teacher_class_students'}
+        names = {'get_students','get_student','admin_students','handle_student_profile','get_teacher_class_students',
+                 '_student_enrollments_for','get_student_academic_reports'}
         tree = ast.parse((ROOT / 'server.py').read_text(encoding='utf-8'))
         module = ast.Module(body=[n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names], type_ignores=[])
         def require(roles=None):
@@ -238,7 +239,81 @@ class MainClassTests(unittest.TestCase):
                          _academic_error=lambda code,message,status=400: (jsonify(error={'code':code,'message':message}),status),
                          _teacher_can_class=lambda user,cid: cid == 'eng', _student=self.service.student,
                          _load_json_file=lambda *args: [], STUDENTS_OVERLAY_FILE=str(Path(self.temp.name)/'students.json'))
+        namespace.update(_normalize_department=lambda value: (value or 'all').lower().split()[0],
+                         _DEPT_META={key:{'key':key,'label':key.title()} for key in ('english','khmer','chinese')},
+                         load_transcripts=lambda:[], _is_transcript_published=lambda record:True)
         exec(compile(module,'server.py','exec'),namespace)
+        self.handlers = namespace
+
+    def test_report_identity_main_and_department_context_are_distinct(self):
+        self.install_real_handlers()
+        self.put('khm')
+        base='/api/student/academic-reports'
+        general=self.client.get(base,headers={'Authorization':'student'})
+        self.assertEqual(general.status_code,200,general.json)
+        self.assertEqual(general.json['activeEnrollment']['gradeClass'],'Khmer \u2014 Grade 12A')
+        english=self.client.get(base+'?dept=english',headers={'Authorization':'student'})
+        self.assertEqual(english.json['activeEnrollment']['class_id'],'eng')
+        self.assertEqual(english.json['activeEnrollment']['gradeClass'],'English \u2014 Grade 11B')
+        self.assertEqual(english.json['student']['mainClassLabel'],'Khmer \u2014 Grade 12A')
+
+    def test_report_without_enrollments_never_invents_class_or_crashes(self):
+        self.install_real_handlers()
+        self.store.execute('DELETE FROM enrollments')
+        base='/api/student/academic-reports'
+        general=self.client.get(base,headers={'Authorization':'student'})
+        self.assertEqual(general.status_code,200)
+        self.assertEqual(general.json['activeEnrollment']['gradeClass'],MISSING)
+        english=self.client.get(base+'?dept=english',headers={'Authorization':'student'})
+        self.assertEqual(english.json['activeEnrollment']['gradeClass'],'Class enrollment unavailable')
+        self.assertEqual(english.json['enrollments'],[])
+
+    def test_department_enrollments_use_actual_database_not_legacy_defaults(self):
+        self.install_real_handlers()
+        self.put('khm')
+        with self.app.test_request_context('/'):
+            values=self.handlers['_student_enrollments_for']('SID-private')
+        self.assertEqual({row['key']:row['class'] for row in values},
+                         {'english':'Grade 11B','chinese':'Grade 1A','khmer':'Grade 12A'})
+        self.assertEqual({row['academicYear'] for row in values},{'2026-27'})
+        self.store.execute('DELETE FROM student_main_classes')
+        self.store.execute("UPDATE enrollments SET academic_year_id='previous'")
+        with self.app.test_request_context('/'):
+            self.assertEqual(self.handlers['_student_enrollments_for']('SID-private'),[])
+
+    def test_notebook_identity_uses_main_while_subject_placement_stays_enrolled(self):
+        self.install_real_handlers()
+        self.put('khm')
+        tree=ast.parse((ROOT/'notebook_api.py').read_text(encoding='utf-8'))
+        node=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='_get_student_academic_context')
+        namespace={'Any':object,'_get_conn':self.store._conn}
+        exec(compile(ast.Module(body=[node],type_ignores=[]),'notebook-context','exec'),namespace)
+        fake=SimpleNamespace(_student=self.service.student,STUDENT_CLASSES=self.service,
+                             _student_enrollments_for=self.handlers['_student_enrollments_for'])
+        with patch.dict('sys.modules',{'server':fake}),self.app.test_request_context('/'):
+            context=namespace['_get_student_academic_context']('SID-private',self.actors['student'])
+        self.assertEqual(context['mainClassLabel'],'Khmer \u2014 Grade 12A')
+        self.assertEqual(context['class'],'Grade 12A')
+        english=next(s for s in context['subjects'] if s['department']=='English Language')
+        self.assertEqual(english['class_id'],'eng')
+
+    def test_historical_department_context_does_not_replace_current_main(self):
+        self.install_real_handlers()
+        self.put('khm')
+        self.store.execute("INSERT INTO enrollments VALUES ('SID-private','eng','previous','active','english','10')")
+        self.store.execute("UPDATE academic_years SET name='2025-2026' WHERE id='previous'")
+        response=self.client.get('/api/student/academic-reports?dept=english&academicYear=2025-26',headers={'Authorization':'student'})
+        self.assertEqual(response.status_code,200,response.json)
+        self.assertEqual(response.json['activeEnrollment']['academicYear'],'2025-2026')
+        self.assertEqual(response.json['activeEnrollment']['grade'],'10')
+        self.assertEqual(response.json['student']['mainClassLabel'],'Khmer \u2014 Grade 12A')
+        self.assertEqual(self.get().json['data']['mainClassAcademicYearId'],'current')
+
+    def test_report_context_respects_authorized_student_scope(self):
+        self.install_real_handlers()
+        response=self.client.get('/api/student/academic-reports?studentId=SID-private',headers={'Authorization':'other_admin'})
+        self.assertEqual(response.status_code,403)
+        self.assertNotIn('student',response.json)
 
     def test_real_general_routes_use_same_assignment(self):
         self.install_real_handlers()
@@ -264,6 +339,48 @@ class MainClassTests(unittest.TestCase):
         self.assertEqual(student['mainClassLabel'],'Khmer — Grade 12A')
         self.assertEqual(self.db['students'][0]['class'],'11B')
         self.assertEqual(self.client.get('/api/teacher/classes/khm/students',headers={'Authorization':'teacher'}).status_code,403)
+
+    def test_roster_metadata_identifies_the_actual_current_year(self):
+        self.install_real_handlers()
+        response = self.client.get('/api/students', headers={'Authorization':'teacher'})
+        self.assertEqual(response.status_code,200)
+        self.assertEqual(response.json['meta']['academicYear'],{'id':'current','label':'2026-27'})
+        self.assertEqual(response.json['meta']['total'],1)
+        self.assertIsNone(response.json['meta']['emptyReason'])
+
+    def test_empty_current_roster_does_not_move_historical_enrollments(self):
+        self.install_real_handlers()
+        conn = self.store._conn()
+        conn.execute("UPDATE enrollments SET academic_year_id='previous'")
+        before = conn.execute('SELECT * FROM enrollments').fetchall()
+        response = self.client.get('/api/students',headers={'Authorization':'teacher'})
+        self.assertEqual(response.status_code,200)
+        self.assertEqual(response.json['data'],[])
+        self.assertEqual(response.json['meta']['emptyReason'],'NO_STUDENTS_IN_CURRENT_SCOPE')
+        self.assertEqual(response.json['meta']['academicYear']['label'],'2026-27')
+        self.assertEqual(before,conn.execute('SELECT * FROM enrollments').fetchall())
+        conn.close()
+
+    def test_missing_or_ambiguous_year_is_not_an_empty_teacher_roster(self):
+        self.install_real_handlers()
+        conn = self.store._conn()
+        for active in (0,1):
+            conn.execute('UPDATE academic_years SET is_current=?',(active,))
+            response = self.client.get('/api/students',headers={'Authorization':'teacher'})
+            self.assertEqual(response.status_code,409)
+            self.assertEqual(response.json['error']['code'],'ACADEMIC_YEAR_UNAVAILABLE')
+            self.assertNotIn('data',response.json)
+        conn.close()
+
+    def test_directory_access_remains_available_without_an_active_academic_year(self):
+        self.install_real_handlers()
+        conn = self.store._conn();conn.execute('UPDATE academic_years SET is_current=0');conn.close()
+        response = self.client.get('/api/students',headers={'Authorization':'admin'})
+        self.assertEqual(response.status_code,200)
+        self.assertEqual(len(response.json['data']),1)
+        self.assertIsNone(response.json['meta']['academicYear'])
+        self.assertEqual(self.client.get('/api/students',headers={'Authorization':'other_admin'}).json['data'],[])
+        self.assertEqual(self.client.get('/api/students').status_code,401)
 
     def test_real_global_search_uses_main_and_name_only(self):
         import search_engine_api

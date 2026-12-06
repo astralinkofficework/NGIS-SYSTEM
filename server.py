@@ -56,6 +56,9 @@ from incident_reports_api import incident_bp, init_incident_schema
 
 app = Flask(__name__, static_folder='.', static_url_path='')
 
+from services_policy import install as _install_services_policy
+_install_services_policy(app, lambda: _resolve_lf_user())
+
 
 @app.before_request
 def _block_protected_static_files():
@@ -1599,8 +1602,16 @@ def global_search():
 def get_students():
     user, error = _academic_require()
     if error: return error
+    year_id = STUDENT_CLASSES.year()
+    year = ACADEMIC.one('SELECT id, name FROM academic_years WHERE id=?', (year_id,)) if year_id else None
+    if user.get('role') == 'teacher' and not year:
+        return _academic_error('ACADEMIC_YEAR_UNAVAILABLE', 'An administrator must activate one academic year before this roster can load.', 409)
     rows = [s for s in DB['students'] if STUDENT_CLASSES.can_read(user, s)]
-    return jsonify({'data': rows, 'meta': {'total': len(rows)}})
+    return jsonify({'data': rows, 'meta': {
+        'total': len(rows),
+        'academicYear': {'id': year['id'], 'label': year['name']} if year else None,
+        'emptyReason': 'NO_STUDENTS_IN_CURRENT_SCOPE' if user.get('role') == 'teacher' and not rows else None
+    }})
 
 
 
@@ -2764,11 +2775,13 @@ def create_service_request():
 
     data = request.get_json() or {}
 
-    student_id = data.get('studentId') or data.get('requesterId') or data.get('userId') or 'TCH-2024-042'
+    actor = _resolve_lf_user()
+    student_id = data.get('studentId') or data.get('requesterId') or data.get('userId') or actor['id']
 
-    student_name = data.get('studentName') or data.get('requesterName') or data.get('userName') or 'Dr. Sarah Jenkins'
+    actor_name = actor.get('name') or ' '.join(filter(None, (actor.get('firstName'), actor.get('lastName')))) or 'Requester'
+    student_name = data.get('studentName') or data.get('requesterName') or data.get('userName') or actor_name
 
-    role = data.get('role') or data.get('requesterRole') or ('teacher' if str(student_id).startswith('TCH') else 'student')
+    role = data.get('role') or data.get('requesterRole') or actor['role']
 
     category = data.get('category')
 
@@ -3714,48 +3727,32 @@ def _normalize_category(raw, term=''):
     return 'semester'
 
 
-def _student_enrollments_for(student_id):
-    st = _student(student_id) or {}
-    grade = st.get('grade') or 'Grade 10'
-    cls = st.get('class') or '10A'
-    campus = st.get('campus') or 'Sen Sok'
-    status_raw = (st.get('status') or 'active').lower()
-    enroll_status = 'Active Enrolled' if status_raw == 'active' else status_raw.title()
-    return [
-        {
-            'key': 'english',
-            'department': 'English Language',
-            'currentTerm': 'Semester 2',
-            'academicYear': '2025–2026',
-            'grade': grade,
-            'class': cls,
-            'gradeClass': f"{grade} — {cls}",
-            'campus': campus,
-            'status': enroll_status,
-        },
-        {
-            'key': 'khmer',
-            'department': 'Khmer Studies',
-            'currentTerm': 'Semester 2',
-            'academicYear': '2025–2026',
-            'grade': grade,
-            'class': cls,
-            'gradeClass': f"{grade} — {cls}",
-            'campus': campus,
-            'status': enroll_status,
-        },
-        {
-            'key': 'chinese',
-            'department': 'Chinese Language',
-            'currentTerm': 'Semester 2',
-            'academicYear': '2025–2026',
-            'grade': grade,
-            'class': 'Level 2B' if str(student_id) == '2026-STD-0142' else cls,
-            'gradeClass': f"{grade} — {'Level 2B' if str(student_id) == '2026-STD-0142' else cls}",
-            'campus': campus,
-            'status': enroll_status,
-        },
-    ]
+def _student_enrollments_for(student_id, academic_year=None):
+    """Actual departmental enrollments for the selected year, separate from Main."""
+    student = _student(student_id) or {}
+    enrollments = STUDENT_CLASSES.enrollments(student_id, academic_year)
+    years = {enrollment['academic_year_id'] for enrollment in enrollments}
+    year_id = next(iter(years)) if len(years) == 1 else None
+    year = ACADEMIC.one('SELECT name FROM academic_years WHERE id=?', (year_id,)) if year_id else None
+    result = []
+    for enrollment in enrollments:
+        placement = STUDENT_CLASSES.assignment(enrollment)
+        cls = next((c for c in DB['classes'] if c.get('id') == enrollment['class_id']), {})
+        result.append({
+            'key': _normalize_department(placement['department']),
+            'department': placement['department'],
+            'department_id': placement['departmentId'],
+            'class_id': placement['classId'],
+            'currentTerm': cls.get('currentTerm') or 'Not recorded',
+            'academicYear': year['name'] if year else 'Not recorded',
+            'grade': placement['grade'],
+            'class': placement['className'],
+            'gradeClass': placement['label'],
+            'campus': student.get('campus') or 'Not recorded',
+            'status': 'Active Enrolled',
+        })
+    return result
+
 
 
 def _validate_report_magic_bytes(ext, file_bytes):
@@ -4228,39 +4225,41 @@ def get_student_academic_reports():
     else:
         student_id = requested_sid or '2026-STD-0142'
 
+    student = _student(student_id)
+    if not student:
+        return _academic_error('NOT_FOUND', 'Student not found.', 404)
+    if not STUDENT_CLASSES.can_read(user, student):
+        return _academic_error('FORBIDDEN', 'This student is outside your authorized academic scope.', 403)
+
     dept_param = _normalize_department(request.args.get('dept') or request.args.get('department') or 'all')
     cat_param = (request.args.get('category') or 'all').strip().lower()
     year_param = (request.args.get('academicYear') or '').strip()
     search_param = (request.args.get('q') or '').strip().lower()
 
-    enrollments = _student_enrollments_for(student_id)
+    enrollments = _student_enrollments_for(student_id, year_param)
     if dept_param != 'all':
         active_enrollment = next((e for e in enrollments if e['key'] == dept_param), None)
         if not active_enrollment:
             meta = _DEPT_META.get(dept_param) or _DEPT_META['english']
-            st_obj = _student(student_id) or {}
             active_enrollment = {
-                'key': meta['key'],
-                'department': meta['label'],
-                'currentTerm': meta['term'],
-                'academicYear': meta['academicYear'],
-                'grade': st_obj.get('grade') or 'Grade 10',
-                'class': st_obj.get('class') or '10A',
-                'gradeClass': f"{st_obj.get('grade') or 'Grade 10'} — {st_obj.get('class') or '10A'}",
-                'campus': st_obj.get('campus') or 'Sen Sok',
-                'status': 'Active Enrolled',
+                'key': meta['key'], 'department': meta['label'],
+                'currentTerm': 'Not recorded', 'academicYear': 'Not recorded',
+                'grade': '', 'class': '', 'gradeClass': 'Class enrollment unavailable',
+                'campus': (_student(student_id) or {}).get('campus') or 'Not recorded',
+                'status': 'Enrollment unavailable',
             }
     else:
+        summary = STUDENT_CLASSES.resolve(student_id)
+        main = summary['mainClass'] or {}
+        year_id = STUDENT_CLASSES.year()
+        year = ACADEMIC.one('SELECT name FROM academic_years WHERE id=?', (year_id,)) if year_id else None
         active_enrollment = {
-            'key': 'all',
-            'department': 'All Enrolled Programs',
-            'currentTerm': 'Semester 2',
-            'academicYear': '2025–2026',
-            'grade': enrollments[0]['grade'],
-            'class': enrollments[0]['class'],
-            'gradeClass': enrollments[0]['gradeClass'],
-            'campus': enrollments[0]['campus'],
-            'status': enrollments[0]['status'],
+            'key': 'all', 'department': 'All Enrolled Programs',
+            'currentTerm': 'Not recorded', 'academicYear': year['name'] if year else 'Not recorded',
+            'grade': main.get('grade', ''), 'class': main.get('className', ''),
+            'gradeClass': summary['mainClassLabel'],
+            'campus': (_student(student_id) or {}).get('campus') or 'Not recorded',
+            'status': 'Active Enrolled' if enrollments else 'Enrollment unavailable',
         }
 
     all_student_records = [
@@ -5969,7 +5968,7 @@ def get_student_dashboard():
 
                     'status': student.get('status', 'active'),
 
-                    'enrollments': student.get('enrollments') or _student_enrollments_for(student.get('id'))
+                    'enrollments': _student_enrollments_for(student.get('id'))
 
                 },
 

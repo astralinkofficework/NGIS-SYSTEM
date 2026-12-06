@@ -549,11 +549,13 @@ def _get_student_academic_context(student_id: str, user: dict[str, Any]) -> dict
     import server as srv
 
     student_rec = srv._student(student_id) or {}
-    enrollments = student_rec.get("enrollments") or srv._student_enrollments_for(student_id) or []
+    enrollments = srv._student_enrollments_for(student_id) or []
 
-    grade = student_rec.get("grade") or (enrollments[0].get("grade") if enrollments else "Grade 10")
-    cls_name = student_rec.get("class") or (enrollments[0].get("class") if enrollments else "10A")
-    campus = student_rec.get("campus") or (enrollments[0].get("campus") if enrollments else "Sen Sok")
+    summary = srv.STUDENT_CLASSES.resolve(student_id)
+    main = summary['mainClass'] or {}
+    grade = main.get('grade', '')
+    cls_name = main.get('className', '')
+    campus = student_rec.get('campus') or 'Not recorded'
 
     subjects_by_key: dict[str, dict[str, Any]] = {}
 
@@ -632,6 +634,8 @@ def _get_student_academic_context(student_id: str, user: dict[str, Any]) -> dict
     full_name = student_rec.get("name") or f"{user.get('firstName', '')} {user.get('lastName', '')}".strip() or "Student"
     return {
         "student_id": student_id,
+        "id": student_id,
+        **summary,
         "name": full_name,
         "grade": grade,
         "class": cls_name,

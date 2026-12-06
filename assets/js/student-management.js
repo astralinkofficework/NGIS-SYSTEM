@@ -473,9 +473,6 @@
                 '<span>' + pendingCount + ' Pending Action</span>' +
               '</div>' +
             '</div>' +
-            '<p class="text-xs text-slate-500 dark:text-slate-400 font-normal">' +
-              'Review and verify student profile updates, custodial changes, and documentation submissions.' +
-            '</p>' +
           '</div>' +
 
           // Quick Header CTAs
@@ -1045,7 +1042,7 @@
     var state = { classes: [], students: [], selectedClass: 'all', search: '', selectedStudentIds: [] };
 
     function fetchAssignData() {
-      fetch('/api/student-mgmt/assign')
+      fetch('/api/student-mgmt/assign', {headers: {Authorization: 'Bearer ' + NGISAuth.getToken()}, cache: 'no-store'})
         .then(function (res) { return res.json(); })
         .then(function (res) {
           state.classes = res.classes || [];
@@ -1059,10 +1056,13 @@
 
     function render() {
       var filteredStudents = state.students.filter(function (s) {
-        if (state.selectedClass !== 'all' && s.class.toLowerCase() !== state.selectedClass.toLowerCase()) return false;
+        if (state.selectedClass !== 'all' && !(s.classAssignments || []).some(function (placement) {
+          return [placement.className, String(placement.className || '').replace(/^Grade\s+/i, '')]
+            .some(function (label) { return String(label || '').toLowerCase() === state.selectedClass.toLowerCase(); });
+        })) return false;
         if (state.search) {
           var q = state.search.toLowerCase();
-          return s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q);
+          return s.name.toLowerCase().includes(q);
         }
         return true;
       });

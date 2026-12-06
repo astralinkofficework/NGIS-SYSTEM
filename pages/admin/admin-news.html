@@ -261,7 +261,7 @@
           <span class="text-slate-500">Editorial CMS &amp; Registry</span>
         </div>
         <h1 class="text-xl sm:text-2xl font-medium text-slate-900 tracking-tight mt-1">News &amp; Announcements</h1>
-        <p class="text-xs text-slate-500 mt-0.5">Compose, target, schedule, and manage institutional news and broadcasts across all campus portals.</p>
+
       </div>
 
       <div class="flex items-center gap-2.5 flex-wrap">
@@ -333,7 +333,7 @@
 
     <!-- ═══ 3. NEWS MANAGEMENT FULL-WIDTH TABLE & CONTROLS ═══ -->
     <section class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden" data-purpose="news-management-section">
-      
+
       <!-- Filter & Search Toolbar -->
       <div class="p-4 sm:p-5 border-b border-slate-100 space-y-3">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 md:flex-wrap">
@@ -457,7 +457,7 @@
      ═════════════════════════════════════════════════════════════════ -->
 <div id="postEditorDrawer" class="drawer-overlay fixed inset-0 z-50 bg-black/40 backdrop-blur-xs transition-opacity duration-300 opacity-0 pointer-events-none flex justify-end" aria-hidden="true">
   <aside class="drawer bg-white w-full max-w-2xl h-full shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300 ease-in-out border-l border-slate-200" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
-    
+
     <!-- Drawer Header -->
     <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/80 shrink-0">
       <div class="flex items-center gap-3">
@@ -543,7 +543,7 @@
               <label class="block text-xs font-medium text-slate-700">Cover Image Asset</label>
               <span class="text-[11px] text-slate-400">16:9 aspect ratio recommended</span>
             </div>
-            
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <select id="drawerCoverPreset" class="text-xs text-slate-700 bg-white border-slate-300 rounded-xl focus:ring-brand-800 py-2">
                 <option value="https://images.pexels.com/photos/256541/pexels-photo-256541.jpeg?auto=compress&cs=tinysrgb&w=900" selected>Preset: Science / Classroom</option>
@@ -786,11 +786,11 @@
         <span class="material-symbols-outlined text-lg">close</span>
       </button>
     </div>
-    
+
     <div class="p-6 overflow-y-auto space-y-4 text-xs" id="previewModalContent">
       <!-- Injected by renderStoryPreview -->
     </div>
-    
+
     <div class="px-6 py-3 border-t border-slate-100 bg-slate-50 flex items-center justify-between">
       <span class="text-[11px] text-slate-400 font-normal">Rendered as displayed on Student, Parent &amp; Public feeds</span>
       <button type="button" id="btnDismissPreviewModal" class="px-4 py-1.5 rounded-xl bg-slate-200 text-slate-800 text-xs font-medium transition cursor-pointer">Close</button>
@@ -1655,7 +1655,10 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       })
-      .then(function(res) { return res.json(); })
+      .then(function(res) { return res.json().then(function(data) {
+        if (!res.ok || data.success === false || data.error) throw new Error('Save could not be confirmed.');
+        return data;
+      }); })
       .then(function() {
         var idx = state.news.findIndex(function(n) { return String(n.id) === String(editId); });
         if (idx !== -1) {
@@ -1676,18 +1679,8 @@
         closeDrawer();
         if (window.toast) window.toast('Announcement updated', 'success');
       })
-      .catch(function(err) {
-        console.warn('Update fallback:', err);
-        var idx = state.news.findIndex(function(n) { return String(n.id) === String(editId); });
-        if (idx !== -1) {
-          state.news[idx].title = title;
-          state.news[idx].category = cat.toUpperCase();
-          state.news[idx].content = body;
-          state.news[idx].status = status;
-        }
-        renderTable();
-        updateKpis();
-        closeDrawer();
+      .catch(function() {
+        if (window.toast) window.toast('Save could not be confirmed. Check the saved announcement before trying again.', 'error');
       });
     } else {
       // Create
@@ -1696,47 +1689,22 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       })
-      .then(function(res) { return res.json(); })
+      .then(function(res) { return res.json().then(function(data) {
+        if (!res.ok || data.success === false || data.error || !data.data) throw new Error('Save could not be confirmed.');
+        return data;
+      }); })
       .then(function(res) {
-        var newItem = res.data || {
-          id: Date.now(),
-          title: title,
-          summary: body.slice(0, 100),
-          category: cat.toUpperCase(),
-          audience: selectedAudience,
-          date: 'Nov 16, 2026',
-          status: status,
-          pinned: isPinned,
-          views: 0,
-          image: drawerThumbnailImg.src,
-          content: body
-        };
+        var newItem = res.data;
         // Normalize
         newItem.category = (newItem.category || 'general').toUpperCase();
         state.news.unshift(newItem);
         renderTable();
         updateKpis();
         closeDrawer();
-        if (window.toast) window.toast('Announcement created and published', 'success');
+        if (window.toast) window.toast('Announcement saved', 'success');
       })
       .catch(function() {
-        var newItem = {
-          id: Date.now(),
-          title: title,
-          summary: body.slice(0, 100),
-          category: cat.toUpperCase(),
-          audience: selectedAudience,
-          date: 'Nov 16, 2026',
-          status: status,
-          pinned: isPinned,
-          views: 0,
-          image: drawerThumbnailImg.src,
-          content: body
-        };
-        state.news.unshift(newItem);
-        renderTable();
-        updateKpis();
-        closeDrawer();
+        if (window.toast) window.toast('Save could not be confirmed. Check the saved announcement before trying again.', 'error');
       });
     }
   }

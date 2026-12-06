@@ -125,7 +125,6 @@
   };
 
   var heroTitle = C.title || defaultInfo.title;
-  var heroGreeting = C.hideGreeting ? '' : (C.greeting || C.subtitle || defaultInfo.greeting || '');
   var heroDate = C.date || dateStr;
 
   /* ── Safeguard: Forbidden hero pages ── */
@@ -208,7 +207,6 @@
             '</div>' : '') +
           '<div class="hero-date">' + heroDate + '</div>' +
           '<h1 class="hero-title">' + heroTitle + '</h1>' +
-          (heroGreeting ? '<p class="hero-greeting">' + heroGreeting + '</p>' : '') +
         '</div>' +
       '</div>' :
       '<div class="hero-strip" aria-hidden="true"></div>') +
@@ -226,13 +224,11 @@
         '<img class="htb-dd-avatar" src="' + STUDENT.avatar + '" alt="' + STUDENT.name + '">' +
         '<div>' +
           '<div class="htb-dd-name">' + STUDENT.name + '</div>' +
-          '<div class="htb-dd-id">' + STUDENT.grade + ' · ' + STUDENT.class + '</div>' +
+          '<div class="htb-dd-id" data-ngis-student-classes="self">Main class not assigned</div>' +
         '</div>' +
       '</div>' +
       '<div class="htb-dd-divider"></div>' +
       '<div class="htb-dd-info">' +
-        '<div class="htb-dd-row"><span class="mi" data-ngis-icon="school" aria-hidden="true">school</span><span>' + STUDENT.stream + '</span></div>' +
-        '<div class="htb-dd-row"><span class="mi" data-ngis-icon="class" aria-hidden="true">class</span><span>' + STUDENT.class + '</span></div>' +
         '<div class="htb-dd-row"><span class="mi" data-ngis-icon="email" aria-hidden="true">email</span><span>' + STUDENT.email + '</span></div>' +
         '<div class="htb-dd-row"><span class="mi" data-ngis-icon="calendar_today" aria-hidden="true">calendar_today</span><span>Enrolled: ' + STUDENT.enrolled + '</span></div>' +
         '<div class="htb-dd-row"><span class="mi" data-ngis-icon="emoji_events" aria-hidden="true">emoji_events</span><span>GPA: ' + STUDENT.gpa + '</span></div>' +

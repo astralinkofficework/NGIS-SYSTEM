@@ -22,7 +22,11 @@
       const gradeEl = document.querySelector(".ov-profile-grade");
       const rows = document.querySelectorAll(".ov-info-row");
       if (nameEl) nameEl.textContent = name || "Student";
-      if (gradeEl) gradeEl.textContent = (s.grade || "—") + (s.class_id ? " · " + s.class_id : "");
+      if (gradeEl) {
+        gradeEl.setAttribute('data-ngis-student-classes', 'self');
+        if (!gradeEl.querySelector('.ngis-main-class-label')) gradeEl.textContent = 'Main class not assigned';
+        if (window.NGISStudentClasses) NGISStudentClasses.refresh();
+      }
       if (rows[0]) rows[0].innerHTML = '<span class="mi">mail</span>' + esc(u.email || "—");
       if (rows[1]) rows[1].innerHTML = '<span class="mi">phone</span>' + esc(u.phone || "—");
     } catch (_) {}

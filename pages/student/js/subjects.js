@@ -121,26 +121,19 @@
   }
 
   function init() {
-    fetch('/api/student/dashboard')
+    fetch('/api/student/dashboard', {headers: {Authorization: 'Bearer ' + (window.NGISAuth ? NGISAuth.getToken() : '')}, cache: 'no-store'})
       .then(function (r) { return r.json(); })
       .then(function (j) {
         var student = (j && j.data && j.data.student) || {};
-        var enrollments = student.enrollments || [
-          { department: 'English Department', grade: student.grade || 'Grade 10', class: student.class || '10A' },
-          { department: 'Khmer Studies Department', grade: student.grade || 'Grade 10', class: student.class || '10A' }
-        ];
+        var enrollments = Array.isArray(student.enrollments) ? student.enrollments : [];
 
         renderDepartmentTabs(enrollments);
         filterAndRender(enrollments);
       })
       .catch(function () {
-        // Fallback default
-        var defEnrollments = [
-          { department: 'English Department', grade: 'Grade 10', class: '10A' },
-          { department: 'Khmer Studies Department', grade: 'Grade 10', class: '10A' }
-        ];
-        renderDepartmentTabs(defEnrollments);
-        filterAndRender(defEnrollments);
+        // Failed requests cannot manufacture enrollment relationships.
+        renderDepartmentTabs([]);
+        filterAndRender([]);
       });
   }
 

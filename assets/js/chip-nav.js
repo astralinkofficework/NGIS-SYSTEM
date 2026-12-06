@@ -360,7 +360,25 @@
   /**
    * Master Initializer
    */
+  let waitingForDockStyles = false;
   function init() {
+    // Never mount an unstyled navigation tree during a cold/slow CSS load.
+    let stylesheet = document.querySelector('link[href*="bottom-nav.css"]');
+    if (!stylesheet) {
+      stylesheet = document.createElement('link');
+      stylesheet.rel = 'stylesheet';
+      stylesheet.href = resolveUrl('assets/css/bottom-nav.css?v=2.1');
+      stylesheet.setAttribute('data-ngis-shell', '');
+      document.head.appendChild(stylesheet);
+    }
+    if (!stylesheet.sheet) {
+      if (!waitingForDockStyles) {
+        waitingForDockStyles = true;
+        stylesheet.addEventListener('load', function () { waitingForDockStyles = false; init(); }, {once:true});
+        stylesheet.addEventListener('error', function () { waitingForDockStyles = false; }, {once:true});
+      }
+      return;
+    }
     // Suppress on desktop if page loaded at desktop resolution
     const role = detectRole();
 
