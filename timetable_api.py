@@ -1227,7 +1227,46 @@ def get_published_teacher(teacher_id: str):
 
     Returns 404 when nothing is published — the portal must never receive
     unpublished draft data as if it were the official schedule.
+    Teachers may only view their own timetable; Admin/Principal/Super Admin
+    may inspect any teacher's published schedule.
     """
+    role = _resolved_actor_role()
+    if role == "teacher":
+        from server import _academic_user
+        user = _academic_user() or {}
+        uid = str(user.get("id") or "").strip().lower()
+        uname = str(user.get("name") or "").strip().lower()
+        uemp = str(user.get("employee_id") or "").strip().lower()
+        ucode = str(user.get("code") or "").strip().lower()
+        req_id = str(teacher_id or "").strip().lower()
+        # Resolve caller's own catalog teacher if present
+        state_teachers = (STORE.published() or STORE.state()).get("teachers", [])
+        own_ids = {x for x in (uid, uname, uemp, ucode) if x}
+        matched = next(
+            (t for t in state_teachers if {
+                str(t.get("id") or "").strip().lower(),
+                str(t.get("code") or "").strip().lower(),
+                str(t.get("employee_id") or "").strip().lower(),
+                str(t.get("name_en") or "").strip().lower(),
+                str(t.get("name_kh") or "").strip().lower(),
+            } & own_ids),
+            None,
+        )
+        if req_id == "me":
+            if not matched:
+                return _fail("No timetable available yet.", 404)
+            teacher_id = matched["id"]
+        elif matched:
+            allowed_keys = {
+                str(matched.get("id") or "").strip().lower(),
+                str(matched.get("code") or "").strip().lower(),
+                str(matched.get("employee_id") or "").strip().lower(),
+            }
+            if req_id not in allowed_keys:
+                return _fail("Teachers can only view their own published timetable.", 403)
+        elif req_id not in own_ids:
+            return _fail("Teachers can only view their own published timetable.", 403)
+
     use_published = request.args.get("draft", "false").lower() != "true"
     if use_published and not STORE.published():
         return _fail("មិនទាន់មានកាលវិភាគបោះពុម្ពផ្សាយនៅឡើយទេ", 404)

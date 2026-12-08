@@ -944,3 +944,24 @@ and dashboard supporting paragraphs (including the old `twHeroSub` requirement).
 - Also run Teacher Services policy, Main Class API/component, portal navigation,
   shared responsive/modal and status-bar checks. Browser evidence must record
   dependency/runtime failures separately; blocked delivery is never full sign-off.
+
+## Teacher Calendar & Timetable Standards (2026-12-06)
+- **Single source of truth**: `pages/teacher/teacher-calendar.html` is the canonical Teacher Portal schedule and calendar view (both desktop sidebar and mobile bottom dock link here).
+- **Consistent subject colors**: Reuse `window.KSData.getSubjectColor()` (`assets/js/khmer-suite-data.js`) and `SUBJECT_DEFS` (`timetable_models.py`) across all timetable views; never assign random or per-portal colors.
+- **Configured periods & breaks**: Render actual configured school days, morning/afternoon shifts, period start/end times, and break/lunch gaps from `/api/timetable/state` — never hardcode times or periods.
+- **Clean subject blocks & empty cells**: Use clean rectangular colored blocks (`Subject` / `Class · Teacher Code` / optional `Room`) and plain white empty cells without dashed "Free" boxes or oversized card shadows.
+- **Compact rows & workload**: Keep compact row heights (period ~66px, break ~42px, header ~46px) and compute Teaching Hours from actual configured period durations (`p.end - p.start`), hiding Teaching Hours by Class when empty.
+- **Authenticated teacher default & backend guard**: Default to the currently authenticated teacher; hide the `Select Teacher` dropdown for regular teachers and enforce teacher-only self-access in `timetable_api.py` (`get_published_teacher`), reserving cross-teacher selection for Admin, Principal, and Super Admin.
+- **Day-focused mobile layout**: Below `560px`, render the day-chip selector (`Mon`–`Sat`, NGIS green active state) and vertical period list from the same published timetable data, with `data-ngis-pag-skip` on Monthly Calendar controls.
+
+## Global Responsive Regression Prevention (2026-12-08)
+- **Single source of truth for shell geometry**:
+  - Bottom navigation (`#ngisChipDock`, `assets/css/bottom-nav.css`): `64px` height, `48px` active pill, `24px` icons, `8px` padding, `16px` horizontal margin, strictly hidden at `>= 1025px`, and never stretched by dashboard card or page-level `.card` / `.active` rules.
+  - Dynamic viewport sizing: full-screen mobile overlays, drawers, and sidebars pair `100vh` fallback with `100dvh` (`assets/css/app.css`, `assets/css/mobile-header.css`, `assets/css/design-system.css`).
+  - Top safe area: pure `#FFFFFF` `theme-color` and `viewport-fit=cover` across all pages; no `backdrop-filter` blur on topbars.
+  - Scroll lock & popups: always use `NGIS_SCROLL_LOCK` and `NGIS_PANEL` (`assets/css/modal-foundation.css`, `assets/js/ux-system.js`) so nested overlays release locks cleanly.
+- **Mandatory regression gates before accepting shared UI changes**:
+  - `node tests/test_responsive_shared.cjs` (23 lifecycle checks)
+  - `python -m unittest tests/test_responsive_source.py` (source isolation contracts)
+  - `python tools/check_statusbar.py` (viewport, safe-area & manifest contracts)
+  - `python tests/test_global_responsive_regression.py` (10-viewport Playwright matrix across all portals + interactive sidebar/modal lifecycle)

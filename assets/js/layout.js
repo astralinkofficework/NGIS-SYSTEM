@@ -2162,7 +2162,7 @@
 
       { id: "submissions", label: "Work", icon: "documents", href: "pages/teacher/teacher-submissions.html" },
 
-      { id: "calendar", label: "Schedule", icon: "timetable", href: "pages/teacher/teacher-timetable.html" },
+      { id: "calendar", label: "Schedule", icon: "timetable", href: "pages/teacher/teacher-calendar.html" },
 
       { id: "profile", label: "Account", icon: "user", href: "pages/teacher/teacher-profile.html" },
 
