@@ -45,8 +45,17 @@
     const items = filtered();
     page = Math.min(page, Math.max(1, Math.ceil(items.length / 8)));
     const visible = items.slice((page - 1) * 8, page * 8);
-    const name = r => `<div class="lesson-name">${esc(r.title)}</div><div class="lesson-file-meta">${esc(r.fileName)}${r.files?.length > 1 ? ` · ${r.files.length} files` : ''}<span class="lesson-meta-date"> · ${esc(String(r.date || '').slice(0, 10))}</span></div>`;
-    el('lessonsTbody').innerHTML = visible.map(r => `<tr data-lesson-id="${r.id}"><td>${name(r)}</td><td>${esc(r.class_name)}</td><td class="col-subject">${esc(r.subject_name)}</td><td class="col-type">${esc(labels[r.fileType] || r.fileType)}</td><td class="col-date">${esc(String(r.date || '').slice(0, 10))}</td><td class="col-views">${r.views == null ? '—' : Number(r.views)}</td><td>${actionButtons(r)}</td></tr>`).join('') || '<tr><td colspan="7">No lessons found.</td></tr>';
+    const formatIcon = t => t === 'video' ? 'video' : t === 'image' ? 'image' : t === 'deck' ? 'classes' : t === 'doc' ? 'documents' : 'file';
+    const docCell = r => {
+      const fmt = labels[r.fileType] || r.fileType || 'File';
+      const metaParts = [fmt];
+      if (r.fileName) metaParts.push(r.fileName);
+      if (r.files?.length > 1) metaParts.push(`${r.files.length} files`);
+      return `<div class="ngis-doc-cell"><span class="ngis-doc-icon">${icon(formatIcon(r.fileType))}</span><div class="ngis-doc-meta"><span class="ngis-doc-name" title="${esc(r.title)}">${esc(r.title)}</span><span class="ngis-doc-sub" title="${esc(metaParts.join(' · '))}">${esc(metaParts.join(' · '))}</span></div></div>`;
+    };
+    const isFiltered = Boolean(el('lessonSearch').value.trim() || el('classFilter').value !== 'all' || el('formatFilter').value !== 'all');
+    const emptyMsg = isFiltered ? 'No matching records.' : 'No records found.';
+    el('lessonsTbody').innerHTML = visible.map(r => `<tr data-lesson-id="${r.id}"><td data-mobile-role="primary" data-label="Document">${docCell(r)}</td><td data-label="Class">${esc(r.class_name)}</td><td class="col-subject" data-label="Subject">${esc(r.subject_name)}</td><td class="col-date ngis-col-date" data-label="Date">${esc(String(r.date || '').slice(0, 10) || '—')}</td><td class="col-views ngis-col-num" data-label="Views">${r.views == null ? '—' : Number(r.views)}</td><td class="ngis-col-actions table-actions" data-mobile-role="actions" data-label="Actions">${actionButtons(r)}</td></tr>`).join('') || `<tr><td colspan="6">${emptyMsg}</td></tr>`;
     hydrate(el('materialsTable'));
     if (paginator) paginator.update({totalItems:items.length, currentPage:page});
     else if (window.NGIS_PAGINATION) paginator = NGIS_PAGINATION.create({container:el('lessonsPaginationContainer'), totalItems:items.length, pageSize:8, currentPage:page, itemLabel:'materials', onPageChange:p => {page = p; render();}});

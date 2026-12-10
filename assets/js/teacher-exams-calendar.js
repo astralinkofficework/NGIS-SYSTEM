@@ -22,6 +22,17 @@
   var lastSavedSnapshot = '';
   var stagedAttachments = [];
   var savedScrollY = 0;
+  var closeTimer = null;
+  var activeDrag = null;
+  var pendingReschedule = null;
+  var rescheduleBusy = false;
+  var openPopoverEl = null;
+  var DRAG_GRIP_SVG =
+    '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">' +
+      '<circle cx="9" cy="6" r="0.8" fill="currentColor"/><circle cx="15" cy="6" r="0.8" fill="currentColor"/>' +
+      '<circle cx="9" cy="12" r="0.8" fill="currentColor"/><circle cx="15" cy="12" r="0.8" fill="currentColor"/>' +
+      '<circle cx="9" cy="18" r="0.8" fill="currentColor"/><circle cx="15" cy="18" r="0.8" fill="currentColor"/>' +
+    '</svg>';
 
   // Backend workflow status → semantic status (AGENTS.md three-color system)
   var STATUS_META = {
@@ -60,6 +71,60 @@
     return exam && ['draft', 'needs_correction', 'rejected', 'cancelled'].indexOf(exam.status) !== -1;
   }
 
+  function canReschedule(exam) {
+    if (!exam || exam.conflict) return false;
+    var role = (actor && actor.role) || 'teacher';
+    if (role === 'teacher') {
+      if (actor && actor.id && exam.teacher_id && String(exam.teacher_id) !== String(actor.id)) return false;
+      return ['draft', 'needs_correction', 'rejected', 'submitted', 'approved'].indexOf(exam.status) !== -1;
+    }
+    if (['principal', 'admin', 'superadmin'].indexOf(role) !== -1) {
+      return ['cancelled', 'results_processing', 'results_published'].indexOf(exam.status) === -1;
+    }
+    return false;
+  }
+
+  function requiresPrincipalReviewOnMove(exam) {
+    var role = (actor && actor.role) || 'teacher';
+    return role === 'teacher' && exam && (exam.status === 'approved' || exam.academic_status === 'approved' || exam.status === 'submitted');
+  }
+
+  function isValidDropDate(dateStr, isWeekend) {
+    if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
+    return !isWeekend;
+  }
+
+  function parseLocalDate(dateStr) {
+    if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+    var parts = dateStr.split('-').map(Number);
+    var d = new Date(parts[0], parts[1] - 1, parts[2]);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function formatFullDate(dateStr) {
+    var d = parseLocalDate(dateStr);
+    if (!d) return dateStr || '—';
+    return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  }
+
+  function formatShortMonthDay(dateStr) {
+    var d = parseLocalDate(dateStr);
+    if (!d) return dateStr || '';
+    return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+  }
+
+  function nextWeekdayFrom(dateStr) {
+    var d = parseLocalDate(dateStr) || new Date();
+    for (var i = 1; i <= 7; i++) {
+      var cand = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i);
+      var dow = cand.getDay();
+      if (dow !== 0 && dow !== 6) {
+        return cand.getFullYear() + '-' + String(cand.getMonth() + 1).padStart(2, '0') + '-' + String(cand.getDate()).padStart(2, '0');
+      }
+    }
+    return dateStr;
+  }
+
   function resolveSubjectColor(exam) {
     var s = (String(exam.subject || '') + ' ' + String(exam.department_id || '')).toLowerCase();
     if (s.indexOf('math') !== -1 || s.indexOf('calc') !== -1) return 'lavender';
@@ -89,18 +154,24 @@
     var deptText = h.shortDeptLabel(ex.department);
     var editable = isEditable(ex);
     var deletable = canDelete(ex);
+    var draggable = canReschedule(ex);
 
     return (
-      '<article class="exam-card" data-exam-id="' + h.esc(ex.id) + '" data-subject-color="' + h.esc(color) + '">' +
+      '<article class="exam-card" data-exam-id="' + h.esc(ex.id) + '" data-exam-date="' + h.esc(ex.exam_date || '') + '" data-exam-status="' + h.esc(ex.status || '') + '" data-draggable="' + (draggable ? 'true' : 'false') + '" data-subject-color="' + h.esc(color) + '">' +
         '<div class="exam-card-head">' +
           '<span class="exam-card-room-square">' + h.esc(ex.room_badge || 'TBA') + '</span>' +
           '<div class="exam-card-head-meta">' +
             '<div class="exam-card-room-name">' + h.esc(h.shortRoomTitle(ex.room_name)) + '</div>' +
             '<div class="exam-card-time">' + h.esc(h.formatTimeRange(ex.start_time, ex.end_time)) + '</div>' +
           '</div>' +
-          '<button type="button" class="exam-card-menu" data-exam-menu="' + h.esc(ex.id) + '" aria-label="Manage examination: ' + h.esc(ex.title) + '">' +
-            h.iconHtml('more', 16) +
-          '</button>' +
+          '<div class="exam-card-head-actions">' +
+            (draggable
+              ? '<button type="button" class="exam-card-drag-handle" data-exam-drag-handle="' + h.esc(ex.id) + '" aria-label="Drag to reschedule: ' + h.esc(ex.subject || ex.title) + '" title="Drag to reschedule">' + DRAG_GRIP_SVG + '</button>'
+              : '') +
+            '<button type="button" class="exam-card-menu" data-exam-menu="' + h.esc(ex.id) + '" aria-haspopup="menu" aria-expanded="false" aria-label="Manage examination: ' + h.esc(ex.title) + '">' +
+              h.iconHtml('more', 16) +
+            '</button>' +
+          '</div>' +
         '</div>' +
         '<div class="exam-card-inner-white">' +
           '<span class="exam-card-subject-icon" aria-hidden="true">' + h.iconHtml(iconName, 18) + '</span>' +
@@ -167,65 +238,176 @@
     };
   }
 
-  // ── On-demand editor panel (AGENTS.md Teacher Portal Rule 9) ──
+  // ── On-demand detail & editor panel (AGENTS.md Teacher Portal Rule 9) ──
   function els(id) { return document.getElementById(id); }
+
+  function isOverlayViewport() {
+    return window.innerWidth < 1280;
+  }
+
+  function syncOverlayChrome(isOpen) {
+    var backdrop = els('examPanelBackdrop');
+    var overlay = isOverlayViewport();
+    if (backdrop) {
+      backdrop.classList.toggle('is-open', Boolean(isOpen && overlay));
+      backdrop.setAttribute('aria-hidden', isOpen && overlay ? 'false' : 'true');
+    }
+    document.body.classList.toggle('exed-mobile-open', Boolean(isOpen && overlay));
+  }
+
+  function formatDetailDate(dateStr) {
+    if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr || '—';
+    var parts = dateStr.split('-').map(Number);
+    var d = new Date(parts[0], parts[1] - 1, parts[2]);
+    if (isNaN(d.getTime())) return dateStr;
+    return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function renderDetailView(ex) {
+    var titleEl = els('exdetTitle');
+    var subEl = els('exdetSubtitle');
+    if (titleEl) titleEl.textContent = ex.title || ((ex.subject || 'Examination') + (ex.exam_type_label ? ' — ' + ex.exam_type_label : ''));
+    if (subEl) {
+      var parts = [];
+      if (ex.subject && ex.title && ex.title.toLowerCase().indexOf(ex.subject.toLowerCase()) === -1) parts.push(ex.subject);
+      if (ex.exam_type_label) parts.push(ex.exam_type_label);
+      subEl.textContent = parts.join(' \u00B7 ');
+      subEl.classList.toggle('hidden', !parts.length);
+    }
+
+    if (els('exdetSubject')) els('exdetSubject').textContent = ex.subject || '—';
+    if (els('exdetDepartment')) els('exdetDepartment').textContent = ex.department || '—';
+    if (els('exdetType')) els('exdetType').textContent = ex.exam_type_label || ex.exam_type || '—';
+    if (els('exdetRoom')) els('exdetRoom').textContent = ex.room_name || 'TBA';
+    if (els('exdetDate')) els('exdetDate').textContent = formatDetailDate(ex.exam_date);
+    if (els('exdetTime')) els('exdetTime').textContent = C.formatTimeRange(ex.start_time, ex.end_time) || '—';
+
+    var classesWrap = els('exdetClasses');
+    if (classesWrap) {
+      var classNames = (Array.isArray(ex.classes) && ex.classes.length) ? ex.classes : [];
+      if (!classNames.length && Array.isArray(ex.class_ids) && options && Array.isArray(options.classes)) {
+        var map = {};
+        options.classes.forEach(function (c) { map[c.id] = c.name; });
+        classNames = ex.class_ids.map(function (cid) { return map[cid] || cid; });
+      }
+      classesWrap.innerHTML = classNames.length
+        ? classNames.map(function (name) { return '<span class="exed-class-pill">' + esc(name) + '</span>'; }).join('')
+        : '<span class="exed-detail-value">No classes assigned</span>';
+    }
+
+    var instSec = els('exdetInstructionsSection');
+    var instEl = els('exdetInstructions');
+    if (instSec && instEl) {
+      var notes = (ex.instructions || '').trim();
+      instEl.textContent = notes;
+      instSec.classList.toggle('hidden', !notes);
+    }
+
+    var attSec = els('exdetAttachmentsSection');
+    var attWrap = els('exdetAttachments');
+    if (attSec && attWrap) {
+      var atts = Array.isArray(ex.attachments) ? ex.attachments : [];
+      if (atts.length) {
+        attWrap.innerHTML = atts.map(function (att) {
+          return '<div class="exed-att-item">' +
+            '<a href="' + esc(att.view_url || '#') + '" target="_blank" rel="noopener" class="exed-att-link">' +
+              C.iconHtml('documents', 16) + '<span>' + esc(att.name) + '</span>' +
+            '</a>' +
+          '</div>';
+        }).join('');
+        attSec.classList.remove('hidden');
+        if (window.NGIS && typeof window.NGIS.hydrate === 'function') window.NGIS.hydrate(attWrap);
+      } else {
+        attWrap.innerHTML = '';
+        attSec.classList.add('hidden');
+      }
+    }
+  }
+
+  function showPanelImmediate() {
+    if (closeTimer) {
+      clearTimeout(closeTimer);
+      closeTimer = null;
+    }
+    var panel = els('examEditorPanel');
+    var alreadyOpen = panel.classList.contains('panel-open') && !panel.classList.contains('hidden');
+    panel.classList.remove('hidden');
+    panel.classList.add('panel-open');
+    if (!alreadyOpen) {
+      panel.classList.add('panel-hidden-init');
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { panel.classList.remove('panel-hidden-init'); });
+      });
+    } else {
+      panel.classList.remove('panel-hidden-init');
+    }
+    var layout = els('examsMainLayout');
+    if (layout) layout.classList.add('panel-open-layout');
+    syncOverlayChrome(true);
+    var body = els('examEditorBody');
+    if (body) body.scrollTop = 0;
+    if (window.NGIS && typeof window.NGIS.hydrate === 'function') window.NGIS.hydrate(panel);
+  }
 
   window.openExamEditor = function (mode, exam, presetDate) {
     if (editorBusy) return;
     if (!guardUnsavedChanges()) return;
-    if (!editorMode && window.innerWidth < 1024) {
+    if (!editorMode && isOverlayViewport()) {
       savedScrollY = window.scrollY || 0;
     }
     editorMode = mode;
     editingExam = (mode === 'edit' && exam) ? exam : null;
     stagedAttachments = [];
 
-    populateEditorForm(presetDate);
+    var editable = (editorMode === 'create') || (editingExam && isEditable(editingExam));
+    if (editable) {
+      populateEditorForm(presetDate);
+    } else if (editingExam) {
+      renderDetailView(editingExam);
+      hideEditorError();
+    }
     renderEditorChrome();
-
-    var panel = els('examEditorPanel');
-    panel.classList.remove('hidden');
-    panel.classList.add('panel-open', 'panel-hidden-init', 'flex');
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () { panel.classList.remove('panel-hidden-init'); });
-    });
-    var layout = els('examsMainLayout');
-    if (layout) layout.classList.add('panel-open-layout');
-    if (window.NGIS && typeof window.NGIS.hydrate === 'function') window.NGIS.hydrate(panel);
+    showPanelImmediate();
     markSelectedCard();
-    renderScheduleRefresh();
   };
 
   window.closeExamEditor = function (force) {
     if (!force && !guardUnsavedChanges()) return;
-    var wasMobile = window.innerWidth < 1024;
+    var wasOverlay = isOverlayViewport();
     var panel = els('examEditorPanel');
+    if (closeTimer) {
+      clearTimeout(closeTimer);
+      closeTimer = null;
+    }
     if (!panel || panel.classList.contains('hidden')) {
       editorMode = null;
       editingExam = null;
       stagedAttachments = [];
+      syncOverlayChrome(false);
       return;
     }
     panel.classList.add('panel-hidden-init');
-    setTimeout(function () {
+    syncOverlayChrome(false);
+    closeTimer = setTimeout(function () {
+      closeTimer = null;
       panel.classList.add('hidden');
-      panel.classList.remove('panel-open', 'panel-hidden-init', 'flex');
-      if (wasMobile && savedScrollY) {
+      panel.classList.remove('panel-open', 'panel-hidden-init');
+      if (wasOverlay && savedScrollY) {
         window.scrollTo(0, savedScrollY);
         savedScrollY = 0;
       }
-    }, 200);
+    }, 220);
     editorMode = null;
     editingExam = null;
     stagedAttachments = [];
     var layout = els('examsMainLayout');
     if (layout) layout.classList.remove('panel-open-layout');
     markSelectedCard();
-    renderScheduleRefresh();
   };
 
   function guardUnsavedChanges() {
     if (editorBusy || !editorMode) return true;
+    if (editorMode === 'edit' && editingExam && !isEditable(editingExam)) return true;
     var snapshot = formSnapshot();
     if (snapshot !== lastSavedSnapshot) {
       var ok = window.confirm('You have unsaved changes in the examination editor. Discard them?');
@@ -300,13 +482,20 @@
       els('exedRoom').value = ex.room_name || '';
       els('exedInstructions').value = ex.instructions || '';
       renderClassChips(ex.class_ids || []);
-      // If the subject is outside the assignment list (e.g. legacy record), keep it visible.
+      // Keep legacy subject / department visible if outside the current teacher catalogue.
       if (ex.subject_id && !subjectMap[ex.subject_id]) {
         var opt = document.createElement('option');
         opt.value = ex.subject_id;
         opt.textContent = ex.subject || ex.subject_id;
         subjectSel.appendChild(opt);
         subjectSel.value = ex.subject_id;
+      }
+      if (ex.department_id && deptSel.value !== ex.department_id) {
+        var dOpt = document.createElement('option');
+        dOpt.value = ex.department_id;
+        dOpt.textContent = ex.department || ex.department_id;
+        deptSel.appendChild(dOpt);
+        deptSel.value = ex.department_id;
       }
     } else {
       if (els('exedTitle')) els('exedTitle').value = '';
@@ -339,21 +528,24 @@
     pairs.forEach(function (p) {
       if (classIds.indexOf(p.class_id) === -1) classIds.push(p.class_id);
     });
-    // Keep legacy classes that are already on the record.
+    // Keep classes already selected or on the record (e.g. duplicate or legacy record).
+    (selectedIds || []).forEach(function (cid) {
+      if (classIds.indexOf(cid) === -1 && classMap[cid]) classIds.push(cid);
+    });
     if (editingExam) {
       (editingExam.class_ids || []).forEach(function (cid) {
         if (classIds.indexOf(cid) === -1 && classMap[cid]) classIds.push(cid);
       });
     }
     if (classIds.length === 0) {
-      wrap.innerHTML = '<span class="text-[11px] text-slate-400">Select a subject to see your assigned classes.</span>';
+      wrap.innerHTML = '<span class="exed-class-empty">Select a subject to see your assigned classes.</span>';
       return;
     }
     wrap.innerHTML = classIds.map(function (cid) {
       var checked = (selectedIds || []).indexOf(cid) !== -1;
       return '<label class="exed-class-chip' + (checked ? ' is-checked' : '') + '">' +
-        '<input type="checkbox" value="' + esc(cid) + '"' + (checked ? ' checked' : '') + '> ' +
-        esc(classMap[cid] || cid) + '</label>';
+        '<input type="checkbox" value="' + esc(cid) + '"' + (checked ? ' checked' : '') + '>' +
+        '<span>' + esc(classMap[cid] || cid) + '</span></label>';
     }).join('');
     Array.prototype.forEach.call(wrap.querySelectorAll('input[type=checkbox]'), function (cb) {
       cb.addEventListener('change', function () {
@@ -409,17 +601,17 @@
     var editable = editorMode === 'create' || (editingExam && isEditable(editingExam));
     var html = '';
     existing.forEach(function (att) {
-      html += '<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#F7F9F7] border border-[#DCE5DF] text-xs">' +
-        '<a href="' + esc(att.view_url || '#') + '" target="_blank" class="truncate text-[#176B45] hover:underline flex items-center gap-1.5">' +
-          C.iconHtml('documents', 13) + '<span>' + esc(att.name) + '</span>' +
+      html += '<div class="exed-att-item">' +
+        '<a href="' + esc(att.view_url || '#') + '" target="_blank" rel="noopener" class="exed-att-link">' +
+          C.iconHtml('documents', 16) + '<span>' + esc(att.name) + '</span>' +
         '</a>' +
-        (editable ? '<button type="button" data-remove-att="' + esc(att.name) + '" class="text-slate-400 hover:text-[#C62828] p-0.5" aria-label="Remove attachment">' + C.iconHtml('close', 13) + '</button>' : '') +
+        (editable ? '<button type="button" data-remove-att="' + esc(att.name) + '" class="exed-att-remove" aria-label="Remove attachment">' + C.iconHtml('close', 16) + '</button>' : '') +
       '</div>';
     });
     stagedAttachments.forEach(function (f, i) {
-      html += '<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#E8F3ED] border border-[#BEE2CE] text-xs">' +
-        '<span class="truncate text-[#176B45] flex items-center gap-1.5">' + C.iconHtml('documents', 13) + '<span>' + esc(f.name) + ' (ready)</span></span>' +
-        '<button type="button" data-remove-staged-att="' + i + '" class="text-slate-500 hover:text-[#C62828] p-0.5" aria-label="Remove staged attachment">' + C.iconHtml('close', 13) + '</button>' +
+      html += '<div class="exed-att-item is-staged">' +
+        '<span class="exed-att-link">' + C.iconHtml('documents', 16) + '<span>' + esc(f.name) + ' (ready)</span></span>' +
+        '<button type="button" data-remove-staged-att="' + i + '" class="exed-att-remove" aria-label="Remove staged attachment">' + C.iconHtml('close', 16) + '</button>' +
       '</div>';
     });
     listEl.innerHTML = html;
@@ -459,55 +651,122 @@
   function renderEditorChrome() {
     var ex = editingExam;
     var title = els('examEditorTitle');
-    var statusBlock = els('exedStatusBlock');
+    var headerBadge = els('exedHeaderBadge');
     var feedbackBox = els('exedFeedbackBox');
-    var secondary = els('exedSecondaryBtn');
-    var danger = els('exedDangerBtn');
-    var cancel = els('exedCancelBtn');
+    var detailView = els('examDetailView');
+    var formView = els('examFormView');
+    var submitBtn = els('exedSubmitBtn');
+    var draftBtn = els('exedDraftBtn');
+    var secondaryBtn = els('exedSecondaryBtn');
+    var closeFooterBtn = els('exedCloseFooterBtn');
+    var secondaryRow = els('exedSecondaryRow');
+    var dangerBtn = els('exedDangerBtn');
+    var cancelBtn = els('exedCancelBtn');
+    var dangerRow = els('exedDangerRow');
     var submitText = els('exedSubmitText');
     var draftText = els('exedDraftText');
 
+    // Reset dynamic button classes
+    secondaryBtn.classList.remove('exed-btn-primary');
+    secondaryBtn.classList.add('exed-btn-secondary');
+
     if (editorMode === 'create') {
       title.textContent = 'Create Examination';
-      statusBlock.classList.add('hidden');
-      secondary.classList.add('hidden');
-      danger.classList.add('hidden');
-      cancel.classList.add('hidden');
+      if (headerBadge) headerBadge.innerHTML = '';
+      feedbackBox.classList.add('hidden');
+      detailView.classList.add('hidden');
+      formView.classList.remove('hidden');
+
+      submitBtn.classList.remove('hidden');
+      submitBtn.disabled = false;
       submitText.textContent = 'Submit for Approval';
+
+      draftBtn.classList.remove('hidden');
+      draftBtn.disabled = false;
       draftText.textContent = 'Save as Draft';
+
+      secondaryBtn.classList.add('hidden');
+      closeFooterBtn.classList.remove('hidden');
+      closeFooterBtn.querySelector('span').textContent = 'Cancel';
+      secondaryRow.classList.remove('hidden');
+
+      dangerBtn.classList.add('hidden');
+      cancelBtn.classList.add('hidden');
+      dangerRow.classList.add('hidden');
     } else if (ex) {
-      title.textContent = 'Edit Examination';
-      statusBlock.classList.remove('hidden');
-      els('exedStatusBadge').innerHTML = statusBadge(ex);
-      var note = ex.correction_notes || '';
+      var editable = isEditable(ex);
+      title.textContent = editable ? 'Edit Examination' : 'Examination Details';
+      if (headerBadge) headerBadge.innerHTML = statusBadge(ex);
+
+      var note = (ex.correction_notes || '').trim();
       if (note && (ex.status === 'needs_correction' || ex.status === 'rejected')) {
         feedbackBox.classList.remove('hidden');
         feedbackBox.textContent = 'Principal feedback: ' + note;
       } else {
         feedbackBox.classList.add('hidden');
       }
-      secondary.classList.remove('hidden');
-      els('exedSecondaryText').textContent = 'Duplicate';
-      // Draft-like records can be deleted; submitted/published cannot.
-      if (canDelete(ex)) {
-        danger.classList.remove('hidden');
-        danger.classList.remove('hidden');
+
+      var showDelete = canDelete(ex);
+      var showCancel = (ex.status === 'submitted' || ex.status === 'draft' || ex.status === 'needs_correction' || ex.status === 'approved');
+
+      if (editable) {
+        // Editable examination form (Draft / Changes Requested / Rejected)
+        detailView.classList.add('hidden');
+        formView.classList.remove('hidden');
+
+        submitBtn.classList.remove('hidden');
+        submitBtn.disabled = false;
+        submitText.textContent = 'Submit for Approval';
+
+        draftBtn.classList.remove('hidden');
+        draftBtn.disabled = false;
+        draftText.textContent = 'Save Changes';
+
+        secondaryBtn.classList.remove('hidden');
+        secondaryBtn.disabled = false;
+        els('exedSecondaryText').textContent = 'Duplicate';
+
+        closeFooterBtn.classList.add('hidden');
+        secondaryRow.classList.remove('hidden');
+      } else {
+        // Read-only detail view (Published / Submitted / Approved / Results / Cancelled)
+        formView.classList.add('hidden');
+        detailView.classList.remove('hidden');
+
+        submitBtn.classList.add('hidden');
+        draftBtn.classList.add('hidden');
+
+        secondaryBtn.classList.remove('hidden', 'exed-btn-secondary');
+        secondaryBtn.classList.add('exed-btn-primary');
+        secondaryBtn.disabled = false;
+        els('exedSecondaryText').textContent = 'Duplicate';
+
+        closeFooterBtn.classList.remove('hidden');
+        closeFooterBtn.querySelector('span').textContent = 'Close';
+        secondaryRow.classList.remove('hidden');
+      }
+
+      if (showDelete) {
+        dangerBtn.classList.remove('hidden');
+        dangerBtn.disabled = false;
         els('exedDangerText').textContent = ex.status === 'draft' ? 'Delete Draft' : 'Delete Record';
       } else {
-        danger.classList.add('hidden');
+        dangerBtn.classList.add('hidden');
       }
-      if (ex.status === 'submitted' || ex.status === 'draft' || ex.status === 'needs_correction' || ex.status === 'approved') {
-        cancel.classList.remove('hidden');
+      if (showCancel) {
+        cancelBtn.classList.remove('hidden');
+        cancelBtn.disabled = false;
       } else {
-        cancel.classList.add('hidden');
+        cancelBtn.classList.add('hidden');
       }
-      var editable = isEditable(ex);
-      submitText.textContent = editable ? 'Submit for Approval' : 'View Only';
-      draftText.textContent = editable ? 'Save Changes' : 'View Only';
-      els('exedSubmitBtn').disabled = !editable;
-      els('exedDraftBtn').disabled = !editable;
+      dangerRow.classList.toggle('hidden', !showDelete && !showCancel);
     }
-    lastSavedSnapshot = formSnapshot();
+
+    if (editorMode === 'create' || (ex && isEditable(ex))) {
+      lastSavedSnapshot = formSnapshot();
+    } else {
+      lastSavedSnapshot = '';
+    }
   }
 
   // ── Contextual secondary / danger actions ──
@@ -515,22 +774,33 @@
     if (editorMode === 'edit' && editingExam) {
       // Duplicate: open a fresh create form prefilled from this record.
       var src = editingExam;
-      window.closeExamEditor(true);
       editorMode = 'create';
       editingExam = null;
+      stagedAttachments = [];
       populateEditorForm(src.exam_date);
       renderEditorChrome();
-      var panel = els('examEditorPanel');
-      panel.classList.remove('hidden');
-      panel.classList.add('panel-open', 'panel-hidden-init', 'flex');
-      requestAnimationFrame(function () {
-        requestAnimationFrame(function () { panel.classList.remove('panel-hidden-init'); });
-      });
+      showPanelImmediate();
       // Prefill duplicated values.
       if (els('exedTitle')) els('exedTitle').value = src.title ? (src.title + ' (Copy)') : '';
-      els('exedSubject').value = src.subject_id || '';
+      var subjectSel = els('exedSubject');
+      subjectSel.value = src.subject_id || '';
+      if (src.subject_id && subjectSel.value !== src.subject_id) {
+        var opt = document.createElement('option');
+        opt.value = src.subject_id;
+        opt.textContent = src.subject || src.subject_id;
+        subjectSel.appendChild(opt);
+        subjectSel.value = src.subject_id;
+      }
       renderClassChips(src.class_ids || []);
-      els('exedDepartment').value = src.department_id || '';
+      var deptSel = els('exedDepartment');
+      deptSel.value = src.department_id || '';
+      if (src.department_id && deptSel.value !== src.department_id) {
+        var dOpt = document.createElement('option');
+        dOpt.value = src.department_id;
+        dOpt.textContent = src.department || src.department_id;
+        deptSel.appendChild(dOpt);
+        deptSel.value = src.department_id;
+      }
       els('exedType').value = src.exam_type || '';
       els('exedDate').value = src.exam_date || '';
       els('exedStart').value = src.start_time || '';
@@ -539,6 +809,7 @@
       els('exedInstructions').value = src.instructions || '';
       lastSavedSnapshot = formSnapshot();
       updateFieldLocks();
+      markSelectedCard();
       if (window.toast) window.toast('Duplicated from ' + (src.subject || 'examination') + ' — review and save.', 'info');
     }
   };
@@ -709,11 +980,710 @@
     }
   };
 
+  // ── Shared Toast Notification Helper (reuses NGISUI.toast / window.toast) ──
+  function showSharedToast(kind, title, detail, opts) {
+    opts = opts || {};
+    if (window.NGISUI && window.NGISUI.toast && typeof window.NGISUI.toast.show === 'function') {
+      return window.NGISUI.toast.show(kind, title, detail || '', opts);
+    }
+    if (typeof window.toast === 'function') {
+      return window.toast(detail ? (title + ' — ' + detail) : title, kind, detail, opts);
+    }
+    return null;
+  }
+
+  // ── Client-side scheduling conflict pre-check (mirrors backend _simple_conflict) ──
+  function detectLocalConflict(exam, targetDate) {
+    if (!exam || !targetDate || !exam.start_time || !exam.end_time) return null;
+    var normRoom = String(exam.room_name || '').trim().toLowerCase();
+    if (normRoom === 'tba' || normRoom === 'room tba') normRoom = '';
+    var examClassSet = {};
+    (exam.class_ids || []).forEach(function (c) { examClassSet[String(c)] = true; });
+    for (var i = 0; i < exams.length; i++) {
+      var other = exams[i];
+      if (!other || String(other.id) === String(exam.id)) continue;
+      if (other.exam_date !== targetDate) continue;
+      if (['cancelled', 'rejected', 'deleted'].indexOf(other.status) !== -1) continue;
+      if (!(exam.start_time < other.end_time && exam.end_time > other.start_time)) continue;
+      var otherClasses = other.class_ids || [];
+      for (var ci = 0; ci < otherClasses.length; ci++) {
+        if (examClassSet[String(otherClasses[ci])]) {
+          var classLabel = (other.classes && other.classes[ci]) || otherClasses[ci];
+          return 'Class ' + classLabel + ' already has \'' + (other.title || other.subject) + '\' at ' + other.start_time + '\u2013' + other.end_time + '.';
+        }
+      }
+      if (exam.subject_id && other.subject_id === exam.subject_id && other.exam_type === exam.exam_type) {
+        return 'A ' + (exam.exam_type_label || 'matching examination') + ' for this subject is already scheduled on this date.';
+      }
+      var otherRoom = String(other.room_name || '').trim().toLowerCase();
+      if (normRoom && otherRoom && otherRoom === normRoom) {
+        return 'Classroom \'' + other.room_name + '\' is already booked for \'' + (other.title || other.subject) + '\' at ' + other.start_time + '\u2013' + other.end_time + '.';
+      }
+      if (exam.teacher_id && other.teacher_id && String(other.teacher_id) === String(exam.teacher_id)) {
+        return 'You already have \'' + (other.title || other.subject) + '\' scheduled at ' + other.start_time + '\u2013' + other.end_time + ' on this date.';
+      }
+    }
+    return null;
+  }
+
+  // ── Contextual Three-Dot Card Popover Menu ──
+  function closeCardPopover() {
+    if (!openPopoverEl) return;
+    var trigger = openPopoverEl._trigger;
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    if (openPopoverEl.parentNode) openPopoverEl.parentNode.removeChild(openPopoverEl);
+    openPopoverEl = null;
+  }
+
+  function openCardPopover(triggerBtn, exam) {
+    var wasSame = openPopoverEl && openPopoverEl._trigger === triggerBtn;
+    closeCardPopover();
+    if (wasSame) return;
+
+    var pop = document.createElement('div');
+    pop.className = 'exam-card-popover';
+    pop.setAttribute('role', 'menu');
+    pop.setAttribute('aria-label', 'Examination actions');
+    pop._trigger = triggerBtn;
+
+    var editable = isEditable(exam);
+    var movable = canReschedule(exam);
+    var deletable = canDelete(exam);
+    var itemsHtml = '';
+
+    itemsHtml += '<button type="button" class="exam-card-popover-item" role="menuitem" data-pop-action="open">' +
+      C.iconHtml(editable ? 'edit' : 'view', 16) +
+      '<span>' + (editable ? 'Edit Examination' : 'View Details') + '</span>' +
+    '</button>';
+
+    if (movable) {
+      itemsHtml += '<button type="button" class="exam-card-popover-item" role="menuitem" data-pop-action="move">' +
+        C.iconHtml('calendar', 16) +
+        '<span>Move to Date\u2026</span>' +
+      '</button>';
+    }
+
+    itemsHtml += '<button type="button" class="exam-card-popover-item" role="menuitem" data-pop-action="duplicate">' +
+      C.iconHtml('documents', 16) +
+      '<span>Duplicate</span>' +
+    '</button>';
+
+    if (deletable) {
+      itemsHtml += '<div class="exam-card-popover-divider" role="separator"></div>';
+      itemsHtml += '<button type="button" class="exam-card-popover-item is-danger" role="menuitem" data-pop-action="delete">' +
+        C.iconHtml('delete', 16) +
+        '<span>' + (exam.status === 'draft' ? 'Delete Draft' : 'Delete Record') + '</span>' +
+      '</button>';
+    } else if (!movable && exam.status === 'published') {
+      itemsHtml += '<div class="exam-card-popover-divider" role="separator"></div>';
+      itemsHtml += '<div class="exam-card-popover-note">Published schedules can only be rescheduled by the Principal or an administrator.</div>';
+    }
+
+    pop.innerHTML = itemsHtml;
+    document.body.appendChild(pop);
+    if (window.NGIS && typeof window.NGIS.hydrate === 'function') window.NGIS.hydrate(pop);
+
+    // Position cleanly within viewport bounds
+    var rect = triggerBtn.getBoundingClientRect();
+    var popRect = pop.getBoundingClientRect();
+    var left = Math.min(window.innerWidth - popRect.width - 12, Math.max(12, rect.right - popRect.width));
+    var top = rect.bottom + 6;
+    if (top + popRect.height > window.innerHeight - 12) {
+      top = Math.max(12, rect.top - popRect.height - 6);
+    }
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+
+    triggerBtn.setAttribute('aria-expanded', 'true');
+    openPopoverEl = pop;
+
+    pop.addEventListener('click', function (e) {
+      var item = e.target.closest('[data-pop-action]');
+      if (!item) return;
+      e.stopPropagation();
+      var action = item.getAttribute('data-pop-action');
+      closeCardPopover();
+      if (action === 'open') {
+        window.openExamEditor('edit', exam);
+      } else if (action === 'move') {
+        openRescheduleModal({
+          exam: exam,
+          sourceDate: exam.exam_date,
+          targetDate: nextWeekdayFrom(exam.exam_date),
+          mode: 'picker'
+        });
+      } else if (action === 'duplicate') {
+        editingExam = exam;
+        editorMode = 'edit';
+        window.examSecondaryAction();
+      } else if (action === 'delete') {
+        editingExam = exam;
+        editorMode = 'edit';
+        window.examDangerAction();
+      }
+    });
+
+    var firstItem = pop.querySelector('.exam-card-popover-item');
+    if (firstItem && typeof firstItem.focus === 'function') {
+      try { firstItem.focus({ preventScroll: true }); } catch (e) { firstItem.focus(); }
+    }
+  }
+
+  // ── Rescheduling Confirmation Modal & Preview Lifecycle ──
+  function restoreDragPreview(ctx) {
+    if (!ctx) return;
+    if (ctx.card) {
+      ctx.card.classList.remove('is-reschedule-preview', 'is-drag-origin-hidden');
+      var badge = ctx.card.querySelector('.exam-preview-pill');
+      if (badge) badge.remove();
+      if (ctx.originParent && ctx.originParent.isConnected) {
+        if (ctx.originNextSibling && ctx.originNextSibling.parentNode === ctx.originParent) {
+          ctx.originParent.insertBefore(ctx.card, ctx.originNextSibling);
+        } else {
+          ctx.originParent.appendChild(ctx.card);
+        }
+      }
+    }
+    if (ctx.placeholder && ctx.placeholder.parentNode) {
+      ctx.placeholder.parentNode.removeChild(ctx.placeholder);
+    }
+    if (ctx.createdDestGrid && ctx.createdDestGrid.parentNode && !ctx.createdDestGrid.querySelector('.exam-card')) {
+      ctx.createdDestGrid.parentNode.removeChild(ctx.createdDestGrid);
+    }
+    if (ctx.hiddenCalmText) {
+      ctx.hiddenCalmText.classList.remove('hidden');
+    }
+  }
+
+  function updateRescheduleConflictBanner(exam, targetDate) {
+    var alertEl = els('exresConflictAlert');
+    var textEl = els('exresConflictText');
+    var saveBtn = els('exresSaveBtn');
+    if (!alertEl || !textEl) return null;
+
+    var parsed = parseLocalDate(targetDate);
+    var errMsg = null;
+    if (!parsed) {
+      errMsg = 'Select a valid target examination date.';
+    } else if (parsed.getDay() === 0 || parsed.getDay() === 6) {
+      errMsg = 'Weekends are non-instructional days. Choose a weekday (Monday\u2013Friday).';
+    } else if (targetDate === exam.exam_date) {
+      errMsg = 'Choose a different date from the current examination date.';
+    } else {
+      errMsg = detectLocalConflict(exam, targetDate);
+    }
+
+    if (errMsg) {
+      textEl.textContent = errMsg;
+      alertEl.classList.remove('hidden');
+      if (saveBtn) saveBtn.disabled = true;
+    } else {
+      textEl.textContent = '';
+      alertEl.classList.add('hidden');
+      if (saveBtn) saveBtn.disabled = false;
+    }
+    return errMsg;
+  }
+
+  function openRescheduleModal(ctx) {
+    if (!ctx || !ctx.exam) return;
+    if (!canReschedule(ctx.exam)) {
+      restoreDragPreview(ctx);
+      showSharedToast('error', 'Cannot reschedule examination', 'Published schedules can only be changed by the Principal or an administrator.');
+      return;
+    }
+    if (pendingReschedule) restoreDragPreview(pendingReschedule);
+    pendingReschedule = ctx;
+    rescheduleBusy = false;
+
+    var ex = ctx.exam;
+    var modal = els('examRescheduleModal');
+    if (!modal) return;
+
+    els('exresExamName').textContent = ex.subject || ex.title || 'Examination';
+
+    var classesWrap = els('exresExamClasses');
+    if (classesWrap) {
+      var classNames = Array.isArray(ex.classes) ? ex.classes : [];
+      classesWrap.innerHTML = classNames.length
+        ? classNames.map(function (c) { return '<span class="exed-class-pill">' + esc(c) + '</span>'; }).join('')
+        : '<span class="exed-class-pill">Assigned Class</span>';
+    }
+
+    els('exresPrevDate').textContent = formatFullDate(ctx.sourceDate);
+    els('exresNewDate').textContent = formatFullDate(ctx.targetDate);
+
+    var dateInputWrap = els('exresDateInputWrap');
+    var dateInput = els('exresDateInput');
+    if (dateInputWrap && dateInput) {
+      dateInput.value = ctx.targetDate || '';
+      if (ctx.mode === 'picker') {
+        dateInputWrap.classList.remove('hidden');
+      } else {
+        dateInputWrap.classList.add('hidden');
+      }
+    }
+
+    var timeText = C.formatTimeRange(ex.start_time, ex.end_time) + ' \u2014 Time unchanged';
+    if (ex.room_name) timeText += ' \u00B7 ' + C.shortRoomTitle(ex.room_name);
+    els('exresTimeText').textContent = timeText;
+
+    var approvalBox = els('exresApprovalNotice');
+    var approvalText = els('exresApprovalText');
+    if (approvalBox && approvalText) {
+      if (requiresPrincipalReviewOnMove(ex)) {
+        approvalText.textContent = 'Saving this date change will submit the examination for Principal review before it becomes official.';
+        approvalBox.classList.remove('hidden');
+      } else {
+        approvalBox.classList.add('hidden');
+      }
+    }
+
+    var saveLabel = els('exresSaveLabel');
+    if (saveLabel) saveLabel.textContent = 'Save Changes';
+    var saveBtn = els('exresSaveBtn');
+    if (saveBtn) saveBtn.disabled = false;
+    var cancelBtn = els('exresCancelBtn');
+    if (cancelBtn) cancelBtn.disabled = false;
+
+    updateRescheduleConflictBanner(ex, ctx.targetDate);
+
+    modal.classList.remove('hidden');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('exres-modal-open');
+    if (window.NGIS && typeof window.NGIS.hydrate === 'function') window.NGIS.hydrate(modal);
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        modal.classList.add('is-open');
+        var focusTarget = (ctx.mode === 'picker' && dateInput) ? dateInput : (saveBtn && !saveBtn.disabled ? saveBtn : cancelBtn);
+        if (focusTarget) focusTarget.focus();
+      });
+    });
+  }
+
+  function closeRescheduleModal(restorePreview) {
+    var modal = els('examRescheduleModal');
+    var ctx = pendingReschedule;
+    pendingReschedule = null;
+    rescheduleBusy = false;
+
+    if (restorePreview && ctx) {
+      restoreDragPreview(ctx);
+    } else if (ctx && ctx.placeholder && ctx.placeholder.parentNode) {
+      ctx.placeholder.parentNode.removeChild(ctx.placeholder);
+    }
+
+    if (!modal) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('exres-modal-open');
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(function () {
+      if (!modal.classList.contains('is-open')) modal.classList.add('hidden');
+    }, reduced ? 0 : 210);
+  }
+
+  function syncLocalExam(saved) {
+    if (!saved || !saved.id) return;
+    var updated = false;
+    exams = exams.map(function (item) {
+      if (String(item.id) === String(saved.id)) {
+        updated = true;
+        return saved;
+      }
+      return item;
+    });
+    if (!updated) exams.push(saved);
+    if (calendar && typeof calendar.updateExamLocal === 'function') {
+      // If moved to a different month/year, navigate smoothly to that month
+      var d = parseLocalDate(saved.exam_date);
+      var st = calendar.getState ? calendar.getState() : null;
+      if (d && st && (d.getMonth() !== st.selectedMonthIndex || d.getFullYear() !== st.selectedYear)) {
+        calendar.updateExamLocal(saved);
+        calendar.selectMonth(d.getMonth(), d.getFullYear());
+      } else {
+        calendar.updateExamLocal(saved);
+      }
+    } else if (calendar) {
+      calendar.refresh();
+    }
+  }
+
+  async function confirmRescheduleSave() {
+    if (!pendingReschedule || rescheduleBusy) return;
+    var ctx = pendingReschedule;
+    var ex = ctx.exam;
+    var targetDate = ctx.targetDate;
+    var preErr = updateRescheduleConflictBanner(ex, targetDate);
+    if (preErr) return;
+
+    rescheduleBusy = true;
+    var saveBtn = els('exresSaveBtn');
+    var cancelBtn = els('exresCancelBtn');
+    var saveLabel = els('exresSaveLabel');
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.setAttribute('aria-busy', 'true');
+    }
+    if (cancelBtn) cancelBtn.disabled = true;
+    if (saveLabel) saveLabel.innerHTML = '<span class="exres-spinner" aria-hidden="true"></span><span>Saving\u2026</span>';
+
+    var payload = {
+      title: ex.title || '',
+      subject_id: ex.subject_id,
+      department_id: ex.department_id,
+      class_ids: Array.isArray(ex.class_ids) ? ex.class_ids : [],
+      exam_type: ex.exam_type,
+      exam_date: targetDate,
+      start_time: ex.start_time,
+      end_time: ex.end_time,
+      room_name: ex.room_name || '',
+      instructions: ex.instructions || '',
+      campus_id: ex.campus_id || '',
+      campus_name: ex.campus_name || '',
+      submit_for_review: false
+    };
+
+    try {
+      var json = await api('/api/exams/simple/' + encodeURIComponent(ex.id) + '?portal=teacher', {
+        method: 'PUT',
+        body: JSON.stringify(payload)
+      });
+      var saved = (json.data && (json.data.exam || json.data)) || null;
+      var prevDate = ctx.sourceDate;
+      var prevStatus = ex.status;
+      var undoAvailable = Boolean(json.undoAvailable);
+
+      closeRescheduleModal(false);
+      if (saved) syncLocalExam(saved);
+      else if (calendar) calendar.refresh();
+
+      var displayName = (saved && (saved.subject || saved.title)) || ex.subject || ex.title || 'Examination';
+      var movedForReview = saved && saved.status === 'submitted' && prevStatus === 'approved';
+      var toastTitle = movedForReview ? 'Schedule change submitted for review' : 'Examination rescheduled';
+      var toastDetail = movedForReview
+        ? (displayName + ' proposed for ' + formatShortMonthDay(targetDate) + '.')
+        : (displayName + ' moved to ' + formatShortMonthDay(targetDate) + '.');
+
+      var toastOpts = { duration: 5000, showCountdown: true };
+      if (undoAvailable && saved && saved.id) {
+        toastOpts.actionText = 'Undo';
+        toastOpts.onAction = function () {
+          api('/api/exams/simple/' + encodeURIComponent(saved.id) + '/undo-update?portal=teacher', { method: 'POST' })
+            .then(function (uJson) {
+              var restored = (uJson.data && (uJson.data.exam || uJson.data)) || null;
+              if (restored) syncLocalExam(restored);
+              else if (calendar) calendar.refresh();
+              showSharedToast('success', 'Schedule restored', displayName + ' returned to ' + formatShortMonthDay(prevDate) + '.', { duration: 4000, showCountdown: true });
+            })
+            .catch(function (uErr) {
+              if (calendar) calendar.refresh();
+              showSharedToast('error', 'Could not undo reschedule', (uErr && uErr.message) || 'The undo window expired or the slot is no longer available.', { duration: 5500 });
+            });
+        };
+      }
+      showSharedToast('success', toastTitle, toastDetail, toastOpts);
+    } catch (err) {
+      rescheduleBusy = false;
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.removeAttribute('aria-busy');
+      }
+      if (cancelBtn) cancelBtn.disabled = false;
+      if (saveLabel) saveLabel.textContent = 'Save Changes';
+
+      var msg = (err && err.message) || 'Please try again.';
+      // Restore the unsaved preview immediately so no card stays visually moved on failure
+      restoreDragPreview(ctx);
+      closeRescheduleModal(false);
+      showSharedToast('error', 'Could not reschedule examination', msg, { duration: 6000 });
+    }
+  }
+
+  // ── Pointer-based Drag-and-Drop Engine (Desktop Mouse + Controlled Mobile Touch) ──
+  function clearDropHighlights(root) {
+    if (!root) return;
+    Array.prototype.forEach.call(root.querySelectorAll('.exam-date-row.is-drop-target, .exam-date-row.is-drop-invalid'), function (row) {
+      row.classList.remove('is-drop-target', 'is-drop-invalid');
+      var ind = row.querySelector('.exam-drop-indicator');
+      if (ind) ind.remove();
+    });
+  }
+
+  function initCardDrag(root, getExam) {
+    Array.prototype.forEach.call(root.querySelectorAll('.exam-card[data-draggable="true"]'), function (card) {
+      card.addEventListener('pointerdown', function (downEvt) {
+        if (activeDrag || pendingReschedule) return;
+        if (downEvt.pointerType === 'mouse' && downEvt.button !== 0) return;
+
+        var isHandle = Boolean(downEvt.target.closest('[data-exam-drag-handle]'));
+        // Never hijack buttons/menus/links except our drag handle
+        if (!isHandle && downEvt.target.closest('button, a, input, select, textarea')) return;
+
+        var examId = card.getAttribute('data-exam-id');
+        var exam = getExam(examId);
+        if (!exam || !canReschedule(exam)) return;
+
+        var pointerId = downEvt.pointerId;
+        var isTouch = downEvt.pointerType === 'touch';
+        var startX = downEvt.clientX;
+        var startY = downEvt.clientY;
+        var lastX = startX;
+        var lastY = startY;
+        var started = false;
+        var cancelled = false;
+        var holdTimer = null;
+        var scrollRaf = null;
+        var ghost = null;
+        var placeholder = null;
+        var offsetX = 0;
+        var offsetY = 0;
+        var hoveredRow = null;
+        var hoveredValid = false;
+
+        function cleanupListeners() {
+          if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+          if (scrollRaf) { cancelAnimationFrame(scrollRaf); scrollRaf = null; }
+          window.removeEventListener('pointermove', onMove, true);
+          window.removeEventListener('pointerup', onUp, true);
+          window.removeEventListener('pointercancel', onCancel, true);
+          window.removeEventListener('keydown', onKeyDown, true);
+        }
+
+        function runAutoScroll() {
+          if (!started || cancelled) return;
+          var edge = 76;
+          var vh = window.innerHeight || 800;
+          var dy = 0;
+          if (lastY < edge) {
+            dy = -Math.ceil(((edge - lastY) / edge) * 14);
+          } else if (lastY > vh - edge) {
+            dy = Math.ceil(((lastY - (vh - edge)) / edge) * 14);
+          }
+          if (dy !== 0) {
+            window.scrollBy(0, dy);
+            updateDropTarget(lastX, lastY);
+          }
+          scrollRaf = requestAnimationFrame(runAutoScroll);
+        }
+
+        function updateDropTarget(cx, cy) {
+          var hits = document.elementsFromPoint ? document.elementsFromPoint(cx, cy) : [];
+          var row = null;
+          for (var hi = 0; hi < hits.length; hi++) {
+            var candidate = hits[hi].closest ? hits[hi].closest('.exam-date-row[data-date]') : null;
+            if (candidate) { row = candidate; break; }
+          }
+          if (row === hoveredRow) return;
+          clearDropHighlights(root);
+          hoveredRow = row;
+          hoveredValid = false;
+          if (!row) return;
+
+          var dStr = row.getAttribute('data-date');
+          var isWknd = row.getAttribute('data-weekend') === 'true';
+          if (dStr === exam.exam_date) {
+            hoveredValid = false;
+            return;
+          }
+          if (isValidDropDate(dStr, isWknd)) {
+            hoveredValid = true;
+            row.classList.add('is-drop-target');
+            var contentCol = row.querySelector('.exam-content-col');
+            if (contentCol && !contentCol.querySelector('.exam-drop-indicator')) {
+              var hint = document.createElement('div');
+              hint.className = 'exam-drop-indicator';
+              hint.textContent = 'Drop here \u00B7 ' + formatShortMonthDay(dStr);
+              contentCol.appendChild(hint);
+            }
+          } else {
+            row.classList.add('is-drop-invalid');
+          }
+        }
+
+        function beginDrag() {
+          if (started || cancelled) return;
+          started = true;
+          activeDrag = { examId: examId };
+          closeCardPopover();
+
+          var rect = card.getBoundingClientRect();
+          offsetX = startX - rect.left;
+          offsetY = startY - rect.top;
+
+          placeholder = document.createElement('div');
+          placeholder.className = 'exam-drag-placeholder';
+          placeholder.style.width = rect.width + 'px';
+          placeholder.style.height = rect.height + 'px';
+          card.parentNode.insertBefore(placeholder, card);
+          card.classList.add('is-drag-origin-hidden');
+
+          ghost = card.cloneNode(true);
+          ghost.classList.remove('is-drag-origin-hidden');
+          ghost.classList.add('exam-drag-ghost');
+          ghost.style.width = rect.width + 'px';
+          ghost.style.height = rect.height + 'px';
+          ghost.style.left = (lastX - offsetX) + 'px';
+          ghost.style.top = (lastY - offsetY) + 'px';
+          (els('examsWorkspace') || document.body).appendChild(ghost);
+          document.body.classList.add('exam-dnd-active');
+
+          if (isTouch && navigator.vibrate) {
+            try { navigator.vibrate(15); } catch (e) {}
+          }
+          updateDropTarget(lastX, lastY);
+          scrollRaf = requestAnimationFrame(runAutoScroll);
+        }
+
+        function finishReturnToOrigin() {
+          clearDropHighlights(root);
+          document.body.classList.remove('exam-dnd-active');
+          activeDrag = null;
+          if (!ghost || !placeholder) {
+            card.classList.remove('is-drag-origin-hidden');
+            return;
+          }
+          var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          var targetRect = placeholder.getBoundingClientRect();
+          if (reduced) {
+            if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
+            if (placeholder.parentNode) placeholder.parentNode.removeChild(placeholder);
+            card.classList.remove('is-drag-origin-hidden');
+            return;
+          }
+          ghost.classList.add('is-returning');
+          ghost.style.left = targetRect.left + 'px';
+          ghost.style.top = targetRect.top + 'px';
+          setTimeout(function () {
+            if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+            if (placeholder && placeholder.parentNode) placeholder.parentNode.removeChild(placeholder);
+            card.classList.remove('is-drag-origin-hidden');
+          }, 270);
+        }
+
+        function onMove(moveEvt) {
+          if (moveEvt.pointerId !== pointerId || cancelled) return;
+          lastX = moveEvt.clientX;
+          lastY = moveEvt.clientY;
+          var dist = Math.hypot(lastX - startX, lastY - startY);
+
+          if (!started) {
+            if (isTouch && !isHandle) {
+              // Normal vertical scroll gesture on card body cancels long-press candidate
+              if (dist > 8) {
+                cancelled = true;
+                cleanupListeners();
+              }
+              return;
+            }
+            if (dist >= 6) {
+              if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+              beginDrag();
+            } else {
+              return;
+            }
+          }
+
+          if (moveEvt.cancelable) moveEvt.preventDefault();
+          if (ghost) {
+            ghost.style.left = (lastX - offsetX) + 'px';
+            ghost.style.top = (lastY - offsetY) + 'px';
+          }
+          updateDropTarget(lastX, lastY);
+        }
+
+        function onUp(upEvt) {
+          if (upEvt.pointerId !== pointerId) return;
+          cleanupListeners();
+          if (!started) return;
+
+          card.dataset.justDragged = 'true';
+          setTimeout(function () { delete card.dataset.justDragged; }, 280);
+
+          var targetDate = hoveredRow ? hoveredRow.getAttribute('data-date') : null;
+          if (hoveredRow && hoveredValid && targetDate && targetDate !== exam.exam_date) {
+            // Place unsaved visual preview in destination date row and open Confirmation Modal
+            clearDropHighlights(root);
+            document.body.classList.remove('exam-dnd-active');
+            activeDrag = null;
+            if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+
+            var originParent = card.parentNode;
+            var originNextSibling = card.nextSibling;
+            var destCol = hoveredRow.querySelector('.exam-content-col');
+            var destGrid = destCol ? destCol.querySelector('.exam-cards-grid') : null;
+            var createdDestGrid = null;
+            var hiddenCalmText = null;
+            if (!destGrid && destCol) {
+              hiddenCalmText = destCol.querySelector('.exam-calm-text');
+              if (hiddenCalmText) hiddenCalmText.classList.add('hidden');
+              destGrid = document.createElement('div');
+              destGrid.className = 'exam-cards-grid';
+              destCol.insertBefore(destGrid, destCol.firstChild);
+              createdDestGrid = destGrid;
+            }
+
+            card.classList.remove('is-drag-origin-hidden');
+            card.classList.add('is-reschedule-preview');
+            var foot = card.querySelector('.exam-card-foot');
+            if (foot && !foot.querySelector('.exam-preview-pill')) {
+              var pill = document.createElement('span');
+              pill.className = 'exam-preview-pill';
+              pill.textContent = 'Unsaved move';
+              foot.appendChild(pill);
+            }
+            if (destGrid) destGrid.appendChild(card);
+
+            openRescheduleModal({
+              exam: exam,
+              sourceDate: exam.exam_date,
+              targetDate: targetDate,
+              mode: 'drag',
+              card: card,
+              placeholder: placeholder,
+              originParent: originParent,
+              originNextSibling: originNextSibling,
+              destRow: hoveredRow,
+              createdDestGrid: createdDestGrid,
+              hiddenCalmText: hiddenCalmText
+            });
+          } else {
+            finishReturnToOrigin();
+          }
+        }
+
+        function onCancel(cancelEvt) {
+          if (cancelEvt.pointerId !== pointerId) return;
+          cancelled = true;
+          cleanupListeners();
+          if (started) finishReturnToOrigin();
+        }
+
+        function onKeyDown(kEvt) {
+          if (kEvt.key === 'Escape' && started) {
+            cancelled = true;
+            cleanupListeners();
+            finishReturnToOrigin();
+          }
+        }
+
+        if (isTouch) {
+          holdTimer = setTimeout(beginDrag, isHandle ? 100 : 420);
+        }
+        window.addEventListener('pointermove', onMove, { capture: true, passive: false });
+        window.addEventListener('pointerup', onUp, true);
+        window.addEventListener('pointercancel', onCancel, true);
+        window.addEventListener('keydown', onKeyDown, true);
+      });
+    });
+  }
+
   // ── Card interactions ──
   function bindCardActions(root, getExam) {
     Array.prototype.forEach.call(root.querySelectorAll('[data-exam-edit]'), function (btn) {
       btn.addEventListener('click', function (e) {
         e.stopPropagation();
+        closeCardPopover();
         var exam = getExam(btn.getAttribute('data-exam-edit'));
         if (exam) window.openExamEditor('edit', exam);
       });
@@ -721,6 +1691,7 @@
     Array.prototype.forEach.call(root.querySelectorAll('[data-exam-delete]'), function (btn) {
       btn.addEventListener('click', function (e) {
         e.stopPropagation();
+        closeCardPopover();
         var exam = getExam(btn.getAttribute('data-exam-delete'));
         if (!exam) return;
         editingExam = exam;
@@ -732,9 +1703,10 @@
       btn.addEventListener('click', function (e) {
         e.stopPropagation();
         var exam = getExam(btn.getAttribute('data-exam-menu'));
-        if (exam) window.openExamEditor('edit', exam);
+        if (exam) openCardPopover(btn, exam);
       });
     });
+    initCardDrag(root, getExam);
   }
 
   // ── Initialization ──
@@ -847,7 +1819,47 @@
       });
     }
 
-    calendar.refresh();
+    // Wire Rescheduling Confirmation Modal & Popover dismissal
+    var resModal = els('examRescheduleModal');
+    var resCloseBtn = els('exresCloseBtn');
+    var resCancelBtn = els('exresCancelBtn');
+    var resSaveBtn = els('exresSaveBtn');
+    var resDateInput = els('exresDateInput');
+    if (resCloseBtn) resCloseBtn.addEventListener('click', function () { if (!rescheduleBusy) closeRescheduleModal(true); });
+    if (resCancelBtn) resCancelBtn.addEventListener('click', function () { if (!rescheduleBusy) closeRescheduleModal(true); });
+    if (resSaveBtn) resSaveBtn.addEventListener('click', confirmRescheduleSave);
+    if (resModal) {
+      resModal.addEventListener('click', function (e) {
+        if (e.target === resModal && !rescheduleBusy) closeRescheduleModal(true);
+      });
+    }
+    if (resDateInput) {
+      resDateInput.addEventListener('change', function () {
+        if (!pendingReschedule) return;
+        pendingReschedule.targetDate = this.value;
+        els('exresNewDate').textContent = formatFullDate(this.value);
+        updateRescheduleConflictBanner(pendingReschedule.exam, this.value);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      if (openPopoverEl && !openPopoverEl.contains(e.target) && !e.target.closest('[data-exam-menu]')) {
+        closeCardPopover();
+      }
+    });
+    window.addEventListener('scroll', closeCardPopover);
+
+    // Keep overlay/backdrop synchronized across viewport resizes & Escape key
+    window.addEventListener('resize', function () {
+      closeCardPopover();
+      if (editorMode) syncOverlayChrome(true);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        if (openPopoverEl) { closeCardPopover(); return; }
+        if (pendingReschedule && !rescheduleBusy) { closeRescheduleModal(true); return; }
+        if (editorMode && !editorBusy) window.closeExamEditor();
+      }
+    });
   });
 
   function todayStr() {

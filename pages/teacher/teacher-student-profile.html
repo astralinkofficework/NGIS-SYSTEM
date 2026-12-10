@@ -25,6 +25,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 
   <!-- Core Scripts -->
+  <script src="../../assets/js/auth.js"></script>
+  <script src="../../assets/js/protect.js"></script>
   <script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -52,14 +54,176 @@
       font-weight: 500 !important;
     }
 
+    html, body {
+      overflow-x: hidden !important;
+      background-color: #F7F9F7;
+      color: #29352E;
+    }
+
+    .profile-workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .profile-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      width: 100%;
+      min-width: 0;
+    }
+    .profile-stack.hidden { display: none !important; }
+
     .profile-card {
       background: #FFFFFF;
       border: 1px solid #E1E9E3;
       border-radius: 16px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.03);
       transition: border-color 160ms ease;
+      min-width: 0;
+      box-sizing: border-box;
     }
     .profile-card:hover { border-color: #CDD8D0; }
+
+    /* Overview Card — responsive desktop row, clean mobile layout */
+    .profile-overview {
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .profile-overview-main {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 16px;
+      row-gap: 10px;
+      align-items: start;
+      min-width: 0;
+      flex: 1 1 0%;
+    }
+    .profile-avatar-wrap {
+      position: relative;
+      flex-shrink: 0;
+      grid-column: 1;
+      grid-row: 1 / 3;
+    }
+    .profile-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 9999px;
+      background: #E8F3ED;
+      color: #176B45;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 500 !important;
+      overflow: hidden;
+    }
+    .profile-avatar-dot {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #176B45;
+      border: 2px solid #FFFFFF;
+    }
+    .profile-name-row {
+      grid-column: 2;
+      grid-row: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .profile-name {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 500 !important;
+      color: #1E2923;
+      line-height: 1.25;
+      overflow-wrap: break-word;
+    }
+    .profile-meta-line {
+      margin: 0;
+      font-size: 13.5px;
+      color: #64746A;
+      line-height: 1.4;
+    }
+    /* Structured enrollment block directly on the white card surface (no badge wrapper) */
+    .profile-enrollment {
+      grid-column: 2;
+      grid-row: 2;
+      justify-self: stretch;
+      min-width: 0;
+      margin-top: 4px;
+      padding-top: 12px;
+      border-top: 1px solid #EEF3EF;
+      box-sizing: border-box;
+    }
+
+    /* Overview KPI Stats (GPA | Tasks Done) */
+    .profile-stats {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding-left: 24px;
+      border-left: 1px solid #E1E9E3;
+      flex-shrink: 0;
+    }
+    .profile-stat {
+      text-align: center;
+      min-width: 72px;
+    }
+    .profile-stat-val {
+      font-size: 24px;
+      font-weight: 500 !important;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+    .profile-stat-val.is-brand { color: #176B45; }
+    .profile-stat-val.is-neutral { color: #1E2923; }
+    .profile-stat-label {
+      font-size: 11px;
+      color: #64746A;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 3px;
+      white-space: nowrap;
+    }
+    .profile-stat-div {
+      width: 1px;
+      height: 40px;
+      background: #E1E9E3;
+      flex-shrink: 0;
+    }
+
+    /* Two-column Personal + Guardian cards */
+    .profile-details-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      align-items: start;
+      width: 100%;
+    }
+    .profile-section {
+      padding: 20px 22px;
+    }
+    .profile-section-title {
+      margin: 0 0 12px 0;
+      font-size: 15.5px;
+      font-weight: 500 !important;
+      color: #1E2923;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
     .info-row {
       display: flex;
@@ -70,7 +234,7 @@
       border-bottom: 1px solid #F0F4F1;
       font-size: 13.5px;
     }
-    .info-row:last-child { border-bottom: none; }
+    .info-row:last-child { border-bottom: none; padding-bottom: 2px; }
     .info-label {
       color: #64746A;
       display: flex;
@@ -80,12 +244,13 @@
     }
     .info-val {
       color: #29352E;
-      font-weight: 500;
+      font-weight: 500 !important;
       text-align: right;
       min-width: 0;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
+      word-break: normal;
     }
-    .info-val.is-empty { color: #9AAA9F; font-weight: 400; }
+    .info-val.is-empty { color: #9AAA9F; font-weight: 400 !important; }
 
     /* Detail-page entrance — part of the global NGIS transition system */
     .ngis-detail-enter { animation: ngisDetailIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -108,14 +273,112 @@
       .ngis-detail-enter { animation: none; }
       .sk-line { animation: none; }
     }
-    @media (max-width: 640px) {
-      .info-row { font-size: 13px; }
-      .info-val { text-align: right; }
-    }
-    /* ONE back action on mobile: the shared NGISBackNav pill in the app bar.
-       The breadcrumb trail is desktop context only, never a second Back. */
-    @media (max-width: 1023px) {
+
+    /* Tablet & Mobile (<= 1024px): single Back affordance (NGISBackNav), safe bottom dock spacing */
+    @media (max-width: 1024px) {
       .tp-breadcrumb { display: none !important; }
+      #profileRoot {
+        padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+      }
+    }
+
+    /* Tablet & Small Desktop (<= 860px): stack overview stats cleanly below identity */
+    @media (max-width: 860px) {
+      .profile-overview {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+        padding: 18px;
+      }
+      .profile-stats {
+        border-left: none;
+        border-top: 1px solid #EDF2EE;
+        padding-left: 0;
+        padding-top: 14px;
+        justify-content: space-around;
+        width: 100%;
+      }
+      .profile-stat {
+        flex: 1 1 0%;
+      }
+      .profile-enrollment {
+        width: 100%;
+        justify-self: stretch;
+      }
+    }
+
+    /* Narrow Mobile (<= 540px): let Main Class / Other Classes span full card width beneath avatar + name */
+    @media (max-width: 540px) {
+      .profile-overview-main {
+        align-items: center;
+        column-gap: 12px;
+        row-gap: 12px;
+      }
+      .profile-avatar-wrap {
+        grid-row: 1;
+      }
+      .profile-enrollment {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        margin-top: 2px;
+      }
+    }
+
+    /* Mobile (<= 767px): single-column Personal + Guardian cards */
+    @media (max-width: 767px) {
+      .profile-workspace,
+      .profile-stack {
+        gap: 14px;
+      }
+      .profile-details-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .profile-section {
+        padding: 16px 18px;
+      }
+      .profile-avatar {
+        width: 56px;
+        height: 56px;
+        font-size: 18px;
+      }
+      .profile-name {
+        font-size: 19px;
+      }
+      .profile-meta-line {
+        font-size: 12.5px;
+      }
+    }
+
+    /* Compact Mobile (<= 430px): stacked label-over-value rows prevent awkward email/department wrapping */
+    @media (max-width: 430px) {
+      .profile-overview {
+        padding: 16px;
+      }
+      .profile-overview-main {
+        gap: 12px;
+      }
+      .profile-avatar {
+        width: 52px;
+        height: 52px;
+        font-size: 17px;
+      }
+      .info-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+        padding: 10px 0;
+      }
+      .info-label {
+        font-size: 11.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+      .info-val {
+        text-align: left;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+      }
     }
   </style>
 </head>
@@ -144,7 +407,7 @@
   </header>
 
   <!-- Main Workspace Page Container -->
-  <div class="tp-workspace page flex flex-col gap-5" id="profileRoot">
+  <div class="tp-workspace page profile-workspace" id="profileRoot">
 
     <div class="tp-page-header no-print" role="region" aria-label="Student Profile Header">
       <div class="tp-page-heading">
@@ -191,43 +454,41 @@
     </div>
 
     <!-- ── Profile content ── -->
-    <div id="profileContent" class="hidden flex-col gap-5">
+    <div id="profileContent" class="profile-stack hidden">
 
       <!-- Student overview -->
-      <div class="profile-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div class="flex items-center gap-4 min-w-0">
-          <div class="relative shrink-0" id="studentAvatarWrap">
-            <div id="studentAvatar" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#E8F3ED] text-[#176B45] flex items-center justify-center text-xl font-medium overflow-hidden" aria-hidden="true">—</div>
-            <span class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-[#176B45] border-2 border-white" title="Active enrollment"></span>
+      <div class="profile-card profile-overview">
+        <div class="profile-overview-main">
+          <div class="profile-avatar-wrap" id="studentAvatarWrap">
+            <div id="studentAvatar" class="profile-avatar" aria-hidden="true">—</div>
+            <span class="profile-avatar-dot" title="Active enrollment"></span>
           </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2.5 flex-wrap">
-              <h2 class="text-xl md:text-2xl font-medium text-[#29352E] truncate" id="studentFullName">—</h2>
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#E8F3ED] text-[#176B45]" id="studentCohortBadge">—</span>
-            </div>
-            <p class="text-xs md:text-sm text-[#64746A] mt-1" id="studentMetaLine">—</p>
+          <div class="profile-name-row">
+            <h2 class="profile-name" id="studentFullName">—</h2>
+            <p class="profile-meta-line" id="studentMetaLine">—</p>
           </div>
+          <div class="profile-enrollment" id="studentCohortBadge"></div>
         </div>
 
-        <div class="flex items-center gap-4 border-t md:border-t-0 md:border-l border-[#E1E9E3] pt-4 md:pt-0 md:pl-6">
-          <div class="text-center">
-            <div class="text-2xl font-medium text-[#176B45]" id="statGpa">—</div>
-            <div class="text-xs text-[#64746A] uppercase tracking-wider mt-0.5">GPA</div>
+        <div class="profile-stats">
+          <div class="profile-stat">
+            <div class="profile-stat-val is-brand" id="statGpa">—</div>
+            <div class="profile-stat-label">GPA</div>
           </div>
-          <div class="w-px h-10 bg-[#E1E9E3]"></div>
-          <div class="text-center">
+          <div class="profile-stat-div" aria-hidden="true"></div>
+          <div class="profile-stat">
             <!-- Actual completed count only — no target, no slash, no percentage -->
-            <div class="text-2xl font-medium text-[#29352E]" id="statTasks">—</div>
-            <div class="text-xs text-[#64746A] uppercase tracking-wider mt-0.5">Tasks Done</div>
+            <div class="profile-stat-val is-neutral" id="statTasks">—</div>
+            <div class="profile-stat-label">Tasks Done</div>
           </div>
         </div>
       </div>
 
-      <!-- Personal + Contact (side by side on desktop, stacked on mobile) -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <section class="profile-card p-5" aria-labelledby="personalHeading">
-          <h3 class="text-base font-medium text-[#29352E] mb-3 flex items-center gap-2" id="personalHeading">
-            <span data-ngis-icon="user" class="text-[#176B45]"></span>
+      <!-- Personal + Contact (side by side on desktop/tablet, stacked on mobile) -->
+      <div class="profile-details-grid">
+        <section class="profile-card profile-section" aria-labelledby="personalHeading">
+          <h3 class="profile-section-title" id="personalHeading">
+            <span data-ngis-icon="user" data-icon-size="18" class="text-[#176B45]" aria-hidden="true"></span>
             <span>Personal Information</span>
           </h3>
           <div class="info-row"><span class="info-label">Full Name</span><span class="info-val" id="infoFullName">—</span></div>
@@ -239,9 +500,9 @@
           <div class="info-row"><span class="info-label">Status</span><span class="info-val" id="infoStatus">—</span></div>
         </section>
 
-        <section class="profile-card p-5" aria-labelledby="contactHeading">
-          <h3 class="text-base font-medium text-[#29352E] mb-3 flex items-center gap-2" id="contactHeading">
-            <span data-ngis-icon="home" class="text-[#176B45]"></span>
+        <section class="profile-card profile-section" aria-labelledby="contactHeading">
+          <h3 class="profile-section-title" id="contactHeading">
+            <span data-ngis-icon="home" data-icon-size="18" class="text-[#176B45]" aria-hidden="true"></span>
             <span>Guardian &amp; Contact</span>
           </h3>
           <div class="info-row"><span class="info-label">Guardian</span><span class="info-val" id="infoGuardian">—</span></div>
@@ -255,6 +516,7 @@
   </div>
 </main>
 
+<script src="js/teacher-roster-demo-data.js"></script>
 <script>
   window.PAGE = { role: 'teacher', active: 'roster' };
   window.HERO_CONFIG = {
@@ -335,12 +597,23 @@
       contentEl.classList.add('ngis-detail-enter');
     }
 
+    var ROSTER_DEMO = window.NGIS_TEACHER_ROSTER_DEMO || null;
+    var IS_FRONTEND_DEMO = Boolean(ROSTER_DEMO && ROSTER_DEMO.useBackend === false);
+
     /* Class context (campus/department) + completed tasks = this student's
        submitted/graded work in their class. A failed request shows "—",
        never a misleading 0. */
     function loadClassContext(student, seq) {
       var statTasks = document.getElementById('statTasks');
       statTasks.textContent = '—';
+      if (IS_FRONTEND_DEMO) {
+        setText('infoCampus', student.campus || 'Sensok');
+        setText('infoDepartment', student.department || '—');
+        if (student.tasksDone !== undefined && student.tasksDone !== null) {
+          statTasks.textContent = String(student.tasksDone);
+        }
+        return;
+      }
       var assignedIds = new Set((student.classAssignments || []).map(function (a) { return a.classId; }));
       var contextId = new URLSearchParams(window.location.search).get('classId');
       api('/api/teacher/classes').then(function (res) {
@@ -368,14 +641,19 @@
     }
 
     function renderStudent(student, seq) {
-      var cohort = NGISStudentClasses.label(student);
+      var cohort = typeof NGISStudentClasses.compactLabel === 'function'
+        ? NGISStudentClasses.compactLabel(student)
+        : NGISStudentClasses.label(student);
       document.title = 'NGIS — ' + student.name + ' | Student Profile';
       document.getElementById('pageHeaderTitle').textContent = 'Student Profile';
       document.getElementById('breadcrumbStudentName').textContent = student.name;
       document.getElementById('mobileStudentName').textContent = cohort + ' • ' + student.name;
 
       document.getElementById('studentFullName').textContent = student.name || '—';
-      document.getElementById('studentCohortBadge').innerHTML = NGISStudentClasses.html(student);
+      document.getElementById('studentCohortBadge').innerHTML =
+        (IS_FRONTEND_DEMO && ROSTER_DEMO && typeof ROSTER_DEMO.renderClassHtml === 'function')
+          ? ROSTER_DEMO.renderClassHtml(student, { variant: 'profile' })
+          : NGISStudentClasses.html(student, { variant: 'profile' });
 
       var meta = [];
       if (student.advisor) meta.push('Advisor: ' + student.advisor);
@@ -404,7 +682,9 @@
       setText('infoAdvisor', student.advisor);
       setText('infoStatus', student.status ? (student.status === 'active' ? 'Active' : 'On leave') : '');
       setText('infoGuardian', student.parentName);
+      setText('infoRelationship', student.parentRelationship, 'Not recorded');
       setText('infoGuardianEmail', student.parentEmail);
+      setText('infoPhone', student.parentPhone, 'Not recorded');
 
       if (seq !== requestSeq) return;
       showContent();
@@ -422,6 +702,16 @@
 
       if (!id) {
         showError('No student selected', 'Open a student from the Student Roster to view their profile.');
+        return;
+      }
+
+      if (IS_FRONTEND_DEMO) {
+        var demoStudent = ROSTER_DEMO.findById(id);
+        if (!demoStudent) {
+          showError('Student not found', 'This student record is no longer available. Return to the roster and choose another student.');
+          return;
+        }
+        renderStudent(demoStudent, seq);
         return;
       }
 

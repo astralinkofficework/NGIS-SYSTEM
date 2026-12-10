@@ -293,7 +293,7 @@
       // Section 4: Data Container (Modern Rows for Teachers, Table for Students)
         '  <div class="bg-white rounded-xl border border-slate-200/80 overflow-hidden shadow-xs" data-purpose="roster-table">',
       '    <div class="w-full overflow-x-auto">',
-      '      <table class="w-full text-left text-xs whitespace-nowrap min-w-[960px] classes-table">',
+      '      <table class="w-full text-left text-xs whitespace-nowrap classes-table ngis-mobile-records has-row-check">',
       '        <thead><tr class="border-b border-slate-200/80 bg-slate-50/60 text-slate-500 font-medium tracking-wider text-[11px] uppercase" id="dirHead"></tr></thead>',
       '        <tbody class="divide-y divide-slate-100 font-normal text-slate-700 bg-white" id="dirBody"></tbody>',
       '      </table>',
@@ -310,9 +310,9 @@
     ].join('\n');
 
     if (IS_TEACHER) {
-      $id('dirHead').innerHTML = '<th class="w-10 py-3.5 pl-4 pr-2" scope="col"></th><th class="py-3.5 px-4 font-medium" scope="col">Teacher</th><th class="py-3.5 px-4 font-medium" scope="col">Teacher ID</th><th class="py-3.5 px-4 font-medium" scope="col">Campus</th><th class="py-3.5 px-4 font-medium" scope="col">Department</th><th class="py-3.5 px-4 font-medium" scope="col">Assigned Subjects / Classes</th><th class="py-3.5 px-4 font-medium" scope="col">Status</th><th class="py-3.5 pr-4 pl-4 text-right font-medium" scope="col">Actions</th>';
+      $id('dirHead').innerHTML = '<th class="ngis-col-check" scope="col"><span class="sr-only">Select</span></th><th class="font-medium" scope="col">Teacher</th><th class="font-medium" scope="col">Campus</th><th class="font-medium" scope="col">Department</th><th class="font-medium" scope="col">Assigned Subjects / Classes</th><th class="ngis-col-status font-medium" scope="col">Status</th><th class="ngis-col-actions font-medium" scope="col">Actions</th>';
     } else {
-      $id('dirHead').innerHTML = '<th class="w-10 py-3.5 pl-4 pr-2" scope="col"></th><th class="py-3.5 px-4 font-medium" scope="col">Student</th><th class="py-3.5 px-4 font-medium" scope="col">Grade &amp; Class</th><th class="py-3.5 px-4 font-medium" scope="col">Advisor</th><th class="py-3.5 px-4 font-medium" scope="col">GPA</th><th class="py-3.5 px-4 font-medium" scope="col">Requests</th><th class="py-3.5 px-4 font-medium" scope="col">Status</th><th class="py-3.5 pr-4 pl-4 text-right font-medium" scope="col">Actions</th>';
+      $id('dirHead').innerHTML = '<th class="ngis-col-check" scope="col"><span class="sr-only">Select</span></th><th class="font-medium" scope="col">Student</th><th class="font-medium" scope="col">Main Class</th><th class="font-medium" scope="col">Advisor</th><th class="ngis-col-num font-medium" scope="col">GPA</th><th class="ngis-col-num font-medium" scope="col">Requests</th><th class="ngis-col-status font-medium" scope="col">Status</th><th class="ngis-col-actions font-medium" scope="col">Actions</th>';
     }
 
     wireShell();
@@ -659,11 +659,14 @@
   }
 
   function nameCell(r) {
-    return '<div class="flex items-center gap-2.5">' +
-      '<div class="w-7 h-7 rounded-full bg-[#E8F3ED] text-[#176B45] flex items-center justify-center font-medium text-xs shrink-0">' + esc(initials(r.name)) + '</div>' +
-      '<div class="flex flex-col min-w-0">' +
-      '<span data-act="view" data-id="' + esc(r.id) + '" class="font-medium text-sm text-slate-900  cursor-pointer truncate leading-tight">' + esc(r.name) + '</span>' +
-      '<span class="text-[11px] text-slate-500">' + (IS_TEACHER ? esc(r.id) + ' · ' + esc(r.role || 'Faculty') : '') + '</span>' +
+    var sub = IS_TEACHER
+      ? esc(r.code || r.id || '') + (r.role ? ' · ' + esc(r.role) : '')
+      : esc(r.email || r.campus || '');
+    return '<div class="ngis-id-cell">' +
+      '<div class="ngis-id-avatar" aria-hidden="true">' + esc(initials(r.name)) + '</div>' +
+      '<div class="ngis-id-meta">' +
+      '<span data-act="view" data-id="' + esc(r.id) + '" class="ngis-id-name cursor-pointer" title="' + esc(r.name) + '">' + esc(r.name) + '</span>' +
+      (sub ? '<span class="ngis-id-sub">' + sub + '</span>' : '') +
       '</div></div>';
   }
 
@@ -712,20 +715,19 @@
     '</div>';
 
     return '<tr class="transition-colors group " data-id="' + esc(r.id) + '">' +
-      '<td class="py-3.5 pl-4 pr-2 align-middle"><input class="row-checkbox rounded border-slate-300 text-[#176B45] focus:ring-[#176B45]/20 focus:ring-offset-0 cursor-pointer accent-[#176B45]" type="checkbox" data-id="' + esc(r.id) + '"></td>' +
-      '<td class="py-3.5 px-4 align-middle">' + nameCell(r) + '</td>' +
-      '<td class="py-3.5 px-4 align-middle"><span class="px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-slate-100 text-slate-700 border border-slate-200/80">' + esc(teacherCode) + '</span></td>' +
-      '<td class="py-3.5 px-4 align-middle text-slate-700">' + esc(r.campus || 'Main Campus') + '</td>' +
-      '<td class="py-3.5 px-4 align-middle text-slate-700">' + esc(r.department || 'MoEYS Faculty') + '</td>' +
-      '<td class="py-3.5 px-4 align-middle">' +
+      '<td class="ngis-col-check" data-mobile-role="check" data-label="Select"><input class="row-checkbox rounded border-slate-300 text-[#176B45] focus:ring-[#176B45]/20 focus:ring-offset-0 cursor-pointer accent-[#176B45]" type="checkbox" aria-label="Select ' + esc(r.name) + '" data-id="' + esc(r.id) + '"></td>' +
+      '<td data-mobile-role="primary" data-label="Teacher">' + nameCell(r) + '</td>' +
+      '<td data-label="Campus">' + esc(r.campus || 'Main Campus') + '</td>' +
+      '<td data-label="Department">' + esc(r.department || 'MoEYS Faculty') + '</td>' +
+      '<td data-label="Subjects">' +
         '<div class="flex items-center gap-1.5">' +
           '<span class="w-2 h-2 rounded-full shrink-0" style="background-color: ' + subjectColor + ';"></span>' +
           '<span class="font-medium text-slate-800">' + subjectLabel + '</span>' +
         '</div>' +
-        '<div class="text-[11px] text-slate-500 ml-3.5">' + deptSummary + ' (' + classesAssigned + ' classes)</div>' +
+        '<div class="ngis-id-sub">' + deptSummary + ' (' + classesAssigned + ' classes)</div>' +
       '</td>' +
-      '<td class="py-3.5 px-4 align-middle">' + statusBadge(r.status) + '</td>' +
-      '<td class="py-3.5 pr-4 pl-4 text-right align-middle">' + actions + '</td>' +
+      '<td class="ngis-col-status" data-label="Status">' + statusBadge(r.status) + '</td>' +
+      '<td class="ngis-col-actions" data-mobile-role="actions" data-label="Actions">' + actions + '</td>' +
     '</tr>';
   }
 
@@ -979,7 +981,7 @@
   function renderTable() {
     var body = $id('dirBody');
     if (!body) return;
-    var colSpanCount = IS_TEACHER ? 8 : 9;
+    var colSpanCount = IS_TEACHER ? 7 : 8;
     if (state.loading) {
       body.innerHTML = (function() {
         if (window.NGIS_SKELETON) {
@@ -1032,14 +1034,15 @@
             '<svg class="w-4 h-4" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>' +
           '</button>' +
           '</div>';
-        return '<tr class="transition-colors group " data-id="' + esc(r.id) + '"><td class="py-3.5 pl-4 pr-2 align-middle"><input class="row-checkbox rounded border-slate-300 text-[#176B45] focus:ring-[#176B45]/20 focus:ring-offset-0 cursor-pointer accent-[#176B45]" type="checkbox" data-id="' + esc(r.id) + '"></td>' +
-          '<td class="py-3.5 px-4 align-middle">' + nameCell(r) + '</td>' +
-          '<td class="py-3.5 px-4 align-middle">' + NGISStudentClasses.html(r) + '</td>' +
-          '<td class="py-3.5 px-4 align-middle font-medium text-sm text-slate-800">' + esc(r.advisor || '—') + '</td>' +
-          '<td class="py-3.5 px-4 align-middle font-headline-sm text-sm font-medium text-[#176B45]">' + (r.gpaLive == null ? '—' : num(r.gpaLive)) + '</td>' +
-          '<td class="py-3.5 px-4 align-middle font-medium text-sm text-slate-800">' + (r.openRequests || 0) + '</td>' +
-          '<td class="py-3.5 px-4 align-middle">' + statusBadge(r.status) + '</td>' +
-          '<td class="py-3.5 pr-4 pl-4 text-right align-middle">' + actions2 + '</td></tr>';
+        return '<tr class="transition-colors group " data-id="' + esc(r.id) + '">' +
+          '<td class="ngis-col-check" data-mobile-role="check" data-label="Select"><input class="row-checkbox rounded border-slate-300 text-[#176B45] focus:ring-[#176B45]/20 focus:ring-offset-0 cursor-pointer accent-[#176B45]" type="checkbox" aria-label="Select ' + esc(r.name) + '" data-id="' + esc(r.id) + '"></td>' +
+          '<td data-mobile-role="primary" data-label="Student">' + nameCell(r) + '</td>' +
+          '<td data-label="Main Class">' + NGISStudentClasses.html(r, { variant: 'table' }) + '</td>' +
+          '<td data-label="Advisor">' + esc(r.advisor || '—') + '</td>' +
+          '<td class="ngis-col-num font-medium text-[#176B45]" data-label="GPA">' + (r.gpaLive == null ? '—' : num(r.gpaLive)) + '</td>' +
+          '<td class="ngis-col-num" data-label="Requests">' + (r.openRequests || 0) + '</td>' +
+          '<td class="ngis-col-status" data-label="Status">' + statusBadge(r.status) + '</td>' +
+          '<td class="ngis-col-actions" data-mobile-role="actions" data-label="Actions">' + actions2 + '</td></tr>';
       }).join('');
     }
     renderPager();
@@ -1127,7 +1130,7 @@
                 (p && !err ? (
                   IS_TEACHER
                     ? '<span>' + esc(p.department || '') + '</span><span class="text-slate-300">•</span><span>' + esc(p.subject || '') + '</span><span class="text-slate-300">•</span><span class="font-mono text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded text-[11px]">' + esc(p.id) + '</span>'
-                    : NGISStudentClasses.html(p)
+                    : NGISStudentClasses.html(p, { variant: 'summary' })
                 ) : 'Loading from live records…') +
               '</div>' +
             '</div>' +
@@ -1281,7 +1284,7 @@
               cell('Full Name', esc(p.name)) +
               cell('Gender', esc(genderVal || 'Not recorded')) +
 
-              cell('Class Placement', NGISStudentClasses.html(p, true)) +
+              cell('Class Placement', NGISStudentClasses.html(p, { variant: 'profile', editable: true })) +
               cell('Advisor', '<span class="truncate" title="' + esc(advisorVal) + '">' + dash(advisorVal) + '</span>') +
               '<div><p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Enrolment Status</p>' +
               '<div class="inline-flex items-center gap-1.5 mt-1">' +
@@ -1494,7 +1497,7 @@
           .map(function (ls) {
             var isCurrent = String(ls.id) === String(p.id);
             var lsName = ls.name || ls.studentName || '—';
-            var lsMeta = NGISStudentClasses.html(isCurrent ? p : ls);
+            var lsMeta = NGISStudentClasses.html(isCurrent ? p : ls, { variant: 'summary' });
             return '<div class="p-3.5 flex items-center justify-between  transition-colors">' +
               '<div class="flex items-center gap-3">' +
                 '<div class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-medium text-xs flex items-center justify-center shrink-0">' + esc(initials(lsName)) + '</div>' +
@@ -1713,7 +1716,7 @@
       fields = [
         fieldRow('Full name', 'fxName', rec && rec.name),
         fieldRow('Gender', 'fxGender', (rec && rec.gender) || 'Male', null, ['Male', 'Female']),
-        '<div class="lg:col-span-2">' + NGISStudentClasses.html(rec || {}) + '</div>',
+        '<div class="lg:col-span-2">' + NGISStudentClasses.html(rec || {}, { variant: 'profile' }) + '</div>',
         fieldRow('Advisor (teacher name)', 'fxAdvisor', rec && rec.advisor),
         fieldRow('Guardian name', 'fxParent', rec && rec.parentName),
         fieldRow('Guardian email', 'fxParentEmail', rec && rec.parentEmail, 'email'),

@@ -1,12 +1,453 @@
-.ngis-student-classes { min-width: 0; overflow-wrap: anywhere; text-align: left; }
-.ngis-main-class-label { display: block; font-weight: 500; color: var(--color-text, #29352E); }
-.ngis-other-classes { margin-top: 4px; color: var(--color-text-secondary, #64746A); font-size: 12px; font-weight: 400; }
-.ngis-student-classes summary { cursor: pointer; min-height: 28px; padding: 4px 0; }
-.ngis-student-classes summary:focus-visible { outline: 2px solid #176B45; outline-offset: 2px; }
-.ngis-other-classes ul { padding-left: 16px; margin: 4px 0; }
-.ngis-main-class-editor { margin-top: 8px; color: #176B45; font-size: 13px; }
-.ngis-main-class-editor form { display: grid; gap: 10px; padding: 12px 0; color: var(--color-text, #29352E); }
-.ngis-main-class-editor label { display: grid; gap: 4px; font-weight: 400; }
-.ngis-main-class-editor select, .ngis-main-class-editor textarea { width: 100%; min-height: 44px; font: inherit; padding: 8px; border: 1px solid #E1E9E3; border-radius: 8px; background: white; color: #29352E; }
-.ngis-main-class-editor [role="status"] { color: #C62828; }
-.ngis-main-class-editor button { min-height: 44px; font-weight: 500; }
+/* ==========================================================================
+   NGIS Centralized Main Class & Other Classes Display System
+   Variants: .ngis-sc--table | .ngis-sc--popup | .ngis-sc--profile | .ngis-sc--summary
+   Typography: regular (400) & medium (500) only — strictly NO bold weights.
+   ========================================================================== */
+
+.ngis-student-classes {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  max-width: 100%;
+  text-align: left;
+  overflow-wrap: break-word;
+  word-break: normal;
+  box-sizing: border-box;
+}
+
+/* Primary Main Class hierarchy */
+.ngis-main-class-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ngis-sc-eyebrow {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary, #64746A);
+  margin-bottom: 1px;
+}
+
+.ngis-sc-grade {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--color-text, #1E2923);
+}
+
+.ngis-sc-dept {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--color-text-secondary, #64746A);
+}
+
+.ngis-sc-missing {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: #7D8C83;
+}
+
+/* Reusable Other Classes disclosure (zero default browser triangles) */
+.ngis-other-classes,
+.ngis-main-class-editor {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+  margin-top: 8px;
+}
+
+.ngis-oc-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 4px 8px;
+  margin-left: -8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #176B45;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms ease, color 150ms ease, transform 100ms ease;
+}
+
+.ngis-oc-toggle:hover {
+  background: #F2F7F4;
+  color: #0F5132;
+}
+
+.ngis-oc-toggle:active {
+  transform: scale(0.97);
+}
+
+.ngis-oc-toggle:focus-visible {
+  outline: 2px solid #176B45;
+  outline-offset: 2px;
+}
+
+.ngis-oc-toggle-text {
+  white-space: nowrap;
+}
+
+.ngis-oc-chevron {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: currentColor;
+  transform: rotate(0deg);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ngis-other-classes[data-expanded="true"] > .ngis-oc-toggle .ngis-oc-chevron,
+.ngis-main-class-editor[data-expanded="true"] > .ngis-oc-toggle .ngis-oc-chevron {
+  transform: rotate(180deg);
+}
+
+/* Smooth interruptible grid-row expansion + content fade */
+.ngis-oc-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  width: 100%;
+  min-width: 0;
+  transition: grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ngis-other-classes[data-expanded="true"] > .ngis-oc-collapse,
+.ngis-main-class-editor[data-expanded="true"] > .ngis-oc-collapse {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ngis-oc-collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ngis-other-classes[data-expanded="true"] > .ngis-oc-collapse > .ngis-oc-collapse-inner,
+.ngis-main-class-editor[data-expanded="true"] > .ngis-oc-collapse > .ngis-oc-collapse-inner {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1) 40ms,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Compact Additional Classes list */
+.ngis-oc-list {
+  list-style: none;
+  margin: 6px 0 2px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #F8FAF9;
+  border: 1px solid #E6EDE8;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ngis-oc-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.ngis-oc-item + .ngis-oc-item {
+  padding-top: 8px;
+  border-top: 1px solid #E8EFEA;
+}
+
+.ngis-oc-grade {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--color-text, #1E2923);
+}
+
+.ngis-oc-dept {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--color-text-secondary, #64746A);
+}
+
+/* ==========================================================================
+   Contextual Variants
+   ========================================================================== */
+
+/* 1. Compact Table Cell Variant (Student Roster, Admin/Principal directories) */
+.ngis-sc--table {
+  padding: 2px 0;
+}
+
+.ngis-sc--table .ngis-main-class-label {
+  gap: 2px;
+}
+
+.ngis-sc--table .ngis-other-classes {
+  margin-top: 5px;
+}
+
+.ngis-sc--table .ngis-oc-list {
+  max-width: 280px;
+}
+
+/* 2. Student Preview Popup Variant (Dedicated Classes Section) */
+.ngis-sc--popup {
+  width: 100%;
+}
+
+.ngis-sc--popup .ngis-sc-grade {
+  font-size: 14.5px;
+}
+
+.ngis-sc--popup .ngis-sc-dept {
+  font-size: 13px;
+}
+
+.ngis-sc--popup .ngis-other-classes {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #E6EDE8;
+}
+
+.ngis-sc--popup .ngis-oc-list {
+  background: #FFFFFF;
+  border: 1px solid #E1E9E3;
+  padding: 10px 12px;
+}
+
+/* 3. Student Profile Header Variant (Structured Info — No Oversized Pill Badge) */
+.ngis-sc--profile {
+  width: 100%;
+}
+
+.ngis-sc--profile .ngis-sc-grade {
+  font-size: 14.5px;
+}
+
+.ngis-sc--profile .ngis-sc-dept {
+  font-size: 13px;
+}
+
+.ngis-sc--profile .ngis-other-classes {
+  margin-top: 8px;
+}
+
+.ngis-sc--profile .ngis-oc-list {
+  max-width: 360px;
+  background: #F8FAF9;
+  border: 1px solid #E6EDE8;
+  padding: 10px 12px;
+}
+
+/* 4. Student Profile Centered Identity Card (Student Portal .pf2-grade) */
+.pf2-grade.ngis-student-classes {
+  align-items: center;
+  text-align: center;
+  margin-top: 6px;
+}
+
+.pf2-grade.ngis-student-classes .ngis-main-class-label {
+  align-items: center;
+}
+
+.pf2-grade.ngis-student-classes .ngis-other-classes {
+  align-items: center;
+}
+
+.pf2-grade.ngis-student-classes .ngis-oc-toggle {
+  margin-left: 0;
+}
+
+.pf2-grade.ngis-student-classes .ngis-oc-list {
+  text-align: left;
+}
+
+/* 5. Loading Skeleton State */
+.ngis-sc--loading {
+  gap: 5px;
+  padding: 2px 0;
+}
+
+.ngis-sc-skel {
+  display: block;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #EEF3EF 25%, #F7FAF8 37%, #EEF3EF 63%);
+  background-size: 400% 100%;
+  animation: ngisScShimmer 1.2s ease-in-out infinite;
+}
+
+.ngis-sc-skel--grade {
+  width: 84px;
+  height: 14px;
+}
+
+.ngis-sc-skel--dept {
+  width: 152px;
+  height: 11px;
+}
+
+@keyframes ngisScShimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+/* 6. Inline Main Class Editor (Admin / Principal authorized editing) */
+.ngis-main-class-editor {
+  margin-top: 8px;
+}
+
+.ngis-main-class-editor form {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  margin-top: 6px;
+  border-radius: 8px;
+  border: 1px solid #E1E9E3;
+  background: #F8FAF9;
+  color: var(--color-text, #29352E);
+  font-size: 13px;
+}
+
+.ngis-mce-hint {
+  margin: 0;
+  font-size: 12px;
+  color: #64746A;
+}
+
+.ngis-mce-empty {
+  margin: 0;
+  font-size: 12.5px;
+  color: #967000;
+}
+
+.ngis-main-class-editor label {
+  display: grid;
+  gap: 4px;
+  font-weight: 400;
+  color: #4E5D54;
+}
+
+.ngis-main-class-editor select,
+.ngis-main-class-editor textarea {
+  width: 100%;
+  min-height: 44px;
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid #E1E9E3;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #29352E;
+  box-sizing: border-box;
+}
+
+.ngis-main-class-editor [role="status"] {
+  margin: 0;
+  font-size: 12.5px;
+  color: #C62828;
+}
+
+.ngis-main-class-editor button[type="submit"] {
+  min-height: 44px;
+  font-weight: 500;
+  border-radius: 8px;
+}
+
+/* ==========================================================================
+   Responsive Mobile Adjustments
+   ========================================================================== */
+@media (max-width: 767px) {
+  .ngis-oc-toggle {
+    min-height: 40px;
+    padding: 8px 10px;
+    margin-left: -10px;
+    font-size: 13px;
+  }
+
+  .ngis-sc--table .ngis-oc-list,
+  .ngis-sc--profile .ngis-oc-list {
+    max-width: 100%;
+  }
+}
+
+/* ==========================================================================
+   Reduced Motion & Dark Theme Support
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .ngis-oc-toggle,
+  .ngis-oc-chevron,
+  .ngis-oc-collapse,
+  .ngis-oc-collapse-inner,
+  .ngis-sc-skel {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+html[data-theme="dark"] .ngis-sc-grade,
+html[data-theme="dark"] .ngis-oc-grade {
+  color: #ECF2EE;
+}
+
+html[data-theme="dark"] .ngis-sc-eyebrow,
+html[data-theme="dark"] .ngis-sc-dept,
+html[data-theme="dark"] .ngis-oc-dept,
+html[data-theme="dark"] .ngis-sc-missing {
+  color: #9FB0A6;
+}
+
+html[data-theme="dark"] .ngis-oc-toggle {
+  color: #4ADE80;
+}
+
+html[data-theme="dark"] .ngis-oc-toggle:hover {
+  background: rgba(74, 222, 128, 0.1);
+  color: #86EFAC;
+}
+
+html[data-theme="dark"] .ngis-oc-list,
+html[data-theme="dark"] .ngis-sc--popup .ngis-oc-list,
+html[data-theme="dark"] .ngis-main-class-editor form {
+  background: #151F1A;
+  border-color: #26362E;
+}
+
+html[data-theme="dark"] .ngis-oc-item + .ngis-oc-item,
+html[data-theme="dark"] .ngis-sc--popup .ngis-other-classes {
+  border-top-color: #26362E;
+}

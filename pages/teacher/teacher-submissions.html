@@ -390,19 +390,17 @@ try {
 
           <!-- Unified Teacher Table Container -->
           <div class="tp-table-scroll">
-            <table class="tp-table text-xs w-full" id="submissionsTable">
+            <table class="tp-table ngis-mobile-records has-row-check text-xs w-full" id="submissionsTable">
               <thead>
                 <tr>
-                  <th class="w-8 px-2.5 py-3 text-center font-medium" aria-label="Single student selection">
+                  <th class="ngis-col-check text-center font-medium" aria-label="Single student selection">
                     <span class="sr-only">Single student selection</span>
                   </th>
-                  <th class="w-9 px-2 py-3 text-center font-medium col-hide-mobile">#</th>
-                  <th class="px-3 py-3 font-medium">Student</th>
-                  <th class="px-2.5 py-3 font-medium">Class</th>
-                  <th class="px-3 py-3 font-medium col-hide-mobile">Submitted</th>
-                  <th class="px-2.5 py-3 text-center font-medium">Status</th>
-                  <th class="px-2.5 py-3 text-center font-medium col-hide-mobile">Grade</th>
-                  <th class="px-2.5 py-3 text-center font-medium">Action</th>
+                  <th class="font-medium">Student</th>
+                  <th class="ngis-col-date font-medium">Submitted</th>
+                  <th class="ngis-col-status font-medium">Status</th>
+                  <th class="ngis-col-num font-medium">Grade</th>
+                  <th class="ngis-col-actions font-medium">Action</th>
                 </tr>
               </thead>
               <tbody id="submissionsTableBody" class="text-slate-700">
@@ -1396,14 +1394,13 @@ window.HERO_CONFIG = {
     if (pageRows.length === 0) {
       tbody.innerHTML = `
         <tr>
-          <td colspan="8" class="py-8 text-center text-slate-400 font-sans">
-            No matching submissions found for current filters.
+          <td colspan="6" class="py-8 text-center text-slate-400 font-sans">
+            No matching records.
           </td>
         </tr>
       `;
     } else {
-      tbody.innerHTML = pageRows.map((s, idx) => {
-        const globalIdx = String(startIdx + idx + 1).padStart(2, '0');
+      tbody.innerHTML = pageRows.map((s) => {
         const isSelected = s.id === selectedStudentId;
         const rowBg = isSelected ? 'selected-row border-l-4 border-[#0F5132]' : '';
         const isChecked = isSelected;
@@ -1412,77 +1409,60 @@ window.HERO_CONFIG = {
         // Grade presentation
         let gradeHTML = '';
         if (s.grade !== null && s.grade !== undefined) {
-          gradeHTML = `${s.grade} <span class="text-[10px] text-slate-400 font-normal">/ 100</span>`;
+          gradeHTML = `${s.grade} <span class="text-[11px] text-slate-400 font-normal">/ 100</span>`;
         } else {
-          gradeHTML = `<span class="text-xs font-medium text-slate-400 italic">Pending</span>`;
+          gradeHTML = `<span class="text-xs font-normal text-slate-400">—</span>`;
         }
 
-        // Action button (standardized SVG action icon buttons)
+        // Contextual action button (18px thin SVG icon)
         let actionBtn = '';
         if (s.status === 'Missing') {
           actionBtn = `
-            <div class="action-group justify-center">
-              <button type="button" onclick="window.sendMissingAlert('${s.id}')" class="action-icon-btn" data-ngis-icon="bell" aria-label="Send Missing Work Alert to ${s.name}"></button>
+            <div class="action-group">
+              <button type="button" onclick="window.sendMissingAlert('${s.id}')" class="action-icon-btn" data-ngis-icon="bell" title="Send Missing Work Alert" aria-label="Send Missing Work Alert to ${s.name}"></button>
             </div>`;
         } else if (s.status === 'Graded') {
           actionBtn = `
-            <div class="action-group justify-center">
-              <button type="button" onclick="window.openSubmissionPreview('${s.id}')" class="action-icon-btn" data-ngis-icon="view" aria-label="Preview Submission for ${s.name}"></button>
+            <div class="action-group">
+              <button type="button" onclick="window.openSubmissionPreview('${s.id}')" class="action-icon-btn" data-ngis-icon="view" title="View Submission" aria-label="View Submission for ${s.name}"></button>
             </div>`;
         } else {
           actionBtn = `
-            <div class="action-group justify-center">
-              <button type="button" onclick="window.reviewSubmission('${s.id}')" class="action-icon-btn primary" data-ngis-icon="checkCircle" aria-label="Review Submission for ${s.name}"></button>
+            <div class="action-group">
+              <button type="button" onclick="window.reviewSubmission('${s.id}')" class="action-icon-btn primary" data-ngis-icon="checkCircle" title="Review Submission" aria-label="Review Submission for ${s.name}"></button>
             </div>`;
         }
 
         return `
           <tr class="${rowBg} transition-colors cursor-pointer group" data-student-id="${s.id}" onclick="window.onRowClick(event, '${s.id}')">
-            <!-- Checkbox -->
-            <td class="px-3 py-3 border-r border-slate-200 text-center" onclick="event.stopPropagation()">
-              <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="window.toggleRowSelect('${s.id}', this.checked)" class="rounded border-slate-300 text-[#29352E] focus:ring-[#176B45] cursor-pointer">
+            <td class="ngis-col-check" data-mobile-role="check" data-label="Select" onclick="event.stopPropagation()">
+              <input type="checkbox" ${isChecked ? 'checked' : ''} aria-label="Select ${s.name}" onchange="window.toggleRowSelect('${s.id}', this.checked)" class="rounded border-slate-300 text-[#29352E] focus:ring-[#176B45] cursor-pointer">
             </td>
 
-            <!-- # Index -->
-            <td class="px-2.5 py-3 border-r border-slate-200 text-center font-mono text-[11px] text-slate-500 col-hide-mobile">
-              ${globalIdx}
-            </td>
-
-            <!-- Student & ID -->
-            <td class="px-4 py-3 border-r border-slate-200">
-              <div class="flex items-center gap-2.5">
-                <div class="w-7 h-7 rounded ${s.avatarBg} flex items-center justify-center font-medium text-[10px] flex-shrink-0">
-                  ${s.initials}
-                </div>
-                <div class="min-w-0">
-                  <div class="font-medium text-slate-900 leading-tight truncate">${s.name}</div>
+            <td data-mobile-role="primary" data-label="Student">
+              <div class="ngis-id-cell">
+                <div class="ngis-id-avatar" aria-hidden="true">${s.initials}</div>
+                <div class="ngis-id-meta">
+                  <span class="ngis-id-name" title="${s.name}">${s.name}</span>
+                  <span class="ngis-id-sub">${s.class}</span>
                 </div>
               </div>
             </td>
 
-            <!-- Class -->
-            <td class="px-3 py-3 border-r border-slate-200 font-medium text-slate-600 whitespace-nowrap">
-              ${s.class}
+            <td class="ngis-col-date" data-label="Submitted">
+              <div class="text-slate-800 font-normal whitespace-nowrap">${s.submittedDate}</div>
+              <div class="ngis-id-sub whitespace-nowrap" style="${s.status === 'Late' ? 'color:#967000' : s.status === 'Missing' ? 'color:#C62828' : ''}">${s.submittedTime}</div>
             </td>
 
-            <!-- Submitted Date -->
-            <td class="px-4 py-3 border-r border-slate-200 col-hide-mobile">
-              <div class="text-slate-800 font-medium whitespace-nowrap">${s.submittedDate}</div>
-              <div class="text-[10px] whitespace-nowrap" style="${s.status === 'Late' ? 'color:var(--state-warning-text,#B45309);font-weight:500' : s.status === 'Missing' ? 'color:var(--state-overdue-text,#B02A37);font-weight:500' : ''}">${s.submittedTime}</div>
-            </td>
-
-            <!-- Status -->
-            <td class="px-3 py-3 border-r border-slate-200 text-center">
+            <td class="ngis-col-status" data-label="Status">
               ${statusBadge}
             </td>
 
-            <!-- Grade -->
-            <td class="px-3 py-3 border-r border-slate-200 text-center font-medium text-slate-900 col-hide-mobile" id="tableGrade-${s.id}">
+            <td class="ngis-col-num font-medium text-slate-900" data-label="Grade" id="tableGrade-${s.id}">
               ${gradeHTML}
             </td>
 
-            <!-- Action -->
-            <td class="px-3 py-3 text-center table-actions" onclick="event.stopPropagation()">
+            <td class="ngis-col-actions table-actions" data-mobile-role="actions" data-label="Action" onclick="event.stopPropagation()">
               ${actionBtn}
             </td>
           </tr>

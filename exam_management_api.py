@@ -2699,6 +2699,21 @@ def undo_exam_update(exam_id):
             EXAM_UNDO_LEDGER.pop(exam_id, None)
             return jsonify({'success': False, 'error': 'Cannot undo because another change was already recorded.'}), 409
         prev = entry.get('previous') or {}
+        # Revalidate the original slot before restoring so Undo never creates a double-booking.
+        undo_conflict = _simple_conflict(
+            conn,
+            exam_id,
+            prev.get('exam_date'),
+            prev.get('start_time'),
+            prev.get('end_time'),
+            _json_list(prev.get('class_ids')),
+            prev.get('subject_id'),
+            _canonical_exam_type(prev.get('exam_type')),
+            room_name=prev.get('room_name') or '',
+            teacher_id=prev.get('teacher_id') or '',
+        )
+        if undo_conflict:
+            return jsonify({'success': False, 'error': 'Cannot restore original date: ' + undo_conflict, 'code': 'CONFLICT'}), 409
         now_ts = _now()
         conn.execute("""
             UPDATE exams SET

@@ -50,7 +50,7 @@
       fallbackUrl: 'admin-student-profiles.html',
       fallbackLabel: 'Open Student Profiles',
       searchPlaceholder: 'Search student name or username...',
-      columns: ['Student', 'Username', 'Campus', 'Main Class', 'Account Status', 'Last Login', 'Actions']
+      columns: ['Student', 'Campus', 'Main Class', 'Account Status', 'Last Login', 'Actions']
     },
     teachers: {
       module: 'teachers',
@@ -70,7 +70,7 @@
       fallbackUrl: 'admin-teacher-profiles.html',
       fallbackLabel: 'Open Teacher Profiles',
       searchPlaceholder: 'Search teacher name, ID, or department...',
-      columns: ['Teacher', 'Username', 'Campus', 'Department', 'Account Status', 'Last Login', 'Actions']
+      columns: ['Teacher', 'Campus', 'Department', 'Account Status', 'Last Login', 'Actions']
     },
     staff: {
       module: 'staff',
@@ -90,7 +90,7 @@
       fallbackUrl: '',
       fallbackLabel: '',
       searchPlaceholder: 'Search staff name, ID, or position...',
-      columns: ['Staff Member', 'Username', 'Department', 'Position', 'Account Status', 'Actions']
+      columns: ['Staff Member', 'Department', 'Position', 'Account Status', 'Actions']
     },
     principals: {
       module: 'principals',
@@ -110,7 +110,7 @@
       fallbackUrl: '',
       fallbackLabel: '',
       searchPlaceholder: 'Search principal name, ID, or campus...',
-      columns: ['Principal', 'Username', 'Assigned Campus', 'Account Status', 'Last Login', 'Actions']
+      columns: ['Principal', 'Assigned Campus', 'Account Status', 'Last Login', 'Actions']
     },
     admins: {
       module: 'admins',
@@ -130,7 +130,7 @@
       fallbackUrl: '',
       fallbackLabel: '',
       searchPlaceholder: 'Search administrator name, username, or scope...',
-      columns: ['Administrator', 'Username', 'Campus', 'Access Scope', 'Account Status', 'Actions']
+      columns: ['Administrator', 'Campus', 'Access Scope', 'Account Status', 'Actions']
     }
   };
 
@@ -737,21 +737,19 @@
 
     function rowCellsHtml(r) {
       var a = r.account;
-      var uname = a && a.username
-        ? '<span class="smx-username">' + esc(a.username) + '</span>'
-        : '<span class="smx-cell-muted">Not provisioned</span>';
+      var unameText = a && a.username ? a.username : 'Not provisioned';
       var personCol = cfg.columns[0];
       var personCell =
-        '<td class="smx-cell-person" data-label="' + esc(personCol) + '">' +
+        '<td class="smx-cell-person" data-mobile-role="primary" data-label="' + esc(personCol) + '">' +
           '<div class="smx-person">' +
             avatarHtml(r.name, r.photo, { interactive: true }) +
-            '<div><div class="smx-person-name">' + esc(r.name) + '</div>' +
-            '<div class="smx-person-id smx-mono">' + esc((r.display_role || '').toLowerCase() === 'student' || /STD-\d|^SID-/.test(String(r.person_id || '')) ? (r.assignment || r.campus || 'Student') : r.person_id) + '</div></div>' +
+            '<div class="min-w-0"><div class="smx-person-name">' + esc(r.name) + '</div>' +
+            '<div class="smx-person-id' + (a && a.username ? ' smx-username' : ' smx-cell-muted') + '">' + esc(unameText) + '</div></div>' +
           '</div>' +
         '</td>';
 
       var checkCell = cfg.hasBulk
-        ? '<td class="center" data-label="Select"><input type="checkbox" class="smx-checkbox" data-row-check' +
+        ? '<td class="center ngis-col-check" data-mobile-role="check" data-label="Select"><input type="checkbox" class="smx-checkbox" data-row-check' +
           (state.selected[r.person_id] ? ' checked' : '') + ' aria-label="Select ' + esc(r.name) + '"></td>'
         : '';
 
@@ -759,40 +757,35 @@
       var rowStatus = a ? a.status : 'none';
       if (cfg.type === 'student') {
         middle =
-          '<td data-label="Username">' + uname + '</td>' +
           '<td data-label="Campus"><span class="smx-cell-plain">' + esc(r.campus || '—') + '</span></td>' +
-          '<td data-label="Main Class"><span class="smx-cell-plain">' + NGISStudentClasses.html(r) + '</span></td>' +
-          '<td data-label="Account Status">' + statusIndicatorHtml(rowStatus) + '</td>' +
-          '<td data-label="Last Login"><span class="smx-cell-muted smx-nowrap">' + esc(formatDateTime(a && a.last_login)) + '</span></td>';
+          '<td data-label="Main Class">' + NGISStudentClasses.html(r, { variant: 'table' }) + '</td>' +
+          '<td class="ngis-col-status" data-label="Account Status">' + statusIndicatorHtml(rowStatus) + '</td>' +
+          '<td class="ngis-col-date" data-label="Last Login"><span class="smx-cell-muted smx-nowrap">' + esc(formatDateTime(a && a.last_login)) + '</span></td>';
       } else if (cfg.type === 'teacher') {
         middle =
-          '<td data-label="Username">' + uname + '</td>' +
           '<td data-label="Campus"><span class="smx-cell-plain">' + esc(r.campus || '—') + '</span></td>' +
           '<td data-label="Department"><span class="smx-cell-plain">' + esc(r.department || '—') + '</span></td>' +
-          '<td data-label="Account Status">' + statusIndicatorHtml(rowStatus) + '</td>' +
-          '<td data-label="Last Login"><span class="smx-cell-muted smx-nowrap">' + esc(formatDateTime(a && a.last_login)) + '</span></td>';
+          '<td class="ngis-col-status" data-label="Account Status">' + statusIndicatorHtml(rowStatus) + '</td>' +
+          '<td class="ngis-col-date" data-label="Last Login"><span class="smx-cell-muted smx-nowrap">' + esc(formatDateTime(a && a.last_login)) + '</span></td>';
       } else if (cfg.type === 'staff') {
         middle =
-          '<td data-label="Username">' + uname + '</td>' +
           '<td data-label="Department"><span class="smx-cell-plain">' + esc(r.department || '—') + '</span></td>' +
           '<td data-label="Position"><span class="smx-cell-plain">' + esc(r.assignment || r.display_role || '—') + '</span></td>' +
-          '<td data-label="Account Status">' + statusIndicatorHtml(rowStatus) + '</td>';
+          '<td class="ngis-col-status" data-label="Account Status">' + statusIndicatorHtml(rowStatus) + '</td>';
       } else if (cfg.type === 'principal') {
         middle =
-          '<td data-label="Username">' + uname + '</td>' +
           '<td data-label="Assigned Campus"><span class="smx-cell-plain">' + esc(r.campus || '—') + '</span></td>' +
-          '<td data-label="Account Status">' + statusIndicatorHtml(rowStatus) + '</td>' +
-          '<td data-label="Last Login"><span class="smx-cell-muted smx-nowrap">' + esc(formatDateTime(a && a.last_login)) + '</span></td>';
+          '<td class="ngis-col-status" data-label="Account Status">' + statusIndicatorHtml(rowStatus) + '</td>' +
+          '<td class="ngis-col-date" data-label="Last Login"><span class="smx-cell-muted smx-nowrap">' + esc(formatDateTime(a && a.last_login)) + '</span></td>';
       } else {
         var scopeText = (a && a.access_scope) || (a && a.role === 'SUPER_ADMIN' ? 'Full System Access' : 'Standard Admin Scope');
         middle =
-          '<td data-label="Username">' + uname + '</td>' +
           '<td data-label="Campus"><span class="smx-cell-plain">' + esc(r.campus || 'All campuses') + '</span></td>' +
           '<td data-label="Access Scope"><span class="smx-cell-plain">' + esc(scopeText) + '</span></td>' +
-          '<td data-label="Account Status">' + statusIndicatorHtml(rowStatus) + '</td>';
+          '<td class="ngis-col-status" data-label="Account Status">' + statusIndicatorHtml(rowStatus) + '</td>';
       }
 
-      return checkCell + personCell + middle + '<td class="right" data-label="Actions">' + rowActionsHtml(r) + '</td>';
+      return checkCell + personCell + middle + '<td class="right ngis-col-actions" data-mobile-role="actions" data-label="Actions">' + rowActionsHtml(r) + '</td>';
     }
 
     function tableHtml() {
@@ -1275,7 +1268,7 @@
               '<div class="smx-info"><span class="smx-info-label">Account Type</span><span>' + esc(ROLES_BY_TYPE[cfg.type]) + '</span></div>' +
               '<div class="smx-info"><span class="smx-info-label">Username</span><span class="smx-mono">' + esc((a && a.username) || 'Not provisioned') + '</span></div>' +
               '<div class="smx-info"><span class="smx-info-label">Campus</span><span>' + esc((a && a.campus) || p.campus || '—') + '</span></div>' +
-              '<div class="smx-info"><span class="smx-info-label">' + esc(assignLabel) + '</span><span>' + (cfg.type === 'student' ? NGISStudentClasses.html(p, true) : esc(scopeOrAssign)) + '</span></div>' +
+              '<div class="smx-info"><span class="smx-info-label">' + esc(assignLabel) + '</span><div class="w-full">' + (cfg.type === 'student' ? NGISStudentClasses.html(p, { variant: 'profile', editable: true }) : esc(scopeOrAssign)) + '</div></div>' +
               '<div class="smx-info"><span class="smx-info-label">Email</span><span>' + esc((a && a.email) || 'Not set') + '</span></div>' +
               '<div class="smx-info"><span class="smx-info-label">Last Login</span><span>' + esc(formatDateTime(a && a.last_login)) + '</span></div>' +
             '</div>' +

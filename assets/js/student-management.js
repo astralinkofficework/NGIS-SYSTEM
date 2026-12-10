@@ -1123,7 +1123,7 @@
       filteredStudents.forEach(function (s) {
         html += '<tr class=" transition-colors">' +
           '<td class="px-4 py-3 font-medium text-slate-800">' + s.name + '</td>' +
-          '<td class="px-4 py-3">' + NGISStudentClasses.html(s) + '</td>' +
+          '<td class="px-4 py-3">' + NGISStudentClasses.html(s, { variant: 'table' }) + '</td>' +
           '<td class="px-4 py-3 text-slate-500">' + (s.advisor || '—') + '</td>' +
           '<td class="px-4 py-3 font-medium text-slate-800">' + s.gpa + '</td>' +
           '<td class="px-4 py-3 text-right">' +

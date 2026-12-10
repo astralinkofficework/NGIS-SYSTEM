@@ -591,21 +591,17 @@ try {
         </div>
       </div>
       <div class="tp-table-scroll">
-        <table class="tp-table table-hairline min-w-[680px]" id="reports-table">
+        <table class="tp-table ngis-mobile-records has-row-check table-hairline w-full" id="reports-table">
           <thead>
             <tr>
-              <th class="w-10 px-4 py-3 text-center font-medium" scope="col" aria-label="Select student">
+              <th class="ngis-col-check font-medium text-center" scope="col" aria-label="Select student">
                 <span class="sr-only">Select</span>
               </th>
-              <th class="w-12 px-3 py-3 text-center font-medium" scope="col">#</th>
-              <th class="px-4 py-3 text-center font-medium" scope="col" aria-label="Student photo">
-                <span class="sr-only">Student photo</span>
-              </th>
-              <th class="px-5 py-3 font-medium" scope="col">Student Full Name</th>
-              <th class="px-4 py-3 font-medium" scope="col">Class &amp; Stream</th>
-              <th class="px-4 py-3 font-medium" scope="col">Term</th>
-              <th class="px-4 py-3 font-medium" scope="col">Report Status</th>
-              <th class="px-4 py-3 text-right font-medium" scope="col">Actions</th>
+              <th class="font-medium" scope="col">Student</th>
+              <th class="font-medium" scope="col">Class</th>
+              <th class="font-medium" scope="col">Term</th>
+              <th class="ngis-col-status font-medium" scope="col">Status</th>
+              <th class="ngis-col-actions font-medium" scope="col">Actions</th>
             </tr>
           </thead>
           <tbody id="reportsTableBody" class="text-xs">
@@ -1698,16 +1694,15 @@ window.HERO_CONFIG = {
     }
 
     if (totalCount === 0) {
-      tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-slate-400 font-sans">' +
+      tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400 font-sans">' +
         (searchQuery
-          ? 'No matching academic reports found for "' + searchQuery + '".'
-          : 'No reports in this view. Switch tabs or upload a transcript to get started.') +
+          ? 'No matching records.'
+          : 'No records found.') +
         '</td></tr>';
     } else {
-      tbody.innerHTML = pageRows.map((r, idx) => {
+      tbody.innerHTML = pageRows.map((r) => {
         const isSelected = r.id === selectedReportStudentId;
         const selectedIndicator = isSelected ? 'selected-row border-l-4 border-[#0F5132]' : '';
-        const globalIdx = String(idx + 1).padStart(2, '0');
         const tr = serverTranscripts.find(t => t.studentId === r.id);
         const note = getDecisionNote(r.id);
 
@@ -1721,9 +1716,8 @@ window.HERO_CONFIG = {
             : '') +
           '</div>';
 
-        // Standardized row actions (18px thin outlined SVG icons + tooltips):
-        // Eye = preview (NEVER opens the upload panel), Upload / Replace =
-        // transcript workspace, Download + Print only when a report exists.
+        // Contextual row actions (18px thin outlined SVG icons + tooltips):
+        // swapHorizontal for Replace, upload for first Upload, view/download/print when available.
         const stage = stageOf(r);
         const btn = (icon, label, fn) =>
           '<button type="button" class="action-icon-btn" title="' + label + '" aria-label="' + label + ' — ' + r.name + '" onclick="event.stopPropagation(); ' + fn + '">' +
@@ -1731,9 +1725,9 @@ window.HERO_CONFIG = {
         const actionParts = [];
         if (tr) actionParts.push(btn('view', 'Preview report', 'window.previewReport(\'' + r.id + '\')'));
         if (stage === 'upload') {
-          actionParts.push(btn('upload', tr ? 'Replace transcript' : 'Upload transcript', 'window.selectReportStudent(\'' + r.id + '\')'));
+          actionParts.push(btn(tr ? 'swapHorizontal' : 'upload', tr ? 'Replace report' : 'Upload report', 'window.selectReportStudent(\'' + r.id + '\')'));
         } else if (tr) {
-          actionParts.push(btn('upload', 'Replace transcript', 'window.selectReportStudent(\'' + r.id + '\')'));
+          actionParts.push(btn('swapHorizontal', 'Replace report', 'window.selectReportStudent(\'' + r.id + '\')'));
         }
         if (tr) {
           actionParts.push(btn('download', 'Download report', 'window.downloadServerTranscript(\'' + tr.id + '\', \'' + (tr.fileName || 'report.pdf').replace(/'/g, '') + '\')'));
@@ -1742,16 +1736,16 @@ window.HERO_CONFIG = {
         const actionCol = '<div class="action-group">' + actionParts.join('') + '</div>';
 
         return '<tr onclick="window.selectReportStudent(\'' + r.id + '\')" class="transition-colors cursor-pointer ' + selectedIndicator + '" data-student-id="' + r.id + '">' +
-          '<td class="px-4 py-3.5 text-center">' +
+          '<td class="ngis-col-check" data-mobile-role="check" data-label="Select">' +
           '<input type="checkbox" ' + (r.selected ? 'checked' : '') + ' onclick="event.stopPropagation()" onchange="window.toggleRowCheck(\'' + r.id + '\', this.checked)" class="rounded border-slate-300 text-brand-700 focus:ring-brand-700 cursor-pointer" aria-label="Select ' + r.name + '">' +
           '</td>' +
-          '<td class="px-3 py-3.5 text-center text-slate-400 font-mono">' + globalIdx + '</td>' +
-          '<td class="px-4 py-3.5 text-center">' + windowAvatar(r) + '</td>' +
-          '<td class="px-5 py-3.5 font-medium text-slate-900">' + r.name + '</td>' +
-          '<td class="px-4 py-3.5 text-slate-600 text-xs font-medium">' + r.class + '</td>' +
-          '<td class="px-4 py-3.5 text-slate-600 whitespace-nowrap">' + r.term + '</td>' +
-          '<td class="px-4 py-3.5">' + statusCol + '</td>' +
-          '<td class="px-4 py-3.5 text-right whitespace-nowrap table-actions">' + actionCol + '</td>' +
+          '<td data-mobile-role="primary" data-label="Student">' +
+          '<div class="ngis-id-cell">' + windowAvatar(r) + '<div class="ngis-id-meta"><span class="ngis-id-name" title="' + r.name + '">' + r.name + '</span>' + (tr && tr.fileName ? '<span class="ngis-id-sub" title="' + tr.fileName + '">' + tr.fileName + '</span>' : '') + '</div></div>' +
+          '</td>' +
+          '<td data-label="Class">' + r.class + '</td>' +
+          '<td class="ngis-col-date" data-label="Term">' + r.term + '</td>' +
+          '<td class="ngis-col-status" data-label="Status">' + statusCol + '</td>' +
+          '<td class="ngis-col-actions table-actions" data-mobile-role="actions" data-label="Actions">' + actionCol + '</td>' +
           '</tr>';
       }).join('');
       if (window.NGIS) window.NGIS.hydrate(tbody);

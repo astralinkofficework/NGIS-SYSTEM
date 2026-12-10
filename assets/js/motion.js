@@ -828,7 +828,96 @@
     expandHeight: expandHeight,
     showTooltip: showTooltip,
     hideTooltip: hideTooltip,
-    success: showSuccessFeedback
+    success: showSuccessFeedback,
+    animateCounter: function (el, targetVal, opts) {
+      if (!el) return;
+      opts = opts || {};
+      var target = Number(targetVal);
+      if (!isFinite(target)) return;
+      var decimals = typeof opts.decimals === "number" ? opts.decimals : 0;
+      var suffix = opts.suffix || "";
+      var prefix = opts.prefix || "";
+      el.style.fontVariantNumeric = "tabular-nums";
+      if (el._ngisCounterRaf) {
+        cancelAnimationFrame(el._ngisCounterRaf);
+        el._ngisCounterRaf = 0;
+      }
+      if (prefersReducedMotion()) {
+        el.textContent = prefix + (decimals ? target.toFixed(decimals) : String(Math.round(target))) + suffix;
+        return;
+      }
+      var curRaw = parseFloat(String(el.textContent || "").replace(/[^0-9.-]/g, ""));
+      var start = isFinite(curRaw) ? curRaw : 0;
+      if (start === target) {
+        el.textContent = prefix + (decimals ? target.toFixed(decimals) : String(Math.round(target))) + suffix;
+        return;
+      }
+      var dur = Math.max(150, Math.min(800, Number(opts.duration) || 450));
+      var t0 = performance.now();
+      function tick(now) {
+        var p = Math.min(1, (now - t0) / dur);
+        var eased = 1 - Math.pow(1 - p, 3);
+        var val = start + (target - start) * eased;
+        el.textContent = prefix + (decimals ? val.toFixed(decimals) : String(Math.round(val))) + suffix;
+        if (p < 1) {
+          el._ngisCounterRaf = requestAnimationFrame(tick);
+        } else {
+          el._ngisCounterRaf = 0;
+          el.textContent = prefix + (decimals ? target.toFixed(decimals) : String(Math.round(target))) + suffix;
+        }
+      }
+      el._ngisCounterRaf = requestAnimationFrame(tick);
+    },
+    flipSort: function (container, mutateFn, opts) {
+      if (!container || typeof mutateFn !== "function") return;
+      opts = opts || {};
+      var itemSel = opts.itemSelector || ":scope > *";
+      var items = Array.prototype.slice.call(container.querySelectorAll(itemSel));
+      if (prefersReducedMotion() || !items.length || items.length > 60 || !items[0].animate) {
+        mutateFn();
+        return;
+      }
+      var firstRects = new Map();
+      items.forEach(function (el) {
+        if (el._ngisFlipAnim) { try { el._ngisFlipAnim.cancel(); } catch (_) {} }
+        firstRects.set(el, el.getBoundingClientRect());
+      });
+      mutateFn();
+      var dur = Number(opts.duration) || 260;
+      var afterItems = Array.prototype.slice.call(container.querySelectorAll(itemSel));
+      afterItems.forEach(function (el) {
+        var first = firstRects.get(el);
+        if (!first) return;
+        var last = el.getBoundingClientRect();
+        var dx = first.left - last.left;
+        var dy = first.top - last.top;
+        if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
+        el._ngisFlipAnim = el.animate(
+          [{ transform: "translate3d(" + dx + "px," + dy + "px,0)" }, { transform: "translate3d(0,0,0)" }],
+          { duration: dur, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+        );
+      });
+    },
+    morphIcon: function (el, nextIconName) {
+      if (!el || !nextIconName) return;
+      if (prefersReducedMotion() || !el.animate) {
+        el.setAttribute("data-ngis-icon", nextIconName);
+        if (window.NGIS && window.NGIS.hydrateIcons) window.NGIS.hydrateIcons(el.parentElement || el);
+        return;
+      }
+      var anim = el.animate(
+        [{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(0.82)" }],
+        { duration: 110, easing: "ease-out" }
+      );
+      anim.onfinish = function () {
+        el.setAttribute("data-ngis-icon", nextIconName);
+        if (window.NGIS && window.NGIS.hydrateIcons) window.NGIS.hydrateIcons(el.parentElement || el);
+        el.animate(
+          [{ opacity: 0, transform: "scale(0.82)" }, { opacity: 1, transform: "scale(1)" }],
+          { duration: 130, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+        );
+      };
+    }
   };
 
   // Expose globally

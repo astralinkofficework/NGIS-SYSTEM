@@ -122,3 +122,322 @@ html[data-theme="dark"] body table:not(.ks-timetable-grid):not(.ngis-skeleton-ta
 .ngis-table-state > p { margin: 0; }
 .ngis-table-state .btn { max-width: 100%; white-space: normal; }
 .ngis-table-state[hidden], .ngis-table-region[hidden] { display: none !important; }
+
+/* ============================================================================
+   8. INTELLIGENT TABLE SYSTEM — Shared Identity, Document, Alignment & Mobile
+   Centralized components shared across Teacher, Principal, and Admin portals.
+   ============================================================================ */
+
+/* Shared Identity Cell (Avatar 36px + Primary Name + Single Supporting Line) */
+.ngis-id-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ngis-id-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 500 !important;
+  background: #EEF3EF;
+  color: #29352E;
+  border: 1px solid #E1E9E3;
+}
+
+.ngis-id-avatar.is-brand {
+  background: #176B45;
+  color: #FFFFFF;
+  border-color: #176B45;
+}
+
+.ngis-id-avatar.is-dark {
+  background: #29352E;
+  color: #FFFFFF;
+  border-color: #29352E;
+}
+
+.ngis-id-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ngis-id-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.ngis-id-name {
+  font-size: 14px;
+  font-weight: 500 !important;
+  color: #1E2923;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ngis-id-sub,
+.smx-person-id {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  color: #64746A;
+  line-height: 1.35 !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 240px;
+}
+
+/* Shared Document / File Cell (Thin SVG Icon + Readable Filename + Format · Size) */
+.ngis-doc-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ngis-doc-icon {
+  color: #176B45;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ngis-doc-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.ngis-doc-name {
+  font-size: 14px;
+  font-weight: 500 !important;
+  color: #1E2923;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 260px;
+}
+
+.ngis-doc-sub {
+  font-size: 12px !important;
+  color: #64746A;
+  line-height: 1.35 !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 260px;
+}
+
+/* Shared Column Sizing & Alignment Utilities */
+.ngis-col-check {
+  width: 48px !important;
+  text-align: center !important;
+}
+
+.ngis-col-num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  width: 1%;
+}
+
+.ngis-col-date {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: #64746A;
+}
+
+.ngis-col-status {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.ngis-col-actions {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right !important;
+}
+
+/* Specialized Academic Matrices (Gradebooks, Score Grids, Timetables) */
+.ngis-matrix-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+table.ngis-matrix-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+table.ngis-matrix-table th:first-child,
+table.ngis-matrix-table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+}
+
+/* ============================================================================
+   9. COMPACT MOBILE RECORD LIST (<= 767px) for Ordinary Directory / Operational
+   / Review Tables (opt-in via .ngis-mobile-records)
+   Eliminates horizontal clipping & hidden actions on 320px–767px screens
+   without creating oversized individual cards or duplicating datasets.
+   ============================================================================ */
+@media (max-width: 767px) {
+  table.ngis-mobile-records {
+    min-width: 0 !important;
+    width: 100% !important;
+    display: block !important;
+    border-collapse: collapse !important;
+  }
+
+  table.ngis-mobile-records thead {
+    display: none !important;
+  }
+
+  table.ngis-mobile-records tbody {
+    display: block !important;
+    width: 100% !important;
+  }
+
+  table.ngis-mobile-records tbody tr {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 10px;
+    row-gap: 8px;
+    align-items: center;
+    padding: 14px 14px !important;
+    background: #FFFFFF !important;
+    border-bottom: 1px solid #E8EFEA !important;
+    position: relative;
+  }
+
+  table.ngis-mobile-records tbody tr:last-child {
+    border-bottom: none !important;
+  }
+
+  html body table.ngis-mobile-records:not(.ks-timetable-grid):not(.ngis-skeleton-table) tbody tr td {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-bottom: none !important;
+    background: transparent !important;
+    text-align: left !important;
+    width: auto !important;
+    max-width: 100% !important;
+    white-space: normal !important;
+    line-height: 1.4 !important;
+  }
+
+  /* Row without a leading checkbox: shift primary cell to col 1..2 */
+  html body table.ngis-mobile-records:not(.has-row-check) tbody tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  html body table.ngis-mobile-records tbody tr td[data-mobile-role="check"] {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    padding-right: 2px !important;
+  }
+
+  html body table.ngis-mobile-records.has-row-check tbody tr td[data-mobile-role="primary"] {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  html body table.ngis-mobile-records:not(.has-row-check) tbody tr td[data-mobile-role="primary"] {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  html body table.ngis-mobile-records.has-row-check tbody tr td[data-mobile-role="actions"] {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  html body table.ngis-mobile-records:not(.has-row-check) tbody tr td[data-mobile-role="actions"] {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  html body table.ngis-mobile-records tbody tr td[data-mobile-role="actions"] .action-icon-btn,
+  html body table.ngis-mobile-records tbody tr td[data-mobile-role="actions"] button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  /* Supporting metadata cells span neatly across full width below primary row */
+  html body table.ngis-mobile-records:not(.ks-timetable-grid):not(.ngis-skeleton-table) tbody tr td:not([data-mobile-role="check"]):not([data-mobile-role="primary"]):not([data-mobile-role="actions"]) {
+    grid-column: 1 / -1;
+    display: flex !important;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px !important;
+    line-height: 1.45 !important;
+  }
+
+  html body table.ngis-mobile-records.has-row-check:not(.ks-timetable-grid):not(.ngis-skeleton-table) tbody tr td:not([data-mobile-role="check"]):not([data-mobile-role="primary"]):not([data-mobile-role="actions"]) {
+    padding-left: 28px !important;
+  }
+
+  html body table.ngis-mobile-records tbody tr td[data-label]:not([data-mobile-role="check"]):not([data-mobile-role="primary"]):not([data-mobile-role="actions"])::before {
+    content: attr(data-label);
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #64746A;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    flex-shrink: 0;
+    padding-top: 2px;
+  }
+
+  html body table.ngis-mobile-records tbody tr td[data-label="Class"],
+  html body table.ngis-mobile-records tbody tr td[data-label="Main Class"] {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 4px !important;
+  }
+
+  html body table.ngis-mobile-records tbody tr td[data-label="Class"] .ngis-student-classes,
+  html body table.ngis-mobile-records tbody tr td[data-label="Main Class"] .ngis-student-classes {
+    text-align: left;
+    width: 100%;
+  }
+
+  /* Single-cell empty/loading/error rows keep full span */
+  table.ngis-mobile-records tbody tr td[colspan] {
+    grid-column: 1 / -1 !important;
+    display: block !important;
+    padding: 20px 12px !important;
+    text-align: center !important;
+  }
+
+  .ngis-doc-name {
+    max-width: 100%;
+  }
+}

@@ -1,6 +1,6 @@
 // Versioned public shell only. Never persist session-specific pages, APIs or uploads.
-const NGIS_CACHE_VERSION = 'ngis-static-v2.3.7';
-const SHELL_ASSETS = ['/manifest.webmanifest', '/assets/icons/icon-192.png', '/assets/icons/icon-512.png', '/assets/icons/apple-touch-icon.png'];
+const NGIS_CACHE_VERSION = 'ngis-static-v2.4.1';
+const SHELL_ASSETS = ['/manifest.webmanifest', '/pages/shared/offline.html', '/assets/icons/icon-192.png', '/assets/icons/icon-512.png', '/assets/icons/apple-touch-icon.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(NGIS_CACHE_VERSION).then(cache => cache.addAll(SHELL_ASSETS)).then(() => self.skipWaiting()));
 });
@@ -25,6 +25,10 @@ self.addEventListener('fetch', event => {
       if (cache && !navigation) {
         const cached = await cache.match(req);
         if (cached) return cached;
+      }
+      if (cache && navigation) {
+        const offlinePage = await cache.match('/pages/shared/offline.html');
+        if (offlinePage) return offlinePage;
       }
       return new Response(navigation ? '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#FFFFFF"><meta name="apple-mobile-web-app-status-bar-style" content="default"><title>NGIS Offline</title><body style="background:#FFFFFF;color:#29352E;font-family:system-ui"><h1>Connection unavailable</h1><p>Reconnect, then refresh to open NGIS.</p></body>' : '', {status:503, headers:{'Content-Type': navigation ? 'text/html; charset=utf-8' : 'text/plain', 'Cache-Control':'no-store'}});
     }

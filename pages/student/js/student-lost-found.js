@@ -15,6 +15,7 @@
     typeTab: 'all',
     campus: 'all',
     category: 'all',
+    sortBy: 'newest',
     search: '',
     viewMode: 'grid',
     page: 1,
@@ -110,6 +111,36 @@
     });
   }
 
+  function formatShortDate(item) {
+    var raw = String((item && item.date) || '').trim();
+    if (!raw) return 'Recent';
+    var parts = raw.split('-');
+    if (parts.length === 3) {
+      var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      var mIdx = parseInt(parts[1], 10) - 1;
+      var day = parseInt(parts[2], 10);
+      if (months[mIdx] && !isNaN(day)) return months[mIdx] + ' ' + day;
+    }
+    return raw;
+  }
+
+  function statusMeta(item) {
+    var st = String((item && item.status) || '').toLowerCase();
+    var isLost = item && item.type === 'lost';
+    if (st === 'pending' || st === 'pending_review') return { cls: 'is-pending', label: 'Pending Review' };
+    if (st === 'returned' || st === 'resolved') return { cls: 'is-found', label: 'Returned' };
+    return isLost ? { cls: 'is-lost', label: 'Lost' } : { cls: 'is-found', label: 'Found' };
+  }
+
+  function syncCategoryChips() {
+    if (!els.catChips) return;
+    Array.prototype.forEach.call(els.catChips, function (btn) {
+      var active = btn.getAttribute('data-cat') === state.category;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
   function applyFilters(resetPage) {
     if (resetPage !== false) state.page = 1;
 
@@ -124,6 +155,20 @@
       }
       return true;
     });
+
+    if (state.sortBy === 'oldest') {
+      state.filtered.sort(function (a, b) {
+        return String(a.date || '').localeCompare(String(b.date || ''));
+      });
+    } else if (state.sortBy === 'title') {
+      state.filtered.sort(function (a, b) {
+        return String(a.title || '').localeCompare(String(b.title || ''));
+      });
+    } else {
+      state.filtered.sort(function (a, b) {
+        return String(b.date || '').localeCompare(String(a.date || ''));
+      });
+    }
 
     if (els.resultCount) {
       els.resultCount.textContent = state.filtered.length + (state.filtered.length === 1 ? ' item' : ' items');
@@ -187,33 +232,22 @@
     var pageItems = state.filtered.slice(start, start + ITEMS_PER_PAGE);
 
     els.grid.innerHTML = pageItems.map(function (item) {
-      var isLost = item.type === 'lost';
+      var st = statusMeta(item);
       var imgSrc = resolvePhotoSrc(item);
       var mediaHtml = imgSrc
         ? '<img src="' + esc(imgSrc) + '" alt="' + esc(item.title) + '" loading="lazy" onerror="lfOnImgError(this)">'
         : renderPhotoPlaceholder();
+      var loc = item.location || item.campus || 'Campus';
 
       return (
         '<article class="lf-card' + (state.viewMode === 'list' ? ' is-list-row' : '') + '" data-item-id="' + esc(item.id) + '" tabindex="0" role="button" aria-label="View details for ' + esc(item.title) + '">' +
           '<div class="lf-card-media">' +
             mediaHtml +
-            '<span class="lf-status-tag ' + (isLost ? 'is-lost' : 'is-found') + '">' + (isLost ? 'Lost' : 'Found') + '</span>' +
+            '<span class="lf-status-tag ' + st.cls + '">' + esc(st.label) + '</span>' +
           '</div>' +
           '<div class="lf-card-body">' +
-            '<div class="lf-card-meta">' +
-              '<span>' + esc(item.campus || 'Sensok') + ' Campus</span>' +
-              '<span>&bull;</span>' +
-              '<span>' + esc(formatReportedDate(item)) + '</span>' +
-            '</div>' +
             '<h3 class="lf-card-title">' + esc(item.title) + '</h3>' +
-            '<p class="lf-card-desc">' + esc(item.description || 'No description provided.') + '</p>' +
-            '<div class="lf-card-footer">' +
-              '<span class="lf-card-loc">' + esc((isLost ? 'Last seen: ' : 'Found at: ') + (item.location || 'Campus')) + '</span>' +
-              '<button type="button" class="lf-view-link" data-open-id="' + esc(item.id) + '">' +
-                iconHtml('view', 14) +
-                '<span>View Details</span>' +
-              '</button>' +
-            '</div>' +
+            '<div class="lf-card-sub">' + esc(loc) + ' &middot; ' + esc(formatShortDate(item)) + '</div>' +
           '</div>' +
         '</article>'
       );
@@ -246,11 +280,14 @@
     state.typeTab = 'all';
     state.campus = 'all';
     state.category = 'all';
+    state.sortBy = 'newest';
     state.search = '';
     if (els.searchInput) els.searchInput.value = '';
     if (els.searchClear) els.searchClear.classList.remove('is-visible');
     if (els.campusSelect) els.campusSelect.value = 'all';
     if (els.categorySelect) els.categorySelect.value = 'all';
+    if (els.sortSelect) els.sortSelect.value = 'newest';
+    syncCategoryChips();
     updateTabCounts();
     applyFilters(true);
   }
@@ -403,9 +440,13 @@
     }
   }
 
-  function openUploadModal() {
+  function openUploadModal(defaultType) {
     if (!els.uploadOverlay) return;
     resetUploadForm();
+    state.uploadIdemKey = 'lf-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+    if (els.upType && (defaultType === 'lost' || defaultType === 'found')) {
+      els.upType.value = defaultType;
+    }
     els.uploadOverlay.classList.remove('is-closing', 'hidden');
     els.uploadOverlay.style.display = 'flex';
     void els.uploadOverlay.offsetWidth;
@@ -491,7 +532,8 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + getAuthToken()
+          'Authorization': 'Bearer ' + getAuthToken(),
+          'X-Idempotency-Key': state.uploadIdemKey || ('lf-' + Date.now())
         },
         body: JSON.stringify({
           type: type,
@@ -573,9 +615,32 @@
     if (els.categorySelect) {
       els.categorySelect.addEventListener('change', function () {
         state.category = els.categorySelect.value || 'all';
+        syncCategoryChips();
         applyFilters(true);
       });
     }
+
+    if (els.sortSelect) {
+      els.sortSelect.addEventListener('change', function () {
+        state.sortBy = els.sortSelect.value || 'newest';
+        applyFilters(true);
+      });
+    }
+
+    Array.prototype.forEach.call(els.catChips || [], function (btn) {
+      btn.addEventListener('click', function () {
+        state.category = btn.getAttribute('data-cat') || 'all';
+        if (els.categorySelect) els.categorySelect.value = state.category;
+        syncCategoryChips();
+        applyFilters(true);
+      });
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-lf-report]'), function (btn) {
+      btn.addEventListener('click', function () {
+        openUploadModal(btn.getAttribute('data-lf-report') || 'found');
+      });
+    });
 
     Array.prototype.forEach.call(els.tabBtns || [], function (btn) {
       btn.addEventListener('click', function () {
@@ -679,6 +744,8 @@
       searchClear: document.getElementById('lfClearSearchBtn'),
       campusSelect: document.getElementById('lfCampusSelect'),
       categorySelect: document.getElementById('lfCategorySelect'),
+      sortSelect: document.getElementById('lfSortSelect'),
+      catChips: document.querySelectorAll('.lf-cat-chip'),
       tabBtns: document.querySelectorAll('.lf-tab-btn'),
       countAll: document.getElementById('tabCountAll'),
       countLost: document.getElementById('tabCountLost'),

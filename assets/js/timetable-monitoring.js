@@ -145,9 +145,8 @@
     var d = state.data;
     if (!tbody) return;
     if (!d || !d.rows || !d.rows.length) {
-      tbody.innerHTML = '<tr><td colspan="12" class="px-4 py-12 text-center text-xs text-slate-400">' +
-        '<span class="material-symbols-outlined text-3xl block mb-2 text-slate-300">search_off</span>' +
-        'No classes match the current filter selection.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="9" class="px-4 py-12 text-center text-xs text-slate-400">' +
+        'No matching records.</td></tr>';
       renderPagination();
       return;
     }
@@ -157,38 +156,34 @@
       if (r.published) pubBits.push('v' + r.published_version);
       if (r.update_in_draft) pubBits.push('<span class="text-teal-700">update in draft</span>');
       var gradeDisplay = r.grade && r.section ? 'Grade ' + r.grade + ' - ' + r.section : (r.class_display || '');
-      return '<tr class=" transition group border-b border-slate-100">' +
-        '<td class="py-3 pl-4 sm:pl-6 pr-4 sticky-col-first bg-white  transition border-r sm:border-r-0 border-slate-100">' +
-          '<div class="flex items-center gap-2.5">' +
-            '<div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-medium flex items-center justify-center text-xs shrink-0">' +
-              esc(r.class_display) +
-            '</div>' +
-            '<div>' +
-              '<span class="font-medium text-slate-900 block leading-tight text-xs">' + esc(gradeDisplay) + '</span>' +
-              '<span class="text-[11px] text-slate-400 font-khmer block">' + esc(r.room) + ' · ' + (r.student_count || 0) + ' students</span>' +
+      return '<tr class="transition group border-b border-slate-100">' +
+        '<td data-mobile-role="primary" data-label="Class">' +
+          '<div class="ngis-id-cell">' +
+            '<div class="ngis-id-avatar" aria-hidden="true">' + esc(r.class_display) + '</div>' +
+            '<div class="ngis-id-meta">' +
+              '<span class="ngis-id-name">' + esc(gradeDisplay) + '</span>' +
+              '<span class="ngis-id-sub">' + esc(r.room) + ' · ' + (r.student_count || 0) + ' students</span>' +
             '</div>' +
           '</div>' +
         '</td>' +
-        '<td class="px-4 py-3"><span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700">' + esc(r.campus) + '</span></td>' +
-        '<td class="px-4 py-3 font-medium text-slate-800 text-xs">' + esc(r.department) + '</td>' +
-        '<td class="px-4 py-3"><div><span class="font-medium text-slate-900 block text-xs">' + esc(resp.name || 'Unassigned') + '</span><span class="text-[11px] text-emerald-800 font-medium">' + esc(resp.role || 'Teacher') + '</span></div></td>' +
-        '<td class="px-4 py-3">' + completionCell(r) + '</td>' +
-        '<td class="px-4 py-3 text-xs">' + (r.draft_exists
-          ? '<span class="inline-flex items-center gap-1 text-slate-600 font-medium text-[11px]"><span class="material-symbols-outlined text-[14px] text-slate-400">edit_note</span>Saved</span>'
-          : '<span class="text-slate-400 text-[11px]">None</span>') + '</td>' +
-        '<td class="px-4 py-3">' + badge(r.status, r.status_label) +
-        (pubBits.length ? '<div class="text-[10px] text-slate-400 mt-0.5">' + pubBits.join(' · ') + '</div>' : '') + '</td>' +
-        '<td class="px-4 py-3 text-xs text-slate-600 hidden xl:table-cell">' + esc(r.last_edited_by || 'Unrecorded') + '</td>' +
-        '<td class="px-4 py-3 text-[11px] text-slate-500 hidden xl:table-cell">' + fmtDate(r.last_edited_at) + '</td>' +
-        '<td class="px-4 py-3 text-xs text-slate-600 hidden lg:table-cell">' + esc(r.published_by) + '</td>' +
-        '<td class="px-4 py-3 text-[11px] text-slate-500 hidden lg:table-cell">' + fmtDate(r.published_at) + '</td>' +
-        '<td class="pr-4 sm:pr-6 pl-4 py-3 text-right"><div class="inline-flex items-center justify-end gap-1">' +
-          '<button type="button" data-act="view" data-class="' + esc(r.class_id) + '" title="View Schedule" class="p-1.5 rounded-lg text-slate-500   transition border border-transparent  active:scale-95">' +
-            '<span class="material-symbols-outlined text-[16px]">visibility</span></button>' +
-          '<button type="button" data-act="remind" data-class="' + esc(r.class_id) + '" title="Send Reminder" class="p-1.5 rounded-lg text-slate-500   transition border border-transparent  active:scale-95">' +
-            '<span class="material-symbols-outlined text-[16px]">notifications_active</span></button>' +
+        '<td data-label="Department"><div class="ngis-id-meta"><span class="ngis-id-name" style="font-weight:400 !important">' + esc(r.department) + '</span><span class="ngis-id-sub">' + esc(r.campus) + '</span></div></td>' +
+        '<td data-label="Faculty"><div class="ngis-id-meta"><span class="ngis-id-name">' + esc(resp.name || 'Unassigned') + '</span><span class="ngis-id-sub">' + esc(resp.role || 'Teacher') + '</span></div></td>' +
+        '<td data-label="Completion">' + completionCell(r) + '</td>' +
+        '<td data-label="Draft">' + (r.draft_exists
+          ? '<span class="text-slate-600 text-xs">Saved</span>'
+          : '<span class="text-slate-400 text-xs">None</span>') + '</td>' +
+        '<td class="ngis-col-status" data-label="Status">' + badge(r.status, r.status_label) +
+        (pubBits.length ? '<div class="ngis-id-sub mt-0.5">' + pubBits.join(' · ') + '</div>' : '') + '</td>' +
+        '<td class="hidden xl:table-cell" data-label="Last Edited"><div class="ngis-id-meta"><span>' + esc(r.last_edited_by || 'Unrecorded') + '</span><span class="ngis-id-sub">' + fmtDate(r.last_edited_at) + '</span></div></td>' +
+        '<td class="hidden lg:table-cell" data-label="Published"><div class="ngis-id-meta"><span>' + esc(r.published_by || '—') + '</span><span class="ngis-id-sub">' + fmtDate(r.published_at) + '</span></div></td>' +
+        '<td class="ngis-col-actions table-actions" data-mobile-role="actions" data-label="Actions"><div class="action-group">' +
+          '<button type="button" data-act="view" data-class="' + esc(r.class_id) + '" title="View Schedule" aria-label="View Schedule" class="action-icon-btn">' +
+            '<span data-ngis-icon="view"></span></button>' +
+          '<button type="button" data-act="remind" data-class="' + esc(r.class_id) + '" title="Send Reminder" aria-label="Send Reminder" class="action-icon-btn">' +
+            '<span data-ngis-icon="bell"></span></button>' +
         '</div></td></tr>';
     }).join('');
+    if (window.NGIS && typeof window.NGIS.hydrate === 'function') window.NGIS.hydrate(tbody);
     renderPagination();
   }
 

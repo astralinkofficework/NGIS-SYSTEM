@@ -290,8 +290,8 @@
       var h = '<div class="nrg-span-2 nrg-enrollments-wrapper">';
       h += '<div class="nrg-enr-section-header">' +
         '<div>' +
-          '<div class="nrg-enr-title">Academic Department Enrollments <span class="nrg-req">*</span></div>' +
-          '<div class="nrg-enr-subtitle">A student can study in 1, 2, or 3+ departments (e.g. Khmer, English, Chinese) with distinct grades and classes.</div>' +
+          '<div class="nrg-enr-title">Class Enrollment <span class="nrg-req">*</span></div>' +
+          '<div class="nrg-enr-subtitle">Assign the student\'s primary Main Class and any Additional Classes across departments.</div>' +
         '</div>' +
       '</div>';
 
@@ -328,7 +328,7 @@
         h += '<div class="nrg-enr-card" data-enr-card-idx="' + idx + '">' +
           '<div class="nrg-enr-card-head">' +
             '<div class="nrg-enr-badge-row">' +
-              '<span class="nrg-enr-num-badge">Enrollment ' + (idx + 1) + '</span>' +
+              '<span class="nrg-enr-num-badge">' + (idx === 0 ? 'Main Class' : 'Additional Class ' + idx) + '</span>' +
               '<span class="nrg-enr-dept-tag">' + esc(dept) + '</span>' +
             '</div>' +
             (form.enrollments.length > 1
@@ -1065,12 +1065,13 @@
         dispatch_welcome: !!form.dispatch
       };
       if (type === 'student' && form.enrollments && form.enrollments.length > 0) {
-        p.enrollments = form.enrollments.map(function (e) {
+        p.enrollments = form.enrollments.map(function (e, idx) {
           return {
             department: e.department,
             grade: e.grade,
             class: e.class,
             class_id: e.classId || '',
+            isMain: idx === 0,
             status: e.status || form.enrollmentStatus || 'active',
             academic_year: form.academicYear || '2025-26'
           };

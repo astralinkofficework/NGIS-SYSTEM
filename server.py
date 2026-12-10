@@ -65,6 +65,54 @@ def _block_protected_static_files():
     req_path = urllib.parse.unquote(request.path or '').replace('\\', '/').lower()
     if '/assets/uploads/transcripts' in req_path or req_path.startswith('/data/transcripts.json') or req_path.startswith('/data/lost_found.json') or '/.data/' in req_path or req_path.startswith('/.data') or '/notebook_storage' in req_path or '/incident_storage' in req_path:
         return jsonify({'error': {'code': 'FORBIDDEN', 'message': 'Direct access to protected academic report, incident attachment, or private notebook files is prohibited. Use authenticated document endpoints.'}}), 403
+
+
+import threading
+_IDEMPOTENCY_LOCK = threading.Lock()
+_IDEMPOTENCY_CACHE = {}  # (method, path, key) -> {'ts': float, 'status': int, 'body': bytes, 'ctype': str}
+_IDEMPOTENCY_INFLIGHT = set()
+
+
+@app.before_request
+def _idempotency_guard():
+    if request.method != 'POST':
+        return None
+    idem_key = (request.headers.get('X-Idempotency-Key') or '').strip()
+    if not idem_key:
+        return None
+    cache_key = (request.method, request.path, idem_key)
+    now = time.time()
+    with _IDEMPOTENCY_LOCK:
+        stale = [k for k, v in _IDEMPOTENCY_CACHE.items() if now - v['ts'] > 30.0]
+        for k in stale:
+            _IDEMPOTENCY_CACHE.pop(k, None)
+        if cache_key in _IDEMPOTENCY_CACHE:
+            hit = _IDEMPOTENCY_CACHE[cache_key]
+            return app.response_class(hit['body'], status=hit['status'], content_type=hit['ctype'])
+        if cache_key in _IDEMPOTENCY_INFLIGHT:
+            return jsonify({'error': {'code': 'DUPLICATE_REQUEST', 'message': 'This request is already being processed.'}}), 409
+        _IDEMPOTENCY_INFLIGHT.add(cache_key)
+    request._ngis_idem_key = cache_key
+    return None
+
+
+@app.after_request
+def _idempotency_store(response):
+    cache_key = getattr(request, '_ngis_idem_key', None)
+    if cache_key is not None:
+        with _IDEMPOTENCY_LOCK:
+            _IDEMPOTENCY_INFLIGHT.discard(cache_key)
+            if response.status_code < 500:
+                if len(_IDEMPOTENCY_CACHE) >= 256:
+                    oldest = min(_IDEMPOTENCY_CACHE.items(), key=lambda kv: kv[1]['ts'])[0]
+                    _IDEMPOTENCY_CACHE.pop(oldest, None)
+                _IDEMPOTENCY_CACHE[cache_key] = {
+                    'ts': time.time(),
+                    'status': response.status_code,
+                    'body': response.get_data(),
+                    'ctype': response.content_type or 'application/json',
+                }
+    return response
 # Icon / asset updates must reach the browser immediately during development:
 # never let the dev server hand out long-lived static caches.
 app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0

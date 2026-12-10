@@ -616,30 +616,28 @@ try {
       <div id="rosterTableState" class="ngis-table-state" hidden></div>
       <div id="rosterTableScroll" class="w-full table-responsive tp-table-scroll ngis-table-region">
 
-        <table class="tp-table w-full text-left min-w-[840px]">
+        <table class="tp-table ngis-mobile-records has-row-check w-full text-left">
 
           <thead>
 
             <tr>
 
-              <th class="py-3 px-space-lg font-medium w-12 text-center">
+              <th class="ngis-col-check font-medium text-center">
 
-                <input id="selectAllCheckbox" class="rounded bg-surface-container-lowest text-primary focus:ring-0 cursor-pointer" type="checkbox" onchange="toggleSelectAll(this.checked)">
+                <input id="selectAllCheckbox" class="rounded bg-surface-container-lowest text-primary focus:ring-0 cursor-pointer" type="checkbox" aria-label="Select all students on page" onchange="toggleSelectAll(this.checked)">
 
               </th>
 
 
-              <th class="py-3 px-space-md font-medium">Student Name</th>
+              <th class="font-medium">Student</th>
 
-              <th class="py-3 px-space-md font-medium">Class</th>
+              <th class="font-medium">Class</th>
 
-              <th class="py-3 px-space-md font-medium">Email</th>
+              <th class="ngis-col-num font-medium">GPA</th>
 
-              <th class="py-3 px-space-md font-medium">GPA</th>
+              <th class="ngis-col-status font-medium">Status</th>
 
-              <th class="py-3 px-space-md font-medium">Status</th>
-
-              <th class="py-3 px-space-lg font-medium text-right">Actions</th>
+              <th class="ngis-col-actions font-medium">Actions</th>
 
             </tr>
 
@@ -722,9 +720,18 @@ try {
             <span id="modalStudentFullName" class="text-on-surface text-right">Student Name</span>
           </div>
           <div class="flex items-start justify-between gap-3 py-1.5">
-            <span class="text-xs text-outline">Class</span>
-            <span id="modalStudentCohort" class="text-on-surface text-right">Grade 10-A</span>
+            <span class="text-xs text-outline">Enrollment Status</span>
+            <span id="modalStudentStatusVal" class="text-on-surface text-right">Active</span>
           </div>
+        </section>
+
+        <!-- Dedicated Classes Section (Centralized NGISStudentClasses popup variant) -->
+        <section class="rounded-xl border border-surface-container bg-surface-container-low/60 p-3.5" aria-label="Student Classes">
+          <h4 class="flex items-center gap-2 text-xs font-medium text-on-surface mb-2.5">
+            <span data-ngis-icon="departments" class="text-[16px] text-secondary"></span>
+            <span>Classes</span>
+          </h4>
+          <div id="modalStudentCohort" class="w-full text-left"></div>
         </section>
 
         <!-- Contact -->
@@ -746,14 +753,6 @@ try {
       </div>
 
       <div class="p-space-lg border-t border-surface-container bg-surface-container-low/40 flex items-center justify-end gap-2 flex-wrap">
-
-        <button type="button" id="modalBtnMessage" class="px-4 py-2 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md transition flex items-center gap-1.5">
-
-          <span data-ngis-icon="mail" class="text-[16px] text-secondary"></span>
-
-          <span>Message</span>
-
-        </button>
 
         <button type="button" id="modalBtnFullProfile" onclick="openStudentProfile(window.__modalStudentId)" class="px-4 py-2 rounded-lg bg-[#176B45] text-white font-label-md text-label-md transition flex items-center gap-1.5 hover:bg-[#0F5132]">
 
@@ -787,6 +786,7 @@ try {
 
      ═══════════════════════════════════════════════════════════════════ -->
 
+<script src="js/teacher-roster-demo-data.js"></script>
 <script>
 
 (function() {
@@ -796,6 +796,9 @@ try {
 
 
   const ITEMS_PER_PAGE = 8; // Matching the user's 8 items per page specification
+
+  const ROSTER_DEMO = window.NGIS_TEACHER_ROSTER_DEMO || null;
+  const IS_FRONTEND_DEMO = Boolean(ROSTER_DEMO && ROSTER_DEMO.useBackend === false);
 
   let allStudents = [];
   let rosterLoadState = "loading";
@@ -813,101 +816,19 @@ try {
 
   let selectedStudentIds = new Set();
 
-
-
-  // Curated student portrait URLs and badges for realistic presentation
-
-  const STUDENT_META = {
-
-    '2026-STD-0142': {
-
-      avatarUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBfNWHpspLQjplY-dmzsNsXEw5zMP6xYJYt_rl1RcSVE8O51b81DnsTypMtKzXM3iRcc0x9g4VMuqZQFZfqIRsU3jJGEiyQgcBcof0UXCVYsbwpqgS2wUYn0WZg8xAs-AKu7Ncq2Iz-OB177hEqre0nAXVpAGHz27ShicOft_b43i35yEKA6pKfM81ylPpY8j9WLvV6WXqr8Gczx8n0cKrFYw6Kf-p5FR7J1DBt37L6',
-
-      tag: 'Class Representative',
-
-      initials: 'NH'
-
-    },
-
-    '2026-STD-0144': {
-
-      avatarUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuASpAMhU5-cAJeqvvIx0cwLO4H-AR7pTYUXeLhJLDxbNkn3jS89y8yFp3fHs9QMQBDx1-GE4WScQ-8JJdvfIFCkE4SpEVsTKF0HlJ7izJVgWPZO6oSon0yauRju9bjuQ8WhrwubXYOZv88hCPPCg-ROu5eLfnIWu0vmUU8ZiuvljrKbZoxHpxGX51KsW2OyBpi0cff4QyhY_LmdUrDH6FR8pGAcg3O7TIxy9Iit-uJS',
-
-      tag: 'Science Olympiad',
-
-      initials: 'SC'
-
-    },
-
-    '2026-STD-0145': {
-
-      tag: 'General Scholar',
-
-      initials: 'VH',
-
-      avatarClass: 'bg-primary-container text-on-primary'
-
-    },
-
-    '2026-STD-0148': {
-
-      avatarUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCQYXIQDrMdSDof7f3vxL2NSorNLN0oWD7DPNqvjrvtdjXUsSouAdugOZimQxnLk-_LcFmmiujdmX3r4ydWpHZ-fcYNwmSlBXUuN8cL4XTWdhu9hTSMiuypiPKeU2PMewvWAzvVbnW1ZkDwGnD7cFFQoMCo7F5Izostb-TTfW8CKpJ1yJob_URg_nbL_LcCfU8XF3JY9XMFVNCJ8VH36mvsJzFv4WbaIaUwGqRU2ifU',
-
-      tag: 'Debate Captain',
-
-      initials: 'KR'
-
-    },
-
-    '2026-STD-0151': {
-
-      tag: 'Exchange Student',
-
-      initials: 'SV',
-
-      avatarClass: 'bg-secondary-container text-on-secondary-container'
-
-    },
-
-    '2026-STD-0155': {
-
-      tag: 'Math Club Head',
-
-      initials: 'HP',
-
-      avatarClass: 'bg-primary-fixed text-on-primary-fixed'
-
-    },
-
-    '2026-STD-0160': {
-
-      tag: 'Athletics Council',
-
-      initials: 'EJ',
-
-      avatarClass: 'bg-surface-container-high text-on-surface'
-
-    },
-
-    '2026-STD-0162': {
-
-      tag: 'General Scholar',
-
-      initials: 'KJ',
-
-      avatarClass: 'bg-primary-container text-on-primary'
-
-    }
-
-  };
-
-
-
   async function fetchStudentsData() {
-    const token = (window.NGISAuth && window.NGISAuth.getToken && window.NGISAuth.getToken()) ||
-      (window.getToken && window.getToken()) || localStorage.getItem('ngis_token');
     const params = new URLSearchParams(window.location.search);
     const classId = params.get('classId') || params.get('class');
+
+    if (IS_FRONTEND_DEMO) {
+      rosterAcademicYear = ROSTER_DEMO.academicYear || '2026–2027';
+      const list = (ROSTER_DEMO.students || []).map(s => ({ ...s }));
+      if (!classId) return list;
+      return list.filter(s => (s.classAssignments || []).some(a => a.classId === classId));
+    }
+
+    const token = (window.NGISAuth && window.NGISAuth.getToken && window.NGISAuth.getToken()) ||
+      (window.getToken && window.getToken()) || localStorage.getItem('ngis_token');
     const url = classId ? `/api/teacher/classes/${encodeURIComponent(classId)}/students` : '/api/students';
     const res = await fetch(url, {cache: 'no-store', headers: token ? {'Authorization': `Bearer ${token}`} : {}});
     if (!res.ok) {
@@ -995,9 +916,18 @@ try {
     var context = rosterContext(student);
     return context ? NGISStudentClasses.contextLabel(student, context) : NGISStudentClasses.label(student);
   }
-  function rosterClassHtml(student) {
+  function rosterClassHtml(student, variant) {
+    var v = variant || 'table';
     var context = rosterContext(student);
-    return context ? NGISStudentClasses.escape(NGISStudentClasses.contextLabel(student, context)) : NGISStudentClasses.html(student);
+    if (context) {
+      return typeof NGISStudentClasses.contextHtml === 'function'
+        ? NGISStudentClasses.contextHtml(student, context, { variant: v })
+        : NGISStudentClasses.escape(NGISStudentClasses.contextLabel(student, context));
+    }
+    if (IS_FRONTEND_DEMO && ROSTER_DEMO && typeof ROSTER_DEMO.renderClassHtml === 'function') {
+      return ROSTER_DEMO.renderClassHtml(student, { variant: v });
+    }
+    return NGISStudentClasses.html(student, { variant: v });
   }
 
   function getInitials(name) {
@@ -1068,6 +998,13 @@ try {
     if (kpiAct) kpiAct.textContent = rosterLoadState === 'ready' ? active : '—';
 
     if (feedbackCount) feedbackCount.textContent = rosterLoadState === 'ready' ? `${total} students` : rosterLoadState === 'loading' ? 'Loading students...' : 'Roster unavailable';
+
+    const mobSub = document.getElementById('mobSubtitle');
+    if (mobSub) {
+      const cohortLabelEl = document.getElementById('feedbackCohortLabel');
+      const scopeName = (cohortLabelEl && cohortLabelEl.textContent) || 'All assigned classes';
+      mobSub.textContent = rosterLoadState === 'ready' ? `${scopeName} • ${total} Students` : rosterLoadState === 'loading' ? 'Loading students...' : 'Roster unavailable';
+    }
 
   }
 
@@ -1245,69 +1182,43 @@ try {
     if (tableRegion) tableRegion.hidden = false;
     tbody.innerHTML = pageItems.map((s, index) => {
 
-      const meta = STUDENT_META[s.id] || {
-
-        initials: getInitials(s.name),
-
-        tag: index % 3 === 0 ? 'General Scholar' : (index % 3 === 1 ? 'Peer Tutor' : 'Honor Roll'),
-
-        avatarClass: index % 2 === 0 ? 'bg-primary-container text-on-primary' : 'bg-secondary-container text-on-secondary-container'
-
-      };
-
-
-
+      const initials = getInitials(s.name);
+      const avatarToneClass = s.avatarTone === 'green'
+        ? 'is-brand'
+        : (s.avatarTone === 'dark' ? 'is-dark' : '');
       const email = formatEmail(s);
-
       const isChecked = selectedStudentIds.has(s.id);
-
       const gpaVal = s.gpa == null ? null : Number(s.gpa);
-
       const cohortDisplay = rosterClassHtml(s);
 
-
-
-      // Avatar element
-
       let avatarHtml = '';
-
-      if (meta.avatarUrl) {
-
-        avatarHtml = `<img class="w-9 h-9 rounded-full object-cover shadow-xs border border-surface-container" src="${meta.avatarUrl}" alt="${s.name}" onerror="this.outerHTML='<div class=\\'w-9 h-9 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label-md text-label-md\\'>${meta.initials}</div>'">`;
-
+      if (s.avatar) {
+        avatarHtml = `<div class="ngis-id-avatar ${avatarToneClass}"><img src="${s.avatar}" alt="${s.name}" onerror="this.parentElement.textContent='${initials}'"></div>`;
       } else {
-
-        avatarHtml = `<div class="w-9 h-9 rounded-full ${meta.avatarClass || 'bg-primary-container text-on-primary'} flex items-center justify-center font-label-md text-label-md">${meta.initials || getInitials(s.name)}</div>`;
-
+        avatarHtml = `<div class="ngis-id-avatar ${avatarToneClass}" aria-hidden="true">${initials}</div>`;
       }
-
-
 
       return `
 
-        <tr onclick="if(!event.target.closest('button, a, input, details, select, textarea')) openStudentModal('${s.id}')" class="transition-colors cursor-pointer" data-student-id="${s.id}">
+        <tr onclick="if(!event.target.closest('button, a, input, details, select, textarea, .ngis-other-classes')) openStudentModal('${s.id}')" class="transition-colors cursor-pointer" data-student-id="${s.id}" data-flip-id="${s.id}">
 
-          <td class="py-3.5 px-space-lg text-center">
+          <td class="ngis-col-check" data-mobile-role="check" data-label="Select">
 
-            <input type="checkbox" class="rounded text-primary focus:ring-0 cursor-pointer" ${isChecked ? 'checked' : ''} onchange="toggleSelectStudent('${s.id}', this.checked)">
+            <input type="checkbox" class="rounded text-primary focus:ring-0 cursor-pointer" aria-label="Select ${s.name}" ${isChecked ? 'checked' : ''} onchange="toggleSelectStudent('${s.id}', this.checked)">
 
           </td>
 
-          <td class="py-3.5 px-space-md">
+          <td data-mobile-role="primary" data-label="Student">
 
-            <div class="flex items-center gap-space-sm">
+            <div class="ngis-id-cell">
 
               ${avatarHtml}
 
-              <div class="flex flex-col min-w-0">
+              <div class="ngis-id-meta">
 
-                <span onclick="openStudentModal('${s.id}')" class="font-headline-sm text-headline-sm text-on-surface leading-tight cursor-pointer truncate font-medium">
+                <span onclick="openStudentModal('${s.id}')" class="ngis-id-name cursor-pointer" title="${s.name}">${s.name}</span>
 
-                  ${s.name}
-
-                </span>
-
-                <span class="font-label-sm text-label-sm text-on-surface-variant">${meta.tag || 'Student'}</span>
+                <span class="ngis-id-sub" title="${email}">${email}</span>
 
               </div>
 
@@ -1315,33 +1226,27 @@ try {
 
           </td>
 
-          <td class="py-3.5 px-space-md font-label-md text-label-md text-on-surface-variant">
+          <td data-label="Class">
 
             ${cohortDisplay}
 
           </td>
 
-          <td class="py-3.5 px-space-md font-body-sm text-body-sm text-on-surface-variant">
-
-            ${email}
-
-          </td>
-
-          <td class="py-3.5 px-space-md font-headline-sm text-headline-sm font-medium text-primary">
+          <td class="ngis-col-num font-medium text-primary" data-label="GPA">
 
             ${gpaVal !== null && Number.isFinite(gpaVal) ? gpaVal.toFixed(2) : '—'}
 
           </td>
 
-          <td class="py-3.5 px-space-md">
+          <td class="ngis-col-status" data-label="Status">
 
             ${window.NGIS_STATUS ? NGIS_STATUS.render(s.status === 'active' ? 'Active' : 'On Leave') : `<span class="status-badge ${s.status === 'active' ? 'status-success' : 'status-pending'}">${s.status === 'active' ? 'Active' : 'On Leave'}</span>`}
 
           </td>
 
-          <td class="py-3.5 px-space-lg text-right table-actions">
+          <td class="ngis-col-actions table-actions" data-mobile-role="actions" data-label="Actions">
             <div class="action-group">
-              <button type="button" onclick="openStudentProfile('${s.id}')" class="action-icon-btn" aria-label="View student profile">
+              <button type="button" onclick="openStudentProfile('${s.id}')" class="action-icon-btn" aria-label="View profile for ${s.name}" title="View Student Profile">
                 <span data-ngis-icon="view"></span>
               </button>
             </div>
@@ -1404,6 +1309,10 @@ try {
 
       }
 
+    } else if (pagContainer && rosterLoadState === 'ready' && !rosterDisposed) {
+      window.setTimeout(function () {
+        if (!rosterDisposed && window.NGIS_PAGINATION && !rosterPaginator) updatePagination();
+      }, 120);
     }
 
   }
@@ -1584,7 +1493,11 @@ try {
 
     const modal = document.getElementById('studentDetailModal');
 
-    const meta = STUDENT_META[student.id] || { tag: 'Student', initials: getInitials(student.name) };
+    const meta = {
+      avatarUrl: student.avatar || '',
+      tag: student.tag || 'Student',
+      initials: getInitials(student.name)
+    };
 
 
 
@@ -1593,6 +1506,8 @@ try {
     const tagEl = document.getElementById('modalStudentTag');
 
     const fullNameEl = document.getElementById('modalStudentFullName');
+
+    const statusValEl = document.getElementById('modalStudentStatusVal');
 
     const cohortEl = document.getElementById('modalStudentCohort');
 
@@ -1612,7 +1527,9 @@ try {
 
     if (fullNameEl) fullNameEl.textContent = student.name;
 
-    if (cohortEl) cohortEl.innerHTML = rosterClassHtml(student);
+    if (statusValEl) statusValEl.textContent = student.status === 'active' ? 'Active' : 'On Leave';
+
+    if (cohortEl) cohortEl.innerHTML = rosterClassHtml(student, 'popup');
 
     if (emailEl) emailEl.textContent = formatEmail(student);
 
@@ -1636,16 +1553,12 @@ try {
 
 
 
-    const btnMsg = document.getElementById('modalBtnMessage');
-
     const btnFull = document.getElementById('modalBtnFullProfile');
 
     if (btnFull) {
       /* Seamless: navigate through the shared router (no full page reload). */
       btnFull.onclick = () => window.openStudentProfile(student.id);
     }
-
-    if (btnMsg) btnMsg.onclick = () => location.href = `teacher-notifications.html?recipient=${encodeURIComponent(student.name)}`;
 
 
 
@@ -1817,7 +1730,15 @@ try {
 
     if (statusSel) statusSel.addEventListener('change', () => { applyFilters(); persistRosterState(); });
 
-    if (sortSel) sortSel.addEventListener('change', () => { applyFilters(); persistRosterState(); });
+    if (sortSel) sortSel.addEventListener('change', () => {
+      const tbody = document.getElementById('rosterTableBody');
+      if (window.NGIS_MOTION && typeof window.NGIS_MOTION.flipSort === 'function' && tbody) {
+        window.NGIS_MOTION.flipSort(tbody, () => { applyFilters(); persistRosterState(); });
+      } else {
+        applyFilters();
+        persistRosterState();
+      }
+    });
 
 
 
@@ -1846,6 +1767,7 @@ try {
     ]
   };
 </script>
+<script src="../../assets/js/ngis-pagination.js"></script>
 <script src="../../assets/js/hero.js"></script>
 <script src="../../assets/js/layout.js?v=3.0"></script>
 

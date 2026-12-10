@@ -358,7 +358,7 @@
         var dateStr = state.selectedYear + '-' + String(state.selectedMonthIndex + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
         var canAdd = config.onDateAdd && (!config.canAdd || config.canAdd(dateStr, isWeekend));
 
-        html += '<div class="exam-date-row' + (isWeekend ? ' is-weekend' : '') + (isToday ? ' is-today' : '') + '"' + (isToday ? ' id="examTodayRow"' : '') + '>';
+        html += '<div class="exam-date-row' + (isWeekend ? ' is-weekend' : '') + (isToday ? ' is-today' : '') + '" data-date="' + esc(dateStr) + '" data-weekend="' + (isWeekend ? 'true' : 'false') + '"' + (isToday ? ' id="examTodayRow"' : '') + '>';
         html += '<div class="exam-date-col">' +
           '<span class="exam-date-num">' + day + '</span>' +
           '<span class="exam-date-day">' + DAY_NAMES[dow] + '</span>' +
@@ -420,7 +420,8 @@
         Array.prototype.forEach.call(els.scheduleContainer.querySelectorAll('.exam-card'), function (card) {
           card.classList.add('is-clickable');
           card.addEventListener('click', function (e) {
-            if (e.target.closest('button, a, input, select, textarea')) return;
+            if (e.target.closest('button, a, input, select, textarea, [data-exam-drag-handle]')) return;
+            if (card.dataset.justDragged === 'true' || document.body.classList.contains('exam-dnd-active')) return;
             var examId = card.getAttribute('data-exam-id');
             var exam = state.exams.filter(function (x) { return String(x.id) === String(examId); })[0];
             if (exam) config.onCardClick(exam, card);
@@ -576,6 +577,27 @@
 
     return {
       refresh: refresh,
+      rerender: function (withFade) {
+        renderMonthPills();
+        renderSchedule(Boolean(withFade));
+      },
+      updateExamLocal: function (updatedExam) {
+        if (!updatedExam || !updatedExam.id) return;
+        var found = false;
+        state.exams = state.exams.map(function (item) {
+          if (String(item.id) === String(updatedExam.id)) {
+            found = true;
+            return updatedExam;
+          }
+          return item;
+        });
+        if (!found) state.exams.push(updatedExam);
+        var sy = window.scrollY || 0;
+        populateDynamicFilters();
+        renderMonthPills();
+        renderSchedule(false);
+        requestAnimationFrame(function () { window.scrollTo(0, sy); });
+      },
       resetFilters: resetFilters,
       selectMonth: selectMonth,
       shiftMonth: shiftMonth,

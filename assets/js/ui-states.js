@@ -709,6 +709,11 @@
           actionHtml = `<button type="button" class="ngis-toast-action">${options.actionText}</button>`;
         }
 
+        const duration = this._dismissDuration(type, options);
+        const countdownHtml = (options.showCountdown && duration > 0)
+          ? '<div class="ngis-toast-countdown" aria-hidden="true"><span></span></div>'
+          : "";
+
         toast.innerHTML = `
           <span class="ngis-toast-icon">${this._iconMarkup(type)}</span>
           <div class="ngis-toast-body">
@@ -717,6 +722,7 @@
             ${actionHtml}
           </div>
           <button type="button" class="ngis-toast-close" aria-label="Dismiss">&times;</button>
+          ${countdownHtml}
         `;
 
         if (options.onAction && options.actionText) {
@@ -735,13 +741,28 @@
         }
         /* Errors and loading rows keep their dismiss button; instant rows
            show it too — keyboard accessible. */
-        if (this._dismissDuration(type, options) === 0) {
+        if (duration === 0) {
           toast.classList.add("ngis-toast-persist");
         }
 
         container.appendChild(toast);
 
-        const duration = this._dismissDuration(type, options);
+        if (options.showCountdown && duration > 0) {
+          const bar = toast.querySelector(".ngis-toast-countdown > span");
+          if (bar) {
+            if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+              bar.style.width = "0%";
+            } else {
+              requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                  bar.style.transition = `width ${duration}ms linear`;
+                  bar.style.width = "0%";
+                });
+              });
+            }
+          }
+        }
+
         if (duration > 0) this._armAutoDismiss(toast, duration);
 
         return toast;
