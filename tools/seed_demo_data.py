@@ -417,7 +417,16 @@ def seed_sqlite(students):
     conn = sqlite3.connect(ACADEMIC_DB)
     conn.row_factory = sqlite3.Row
     cur = conn.cursor()
-    year = cur.execute("SELECT id FROM academic_years ORDER BY id DESC LIMIT 1").fetchone()[0]
+    # Use the CURRENT academic year (is_current=1) — never "latest by id":
+    # enrollments outside the current year are invisible to teacher-scoped
+    # queries (student_classes.can_read) and produce a zero-student roster.
+    cur.execute("SELECT id FROM academic_years WHERE is_current=1")
+    rows = cur.fetchall()
+    if len(rows) == 1:
+        year = rows[0][0]
+    else:
+        cur.execute("SELECT id FROM academic_years ORDER BY id DESC LIMIT 1")
+        year = cur.fetchone()[0]
     open_periods = [r[0] for r in cur.execute(
         "SELECT id FROM grading_periods WHERE status='open'")]
     subjects = [dict(r) for r in cur.execute("SELECT id, name FROM subjects WHERE status='active'")]

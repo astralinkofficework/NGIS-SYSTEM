@@ -234,20 +234,21 @@
   (function () {
     function stripBlur() {
       if (window.innerWidth > 1024) return;
-      var nodes = document.querySelectorAll("#ngisGlobalNavbar, .ngis-sticky-active, header, .ngis-mobile-header, .mobile-appbar, #mobileAppBar, .tp-mobile-header");
+      var nodes = document.querySelectorAll(
+        "header, .ngis-mobile-header, .mobile-appbar, #mobileAppBar, .tp-mobile-header," +
+        ".htb-topbar-mobile, .ngis-topbar-mobile, [class*='topbar'], [class*='appbar'], [class*='mobile-header']"
+      );
       for (var i = 0; i < nodes.length; i++) {
         var el = nodes[i];
         var r = el.getBoundingClientRect();
-        var owned = el.matches('#ngisGlobalNavbar, .ngis-sticky-active');
-        if (!owned && (r.top > 2 || r.height < 30 || r.width < window.innerWidth * 0.8)) continue;
+        if (r.top > 2 || r.height < 30 || r.width < window.innerWidth * 0.8) continue;
         var cs = getComputedStyle(el);
-        if (!owned && cs.position !== "fixed" && cs.position !== "sticky") continue;
+        if (cs.position !== "fixed" && cs.position !== "sticky") continue;
         if (cs.backdropFilter && cs.backdropFilter !== "none") {
           el.style.setProperty("backdrop-filter", "none", "important");
           el.style.setProperty("-webkit-backdrop-filter", "none", "important");
         }
         if (cs.filter && cs.filter !== "none") el.style.setProperty("filter", "none", "important");
-        if (cs.backgroundImage && cs.backgroundImage !== "none") el.style.setProperty("background-image", "none", "important");
         if (cs.backgroundColor !== "rgb(255, 255, 255)") {
           el.style.setProperty("background-color", "#FFFFFF", "important");
           el.style.setProperty("background-image", "none", "important");
@@ -261,15 +262,43 @@
     window.addEventListener("resize", schedule);
     window.addEventListener("orientationchange", schedule);
     window.addEventListener("pageshow", schedule);
-    document.addEventListener("ngis:page-ready", schedule);
-    document.addEventListener("load", schedule, true);
   })();
 
-  /* Dock dimensions and safe-area clearance belong to bottom-nav.css.
-     Clear legacy inline measurements; never feed rendered height into CSS. */
-  ['--ngis-dock-height', '--ngis-dock-clearance', '--ngis-fab-bottom'].forEach(function (name) {
-    document.documentElement.style.removeProperty(name);
-  });
+  /* ── Dock geometry publisher ──────────────────────────────────────
+     Measures the real floating dock and publishes it as CSS variables, so
+     FABs, action bars, toasts and body clearance all derive from the actual
+     navigation height (plus safe-area) instead of hardcoded numbers. */
+  (function () {
+    function publish() {
+      var dock = document.getElementById("ngisChipDock") || document.querySelector(".ngis-chip-dock");
+      var root = document.documentElement;
+      if (!dock) return;
+      var cs = getComputedStyle(dock);
+      var visible = cs.display !== "none" && cs.visibility !== "hidden" && parseFloat(cs.opacity) > 0.05;
+      /* Clamp guard (PERMANENT): the published value feeds FABs, body
+         clearance and toasts — never the dock itself (the dock is a fixed
+         64px constant in bottom-nav.css). A measurement outside the sane
+         40–96px band (zoom, font-boosting, mid-transition frames) must not
+         propagate; fall back to the CSS constant instead. */
+      var h = Math.round(dock.getBoundingClientRect().height);
+      if (!(h >= 40 && h <= 96)) h = 64;
+      if (!visible) return;
+      root.style.setProperty("--ngis-dock-height", h + "px");
+      root.style.setProperty("--ngis-dock-clearance",
+        "calc(" + h + "px + var(--ngis-dock-edge) + var(--ngis-dock-gap) + env(safe-area-inset-bottom, 0px))");
+      root.style.setProperty("--ngis-fab-bottom", "var(--ngis-dock-clearance)");
+    }
+    function boot() {
+      publish();
+      var dock = document.getElementById("ngisChipDock") || document.querySelector(".ngis-chip-dock");
+      if (dock && window.ResizeObserver) new ResizeObserver(publish).observe(dock);
+      window.addEventListener("resize", publish);
+      window.addEventListener("orientationchange", function () { setTimeout(publish, 250); });
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+    else boot();
+    setTimeout(boot, 800); /* dock is injected by this same script */
+  })();
 
 
   /* Session restoration / bfcache: guarantee a clean surface whenever the
@@ -394,7 +423,7 @@
         const _navbarLink = document.createElement("link");
         _navbarLink.rel = "stylesheet";
         _navbarLink.setAttribute("data-ngis-shell", "");
-        _navbarLink.href = _root + "assets/css/navbar.css?v=2.1";
+        _navbarLink.href = _root + "assets/css/navbar.css?v=2.0";
         document.head.appendChild(_navbarLink);
       }
       if (!window.__NGIS_NAVBAR_INITIALIZED__ && !document.querySelector('script[src*="navbar.js"]')) {
@@ -404,15 +433,8 @@
         document.head.appendChild(_navbarScript);
       }
       if (!window.__NGIS_CHIP_NAV_INITIALIZED__ && !document.querySelector('script[src*="chip-nav.js"]')) {
-        if (!document.querySelector('link[href*="bottom-nav.css"]')) {
-          const dockCss = document.createElement("link");
-          dockCss.rel = "stylesheet";
-          dockCss.setAttribute("data-ngis-shell", "");
-          dockCss.href = _root + "assets/css/bottom-nav.css?v=2.1";
-          document.head.appendChild(dockCss);
-        }
         const _chipScript = document.createElement("script");
-        _chipScript.src = _root + "assets/js/chip-nav.js?v=2.1";
+        _chipScript.src = _root + "assets/js/chip-nav.js?v=2.0";
         _chipScript.defer = true;
         document.head.appendChild(_chipScript);
       }
@@ -448,7 +470,7 @@
         var _shellLink = document.createElement("link");
         _shellLink.rel = "stylesheet";
         _shellLink.setAttribute("data-ngis-shell", "");
-        _shellLink.href = _mRoot + "assets/css/mobile-shell.css?v=1.3";
+        _shellLink.href = _mRoot + "assets/css/mobile-shell.css?v=1.2";
         document.head.appendChild(_shellLink);
       }
 
@@ -1049,23 +1071,9 @@
     const cfg = source[targetRole] || source[portalRole];
 
     // Guard against an empty/partial published config for this portal.
-    if (cfg && Array.isArray(cfg.groups) && cfg.groups.length) return targetRole === 'teacher' ? teacherNavigation(cfg) : cfg;
+    if (cfg && Array.isArray(cfg.groups) && cfg.groups.length) return cfg;
 
     return NAV[portalRole] || NAV[targetRole] || NAV.admin || NAV.student;
-  }
-
-  function teacherNavigation(cfg) {
-    // Published/cached navigation can predate the removal. Never resurrect it.
-    function keep(items) {
-      return (items || []).filter(item => {
-        const file = String(item.href || '').split(/[?#]/)[0].replace(/\\/g, '/').split('/').pop();
-        return !/^(teacher|student|admin|principal)-services\.html$/i.test(file) &&
-          !['services', 'services-hub'].includes(item.id) &&
-          !/^(teacher )?services hub$|^all services$/i.test(String(item.label || '').trim());
-      }).map(item => item.children ? Object.assign({}, item, {children: keep(item.children)}) : item)
-        .filter(item => !item.children || item.children.length || item.href);
-    }
-    return Object.assign({}, cfg, {groups: cfg.groups.map(group => Object.assign({}, group, {links: keep(group.links)})).filter(group => group.links.length)});
   }
 
   /* Department sub-pages keep "Departments" highlighted in the sidebar,
@@ -1982,7 +1990,6 @@
 
 
     const helpRaw = role === 'student' ? 'pages/student/student-services.html'
-      : role === 'teacher' ? null
       : role === 'principal' ? 'pages/principal/principal-services.html'
       : 'pages/admin/admin-services.html';
 
@@ -2052,13 +2059,13 @@
 
         <footer class="side-foot">
 
-          ${helpRaw ? `<a class="nav-link side-foot-help" href="${buildPortalHref(helpRaw, role)}">
+          <a class="nav-link side-foot-help" href="${buildPortalHref(helpRaw, role)}">
 
             <span class="nav-link-icon nav-icon" data-ngis-icon="help" data-icon-size="20" aria-hidden="true"></span>
 
             <span class="nav-link-label">Help &amp; Support</span>
 
-          </a>` : ''}
+          </a>
 
           <a class="nav-link nav-link-danger side-foot-signout" href="${_P}index.html" data-purpose="sign-out-button">
 
@@ -2162,7 +2169,7 @@
 
       { id: "submissions", label: "Work", icon: "documents", href: "pages/teacher/teacher-submissions.html" },
 
-      { id: "calendar", label: "Schedule", icon: "timetable", href: "pages/teacher/teacher-calendar.html" },
+      { id: "calendar", label: "Schedule", icon: "timetable", href: "pages/teacher/teacher-timetable.html" },
 
       { id: "profile", label: "Account", icon: "user", href: "pages/teacher/teacher-profile.html" },
 
@@ -4637,7 +4644,7 @@
       const tpCss = document.createElement("link");
       tpCss.rel = "stylesheet";
       tpCss.setAttribute("data-ngis-shell", "");
-      tpCss.href = _P + "assets/css/teacher-portal.css?v=1.2";
+      tpCss.href = _P + "assets/css/teacher-portal.css?v=1.0";
       document.head.appendChild(tpCss);
     }
 
@@ -4672,17 +4679,7 @@
       document.head.appendChild(ctCss);
     }
 
-    // All portals share one upload feedback surface and request observer.
-    if (!document.querySelector('link[href*="upload-feedback.css"]')) {
-      const uploadCss = document.createElement("link");
-      uploadCss.rel = "stylesheet";
-      uploadCss.setAttribute("data-ngis-shell", "");
-      uploadCss.href = _P + "assets/css/upload-feedback.css?v=1.1";
-      document.head.appendChild(uploadCss);
-    }
-
     const sharedComponents = [
-      "assets/js/upload-feedback.js",
       "assets/js/student-classes.js",
       "assets/js/ngis-copy.js",
       "assets/js/error-messages.js",
