@@ -2010,7 +2010,7 @@
 
           <a class="side-brand-info" href="${homeHref}" aria-label="New Gateway International School">
 
-            <img class="side-brand-crest" src="${_P}assets/images/ngis-seal.svg" alt="NGIS Crest" onerror="this.onerror=null;this.src='${_P}pages/student/LOGO%20NGIS%20(2).png'">
+            <img class="side-brand-crest" src="${_P}assets/images/logo-demo.svg" alt="DEMO International School" onerror="this.onerror=null;this.src='${_P}assets/images/logo-demo.svg'">
 
             <div class="side-brand-titles">
 
@@ -3702,7 +3702,7 @@
 
           if (!brandLogo.dataset.origSrc) brandLogo.dataset.origSrc = brandLogo.src;
 
-          brandLogo.src = _P + 'assets/images/moeys-sis-logo.png';
+          brandLogo.src = _P + 'assets/images/logo-demo.svg';
 
         }
 

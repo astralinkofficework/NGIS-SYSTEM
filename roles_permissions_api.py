@@ -226,14 +226,14 @@ def _actor():
     # Read-only demo browsing falls back to the admin persona so the control
     # centre remains explorable without a login. WRITE paths must never use
     # this fallback — see _explicit_actor() / _guard_write().
-    return (request.headers.get('X-Actor') or 'admin@ngis.edu.kh').strip().lower()
+    return (request.headers.get('X-Actor') or 'admin@demo.edu.kh').strip().lower()
 
 
 def _actor_cookie():
     """Read the first-party identity cookie.
 
     auth.js / layout.js write it with encodeURIComponent(), so a username such
-    as student@ngis.edu.kh is transmitted as student%40ngis.edu.kh. Werkzeug
+    as student@demo.edu.kh is transmitted as student%40ngis.edu.kh. Werkzeug
     does NOT URL-decode cookie values, so failing to unquote here silently
     disables enforcement (the encoded string matches no account). Decode once,
     centrally, for every read path.

@@ -330,12 +330,12 @@ def _resolve_authenticated_user() -> dict[str, Any] | None:
     token = (request.headers.get("X-Auth-Token") or request.cookies.get("ngis_token") or "").strip()
     if token:
         role_map = {
-            "admin": "admin@ngis.edu.kh",
-            "principal": "principal@ngis.edu.kh",
-            "teacher": "teacher@ngis.edu.kh",
-            "student": "student@ngis.edu.kh",
-            "parent": "parent@ngis.edu.kh",
-            "staff": "staff@ngis.edu.kh",
+            "admin": "admin@demo.edu.kh",
+            "principal": "principal@demo.edu.kh",
+            "teacher": "teacher@demo.edu.kh",
+            "student": "student@demo.edu.kh",
+            "parent": "parent@demo.edu.kh",
+            "staff": "staff@demo.edu.kh",
         }
         for role, email in role_map.items():
             if token == f"mock-jwt-token-{role}" and email in srv.AUTH_USERS:

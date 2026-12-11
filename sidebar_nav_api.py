@@ -26,7 +26,7 @@ def _resolve_user():
         }
     # Faithful default actor for same-origin admin tooling.
     return {
-        'email': 'admin@ngis.edu.kh',
+        'email': 'admin@demo.edu.kh',
         'role': 'admin',
         'id': 'ADM-2024-001',
         'name': 'Sok Panha Heng (Super Admin)',

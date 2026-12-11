@@ -30,7 +30,7 @@ def _resolve_user():
 
     # Default admin actor for system calls
     return {
-        'email': 'admin@ngis.edu.kh',
+        'email': 'admin@demo.edu.kh',
         'role': 'admin',
         'id': 'ADM-2024-001',
         'name': 'Sok Panha Heng (Super Admin)'
@@ -57,7 +57,7 @@ def get_runtime_content():
 
     user = _resolve_user()
     # If user is just the generic fallback admin, use portal default persona unless explicitly specified
-    if user and user.get('email') == 'admin@ngis.edu.kh' and portal != 'admin' and not request.headers.get('X-User-Email'):
+    if user and user.get('email') == 'admin@demo.edu.kh' and portal != 'admin' and not request.headers.get('X-User-Email'):
         user = None
 
     content = engine.get_portal_content(portal=portal, campus=campus, mode=mode, user=user)

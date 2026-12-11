@@ -38,7 +38,7 @@
       name: "Seila Chan",
       role: "Student",
       roleMeta: "Main class not assigned",
-      email: "seila.chan@ngis.edu.kh",
+      email: "seila.chan@demo.edu.kh",
       avatar: "https://images.pexels.com/photos/3785079/pexels-photo-3785079.jpeg?auto=compress&cs=tinysrgb&w=80",
       profileUrl: rootPrefix + "pages/student/student-profile.html",
       settingsUrl: rootPrefix + "pages/student/student-profile.html",
@@ -50,7 +50,7 @@
       role: "Teacher",
       roleMeta: "Mathematics Lead · Campus A",
       id: "TCH-2024-042",
-      email: "sarah.jenkins@ngis.edu.kh",
+      email: "sarah.jenkins@demo.edu.kh",
       avatar: "https://images.pexels.com/photos/1181686/pexels-photo-1181686.jpeg?auto=compress&cs=tinysrgb&w=80",
       profileUrl: rootPrefix + "pages/teacher/teacher-profile.html",
       settingsUrl: rootPrefix + "pages/teacher/teacher-profile.html",
@@ -62,7 +62,7 @@
       role: "Principal",
       roleMeta: "Executive Principal · Campus A",
       id: "PRN-2024-002",
-      email: "ly.bunheng@ngis.edu.kh",
+      email: "ly.bunheng@demo.edu.kh",
       avatar: "https://images.pexels.com/photos/2182970/pexels-photo-2182970.jpeg?auto=compress&cs=tinysrgb&w=80",
       profileUrl: rootPrefix + "pages/principal/principal-profile.html",
       settingsUrl: rootPrefix + "pages/principal/principal-profile.html",
@@ -74,7 +74,7 @@
       role: "Admin",
       roleMeta: "School Administrator · Campus A",
       id: "ADM-2024-001",
-      email: "admin@ngis.edu.kh",
+      email: "admin@demo.edu.kh",
       avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&fit=crop&crop=face",
       profileUrl: rootPrefix + "pages/admin/admin-security.html",
       settingsUrl: rootPrefix + "pages/admin/admin-system-general-setting.html",
@@ -86,7 +86,7 @@
       role: "Super Admin",
       roleMeta: "Super Administrator · Campus A",
       id: "SUP-2024-001",
-      email: "superadmin@ngis.edu.kh",
+      email: "superadmin@demo.edu.kh",
       avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&fit=crop&crop=face",
       profileUrl: rootPrefix + "pages/admin/admin-security.html",
       settingsUrl: rootPrefix + "pages/admin/admin-system-general-setting.html",
@@ -196,7 +196,7 @@
     var user = state.user;
     var dashUrl = DASHBOARDS[role] || DASHBOARDS.student;
     var calUrl = CALENDARS[role] || CALENDARS.student;
-    var logoUrl = rootPrefix + "assets/images/ngis-seal.svg";
+    var logoUrl = rootPrefix + "assets/images/logo-demo.svg";
     var fallbackLogo = rootPrefix + "assets/images/logo.png";
     var searchPlaceholder = role === "student" ? "Search classes, lessons, assignments..." :
       (role === "teacher" ? "Search classes, students, assignments..." :
@@ -216,7 +216,7 @@
             iconSvg("menu") +
           '</button>' +
           '<a href="' + dashUrl + '" class="ngis-nav-brand-wrap" aria-label="NGIS Dashboard">' +
-            '<img src="' + logoUrl + '" alt="NGIS Crest" class="ngis-nav-brand-crest" width="38" height="38" onerror="this.onerror=null;this.src=\'' + fallbackLogo + '\';">' +
+            '<img src="' + logoUrl + '" alt="DEMO International School" class="ngis-nav-brand-crest" width="38" height="38" onerror="this.onerror=null;this.src=\'' + fallbackLogo + '\';">' +
             '<div class="ngis-nav-brand-text">' +
               '<span class="ngis-nav-brand-title">NGIS</span>' +
               '<span class="ngis-nav-brand-sub">New Gateway International School</span>' +
@@ -275,7 +275,7 @@
             iconSvg("menu") +
           '</button>' +
           '<a href="' + dashUrl + '" class="ngis-nav-brand-wrap" aria-label="NGIS Dashboard">' +
-            '<img src="' + logoUrl + '" alt="NGIS Crest" class="ngis-nav-brand-crest" width="34" height="34" onerror="this.onerror=null;this.src=\'' + fallbackLogo + '\';">' +
+            '<img src="' + logoUrl + '" alt="DEMO International School" class="ngis-nav-brand-crest" width="34" height="34" onerror="this.onerror=null;this.src=\'' + fallbackLogo + '\';">' +
             '<span class="ngis-nav-brand-title">NGIS</span>' +
           '</a>' +
         '</div>' +

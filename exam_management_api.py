@@ -1,7 +1,7 @@
 """
 ============================================================
 NGIS School Management System — Examination Management API
-New Gateway International School · 2026
+DEMO International School · 2026
 ============================================================
 Unified, persistent, four-portal Examination Management Engine.
 Powers:
@@ -559,7 +559,7 @@ def _seed_exams(conn: sqlite3.Connection):
         "English Literature — Mid-Term Examination",
         "midterm", "ay-2025-26", "Semester 2", "cam-tk", "Tuol Kork Main Campus",
         "english", "English Department", "subj-eng", "English Literature",
-        "TCH-2024-042", "Dr. Sarah Jenkins", json.dumps(["cls-10a", "cls-11b"]), json.dumps(["Grade 10A", "Grade 11B"]),
+        "TCH-2024-042", "Dr. Elena Fischer", json.dumps(["cls-10a", "cls-11b"]), json.dumps(["Grade 10A", "Grade 11B"]),
         "2026-07-14", "08:30", "10:30", 120,
         "room-hall-a", "Hall A — Main Auditorium", 120,
         "Two comparative essays of 800 and 1000 words. Section A: Victorian Poetry (40 marks). Section B: Modern Drama (60 marks). Closed-book examination. Blue or black ink pens only.",
@@ -631,7 +631,7 @@ def _seed_exams(conn: sqlite3.Connection):
         "Physics — Mid-Term Examination",
         "midterm", "ay-2025-26", "Semester 2", "cam-tk", "Tuol Kork Main Campus",
         "science", "Science Department", "subj-phys", "Physics & Lab",
-        "TCH-2024-042", "Dr. Sarah Jenkins", json.dumps(["cls-10a", "cls-11b"]), json.dumps(["Grade 10A", "Grade 11B"]),
+        "TCH-2024-042", "Dr. Elena Fischer", json.dumps(["cls-10a", "cls-11b"]), json.dumps(["Grade 10A", "Grade 11B"]),
         "2026-06-29", "09:00", "11:30", 150,
         "room-hall-b", "Hall B · Desk #42", 80,
         "Paper 1 (Multiple Choice, 40 marks, 45 mins) & Paper 2 (Structured Theory & Lab Data, 60 marks, 105 mins). Scientific non-programmable calculators permitted. Formula sheet provided.",
@@ -679,7 +679,7 @@ def _seed_exams(conn: sqlite3.Connection):
         "Advanced Mathematics — Mid-Term Evaluation",
         "midterm", "ay-2025-26", "Semester 2", "cam-tk", "Tuol Kork Main Campus",
         "math", "Mathematics Department", "subj-math", "Advanced Mathematics",
-        "TCH-2024-042", "Dr. Sarah Jenkins", json.dumps(["cls-10a"]), json.dumps(["Grade 10A"]),
+        "TCH-2024-042", "Dr. Elena Fischer", json.dumps(["cls-10a"]), json.dumps(["Grade 10A"]),
         "2026-07-02", "08:30", "10:30", 120,
         "room-302", "Room 302 — Mathematics Wing", 35,
         "Chapters 7–10: Calculus Theorems, Series Convergence & Differential Equations. Standard approved graphing calculators permitted.",
@@ -737,7 +737,7 @@ def _seed_exams(conn: sqlite3.Connection):
             {"name": "Khmer_Literature_Question_Matrix.pdf", "size": "340 KB"}
         ]),
         "submitted", "pending", "pending", "not_started",
-        "", "Awaiting Executive clearance and curriculum alignment verification from Principal Dr. Ly Bunheng.",
+        "", "Awaiting Executive clearance and curriculum alignment verification from Principal Dr. Marcus Hale.",
         "TCH-2024-023", "TCH-2024-023", "", "",
         "", "", "", "",
         "2026-06-18T14:30:00Z", now_ts
@@ -835,7 +835,7 @@ def _seed_exams(conn: sqlite3.Connection):
         "World History — Modern Geopolitical Systems Evaluation",
         "midterm", "ay-2025-26", "Semester 2", "cam-tk", "Tuol Kork Main Campus",
         "history", "Social Studies Department", "subj-hum-hist", "World History",
-        "TCH-2024-042", "Dr. Sarah Jenkins", json.dumps(["cls-10a", "cls-11b"]), json.dumps(["Grade 10A", "Grade 11B"]),
+        "TCH-2024-042", "Dr. Elena Fischer", json.dumps(["cls-10a", "cls-11b"]), json.dumps(["Grade 10A", "Grade 11B"]),
         "2026-07-24", "10:00", "12:00", 120,
         "room-301", "Room 301 — Humanities Lecture Room", 35,
         "Part A: Source Document Analysis (30 marks). Part B: Evaluative Essay on Cold War Treaties (70 marks).",
@@ -845,7 +845,7 @@ def _seed_exams(conn: sqlite3.Connection):
         json.dumps([]),
         "needs_correction", "needs_correction", "pending", "not_started",
         "Please provide the full primary source document appendix and revise Section B question phrasing to specify the rubric weighting for historical evidence.",
-        "Returned to Dr. Sarah Jenkins for document appendix addition.",
+        "Returned to Dr. Elena Fischer for document appendix addition.",
         "TCH-2024-042", "PRN-2024-002", "", "",
         "", "", "", "",
         "2026-06-10T11:00:00Z", now_ts
@@ -878,7 +878,7 @@ def _seed_exams(conn: sqlite3.Connection):
         "Chemistry Practicum & Titration Lab Exam",
         "practical", "ay-2025-26", "Semester 2", "cam-tk", "Tuol Kork Main Campus",
         "science", "Science Department", "subj-chem", "Chemistry Practicum",
-        "TCH-2024-042", "Dr. Sarah Jenkins", json.dumps(["cls-10a"]), json.dumps(["Grade 10A"]),
+        "TCH-2024-042", "Dr. Elena Fischer", json.dumps(["cls-10a"]), json.dumps(["Grade 10A"]),
         "2026-07-28", "08:30", "10:30", 120,
         "room-201", "Room 201 — Science Lab", 30,
         "Acid-base titration lab stations. Lab goggles, closed-toe shoes, and lab notebooks mandatory.",
@@ -887,7 +887,7 @@ def _seed_exams(conn: sqlite3.Connection):
         json.dumps([]),
         json.dumps([]),
         "draft", "draft", "pending", "not_started",
-        "", "Draft in preparation by Dr. Sarah Jenkins.",
+        "", "Draft in preparation by Dr. Elena Fischer.",
         "TCH-2024-042", "TCH-2024-042", "", "",
         "", "", "", "",
         "2026-06-25T15:00:00Z", now_ts
@@ -895,15 +895,15 @@ def _seed_exams(conn: sqlite3.Connection):
 
     # Seed Initial Audit Log
     audit_events = [
-        (exam_1_id, "TCH-2024-042", "teacher", "Dr. Sarah Jenkins", "create", "", "draft", "Draft examination created.", now_ts),
-        (exam_1_id, "TCH-2024-042", "teacher", "Dr. Sarah Jenkins", "submit", "draft", "submitted", "Submitted to Principal for academic review.", now_ts),
-        (exam_1_id, "PRN-2024-002", "principal", "Dr. Ly Bunheng", "approve", "submitted", "approved", "Approved academic syllabus and exam specifications.", now_ts),
+        (exam_1_id, "TCH-2024-042", "teacher", "Dr. Elena Fischer", "create", "", "draft", "Draft examination created.", now_ts),
+        (exam_1_id, "TCH-2024-042", "teacher", "Dr. Elena Fischer", "submit", "draft", "submitted", "Submitted to Principal for academic review.", now_ts),
+        (exam_1_id, "PRN-2024-002", "principal", "Dr. Marcus Hale", "approve", "submitted", "approved", "Approved academic syllabus and exam specifications.", now_ts),
         (exam_1_id, "ADM-2024-001", "admin", "Sok Panha Heng", "confirm_operations", "pending", "confirmed", "Hall A reservation and audio broadcast verified.", now_ts),
         (exam_1_id, "ADM-2024-001", "admin", "Sok Panha Heng", "publish_exam", "approved", "published", "Official exam schedule published to student and teacher portals.", now_ts),
-        (exam_1_id, "TCH-2024-042", "teacher", "Dr. Sarah Jenkins", "submit_grades", "draft", "submitted", "Entered student marks and submitted for results clearance.", now_ts),
-        (exam_1_id, "PRN-2024-002", "principal", "Dr. Ly Bunheng", "publish_results", "submitted", "published", "Authorized publication of student marks and feedback.", now_ts),
+        (exam_1_id, "TCH-2024-042", "teacher", "Dr. Elena Fischer", "submit_grades", "draft", "submitted", "Entered student marks and submitted for results clearance.", now_ts),
+        (exam_1_id, "PRN-2024-002", "principal", "Dr. Marcus Hale", "publish_results", "submitted", "published", "Authorized publication of student marks and feedback.", now_ts),
         (exam_4_id, "TCH-2024-023", "teacher", "Mr. Chea Sophea", "submit", "draft", "submitted", "Submitted Khmer Literature final test for review.", now_ts),
-        (exam_6_id, "PRN-2024-002", "principal", "Dr. Ly Bunheng", "request_correction", "submitted", "needs_correction", "Requested primary source document appendix.", now_ts),
+        (exam_6_id, "PRN-2024-002", "principal", "Dr. Marcus Hale", "request_correction", "submitted", "needs_correction", "Requested primary source document appendix.", now_ts),
     ]
     for ev in audit_events:
         conn.execute("""
@@ -926,7 +926,7 @@ def _seed_nov_dec_exams(conn: sqlite3.Connection):
             "EXM-2026-BIO-11", "Biology — Monthly Practical Evaluation", "monthly",
             "ay-2025-26", "Semester 1", "cam-tk", "Tuol Kork Main Campus",
             "science", "Science Department", "subj-ap-bio", "Biology",
-            "TCH-2024-042", "Dr. Sarah Jenkins", json.dumps(["cls-10a"]), json.dumps(["Grade 10A"]),
+            "TCH-2024-042", "Dr. Elena Fischer", json.dumps(["cls-10a"]), json.dumps(["Grade 10A"]),
             "2026-11-18", "08:30", "10:00", 90,
             "room-201", "Room 201 — Bio Lab", 30,
             "Lab coat required. Microscopy identification & cellular respiration short-answer responses.",
@@ -945,7 +945,7 @@ def _seed_nov_dec_exams(conn: sqlite3.Connection):
             "EXM-2026-MTH-11", "Mathematics — Midterm Examination", "midterm",
             "ay-2025-26", "Semester 1", "cam-tk", "Tuol Kork Main Campus",
             "math", "Mathematics Department", "subj-math", "Mathematics",
-            "TCH-2024-042", "Dr. Sarah Jenkins", json.dumps(["cls-10a", "cls-11b"]), json.dumps(["Grade 10A", "Grade 11B"]),
+            "TCH-2024-042", "Dr. Elena Fischer", json.dumps(["cls-10a", "cls-11b"]), json.dumps(["Grade 10A", "Grade 11B"]),
             "2026-11-25", "08:00", "09:30", 90,
             "room-302", "Room 302", 35,
             "Solve all Section A algebraic equations and Section B geometry proofs. Show clear intermediate steps.",
@@ -965,7 +965,7 @@ def _seed_nov_dec_exams(conn: sqlite3.Connection):
             "EXM-2026-PHY-11", "Physics — Mechanics & Optics Exam", "midterm",
             "ay-2025-26", "Semester 1", "cam-tk", "Tuol Kork Main Campus",
             "science", "Science Department", "subj-phys", "Physics",
-            "TCH-2024-042", "Dr. Sarah Jenkins", json.dumps(["cls-10a"]), json.dumps(["Grade 10A"]),
+            "TCH-2024-042", "Dr. Elena Fischer", json.dumps(["cls-10a"]), json.dumps(["Grade 10A"]),
             "2026-11-25", "10:00", "11:30", 90,
             "room-303", "Room 303", 30,
             "Section A: Kinematics & Forces (40 marks). Section B: Geometric Optics & Refraction Lab Data (60 marks).",
@@ -1022,7 +1022,7 @@ def _seed_nov_dec_exams(conn: sqlite3.Connection):
             "EXM-2026-CHM-11", "Chemistry — Stoichiometry & Lab Practical", "class_test",
             "ay-2025-26", "Semester 1", "cam-tk", "Tuol Kork Main Campus",
             "science", "Science Department", "subj-chem", "Chemistry",
-            "TCH-2024-042", "Dr. Sarah Jenkins", json.dumps(["cls-10a"]), json.dumps(["Grade 10A"]),
+            "TCH-2024-042", "Dr. Elena Fischer", json.dumps(["cls-10a"]), json.dumps(["Grade 10A"]),
             "2026-11-27", "10:15", "11:45", 90,
             "room-201", "Room Lab 2", 30,
             "Quantitative stoichiometry calculations and volumetric titration observation.",
@@ -1103,7 +1103,7 @@ def _seed_nov_dec_exams(conn: sqlite3.Connection):
     conn.execute("""
         INSERT INTO exam_audit_log (exam_id, actor_id, actor_role, actor_name, action, previous_state, new_state, notes, timestamp)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    """, ("EXM-2026-MTH-11", "PRN-2024-002", "principal", "Dr. Ly Bunheng", "publish", "approved", "published", "Seeded Nov-Dec 2026 semester exam timetable.", now_ts))
+    """, ("EXM-2026-MTH-11", "PRN-2024-002", "principal", "Dr. Marcus Hale", "publish", "approved", "published", "Seeded Nov-Dec 2026 semester exam timetable.", now_ts))
 
 def _get_current_actor(req):
     """Resolve actor from the real identity store, with a demo-portal fallback.
@@ -1126,7 +1126,7 @@ def _get_current_actor(req):
     token = auth_h[7:].strip() if auth_h.startswith('Bearer ') else ''
     if token.startswith('mock-jwt-token-'):
         token_role = _normalise_role(token[len('mock-jwt-token-'):])
-        token_identity = _resolve_identity(token_role + '@ngis.edu.kh')
+        token_identity = _resolve_identity(token_role + '@demo.edu.kh')
         if token_identity:
             return token_identity
 
@@ -1144,8 +1144,8 @@ def _get_current_actor(req):
 
     names = {
         'admin': ('ADM-2024-001', 'Sok Panha Heng'),
-        'principal': ('PRN-2024-002', 'Dr. Ly Bunheng'),
-        'teacher': ('TCH-2024-042', 'Dr. Sarah Jenkins'),
+        'principal': ('PRN-2024-002', 'Dr. Marcus Hale'),
+        'teacher': ('TCH-2024-042', 'Dr. Elena Fischer'),
         'student': ('2026-STD-0142', 'Nrinphouneta Hok'),
         'superadmin': ('SUP-2024-001', 'Sok Panha Heng'),
     }

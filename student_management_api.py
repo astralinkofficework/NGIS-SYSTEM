@@ -539,7 +539,7 @@ def register_student_mgmt_routes(app, DB):
                 'class': target_class,
                 'gpa': reg.get('gpaPrevious', 3.5),
                 'status': 'active',
-                'parentEmail': reg.get('guardianEmail', 'parent@ngis.edu.kh'),
+                'parentEmail': reg.get('guardianEmail', 'parent@demo.edu.kh'),
                 'parentName': reg.get('guardianName', 'Guardian'),
                 'advisor': 'Dr. Sarah Jenkins'
             }

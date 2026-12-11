@@ -142,7 +142,7 @@ def compute_operations_overview() -> Dict[str, Any]:
             "pending_approvals": pending_grade_reports
         },
         "audit_items": [
-            {"cohort": "Grade 10A", "subject": "Mathematics", "teacher": "Dr. Sarah Jenkins", "missing": 0, "status": "Approved"},
+            {"cohort": "Grade 10A", "subject": "Mathematics", "teacher": "Dr. Elena Fischer", "missing": 0, "status": "Approved"},
             {"cohort": "Grade 10B", "subject": "Chemistry", "teacher": "Tr. Ouk Chantha", "missing": 4, "status": "Incomplete"},
             {"cohort": "Grade 11A", "subject": "Physics", "teacher": "Tr. Touch Sopheaktra", "missing": 5, "status": "Draft"},
             {"cohort": "Grade 12A", "subject": "Khmer Literature", "teacher": "Tr. Nong Sothea", "missing": 3, "status": "Awaiting Review"}
@@ -283,7 +283,7 @@ def compute_operations_overview() -> Dict[str, Any]:
             "severity": "High",
             "campus": "Tuol Kork Main Campus",
             "affected_record": "Grade 7A, 8A–12B Schedules",
-            "responsible": "Dr. Ly Bunheng (Principal)",
+            "responsible": "Dr. Marcus Hale (Principal)",
             "first_detected": "2026-11-09 10:00",
             "status": "Open",
             "action_id": "remind_principal_tt"
@@ -322,7 +322,7 @@ def compute_operations_overview() -> Dict[str, Any]:
             "severity": "Low",
             "campus": "Tuol Kork Main Campus",
             "affected_record": "Math Ch.8 Assignment",
-            "responsible": "Dr. Sarah Jenkins",
+            "responsible": "Dr. Elena Fischer",
             "first_detected": "2026-11-08 17:00",
             "status": "Open",
             "action_id": "remind_teacher_tsk"
@@ -331,10 +331,10 @@ def compute_operations_overview() -> Dict[str, Any]:
 
     # ── Connected Workflow Pipeline ─────────────────────────────────────────
     workflow_pipeline = [
-        {"id": "wf_setup", "name": "Institutional Setup", "status": "Completed", "responsible": "Super Admin Mr. Heng Samnang", "detail": "AY 2026–2027, 3 Campuses active"},
-        {"id": "wf_faculty", "name": "Faculty & Cohorts", "status": "Completed", "responsible": "Principal Dr. Ly Bunheng", "detail": "33 Teachers, 12 Classes registered"},
-        {"id": "wf_assignment", "name": "Teacher Assignment", "status": "Completed", "responsible": "Principal Dr. Ly Bunheng", "detail": "144/144 Roster combinations allocated"},
-        {"id": "wf_scheduling", "name": "Timetable Scheduling", "status": "Needs Attention", "responsible": "Principal Dr. Ly Bunheng", "detail": f"{tt_placed}/{tt_demand} lessons scheduled ({tt_status['overall_progress_pct']}%)"},
+        {"id": "wf_setup", "name": "Institutional Setup", "status": "Completed", "responsible": "Super Admin Mr. Daniel Moreau", "detail": "AY 2026–2027, 3 Campuses active"},
+        {"id": "wf_faculty", "name": "Faculty & Cohorts", "status": "Completed", "responsible": "Principal Dr. Marcus Hale", "detail": "33 Teachers, 12 Classes registered"},
+        {"id": "wf_assignment", "name": "Teacher Assignment", "status": "Completed", "responsible": "Principal Dr. Marcus Hale", "detail": "144/144 Roster combinations allocated"},
+        {"id": "wf_scheduling", "name": "Timetable Scheduling", "status": "Needs Attention", "responsible": "Principal Dr. Marcus Hale", "detail": f"{tt_placed}/{tt_demand} lessons scheduled ({tt_status['overall_progress_pct']}%)"},
         {"id": "wf_curriculum", "name": "Lessons & Coursework", "status": "In Progress", "responsible": "Teaching Staff", "detail": "Term lesson delivery active"},
         {"id": "wf_assessments", "name": "Exams & Grading", "status": "Needs Attention", "responsible": "Exam Committee", "detail": "3 exam drafts pending configuration"},
         {"id": "wf_reports", "name": "Report Cards & Publishing", "status": "Pending", "responsible": "Academic Director Dr. Pov Sophea", "detail": "Awaiting final semester scores"}
@@ -345,9 +345,9 @@ def compute_operations_overview() -> Dict[str, Any]:
     staff_followups = [
         {
             "id": "staff_ly",
-            "name": "Dr. Ly Bunheng",
+            "name": "Dr. Marcus Hale",
             "role": "Principal",
-            "email": "principal@ngis.edu.kh",
+            "email": "principal@demo.edu.kh",
             "department": "Executive Academic Leadership",
             "pending_tasks": "11 Timetable Cohort Schedules · 1 Approval Review",
             "last_reminder": "2026-11-09 17:30",
@@ -355,9 +355,9 @@ def compute_operations_overview() -> Dict[str, Any]:
         },
         {
             "id": "staff_jenkins",
-            "name": "Dr. Sarah Jenkins",
+            "name": "Dr. Elena Fischer",
             "role": "Mathematics Department Head",
-            "email": "sarah.jenkins@ngis.edu.kh",
+            "email": "sarah.jenkins@demo.edu.kh",
             "department": "Mathematics",
             "pending_tasks": "8 Overdue Submissions · 1 Grading Backlog",
             "last_reminder": "2026-11-09 14:15",
@@ -367,7 +367,7 @@ def compute_operations_overview() -> Dict[str, Any]:
             "id": "staff_meas",
             "name": "Dr. Sophal Meas",
             "role": "Chamkarmon Principal & Exam Chair",
-            "email": "sophal@ngis.edu.kh",
+            "email": "sophal@demo.edu.kh",
             "department": "Academic Assessments",
             "pending_tasks": "3 Exam Draft Room Allocations",
             "last_reminder": "2026-11-08 16:30",

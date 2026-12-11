@@ -14,7 +14,7 @@
     grade: 'Grade 12',
     school: 'NGIS International School',
     section: '12A',
-    email: 'seila.hok@ngis.edu.kh',
+    email: 'seila.hok@demo.edu.kh',
     gpa: '3.88 / 4.00',
     avatar: '../../assets/images/dashboard-student-portrait.jpg',
     initials: 'SO'
@@ -489,7 +489,7 @@
       meta: '12A · Dr. Pichdara Pen',
       dept: 'Social Sciences & Jurisprudence',
       teacher: 'Dr. Pichdara Pen',
-      email: 'pichdara.pen@ngis.edu.kh',
+      email: 'pichdara.pen@demo.edu.kh',
       room: 'Room B101',
       icon3d: 'open-book.png',
       lessons: 14,
@@ -503,7 +503,7 @@
       meta: '12A · Ms. Sreynich',
       dept: 'Social Sciences Department',
       teacher: 'Ms. Sreynich',
-      email: 'sreynich.ch@ngis.edu.kh',
+      email: 'sreynich.ch@demo.edu.kh',
       room: 'Room B104',
       icon3d: 'business-report.png',
       lessons: 12,
@@ -517,7 +517,7 @@
       meta: '12A · Mr. James Miller',
       dept: 'English Language & Literature',
       teacher: 'Mr. James Miller',
-      email: 'james.miller@ngis.edu.kh',
+      email: 'james.miller@demo.edu.kh',
       room: 'Room A302',
       icon3d: 'books.png',
       lessons: 18,
@@ -531,7 +531,7 @@
       meta: '12A · Mr. David Wilson',
       dept: 'Mathematics Department',
       teacher: 'Mr. David Wilson',
-      email: 'david.wilson@ngis.edu.kh',
+      email: 'david.wilson@demo.edu.kh',
       room: 'Room A203',
       icon3d: 'calculator.png',
       lessons: 20,
@@ -545,7 +545,7 @@
       meta: '12A · Mr. Chhem Sokha',
       dept: 'Khmer Studies Department',
       teacher: 'Mr. Chhem Sokha',
-      email: 'chhem.sokha@ngis.edu.kh',
+      email: 'chhem.sokha@demo.edu.kh',
       room: 'Room A302',
       icon3d: 'open-book.png',
       lessons: 16,
@@ -559,7 +559,7 @@
       meta: '12A · Ms. Li Wei',
       dept: 'Chinese Language Department',
       teacher: 'Ms. Li Wei',
-      email: 'li.wei@ngis.edu.kh',
+      email: 'li.wei@demo.edu.kh',
       room: 'Room C105',
       icon3d: 'compass.png',
       lessons: 15,
@@ -914,7 +914,7 @@
     currentPopoverTrigger = triggerEl;
 
     var initials = (cls.teacher || 'T').split(' ').map(function(w){return w[0];}).filter(Boolean).slice(-2).join('').toUpperCase();
-    var email = cls.email || 'faculty@ngis.edu.kh';
+    var email = cls.email || 'faculty@demo.edu.kh';
 
     popover.innerHTML =
       '<button type="button" class="workspace-teacher-popover-close" id="wsTeacherPopoverClose" aria-label="Close profile">' +
@@ -992,7 +992,7 @@
               '<span class="workspace-teacher-name">' + cls.teacher + '</span>' +
             '</div>' +
             '<div class="workspace-class-actions">' +
-              '<a href="mailto:' + (cls.email || 'teacher@ngis.edu.kh') + '" class="workspace-class-icon-btn" title="Email ' + cls.teacher + '" aria-label="Email ' + cls.teacher + '">' +
+              '<a href="mailto:' + (cls.email || 'teacher@demo.edu.kh') + '" class="workspace-class-icon-btn" title="Email ' + cls.teacher + '" aria-label="Email ' + cls.teacher + '">' +
                 '<span data-ngis-icon="mail"></span>' +
               '</a>' +
             '</div>' +

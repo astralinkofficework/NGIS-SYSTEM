@@ -34,7 +34,7 @@
     grade:     'Grade 10',
     stream:    'Grade 10 — Science Stream',
     class:     'Class 10A',
-    email:     'nrinphouneta@ngis.edu.kh',
+    email:     'nrinphouneta@demo.edu.kh',
     enrolled:  'Sep 2024',
     gpa:       '3.87 / 4.00',
     avatar:    'https://images.pexels.com/photos/3785079/pexels-photo-3785079.jpeg?auto=compress&cs=tinysrgb&w=160',
@@ -145,7 +145,7 @@
 
         '<!-- Left: Brand Logo Image -->' +
         '<a href="student.html" class="htb-brand-wrap" aria-label="New Gateway International School">' +
-          '<img class="htb-brand-logo-img" src="LOGO NGIS (2).png" alt="New Gateway International School" onerror="this.onerror=null;this.src=\'../../assets/images/logo.png\'">' +
+          '<img class="htb-brand-logo-img" src="../../assets/images/logo-demo.svg" alt="DEMO International School" onerror="this.onerror=null;this.src=\'../../assets/images/logo.png\'">' +
         '</a>' +
 
         '<!-- Center: Global Search Capsule -->' +

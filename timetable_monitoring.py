@@ -28,9 +28,9 @@ import timetable_models as M
 # (explicitly recorded responsibility — NOT inferred from class teachers).
 TIMETABLE_OWNER = {
     "id": "PRIN-2024-001",
-    "name": "Dr. Ly Bunheng",
+    "name": "Dr. Marcus Hale",
     "role": "Principal",
-    "email": "principal@ngis.edu.kh",
+    "email": "principal@demo.edu.kh",
 }
 
 STATUS_LABELS = {

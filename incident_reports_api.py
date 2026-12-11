@@ -304,12 +304,12 @@ def _resolve_actor(req) -> dict[str, Any] | None:
             # If an explicit Bearer role token is also present and disagrees
             # (e.g. student Bearer token + spoofed X-Actor), enforce token role.
             if token_role and resolved["role"] != token_role:
-                token_resolved = _resolve_by_identifier(f"{token_role}@ngis.edu.kh")
+                token_resolved = _resolve_by_identifier(f"{token_role}@demo.edu.kh")
                 return token_resolved
             return resolved
 
     if token_role:
-        resolved = _resolve_by_identifier(f"{token_role}@ngis.edu.kh")
+        resolved = _resolve_by_identifier(f"{token_role}@demo.edu.kh")
         if resolved:
             return resolved
         fallback_names = {
@@ -328,7 +328,7 @@ def _resolve_actor(req) -> dict[str, Any] | None:
                 "account_id": fid,
                 "role": token_role,
                 "name": fname,
-                "email": f"{token_role}@ngis.edu.kh",
+                "email": f"{token_role}@demo.edu.kh",
                 "campus": fcamp,
                 "department": fdept,
                 "assignment": "",
@@ -404,7 +404,7 @@ def _resolve_assigned_principal(teacher: dict[str, Any]) -> dict[str, str]:
     return {
         "id": "PRN-2024-002",
         "name": "Dr. Ly Bunheng",
-        "email": "principal@ngis.edu.kh",
+        "email": "principal@demo.edu.kh",
         "campus": "Sensok & TK",
     }
 
@@ -423,7 +423,7 @@ def _resolve_escalation_recipient() -> dict[str, str]:
     return {
         "id": "USR-001",
         "name": "Mr. Heng Samnang",
-        "email": "admin@ngis.edu.kh",
+        "email": "admin@demo.edu.kh",
         "role_label": "School Administration Oversight",
     }
 
@@ -790,12 +790,12 @@ def _seed_initial_records(conn: sqlite3.Connection) -> None:
             ),
             "teacher_id": "TCH-2024-042",
             "teacher_name": "Dr. Sarah Jenkins",
-            "teacher_email": "teacher@ngis.edu.kh",
+            "teacher_email": "teacher@demo.edu.kh",
             "campus": "Sensok",
             "department": "Mathematics",
             "assigned_principal_id": "PRN-2024-002",
             "assigned_principal_name": "Dr. Ly Bunheng",
-            "assigned_principal_email": "principal@ngis.edu.kh",
+            "assigned_principal_email": "principal@demo.edu.kh",
             "routing_target": "principal",
             "status": "submitted",
             "submitted_at": today_sub,
@@ -822,12 +822,12 @@ def _seed_initial_records(conn: sqlite3.Connection) -> None:
             ),
             "teacher_id": "TCH-2024-042",
             "teacher_name": "Dr. Sarah Jenkins",
-            "teacher_email": "teacher@ngis.edu.kh",
+            "teacher_email": "teacher@demo.edu.kh",
             "campus": "Sensok",
             "department": "Mathematics",
             "assigned_principal_id": "PRN-2024-002",
             "assigned_principal_name": "Dr. Ly Bunheng",
-            "assigned_principal_email": "principal@ngis.edu.kh",
+            "assigned_principal_email": "principal@demo.edu.kh",
             "routing_target": "principal",
             "status": "under_review",
             "submitted_at": yest_sub,
@@ -856,12 +856,12 @@ def _seed_initial_records(conn: sqlite3.Connection) -> None:
             ),
             "teacher_id": "TCH-2024-042",
             "teacher_name": "Dr. Sarah Jenkins",
-            "teacher_email": "teacher@ngis.edu.kh",
+            "teacher_email": "teacher@demo.edu.kh",
             "campus": "Sensok",
             "department": "Mathematics",
             "assigned_principal_id": "PRN-2024-002",
             "assigned_principal_name": "Dr. Ly Bunheng",
-            "assigned_principal_email": "principal@ngis.edu.kh",
+            "assigned_principal_email": "principal@demo.edu.kh",
             "routing_target": "principal",
             "status": "resolved",
             "submitted_at": prev_sub,

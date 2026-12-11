@@ -374,20 +374,20 @@ def init(seed: dict[str, Any]) -> None:
 
         # 5. Teacher Assignments with Teacher Info & Room numbers from reference screenshot
         assignments = [
-            ("TCH-PAKKIRISMY", "cls-11c", "subj-homeroom", "ay-2025-26", "Rm: 407 (11C)", "Muthukumaran Pakkirisamy", "pakkirisamy@ngis.edu.kh"),
-            ("TCH-PAKKIRISMY", "cls-11c", "subj-ap-bio", "ay-2025-26", "Rm: 407 (11C)", "Muthukumaran Pakkirisamy", "pakkirisamy@ngis.edu.kh"),
-            ("TCH-MARTENS", "cls-11c", "subj-ap-macro", "ay-2025-26", "Rm: 410 (11C)", "Radley Martens", "martens@ngis.edu.kh"),
-            ("TCH-SYTIAN", "cls-11c", "subj-phys-3", "ay-2025-26", "Rm: 405 (11C)", "Leo Sytian", "sytian@ngis.edu.kh"),
-            ("TCH-ORIG", "cls-11c", "subj-art-cp", "ay-2025-26", "Rm: 111 (10-12)", "Mark Anthony Orig", "orig@ngis.edu.kh"),
-            ("TCH-SOK", "cls-11c", "subj-preap-chem", "ay-2025-26", "Rm: 408 (11C)", "Samley Sok", "sok.samley@ngis.edu.kh"),
-            ("TCH-KIM", "cls-11c", "subj-ap-precalc", "ay-2025-26", "Rm: 411 (11C)", "Ji Hoon Kim", "kim.jihoon@ngis.edu.kh"),
-            ("TCH-CARL", "cls-11c", "subj-preap-eng2", "ay-2025-26", "Rm: 401 (11C)", "Dennis Joseph Carl", "carl.dennis@ngis.edu.kh"),
-            ("TCH-KIEN", "cls-11c", "subj-khmer-11", "ay-2025-26", "Rm: 202 (11C)", "Song Kien", "kien.song@ngis.edu.kh"),
+            ("TCH-PAKKIRISMY", "cls-11c", "subj-homeroom", "ay-2025-26", "Rm: 407 (11C)", "Muthukumaran Pakkirisamy", "pakkirisamy@demo.edu.kh"),
+            ("TCH-PAKKIRISMY", "cls-11c", "subj-ap-bio", "ay-2025-26", "Rm: 407 (11C)", "Muthukumaran Pakkirisamy", "pakkirisamy@demo.edu.kh"),
+            ("TCH-MARTENS", "cls-11c", "subj-ap-macro", "ay-2025-26", "Rm: 410 (11C)", "Radley Martens", "martens@demo.edu.kh"),
+            ("TCH-SYTIAN", "cls-11c", "subj-phys-3", "ay-2025-26", "Rm: 405 (11C)", "Leo Sytian", "sytian@demo.edu.kh"),
+            ("TCH-ORIG", "cls-11c", "subj-art-cp", "ay-2025-26", "Rm: 111 (10-12)", "Mark Anthony Orig", "orig@demo.edu.kh"),
+            ("TCH-SOK", "cls-11c", "subj-preap-chem", "ay-2025-26", "Rm: 408 (11C)", "Samley Sok", "sok.samley@demo.edu.kh"),
+            ("TCH-KIM", "cls-11c", "subj-ap-precalc", "ay-2025-26", "Rm: 411 (11C)", "Ji Hoon Kim", "kim.jihoon@demo.edu.kh"),
+            ("TCH-CARL", "cls-11c", "subj-preap-eng2", "ay-2025-26", "Rm: 401 (11C)", "Dennis Joseph Carl", "carl.dennis@demo.edu.kh"),
+            ("TCH-KIEN", "cls-11c", "subj-khmer-11", "ay-2025-26", "Rm: 202 (11C)", "Song Kien", "kien.song@demo.edu.kh"),
             # Existing demo classes assignments
-            ("TCH-2024-042", "cls-10a", "subj-math", "ay-2025-26", "Rm: 302", "Dr. Sarah Jenkins", "teacher@ngis.edu.kh"),
-            ("TCH-2024-042", "cls-11b", "subj-math", "ay-2025-26", "Rm: 302", "Dr. Sarah Jenkins", "teacher@ngis.edu.kh"),
-            ("TCH-2024-042", "cls-10a", "subj-phys", "ay-2025-26", "Rm: 304", "Dr. Pov Sophea", "sophea.pov@ngis.edu.kh"),
-            ("TCH-2024-042", "cls-10a", "subj-eng", "ay-2025-26", "Rm: 205", "Ms. Rin Lina", "lina.rin@ngis.edu.kh"),
+            ("TCH-2024-042", "cls-10a", "subj-math", "ay-2025-26", "Rm: 302", "Dr. Elena Fischer", "teacher@demo.edu.kh"),
+            ("TCH-2024-042", "cls-11b", "subj-math", "ay-2025-26", "Rm: 302", "Dr. Elena Fischer", "teacher@demo.edu.kh"),
+            ("TCH-2024-042", "cls-10a", "subj-phys", "ay-2025-26", "Rm: 304", "Dr. Pov Sophea", "sophea.pov@demo.edu.kh"),
+            ("TCH-2024-042", "cls-10a", "subj-eng", "ay-2025-26", "Rm: 205", "Ms. Rin Lina", "lina.rin@demo.edu.kh"),
         ]
         # Also mirror to cls-10a so student 2026-STD-0142 can view all courses in both classes seamlessly
         for tch, cls, subj, yr, rm, name, email in list(assignments):
@@ -659,7 +659,7 @@ def get_student_courses_grades(student_id: str) -> dict[str, Any]:
             "courseName": c["subject_name"],
             "subjectCode": c.get("subject_code", ""),
             "teacherName": c.get("teacher_name") or "Instructor",
-            "teacherEmail": c.get("teacher_email") or "info@ngis.edu.kh",
+            "teacherEmail": c.get("teacher_email") or "info@demo.edu.kh",
             "room": c.get("room") or "Rm: Main",
             "creditValue": c.get("credit_value", 1.0),
             "isAP": bool(c.get("is_ap")),

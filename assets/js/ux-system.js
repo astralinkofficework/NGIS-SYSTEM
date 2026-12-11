@@ -890,7 +890,7 @@
     network: "Could not connect to the academic server right now. Your unsaved data is safely preserved. Check your connection and try again.",
     notFound: "The requested school record could not be found. It may have been archived or moved.",
     fileTooLarge: "This file exceeds the 15 MB upload limit. Please choose a smaller file and try again.",
-    invalidEmail: "Please enter a valid school email address (e.g. name@ngis.edu.kh).",
+    invalidEmail: "Please enter a valid school email address (e.g. name@demo.edu.kh).",
     required: "This field is required. Please fill in the details before proceeding.",
     generic: "We encountered an issue saving your updates. None of your inputs were lost. Please try again."
   };

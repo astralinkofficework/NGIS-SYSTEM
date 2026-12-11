@@ -52,15 +52,15 @@ def get_reminders() -> List[Dict[str, Any]]:
         {
             "id": "rem-2026-001",
             "recipient_id": "PRIN-2024-001",
-            "recipient_name": "Dr. Ly Bunheng",
+            "recipient_name": "Dr. Marcus Hale",
             "recipient_role": "Principal",
-            "recipient_email": "principal@ngis.edu.kh",
+            "recipient_email": "principal@demo.edu.kh",
             "task_id": "task_sched_class_7A",
             "task_name": "Timetable Scheduling — Grade 7A",
             "campus": "Tuol Kork Main Campus",
             "academic_year": "2026–2027",
             "missing_summary": "31 of 34 periods unplaced",
-            "message": "Dear Dr. Ly Bunheng, Timetable preparation for Grade 7A is incomplete. There are 31 remaining lessons to schedule. Please review and complete the outstanding work.",
+            "message": "Dear Dr. Marcus Hale, Timetable preparation for Grade 7A is incomplete. There are 31 remaining lessons to schedule. Please review and complete the outstanding work.",
             "deadline": "2026-08-15",
             "authorized_url": "pages/principal/principal-timetable-builder.html?class=class_7A",
             "status": "delivered",
@@ -68,20 +68,20 @@ def get_reminders() -> List[Dict[str, Any]]:
             "read_at": "2026-11-09 15:40:00",
             "created_at": "2026-11-09 14:15:00",
             "sender_id": "ADM-2024-001",
-            "sender_name": "Mr. Heng Samnang (Super Admin)"
+            "sender_name": "Mr. Daniel Moreau (Super Admin)"
         },
         {
             "id": "rem-2026-002",
             "recipient_id": "PRIN-2024-001",
-            "recipient_name": "Dr. Ly Bunheng",
+            "recipient_name": "Dr. Marcus Hale",
             "recipient_role": "Principal",
-            "recipient_email": "principal@ngis.edu.kh",
+            "recipient_email": "principal@demo.edu.kh",
             "task_id": "task_sched_class_8A",
             "task_name": "Timetable Scheduling — Grade 8A",
             "campus": "Tuol Kork Main Campus",
             "academic_year": "2026–2027",
             "missing_summary": "34 of 34 periods unplaced (0% complete)",
-            "message": "Dear Dr. Ly Bunheng, Timetable preparation for Grade 8A has not started. Please allocate educators to the weekly schedule.",
+            "message": "Dear Dr. Marcus Hale, Timetable preparation for Grade 8A has not started. Please allocate educators to the weekly schedule.",
             "deadline": "2026-08-16",
             "authorized_url": "pages/principal/principal-timetable-builder.html?class=class_8A",
             "status": "delivered",
@@ -89,7 +89,7 @@ def get_reminders() -> List[Dict[str, Any]]:
             "read_at": None,
             "created_at": "2026-11-09 17:30:00",
             "sender_id": "ADM-2024-001",
-            "sender_name": "Mr. Heng Samnang (Super Admin)"
+            "sender_name": "Mr. Daniel Moreau (Super Admin)"
         }
     ]
     _write_json_file(REMINDERS_PATH, seed)
@@ -100,9 +100,9 @@ def create_reminder(payload: Dict[str, Any]) -> Dict[str, Any]:
     reminders = get_reminders()
 
     recipient_id = str(payload.get("recipient_id", "PRIN-2024-001")).strip()
-    recipient_name = str(payload.get("recipient_name", "Dr. Ly Bunheng")).strip()
+    recipient_name = str(payload.get("recipient_name", "Dr. Marcus Hale")).strip()
     recipient_role = str(payload.get("recipient_role", "Principal")).strip()
-    recipient_email = str(payload.get("recipient_email", "principal@ngis.edu.kh")).strip()
+    recipient_email = str(payload.get("recipient_email", "principal@demo.edu.kh")).strip()
     task_id = str(payload.get("task_id", "")).strip()
     task_name = str(payload.get("task_name", "Timetable Task")).strip()
     campus = str(payload.get("campus", "Tuol Kork Main Campus")).strip()
@@ -147,7 +147,7 @@ def create_reminder(payload: Dict[str, Any]) -> Dict[str, Any]:
     # Sender identity: recorded from the authenticated actor when provided,
     # so the audit trail reflects who actually dispatched the reminder.
     sender_id = str(payload.get("sender_id") or "ADM-2024-001").strip()
-    sender_name = str(payload.get("sender_name") or "Mr. Heng Samnang (Super Admin)").strip()
+    sender_name = str(payload.get("sender_name") or "Mr. Daniel Moreau (Super Admin)").strip()
     new_reminder = {
         "id": rid,
         "recipient_id": recipient_id,
@@ -288,7 +288,7 @@ def compute_oversight_data() -> Dict[str, Any]:
     stage5_checks = [
         {"id": "c5_submitted", "label": "Timetables Submitted for Review", "ok": len(classes_completed) > 0, "detail": f"{len(classes_completed)} Class Timetables Ready for Review"},
         {"id": "c5_review", "label": "Principal Review & Audit", "ok": published_ver > 0, "detail": f"Version {published_ver} audited" if published_ver else "Pending schedule completion"},
-        {"id": "c5_approval", "label": "Academic Approval Sign-off", "ok": published_ver > 0, "detail": "Approved by Principal Dr. Ly Bunheng" if published_ver else "Awaiting Principal approval"}
+        {"id": "c5_approval", "label": "Academic Approval Sign-off", "ok": published_ver > 0, "detail": "Approved by Principal Dr. Marcus Hale" if published_ver else "Awaiting Principal approval"}
     ]
     if total_unassigned == 0 and published_ver > 0 and total_placed > 0:
         stage5_status = "Completed"
@@ -318,7 +318,7 @@ def compute_oversight_data() -> Dict[str, Any]:
             "name": "School Setup",
             "name_kh": "ការកំណត់រចនាសម្ព័ន្ធសាលា",
             "status": stage1_status,
-            "responsible": {"role": "Super Admin", "name": "Mr. Heng Samnang", "email": "admin@ngis.edu.kh"},
+            "responsible": {"role": "Super Admin", "name": "Mr. Daniel Moreau", "email": "admin@demo.edu.kh"},
             "checks": stage1_checks,
             "last_updated": sys_cfg.get("school_info", {}).get("updatedAt", "2026-11-09 19:23"),
             "summary": "Academic year 2026–2027, 3 campuses, 6 school days, dual shifts (07:00–17:10)."
@@ -329,7 +329,7 @@ def compute_oversight_data() -> Dict[str, Any]:
             "name": "Academic Data",
             "name_kh": "ទិន្នន័យសិក្សា និងគ្រូ",
             "status": stage2_status,
-            "responsible": {"role": "Principal & Registrar", "name": "Dr. Ly Bunheng", "email": "principal@ngis.edu.kh"},
+            "responsible": {"role": "Principal & Registrar", "name": "Dr. Marcus Hale", "email": "principal@demo.edu.kh"},
             "checks": stage2_checks,
             "last_updated": state.get("updated_at", "2026-11-09"),
             "summary": "33 teachers, 12 classes, 13 subjects, 408 curriculum periods."
@@ -340,7 +340,7 @@ def compute_oversight_data() -> Dict[str, Any]:
             "name": "Teacher Assignment",
             "name_kh": "ការបែងចែកបន្ទុកគ្រូបង្រៀន",
             "status": stage3_status,
-            "responsible": {"role": "Principal", "name": "Dr. Ly Bunheng", "email": "principal@ngis.edu.kh"},
+            "responsible": {"role": "Principal", "name": "Dr. Marcus Hale", "email": "principal@demo.edu.kh"},
             "checks": stage3_checks,
             "last_updated": state.get("updated_at", "2026-11-09"),
             "summary": "144 class-subject assignments configured. 0 overloaded teachers."
@@ -351,7 +351,7 @@ def compute_oversight_data() -> Dict[str, Any]:
             "name": "Timetable Scheduling",
             "name_kh": "ការរៀបចំកាលវិភាគ",
             "status": stage4_status,
-            "responsible": {"role": "Principal & Schedulers", "name": "Dr. Ly Bunheng", "email": "principal@ngis.edu.kh"},
+            "responsible": {"role": "Principal & Schedulers", "name": "Dr. Marcus Hale", "email": "principal@demo.edu.kh"},
             "checks": stage4_checks,
             "last_updated": state.get("updated_at", "2026-11-09"),
             "summary": f"{total_placed}/{total_demand} lessons scheduled ({round(total_placed/total_demand*100, 1) if total_demand else 0}%). {len(classes_completed)} class complete, {len(classes_in_progress) + len(classes_unstarted)} classes incomplete."
@@ -362,7 +362,7 @@ def compute_oversight_data() -> Dict[str, Any]:
             "name": "Review & Approval",
             "name_kh": "ការពិនិត្យ និងអនុម័ត",
             "status": stage5_status,
-            "responsible": {"role": "Academic Director & Principal", "name": "Dr. Pov Sophea & Dr. Ly Bunheng", "email": "academic@ngis.edu.kh"},
+            "responsible": {"role": "Academic Director & Principal", "name": "Dr. Pov Sophea & Dr. Marcus Hale", "email": "academic@demo.edu.kh"},
             "checks": stage5_checks,
             "last_updated": published.get("published_at", "2026-11-09"),
             "summary": f"{len(classes_completed)} classes complete & verified. {len(classes_summary) - len(classes_completed)} classes pending full schedule completion before school-wide approval."
@@ -373,7 +373,7 @@ def compute_oversight_data() -> Dict[str, Any]:
             "name": "Publication",
             "name_kh": "ការបោះពុម្ពផ្សាយ",
             "status": stage6_status,
-            "responsible": {"role": "Super Admin & Principal", "name": "Mr. Heng Samnang & Dr. Ly Bunheng", "email": "admin@ngis.edu.kh"},
+            "responsible": {"role": "Super Admin & Principal", "name": "Mr. Daniel Moreau & Dr. Marcus Hale", "email": "admin@demo.edu.kh"},
             "checks": stage6_checks,
             "last_updated": published.get("published_at", "2026-11-09"),
             "summary": f"Version {published_ver} master timetable. {len(classes_completed)} of {len(classes_summary)} classes fully published." if published_ver else "Schedule is currently in draft mode. Unfinished classes must be completed before master publication."
@@ -413,9 +413,9 @@ def compute_oversight_data() -> Dict[str, Any]:
             "class_name": cname,
             "shift": shift,
             "responsible": {
-                "name": "Dr. Ly Bunheng",
+                "name": "Dr. Marcus Hale",
                 "role": "Principal",
-                "email": "principal@ngis.edu.kh",
+                "email": "principal@demo.edu.kh",
                 "id": "PRIN-2024-001"
             },
             "status": status,
@@ -443,7 +443,7 @@ def compute_oversight_data() -> Dict[str, Any]:
             review_queue.append({
                 "class_id": c["id"],
                 "class_name": c["display"],
-                "submitted_by": "Dr. Ly Bunheng (Principal)",
+                "submitted_by": "Dr. Marcus Hale (Principal)",
                 "campus": "Tuol Kork Main Campus",
                 "academic_year": "2026–2027",
                 "timetable_version": f"v{published_ver or 1}-draft",
@@ -473,7 +473,7 @@ def compute_oversight_data() -> Dict[str, Any]:
     for h in state.get("history", [])[-8:]:
         activity_history.append({
             "id": str(uuid.uuid4())[:8],
-            "actor": h.get("user") or "Principal (Dr. Ly Bunheng)",
+            "actor": h.get("user") or "Principal (Dr. Marcus Hale)",
             "action": h.get("action") or "Updated Timetable Grid",
             "affected_record": "Class Scheduling Matrix",
             "timestamp": h.get("timestamp") or state.get("updated_at", "2026-11-09"),

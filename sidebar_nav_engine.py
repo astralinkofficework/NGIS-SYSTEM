@@ -93,7 +93,7 @@ def _now():
 
 
 def _actor_email(actor):
-    return actor.get('email', 'admin@ngis.edu.kh') if isinstance(actor, dict) else str(actor)
+    return actor.get('email', 'admin@demo.edu.kh') if isinstance(actor, dict) else str(actor)
 
 
 def _actor_name(actor):
@@ -114,7 +114,7 @@ def _default_portal_config(portal):
             "meta": "Root System Suite · 2025–26",
             "status": "published",
             "last_published": now,
-            "published_by": "system@ngis.edu.kh",
+            "published_by": "system@demo.edu.kh",
             "groups": [
                 {
                     "id": "sa-overview-grp",
@@ -198,7 +198,7 @@ def _default_portal_config(portal):
             "meta": "Campus Operations Hub · 2025–26",
             "status": "published",
             "last_published": now,
-            "published_by": "system@ngis.edu.kh",
+            "published_by": "system@demo.edu.kh",
             "groups": [
                 {
                     "id": "staff-overview-grp",

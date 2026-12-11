@@ -74,7 +74,7 @@
         lastName: "Samnang",
         role: "admin",
         id: "ADM-2024-001",
-        email: "heng.samnang@ngis.edu.kh",
+        email: "heng.samnang@demo.edu.kh",
       };
     }
     const role = (user.role || "admin").toLowerCase();
@@ -85,7 +85,7 @@
       "X-User-Role": role,
       "X-Actor": fullName,
       "X-Actor-Id": user.id || "ADM-2024-001",
-      "X-Actor-Email": user.email || "admin@ngis.edu.kh",
+      "X-Actor-Email": user.email || "admin@demo.edu.kh",
       "Authorization": window.NGISAuth?.getToken() ? `Bearer ${window.NGISAuth.getToken()}` : "",
     };
   }
@@ -1167,11 +1167,11 @@
       id: "PRIN-2024-001",
       name: "Dr. Ly Bunheng",
       role: "Principal",
-      email: "principal@ngis.edu.kh",
+      email: "principal@demo.edu.kh",
     };
 
     document.getElementById("remindRecipientName").textContent = resp.name || "Dr. Ly Bunheng";
-    document.getElementById("remindRecipientRole").textContent = `${resp.role || "Principal"} • ${resp.email || "principal@ngis.edu.kh"}`;
+    document.getElementById("remindRecipientRole").textContent = `${resp.role || "Principal"} • ${resp.email || "principal@demo.edu.kh"}`;
     document.getElementById("remindClassName").textContent = `${row.class_display} (${row.campus || "Main Campus"})`;
     document.getElementById("remindClassStatus").innerHTML = renderStatusBadge(row.status, row.status_label);
 

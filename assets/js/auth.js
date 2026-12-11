@@ -50,7 +50,7 @@
       lastName: "Heng",
       role: "superadmin",
       portal: "superadmin",
-      email: "superadmin@ngis.edu.kh",
+      email: "superadmin@demo.edu.kh",
       title: "Super Administrator",
       avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&fit=crop&crop=face"
     },
@@ -60,7 +60,7 @@
       lastName: "Heng",
       role: "admin",
       portal: "admin",
-      email: "admin@ngis.edu.kh",
+      email: "admin@demo.edu.kh",
       title: "School Administrator",
       avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&fit=crop&crop=face"
     },
@@ -70,7 +70,7 @@
       lastName: "Meas",
       role: "staff",
       portal: "staff",
-      email: "staff@ngis.edu.kh",
+      email: "staff@demo.edu.kh",
       title: "Campus Operations Staff",
       avatar: "https://images.pexels.com/photos/3184339/pexels-photo-3184339.jpeg?auto=compress&cs=tinysrgb&w=80"
     },
@@ -80,7 +80,7 @@
       lastName: "Bunheng",
       role: "principal",
       portal: "principal",
-      email: "principal@ngis.edu.kh",
+      email: "principal@demo.edu.kh",
       title: "Campus Principal",
       avatar: "https://images.pexels.com/photos/3184339/pexels-photo-3184339.jpeg?auto=compress&cs=tinysrgb&w=80"
     },
@@ -90,7 +90,7 @@
       lastName: "Sreymom",
       role: "editor",
       portal: "admin",
-      email: "sreymom.keo@ngis.edu.kh",
+      email: "sreymom.keo@demo.edu.kh",
       title: "Academic Configuration Editor",
       assignedCampus: "TK-MAIN",
       avatar: "https://images.pexels.com/photos/1181686/pexels-photo-1181686.jpeg?auto=compress&cs=tinysrgb&w=80"
@@ -101,7 +101,7 @@
       lastName: "Jenkins",
       role: "teacher",
       portal: "teacher",
-      email: "teacher@ngis.edu.kh",
+      email: "teacher@demo.edu.kh",
       title: "Mathematics Dept. Head",
       avatar: "https://images.pexels.com/photos/1181686/pexels-photo-1181686.jpeg?auto=compress&cs=tinysrgb&w=80"
     },
@@ -111,7 +111,7 @@
       lastName: "Hok",
       role: "student",
       portal: "student",
-      email: "student@ngis.edu.kh",
+      email: "student@demo.edu.kh",
       title: "Student · Grade 11-A",
       avatar: "https://images.pexels.com/photos/3785079/pexels-photo-3785079.jpeg?auto=compress&cs=tinysrgb&w=80"
     }

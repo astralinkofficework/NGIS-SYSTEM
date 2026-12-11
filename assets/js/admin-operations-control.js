@@ -419,7 +419,7 @@
       var issue = (self.data.issues || []).find(function (i) { return i.id === issueId; });
       if (!issue) return;
 
-      self.openReminderModalDirect(issue.responsible, issue.module + ' Lead', 'staff@ngis.edu.kh', issue.description);
+      self.openReminderModalDirect(issue.responsible, issue.module + ' Lead', 'staff@demo.edu.kh', issue.description);
     },
 
     openReminderModalDirect: function (name, role, email, context) {

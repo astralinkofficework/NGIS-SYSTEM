@@ -60,9 +60,9 @@ def _get_caller(req):
     user_name = req.headers.get('X-User-Name')
     if not user_name:
         if role == 'admin':
-            user_name = 'Mr. Heng Samnang'
+            user_name = 'Mr. Daniel Moreau'
         elif role == 'principal':
-            user_name = 'Dr. Ly Bunheng'
+            user_name = 'Dr. Marcus Hale'
         elif role == 'editor':
             user_name = 'Ms. Keo Sreymom'
         else:
@@ -195,11 +195,11 @@ def get_overview():
 
     # Get last updated info from audit log
     audit = cfg.get('audit_log', [])
-    last_update = audit[0] if audit else {"timestamp": "2026-07-08 14:20:00", "userName": "Dr. Ly Bunheng"}
+    last_update = audit[0] if audit else {"timestamp": "2026-07-08 14:20:00", "userName": "Dr. Marcus Hale"}
 
     return jsonify({
         'success': True,
-        'schoolName': info.get('nameEnglish', 'New Gateway International School'),
+        'schoolName': info.get('nameEnglish', 'DEMO International School'),
         'khmerName': info.get('nameKhmer', 'សាលាអន្តរជាតិ ញូ ហ្គេតវ៉េ'),
         'moeysCode': info.get('moeysCode', 'MOEYS-PP-SEC-2016-048'),
         'logoUrl': info.get('logoUrl', '../../assets/images/logo.png'),
@@ -468,9 +468,9 @@ def handle_campuses():
         "type": data.get('type', 'Secondary Campus'),
         "address": data.get('address', 'Phnom Penh, Cambodia'),
         "phone": data.get('phone', '+855 23 888 777'),
-        "email": data.get('email', f"{code.lower()}@ngis.edu.kh"),
-        "administrator": data.get('administrator', 'Mr. Heng Samnang'),
-        "principal": data.get('principal', 'Dr. Ly Bunheng'),
+        "email": data.get('email', f"{code.lower()}@demo.edu.kh"),
+        "administrator": data.get('administrator', 'Mr. Daniel Moreau'),
+        "principal": data.get('principal', 'Dr. Marcus Hale'),
         "status": data.get('status', 'active'),
         "established": str(data.get('established', datetime.datetime.now().year)),
         "academicLevels": data.get('academicLevels', ["Grades 7-12"]),

@@ -109,7 +109,7 @@ def log_audit_event(actor, action, portal='all', campus='all', details='', outco
         "id": f"aud-{int(datetime.now().timestamp())}-{uuid.uuid4().hex[:4]}",
         "timestamp": datetime.now().isoformat() + "Z",
         "actor_id": actor.get('id', 'ADM-2024-001') if isinstance(actor, dict) else 'ADM-2024-001',
-        "actor_email": actor.get('email', 'admin@ngis.edu.kh') if isinstance(actor, dict) else str(actor),
+        "actor_email": actor.get('email', 'admin@demo.edu.kh') if isinstance(actor, dict) else str(actor),
         "actor_name": actor.get('name', 'Sok Panha Heng') if isinstance(actor, dict) else 'Admin',
         "action": action,
         "portal": portal,
@@ -135,7 +135,7 @@ def resolve_dynamic_variables(template_str, user_info=None, portal='student', ca
     first_name = user.get('first_name') or user.get('name', '').split(' ')[0] or 'Scholar'
     full_name = user.get('full_name') or user.get('name') or 'Distinguished Member'
     role = user.get('role') or portal.capitalize()
-    school_name = "New Gateway International School"
+    school_name = "DEMO International School"
     academic_year = "2026–2027"
 
     replacements = {
@@ -291,7 +291,7 @@ def save_draft(portal, draft_payload, actor):
     portal_cfg = data['portals_config'][portal]
     portal_cfg['draft'] = draft_payload
     portal_cfg['draft_updated_at'] = datetime.now().isoformat() + "Z"
-    portal_cfg['draft_updated_by'] = actor.get('email', 'admin@ngis.edu.kh') if isinstance(actor, dict) else str(actor)
+    portal_cfg['draft_updated_by'] = actor.get('email', 'admin@demo.edu.kh') if isinstance(actor, dict) else str(actor)
 
     data['last_updated'] = datetime.now().isoformat() + "Z"
     data['updated_by'] = portal_cfg['draft_updated_by']
@@ -319,7 +319,7 @@ def publish_content(portal, payload, actor, summary="Published dashboard content
 
     # Apply published state
     now_ts = datetime.now().isoformat() + "Z"
-    actor_email = actor.get('email', 'admin@ngis.edu.kh') if isinstance(actor, dict) else str(actor)
+    actor_email = actor.get('email', 'admin@demo.edu.kh') if isinstance(actor, dict) else str(actor)
 
     if 'hero' in payload:
         portal_cfg['hero'] = payload['hero']
@@ -373,7 +373,7 @@ def schedule_content(portal, scheduled_time_iso, payload, actor):
     portal_cfg = data['portals_config'][portal]
     portal_cfg['scheduled_payload'] = payload
     portal_cfg['scheduled_at'] = scheduled_time_iso
-    portal_cfg['scheduled_by'] = actor.get('email', 'admin@ngis.edu.kh') if isinstance(actor, dict) else str(actor)
+    portal_cfg['scheduled_by'] = actor.get('email', 'admin@demo.edu.kh') if isinstance(actor, dict) else str(actor)
     portal_cfg['status'] = 'scheduled'
 
     _save_json(CMS_FILE, data)
@@ -396,7 +396,7 @@ def restore_version(version_id, actor):
     data = get_cms_data()
     data['portals_config'][portal] = json.loads(json.dumps(snapshot))
     data['last_updated'] = datetime.now().isoformat() + "Z"
-    data['updated_by'] = actor.get('email', 'admin@ngis.edu.kh') if isinstance(actor, dict) else str(actor)
+    data['updated_by'] = actor.get('email', 'admin@demo.edu.kh') if isinstance(actor, dict) else str(actor)
 
     _save_json(CMS_FILE, data)
     log_audit_event(actor, "version_restored", portal=portal, details=f"Restored configuration from version {version_id}")
@@ -456,7 +456,7 @@ def save_media_file(file_storage, meta, actor):
         "size_kb": round(size_bytes / 1024, 1),
         "format": img_format,
         "uploaded_at": datetime.now().isoformat() + "Z",
-        "uploaded_by": actor.get('email', 'admin@ngis.edu.kh') if isinstance(actor, dict) else str(actor),
+        "uploaded_by": actor.get('email', 'admin@demo.edu.kh') if isinstance(actor, dict) else str(actor),
         "used_in": []
     }
     media_lib.insert(0, media_item)

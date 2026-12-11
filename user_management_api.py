@@ -116,9 +116,9 @@ def _save_json(filename, data):
 
 
 _DEMO_TOKEN_EMAILS = {
-    'admin': 'admin@ngis.edu.kh', 'principal': 'principal@ngis.edu.kh',
-    'teacher': 'teacher@ngis.edu.kh', 'student': 'student@ngis.edu.kh',
-    'staff': 'staff@ngis.edu.kh',
+    'admin': 'admin@demo.edu.kh', 'principal': 'principal@demo.edu.kh',
+    'teacher': 'teacher@demo.edu.kh', 'student': 'student@demo.edu.kh',
+    'staff': 'staff@demo.edu.kh',
 }
 
 
@@ -162,7 +162,7 @@ def _actor():
     if ident:
         return ident
     if _testing_mode():
-        return 'admin@ngis.edu.kh'
+        return 'admin@demo.edu.kh'
     return None
 
 
@@ -1614,7 +1614,7 @@ def create_person():
             'person_id': admin_id,
             'name': full_name,
             'username': username,
-            'email': email or f'{username}@ngis.edu.kh',
+            'email': email or f'{username}@demo.edu.kh',
             'campus': campus or 'All campuses',
             'role': 'ADMIN',
             'access_scope': scope,

@@ -174,12 +174,12 @@ def _seed_classes() -> List[Dict[str, Any]]:
         12: ("Sen Sok Campus", "Khmer Program", "English Program"),
     }
     editor_map = {
-        "class_11A": {"id": "TCH-2024-042", "name": "Dr. Sarah Jenkins", "role": "Teacher", "email": "teacher@ngis.edu.kh"},
-        "class_11B": {"id": "PRIN-2024-001", "name": "Dr. Ly Bunheng", "role": "Principal", "email": "principal@ngis.edu.kh"},
-        "class_10A": {"id": "TCH-2024-015", "name": "Chhun Vichea", "role": "Teacher", "email": "vichea.chhun@ngis.edu.kh"},
-        "class_10B": {"id": "PRIN-2024-001", "name": "Dr. Ly Bunheng", "role": "Principal", "email": "principal@ngis.edu.kh"},
-        "class_7A": {"id": "PRIN-2024-001", "name": "Dr. Ly Bunheng", "role": "Principal", "email": "principal@ngis.edu.kh"},
-        "class_8A": {"id": "PRIN-2024-001", "name": "Dr. Ly Bunheng", "role": "Principal", "email": "principal@ngis.edu.kh"},
+        "class_11A": {"id": "TCH-2024-042", "name": "Dr. Elena Fischer", "role": "Teacher", "email": "teacher@demo.edu.kh"},
+        "class_11B": {"id": "PRIN-2024-001", "name": "Dr. Marcus Hale", "role": "Principal", "email": "principal@demo.edu.kh"},
+        "class_10A": {"id": "TCH-2024-015", "name": "Viktor Reyes", "role": "Teacher", "email": "vichea.chhun@demo.edu.kh"},
+        "class_10B": {"id": "PRIN-2024-001", "name": "Dr. Marcus Hale", "role": "Principal", "email": "principal@demo.edu.kh"},
+        "class_7A": {"id": "PRIN-2024-001", "name": "Dr. Marcus Hale", "role": "Principal", "email": "principal@demo.edu.kh"},
+        "class_8A": {"id": "PRIN-2024-001", "name": "Dr. Marcus Hale", "role": "Principal", "email": "principal@demo.edu.kh"},
     }
     for grade in range(7, 13):
         campus_name, kh_dept, en_dept = campus_dept_map[grade]
@@ -306,7 +306,7 @@ def build_seed_state() -> Dict[str, Any]:
         "schema_version": SCHEMA_VERSION,
         "institution": {
             "name_kh": "វិទ្យាល័យ ហ្គេតវ៉េ អន្តរជាតិថ្មី",
-            "name_en": "New Gateway International School",
+            "name_en": "DEMO International School",
             "academic_year": "ឆ្នាំសិក្សា ២០២៦–២០២៧",
             "package": "ស្តង់ដារ",
         },
@@ -870,7 +870,7 @@ def publish_timetable(state: Dict[str, Any], published_by: str = "Admin", note: 
     return snapshot
 
 
-def submit_draft_for_approval(state: Dict[str, Any], submitted_by: str = "Dr. Ly Bunheng (Principal)",
+def submit_draft_for_approval(state: Dict[str, Any], submitted_by: str = "Dr. Marcus Hale (Principal)",
                               note: str = "", effective_from: Optional[str] = None) -> Dict[str, Any]:
     """Principal submits active draft timetable for Admin review and approval."""
     conflicts = [c for c in scan_conflicts(state) if c["severity"] == "error"]
@@ -1504,7 +1504,7 @@ class TimetableStore:
         with self._lock:
             return get_class_timetable(self._state, class_id_or_display, use_published=use_published)
 
-    def submit_for_approval(self, submitted_by: str = "Dr. Ly Bunheng (Principal)", note: str = "",
+    def submit_for_approval(self, submitted_by: str = "Dr. Marcus Hale (Principal)", note: str = "",
                             effective_from: Optional[str] = None,
                             base_revision: Optional[int] = None) -> Dict[str, Any]:
         with self._lock:

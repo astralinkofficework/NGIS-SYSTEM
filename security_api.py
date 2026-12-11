@@ -208,7 +208,7 @@ def resolve_actor():
         role = auth[len("Bearer mock-jwt-token-"):].strip().lower()
         if role == "admin":
             return {"id": "demo-admin", "name": "Sok Panha (demo admin)", "role": "ADMIN",
-                    "username": "admin@ngis.edu.kh", "account": None, "demo": True}
+                    "username": "admin@demo.edu.kh", "account": None, "demo": True}
         return None  # student/teacher/principal/parent/staff demos are NOT security admins
     actor = (request.headers.get("X-Actor") or "").strip().lower()
     if actor:

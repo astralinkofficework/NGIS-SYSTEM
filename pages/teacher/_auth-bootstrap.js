@@ -25,7 +25,7 @@
       console.log("[NGIS] Teacher portal hydrated", user?.firstName);
     } catch (err) {
       console.warn("[NGIS Demo] Using local demo session for teacher hydration:", err.message);
-      const user = (window.NGISAuth && NGISAuth.getUser()) || { firstName: "Dr. Sarah", lastName: "Jenkins", email: "teacher@ngis.edu.kh" };
+      const user = (window.NGISAuth && NGISAuth.getUser()) || { firstName: "Dr. Sarah", lastName: "Jenkins", email: "teacher@demo.edu.kh" };
       document.querySelectorAll("[data-user='name']").forEach(el => {
         el.textContent = `${user.firstName || ""} ${user.lastName || ""}`.trim();
       });

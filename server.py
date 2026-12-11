@@ -2,7 +2,7 @@
 
 ============================================================
 
-NGIS School Management System — Flask Server
+DEMO School Management System — Flask Server
 
 New Gateway International School · 2026
 
@@ -117,6 +117,99 @@ def _idempotency_store(response):
 # never let the dev server hand out long-lived static caches.
 app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0
 CORS(app)
+
+# ── CENTRALIZED SCHOOL BRANDING (PERMANENT — AGENTS.md) ─────────────────
+# One configuration (data/branding.json) drives the whole application's
+# identity. HTML and JS responses are rewritten with targeted, safe patterns
+# (full phrases, quoted exact strings, text nodes, title tags, email
+# domains) — never bare identifiers — so a new school client can rebrand
+# the product by editing a single JSON file. See /api/branding.
+def _load_branding():
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'branding.json'), encoding='utf-8') as fh:
+            return json.load(fh)
+    except Exception:
+        return {'demoMode': False}
+
+BRANDING = _load_branding()
+
+BRAND_PHRASES = []
+_bare_from = _bare_to = None
+_email_domains = []
+if BRANDING.get('demoMode') and BRANDING.get('brandRules', {}).get('rewriteHtmlAndJs', True):
+    BRAND_PHRASES = [(k, v) for k, v in BRANDING.get('brandRules', {}).get('phrases', {}).items()]
+    _bare_from = BRANDING.get('brandRules', {}).get('bareWord', {}).get('from')
+    _bare_to = BRANDING.get('brandRules', {}).get('bareWord', {}).get('to')
+    _email_domains = [( '@' + k, '@' + v)
+                      for k, v in BRANDING.get('brandRules', {}).get('emailDomains', {}).items()]
+
+@app.route('/api/branding')
+def get_branding():
+    pub = {k: v for k, v in BRANDING.items() if not k.startswith('_')}
+    pub.pop('brandRules', None)
+    return jsonify({'data': pub})
+
+def _rewrite_brand_text(text: str, is_js: bool) -> str:
+    """Apply branding rules with patterns that CANNOT match code identifiers."""
+    for frm, to in BRAND_PHRASES:
+        text = text.replace(frm, to)
+    for frm, to in _email_domains:
+        text = text.replace(frm, to)
+    if _bare_from:
+        if is_js:
+            # Exact quoted string literals only — never bare identifiers.
+            text = text.replace(f'"{_bare_from}"', f'"{_bare_to}"')
+            text = text.replace(f"'{_bare_from}'", f"'{_bare_to}'")
+            # String literals *starting or ending* with the bare word next to
+            # a separator (e.g. 'NGIS — Roster…', '… Portal | NGIS').
+            # A quote can never directly precede/follow an identifier in JS
+            # syntax (backtick excluded: tagged templates), so this is safe.
+            import re as _re
+            text = _re.sub(r"(['\"])%s(?=[ \u2014\u00b7\u2026\u2022|])" % _bare_from, r"\1%s" % _bare_to, text)
+            text = _re.sub(r"(?<=[ \u2014\u00b7\u2026\u2022|])%s(['\"])" % _bare_from, r"%s\1" % _bare_to, text)
+        # Both HTML and JS: a bare ">NGIS<" sequence can only occur inside a
+        # markup string, never as code syntax — safe to rewrite in either.
+        text = text.replace(f'>{_bare_from}<', f'>{_bare_to}<')
+        if not is_js:
+            text = text.replace(f'content="{_bare_from}"', f'content="{_bare_to}"')
+            import re as _re
+            text = _re.sub(r'(<title\b[^>]*>)([^<]*)', lambda m: m.group(1) + m.group(2).replace(_bare_from, _bare_to or ''), text)
+    return text
+
+@app.after_request
+def _apply_branding_rewrite(response):
+    try:
+        if not BRAND_PHRASES and not _bare_from:
+            return response
+        ctype = (response.content_type or '').lower()
+        if 'text/html' not in ctype and 'javascript' not in ctype:
+            return response
+        if response.status_code >= 400:
+            return response
+        if response.direct_passthrough:
+            # Static files (send_from_directory) stream in passthrough mode;
+            # disable it so the body can be read and rewritten.
+            response.direct_passthrough = False
+        body = response.get_data()
+        if len(body) > 3_000_000:
+            return response
+        try:
+            text = body.decode('utf-8')
+        except UnicodeDecodeError:
+            return response
+        rewritten = _rewrite_brand_text(text, is_js='javascript' in ctype)
+        if 'text/html' in ctype and rewritten is not text:
+            # Publish the live branding config to client-side scripts.
+            import json as _json
+            cfg = _json.dumps({k: v for k, v in BRANDING.items() if not k.startswith('_') and k != 'brandRules'},
+                              ensure_ascii=False).replace('</', '<\\/')
+            rewritten = rewritten.replace('<head>', '<head><script>window.NGIS_BRANDING=' + cfg + ';</script>', 1)
+        if rewritten != text:
+            response.set_data(rewritten.encode('utf-8'))
+    except Exception:
+        pass
+    return response
+
 
 # Register blueprints
 app.register_blueprint(timetable_bp)
@@ -1195,7 +1288,7 @@ def health():
 
         'version': '1.0.0',
 
-        'name': 'NGIS School Management System'
+        'name': 'DEMO School Management System'
 
     })
 

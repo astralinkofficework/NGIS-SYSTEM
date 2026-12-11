@@ -9,7 +9,7 @@ Safety:
   - Development-only: refuses to run unless every marker below holds.
   - Reversible:  full backup of every touched file into scratch/demo_backup/<ts>/
   - Idempotent:  purges ONLY its own records (identified by the NGIS_DEMO_2026
-                 markers: @demo.ngis.edu.kh e-mails, DMO- id prefixes,
+                 markers: @demo.edu.kh e-mails, DMO- id prefixes,
                  created_by == 'NGIS_DEMO_2026') and re-generates deterministically.
   - Deterministic: random.seed(2026) -> stable identities between runs.
   - Existing records are NEVER modified or deleted.
@@ -37,7 +37,7 @@ ACADEMIC_DB = os.path.join(ROOT, ".data", "academic.sqlite3")
 BACKUP_ROOT = os.path.join(ROOT, "scratch", "demo_backup")
 
 TAG = "NGIS_DEMO_2026"
-DEMO_DOMAIN = "demo.ngis.edu.kh"
+DEMO_DOMAIN = "demo.edu.kh"
 
 COUNTS = {"students": 200, "teachers": 30, "staff": 15, "principals": 2, "admins": 5}
 

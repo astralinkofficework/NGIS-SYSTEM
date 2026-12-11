@@ -188,7 +188,7 @@
     var u = currentUser();
     if (u && u.email) return String(u.email).trim().toLowerCase();
     if (u && u.username) return String(u.username).trim().toLowerCase();
-    return (window.PAGE && window.PAGE.userEmail) || 'admin@ngis.edu.kh';
+    return (window.PAGE && window.PAGE.userEmail) || 'admin@demo.edu.kh';
   }
 
   function accountHeaders() {
@@ -305,7 +305,7 @@
       .filter(Boolean);
     var base = clean.length >= 2 ? (clean[0] + '.' + clean[clean.length - 1]) : (clean[0] || personType || 'user');
     base = base.slice(0, 26);
-    if (personType === 'admin' && base.indexOf('@') === -1) return base + '@ngis.edu.kh';
+    if (personType === 'admin' && base.indexOf('@') === -1) return base + '@demo.edu.kh';
     return base;
   }
 
@@ -476,7 +476,7 @@
           (r.account.username === em || r.account.email === em);
       });
       if (superMatch) return true;
-      return role === 'SUPER_ADMIN' || em === 'admin@ngis.edu.kh';
+      return role === 'SUPER_ADMIN' || em === 'admin@demo.edu.kh';
     }
 
     function activeFilterCount() {

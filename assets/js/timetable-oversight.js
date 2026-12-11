@@ -193,7 +193,7 @@
               recipient_id: 'PRIN-2024-001',
               recipient_name: 'Dr. Ly Bunheng',
               recipient_role: 'Principal',
-              recipient_email: 'principal@ngis.edu.kh',
+              recipient_email: 'principal@demo.edu.kh',
               missing_summary: pub.status === 'published'
                 ? 'Published version ' + pub.version + ' — please review the live schedule.'
                 : 'The master timetable is still an unpublished draft. Please complete and publish it.',

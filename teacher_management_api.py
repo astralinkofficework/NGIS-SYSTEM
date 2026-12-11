@@ -42,7 +42,7 @@ FALLBACK_TEACHERS = [
     {
         "id": "TCH-2024-042",
         "name": "Dr. Sarah Jenkins",
-        "email": "teacher@ngis.edu.kh",
+        "email": "teacher@demo.edu.kh",
         "phone": "+855 12 888 999",
         "department": "Mathematics",
         "position": "Head of Mathematics Department",
@@ -55,7 +55,7 @@ FALLBACK_TEACHERS = [
     {
         "id": "TCH-2024-015",
         "name": "Dr. Pov Sophea",
-        "email": "p.sophea@ngis.edu.kh",
+        "email": "p.sophea@demo.edu.kh",
         "phone": "+855 12 777 666",
         "department": "Science",
         "position": "Head of Science Department",
@@ -68,7 +68,7 @@ FALLBACK_TEACHERS = [
     {
         "id": "TCH-2024-023",
         "name": "Ms. Rin Lina",
-        "email": "r.lina@ngis.edu.kh",
+        "email": "r.lina@demo.edu.kh",
         "phone": "+855 11 555 444",
         "department": "English",
         "position": "Head of English Department",
@@ -81,7 +81,7 @@ FALLBACK_TEACHERS = [
     {
         "id": "TCH-2024-031",
         "name": "Mr. Chhem Sokha",
-        "email": "c.sokha@ngis.edu.kh",
+        "email": "c.sokha@demo.edu.kh",
         "phone": "+855 12 444 333",
         "department": "Khmer Studies",
         "position": "Head of Khmer Studies Department",
@@ -94,7 +94,7 @@ FALLBACK_TEACHERS = [
     {
         "id": "TCH-2024-055",
         "name": "Ms. Li Wei",
-        "email": "l.wei@ngis.edu.kh",
+        "email": "l.wei@demo.edu.kh",
         "phone": "+855 12 333 222",
         "department": "Chinese Language",
         "position": "Head of Chinese Department",
@@ -107,7 +107,7 @@ FALLBACK_TEACHERS = [
     {
         "id": "TCH-2024-068",
         "name": "Mr. John Vance",
-        "email": "j.vance@ngis.edu.kh",
+        "email": "j.vance@demo.edu.kh",
         "phone": "+855 12 222 111",
         "department": "Humanities & Social Sciences",
         "position": "Head of Humanities Department",
@@ -120,7 +120,7 @@ FALLBACK_TEACHERS = [
     {
         "id": "TCH-2024-074",
         "name": "Coach Samreth Bora",
-        "email": "s.bora@ngis.edu.kh",
+        "email": "s.bora@demo.edu.kh",
         "phone": "+855 12 111 000",
         "department": "Arts & Physical Education",
         "position": "Head of Arts & Physical Education",
@@ -133,7 +133,7 @@ FALLBACK_TEACHERS = [
     {
         "id": "TCH-2024-089",
         "name": "Muthukumaran Pakkirisamy",
-        "email": "m.pakkirisamy@ngis.edu.kh",
+        "email": "m.pakkirisamy@demo.edu.kh",
         "phone": "+855 12 666 555",
         "department": "ICT & Computer Science",
         "position": "Head of ICT & Computer Science",

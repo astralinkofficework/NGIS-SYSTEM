@@ -33,7 +33,7 @@
     id:        'TCH-2026-088',
     dept:      'Mathematics & Science Department',
     classes:   'Grade 11-A, 10-C, 12-B',
-    email:     'sarah.jenkins@ngis.edu.kh',
+    email:     'sarah.jenkins@demo.edu.kh',
     room:      'Room 302 · Academic Wing B',
     joined:    'Aug 2019',
     roleTitle: 'Senior Faculty · Mathematics Lead',
@@ -63,7 +63,7 @@
 
         '<!-- Left: Brand Logo Image -->' +
         '<a href="teacher.html" class="htb-brand-wrap" aria-label="New Gateway International School">' +
-          '<img class="htb-brand-logo-img" src="../student/LOGO NGIS (2).png" alt="New Gateway International School" onerror="this.onerror=null;this.src=\'../../assets/images/logo.png\'">' +
+          '<img class="htb-brand-logo-img" src="../../assets/images/logo-demo.svg" alt="DEMO International School" onerror="this.onerror=null;this.src=\'../../assets/images/logo.png\'">' +
         '</a>' +
 
         '<!-- Center: Global Search Capsule -->' +

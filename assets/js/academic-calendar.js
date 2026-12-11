@@ -1546,7 +1546,7 @@
       var endClean = (evt.endTime || '10:00').replace(/:/g, '') + '00';
 
       lines.push('BEGIN:VEVENT');
-      lines.push('UID:' + evt.id + '@ngis.edu.kh');
+      lines.push('UID:' + evt.id + '@demo.edu.kh');
       lines.push('DTSTAMP:' + dClean + 'T000000Z');
       lines.push('DTSTART:' + dClean + 'T' + startClean);
       lines.push('DTEND:' + dClean + 'T' + endClean);

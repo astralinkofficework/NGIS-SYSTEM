@@ -19,8 +19,8 @@
       signInTitle: "Sign in to your NGIS account",
       signInSubtitle: "Enter your institutional email to access your school portal.",
       emailLabel: "School Email",
-      emailPlaceholder: "name@ngis.edu.kh",
-      emailError: "Email is required. Enter your school email address (e.g. name@ngis.edu.kh).",
+      emailPlaceholder: "name@demo.edu.kh",
+      emailError: "Email is required. Enter your school email address (e.g. name@demo.edu.kh).",
       passwordLabel: "Password",
       passwordPlaceholder: "Enter your password",
       passwordError: "Password is required. Enter at least 6 characters.",
@@ -60,7 +60,7 @@
       searchNavEmpty: "No matching menu items",
       stepProgress: "Step {current} of {total}",
       requiredField: "Please enter {label}.",
-      invalidEmail: "Enter a valid school email address like name@ngis.edu.kh.",
+      invalidEmail: "Enter a valid school email address like name@demo.edu.kh.",
       genericLoadError: "We could not load this view right now. Your saved data is safe. Refresh to retry.",
       genericSaveError: "We could not save your updates just yet. Your inputs were preserved — click Save Changes to retry.",
       helpSupport: "Help & Support",
@@ -124,7 +124,7 @@
       errors: {
         pickPerson: "Please select a school profile from the list before continuing.",
         usernameShort: "Username must be at least 3 letters, numbers, dots, or underscores.",
-        emailInvalid: "Enter a valid school email address like student@ngis.edu.kh.",
+        emailInvalid: "Enter a valid school email address like student@demo.edu.kh.",
         passwordShort: "Temporary password needs at least 6 characters.",
         editFixFields: "Please fix the highlighted fields above before saving."
       },

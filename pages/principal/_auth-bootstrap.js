@@ -30,7 +30,7 @@
       console.log("[NGIS] Principal executive portal hydrated:", user?.email);
     } catch (err) {
       console.warn("[NGIS Demo] Using local demo session for principal hydration:", err.message);
-      const user = (window.NGISAuth && NGISAuth.getUser()) || { firstName: "Dr. Ly", lastName: "Bunheng", email: "principal@ngis.edu.kh", role: "principal" };
+      const user = (window.NGISAuth && NGISAuth.getUser()) || { firstName: "Dr. Ly", lastName: "Bunheng", email: "principal@demo.edu.kh", role: "principal" };
       document.querySelectorAll("[data-user='name']").forEach(el => {
         el.textContent = `${user.firstName || ""} ${user.lastName || ""}`.trim();
       });
