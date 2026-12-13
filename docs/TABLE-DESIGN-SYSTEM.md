@@ -1,10 +1,25 @@
-# NGIS Intelligent Table Design System (Permanent Specification)
+# NGIS Intelligent Table Design System (Permanent Specification — v2.0)
 
-**Scope**: Teacher Portal, Principal Portal, and Admin Portal  
-**Single Source of Truth**: [`assets/css/compact-tables.css`](../assets/css/compact-tables.css) (injected last by `assets/js/layout.js`)  
+**Scope**: All 5 Portals — **Student**, **Teacher**, **Principal**, **Admin**, **Super Admin**, and **Shared**  
+**Single Source of Truth**: [`assets/css/compact-tables.css`](../assets/css/compact-tables.css) (v2.0, injected last by `assets/js/layout.js`) + [`assets/js/native-ui.js`](../assets/js/native-ui.js) (`window.NGIS_MENU`) + [`assets/css/status-badges.css`](../assets/css/status-badges.css)  
 **Regression Gates**:
 - `python tests/test_intelligent_tables_regression.py --base http://127.0.0.1:3000`
+- `python tests/test_student_classes_component.py`
 - `python tests/probe_tables.py --base http://127.0.0.1:3000`
+
+---
+
+## 0. Mandatory Five Rules From Reference Video (Permanent Foundation)
+
+1. **Thin Horizontal Row Separators Only**: Standard data tables use ONLY a clean `1px solid #EEF2EF` horizontal line between rows (`border-top: none`, `border-left: none`, `border-right: none`, final row `border-bottom: none`). Never draw spreadsheet-style vertical column borders or individual cell outlines on ordinary tables. *(Specialized academic grids `.ks-timetable-grid` & `.ngis-matrix-table` retain required boundaries.)*
+2. **Right-Align Comparable Numerical Values**: Apply `.ngis-col-num` (`text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap;`) to comparable quantities — GPA, exam scores, assignment marks, percentages, student/teacher/class counts, enrollment ratios, file sizes, and totals. `compact-tables.css` automatically synchronizes every `tbody td:nth-child(N)` whenever its `thead th:nth-child(N)` carries `.ngis-col-num`. Never right-align dates, phone numbers, class names, or reference codes.
+3. **Clean Colored Status Pills & Concise Wording**: Render statuses via `NGIS_STATUS.render()` / `.status-badge` (`status-success` `#176B45`, `status-pending` `#967000`, `status-error` `#C62828`, `status-neutral` `#F1F5F9/#334155`) — solid fill, white text, `border-radius: 9999px`, concise wording (`Active`, `Pending Review`, `Needs Correction`, `Late`, `Missing`). Never use raw colored dot + plain text status cells.
+4. **Consolidate Secondary Row Actions Into One Contextual Menu (`•••`)**: Use `.ngis-row-more-btn` + `window.NGIS_MENU.open(...)` (body-mounted, viewport-clamped, never clipped by `overflow-x: auto`, keyboard + Escape accessible) whenever a row has 3+ secondary actions (`admin-classes.html`, `principal-classes.html`, user directories). Preserve intelligent direct-action exceptions:
+   - Teacher Student Roster: single `View` eye icon.
+   - Teacher Learning Materials: approved `Edit` and `Delete` actions (never restore Preview/Download).
+   - Assignment Submissions & Principal Review Queue: direct `Review` primary action.
+   - Academic Reports: contextual `Upload` / `Replace` (`swapHorizontal`) / `Preview` / `Download` / `Print`.
+5. **Quiet, Visually Understated Table Headers**: Ordinary table `thead th` uses subtle neutral background `#FAFBFA`, secondary muted text `#64746A`, `12.5px` weight `500`, natural sentence/title case (`text-transform: none` — never forced uppercase), `44px` height, and a subtle `1px solid #E6ECE8` bottom divider so column labels guide scanning without competing with record data.
 
 ---
 
@@ -32,12 +47,12 @@ Every table in NGIS-SYSTEM belongs to one of five functional categories:
    - Eliminate standalone `#` row-number columns, standalone `Student photo` columns, standalone `Email` / `Username` columns when combined into Identity cells, duplicate `Teacher ID` columns, and repeated role columns in role-scoped directories.
    - Never delete underlying database fields or CSV export fields.
 3. **Baseline Dimensions & Typography**:
-   - Header height: `44px` (`#E8F3ED` background, `#3D5245` text, `12px`, weight `500`).
+   - Header height: `44px` (`#FAFBFA` quiet neutral background, `#64746A` muted text, `12.5px`, weight `500`, natural sentence/title case — no forced uppercase).
    - Standard row height: `52px` min (two-line identity rows naturally expand to `60–64px`; never clip text).
-   - Cell padding: `8–12px` vertical, `16px` horizontal; `14px` primary body text (`weight 400/500`, max `500` — zero bold fonts); `12px` secondary text.
+   - Cell padding: `8–12px` vertical, `16px` horizontal (`10px` horizontal for compact sidebar tables such as `.sa-compact-table`); `14px` primary body text (`weight 400/500`, max `500` — zero bold fonts); `12px` secondary text.
    - Checkboxes & action icons: `18px`; solid rounded semantic status pills: `24px` (`assets/css/status-badges.css`); container radius: `12px`.
-   - Alignment: text left-aligned; comparable numbers right-aligned (`.ngis-col-num` with `font-variant-numeric: tabular-nums`); actions compact and right-aligned (`.ngis-col-actions`).
-   - Clean white rows (`#FFFFFF`) with subtle `1px solid #EEF2EF` horizontal dividers — no heavy vertical cell grids, no zebra striping, no colored hover overlays.
+   - Alignment: text left-aligned; comparable numbers right-aligned (`.ngis-col-num` with `font-variant-numeric: tabular-nums` synced across `<th>` & `<td>`); actions compact and right-aligned (`.ngis-col-actions`).
+   - Clean white rows (`#FFFFFF`) with ONLY a thin `1px solid #EEF2EF` horizontal separator — zero vertical column borders, zero heavy outlines, zero zebra striping, zero colored hover overlays.
 4. **Contextual Status & Actions**:
    - Use only the 3-color solid semantic badge system (`status-success` `#176B45`, `status-error` `#C62828`, `status-pending` `#967000`).
    - Display only state-appropriate actions per row (Roster: approved `View` eye icon; Learning Materials: approved `Edit` & `Delete` icons only; Reports: `Upload` for unuploaded vs `swapHorizontal` `Replace` / `Preview` / `Download` / `Print` when uploaded; Submissions: `Review` / `View` / `Bell Alert`; User Directories: `View`, `Edit`, `More` overflow menu).

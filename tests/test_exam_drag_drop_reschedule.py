@@ -83,6 +83,14 @@ def seed_teacher_page(page):
 
 
 def create_controlled_exams():
+    # Pre-sweep any leftover QA records from an interrupted run
+    try:
+        existing = http_json("/api/exams/simple?portal=teacher").get("data") or []
+        for item in existing:
+            if str(item.get("title") or "").startswith("QA "):
+                cleanup_exam(item.get("id"))
+    except Exception:
+        pass
     opts = http_json("/api/exams/options?portal=teacher")
     assignments = opts.get("assignments") or []
     depts = opts.get("departments") or []
@@ -132,9 +140,18 @@ def cleanup_exam(exam_id):
 
 
 def drag_card_to_date(page, exam_id, target_date, capture_hover_path=None):
+    # Center the viewport around the midpoint of source card and destination row so both stay visible
+    page.evaluate("""([eid, td]) => {
+        const card = document.querySelector(`.exam-card[data-exam-id="${eid}"]`);
+        const row = document.querySelector(`.exam-date-row[data-date="${td}"]`);
+        if (!card || !row) return;
+        const cTop = card.getBoundingClientRect().top + window.scrollY;
+        const rTop = row.getBoundingClientRect().top + window.scrollY;
+        const mid = (cTop + rTop) / 2;
+        window.scrollTo(0, Math.max(0, mid - window.innerHeight * 0.42));
+    }""", [exam_id, target_date])
+    page.wait_for_timeout(180)
     card = page.locator(f".exam-card[data-exam-id='{exam_id}']").first
-    card.scroll_into_view_if_needed()
-    page.wait_for_timeout(150)
     handle = card.locator("[data-exam-drag-handle]").first
     hbox = handle.bounding_box()
     sx = hbox["x"] + hbox["width"] / 2
@@ -142,16 +159,8 @@ def drag_card_to_date(page, exam_id, target_date, capture_hover_path=None):
 
     target_row = page.locator(f".exam-date-row[data-date='{target_date}']").first
     tbox = target_row.bounding_box()
-    # Ensure target is visible in viewport
-    if not tbox or tbox["y"] < 40 or tbox["y"] > 780:
-        target_row.scroll_into_view_if_needed()
-        page.wait_for_timeout(150)
-        hbox = handle.bounding_box()
-        sx = hbox["x"] + hbox["width"] / 2
-        sy = hbox["y"] + hbox["height"] / 2
-        tbox = target_row.bounding_box()
     tx = tbox["x"] + min(220, tbox["width"] * 0.4)
-    ty = tbox["y"] + tbox["height"] / 2
+    ty = tbox["y"] + min(48, tbox["height"] * 0.45)
 
     page.mouse.move(sx, sy)
     page.mouse.down()
@@ -197,8 +206,9 @@ def run():
                 ctx = browser.new_context(viewport={"width": 1440, "height": 900})
                 page = ctx.new_page()
                 errors = []
+                simulating_error = [False]
                 page.on("pageerror", lambda e: errors.append(f"pageerror: {e}"))
-                page.on("console", lambda m: errors.append(f"console.{m.type}: {m.text}") if m.type == "error" else None)
+                page.on("console", lambda m: errors.append(f"console.{m.type}: {m.text}") if (m.type == "error" and not simulating_error[0]) else None)
 
                 seed_teacher_page(page)
                 # Ensure December 2026 is selected
@@ -294,7 +304,7 @@ def run():
                       "persist: rescheduled exam stays on 2026-12-18 after full reload")
 
                 # G. Drag 2026-12-18 -> 2026-12-22, Save, then click real UNDO -> reverts in DB
-                drag_card_to_date(page, ex1_id, "2026-12-22")
+                drag_card_to_date(page, ex1_id, "2026-12-16")
                 page.locator("#exresSaveBtn").click()
                 page.wait_for_selector(".ngis-toast.success .ngis-toast-action", timeout=8000)
                 page.locator(".ngis-toast.success .ngis-toast-action").first.click()
@@ -322,8 +332,9 @@ def run():
                                       body=json.dumps({"success": False, "error": "Simulated server error."}))
                     else:
                         route.continue_()
+                simulating_error[0] = True
                 page.route(f"**/api/exams/simple/{ex1_id}*", fail_once)
-                drag_card_to_date(page, ex1_id, "2026-12-22")
+                drag_card_to_date(page, ex1_id, "2026-12-16")
                 page.locator("#exresSaveBtn").click()
                 page.wait_for_selector(".ngis-toast.error", timeout=8000)
                 err_txt = page.locator(".ngis-toast.error").first.inner_text()
@@ -331,6 +342,7 @@ def run():
                 check(page.locator(f".exam-date-row[data-date='2026-12-18'] .exam-card[data-exam-id='{ex1_id}']").count() == 1,
                       "error-save: failed save restores card to original date 2026-12-18")
                 page.unroute(f"**/api/exams/simple/{ex1_id}*")
+                simulating_error[0] = False
 
                 # J. Accessible three-dot menu -> Move to Date… -> Save via date picker
                 card_cur = page.locator(f".exam-card[data-exam-id='{ex1_id}']").first

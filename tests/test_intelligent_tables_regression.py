@@ -33,7 +33,9 @@ PORTAL_TABLES = [
     ("teacher", "/pages/teacher/teacher-submissions.html", "#submissionsTable", 6, ["#"]),
     ("teacher", "/pages/teacher/teacher-lessons.html", "#materialsTable", 6, ["File Type"]),
     ("principal", "/pages/principal/principal-reports.html", "#clearanceTable", 9, []),
+    ("principal", "/pages/principal/principal-classes.html", "table.classes-table", 7, ["Room & Hall", "Campus"]),
     ("principal", "/pages/principal/principal-teacher-profiles.html", "table.classes-table", 7, ["Teacher ID"]),
+    ("admin", "/pages/admin/admin-classes.html", "table.class-table", 7, []),
     ("admin", "/pages/admin/admin-users-students.html", "table.smx-table", 7, ["Username"]),
     ("admin", "/pages/admin/admin-users-teachers.html", "table.smx-table", 7, ["Username"]),
     ("admin", "/pages/admin/admin-timetables.html", "#monTable", 9, ["Last Edited By", "Published By"]),
@@ -133,11 +135,27 @@ def run_suite(base: str, shot_dir: Path | None = None) -> int:
                     const tbl = document.querySelector(sel);
                     const ths = tbl ? Array.from(tbl.querySelectorAll('thead th')).map(t => t.textContent.trim()) : [];
                     const firstTh = tbl ? tbl.querySelector('thead th') : null;
+                    const firstTd = tbl ? tbl.querySelector('tbody td') : null;
+                    const thCs = firstTh ? getComputedStyle(firstTh) : null;
+                    const tdCs = firstTd ? getComputedStyle(firstTd) : null;
+                    const numTh = tbl ? tbl.querySelector('thead th.ngis-col-num') : null;
+                    const numIdx = numTh ? Array.from(numTh.parentElement.children).indexOf(numTh) : -1;
+                    const numTd = (numIdx >= 0 && tbl.querySelector('tbody tr')) ? tbl.querySelector('tbody tr').children[numIdx] : null;
+                    const lastTh = tbl ? tbl.querySelector('thead th:last-child') : null;
+                    const lastThBox = lastTh ? lastTh.getBoundingClientRect() : null;
+                    const pill = tbl ? tbl.querySelector('tbody .status-badge') : null;
                     return {
                         exists: Boolean(tbl),
                         overflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
                         ths,
-                        thHeight: firstTh ? firstTh.getBoundingClientRect().height : 0
+                        thHeight: firstTh ? firstTh.getBoundingClientRect().height : 0,
+                        thBg: thCs ? thCs.backgroundColor : null,
+                        thTransform: thCs ? thCs.textTransform : null,
+                        tdBorderLeft: tdCs ? tdCs.borderLeftWidth : null,
+                        tdBorderRight: tdCs ? tdCs.borderRightWidth : null,
+                        numAlignedRight: numTh ? (getComputedStyle(numTh).textAlign === 'right' && (!numTd || getComputedStyle(numTd).textAlign === 'right')) : true,
+                        lastThInViewport: lastThBox ? (lastThBox.right <= window.innerWidth + 2) : true,
+                        pillRadius: pill ? getComputedStyle(pill).borderRadius : null
                     };
                 }""", selector)
 
@@ -149,9 +167,33 @@ def run_suite(base: str, shot_dir: Path | None = None) -> int:
                     check(f"{tag} redundant column '{fb}' removed", fb not in info["ths"], str(info["ths"]))
                 if w >= 1024:
                     check(f"{tag} header height >= 44px", info["thHeight"] >= 43, str(info["thHeight"]))
+                    check(f"{tag} Rule 5 quiet header (#FAFBFA, sentence/title case)",
+                          info["thBg"] == "rgb(250, 251, 250)" and info["thTransform"] == "none",
+                          f"bg={info['thBg']} tf={info['thTransform']}")
+                    check(f"{tag} Rule 1 zero vertical cell borders",
+                          info["tdBorderLeft"] in (None, "0px") and info["tdBorderRight"] in (None, "0px"),
+                          f"L={info['tdBorderLeft']} R={info['tdBorderRight']}")
+                    check(f"{tag} Rule 2 numeric columns right-aligned", info["numAlignedRight"])
+                    check(f"{tag} last column unclipped in viewport", info["lastThInViewport"])
+                if w == 1440 and Path(path).stem in ("principal-classes", "admin-classes"):
+                    # Rule 3 solid rounded pill + Rule 4 contextual NGIS_MENU opens in bounds & closes on Escape
+                    check(f"{tag} Rule 3 solid rounded status pill", info["pillRadius"] in ("9999px", "999px"), str(info["pillRadius"]))
+                    more_btn = page.locator(f"{selector} tbody .ngis-row-more-btn").first
+                    if more_btn.count() > 0:
+                        more_btn.click()
+                        page.wait_for_timeout(160)
+                        menu_ok = page.evaluate("""() => {
+                            const m = document.querySelector('.ngis-menu');
+                            if (!m) return false;
+                            const r = m.getBoundingClientRect();
+                            return r.left >= 4 && r.right <= window.innerWidth - 4 && r.bottom <= window.innerHeight - 4 && m.querySelectorAll('.ngis-menu-item').length >= 2;
+                        }""")
+                        check(f"{tag} Rule 4 contextual three-dot menu opens unclipped in viewport", menu_ok)
+                        page.keyboard.press("Escape")
+                        page.wait_for_timeout(160)
                 check(f"{tag} zero page errors", len(errs) == 0, str(errs[:2]))
 
-                if shot_dir and Path(path).stem in ("teacher-reports", "principal-reports", "admin-users-students"):
+                if shot_dir and Path(path).stem in ("teacher-reports", "teacher-submissions", "principal-reports", "principal-classes", "admin-classes", "admin-users-students", "student-assignments"):
                     page.screenshot(path=str(shot_dir / f"{Path(path).stem}_{w}.png"), full_page=False)
                 ctx.close()
 

@@ -1,0 +1,238 @@
+/* ============================================================================
+   NGIS-SYSTEM — Global Mobile Pull-to-Refresh & Content Reconciliation (v1.0)
+   Three Reference-Video Rules:
+     1. Respond at once  — immediate touch-connected circular NGIS green indicator
+     2. Say when         — accurate live relative "Updated ..." freshness label
+     3. Slide the new in — smooth 260ms entrance for genuinely new records only
+   Protects #ngisChipDock (64px), topbar, sidebar, safe areas, and desktop.
+   ============================================================================ */
+
+/* Prevent native browser reload conflict ONLY on eligible mobile pages */
+@media (max-width: 1024px) {
+  html.ngis-ptr-eligible,
+  html.ngis-ptr-eligible body {
+    overscroll-behavior-y: contain;
+  }
+}
+
+/* Floating Pull-to-Refresh Indicator Track (stays beneath topbar, never moves dock) */
+.ngis-ptr-indicator {
+  position: fixed;
+  top: calc(var(--topbar-height, 60px) + env(safe-area-inset-top, 0px) + 8px);
+  left: 50%;
+  z-index: 620;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  border: 1px solid #E1E9E3;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  color: #176B45;
+  font-family: var(--font-primary, 'Plus Jakarta Sans', system-ui, sans-serif);
+  font-size: 12px;
+  font-weight: 500 !important;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-50%, -24px, 0) scale(0.86);
+  transition:
+    opacity var(--ngis-ptr-dur-enter, 160ms) var(--ngis-ptr-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform var(--ngis-ptr-dur-snap, 240ms) var(--ngis-ptr-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.ngis-ptr-indicator.is-dragging {
+  transition: none !important;
+}
+
+.ngis-ptr-indicator.is-visible {
+  opacity: 1;
+}
+
+.ngis-ptr-indicator.is-error {
+  border-color: #FECACA;
+  color: #C62828;
+}
+
+.ngis-ptr-spinner {
+  width: var(--ngis-ptr-indicator-size, 24px);
+  height: var(--ngis-ptr-indicator-size, 24px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ngis-ptr-spinner svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.ngis-ptr-arc {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  transform-origin: center;
+  transition: stroke-dashoffset 80ms linear;
+}
+
+.ngis-ptr-indicator.is-refreshing .ngis-ptr-spinner svg {
+  animation: ngisPtrSpin 780ms linear infinite;
+}
+
+.ngis-ptr-indicator.is-refreshing .ngis-ptr-arc {
+  stroke-dashoffset: 14;
+}
+
+@keyframes ngisPtrSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Smooth content displacement ONLY on the active page content slot (never shell/dock) */
+.ngis-ptr-content-anim {
+  transition: transform var(--ngis-ptr-dur-snap, 240ms) var(--ngis-ptr-ease, cubic-bezier(0.22, 1, 0.36, 1));
+  will-change: transform;
+}
+
+/* Rule 2: Subtle Last-Updated Freshness Label + Accessible Refresh Button */
+.ngis-ptr-freshness {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-primary, 'Plus Jakarta Sans', system-ui, sans-serif);
+  font-size: 11.5px;
+  font-weight: 400 !important;
+  color: #64746A;
+  line-height: 1.3;
+  margin-top: 2px;
+}
+
+.ngis-ptr-freshness-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #176B45;
+  flex-shrink: 0;
+}
+
+.ngis-ptr-freshness.is-error .ngis-ptr-freshness-dot {
+  background: #C62828;
+}
+
+.ngis-ptr-freshness-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #64746A;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 140ms ease, background-color 140ms ease, transform 100ms ease;
+}
+
+/* 44px accessible touch target without expanding header visual height */
+.ngis-ptr-freshness-btn::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+}
+
+.ngis-ptr-freshness-btn:hover {
+  color: #176B45;
+  background: #EFF5F1;
+}
+
+.ngis-ptr-freshness-btn:active {
+  transform: scale(0.95);
+}
+
+.ngis-ptr-freshness-btn:focus-visible {
+  outline: 2px solid #176B45;
+  outline-offset: 1px;
+}
+
+.ngis-ptr-freshness-btn.is-spinning svg {
+  animation: ngisPtrSpin 780ms linear infinite;
+  color: #176B45;
+}
+
+/* Rule 3: Slide-and-Fade Entrance for Genuinely New Records Only */
+.ngis-ptr-item-enter {
+  animation: ngisPtrSlideIn var(--ngis-ptr-dur-new, 260ms) var(--ngis-ptr-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+@keyframes ngisPtrSlideIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.ngis-ptr-new-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 9999px;
+  background: #176B45;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 500 !important;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+/* Screen-reader live region */
+.ngis-ptr-sr-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ngis-ptr-indicator,
+  .ngis-ptr-content-anim,
+  .ngis-ptr-item-enter,
+  .ngis-ptr-spinner svg,
+  .ngis-ptr-freshness-btn.is-spinning svg {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+html[data-theme="dark"] .ngis-ptr-indicator {
+  background: #18231D;
+  border-color: #2D3A31;
+  color: #6EE7B7;
+}
+
+html[data-theme="dark"] .ngis-ptr-freshness,
+html[data-theme="dark"] .ngis-ptr-freshness-btn {
+  color: #9FB0A6;
+}

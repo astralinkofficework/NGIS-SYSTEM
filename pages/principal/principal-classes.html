@@ -320,20 +320,18 @@ tailwind.config = {
     <!-- BEGIN: Sleek Ultra-Clean Modern Data Table (Strictly No Cards/Boxes) -->
     <div class="bg-white rounded-xl border border-slate-200/80 overflow-hidden shadow-xs" data-purpose="class-roster-table">
       <div class="overflow-x-auto w-full">
-        <table class="w-full text-left text-xs whitespace-nowrap min-w-[960px] classes-table">
+        <table class="w-full text-left classes-table ngis-mobile-records has-row-check">
           <thead>
-            <tr class="border-b border-slate-200/80 bg-slate-50/60 text-slate-500 font-medium tracking-wider text-[11px] uppercase">
-              <th class="w-10 py-3.5 pl-4 pr-2" scope="col">
-                <input id="selectAllCheckbox" class="rounded border-slate-300 text-[#176B45] focus:ring-[#176B45]/20 focus:ring-offset-0 cursor-pointer accent-[#176B45]" type="checkbox">
+            <tr>
+              <th class="ngis-col-check" scope="col">
+                <input id="selectAllCheckbox" class="rounded border-slate-300 text-[#176B45] focus:ring-[#176B45]/20 focus:ring-offset-0 cursor-pointer accent-[#176B45]" type="checkbox" aria-label="Select all classes">
               </th>
-              <th class="py-3.5 px-4 font-medium" scope="col">Class Name</th>
-              <th class="py-3.5 px-4 font-medium" scope="col">Homeroom Teacher</th>
-              <th class="py-3.5 px-4 font-medium" scope="col">Room &amp; Hall</th>
-              <th class="py-3.5 px-4 font-medium" scope="col">Campus</th>
-              <th class="py-3.5 px-4 font-medium" scope="col">Enrollment</th>
-              <th class="py-3.5 px-4 font-medium" scope="col">Schedule</th>
-              <th class="py-3.5 px-4 font-medium" scope="col">Status</th>
-              <th class="py-3.5 pr-4 pl-4 text-right font-medium" scope="col">Actions</th>
+              <th scope="col">Class</th>
+              <th scope="col">Homeroom Teacher</th>
+              <th scope="col">Location</th>
+              <th class="ngis-col-num" scope="col">Enrollment</th>
+              <th class="ngis-col-status" scope="col">Status</th>
+              <th class="ngis-col-actions" scope="col">Actions</th>
             </tr>
           </thead>
           <tbody id="classesTableBody" class="divide-y divide-slate-100 font-normal text-slate-700 bg-white">
@@ -729,78 +727,80 @@ function renderClasses(list) {
     const buildingInfo = c.room && c.room.includes('2') ? 'Building B · Fl 2' : (c.room && c.room.includes('4') ? 'Building A · Fl 4' : 'Building A · Fl 3');
     const campusName = c.campus ? (c.campus.toLowerCase() === 'tk' ? 'TK Campus' : 'Sensok Campus') : 'Sensok Campus';
 
+    const isActive = (c.status || 'active').toLowerCase() === 'active';
+    const statusPill = window.NGIS_STATUS
+      ? window.NGIS_STATUS.render(isActive ? 'Active' : 'Inactive')
+      : `<span class="status-badge ${isActive ? 'status-success' : 'status-neutral'}">${isActive ? 'Active' : 'Inactive'}</span>`;
+
     return `
       <tr class="transition-colors group" data-id="${c.id}">
-        <td class="py-3.5 pl-4 pr-2 align-middle">
-          <input class="row-checkbox rounded border-slate-300 text-[#176B45] focus:ring-[#176B45]/20 focus:ring-offset-0 cursor-pointer accent-[#176B45]" type="checkbox" data-id="${c.id}">
+        <td class="ngis-col-check" data-mobile-role="check" data-label="Select">
+          <input class="row-checkbox rounded border-slate-300 text-[#176B45] focus:ring-[#176B45]/20 focus:ring-offset-0 cursor-pointer accent-[#176B45]" type="checkbox" data-id="${c.id}" aria-label="Select ${c.name}">
         </td>
-        <td class="py-3.5 px-4 align-middle">
-          <div class="flex items-center gap-2.5">
-            <div class="font-medium text-sm text-slate-900">${c.name}</div>
-            <span class="text-[10px] font-medium text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200/60">${sectionCode}</span>
+        <td data-mobile-role="primary" data-label="Class">
+          <div class="ngis-id-meta">
+            <span class="ngis-id-name">${c.name}</span>
+            <span class="ngis-id-sub">${sectionCode} · Morning</span>
           </div>
         </td>
-        <td class="py-3.5 px-4 align-middle">
-          <div class="flex items-center gap-2.5">
-            <div class="w-7 h-7 rounded-full ${avatarColor} font-medium text-xs flex items-center justify-center shrink-0">
-              ${initials}
-            </div>
-            <div>
-              <div class="font-medium text-slate-900 leading-tight">${c.homeroomTeacher || 'Unassigned'}</div>
-              <div class="text-[11px] text-slate-400">${teacherEmail}</div>
+        <td data-label="Homeroom Teacher">
+          <div class="ngis-id-cell">
+            <div class="ngis-id-avatar" style="width:32px;height:32px;font-size:12px;">${initials}</div>
+            <div class="ngis-id-meta">
+              <span class="ngis-id-name">${c.homeroomTeacher || 'Unassigned'}</span>
+              <span class="ngis-id-sub">${teacherEmail}</span>
             </div>
           </div>
         </td>
-        <td class="py-3.5 px-4 align-middle">
-          <span class="font-medium text-slate-800">${c.room || 'TBD'}</span>
-          <span class="text-slate-400 text-[11px] block">${buildingInfo}</span>
+        <td data-label="Location">
+          <div class="ngis-id-meta">
+            <span class="ngis-id-name">${c.room || 'TBD'}</span>
+            <span class="ngis-id-sub">${campusName} · ${buildingInfo}</span>
+          </div>
         </td>
-        <td class="py-3.5 px-4 align-middle">
-          <span class="text-slate-700 font-medium">${campusName}</span>
-        </td>
-        <td class="py-3.5 px-4 align-middle">
-          <div class="flex items-center gap-2">
+        <td class="ngis-col-num" data-label="Enrollment">
+          <div class="ngis-num-inline">
             <span class="font-medium text-slate-900">${enrolled}<span class="text-slate-400 font-normal">/${capacity}</span></span>
-            <div class="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="w-14 h-1.5 bg-slate-100 rounded-full overflow-hidden">
               <div class="h-full bg-[#176B45] rounded-full" style="width: ${percent}%"></div>
             </div>
           </div>
         </td>
-        <td class="py-3.5 px-4 text-slate-500 text-[11px] align-middle">
-          Morning · 08:00–15:00
+        <td class="ngis-col-status" data-label="Status">
+          ${statusPill}
         </td>
-        <td class="py-3.5 px-4 align-middle">
-          <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700">
-            <span class="w-1.5 h-1.5 rounded-full ${(c.status || 'active') === 'active' ? 'bg-[#176B45]' : 'bg-slate-400'}"></span>
-            ${c.status || 'active'}
-          </span>
-        </td>
-        <td class="py-3.5 pr-4 pl-4 text-right align-middle table-actions">
-          <div class="action-group">
-            <button onclick="viewClassStudents('${c.id}', '${c.name.replace(/'/g, "\\'")}')" class="action-icon-btn" aria-label="View Class Students" type="button">
+        <td class="ngis-col-actions table-actions" data-mobile-role="actions" data-label="Actions">
+          <div class="action-group" style="justify-content:flex-end;">
+            <button onclick="viewClassStudents('${c.id}', '${c.name.replace(/'/g, "\\'")}')" class="action-icon-btn" aria-label="View Class Students" title="View Students" type="button">
               <span data-ngis-icon="view"></span>
             </button>
-            <button onclick="openEditModal('${c.id}')" class="action-icon-btn" aria-label="Edit Class" type="button">
-              <span data-ngis-icon="edit"></span>
+            <button onclick="event.stopPropagation(); openClassRowMenu('${c.id}', this)" class="ngis-row-more-btn" type="button" aria-label="More options for ${c.name}" title="More actions">
+              <span data-ngis-icon="more"></span>
             </button>
-            <div class="relative inline-block">
-              <button onclick="event.stopPropagation(); toggleMoreOptions('${c.id}', this)" class="action-icon-btn" type="button" aria-label="More options">
-                <span data-ngis-icon="more"></span>
-              </button>
-              <div id="more-options-${c.id}" class="hidden absolute right-0 mt-2 w-48 bg-white border border-slate-200 rounded-lg shadow-lg py-1 z-50">
-                <button onclick="event.stopPropagation(); toggleClassStatus('${c.id}')" class="w-full text-left px-4 py-2 text-xs text-slate-700 transition-colors cursor-pointer flex items-center gap-2" type="button">
-                  <span data-ngis-icon="power" class="w-3.5 h-3.5"></span>
-                  ${(c.status || 'active') === 'active' ? 'Deactivate' : 'Activate'} Class
-                </button>
-              </div>
-            </div>
           </div>
         </td>
       </tr>
     `;
   }).join("");
 
+  if (window.NGIS && typeof window.NGIS.hydrate === 'function') window.NGIS.hydrate(tbody);
   bindSelectAll();
+}
+
+function openClassRowMenu(classId, triggerBtn) {
+  const c = allClasses.find(x => String(x.id) === String(classId));
+  if (!c || !window.NGIS_MENU) return;
+  const isActive = (c.status || 'active').toLowerCase() === 'active';
+  window.NGIS_MENU.open({
+    trigger: triggerBtn,
+    title: c.name + ' Actions',
+    items: [
+      { value: 'students', label: 'View Students', icon: 'users', onClick: () => viewClassStudents(c.id, c.name) },
+      { value: 'edit', label: 'Edit Class', icon: 'edit', onClick: () => openEditModal(c.id) },
+      { divider: true },
+      { value: 'toggle', label: isActive ? 'Deactivate Class' : 'Activate Class', icon: 'power', danger: isActive, onClick: () => toggleClassStatus(c.id) }
+    ]
+  });
 }
 
 function bindSelectAll() {

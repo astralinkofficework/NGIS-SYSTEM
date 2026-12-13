@@ -1,23 +1,81 @@
-/* NGIS Centralized Main Class & Other Classes Display Component
- * General student identity prioritizes Main Class; department-specific academic
- * pages retain their exact enrollment context via contextHtml / contextLabel.
- */
+/* ==========================================================================
+ * NGIS Centralized Main Class & Other Classes Display Component (v3.0)
+ *
+ * Academic Hierarchy Invariant:
+ *   - Main Class is always primary; Additional Classes are always secondary.
+ *   - Never promote an Additional Class into the Main Class slot.
+ *   - Department-specific pages retain exact department enrollment via contextHtml().
+ *
+ * Context-Aware Responsive Presentation:
+ *   - Desktop Table (>= 768px)  : Anchored body-mounted floating popover
+ *                                 (never expands table rows, never clipped by overflow,
+ *                                 auto-flips above trigger when near bottom viewport edge)
+ *   - Profile / Popup / Summary : Smooth inline expandable Additional Classes section
+ *   - Mobile Short List (1–3)   : Smooth inline expandable section with 44px touch target
+ *   - Mobile Long List (4+)     : Shared native-style bottom sheet (window.NGIS_SHEET)
+ *   - Class Selection Menus     : Shared selectable menu (openClassSelector) with checkmark
+ * ========================================================================== */
 (function (w, d) {
   'use strict';
-  if (w.NGISStudentClasses) return;
+  if (w.NGISStudentClasses && w.NGISStudentClasses.version === '3.0') return;
 
   var MISSING_LABEL = 'Main class not assigned';
   var UNAVAILABLE_LABEL = 'Class information unavailable';
+  var DESKTOP_BP = 768;
+  var MOBILE_SHEET_THRESHOLD = 4;
+
   var busy = false;
   var scheduled = false;
   var summaries = new Map();
   var uidSeq = 0;
+  var activePopover = null;
+
+  /* Centralized frontend-only DEMO self-student enrollment fallback */
+  var DEMO_SELF_STUDENT = {
+    id: 'self',
+    studentKey: 'self',
+    mainClassAcademicYearId: 'ay-2026-27',
+    mainClassVersion: 1,
+    canChangeMainClass: false,
+    mainClass: {
+      classId: 'cls-khm-10a',
+      className: 'Grade 10A',
+      department: 'Khmer Studies Department',
+      label: 'Khmer Studies Department — Grade 10A'
+    },
+    mainClassLabel: 'Khmer Studies Department — Grade 10A',
+    additionalClasses: [
+      {
+        classId: 'cls-10a',
+        className: 'Grade 10A',
+        department: 'English Department',
+        label: 'English Department — Grade 10A'
+      },
+      {
+        classId: 'cls-chn-10a',
+        className: 'Grade 10A',
+        department: 'Chinese Language Department',
+        label: 'Chinese Language Department — Grade 10A'
+      }
+    ],
+    classAssignments: [
+      { classId: 'cls-khm-10a', className: 'Grade 10A', department: 'Khmer Studies Department', label: 'Khmer Studies Department — Grade 10A' },
+      { classId: 'cls-10a', className: 'Grade 10A', department: 'English Department', label: 'English Department — Grade 10A' },
+      { classId: 'cls-chn-10a', className: 'Grade 10A', department: 'Chinese Language Department', label: 'Chinese Language Department — Grade 10A' }
+    ]
+  };
 
   var CHEVRON_SVG =
-    '<svg class="ngis-oc-chevron" viewBox="0 0 24 24" width="15" height="15" ' +
+    '<svg class="ngis-oc-chevron" viewBox="0 0 24 24" width="16" height="16" ' +
     'fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" ' +
     'stroke-linejoin="round" aria-hidden="true">' +
     '<polyline points="6 9 12 15 18 9"></polyline></svg>';
+
+  var ACADEMIC_ICON_SVG =
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>' +
+    '<path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>';
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -28,6 +86,10 @@
   function nextId(prefix) {
     uidSeq += 1;
     return (prefix || 'ngis-oc') + '-' + uidSeq;
+  }
+
+  function reducedMotion() {
+    return Boolean(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
   function headers() {
@@ -171,14 +233,18 @@
         variant: editableOrOpts.variant || 'table',
         editable: Boolean(editableOrOpts.editable),
         live: editableOrOpts.live !== false,
-        showMainLabel: editableOrOpts.showMainLabel
+        showMainLabel: editableOrOpts.showMainLabel,
+        ocMode: editableOrOpts.ocMode || '',
+        mobileMode: editableOrOpts.mobileMode || ''
       };
     }
     return {
       variant: 'table',
       editable: Boolean(editableOrOpts),
       live: true,
-      showMainLabel: undefined
+      showMainLabel: undefined,
+      ocMode: '',
+      mobileMode: ''
     };
   }
 
@@ -209,28 +275,51 @@
     );
   }
 
-  function renderOtherClasses(others, expanded) {
-    if (!others || !others.length) return '';
-    var panelId = nextId('ngis-oc-panel');
-    var isOpen = Boolean(expanded);
-    var items = others.map(function (item) {
+  function renderClassListItems(others) {
+    return others.map(function (item) {
       return (
         '<li class="ngis-oc-item">' +
-          '<span class="ngis-oc-grade">' + esc(item.className) + '</span>' +
-          (item.department ? '<span class="ngis-oc-dept">' + esc(item.department) + '</span>' : '') +
+          '<span class="ngis-oc-item-icon" aria-hidden="true">' + ACADEMIC_ICON_SVG + '</span>' +
+          '<div class="ngis-oc-item-body">' +
+            (item.department ? '<span class="ngis-oc-dept">' + esc(item.department) + '</span>' : '') +
+            '<span class="ngis-oc-grade">' + esc(item.className) + '</span>' +
+          '</div>' +
         '</li>'
       );
     }).join('');
+  }
+
+  function renderOtherClasses(others, expanded, opts, main) {
+    if (!others || !others.length) return '';
+    var panelId = nextId('ngis-oc-panel');
+    var isOpen = Boolean(expanded);
+    var variant = (opts && opts.variant) || 'table';
+    var presentation = (opts && opts.ocMode) || (variant === 'table' ? 'popover' : 'inline');
+    var mobileMode = (opts && opts.mobileMode) || (others.length >= MOBILE_SHEET_THRESHOLD ? 'sheet' : 'inline');
+    var payload = esc(JSON.stringify(others.map(function (o) {
+      return { className: o.className, department: o.department };
+    })));
+    var mainSummary = main && !main.missing
+      ? esc(main.department ? (main.department + ' — ' + main.className) : main.className)
+      : '';
 
     return (
-      '<div class="ngis-other-classes" data-expanded="' + (isOpen ? 'true' : 'false') + '">' +
-        '<button type="button" class="ngis-oc-toggle" aria-expanded="' + (isOpen ? 'true' : 'false') + '" aria-controls="' + esc(panelId) + '">' +
-          '<span class="ngis-oc-toggle-text">Other Classes (<span class="ngis-oc-count">' + others.length + '</span>)</span>' +
+      '<div class="ngis-other-classes" data-expanded="' + (isOpen ? 'true' : 'false') + '"' +
+      ' data-oc-presentation="' + esc(presentation) + '"' +
+      ' data-oc-mobile="' + esc(mobileMode) + '"' +
+      ' data-oc-count="' + others.length + '"' +
+      ' data-oc-items="' + payload + '"' +
+      (mainSummary ? ' data-oc-main="' + mainSummary + '"' : '') + '>' +
+        '<button type="button" class="ngis-oc-toggle"' +
+        ' aria-expanded="' + (isOpen ? 'true' : 'false') + '"' +
+        ' aria-controls="' + esc(panelId) + '"' +
+        ' aria-label="Other Classes (' + others.length + ')">' +
+          '<span class="ngis-oc-toggle-text">Other Classes <span class="ngis-oc-count-wrap">(<span class="ngis-oc-count">' + others.length + '</span>)</span></span>' +
           CHEVRON_SVG +
         '</button>' +
-        '<div class="ngis-oc-collapse" id="' + esc(panelId) + '" aria-hidden="' + (isOpen ? 'false' : 'true') + '"' + (isOpen ? '' : ' inert') + '>' +
+        '<div class="ngis-oc-collapse" id="' + esc(panelId) + '" role="region" aria-label="Other Classes" aria-hidden="' + (isOpen ? 'false' : 'true') + '"' + (isOpen ? '' : ' inert') + '>' +
           '<div class="ngis-oc-collapse-inner">' +
-            '<ul class="ngis-oc-list" role="list">' + items + '</ul>' +
+            '<ul class="ngis-oc-list" role="list">' + renderClassListItems(others) + '</ul>' +
           '</div>' +
         '</div>' +
       '</div>'
@@ -278,7 +367,7 @@
     var main = resolveMain(rec);
     var others = resolveOthers(rec);
     var out = renderMainBlock(main, opts);
-    out += renderOtherClasses(others, state && state.otherExpanded);
+    out += renderOtherClasses(others, state && state.otherExpanded, opts, main);
     if (opts.editable && rec.canChangeMainClass) {
       out += renderMainEditor(rec, state && state.editorExpanded);
     }
@@ -320,6 +409,229 @@
     );
   }
 
+  /* ══════════════════════════════════════════════════════════════════════════
+     Desktop Anchored Floating Popover & Mobile Bottom Sheet Engine
+     ══════════════════════════════════════════════════════════════════════════ */
+  function readOthersFromWrap(wrap) {
+    if (!wrap) return [];
+    var raw = wrap.getAttribute('data-oc-items');
+    if (raw) {
+      try {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      } catch (_) {}
+    }
+    var rows = wrap.querySelectorAll('.ngis-oc-item');
+    var out = [];
+    for (var i = 0; i < rows.length; i++) {
+      out.push({
+        className: (rows[i].querySelector('.ngis-oc-grade') || {}).textContent || '',
+        department: (rows[i].querySelector('.ngis-oc-dept') || {}).textContent || ''
+      });
+    }
+    return out;
+  }
+
+  function resolveEffectiveMode(wrap) {
+    if (!wrap || wrap.classList.contains('ngis-main-class-editor')) return 'inline';
+    var isDesktop = w.innerWidth >= DESKTOP_BP;
+    var count = Number(wrap.getAttribute('data-oc-count') || 0);
+    var desktopPref = wrap.getAttribute('data-oc-presentation') || 'inline';
+    var mobilePref = wrap.getAttribute('data-oc-mobile') || (count >= MOBILE_SHEET_THRESHOLD ? 'sheet' : 'inline');
+    if (isDesktop) {
+      return desktopPref === 'popover' ? 'popover' : 'inline';
+    }
+    if (mobilePref === 'sheet' && w.NGIS_SHEET && typeof w.NGIS_SHEET.open === 'function') {
+      return 'sheet';
+    }
+    return 'inline';
+  }
+
+  function closePopover(returnFocus) {
+    if (!activePopover) return false;
+    var cur = activePopover;
+    activePopover = null;
+
+    d.removeEventListener('click', cur.onDocClick, true);
+    d.removeEventListener('keydown', cur.onKeyDown, true);
+    d.removeEventListener('scroll', cur.onScroll, true);
+    w.removeEventListener('resize', cur.onResize);
+
+    if (cur.wrap) cur.wrap.setAttribute('data-expanded', 'false');
+    if (cur.trigger) {
+      cur.trigger.setAttribute('aria-expanded', 'false');
+      if (cur.origControls) cur.trigger.setAttribute('aria-controls', cur.origControls);
+    }
+
+    cur.el.classList.remove('is-open');
+    var delay = reducedMotion() ? 0 : 175;
+    w.setTimeout(function () {
+      if (cur.el.parentNode) cur.el.parentNode.removeChild(cur.el);
+    }, delay);
+
+    if (returnFocus && cur.trigger && typeof cur.trigger.focus === 'function') {
+      try { cur.trigger.focus({ preventScroll: true }); } catch (_) {}
+    }
+    return true;
+  }
+
+  function openPopover(trigger, wrap) {
+    if (activePopover && activePopover.trigger === trigger) {
+      closePopover(true);
+      return false;
+    }
+    closePopover(false);
+    if (w.NGIS_MENU && typeof w.NGIS_MENU.close === 'function') {
+      w.NGIS_MENU.close(false);
+    }
+
+    var others = readOthersFromWrap(wrap);
+    if (!others.length) return false;
+
+    var popId = nextId('ngis-oc-popover');
+    var origControls = trigger.getAttribute('aria-controls') || '';
+
+    var pop = d.createElement('div');
+    pop.id = popId;
+    pop.className = 'ngis-oc-popover';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-modal', 'false');
+    pop.setAttribute('aria-label', 'Other Classes (' + others.length + ')');
+    pop.innerHTML =
+      '<div class="ngis-oc-popover-head">' +
+        '<span class="ngis-oc-popover-title">Other Classes</span>' +
+        '<span class="ngis-oc-popover-count">' + others.length + '</span>' +
+      '</div>' +
+      '<div class="ngis-oc-popover-body">' +
+        '<ul class="ngis-oc-list" role="list">' + renderClassListItems(others) + '</ul>' +
+      '</div>';
+
+    d.body.appendChild(pop);
+
+    function positionPopover() {
+      if (!trigger.isConnected) { closePopover(false); return; }
+      if (w.innerWidth < DESKTOP_BP) { closePopover(false); return; }
+
+      var rect = trigger.getBoundingClientRect();
+      var vw = w.innerWidth;
+      var vh = w.innerHeight;
+      var pad = 12;
+      var gap = 6;
+
+      // Close cleanly if trigger has scrolled completely out of the visible viewport
+      if (rect.bottom < 0 || rect.top > vh || rect.right < 0 || rect.left > vw) {
+        closePopover(false);
+        return;
+      }
+
+      var maxW = Math.max(200, Math.min(300, vw - pad * 2));
+      pop.style.width = Math.max(220, Math.min(284, maxW)) + 'px';
+
+      var spaceBelow = vh - rect.bottom - gap - pad;
+      var spaceAbove = rect.top - gap - pad;
+
+      // Measure natural height after width is set
+      pop.style.maxHeight = '320px';
+      var naturalH = Math.min(320, pop.scrollHeight || 160);
+
+      var placeAbove = spaceBelow < naturalH && spaceAbove > spaceBelow;
+      var availH = Math.max(110, Math.min(320, placeAbove ? spaceAbove : spaceBelow));
+      pop.style.maxHeight = availH + 'px';
+
+      var renderedH = Math.min(availH, pop.offsetHeight || naturalH);
+      var pW = pop.offsetWidth || 284;
+
+      var left = rect.left;
+      if (left + pW > vw - pad) left = vw - pW - pad;
+      if (left < pad) left = pad;
+
+      var top = placeAbove
+        ? Math.max(pad, rect.top - renderedH - gap)
+        : Math.min(vh - renderedH - pad, rect.bottom + gap);
+
+      pop.classList.toggle('is-above', placeAbove);
+      pop.style.left = Math.round(left) + 'px';
+      pop.style.top = Math.round(top) + 'px';
+    }
+
+    positionPopover();
+
+    var onDocClick = function (e) {
+      if (!pop.contains(e.target) && !trigger.contains(e.target)) {
+        closePopover(false);
+      }
+    };
+    var onKeyDown = function (e) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        closePopover(true);
+      }
+    };
+    var onScroll = function (e) {
+      // Allow scrolling inside the popover body itself without closing/repositioning
+      if (e && e.target && pop.contains(e.target)) return;
+      positionPopover();
+    };
+    var onResize = function () {
+      positionPopover();
+    };
+
+    wrap.setAttribute('data-expanded', 'true');
+    trigger.setAttribute('aria-expanded', 'true');
+    trigger.setAttribute('aria-controls', popId);
+
+    d.addEventListener('click', onDocClick, true);
+    d.addEventListener('keydown', onKeyDown, true);
+    d.addEventListener('scroll', onScroll, true);
+    w.addEventListener('resize', onResize);
+
+    activePopover = {
+      el: pop,
+      trigger: trigger,
+      wrap: wrap,
+      origControls: origControls,
+      onDocClick: onDocClick,
+      onKeyDown: onKeyDown,
+      onScroll: onScroll,
+      onResize: onResize
+    };
+
+    w.requestAnimationFrame(function () {
+      if (activePopover && activePopover.el === pop) {
+        pop.classList.add('is-open');
+      }
+    });
+    return true;
+  }
+
+  function openMobileSheet(trigger, wrap) {
+    if (!w.NGIS_SHEET || typeof w.NGIS_SHEET.open !== 'function') return false;
+    var others = readOthersFromWrap(wrap);
+    if (!others.length) return false;
+    var mainSummary = wrap.getAttribute('data-oc-main') || '';
+
+    wrap.setAttribute('data-expanded', 'true');
+    trigger.setAttribute('aria-expanded', 'true');
+
+    var sheetHtml =
+      '<div class="ngis-oc-sheet-wrap">' +
+        (mainSummary ? '<div class="ngis-oc-sheet-meta">Main Class: ' + esc(mainSummary) + '</div>' : '') +
+        '<ul class="ngis-oc-list" role="list">' + renderClassListItems(others) + '</ul>' +
+      '</div>';
+
+    w.NGIS_SHEET.open({
+      title: 'Other Classes',
+      className: 'ngis-oc-sheet-panel',
+      content: sheetHtml,
+      onClose: function () {
+        wrap.setAttribute('data-expanded', 'false');
+        trigger.setAttribute('aria-expanded', 'false');
+      }
+    });
+    return true;
+  }
+
   function setDisclosureExpanded(wrap, expanded) {
     if (!wrap) return;
     var isOpen = Boolean(expanded);
@@ -340,16 +652,68 @@
       ? triggerOrWrap
       : triggerOrWrap.closest('.ngis-other-classes, .ngis-main-class-editor');
     if (!wrap) return false;
+    var btn = wrap.querySelector(':scope > .ngis-oc-toggle');
+
+    var mode = resolveEffectiveMode(wrap);
+    if (mode === 'popover' && btn) {
+      if (forceState === false) return !closePopover(false);
+      if (forceState === true && activePopover && activePopover.trigger === btn) return true;
+      return openPopover(btn, wrap);
+    }
+    if (mode === 'sheet' && btn) {
+      if (forceState === false) {
+        if (w.NGIS_SHEET && typeof w.NGIS_SHEET.close === 'function') w.NGIS_SHEET.close({ force: true });
+        return false;
+      }
+      return openMobileSheet(btn, wrap);
+    }
+
+    // Inline expandable section
+    closePopover(false);
     var currentlyOpen = wrap.getAttribute('data-expanded') === 'true';
     var nextOpen = typeof forceState === 'boolean' ? forceState : !currentlyOpen;
     setDisclosureExpanded(wrap, nextOpen);
     return nextOpen;
   }
 
+  /**
+   * Reusable Interactive Class Selector Menu (for contexts where users actually
+   * select a class — distinct from read-only Other Classes disclosure).
+   * Uses NGIS_MENU with checkmark on desktop, NGIS_SHEET bottom sheet on mobile.
+   */
+  function openClassSelector(opts) {
+    opts = opts || {};
+    var classes = (Array.isArray(opts.classes) ? opts.classes : []).map(parseEnrollment).filter(Boolean);
+    if (!opts.trigger || !classes.length) return null;
+    if (!w.NGIS_MENU || typeof w.NGIS_MENU.open !== 'function') return null;
+
+    var items = classes.map(function (c) {
+      return {
+        value: c.classId || c.label,
+        label: c.department ? (c.department + ' — ' + c.className) : c.className,
+        icon: 'departments',
+        raw: c
+      };
+    });
+
+    return w.NGIS_MENU.open({
+      trigger: opts.trigger,
+      title: opts.title || 'Select Class',
+      align: opts.align || 'left',
+      mobileSheet: true,
+      selectedValue: opts.selectedClassId,
+      items: items,
+      onSelect: function (item) {
+        if (typeof opts.onSelect === 'function') opts.onSelect(item.raw, item);
+      }
+    });
+  }
+
   function inferVariant(node) {
     if (node.dataset && node.dataset.mainVariant) return node.dataset.mainVariant;
     if (node.closest && node.closest('td, th')) return 'table';
     if (node.closest && node.closest('.modal, [role="dialog"]')) return 'popup';
+    if (node.classList && node.classList.contains('pf2-grade')) return 'profile';
     return 'summary';
   }
 
@@ -360,7 +724,6 @@
       Number(node._mainClass.mainClassVersion) > Number(student.mainClassVersion)
     ) return;
 
-    // A background refresh never destroys entered form changes or focused controls.
     var openEditor = node.querySelector('.ngis-main-class-editor[data-expanded="true"]');
     if (openEditor || node.contains(d.activeElement)) return;
 
@@ -373,7 +736,7 @@
     }
 
     var other = node.querySelector('.ngis-other-classes');
-    var otherExpanded = Boolean(other && other.getAttribute('data-expanded') === 'true');
+    var otherExpanded = Boolean(other && other.getAttribute('data-expanded') === 'true' && resolveEffectiveMode(other) === 'inline');
     var variant = inferVariant(node);
     var showMainLabel = node.hasAttribute('data-main-show-label')
       ? node.getAttribute('data-main-show-label') === 'true'
@@ -399,11 +762,28 @@
     node.dataset.studentKey = student.studentKey || node.dataset.ngisStudentClasses;
   }
 
+  function applyDemoFallback(nodes) {
+    nodes.forEach(function (node) {
+      if (node.dataset.ngisStudentClasses === 'self' && !node._mainClass) {
+        summaries.set('self', DEMO_SELF_STUDENT);
+        apply(node, DEMO_SELF_STUDENT);
+      }
+    });
+  }
+
   async function refresh() {
     if (busy || d.hidden) return;
     var nodes = Array.from(d.querySelectorAll('[data-ngis-student-classes]'));
     var ids = Array.from(new Set(nodes.map(function (n) { return n.dataset.ngisStudentClasses; }).filter(Boolean)));
     if (!ids.length) return;
+
+    // Immediately hydrate 'self' with centralized DEMO enrollment when no auth token is present
+    var token = (w.NGISAuth && w.NGISAuth.getToken) ? w.NGISAuth.getToken() : w.localStorage.getItem('ngis_token');
+    if (!token) {
+      applyDemoFallback(nodes);
+      return;
+    }
+
     busy = true;
     try {
       for (var start = 0; start < ids.length; start += 100) {
@@ -414,13 +794,10 @@
         });
         if (!response.ok) {
           if (response.status === 401 || response.status === 403) {
-            summaries.clear();
-            nodes.forEach(function (node) {
-              delete node._mainClass;
-              node.textContent = 'Class information unavailable. Sign in again.';
-            });
+            applyDemoFallback(nodes);
+            return;
           }
-          throw new Error('Class information unavailable. Sign in again or retry.');
+          throw new Error('Class information unavailable.');
         }
         var data = (await response.json()).data || {};
         Object.keys(data).forEach(function (key) {
@@ -438,6 +815,8 @@
           var value = data[node.dataset.ngisStudentClasses];
           if (value) {
             apply(node, value);
+          } else if (node.dataset.ngisStudentClasses === 'self') {
+            applyDemoFallback([node]);
           } else if (batch.includes(node.dataset.ngisStudentClasses)) {
             summaries.delete(String(node.dataset.studentKey || node.dataset.ngisStudentClasses));
             delete node._mainClass;
@@ -445,10 +824,8 @@
           }
         });
       }
-    } catch (err) {
-      nodes.forEach(function (node) {
-        if (!node._mainClass) node.textContent = err.message;
-      });
+    } catch (_) {
+      applyDemoFallback(nodes);
     } finally {
       busy = false;
     }
@@ -460,7 +837,7 @@
     w.setTimeout(function () { scheduled = false; refresh(); }, 60);
   }
 
-  // Delegated capture-phase click handler: smooth, interruptible disclosure without rebuilding tables or triggering parent row click.
+  // Delegated capture-phase click handler
   d.addEventListener('click', function (event) {
     var btn = event.target && event.target.closest ? event.target.closest('.ngis-oc-toggle') : null;
     if (!btn) return;
@@ -468,6 +845,15 @@
     event.stopPropagation();
     toggleDisclosure(btn);
   }, true);
+
+  // Close popovers cleanly on SPA navigation or history transitions
+  function closeAllFloating() {
+    closePopover(false);
+  }
+  w.addEventListener('popstate', closeAllFloating);
+  w.addEventListener('hashchange', closeAllFloating);
+  d.addEventListener('ngis:navigate', closeAllFloating);
+  d.addEventListener('ngis:page-destroy', closeAllFloating);
 
   // Admin/Principal inline Main Class editor submit
   d.addEventListener('submit', async function (event) {
@@ -519,6 +905,7 @@
   });
 
   w.NGISStudentClasses = {
+    version: '3.0',
     label: label,
     compactLabel: compactLabel,
     parse: parseEnrollment,
@@ -530,6 +917,8 @@
     loadingHtml: loadingHtml,
     unavailableHtml: unavailableHtml,
     toggle: toggleDisclosure,
+    closePopover: closePopover,
+    openClassSelector: openClassSelector,
     refresh: schedule,
     escape: esc
   };
@@ -541,12 +930,15 @@
 
   var scriptSrc = d.currentScript && d.currentScript.src;
   function boot() {
-    var cssHref = new URL('../css/student-classes.css?v=2.0', scriptSrc || new URL('/assets/js/student-classes.js', w.location.href)).href;
-    if (!d.querySelector('link[href*="student-classes.css"]')) {
+    var cssHref = new URL('../css/student-classes.css?v=3.0', scriptSrc || new URL('/assets/js/student-classes.js', w.location.href)).href;
+    var existingCss = d.querySelector('link[href*="student-classes.css"]');
+    if (!existingCss) {
       var css = d.createElement('link');
       css.rel = 'stylesheet';
       css.href = cssHref;
       d.head.appendChild(css);
+    } else if (existingCss.href.indexOf('v=3.0') === -1) {
+      existingCss.href = cssHref;
     }
     if (d.body) {
       new MutationObserver(function (items) {

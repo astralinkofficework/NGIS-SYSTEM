@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="NGIS">
+  <title>NGIS — Microinteractions & Motion System Preview (Dev Only)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/design-tokens.css">
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/interactions.css">
+  <link rel="stylesheet" href="../../assets/css/native-ui.css?v=1.1">
+  <link rel="stylesheet" href="../../assets/css/ui-states.css?v=2.0">
+  <link rel="stylesheet" href="../../assets/css/student-classes.css?v=2.0">
+  <link rel="stylesheet" href="../../assets/css/action-icons.css?v=1.13.2">
+  <style>
+    *, h1, h2, h3, button, span, div { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-weight: 400; box-sizing: border-box; }
+    h1, h2, h3, .font-med { font-weight: 500 !important; }
+    html, body { margin: 0; background: #F7F9F7; color: #29352E; overflow-x: clip; }
+    .mp-shell { max-width: 1120px; margin: 0 auto; padding: 24px 16px 64px; display: flex; flex-direction: column; gap: 20px; }
+    .mp-banner { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 9999px; background: #E8F3ED; color: #176B45; font-size: 12px; font-weight: 500 !important; width: fit-content; }
+    .mp-title { margin: 6px 0 0; font-size: 26px; color: #1E2923; }
+    .mp-sub { margin: 4px 0 0; font-size: 14px; color: #64746A; }
+    .mp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 767px) { .mp-grid { grid-template-columns: 1fr; } }
+    .mp-card { background: #FFFFFF; border: 1px solid #E1E9E3; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .mp-card-h { margin: 0; font-size: 15px; color: #1E2923; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .mp-tag { font-size: 11px; padding: 2px 8px; border-radius: 9999px; background: #F1F5F9; color: #475569; white-space: nowrap; flex-shrink: 0; }
+    .mp-tag.is-excluded { background: #FEF2F2; color: #B91C1C; }
+    .mp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .mp-btn { height: 42px; padding: 0 16px; border-radius: 8px; border: 1px solid #E1E9E3; background: #FFFFFF; color: #29352E; font-size: 14px; font-weight: 500 !important; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+    .mp-btn-primary { background: #176B45; border-color: #176B45; color: #FFFFFF; }
+    .mp-seg { display: inline-flex; padding: 4px; border-radius: 10px; background: #EFF3F0; gap: 4px; width: 100%; max-width: 100%; }
+    .mp-seg button { flex: 1 1 0%; min-width: 0; height: 38px; padding: 0 8px; border: none; border-radius: 8px; background: transparent; color: #4E5D54; font-size: 13px !important; font-weight: 500 !important; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @media (max-width: 380px) {
+      .mp-shell { padding: 16px 12px 48px; gap: 14px; }
+      .mp-card { padding: 14px; }
+      .mp-seg button { font-size: 11.5px !important; padding: 0 4px; }
+    }
+    .mp-counter-val { font-size: 32px; color: #176B45; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .mp-sort-list { display: flex; flex-direction: column; gap: 6px; }
+    .mp-sort-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 8px; border: 1px solid #E6EDE8; background: #FAFBF9; font-size: 13.5px; }
+    .mp-stage { min-height: 76px; padding: 14px; border-radius: 10px; border: 1px solid #E6EDE8; background: #FAFBF9; display: flex; align-items: center; justify-content: space-between; overflow: hidden; }
+    .mp-stage-inner { transition: opacity 180ms cubic-bezier(0.22,1,0.36,1), transform 220ms cubic-bezier(0.22,1,0.36,1); }
+    .mp-undo-list { display: flex; flex-direction: column; gap: 6px; }
+    .mp-undo-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 8px; border: 1px solid #E6EDE8; background: #FFFFFF; font-size: 13.5px; }
+  </style>
+</head>
+<body>
+  <main class="mp-shell" data-preview="dev-only">
+    <header>
+      <span class="mp-banner">Development-Only Preview · Sample Data Only</span>
+      <h1 class="mp-title">NGIS Microinteractions &amp; Motion Design System</h1>
+      <p class="mp-sub">Interactive verification sandbox for the 13 reference motion principles (production uses real backend data; mouse spotlight &amp; global magnetic cards are intentionally excluded).</p>
+    </header>
+
+    <div class="mp-grid">
+      <!-- 01. Button Press & 08. Expanding Button -->
+      <section class="mp-card">
+        <h2 class="mp-card-h"><span>01 &amp; 08 · Button Press &amp; Expanding Button</span><span class="mp-tag">100ms / 220ms</span></h2>
+        <div class="mp-row">
+          <button type="button" class="mp-btn mp-btn-primary" id="mpPressPrimary">Save Changes</button>
+          <button type="button" class="mp-btn" id="mpPressSecondary">Cancel</button>
+          <button type="button" class="ngis-expand-btn is-primary" id="mpExpandBtn" aria-label="Add Lesson">
+            <span data-ngis-icon="add" data-icon-size="18" aria-hidden="true"></span>
+            <span class="ngis-expand-btn-label">Add Lesson</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 02. Animated Sliding Tab Indicator -->
+      <section class="mp-card">
+        <h2 class="mp-card-h"><span>02 · Sliding Tab Indicator</span><span class="mp-tag">240ms GPU</span></h2>
+        <div class="mp-seg" role="tablist" data-ngis-sliding-tabs id="mpSlidingTabs">
+          <button type="button" role="tab" aria-selected="true" class="is-active">All (27)</button>
+          <button type="button" role="tab" aria-selected="false">Active (25)</button>
+          <button type="button" role="tab" aria-selected="false">On Leave (2)</button>
+        </div>
+      </section>
+
+      <!-- 03. Animated Number Counter -->
+      <section class="mp-card">
+        <h2 class="mp-card-h"><span>03 · Interruptible Number Counter</span><span class="mp-tag">450ms tabular</span></h2>
+        <div class="mp-row" style="justify-content:space-between;">
+          <div>
+            <div class="mp-counter-val font-med" id="mpCounterVal">124</div>
+            <div style="font-size:12px;color:#64746A;margin-top:2px;">Total Enrolled Students</div>
+          </div>
+          <div class="mp-row">
+            <button type="button" class="mp-btn" id="mpCounterBtnA">Set 148</button>
+            <button type="button" class="mp-btn" id="mpCounterBtnB">Set 96</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04. Expanding Card (Shared Main/Other Classes) -->
+      <section class="mp-card">
+        <h2 class="mp-card-h"><span>04 · Smooth Expanding Card</span><span class="mp-tag">280ms grid</span></h2>
+        <div id="mpExpandHost"></div>
+      </section>
+
+      <!-- 07. Interruptible Icon Morphing -->
+      <section class="mp-card">
+        <h2 class="mp-card-h"><span>07 · Icon Morphing</span><span class="mp-tag">240ms WAAPI</span></h2>
+        <div class="mp-row">
+          <button type="button" class="mp-btn" id="mpMorphBtn" aria-label="Open menu">
+            <span id="mpMorphIcon" data-ngis-icon="menu" data-icon-size="18" aria-hidden="true"></span>
+            <span id="mpMorphLabel">Menu → Close</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 09. Directional Slide Navigation -->
+      <section class="mp-card">
+        <h2 class="mp-card-h"><span>09 · Directional Slide Navigation</span><span class="mp-tag">±16px slide</span></h2>
+        <div class="mp-stage">
+          <div class="mp-stage-inner" id="mpStageInner">Step 1 · Student Roster</div>
+          <div class="mp-row">
+            <button type="button" class="mp-btn" id="mpSlideBack">Back</button>
+            <button type="button" class="mp-btn mp-btn-primary" id="mpSlideNext">Next</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. FLIP Animated Sorting -->
+      <section class="mp-card">
+        <h2 class="mp-card-h"><span>10 · FLIP Animated Sorting</span><span class="mp-tag">260ms FLIP</span></h2>
+        <div class="mp-row">
+          <button type="button" class="mp-btn" id="mpSortName">Sort Name (A–Z)</button>
+          <button type="button" class="mp-btn" id="mpSortGpa">Sort GPA (High → Low)</button>
+        </div>
+        <div class="mp-sort-list" id="mpSortList"></div>
+      </section>
+
+      <!-- 12 & 13. Interruptible Sheet/Menu + Animated Undo (Simulated Dev Preview) -->
+      <section class="mp-card">
+        <h2 class="mp-card-h"><span>12 &amp; 13 · Native Sheet, Menu &amp; Animated Undo</span><span class="mp-tag">5s preview</span></h2>
+        <div class="mp-row">
+          <button type="button" class="mp-btn" id="mpOpenSheetBtn">Open Bottom Sheet</button>
+          <button type="button" class="mp-btn" id="mpOpenMenuBtn">Open Sort Menu</button>
+        </div>
+        <div class="mp-undo-list" id="mpUndoList">
+          <div class="mp-undo-item" data-id="sample-1">
+            <span>Sample Draft Notice — Grade 10A</span>
+            <button type="button" class="mp-btn" style="height:32px;padding:0 10px;font-size:12.5px;" id="mpUndoRemoveBtn">Remove</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 & 06. Intentionally Excluded Techniques -->
+      <section class="mp-card" style="grid-column:1 / -1;">
+        <h2 class="mp-card-h"><span>05 &amp; 06 · Intentionally Excluded in Production</span><span class="mp-tag is-excluded">Excluded by NGIS Lock</span></h2>
+        <p style="margin:0;font-size:13.5px;color:#4E5D54;line-height:1.5;">
+          <strong>Mouse Spotlight (06)</strong> and global <strong>Magnetic Cards/Buttons (05)</strong> are permanently excluded from NGIS-SYSTEM to uphold pure white surfaces, zero colored hover overlays, stable academic controls, and zero continuous pointer-tracking overhead.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
+  <script src="../../assets/js/ui-states.js?v=2.0" defer></script>
+  <script src="../../assets/js/native-ui.js" defer></script>
+  <script src="../../assets/js/student-classes.js" defer></script>
+  <script src="../../assets/js/motion.js?v=3.2" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // 02. Sliding tabs
+      var seg = document.getElementById('mpSlidingTabs');
+      if (seg) {
+        seg.addEventListener('click', function (e) {
+          var btn = e.target.closest('button');
+          if (!btn) return;
+          Array.prototype.forEach.call(seg.querySelectorAll('button'), function (b) {
+            var on = b === btn;
+            b.classList.toggle('is-active', on);
+            b.setAttribute('aria-selected', on ? 'true' : 'false');
+          });
+          if (window.NGIS_MOTION) NGIS_MOTION.syncSlidingTabs(seg);
+        });
+      }
+
+      // 03. Number counter
+      var counterEl = document.getElementById('mpCounterVal');
+      document.getElementById('mpCounterBtnA').addEventListener('click', function () {
+        if (window.NGIS_MOTION) NGIS_MOTION.animateCounter(counterEl, 148, { duration: 450 });
+      });
+      document.getElementById('mpCounterBtnB').addEventListener('click', function () {
+        if (window.NGIS_MOTION) NGIS_MOTION.animateCounter(counterEl, 96, { duration: 450 });
+      });
+
+      // 04. Expanding card (shared Main/Other Classes)
+      var expHost = document.getElementById('mpExpandHost');
+      if (expHost && window.NGISStudentClasses) {
+        expHost.innerHTML = NGISStudentClasses.html({
+          id: 'preview-1',
+          mainClass: { className: 'Grade 11B', department: 'Khmer Studies Department' },
+          additionalClasses: [
+            { className: 'Grade 11B', department: 'English Department' },
+            { className: 'Grade 1A', department: 'Chinese Language Department' }
+          ]
+        }, { variant: 'profile', live: false });
+      }
+
+      // 07. Icon morphing
+      var morphed = false;
+      document.getElementById('mpMorphBtn').addEventListener('click', function () {
+        morphed = !morphed;
+        var ic = document.getElementById('mpMorphIcon');
+        if (window.NGIS_MOTION) NGIS_MOTION.morphIcon(ic, morphed ? 'close' : 'menu');
+        document.getElementById('mpMorphLabel').textContent = morphed ? 'Close → Menu' : 'Menu → Close';
+        this.setAttribute('aria-label', morphed ? 'Close menu' : 'Open menu');
+      });
+
+      // 09. Directional slide
+      var step = 0;
+      var steps = ['Step 1 · Student Roster', 'Step 2 · Student Profile', 'Step 3 · Class History'];
+      function moveStep(dir) {
+        var next = Math.max(0, Math.min(steps.length - 1, step + dir));
+        if (next === step) return;
+        step = next;
+        var el = document.getElementById('mpStageInner');
+        var reduced = window.NGIS_MOTION && NGIS_MOTION.prefersReducedMotion();
+        if (reduced) { el.textContent = steps[step]; return; }
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(' + (dir > 0 ? '-16px' : '16px') + ')';
+        setTimeout(function () {
+          el.textContent = steps[step];
+          el.style.transition = 'none';
+          el.style.transform = 'translateX(' + (dir > 0 ? '16px' : '-16px') + ')';
+          void el.offsetWidth;
+          el.style.transition = '';
+          el.style.opacity = '1';
+          el.style.transform = 'translateX(0)';
+        }, 160);
+      }
+      document.getElementById('mpSlideNext').addEventListener('click', function () { moveStep(1); });
+      document.getElementById('mpSlideBack').addEventListener('click', function () { moveStep(-1); });
+
+      // 10. FLIP sorting
+      var rows = [
+        { id: 'r1', name: 'Bopha Devi', gpa: 3.95 },
+        { id: 'r2', name: 'Dara Panha', gpa: 3.35 },
+        { id: 'r3', name: 'Emily Jenkins', gpa: 3.98 },
+        { id: 'r4', name: 'Heng Piseth', gpa: 3.45 }
+      ];
+      var sortList = document.getElementById('mpSortList');
+      function renderRows() {
+        sortList.innerHTML = rows.map(function (r) {
+          return '<div class="mp-sort-item" data-flip-id="' + r.id + '"><span>' + r.name + '</span><span class="font-med" style="color:#176B45;font-variant-numeric:tabular-nums;">' + r.gpa.toFixed(2) + '</span></div>';
+        }).join('');
+      }
+      renderRows();
+      document.getElementById('mpSortName').addEventListener('click', function () {
+        if (window.NGIS_MOTION) NGIS_MOTION.flipSort(sortList, function () { rows.sort(function (a, b) { return a.name.localeCompare(b.name); }); renderRows(); });
+      });
+      document.getElementById('mpSortGpa').addEventListener('click', function () {
+        if (window.NGIS_MOTION) NGIS_MOTION.flipSort(sortList, function () { rows.sort(function (a, b) { return b.gpa - a.gpa; }); renderRows(); });
+      });
+
+      // 12 & 13. Sheet, Menu & Simulated Undo
+      document.getElementById('mpOpenSheetBtn').addEventListener('click', function () {
+        if (window.NGIS_SHEET) {
+          NGIS_SHEET.open({
+            title: 'Filter Preview',
+            content: '<div class="ngis-grouped-list"><div class="ngis-grouped-row"><div class="ngis-grouped-body"><span class="ngis-grouped-title">All Classes</span><span class="ngis-grouped-sub">Sample preview filter option</span></div></div></div>'
+          });
+        }
+      });
+      var selectedSort = 'name_asc';
+      document.getElementById('mpOpenMenuBtn').addEventListener('click', function () {
+        if (window.NGIS_MENU) {
+          NGIS_MENU.open({
+            trigger: this,
+            title: 'Sort Options',
+            selectedValue: selectedSort,
+            items: [
+              { value: 'name_asc', label: 'Name (A–Z)', icon: 'user' },
+              { value: 'gpa_desc', label: 'GPA (High to Low)', icon: 'grades' }
+            ],
+            onSelect: function (item) { selectedSort = item.value; }
+          });
+        }
+      });
+      document.getElementById('mpUndoRemoveBtn').addEventListener('click', async function () {
+        var row = this.closest('.mp-undo-item');
+        if (!row) return;
+        var parent = row.parentNode;
+        var clone = row.cloneNode(true);
+        if (window.NGIS_MOTION) await NGIS_MOTION.removeRecord(row);
+        if (row.parentNode) row.parentNode.removeChild(row);
+        if (window.NGISUI && NGISUI.toast) {
+          NGISUI.toast.success('Sample item removed', 'Preview simulation only.', {
+            duration: 5000,
+            showCountdown: true,
+            actionText: 'Undo',
+            onAction: function () {
+              parent.appendChild(clone);
+              clone.querySelector('#mpUndoRemoveBtn').addEventListener('click', function () {
+                document.getElementById('mpUndoRemoveBtn').click();
+              });
+            }
+          });
+        }
+      });
+    });
+  </script>
+</body>
+</html>

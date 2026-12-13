@@ -17,10 +17,19 @@
 <link rel="stylesheet" href="../../assets/css/hero.css">
 <script>try{document.documentElement.setAttribute('data-theme','light');localStorage.setItem('ngis-theme','light');}catch(e){}</script>
 <style>
-  .settings-nav-item { display:block; width:100%; text-align:left; border:none; background:none; font:inherit; padding:13px 15px; border-radius:8px; cursor:pointer; color:var(--muted); font-weight: 400; font-size:14px; }
-  .settings-nav-item.active { background:var(--accent-soft); color:var(--accent); }
   .settings-panel { display:none; }
   .settings-panel.active { display:flex; flex-direction:column; gap:16px; }
+  .settings-layout { display:flex; align-items:flex-start; gap:20px; width:100%; min-width:0; }
+  .settings-nav-col { flex:0 0 250px; min-width:0; }
+  .settings-content-col { flex:1 1 0%; min-width:0; }
+  .settings-form-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; }
+  @media (max-width: 900px) {
+    .settings-layout { flex-direction:column; gap:16px; }
+    .settings-nav-col, .settings-content-col { flex:1 1 auto; width:100%; }
+  }
+  @media (max-width: 640px) {
+    .settings-form-grid { grid-template-columns:1fr; }
+  }
 </style>
 <link rel="stylesheet" href="../../assets/css/interactions.css">
 <link rel="stylesheet" href="../../assets/css/design-system.css">
@@ -37,37 +46,74 @@
 <div class="page">
 
   <!-- Standardized Page Header -->
-  <div class="mb-5">
-    <h1 class="text-xl sm:text-2xl font-medium text-[#29352E] flex items-center gap-2.5">
-      <span data-ngis-icon="settings" class="text-[#176B45]"></span>
+  <div style="margin-bottom:20px;">
+    <h1 style="display:flex;align-items:center;gap:10px;margin:0;font-size:24px;font-weight:500;color:#29352E;line-height:1.25;">
+      <span data-ngis-icon="settings" data-icon-size="24" style="color:#176B45;display:inline-flex;align-items:center;" aria-hidden="true"></span>
       <span>School Settings</span>
     </h1>
-
   </div>
 
 
-  <div class="col-main mt4 anim-up">
-    <div style="flex:0 0 220px">
-      <div class="card card-pad">
-        <div style="font-size:11px;font-weight: 400;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:12px">Settings</div>
-        <button class="settings-nav-item active" data-settings-tab="school">School Info</button>
-        <button class="settings-nav-item" data-settings-tab="academic">Academic Year</button>
-        <button class="settings-nav-item" data-settings-tab="notifications">Notifications</button>
-        <button class="settings-nav-item" data-settings-tab="security">Security &amp; 2FA</button>
-        <button class="settings-nav-item" data-settings-tab="integrations">Integrations</button>
-        <button class="settings-nav-item" data-settings-tab="backup">Backup &amp; Data</button>
-        <button class="settings-nav-item" data-settings-tab="campuses">Campus Settings</button>
-        <button class="settings-nav-item" data-settings-tab="departments">Department Settings</button>
-        <button class="settings-nav-item" data-settings-tab="roles">Roles &amp; Permissions</button>
+  <div class="settings-layout mt4 anim-up">
+    <div class="settings-nav-col">
+      <div class="ngis-grouped-section">
+        <div class="ngis-grouped-header">Settings</div>
+        <div class="ngis-grouped-list" role="tablist" aria-label="Settings sections">
+          <button type="button" class="ngis-grouped-row ngis-grouped-row--nav settings-nav-item active is-active" data-settings-tab="school">
+            <span class="ngis-grouped-icon" data-ngis-icon="home" data-icon-size="18" aria-hidden="true"></span>
+            <span class="ngis-grouped-body"><span class="ngis-grouped-title">School Info</span></span>
+            <span class="ngis-grouped-chevron" data-ngis-icon="chevronRight" data-icon-size="16" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="ngis-grouped-row ngis-grouped-row--nav settings-nav-item" data-settings-tab="academic">
+            <span class="ngis-grouped-icon" data-ngis-icon="calendar" data-icon-size="18" aria-hidden="true"></span>
+            <span class="ngis-grouped-body"><span class="ngis-grouped-title">Academic Year</span></span>
+            <span class="ngis-grouped-chevron" data-ngis-icon="chevronRight" data-icon-size="16" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="ngis-grouped-row ngis-grouped-row--nav settings-nav-item" data-settings-tab="notifications">
+            <span class="ngis-grouped-icon" data-ngis-icon="bell" data-icon-size="18" aria-hidden="true"></span>
+            <span class="ngis-grouped-body"><span class="ngis-grouped-title">Notifications</span></span>
+            <span class="ngis-grouped-chevron" data-ngis-icon="chevronRight" data-icon-size="16" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="ngis-grouped-row ngis-grouped-row--nav settings-nav-item" data-settings-tab="security">
+            <span class="ngis-grouped-icon" data-ngis-icon="settings" data-icon-size="18" aria-hidden="true"></span>
+            <span class="ngis-grouped-body"><span class="ngis-grouped-title">Security &amp; 2FA</span></span>
+            <span class="ngis-grouped-chevron" data-ngis-icon="chevronRight" data-icon-size="16" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="ngis-grouped-row ngis-grouped-row--nav settings-nav-item" data-settings-tab="integrations">
+            <span class="ngis-grouped-icon" data-ngis-icon="grid" data-icon-size="18" aria-hidden="true"></span>
+            <span class="ngis-grouped-body"><span class="ngis-grouped-title">Integrations</span></span>
+            <span class="ngis-grouped-chevron" data-ngis-icon="chevronRight" data-icon-size="16" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="ngis-grouped-row ngis-grouped-row--nav settings-nav-item" data-settings-tab="backup">
+            <span class="ngis-grouped-icon" data-ngis-icon="documents" data-icon-size="18" aria-hidden="true"></span>
+            <span class="ngis-grouped-body"><span class="ngis-grouped-title">Backup &amp; Data</span></span>
+            <span class="ngis-grouped-chevron" data-ngis-icon="chevronRight" data-icon-size="16" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="ngis-grouped-row ngis-grouped-row--nav settings-nav-item" data-settings-tab="campuses">
+            <span class="ngis-grouped-icon" data-ngis-icon="departments" data-icon-size="18" aria-hidden="true"></span>
+            <span class="ngis-grouped-body"><span class="ngis-grouped-title">Campus Settings</span></span>
+            <span class="ngis-grouped-chevron" data-ngis-icon="chevronRight" data-icon-size="16" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="ngis-grouped-row ngis-grouped-row--nav settings-nav-item" data-settings-tab="departments">
+            <span class="ngis-grouped-icon" data-ngis-icon="book" data-icon-size="18" aria-hidden="true"></span>
+            <span class="ngis-grouped-body"><span class="ngis-grouped-title">Department Settings</span></span>
+            <span class="ngis-grouped-chevron" data-ngis-icon="chevronRight" data-icon-size="16" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="ngis-grouped-row ngis-grouped-row--nav settings-nav-item" data-settings-tab="roles">
+            <span class="ngis-grouped-icon" data-ngis-icon="users" data-icon-size="18" aria-hidden="true"></span>
+            <span class="ngis-grouped-body"><span class="ngis-grouped-title">Roles &amp; Permissions</span></span>
+            <span class="ngis-grouped-chevron" data-ngis-icon="chevronRight" data-icon-size="16" aria-hidden="true"></span>
+          </button>
+        </div>
       </div>
     </div>
 
-    <div class="stack" style="flex:1">
+    <div class="stack settings-content-col">
 
       <div class="settings-panel active" data-settings-panel="school">
         <div class="card">
           <div class="card-head"><h3>School Information</h3></div>
-          <div class="card-pad" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="card-pad settings-form-grid">
             <div class="field"><label class="label">School Name (English)</label><input class="input" value="New Gateway International School"></div>
             <div class="field"><label class="label">School Name (Khmer)</label><input class="input" value="សាលារៀនអន្តរជាតិ"></div>
             <div class="field"><label class="label">School Code</label><input class="input" value="NGIS-PNH"></div>
@@ -82,7 +128,7 @@
       <div class="settings-panel" data-settings-panel="academic">
         <div class="card">
           <div class="card-head"><div><h3>Academic Year</h3><div class="sub">Terms, semesters, and grading periods</div></div></div>
-          <div class="card-pad" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="card-pad settings-form-grid">
             <div class="field"><label class="label">Current Academic Year</label><input class="input" value="2025–2026"></div>
             <div class="field"><label class="label">Current Semester</label><select class="select"><option>Semester 1</option><option selected>Semester 2</option></select></div>
             <div class="field"><label class="label">Semester 1 Start</label><input class="input" type="date" value="2025-09-01"></div>
@@ -94,26 +140,53 @@
       </div>
 
       <div class="settings-panel" data-settings-panel="notifications">
-        <div class="card">
-          <div class="card-head"><h3>Notification Preferences</h3></div>
-          <div class="card-pad" style="display:grid;gap:16px">
-            <div class="flex between center"><div><span>New Student Enrollments</span><div class="faint" style="font-size:13px">Notify admins when a student is added</div></div><label class="switch"><input type="checkbox" checked><span></span></label></div>
-            <div class="flex between center" style="padding-top:12px;border-top:1px solid var(--border)"><div><span>New Teacher Accounts</span><div class="faint" style="font-size:13px">Notify admins when a teacher is added</div></div><label class="switch"><input type="checkbox" checked><span></span></label></div>
-            <div class="flex between center" style="padding-top:12px;border-top:1px solid var(--border)"><div><span>Assignment Submissions</span><div class="faint" style="font-size:13px">Notify when students submit work</div></div><label class="switch"><input type="checkbox"><span></span></label></div>
-            <div class="flex between center" style="padding-top:12px;border-top:1px solid var(--border)"><div><span>Grade Entry Overdue</span><div class="faint" style="font-size:13px">Alert when a class gradebook misses its submission window</div></div><label class="switch"><input type="checkbox" checked><span></span></label></div>
-            <div class="flex between center" style="padding-top:12px;border-top:1px solid var(--border)"><div><span>System Alerts</span><div class="faint" style="font-size:13px">Backup failures, security events</div></div><label class="switch"><input type="checkbox" checked><span></span></label></div>
+        <div class="ngis-grouped-section">
+          <div class="ngis-grouped-header">Notification Preferences</div>
+          <div class="ngis-grouped-list">
+            <div class="ngis-grouped-row ngis-grouped-row--tall">
+              <div class="ngis-grouped-body"><span class="ngis-grouped-title">New Student Enrollments</span><span class="ngis-grouped-sub">Notify admins when a student is added</span></div>
+              <div class="ngis-grouped-trailing"><label class="switch"><input type="checkbox" checked><span></span></label></div>
+            </div>
+            <div class="ngis-grouped-row ngis-grouped-row--tall">
+              <div class="ngis-grouped-body"><span class="ngis-grouped-title">New Teacher Accounts</span><span class="ngis-grouped-sub">Notify admins when a teacher is added</span></div>
+              <div class="ngis-grouped-trailing"><label class="switch"><input type="checkbox" checked><span></span></label></div>
+            </div>
+            <div class="ngis-grouped-row ngis-grouped-row--tall">
+              <div class="ngis-grouped-body"><span class="ngis-grouped-title">Assignment Submissions</span><span class="ngis-grouped-sub">Notify when students submit work</span></div>
+              <div class="ngis-grouped-trailing"><label class="switch"><input type="checkbox"><span></span></label></div>
+            </div>
+            <div class="ngis-grouped-row ngis-grouped-row--tall">
+              <div class="ngis-grouped-body"><span class="ngis-grouped-title">Grade Entry Overdue</span><span class="ngis-grouped-sub">Alert when a class gradebook misses its submission window</span></div>
+              <div class="ngis-grouped-trailing"><label class="switch"><input type="checkbox" checked><span></span></label></div>
+            </div>
+            <div class="ngis-grouped-row ngis-grouped-row--tall">
+              <div class="ngis-grouped-body"><span class="ngis-grouped-title">System Alerts</span><span class="ngis-grouped-sub">Backup failures, security events</span></div>
+              <div class="ngis-grouped-trailing"><label class="switch"><input type="checkbox" checked><span></span></label></div>
+            </div>
           </div>
         </div>
       </div>
 
       <div class="settings-panel" data-settings-panel="security">
-        <div class="card">
-          <div class="card-head"><h3>Security Settings</h3></div>
-          <div class="card-pad" style="display:grid;gap:16px">
-            <div class="flex between center"><div><span>Two-Factor Authentication</span><div class="faint" style="font-size:13px">Require 2FA for all admin accounts</div></div><label class="switch"><input type="checkbox" checked><span></span></label></div>
-            <div class="flex between center" style="padding-top:12px;border-top:1px solid var(--border)"><div><span>Session Timeout</span><div class="faint" style="font-size:13px">Auto-logout after inactivity</div></div><select class="select" style="width:auto"><option>30 minutes</option><option>1 hour</option><option>4 hours</option></select></div>
-            <div class="flex between center" style="padding-top:12px;border-top:1px solid var(--border)"><div><span>IP Allowlist</span><div class="faint" style="font-size:13px">Restrict admin access to school network</div></div><label class="switch"><input type="checkbox"><span></span></label></div>
-            <div class="flex between center" style="padding-top:12px;border-top:1px solid var(--border)"><div><span>Audit Logging</span><div class="faint" style="font-size:13px">Log all user actions for compliance</div></div><label class="switch"><input type="checkbox" checked><span></span></label></div>
+        <div class="ngis-grouped-section">
+          <div class="ngis-grouped-header">Security Settings</div>
+          <div class="ngis-grouped-list">
+            <div class="ngis-grouped-row ngis-grouped-row--tall">
+              <div class="ngis-grouped-body"><span class="ngis-grouped-title">Two-Factor Authentication</span><span class="ngis-grouped-sub">Require 2FA for all admin accounts</span></div>
+              <div class="ngis-grouped-trailing"><label class="switch"><input type="checkbox" checked><span></span></label></div>
+            </div>
+            <div class="ngis-grouped-row ngis-grouped-row--tall">
+              <div class="ngis-grouped-body"><span class="ngis-grouped-title">Session Timeout</span><span class="ngis-grouped-sub">Auto-logout after inactivity</span></div>
+              <div class="ngis-grouped-trailing"><select class="select" style="width:auto"><option>30 minutes</option><option>1 hour</option><option>4 hours</option></select></div>
+            </div>
+            <div class="ngis-grouped-row ngis-grouped-row--tall">
+              <div class="ngis-grouped-body"><span class="ngis-grouped-title">IP Allowlist</span><span class="ngis-grouped-sub">Restrict admin access to school network</span></div>
+              <div class="ngis-grouped-trailing"><label class="switch"><input type="checkbox"><span></span></label></div>
+            </div>
+            <div class="ngis-grouped-row ngis-grouped-row--tall">
+              <div class="ngis-grouped-body"><span class="ngis-grouped-title">Audit Logging</span><span class="ngis-grouped-sub">Log all user actions for compliance</span></div>
+              <div class="ngis-grouped-trailing"><label class="switch"><input type="checkbox" checked><span></span></label></div>
+            </div>
           </div>
         </div>
       </div>
@@ -273,7 +346,11 @@
   function selectTab(key) {
     var btn = document.querySelector('.settings-nav-item[data-settings-tab="' + key + '"]');
     if (!btn) return false;
-    navBtns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+    navBtns.forEach(function (b) {
+      var on = (b === btn);
+      b.classList.toggle('active', on);
+      b.classList.toggle('is-active', on);
+    });
     document.querySelectorAll('.settings-panel').forEach(function (p) {
       p.classList.toggle('active', p.getAttribute('data-settings-panel') === key);
     });

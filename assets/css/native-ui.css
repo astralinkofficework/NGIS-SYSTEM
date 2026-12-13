@@ -1,0 +1,834 @@
+/* ==========================================================================
+   NGIS Global Native-Style UI Component System (v1.0)
+   Centralized styling for:
+     1. Native-style borderless Back button (chevron + label, 44px touch area)
+     2. Native-style Mobile Bottom Sheets (.ngis-sheet & .ngis-mobile-sheet)
+     3. Native-style Contextual Menus (.ngis-menu)
+     4. Grouped List Architecture (.ngis-grouped-section / .ngis-grouped-list)
+     5. Consistent Icon Scale & Reduced-Motion / Safe-Area Protections
+   Strict compliance: regular (400) & medium (500) typography only — NO bold.
+   ========================================================================== */
+
+/* ── 1. Native-Style Back Navigation Override (All Portals) ──────────────── */
+.ngis-mobile-back-wrap .ngis-mobile-back-btn,
+.ngis-mobile-back-wrap:not(.in-hero) .ngis-mobile-back-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 3px !important;
+  min-height: var(--ngis-touch-min, 44px) !important;
+  min-width: var(--ngis-touch-min, 44px) !important;
+  padding: 0 10px 0 2px !important;
+  margin-left: -6px !important;
+  border: none !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #176B45 !important;
+  font-family: var(--font-primary, 'Plus Jakarta Sans', system-ui, sans-serif) !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.01em !important;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 120ms ease, transform var(--ngis-dur-press, 100ms) var(--ngis-ease-native, cubic-bezier(0.22, 1, 0.36, 1)) !important;
+}
+
+.ngis-mobile-back-wrap:not(.in-hero) .ngis-mobile-back-btn:hover {
+  background: transparent !important;
+  border-color: transparent !important;
+  opacity: 0.78;
+}
+
+.ngis-mobile-back-wrap .ngis-mobile-back-btn:active {
+  transform: scale(0.97) !important;
+  opacity: 0.65;
+}
+
+.ngis-mobile-back-wrap .ngis-mobile-back-btn:focus-visible {
+  outline: 2px solid #176B45 !important;
+  outline-offset: 2px !important;
+}
+
+.ngis-mobile-back-wrap .ngis-mobile-back-btn svg {
+  width: 20px !important;
+  height: 20px !important;
+  stroke-width: 1.75 !important;
+  flex-shrink: 0;
+}
+
+/* Dark / green hero surface variant stays legible pure white without pill chrome */
+.hero-body .ngis-mobile-back-btn,
+.ngis-mobile-back-wrap.in-hero .ngis-mobile-back-btn {
+  background: transparent !important;
+  border: none !important;
+  color: #FFFFFF !important;
+}
+
+.hero-body .ngis-mobile-back-btn:hover,
+.ngis-mobile-back-wrap.in-hero .ngis-mobile-back-btn:hover {
+  background: transparent !important;
+  opacity: 0.84;
+}
+
+.hero-body .ngis-mobile-back-btn:focus-visible,
+.ngis-mobile-back-wrap.in-hero .ngis-mobile-back-btn:focus-visible {
+  outline-color: #FFFFFF !important;
+}
+
+[data-theme="dark"] .ngis-mobile-back-wrap:not(.in-hero) .ngis-mobile-back-btn {
+  background: transparent !important;
+  border: none !important;
+  color: #4ADE80 !important;
+}
+
+/* Compact desktop Back control parity + all portal contextual Back buttons */
+.ngis-native-back,
+html body .ngis-panel-back,
+html body .art-back-btn,
+html body .ld-back-btn,
+html body .sr-mobile-back-btn,
+html body .bw-back-btn,
+html body .exed-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 8px 0 2px !important;
+  border: none !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #176B45 !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 140ms ease, transform 100ms ease;
+}
+.ngis-native-back:hover,
+html body .ngis-panel-back:hover,
+html body .art-back-btn:hover,
+html body .ld-back-btn:hover,
+html body .sr-mobile-back-btn:hover,
+html body .bw-back-btn:hover,
+html body .exed-back-btn:hover { background: transparent !important; opacity: 0.78; }
+.ngis-native-back:active,
+html body .ngis-panel-back:active,
+html body .art-back-btn:active,
+html body .ld-back-btn:active,
+html body .sr-mobile-back-btn:active,
+html body .bw-back-btn:active,
+html body .exed-back-btn:active { transform: scale(0.97); opacity: 0.65; }
+.ngis-native-back:focus-visible,
+html body .ngis-panel-back:focus-visible,
+html body .art-back-btn:focus-visible,
+html body .ld-back-btn:focus-visible,
+html body .sr-mobile-back-btn:focus-visible,
+html body .bw-back-btn:focus-visible,
+html body .exed-back-btn:focus-visible { outline: 2px solid #176B45 !important; outline-offset: 2px; border-radius: 6px; }
+
+@media (max-width: 767px) {
+  html body .ngis-panel-back,
+  html body .art-back-btn,
+  html body .ld-back-btn,
+  html body .sr-mobile-back-btn,
+  html body .exed-back-btn {
+    min-height: 44px;
+    min-width: 44px;
+    font-size: 15px !important;
+  }
+}
+
+/* Prevent duplicate overlapping chevron overlays on native selects globally */
+select + .material-symbols-outlined.pointer-events-none,
+select + span.pointer-events-none[class*="right-"] {
+  display: none !important;
+}
+
+/* ── 2. Native-Style Mobile Bottom Sheets (.ngis-sheet) ──────────────────── */
+body.ngis-sheet-open {
+  overflow: hidden !important;
+}
+
+body.ngis-sheet-open #ngisChipDock,
+body.ngis-sheet-open .ngis-mobile-dock,
+body.ngis-sheet-open .mobile-bottom-nav {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.ngis-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ngis-z-sheet, 960);
+  background: rgba(15, 26, 20, 0.44);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ngis-dur-sheet-out, 240ms) var(--ngis-ease-native, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.ngis-sheet-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ngis-sheet-panel {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  background: #FFFFFF;
+  border: 1px solid #E1E9E3;
+  border-radius: 16px;
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.16);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateY(12px) scale(0.98);
+  transition:
+    transform var(--ngis-dur-sheet-in, 320ms) var(--ngis-ease-native, cubic-bezier(0.22, 1, 0.36, 1)),
+    opacity 200ms ease;
+}
+
+.ngis-sheet-backdrop.is-open .ngis-sheet-panel {
+  transform: translateY(0) scale(1);
+}
+
+.ngis-sheet-panel.is-dragging {
+  transition: none !important;
+}
+
+.ngis-sheet-handle-bar {
+  display: none;
+  justify-content: center;
+  align-items: center;
+  padding: 10px 0 4px;
+  cursor: grab;
+  touch-action: none;
+  flex-shrink: 0;
+}
+
+.ngis-sheet-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 9999px;
+  background: #CFD8D2;
+}
+
+.ngis-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #EEF2EF;
+  flex-shrink: 0;
+}
+
+.ngis-sheet-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500 !important;
+  color: #1E2923;
+  line-height: 1.3;
+}
+
+.ngis-sheet-close {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 9999px;
+  background: #F1F5F2;
+  color: #4E5D54;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, color 140ms ease, transform 100ms ease;
+}
+.ngis-sheet-close:hover { background: #E5ECE7; color: #1E2923; }
+.ngis-sheet-close:active { transform: scale(0.95); }
+.ngis-sheet-close:focus-visible { outline: 2px solid #176B45; outline-offset: 2px; }
+
+/* Native filter sheet option rows & full-width Apply CTA */
+.ngis-sheet-panel--filter .ngis-sheet-header {
+  border-bottom: none;
+  padding-bottom: 6px;
+}
+.ngis-sheet-panel--filter .ngis-sheet-title {
+  font-size: 18px;
+}
+.ngis-sheet-panel--filter .ngis-sheet-body {
+  padding-top: 6px;
+}
+.ngis-sheet-group-label {
+  font-size: 12.5px;
+  font-weight: 500 !important;
+  color: #64746A;
+  margin: 12px 0 4px;
+}
+.ngis-sheet-group-label:first-child { margin-top: 2px; }
+.ngis-sheet-options {
+  display: flex;
+  flex-direction: column;
+}
+.ngis-sheet-option {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 2px;
+  border: none;
+  border-bottom: 1px solid #EEF2EF;
+  background: transparent;
+  color: #1E2923;
+  font-family: inherit;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px;
+  text-align: left !important;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ngis-sheet-option:last-child { border-bottom: none; }
+.ngis-sheet-option.is-selected { color: #176B45; font-weight: 500 !important; }
+.ngis-sheet-option .ngis-menu-check { color: #176B45; }
+.ngis-sheet-panel--filter .ngis-sheet-footer {
+  border-top: none;
+  background: #FFFFFF;
+  padding-top: 8px;
+}
+.ngis-sheet-apply-btn {
+  width: 100%;
+  min-height: 46px;
+  border: none;
+  border-radius: 10px;
+  background: #176B45;
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500 !important;
+  cursor: pointer;
+  transition: background-color 140ms ease, transform 100ms ease;
+}
+.ngis-sheet-apply-btn:hover { background: #135A39; }
+.ngis-sheet-apply-btn:active { transform: scale(0.98); }
+
+/* Mobile native Filters + Sort compact 2-button toolbar */
+.ngis-mob-filter-bar {
+  display: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+.ngis-mob-filter-trigger {
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid #E1E9E3;
+  background: #FFFFFF;
+  color: #1E2923;
+  font-family: inherit;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px;
+  cursor: pointer;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 140ms ease, transform 100ms ease;
+}
+.ngis-mob-filter-trigger:active { transform: scale(0.98); }
+.ngis-mob-filter-trigger.has-active { border-color: #176B45; color: #176B45; }
+.ngis-mob-filter-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  background: #176B45;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 500 !important;
+  margin-left: 4px;
+}
+
+/* Mobile native grouped directory list (Student Roster & similar record lists) */
+.ngis-mob-dir-list {
+  background: #FFFFFF;
+  border: 1px solid #E1E9E3;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.ngis-mob-dir-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 14px;
+  background: #FFFFFF;
+  text-decoration: none;
+  color: #1E2923;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+.ngis-mob-dir-row + .ngis-mob-dir-row {
+  border-top: 1px solid #EEF2EF;
+}
+.ngis-mob-dir-row:active { background: #F5F9F6; }
+.ngis-mob-dir-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 9999px;
+  background: #E8F3ED;
+  color: #176B45;
+  font-size: 14px;
+  font-weight: 500 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.ngis-mob-dir-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.ngis-mob-dir-meta { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ngis-mob-dir-name { font-size: 15px; font-weight: 500 !important; color: #1E2923; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ngis-mob-dir-sub { font-size: 12.5px; color: #64746A; line-height: 1.35; }
+.ngis-mob-dir-end { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; color: #9AAA9F; }
+
+.ngis-sheet-body {
+  padding: 16px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.ngis-sheet-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 20px calc(14px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid #EEF2EF;
+  background: #FAFBF9;
+  flex-shrink: 0;
+}
+
+/* Mobile (<= 640px): slide upward from bottom with 22px rounded upper corners */
+@media (max-width: 640px) {
+  .ngis-sheet-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .ngis-sheet-panel {
+    max-width: 100%;
+    max-height: calc(100vh - 28px);
+    max-height: calc(100dvh - 28px);
+    border-radius: var(--ngis-radius-sheet, 22px) var(--ngis-radius-sheet, 22px) 0 0;
+    border-bottom: none;
+    border-left: none;
+    border-right: none;
+    transform: translateY(100%);
+  }
+  .ngis-sheet-backdrop.is-open .ngis-sheet-panel {
+    transform: translateY(0);
+  }
+  .ngis-sheet-handle-bar {
+    display: flex;
+  }
+  .ngis-sheet-header {
+    padding: 10px 16px 14px;
+  }
+  .ngis-sheet-body {
+    padding: 14px 16px;
+  }
+  .ngis-sheet-footer {
+    padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+  .ngis-sheet-footer > button {
+    flex: 1 1 0%;
+    min-height: 44px;
+  }
+
+  /* Opt-in native mobile bottom sheet transformation for existing compact modals
+     (outranks ui-cleanup.css [id$="Modal"].fixed.inset-0 display:grid / 14px rules) */
+  html body [id].ngis-mobile-sheet-backdrop:not(.hidden),
+  html body .ngis-mobile-sheet-backdrop:not(.hidden) {
+    display: flex !important;
+    align-items: flex-end !important;
+    justify-content: center !important;
+    place-items: end center !important;
+    padding: 0 !important;
+  }
+  html body [id].ngis-mobile-sheet-backdrop > .ngis-mobile-sheet-card,
+  html body .ngis-mobile-sheet-backdrop > .ngis-mobile-sheet-card {
+    max-width: 100% !important;
+    width: 100% !important;
+    max-height: calc(100dvh - 24px) !important;
+    margin: 0 !important;
+    border-radius: var(--ngis-radius-sheet, 22px) var(--ngis-radius-sheet, 22px) 0 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+    animation: ngisSheetSlideUp var(--ngis-dur-sheet-in, 320ms) var(--ngis-ease-native, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  }
+  html body [id].ngis-mobile-sheet-backdrop > .ngis-mobile-sheet-card::before,
+  html body .ngis-mobile-sheet-backdrop > .ngis-mobile-sheet-card::before {
+    content: '';
+    display: block;
+    width: 36px;
+    height: 4px;
+    border-radius: 9999px;
+    background: #CFD8D2;
+    margin: 10px auto 2px;
+    flex-shrink: 0;
+  }
+}
+
+@keyframes ngisSheetSlideUp {
+  from { transform: translateY(36px); opacity: 0.7; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+/* ── 3. Native-Style Contextual Menus (.ngis-menu) ───────────────────────── */
+.ngis-menu {
+  position: fixed;
+  z-index: var(--ngis-z-menu, 980);
+  min-width: 196px;
+  max-width: min(280px, calc(100vw - 24px));
+  max-height: min(360px, calc(100dvh - 24px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border-radius: var(--ngis-radius-menu, 12px);
+  background: #FFFFFF;
+  border: 1px solid #E1E9E3;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-sizing: border-box;
+  opacity: 0;
+  transform: translateY(-4px) scale(0.97);
+  transition:
+    opacity var(--ngis-dur-menu-in, 190ms) var(--ngis-ease-native, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform var(--ngis-dur-menu-in, 190ms) var(--ngis-ease-native, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.ngis-menu.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.ngis-menu.is-leaving {
+  opacity: 0;
+  transform: translateY(-4px) scale(0.97);
+  transition-duration: var(--ngis-dur-menu-out, 150ms);
+}
+
+.ngis-menu-section-label {
+  padding: 6px 10px 4px;
+  font-size: 11px;
+  font-weight: 500 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64746A;
+}
+
+.ngis-menu-item {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #29352E;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 400 !important;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.ngis-menu-item:hover,
+.ngis-menu-item:focus-visible {
+  background: #F4F7F5;
+  color: #176B45;
+  outline: none;
+}
+
+.ngis-menu-item.is-selected {
+  color: #176B45;
+  font-weight: 500 !important;
+  background: #F2F8F5;
+}
+
+.ngis-menu-item.is-danger {
+  color: #C62828;
+}
+
+.ngis-menu-item.is-danger:hover,
+.ngis-menu-item.is-danger:focus-visible {
+  background: #FEF2F2;
+  color: #B91C1C;
+}
+
+.ngis-menu-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ngis-menu-icon {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: currentColor;
+}
+
+.ngis-menu-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ngis-menu-check {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #176B45;
+  flex-shrink: 0;
+}
+
+.ngis-menu-divider {
+  height: 1px;
+  background: #EEF2EF;
+  margin: 4px 4px;
+}
+
+@media (pointer: coarse) {
+  .ngis-menu-item {
+    min-height: 44px;
+    font-size: 14px;
+  }
+}
+
+/* ── 4. Grouped List Architecture (.ngis-grouped-*) ──────────────────────── */
+.ngis-grouped-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+}
+
+.ngis-grouped-section + .ngis-grouped-section {
+  margin-top: var(--ngis-space-6, 24px);
+}
+
+.ngis-grouped-header {
+  margin: 0 !important;
+  padding: 0 4px;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-secondary, #64746A) !important;
+  line-height: 1.3 !important;
+}
+
+.ngis-grouped-list {
+  background: #FFFFFF;
+  border: 1px solid var(--color-border, #E1E9E3);
+  border-radius: var(--ngis-radius-card, 12px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ngis-grouped-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--ngis-row-h, 52px);
+  padding: 12px 16px;
+  background: #FFFFFF;
+  color: var(--color-text, #29352E);
+  text-decoration: none;
+  border: none;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  box-sizing: border-box;
+  transition: background-color 140ms ease;
+}
+
+.ngis-grouped-row--tall {
+  min-height: var(--ngis-row-h-tall, 64px);
+  padding-top: 13px;
+  padding-bottom: 13px;
+}
+
+.ngis-grouped-row + .ngis-grouped-row {
+  border-top: 1px solid #EEF2EF;
+}
+
+.ngis-grouped-row--nav {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ngis-grouped-row--nav:hover {
+  background: #F8FAF9;
+}
+
+.ngis-grouped-row--nav:active {
+  background: #F1F6F3;
+}
+
+.ngis-grouped-row--nav:focus-visible {
+  outline: 2px solid #176B45;
+  outline-offset: -2px;
+  z-index: 1;
+}
+
+.ngis-grouped-row--nav.is-active {
+  background: #F2F8F5;
+  color: #176B45;
+}
+
+.ngis-grouped-row--nav.is-active .ngis-grouped-title,
+.ngis-grouped-row--nav.is-active .ngis-grouped-icon {
+  color: #176B45;
+}
+
+.ngis-grouped-icon {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #64746A;
+}
+
+.ngis-grouped-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ngis-grouped-title {
+  font-size: 14px;
+  font-weight: 500 !important;
+  color: #1E2923;
+  line-height: 1.35;
+}
+
+.ngis-grouped-sub {
+  font-size: 12.5px;
+  font-weight: 400 !important;
+  color: #64746A;
+  line-height: 1.4;
+}
+
+.ngis-grouped-trailing {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  margin-left: auto;
+  color: #64746A;
+  font-size: 13.5px;
+}
+
+.ngis-grouped-value {
+  color: #29352E;
+  font-weight: 400;
+  text-align: right;
+  word-break: break-word;
+}
+
+.ngis-grouped-chevron {
+  width: 16px;
+  height: 16px;
+  color: #9AAA9F;
+  flex-shrink: 0;
+}
+
+/* ── 5. Reduced Motion & Dark Mode Bridges ───────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .ngis-mobile-back-wrap .ngis-mobile-back-btn,
+  .ngis-sheet-backdrop,
+  .ngis-sheet-panel,
+  .ngis-menu,
+  .ngis-grouped-row,
+  .ngis-mobile-sheet-backdrop > .ngis-mobile-sheet-card {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+html[data-theme="dark"] .ngis-sheet-panel,
+html[data-theme="dark"] .ngis-menu,
+html[data-theme="dark"] .ngis-grouped-list,
+html[data-theme="dark"] .ngis-grouped-row {
+  background: #141D18;
+  border-color: #24332B;
+  color: #ECF2EE;
+}
+
+html[data-theme="dark"] .ngis-grouped-row + .ngis-grouped-row,
+html[data-theme="dark"] .ngis-sheet-header,
+html[data-theme="dark"] .ngis-sheet-footer,
+html[data-theme="dark"] .ngis-menu-divider {
+  border-color: #24332B;
+}
+
+html[data-theme="dark"] .ngis-grouped-title,
+html[data-theme="dark"] .ngis-sheet-title,
+html[data-theme="dark"] .ngis-menu-item {
+  color: #ECF2EE;
+}
+
+html[data-theme="dark"] .ngis-grouped-sub,
+html[data-theme="dark"] .ngis-grouped-header,
+html[data-theme="dark"] .ngis-grouped-icon {
+  color: #9FB0A6;
+}

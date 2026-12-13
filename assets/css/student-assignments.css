@@ -1,0 +1,1300 @@
+/* ============================================================================
+   NGIS-SYSTEM — Student Assignments & Tasks Stylesheet (v3.0)
+   Reconstructed modern, minimal, responsive coursework architecture:
+     1. Compact Page Header (title + subtle freshness timestamp + scope chip)
+     2. Unified Toolbar (4-tab segmented control: All | To Do | Submitted | Graded
+        on left; clearable search field on right)
+     3. Container-aware To Do cards (clickable whole card, green Submit Assignment)
+        + 5-rule compact tables (All / Submitted / Graded desktop)
+        + Native grouped record lists (mobile <= 767px)
+     4. Unified Responsive Modal / Mobile Native Bottom Sheet (body-mounted)
+   Strict compliance: Regular (400) & Medium (500) typography only — NO BOLD.
+   ============================================================================ */
+
+.sa-page {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 16px 16px 88px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+}
+
+@media (min-width: 768px) {
+  .sa-page { padding: 20px 24px 72px; gap: 16px; }
+}
+@media (min-width: 1024px) {
+  .sa-page { padding: 24px 32px 72px; gap: 16px; }
+}
+
+/* ── 1. Compact Page Header ──────────────────────────────────────────────── */
+.sa-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #E6ECE8;
+}
+
+.sa-title-block {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  min-width: 0;
+  width: 100%;
+}
+
+.sa-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sa-title-icon {
+  color: #176B45;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sa-title {
+  margin: 0 !important;
+  font-size: 22px !important;
+  font-weight: 500 !important;
+  color: #1E2923;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+@media (min-width: 768px) {
+  .sa-title { font-size: 24px !important; }
+}
+
+.sa-scope-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  background: #F1F5F2;
+  color: #4E5D54;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.sa-scope-pill[hidden] { display: none !important; }
+
+/* Keep pull-to-refresh freshness timestamp subtle and inline on desktop */
+.sa-title-block > .ngis-ptr-freshness {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 12px !important;
+  color: #64746A !important;
+}
+
+@media (max-width: 767px) {
+  .sa-title-block {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+}
+
+/* ── 2. Unified Toolbar (4-Tab Segmented Control + Search) ───────────────── */
+.sa-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  width: 100%;
+  min-width: 0;
+}
+
+.sa-tabs-scroll {
+  min-width: 0;
+  max-width: 100%;
+  flex: 0 1 auto;
+}
+
+/* Self-protected 4-tab segmented control — NEVER renders an empty first segment */
+.sa-tabs {
+  position: relative !important;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #EFF3F0;
+  border: 1px solid #E1E9E3;
+  gap: 2px;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+/* Permanent absolute positioning guard on sliding indicator (even before .ngis-has-slider) */
+.sa-tabs > .ngis-seg-indicator {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 7px;
+  background: #176B45;
+  pointer-events: none;
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 150ms ease;
+}
+
+.sa-tab-btn {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  min-width: 0;
+  height: 34px;
+  padding: 0 13px;
+  border: none !important;
+  border-radius: 7px;
+  background: transparent;
+  color: #4E5D54;
+  font-family: inherit;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 180ms ease, background-color 160ms ease;
+}
+
+.sa-tab-btn:hover:not(.is-active) {
+  color: #1E2923;
+}
+
+.sa-tab-btn:focus-visible {
+  outline: 2px solid #176B45;
+  outline-offset: 2px;
+}
+
+/* Reliable fallback active pill even before JS slider initializes */
+.sa-tab-btn.is-active,
+.sa-tab-btn[aria-selected="true"] {
+  background: #176B45;
+  color: #FFFFFF !important;
+}
+
+.sa-tab-btn.is-active span,
+.sa-tab-btn[aria-selected="true"] span {
+  color: #FFFFFF !important;
+}
+
+.sa-tabs.ngis-has-slider > .sa-tab-btn.is-active,
+.sa-tabs.ngis-has-slider > .sa-tab-btn[aria-selected="true"] {
+  background: transparent !important;
+}
+
+.sa-tab-count {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.86;
+}
+
+/* Search Input with Clear Button */
+.sa-search-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 280px;
+  flex: 0 1 280px;
+  min-width: 0;
+}
+
+.sa-search-wrap .ngis-search-input {
+  height: 42px;
+  padding-right: 34px !important;
+  box-sizing: border-box;
+}
+
+.sa-search-clear {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 9999px;
+  background: #EFF3F0;
+  color: #4E5D54;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.sa-search-clear[hidden] { display: none !important; }
+.sa-search-clear:hover { background: #E1E9E3; color: #1E2923; }
+.sa-search-clear:focus-visible { outline: 2px solid #176B45; outline-offset: 2px; }
+
+/* Mobile & Tablet Responsive Toolbar */
+@media (max-width: 767px) {
+  .sa-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .sa-tabs-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .sa-tabs-scroll::-webkit-scrollbar { display: none; }
+  .sa-tabs {
+    display: flex;
+    width: 100%;
+    height: 44px;
+    padding: 3px;
+  }
+  .sa-tab-btn {
+    flex: 1 1 0%;
+    height: 36px;
+    padding: 0 6px;
+    font-size: 12.5px !important;
+    gap: 3px;
+  }
+  .sa-search-wrap {
+    max-width: 100%;
+    flex: 1 1 auto;
+  }
+  .sa-search-wrap .ngis-search-input {
+    height: 44px;
+  }
+}
+
+/* Ultra-narrow width (< 350px) graceful horizontal scroll fallback instead of clipping */
+@media (max-width: 350px) {
+  .sa-tabs {
+    width: max-content;
+    min-width: 100%;
+  }
+  .sa-tab-btn {
+    flex: 0 0 auto;
+    padding: 0 9px;
+    font-size: 12px !important;
+  }
+}
+
+/* ── 3. Content Stage & Directional Tab Transition ───────────────────────── */
+.sa-content-host {
+  container-type: inline-size;
+  container-name: sa-content;
+  width: 100%;
+  min-width: 0;
+}
+
+.sa-stage {
+  width: 100%;
+  min-width: 0;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 130ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 130ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sa-stage.is-exiting-left {
+  opacity: 0;
+  transform: translate3d(-12px, 0, 0);
+}
+
+.sa-stage.is-exiting-right {
+  opacity: 0;
+  transform: translate3d(12px, 0, 0);
+}
+
+.sa-stage.is-entering-from-right {
+  opacity: 0;
+  transform: translate3d(14px, 0, 0);
+  transition: none;
+}
+
+.sa-stage.is-entering-from-left {
+  opacity: 0;
+  transform: translate3d(-14px, 0, 0);
+  transition: none;
+}
+
+.sa-stage.is-entered {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 210ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── 4. To Do Compact Assignment Cards (Container-Aware 1–2 Columns) ─────── */
+.sa-todo-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+/* Container-aware 2-column grid adapts automatically when sidebar opens/closes */
+@container sa-content (min-width: 680px) {
+  .sa-todo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+.sa-todo-card {
+  background: #FFFFFF;
+  border: 1px solid #E1E9E3;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 0;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 768px) {
+  .sa-todo-card { padding: 18px 20px; }
+}
+
+.sa-todo-card:hover {
+  border-color: #C5D2CA;
+}
+
+.sa-todo-card:active {
+  transform: scale(0.992);
+}
+
+.sa-todo-card:focus-visible {
+  outline: 2px solid #176B45;
+  outline-offset: 2px;
+}
+
+.sa-todo-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sa-subj-icon {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: transparent !important;
+}
+
+.sa-subj-icon img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  display: block;
+}
+
+.sa-todo-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sa-todo-title {
+  margin: 0 !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  color: #1E2923 !important;
+  line-height: 1.35 !important;
+  overflow-wrap: break-word;
+}
+
+.sa-todo-meta {
+  font-size: 12.5px;
+  color: #64746A;
+  line-height: 1.4;
+}
+
+.sa-todo-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 12px;
+  padding-top: 12px;
+  border-top: 1px solid #EEF2EF;
+}
+
+.sa-due-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 140px;
+}
+
+.sa-due-date {
+  font-size: 13px;
+  font-weight: 500 !important;
+  color: #29352E;
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-due-hint {
+  font-size: 12px;
+  color: #64746A;
+}
+
+.sa-due-hint.is-overdue {
+  color: #C62828;
+}
+
+/* Single primary Submit Assignment action — ALWAYS approved NGIS green (never red) */
+.sa-btn-submit {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: none;
+  background: #176B45;
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, transform 100ms ease;
+}
+
+.sa-btn-submit:hover { background: #135A39; }
+.sa-btn-submit:active { transform: scale(0.97); }
+.sa-btn-submit:focus-visible { outline: 2px solid #176B45; outline-offset: 2px; }
+
+@media (max-width: 640px) {
+  .sa-todo-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sa-btn-submit {
+    width: 100%;
+    height: 44px;
+  }
+}
+
+/* ── 5. Unified 5-Rule Compact Tables (Desktop >= 768px) ─────────────────── */
+.sa-desktop-table-wrap {
+  display: none;
+  background: #FFFFFF;
+  border: 1px solid #E1E9E3;
+  border-radius: 12px;
+  overflow: hidden;
+  width: 100%;
+}
+
+.sa-desktop-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+
+.sa-desktop-table-wrap thead th {
+  height: 44px;
+  padding: 0 16px;
+  background: #FAFBFA;
+  border-bottom: 1px solid #E6ECE8;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  color: #64746A;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  text-align: left;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap;
+}
+
+.sa-desktop-table-wrap tbody td {
+  min-height: 56px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #EEF2EF;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  color: #29352E;
+  font-size: 14px;
+  font-weight: 400;
+  vertical-align: middle;
+}
+
+.sa-desktop-table-wrap tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.sa-desktop-table-wrap tbody tr {
+  cursor: pointer;
+  background: #FFFFFF;
+  transition: background-color 130ms ease;
+}
+
+.sa-desktop-table-wrap tbody tr:hover {
+  background: #FAFBFA;
+}
+
+.sa-desktop-table-wrap tbody tr:focus-visible {
+  outline: 2px solid #176B45;
+  outline-offset: -2px;
+}
+
+.sa-desktop-table-wrap .ngis-col-num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sa-desktop-table-wrap .ngis-col-date {
+  color: #4E5D54;
+  font-size: 13px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-desktop-table-wrap .ngis-col-status {
+  white-space: nowrap;
+}
+
+.sa-desktop-table-wrap .ngis-col-actions {
+  width: 48px;
+  text-align: right;
+  padding-right: 16px;
+}
+
+.sa-score-stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.sa-score-val {
+  font-size: 14px;
+  font-weight: 500;
+  color: #176B45;
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-score-letter {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: #64746A;
+}
+
+.sa-score-dash {
+  color: #8FA095;
+  font-size: 14px;
+}
+
+.sa-row-chev {
+  color: #8FA095;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 150ms ease, color 150ms ease;
+}
+
+.sa-desktop-table-wrap tbody tr:hover .sa-row-chev,
+.sa-row-btn:hover .sa-row-chev {
+  color: #176B45;
+  transform: translateX(2px);
+}
+
+/* ── 6. Mobile Native Grouped Record List (<= 767px) ─────────────────────── */
+.sa-mobile-list {
+  display: flex;
+  flex-direction: column;
+  background: #FFFFFF;
+  border: 1px solid #E1E9E3;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.sa-row-btn {
+  width: 100%;
+  min-height: 66px;
+  padding: 13px 14px;
+  border: none;
+  background: #FFFFFF;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  color: #1E2923;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 130ms ease;
+}
+
+.sa-row-btn + .sa-row-btn {
+  border-top: 1px solid #EEF2EF;
+}
+
+.sa-row-btn:active {
+  background: #F7F9F7;
+}
+
+.sa-row-btn:focus-visible {
+  outline: 2px solid #176B45;
+  outline-offset: -2px;
+}
+
+.sa-row-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sa-row-title {
+  font-size: 14.5px;
+  font-weight: 500 !important;
+  color: #1E2923;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+
+.sa-row-sub {
+  font-size: 12.5px;
+  color: #64746A;
+  line-height: 1.35;
+}
+
+.sa-row-meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.sa-row-score {
+  font-size: 13px;
+  font-weight: 500 !important;
+  color: #176B45;
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-row-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+@media (min-width: 768px) {
+  .sa-desktop-table-wrap { display: block; }
+  .sa-mobile-list { display: none; }
+}
+
+/* ── 7. Compact Empty State ──────────────────────────────────────────────── */
+.sa-empty {
+  background: #FFFFFF;
+  border: 1px solid #E1E9E3;
+  border-radius: 12px;
+  padding: 36px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.sa-empty-icon {
+  color: #64746A;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sa-empty-title {
+  margin: 0 !important;
+  font-size: 15.5px !important;
+  font-weight: 500 !important;
+  color: #1E2923;
+}
+
+.sa-empty-sub {
+  margin: 0;
+  font-size: 13px;
+  color: #64746A;
+  max-width: 340px;
+}
+
+/* ── 8. Unified Responsive Modal / Mobile Bottom Sheet ───────────────────── */
+.sa-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ngis-z-sheet, 960);
+  background: rgba(15, 26, 20, 0.44);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  box-sizing: border-box;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 210ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sa-modal-backdrop[hidden] {
+  display: none !important;
+}
+
+.sa-modal-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sa-modal-panel {
+  width: 100%;
+  max-width: 680px;
+  max-height: 88vh;
+  max-height: 88dvh;
+  background: #FFFFFF;
+  border: 1px solid #E1E9E3;
+  border-radius: 16px;
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.16);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateY(10px) scale(0.985);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sa-modal-panel.is-compact {
+  max-width: 450px;
+}
+
+.sa-modal-backdrop.is-open .sa-modal-panel {
+  transform: translateY(0) scale(1);
+}
+
+.sa-sheet-handle {
+  display: none;
+  justify-content: center;
+  padding: 10px 0 4px;
+  flex-shrink: 0;
+}
+
+.sa-sheet-handle span {
+  width: 36px;
+  height: 4px;
+  border-radius: 9999px;
+  background: #CFD8D2;
+}
+
+.sa-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid #EEF2EF;
+  flex-shrink: 0;
+}
+
+.sa-modal-head-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.sa-modal-title {
+  margin: 0 !important;
+  font-size: 17px !important;
+  font-weight: 500 !important;
+  color: #1E2923 !important;
+  line-height: 1.35 !important;
+  overflow-wrap: break-word;
+}
+
+.sa-modal-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: #64746A;
+}
+
+.sa-modal-close {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 9999px;
+  background: #F1F5F2;
+  color: #4E5D54;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.sa-modal-close:hover { background: #E4ECE7; color: #1E2923; }
+.sa-modal-close:focus-visible { outline: 2px solid #176B45; outline-offset: 2px; }
+
+.sa-modal-tabs-wrap {
+  padding: 12px 24px 0;
+  flex-shrink: 0;
+}
+
+.sa-modal-tabs-wrap .sa-tabs {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+}
+
+.sa-modal-tabs-wrap .sa-tab-btn {
+  flex: 1 1 0%;
+}
+
+.sa-modal-body {
+  padding: 18px 24px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sa-modal-body > * {
+  flex-shrink: 0;
+}
+
+.sa-modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 24px calc(14px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid #EEF2EF;
+  background: #FFFFFF;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .sa-modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .sa-modal-panel,
+  .sa-modal-panel.is-compact {
+    max-width: 100%;
+    max-height: 92vh;
+    max-height: 92dvh;
+    border-radius: 22px 22px 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    transform: translateY(100%);
+  }
+  .sa-modal-backdrop.is-open .sa-modal-panel {
+    transform: translateY(0);
+  }
+  .sa-sheet-handle { display: flex; }
+  .sa-modal-head { padding: 8px 16px 14px; }
+  .sa-modal-tabs-wrap { padding: 10px 16px 0; }
+  .sa-modal-body { padding: 16px; }
+  .sa-modal-foot {
+    padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+  .sa-modal-foot > button {
+    flex: 1 1 0%;
+    min-height: 44px;
+  }
+}
+
+/* ── 9. Modal Sections, File Rows, Dropzone, Feedback & Checkmark ────────── */
+.sa-sec-label {
+  margin: 0 0 8px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase;
+  color: #64746A !important;
+  line-height: 1.3 !important;
+}
+
+.sa-desc-text {
+  margin: 0;
+  font-size: 14px;
+  color: #29352E;
+  line-height: 1.6;
+}
+
+.sa-req-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  color: #29352E;
+  line-height: 1.5;
+}
+
+.sa-file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sa-file-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #E1E9E3;
+  background: #FFFFFF;
+  min-width: 0;
+}
+
+.sa-file-ico {
+  color: #176B45;
+  flex-shrink: 0;
+  display: inline-flex;
+}
+
+.sa-file-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sa-file-name {
+  font-size: 13.5px;
+  font-weight: 500 !important;
+  color: #1E2923;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sa-file-meta {
+  font-size: 12px;
+  color: #64746A;
+}
+
+.sa-file-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.sa-icon-action {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid #E1E9E3;
+  background: #FFFFFF;
+  color: #29352E;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.sa-icon-action:hover { background: #F7F9F7; border-color: #C7D4CC; }
+.sa-icon-action.is-danger { color: #C62828; }
+.sa-icon-action:focus-visible { outline: 2px solid #176B45; outline-offset: 2px; }
+
+.sa-dropzone {
+  border: 1.5px dashed #C7D4CC;
+  border-radius: 12px;
+  background: #FAFBF9;
+  padding: 24px 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.sa-dropzone.is-dragover,
+.sa-dropzone:hover {
+  border-color: #176B45;
+  background: #F4F9F6;
+}
+
+.sa-dropzone-ico { color: #176B45; display: inline-flex; }
+.sa-dropzone-title { font-size: 14px; font-weight: 500 !important; color: #1E2923; }
+.sa-dropzone-sub { font-size: 12.5px; color: #64746A; }
+
+.sa-textarea {
+  width: 100%;
+  min-height: 82px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #E1E9E3;
+  background: #FFFFFF;
+  color: #1E2923;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.sa-textarea:focus {
+  outline: none;
+  border-color: #176B45;
+  box-shadow: 0 0 0 3px rgba(23, 107, 69, 0.12);
+}
+
+.sa-upload-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #F4F9F6;
+  border: 1px solid #D3E6DB;
+}
+
+.sa-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  background: #DCEAE2;
+  overflow: hidden;
+}
+
+.sa-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 9999px;
+  background: #176B45;
+  transition: width 160ms linear;
+}
+
+.sa-upload-error {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #991B1B;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sa-await-box {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #F4F9F6;
+  border: 1px solid #D8E8DF;
+  color: #1E3A2B;
+  font-size: 13px;
+  line-height: 1.45;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.sa-await-box svg { color: #176B45; flex-shrink: 0; margin-top: 1px; }
+
+.sa-score-card {
+  padding: 16px;
+  border-radius: 12px;
+  background: #FAFBF9;
+  border: 1px solid #E1E9E3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sa-score-num {
+  font-size: 28px;
+  font-weight: 500 !important;
+  color: #176B45;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.sa-score-max {
+  font-size: 15px;
+  color: #64746A;
+}
+
+.sa-feedback-box {
+  padding: 14px;
+  border-radius: 10px;
+  background: #FFFFFF;
+  border: 1px solid #E1E9E3;
+  font-size: 13.5px;
+  color: #29352E;
+  line-height: 1.55;
+}
+
+.sa-success-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 12px 8px 6px;
+  gap: 10px;
+}
+
+.sa-check-circle {
+  width: 58px;
+  height: 58px;
+  border-radius: 9999px;
+  background: #E8F3ED;
+  color: #176B45;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: saCheckPop 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.sa-check-circle svg {
+  display: block;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.sa-check-circle svg path {
+  stroke: #176B45;
+  stroke-dasharray: 40;
+  stroke-dashoffset: 0;
+  animation: saCheckDraw 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes saCheckPop {
+  0%   { transform: scale(0.76); opacity: 0; }
+  65%  { transform: scale(1.05); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes saCheckDraw {
+  from { stroke-dashoffset: 40; }
+  to   { stroke-dashoffset: 0; }
+}
+
+.sa-preview-doc {
+  padding: 16px;
+  border-radius: 10px;
+  background: #FAFBF9;
+  border: 1px solid #E1E9E3;
+  font-size: 13px;
+  color: #29352E;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+/* Deterministic Semantic Status Pill Colors (immune to observer mismatches) */
+.sa-page .status-badge.sa-pill-submitted,
+.sa-modal-panel .status-badge.sa-pill-submitted,
+.sa-page .status-badge.sa-pill-graded,
+.sa-modal-panel .status-badge.sa-pill-graded {
+  background-color: #176B45 !important;
+  color: #FFFFFF !important;
+  border: none !important;
+}
+
+.sa-page .status-badge.sa-pill-todo,
+.sa-modal-panel .status-badge.sa-pill-todo {
+  background-color: #967000 !important;
+  color: #FFFFFF !important;
+  border: none !important;
+}
+
+.sa-page .status-badge.sa-pill-overdue,
+.sa-modal-panel .status-badge.sa-pill-overdue {
+  background-color: #C62828 !important;
+  color: #FFFFFF !important;
+  border: none !important;
+}
+
+.sa-grade-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  background: #F1F5F2;
+  color: #29352E;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sa-tabs > .ngis-seg-indicator,
+  .sa-stage,
+  .sa-modal-backdrop,
+  .sa-modal-panel,
+  .sa-check-circle,
+  .sa-check-circle svg path,
+  .sa-todo-card,
+  .sa-row-chev {
+    animation: none !important;
+    transition: none !important;
+  }
+  .sa-check-circle svg path { stroke-dashoffset: 0; }
+}

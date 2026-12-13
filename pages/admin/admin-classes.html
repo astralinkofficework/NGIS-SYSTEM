@@ -306,16 +306,16 @@
 
         <!-- Table Container -->
         <div class="overflow-x-auto">
-          <table class="w-full text-left class-table border-collapse border border-slate-200">
+          <table class="w-full text-left class-table border-collapse">
             <thead>
-              <tr class="border-b border-slate-200 bg-slate-50/90 text-[11px] font-medium text-slate-600 uppercase tracking-wider">
-                <th class="py-3 px-3.5 border-r border-slate-200" scope="col">Class</th>
-                <th class="py-3 px-3 border-r border-slate-200" scope="col">Lead Teacher</th>
-                <th class="py-3 px-3 border-r border-slate-200" scope="col">Primary Subject</th>
-                <th class="py-3 px-3 border-r border-slate-200" scope="col">Enrolled / Cap</th>
-                <th class="py-3 px-2.5 text-center border-r border-slate-200" scope="col">Room</th>
-                <th class="py-3 px-2.5 text-center border-r border-slate-200" scope="col">Status</th>
-                <th class="py-3 px-3 text-right" scope="col">Actions</th>
+              <tr>
+                <th scope="col">Class</th>
+                <th scope="col">Lead Teacher</th>
+                <th scope="col">Primary Subject</th>
+                <th class="ngis-col-num" scope="col">Enrolled / Cap</th>
+                <th scope="col">Room</th>
+                <th class="ngis-col-status" scope="col">Status</th>
+                <th class="ngis-col-actions" scope="col">Actions</th>
               </tr>
             </thead>
             <tbody id="classesTableBody" class="divide-y divide-slate-200 text-sm">
@@ -894,73 +894,49 @@ window.HERO_CONFIG = {
       const barColor = isFull ? 'bg-[#0F5132]' : 'bg-[#0F5132]';
 
       const statusBadge = window.NGIS_STATUS
-        ? window.NGIS_STATUS.render(c.status || 'Active', { variant: 'flat' })
-        : `<div class="inline-flex items-center gap-1.5 text-xs text-slate-700 font-normal">
-             <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-             <span>Active</span>
-           </div>`;
+        ? window.NGIS_STATUS.render(c.status || 'Active')
+        : `<span class="status-badge status-success">${esc(c.status || 'Active')}</span>`;
 
       const tr = document.createElement('tr');
-      tr.className = 'border-b border-slate-100 transition-colors ';
+      tr.className = 'transition-colors';
       tr.innerHTML = `
-        <td class="py-3 px-3.5 whitespace-nowrap border-r border-b border-slate-200">
+        <td class="whitespace-nowrap">
           <div>
-            <span class="font-medium text-slate-900 block text-xs">Section ${esc(c.code)}</span>
-            <span class="font-mono text-[11px] text-slate-500">${esc(c.stream)}</span>
+            <span class="font-medium text-slate-900 block">Section ${esc(c.code)}</span>
+            <span class="text-xs text-slate-500">${esc(c.stream)}</span>
           </div>
         </td>
-        <td class="py-3 px-3 whitespace-nowrap border-r border-b border-slate-200">
-          <div class="flex items-center gap-2">
-            <div class="w-6 h-6 rounded-full bg-emerald-100 text-[#0F5132] border border-emerald-200 text-[10px] font-medium flex items-center justify-center shrink-0">${esc(c.initials)}</div>
-            <span class="font-normal text-xs text-slate-800">${esc(c.teacher)}</span>
+        <td class="whitespace-nowrap">
+          <div class="ngis-id-cell">
+            <div class="ngis-id-avatar" style="width:30px;height:30px;font-size:11px;">${esc(c.initials)}</div>
+            <span class="text-slate-800">${esc(c.teacher)}</span>
           </div>
         </td>
-        <td class="py-3 px-3 whitespace-nowrap border-r border-b border-slate-200">
-          <span class="text-xs text-slate-600 font-normal">${esc(c.subject)}</span>
+        <td class="whitespace-nowrap">
+          <span class="text-slate-600">${esc(c.subject)}</span>
         </td>
-        <td class="py-3 px-3 whitespace-nowrap border-r border-b border-slate-200">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-normal text-slate-700">${c.enrolled}<span class="text-slate-400">/${c.cap}</span></span>
+        <td class="ngis-col-num whitespace-nowrap">
+          <div class="ngis-num-inline">
+            <span class="text-slate-800 font-medium">${c.enrolled}<span class="text-slate-400 font-normal">/${c.cap}</span></span>
             <div class="w-14 h-1.5 bg-slate-100 rounded-full overflow-hidden">
               <div class="h-full ${barColor} rounded-full" style="width: ${pct}%"></div>
             </div>
           </div>
         </td>
-        <td class="py-3 px-2.5 whitespace-nowrap text-center text-xs text-slate-600 font-normal border-r border-b border-slate-200">
+        <td class="whitespace-nowrap text-slate-600">
           <span>${esc(c.room)}</span>
         </td>
-        <td class="py-3 px-2.5 whitespace-nowrap text-center border-r border-b border-slate-200">
+        <td class="ngis-col-status whitespace-nowrap">
           ${statusBadge}
         </td>
-        <td class="py-3 px-3 whitespace-nowrap text-right border-b border-slate-200">
-          <div class="flex items-center justify-end gap-1.5 relative">
-            <button class="p-1 rounded-lg text-slate-500 btn-edit-class transition-colors cursor-pointer" data-code="${esc(c.code)}" aria-label="Edit class ${esc(c.code)}" type="button">
-              <span class="material-symbols-outlined text-lg">edit</span>
+        <td class="ngis-col-actions table-actions whitespace-nowrap">
+          <div class="action-group" style="justify-content:flex-end;">
+            <button class="action-icon-btn btn-edit-class" data-code="${esc(c.code)}" aria-label="Edit class ${esc(c.code)}" title="Edit Section" type="button">
+              <span data-ngis-icon="edit"></span>
             </button>
-            <div class="relative inline-block text-left class-menu-wrapper">
-              <button class="p-1 rounded-lg text-slate-400 btn-more-class transition-colors cursor-pointer" data-code="${esc(c.code)}" aria-label="More options for ${esc(c.code)}" type="button">
-                <span class="material-symbols-outlined text-lg">more_vert</span>
-              </button>
-              <div class="class-action-menu hidden absolute right-0 mt-1 w-44 bg-white rounded-xl shadow-lg border border-slate-200/90 py-1 z-30 text-left text-xs font-normal text-slate-700">
-                <a href="admin-timetables.html?class=${encodeURIComponent(c.code)}" class="flex items-center gap-2 px-3 py-2 transition-colors">
-                  <span class="material-symbols-outlined text-[15px] text-slate-500">calendar_view_week</span>
-                  <span>View Timetable</span>
-                </a>
-                <a href="admin-users-students.html?class=${encodeURIComponent(c.code)}" class="flex items-center gap-2 px-3 py-2 transition-colors">
-                  <span class="material-symbols-outlined text-[15px] text-slate-500">group</span>
-                  <span>Student Roster</span>
-                </a>
-                <button type="button" class="btn-menu-edit w-full flex items-center gap-2 px-3 py-2 transition-colors text-left cursor-pointer" data-code="${esc(c.code)}">
-                  <span class="material-symbols-outlined text-[15px] text-slate-500">edit</span>
-                  <span>Edit Section</span>
-                </button>
-                <div class="my-1 border-t border-slate-100"></div>
-                <button type="button" class="btn-menu-delete w-full flex items-center gap-2 px-3 py-2 text-rose-600 transition-colors text-left cursor-pointer" data-code="${esc(c.code)}">
-                  <span class="material-symbols-outlined text-[15px] text-rose-500">delete</span>
-                  <span>Delete Section</span>
-                </button>
-              </div>
-            </div>
+            <button class="ngis-row-more-btn btn-more-class" data-code="${esc(c.code)}" aria-label="More options for ${esc(c.code)}" title="More actions" type="button">
+              <span data-ngis-icon="more"></span>
+            </button>
           </div>
         </td>
       `;
@@ -1446,12 +1422,35 @@ window.HERO_CONFIG = {
       const moreBtn = e.target.closest('.btn-more-class');
       if (moreBtn) {
         e.stopPropagation();
-        const wrapper = moreBtn.closest('.class-menu-wrapper');
-        const menu = wrapper ? wrapper.querySelector('.class-action-menu') : null;
-        const wasOpen = menu && !menu.classList.contains('hidden');
-        document.querySelectorAll('.class-action-menu').forEach(m => m.classList.add('hidden'));
-        if (menu && !wasOpen) {
-          menu.classList.remove('hidden');
+        const code = moreBtn.dataset.code;
+        const item = CLASSES_DATA.find(c => c.code === code);
+        if (!item) return;
+        if (window.NGIS_MENU && typeof window.NGIS_MENU.open === 'function') {
+          window.NGIS_MENU.open({
+            trigger: moreBtn,
+            title: 'Section ' + code + ' Actions',
+            items: [
+              { value: 'timetable', label: 'View Timetable', icon: 'timetable', onClick: () => { window.location.href = 'admin-timetables.html?class=' + encodeURIComponent(code); } },
+              { value: 'roster', label: 'Student Roster', icon: 'users', onClick: () => { window.location.href = 'admin-users-students.html?class=' + encodeURIComponent(code); } },
+              { value: 'edit', label: 'Edit Section', icon: 'edit', onClick: () => openModal(item) },
+              { divider: true },
+              {
+                value: 'delete',
+                label: 'Delete Section',
+                icon: 'delete',
+                danger: true,
+                onClick: () => {
+                  const synth = document.createElement('button');
+                  synth.className = 'btn-menu-delete';
+                  synth.dataset.code = code;
+                  synth.style.display = 'none';
+                  tbody.appendChild(synth);
+                  synth.click();
+                  synth.remove();
+                }
+              }
+            ]
+          });
         }
         return;
       }

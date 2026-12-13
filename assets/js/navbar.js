@@ -347,7 +347,7 @@
           '<div class="ngis-account-header-info">' +
             '<div class="ngis-account-header-name">' + user.name + '</div>' +
             '<span class="ngis-account-header-role-badge">' + user.role + '</span>' +
-            '<div class="ngis-account-header-meta"' + (role === 'student' ? ' data-ngis-student-classes="self"' : '') + '>' + (role === 'student' ? 'Main class not assigned' : user.roleMeta) + '</div>' +
+            '<div class="ngis-account-header-meta"' + (role === 'student' ? ' data-ngis-student-classes="self" data-main-compact' : '') + '>' + (role === 'student' ? 'Main class not assigned' : user.roleMeta) + '</div>' +
           '</div>' +
         '</div>' +
         '<div class="ngis-account-menu-body">' +

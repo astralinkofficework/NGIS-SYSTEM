@@ -509,7 +509,7 @@
           (!isMainFilename && C.isDashboard !== true && C.showBack !== false ?
             '<div class="ngis-mobile-back-wrap in-hero" data-ngis-mobile-back="hero">' +
               '<button type="button" class="ngis-mobile-back-btn" data-action="ngis-back" aria-label="Go back">' +
-                '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>' +
+                '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>' +
                 '<span>Back</span>' +
               '</button>' +
             '</div>' : '') +
@@ -587,7 +587,7 @@
         '</div>' +
         '<div>' +
           '<div class="htb-dd-name">' + userName + '</div>' +
-          '<div class="htb-dd-id"' + (activeRole === 'student' ? ' data-ngis-student-classes="self"' : '') + '>' + (activeRole === 'student' ? 'Main class not assigned' : (C.roleMeta || rDef.roleMeta || '')) + '</div>' +
+          '<div class="htb-dd-id"' + (activeRole === 'student' ? ' data-ngis-student-classes="self" data-main-compact' : '') + '>' + (activeRole === 'student' ? 'Main class not assigned' : (C.roleMeta || rDef.roleMeta || '')) + '</div>' +
         '</div>' +
       '</div>' +
       '<div class="htb-dd-divider"></div>' +

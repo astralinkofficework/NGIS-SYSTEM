@@ -380,7 +380,7 @@
       }
       if (!window.NGIS_MOTION && !document.querySelector('script[src*="motion.js"]')) {
         const _motionScript = document.createElement("script");
-        _motionScript.src = _root + "assets/js/motion.js?v=3.1";
+        _motionScript.src = _root + "assets/js/motion.js?v=3.2";
         _motionScript.defer = true;
         document.head.appendChild(_motionScript);
       }
@@ -4668,8 +4668,26 @@
       const ctCss = document.createElement("link");
       ctCss.rel = "stylesheet";
       ctCss.setAttribute("data-ngis-shell", "");
-      ctCss.href = _P + "assets/css/compact-tables.css?v=1.0";
+      ctCss.href = _P + "assets/css/compact-tables.css?v=2.0";
       document.head.appendChild(ctCss);
+    }
+
+    /* Global Native-Style UI System (Back chevron, Bottom Sheets, Context Menus, Grouped Lists) */
+    if (!document.querySelector('link[href*="native-ui.css"]')) {
+      const nativeCss = document.createElement("link");
+      nativeCss.rel = "stylesheet";
+      nativeCss.setAttribute("data-ngis-shell", "");
+      nativeCss.href = _P + "assets/css/native-ui.css?v=1.2";
+      document.head.appendChild(nativeCss);
+    }
+
+    /* Global Mobile Pull-to-Refresh & Content Reconciliation (v1.0) */
+    if (!document.querySelector('link[href*="mobile-refresh.css"]')) {
+      const ptrCss = document.createElement("link");
+      ptrCss.rel = "stylesheet";
+      ptrCss.setAttribute("data-ngis-shell", "");
+      ptrCss.href = _P + "assets/css/mobile-refresh.css?v=1.0";
+      document.head.appendChild(ptrCss);
     }
 
     // All portals share one upload feedback surface and request observer.
@@ -4683,7 +4701,9 @@
 
     const sharedComponents = [
       "assets/js/upload-feedback.js",
-      "assets/js/student-classes.js",
+      "assets/js/native-ui.js?v=1.2",
+      "assets/js/mobile-refresh.js?v=1.0",
+      "assets/js/student-classes.js?v=3.0",
       "assets/js/ngis-copy.js",
       "assets/js/error-messages.js",
       "assets/js/error-boundary.js",
@@ -5426,8 +5446,8 @@
     function createBackWrapHtml(variantClass) {
       return '<div class="ngis-mobile-back-wrap ' + (variantClass || '') + '" data-ngis-mobile-back="auto">' +
         '<button type="button" class="ngis-mobile-back-btn" data-action="ngis-back" aria-label="Go back">' +
-          '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-            '<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>' +
+          '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<polyline points="15 18 9 12 15 6"/>' +
           '</svg>' +
           '<span>Back</span>' +
         '</button>' +

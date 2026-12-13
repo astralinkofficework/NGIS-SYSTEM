@@ -277,6 +277,11 @@ tailwind.config = {
 
   }
 
+  @media (max-width: 767px) {
+    .roster-desktop-filters { display: none !important; }
+    #rosterMobFilterBar { display: grid !important; }
+  }
+
 
 
   /* Table Horizontal Scrolling Container */
@@ -510,9 +515,20 @@ try {
 
 
 
-        <!-- Filter Controls Group -->
+        <!-- Filter Controls Group (Desktop inline selects; Mobile compact Filters sheet + Sort menu) -->
 
-        <div class="flex flex-wrap items-center gap-space-sm">
+        <div class="ngis-mob-filter-bar" id="rosterMobFilterBar">
+          <button type="button" id="rosterMobFiltersBtn" class="ngis-mob-filter-trigger" aria-haspopup="dialog" aria-label="Open student filters">
+            <span class="inline-flex items-center gap-1.5 min-w-0 truncate"><span>Filters</span><span id="rosterMobFilterBadge" class="ngis-mob-filter-badge" hidden>0</span></span>
+            <span data-ngis-icon="filter" data-icon-size="16" aria-hidden="true"></span>
+          </button>
+          <button type="button" id="rosterMobSortBtn" class="ngis-mob-filter-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Sort students">
+            <span id="rosterMobSortLabel" class="truncate">Sort</span>
+            <span data-ngis-icon="chevronDown" data-icon-size="16" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div class="roster-desktop-filters flex flex-wrap items-center gap-space-sm">
 
           <!-- Cohort Select -->
 
@@ -523,8 +539,6 @@ try {
               <option value="ALL" selected>Class: All assigned classes</option>
 
             </select>
-
-            <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[18px]">expand_more</span>
 
           </div>
 
@@ -544,8 +558,6 @@ try {
 
             </select>
 
-            <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[18px]">expand_more</span>
-
           </div>
 
 
@@ -564,8 +576,6 @@ try {
 
 
             </select>
-
-            <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[18px]">sort</span>
 
           </div>
 
@@ -673,9 +683,9 @@ try {
 
        ═══════════════════════════════════════════════════════════════════ -->
 
-  <div id="studentDetailModal" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 hidden" onclick="if(event.target===this) closeStudentModal()">
+  <div id="studentDetailModal" class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4 hidden ngis-mobile-sheet-backdrop" onclick="if(event.target===this) closeStudentModal()">
 
-    <div class="bg-surface-container-lowest rounded-2xl shadow-sm border border-slate-200 border-surface-container max-w-lg w-full overflow-hidden flex flex-col anim-up" onclick="event.stopPropagation()">
+    <div class="bg-surface-container-lowest rounded-2xl shadow-sm border border-slate-200 border-surface-container max-w-lg w-full overflow-hidden flex flex-col anim-up ngis-mobile-sheet-card" onclick="event.stopPropagation()">
 
       <div class="p-space-lg border-b border-surface-container flex items-center justify-between">
 
@@ -1117,6 +1127,8 @@ try {
 
 
     currentPage = 1;
+
+    syncMobileFilterTriggers();
 
     updateKpiCards();
 
@@ -1740,11 +1752,110 @@ try {
       }
     });
 
+    const mobFiltersBtn = document.getElementById('rosterMobFiltersBtn');
+    if (mobFiltersBtn) {
+      mobFiltersBtn.addEventListener('click', () => {
+        if (!window.NGIS_SHEET || typeof window.NGIS_SHEET.openFilters !== 'function') return;
+        const classOpts = Array.from(classSel ? classSel.options : []).map(o => ({
+          value: o.value,
+          label: o.textContent.replace(/^Class:\s*/, '')
+        }));
+        const statusOpts = Array.from(statusSel ? statusSel.options : []).map(o => ({
+          value: o.value,
+          label: o.textContent.replace(/^Status:\s*/, '')
+        }));
+        window.NGIS_SHEET.openFilters({
+          title: 'Filters',
+          applyLabel: 'Apply Filters',
+          groups: [
+            { key: 'cls', label: 'Class', value: classSel ? classSel.value : 'ALL', options: classOpts },
+            { key: 'status', label: 'Status', value: statusSel ? statusSel.value : 'ALL', options: statusOpts }
+          ],
+          onReset: () => { if (typeof window.resetRosterFilters === 'function') window.resetRosterFilters(); },
+          onApply: (vals) => {
+            if (classSel && vals.cls != null) classSel.value = vals.cls;
+            if (statusSel && vals.status != null) statusSel.value = vals.status;
+            applyFilters();
+            persistRosterState();
+          }
+        });
+      });
+    }
 
+    const mobSortBtn = document.getElementById('rosterMobSortBtn');
+    if (mobSortBtn) {
+      mobSortBtn.addEventListener('click', () => {
+        if (!window.NGIS_MENU || typeof window.NGIS_MENU.open !== 'function' || !sortSel) return;
+        const items = Array.from(sortSel.options).map(o => ({
+          value: o.value,
+          label: o.textContent.replace(/^Sort:\s*/, '')
+        }));
+        window.NGIS_MENU.open({
+          trigger: mobSortBtn,
+          title: 'Sort Students',
+          selectedValue: sortSel.value,
+          items: items,
+          onSelect: (item) => {
+            sortSel.value = item.value;
+            const tbody = document.getElementById('rosterTableBody');
+            if (window.NGIS_MOTION && typeof window.NGIS_MOTION.flipSort === 'function' && tbody) {
+              window.NGIS_MOTION.flipSort(tbody, () => { applyFilters(); persistRosterState(); });
+            } else {
+              applyFilters();
+              persistRosterState();
+            }
+          }
+        });
+      });
+    }
 
     await loadRoster();
 
+    // Register centralized mobile pull-to-refresh (preserves active search, filters, sort & pagination)
+    const bindPtr = () => {
+      if (!window.NGIS_REFRESH || typeof window.NGIS_REFRESH.register !== 'function') return false;
+      window.NGIS_REFRESH.register({
+        category: 'A',
+        scope: 'teacher-roster',
+        onRefresh: async () => {
+          const prevPage = currentPage;
+          const prevIds = new Set(allStudents.map(s => String(s.id)));
+          await loadRoster();
+          const maxPg = Math.max(1, Math.ceil(filteredStudents.length / ITEMS_PER_PAGE));
+          currentPage = Math.min(prevPage, maxPg);
+          renderTable();
+          updatePagination();
+          let added = 0;
+          allStudents.forEach(s => { if (!prevIds.has(String(s.id))) added++; });
+          return { added, updated: 0, removed: 0 };
+        }
+      });
+      return true;
+    };
+    if (!bindPtr()) window.addEventListener('load', bindPtr, { once: true });
+
   });
+
+  function syncMobileFilterTriggers() {
+    const classSel = document.getElementById('rosterClassFilter');
+    const statusSel = document.getElementById('rosterStatusFilter');
+    const sortSel = document.getElementById('rosterSortBy');
+    const badge = document.getElementById('rosterMobFilterBadge');
+    const filtersBtn = document.getElementById('rosterMobFiltersBtn');
+    const sortLbl = document.getElementById('rosterMobSortLabel');
+    let activeCount = 0;
+    if (classSel && classSel.value && classSel.value !== 'ALL') activeCount++;
+    if (statusSel && statusSel.value && statusSel.value !== 'ALL') activeCount++;
+    if (badge) {
+      badge.textContent = String(activeCount);
+      badge.hidden = activeCount === 0;
+    }
+    if (filtersBtn) filtersBtn.classList.toggle('has-active', activeCount > 0);
+    if (sortLbl && sortSel && sortSel.selectedIndex >= 0) {
+      const txt = sortSel.options[sortSel.selectedIndex].textContent.replace(/^Sort:\s*/, '');
+      sortLbl.textContent = sortSel.value === 'name_asc' ? 'Sort' : txt;
+    }
+  }
 
 
 

@@ -695,97 +695,11 @@
     window.addEventListener("touchend", clearActivePressed, { passive: true });
     window.addEventListener("blur", clearActivePressed, { passive: true });
 
-    // B. Smooth lerped cursor-responsive movement (2-3px) on interactive cards, clickable boxes & file cards
-    var hoverCardSelector = [
-      ".ngis-interactive-card",
-      ".ngis-file-card",
-      ".ngis-clickable-box",
-      ".interactive-card",
-      ".card-clickable",
-      ".card-hover",
-      ".card-hover-sm",
-      ".box-clickable",
-      ".workspace-nav-card",
-      ".hub-card",
-      ".portal-card",
-      "a.dept-card",
-      "button.dept-card",
-      ".dept-card[role='button']",
-      ".dept-card[onclick]",
-      "a.module-card",
-      ".module-card[role='button']",
-      ".module-card[onclick]",
-      "a.lesson-card",
-      ".lesson-card[role='button']",
-      ".lesson-card[onclick]",
-      ".teacher-lesson-card",
-      ".ann-card",
-      ".ann-lead-primary",
-      ".ann-lead-secondary-item",
-      ".ann-compact-card",
-      ".art-rel-card",
-      ".art-nav-card",
-      ".art-attach",
-      ".lf-card",
-      ".file-card",
-      ".rc-filecard",
-      ".nb-notebook-card",
-      ".nb-folder-card",
-      ".nb-file-card",
-      ".ql-item",
-      ".cal-day-event-card",
-      ".cal-mini-day",
-      "a[class*='card']:not(.stat-card):not(.telemetry-card):not([class*='-link']):not([class*='-action']):not([class*='-btn']):not([class*='-title'])",
-      "button[class*='card']:not(.stat-card):not(.telemetry-card):not([class*='-link']):not([class*='-action']):not([class*='-btn'])",
-      "article[role='button']",
-      "[role='button'][class*='card']:not(.stat-card):not(.telemetry-card):not([class*='-link']):not([class*='-action'])",
-      "[onclick][class*='card']:not(.stat-card):not(.telemetry-card):not([class*='-link']):not([class*='-action'])",
-      "[data-article-id]",
-      "[data-item-id]",
-      "[data-folder-id]",
-      "[data-notebook-id]"
-    ].join(", ");
-
-    var currentHoverCard = null;
-
-    document.addEventListener("pointerover", function (e) {
-      if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
-      if (prefersReducedMotion() || !supportsFineHover()) return;
-      var card = e.target && e.target.closest ? e.target.closest(hoverCardSelector) : null;
-      if (card === currentHoverCard) return;
-      if (currentHoverCard) {
-        cardHoverLeave(currentHoverCard);
-        currentHoverCard = null;
-      }
-      if (card && !isDisabledEl(card) && !card.matches(".no-motion, [data-motion='false']")) {
-        currentHoverCard = card;
-        cardHoverEnter(card);
-        cardHoverMove(card, e.clientX, e.clientY);
-      }
-    }, { passive: true });
-
-    document.addEventListener("pointermove", function (e) {
-      if (!currentHoverCard) return;
-      if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
-      cardHoverMove(currentHoverCard, e.clientX, e.clientY);
-    }, { passive: true });
-
-    document.addEventListener("pointerout", function (e) {
-      if (!currentHoverCard) return;
-      var related = e.relatedTarget;
-      if (related && related.nodeType === 1 && currentHoverCard.contains(related)) return;
-      if (!related || !currentHoverCard.contains(related)) {
-        cardHoverLeave(currentHoverCard);
-        currentHoverCard = null;
-      }
-    }, { passive: true });
-
-    window.addEventListener("blur", function () {
-      if (currentHoverCard) {
-        cardHoverLeave(currentHoverCard);
-        currentHoverCard = null;
-      }
-    }, { passive: true });
+    // B. Card hover pointer-tracking intentionally disabled (AGENTS.md: clean white surfaces,
+    // no magnetic cursor tracking or mouse spotlight listeners on cards).
+    // C. Auto-init sliding segmented tab indicators & smooth image fade-ins.
+    initAllSlidingTabs();
+    initImageFade();
 
     // D. Dropdown / Menu 0.97 Entrance detection
     document.addEventListener("click", function (e) {
@@ -797,6 +711,93 @@
         }
       }
     }, { passive: true });
+  }
+
+  /* ── 12b. SLIDING TAB INDICATOR (Microinteraction 02 — Interruptible GPU Pill) ── */
+  function syncSlidingTabs(container, immediate) {
+    if (!container) return;
+    if (!container.classList.contains("ngis-has-slider")) {
+      container.classList.add("ngis-has-slider");
+    }
+    var indicator = container.querySelector(":scope > .ngis-seg-indicator");
+    var active = container.querySelector(":scope > [aria-selected='true'], :scope > [aria-pressed='true'], :scope > .is-active, :scope > .active");
+    if (!active) {
+      if (indicator) indicator.style.opacity = "0";
+      return;
+    }
+    if (!indicator) {
+      indicator = document.createElement("span");
+      indicator.className = "ngis-seg-indicator";
+      indicator.setAttribute("aria-hidden", "true");
+      container.insertBefore(indicator, container.firstChild);
+    }
+    var cRect = container.getBoundingClientRect();
+    var aRect = active.getBoundingClientRect();
+    if (!cRect.width || !aRect.width) return;
+    var x = aRect.left - cRect.left - (container.clientLeft || 0) + container.scrollLeft;
+    var y = aRect.top - cRect.top - (container.clientTop || 0);
+    if (immediate || prefersReducedMotion()) {
+      indicator.style.transition = "none";
+    } else {
+      indicator.style.transition = "";
+    }
+    indicator.style.width = aRect.width + "px";
+    indicator.style.height = aRect.height + "px";
+    indicator.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
+    indicator.style.opacity = "1";
+    if (immediate && !prefersReducedMotion()) {
+      void indicator.offsetWidth;
+      indicator.style.transition = "";
+    }
+  }
+
+  function initSlidingTabs(container) {
+    if (!container || container._ngisSlidingBound) {
+      if (container) syncSlidingTabs(container, false);
+      return;
+    }
+    container._ngisSlidingBound = true;
+    container.classList.add("ngis-has-slider");
+    syncSlidingTabs(container, true);
+    container.addEventListener("click", function () {
+      requestAnimationFrame(function () { syncSlidingTabs(container, false); });
+    });
+    if (typeof MutationObserver !== "undefined") {
+      new MutationObserver(function () {
+        syncSlidingTabs(container, false);
+      }).observe(container, { attributes: true, subtree: true, attributeFilter: ["class", "aria-selected", "aria-pressed"] });
+    }
+    if (typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(function () { syncSlidingTabs(container, true); }).observe(container);
+    }
+  }
+
+  function initAllSlidingTabs(root) {
+    var scope = root || document;
+    var lists = scope.querySelectorAll("[data-ngis-sliding-tabs]");
+    for (var i = 0; i < lists.length; i++) initSlidingTabs(lists[i]);
+  }
+  document.addEventListener("ngis:page-enter", function () {
+    initAllSlidingTabs(document);
+    initImageFade(document);
+  });
+
+  /* ── 12c. SMOOTH IMAGE LOAD FADE-IN (Additional Improvement 27) ── */
+  function initImageFade(root) {
+    var scope = root || document;
+    var imgs = scope.querySelectorAll("img.ngis-img-fade, .lf-card img, .ann-card img");
+    for (var i = 0; i < imgs.length; i++) {
+      var img = imgs[i];
+      if (img.dataset.ngisFadeBound) continue;
+      img.dataset.ngisFadeBound = "1";
+      img.classList.add("ngis-img-fade");
+      if (img.complete && img.naturalWidth > 0) {
+        img.classList.add("is-loaded");
+      } else {
+        img.addEventListener("load", function () { this.classList.add("is-loaded"); }, { once: true });
+        img.addEventListener("error", function () { this.classList.add("is-loaded"); }, { once: true });
+      }
+    }
   }
 
   /* ── 13. PUBLIC API EXPOSURE ── */
@@ -826,6 +827,9 @@
       await element.animate([{height: element.getBoundingClientRect().height + 'px'}, {height: '0px'}], {duration: 100, fill: 'forwards'}).finished;
     },
     expandHeight: expandHeight,
+    initSlidingTabs: initSlidingTabs,
+    syncSlidingTabs: syncSlidingTabs,
+    initImageFade: initImageFade,
     showTooltip: showTooltip,
     hideTooltip: hideTooltip,
     success: showSuccessFeedback,
@@ -872,6 +876,9 @@
       if (!container || typeof mutateFn !== "function") return;
       opts = opts || {};
       var itemSel = opts.itemSelector || ":scope > *";
+      var keyOf = function (el) {
+        return el.getAttribute("data-flip-id") || el.getAttribute("data-student-id") || el.getAttribute("data-id") || el;
+      };
       var items = Array.prototype.slice.call(container.querySelectorAll(itemSel));
       if (prefersReducedMotion() || !items.length || items.length > 60 || !items[0].animate) {
         mutateFn();
@@ -880,13 +887,13 @@
       var firstRects = new Map();
       items.forEach(function (el) {
         if (el._ngisFlipAnim) { try { el._ngisFlipAnim.cancel(); } catch (_) {} }
-        firstRects.set(el, el.getBoundingClientRect());
+        firstRects.set(keyOf(el), el.getBoundingClientRect());
       });
       mutateFn();
       var dur = Number(opts.duration) || 260;
       var afterItems = Array.prototype.slice.call(container.querySelectorAll(itemSel));
       afterItems.forEach(function (el) {
-        var first = firstRects.get(el);
+        var first = firstRects.get(keyOf(el));
         if (!first) return;
         var last = el.getBoundingClientRect();
         var dx = first.left - last.left;
@@ -900,22 +907,32 @@
     },
     morphIcon: function (el, nextIconName) {
       if (!el || !nextIconName) return;
+      if (el._ngisMorphAnim) {
+        try { el._ngisMorphAnim.cancel(); } catch (_) {}
+        el._ngisMorphAnim = null;
+      }
       if (prefersReducedMotion() || !el.animate) {
         el.setAttribute("data-ngis-icon", nextIconName);
         if (window.NGIS && window.NGIS.hydrateIcons) window.NGIS.hydrateIcons(el.parentElement || el);
+        else if (window.NGIS && window.NGIS.hydrate) window.NGIS.hydrate(el.parentElement || el);
         return;
       }
       var anim = el.animate(
         [{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(0.82)" }],
-        { duration: 110, easing: "ease-out" }
+        { duration: 105, easing: "ease-out" }
       );
+      el._ngisMorphAnim = anim;
       anim.onfinish = function () {
+        if (el._ngisMorphAnim !== anim) return;
         el.setAttribute("data-ngis-icon", nextIconName);
         if (window.NGIS && window.NGIS.hydrateIcons) window.NGIS.hydrateIcons(el.parentElement || el);
-        el.animate(
+        else if (window.NGIS && window.NGIS.hydrate) window.NGIS.hydrate(el.parentElement || el);
+        var inAnim = el.animate(
           [{ opacity: 0, transform: "scale(0.82)" }, { opacity: 1, transform: "scale(1)" }],
-          { duration: 130, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+          { duration: 135, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
         );
+        el._ngisMorphAnim = inAnim;
+        inAnim.onfinish = function () { if (el._ngisMorphAnim === inAnim) el._ngisMorphAnim = null; };
       };
     }
   };

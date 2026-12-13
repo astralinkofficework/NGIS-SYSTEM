@@ -1860,6 +1860,8 @@
         if (editorMode && !editorBusy) window.closeExamEditor();
       }
     });
+
+    calendar.refresh();
   });
 
   function todayStr() {

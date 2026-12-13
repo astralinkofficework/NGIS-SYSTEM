@@ -1,6 +1,12 @@
 /* ==========================================================================
-   NGIS Centralized Main Class & Other Classes Display System
+   NGIS Centralized Main Class & Other Classes Display System (v3.0)
    Variants: .ngis-sc--table | .ngis-sc--popup | .ngis-sc--profile | .ngis-sc--summary
+   Presentation Modes:
+     - Desktop Table (>= 768px)   : Body-mounted anchored floating popover (.ngis-oc-popover)
+                                    (zero row-height expansion, zero overflow clipping)
+     - Profile / Popup / Summary  : Smooth inline expandable list (.ngis-oc-collapse)
+     - Mobile Short List (1-3)    : Smooth inline expandable list with 44px touch trigger
+     - Mobile Long List (4+)      : Native-style bottom sheet via window.NGIS_SHEET
    Typography: regular (400) & medium (500) only — strictly NO bold weights.
    ========================================================================== */
 
@@ -16,12 +22,12 @@
   box-sizing: border-box;
 }
 
-/* Primary Main Class hierarchy */
+/* ── Primary Main Class Hierarchy ───────────────────────────────────────── */
 .ngis-main-class-label {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
   max-width: 100%;
 }
@@ -43,6 +49,7 @@
   font-weight: 500;
   line-height: 1.3;
   color: var(--color-text, #1E2923);
+  overflow-wrap: break-word;
 }
 
 .ngis-sc-dept {
@@ -51,6 +58,7 @@
   font-weight: 400;
   line-height: 1.35;
   color: var(--color-text-secondary, #64746A);
+  overflow-wrap: break-word;
 }
 
 .ngis-sc-missing {
@@ -61,7 +69,7 @@
   color: #7D8C83;
 }
 
-/* Reusable Other Classes disclosure (zero default browser triangles) */
+/* ── Compact Bordered Trigger Button (No negative margins, no green wash) ─ */
 .ngis-other-classes,
 .ngis-main-class-editor {
   display: flex;
@@ -69,37 +77,47 @@
   align-items: flex-start;
   width: 100%;
   min-width: 0;
+  max-width: 100%;
   margin-top: 8px;
 }
 
 .ngis-oc-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-height: 28px;
-  padding: 4px 8px;
-  margin-left: -8px;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: #176B45;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 36px;
+  max-width: 100%;
+  padding: 0 12px;
+  margin: 0;
+  border: 1px solid #DDE5E0;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: var(--color-text, #29352E);
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1.25;
+  box-shadow: none;
   cursor: pointer;
   user-select: none;
+  box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 150ms ease, color 150ms ease, transform 100ms ease;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    transform 100ms ease;
 }
 
 .ngis-oc-toggle:hover {
-  background: #F2F7F4;
-  color: #0F5132;
+  background: #F7F9F7;
+  border-color: #C5D2CA;
+  color: #1E2923;
 }
 
 .ngis-oc-toggle:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
 .ngis-oc-toggle:focus-visible {
@@ -107,37 +125,58 @@
   outline-offset: 2px;
 }
 
+.ngis-other-classes[data-expanded="true"] > .ngis-oc-toggle,
+.ngis-main-class-editor[data-expanded="true"] > .ngis-oc-toggle,
+.ngis-oc-toggle[aria-expanded="true"] {
+  border-color: #176B45;
+  background: #FFFFFF;
+  color: #1E2923;
+}
+
 .ngis-oc-toggle-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ngis-oc-count-wrap {
+  color: #64746A;
+  font-weight: 400;
 }
 
 .ngis-oc-chevron {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
-  color: currentColor;
+  color: #64746A;
   transform: rotate(0deg);
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms ease;
 }
 
 .ngis-other-classes[data-expanded="true"] > .ngis-oc-toggle .ngis-oc-chevron,
-.ngis-main-class-editor[data-expanded="true"] > .ngis-oc-toggle .ngis-oc-chevron {
+.ngis-main-class-editor[data-expanded="true"] > .ngis-oc-toggle .ngis-oc-chevron,
+.ngis-oc-toggle[aria-expanded="true"] .ngis-oc-chevron {
   transform: rotate(180deg);
+  color: #176B45;
 }
 
-/* Smooth interruptible grid-row expansion + content fade */
+/* ── Smooth Inline Expandable Section (Profile, Popup, Short Mobile Lists) ─ */
 .ngis-oc-collapse {
   display: grid;
   grid-template-rows: 0fr;
   width: 100%;
   min-width: 0;
-  transition: grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: grid-template-rows 210ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ngis-other-classes[data-expanded="true"] > .ngis-oc-collapse,
 .ngis-main-class-editor[data-expanded="true"] > .ngis-oc-collapse {
   grid-template-rows: 1fr;
-  transition: grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: grid-template-rows 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ngis-oc-collapse-inner {
@@ -147,7 +186,7 @@
   transform: translateY(-4px);
   transition:
     opacity 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform 190ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ngis-other-classes[data-expanded="true"] > .ngis-oc-collapse > .ngis-oc-collapse-inner,
@@ -155,38 +194,79 @@
   opacity: 1;
   transform: translateY(0);
   transition:
-    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1) 40ms,
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 190ms cubic-bezier(0.22, 1, 0.36, 1) 30ms,
+    transform 210ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Compact Additional Classes list */
+/* ── Shared Structured Class List & Rows (Inline, Popover & Sheet) ──────── */
 .ngis-oc-list {
   list-style: none;
-  margin: 6px 0 2px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: #F8FAF9;
-  border: 1px solid #E6EDE8;
+  margin: 8px 0 2px;
+  padding: 2px 12px;
+  border-radius: 10px;
+  background: #FFFFFF;
+  border: 1px solid #E1E9E3;
   display: flex;
   flex-direction: column;
-  gap: 8px;
   width: 100%;
+  max-height: 320px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   box-sizing: border-box;
 }
 
 .ngis-oc-item {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 0;
   margin: 0;
-  padding: 0;
   min-width: 0;
+  box-sizing: border-box;
 }
 
 .ngis-oc-item + .ngis-oc-item {
-  padding-top: 8px;
-  border-top: 1px solid #E8EFEA;
+  border-top: 1px solid #EEF2EF;
+}
+
+.ngis-oc-item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: #64746A;
+  background: transparent !important;
+}
+
+.ngis-oc-item-icon svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.ngis-oc-item-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 12px;
+  row-gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ngis-oc-dept {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--color-text-secondary, #64746A);
+  min-width: 0;
+  overflow-wrap: break-word;
+  flex: 1 1 130px;
 }
 
 .ngis-oc-grade {
@@ -195,14 +275,128 @@
   font-weight: 500;
   line-height: 1.3;
   color: var(--color-text, #1E2923);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
-.ngis-oc-dept {
-  display: block;
+/* In narrow inline blocks or very long grade labels, allow clean wrapping */
+@media (max-width: 420px) {
+  .ngis-oc-grade {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+}
+
+/* ── Desktop Body-Mounted Anchored Floating Popover (Table Mode) ────────── */
+.ngis-oc-popover {
+  position: fixed;
+  z-index: var(--ngis-z-menu, 980);
+  min-width: 220px;
+  width: 284px;
+  max-width: calc(100vw - 24px);
+  max-height: 320px;
+  background: #FFFFFF;
+  border: 1px solid #E1E9E3;
+  border-radius: 12px;
+  box-shadow:
+    0 12px 28px rgba(15, 23, 42, 0.09),
+    0 2px 6px rgba(15, 23, 42, 0.04);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+  transition:
+    opacity 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ngis-oc-popover.is-above {
+  transform: translateY(6px);
+}
+
+.ngis-oc-popover.is-open {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.ngis-oc-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px 8px;
+  border-bottom: 1px solid #EEF2EF;
+  flex-shrink: 0;
+}
+
+.ngis-oc-popover-title {
   font-size: 12px;
-  font-weight: 400;
-  line-height: 1.35;
-  color: var(--color-text-secondary, #64746A);
+  font-weight: 500;
+  color: #64746A;
+  letter-spacing: 0.01em;
+}
+
+.ngis-oc-popover-count {
+  font-size: 12px;
+  font-weight: 500;
+  color: #64746A;
+  font-variant-numeric: tabular-nums;
+}
+
+.ngis-oc-popover-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 14px 4px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.ngis-oc-popover .ngis-oc-list {
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  max-height: none;
+  overflow: visible;
+}
+
+.ngis-oc-popover .ngis-oc-item {
+  min-height: 48px;
+  padding: 10px 0;
+}
+
+/* ── Mobile Bottom Sheet Content (Long Lists >= 4 or Explicit Sheet) ────── */
+.ngis-oc-sheet-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ngis-oc-sheet-meta {
+  font-size: 12.5px;
+  color: #64746A;
+  line-height: 1.4;
+  padding-bottom: 4px;
+}
+
+.ngis-oc-sheet-wrap .ngis-oc-list {
+  margin: 0;
+  padding: 0 2px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  max-height: none;
+  overflow: visible;
+}
+
+.ngis-oc-sheet-wrap .ngis-oc-item {
+  min-height: 52px;
+  padding: 12px 0;
 }
 
 /* ==========================================================================
@@ -219,11 +413,20 @@
 }
 
 .ngis-sc--table .ngis-other-classes {
-  margin-top: 5px;
+  margin-top: 6px;
 }
 
-.ngis-sc--table .ngis-oc-list {
-  max-width: 280px;
+.ngis-sc--table .ngis-oc-toggle {
+  min-height: 34px;
+  padding: 0 10px;
+  font-size: 12.5px;
+}
+
+/* On desktop tables (>= 768px), inline collapse stays unused because floating popover handles display */
+@media (min-width: 768px) {
+  .ngis-sc--table .ngis-other-classes[data-oc-presentation="popover"] > .ngis-oc-collapse {
+    display: none;
+  }
 }
 
 /* 2. Student Preview Popup Variant (Dedicated Classes Section) */
@@ -248,7 +451,6 @@
 .ngis-sc--popup .ngis-oc-list {
   background: #FFFFFF;
   border: 1px solid #E1E9E3;
-  padding: 10px 12px;
 }
 
 /* 3. Student Profile Header Variant (Structured Info — No Oversized Pill Badge) */
@@ -265,14 +467,13 @@
 }
 
 .ngis-sc--profile .ngis-other-classes {
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 .ngis-sc--profile .ngis-oc-list {
-  max-width: 360px;
-  background: #F8FAF9;
-  border: 1px solid #E6EDE8;
-  padding: 10px 12px;
+  max-width: 380px;
+  background: #FAFBF9;
+  border: 1px solid #E1E9E3;
 }
 
 /* 4. Student Profile Centered Identity Card (Student Portal .pf2-grade) */
@@ -290,15 +491,28 @@
   align-items: center;
 }
 
-.pf2-grade.ngis-student-classes .ngis-oc-toggle {
-  margin-left: 0;
-}
-
 .pf2-grade.ngis-student-classes .ngis-oc-list {
   text-align: left;
+  max-width: 320px;
 }
 
-/* 5. Loading Skeleton State */
+/* 5. Student Dashboard Hero Surface (White/Dark Green Hero Contrast) */
+.workspace-hero-sub.ngis-student-classes .ngis-sc-grade {
+  color: inherit;
+}
+
+.workspace-hero-sub.ngis-student-classes .ngis-sc-dept {
+  color: inherit;
+  opacity: 0.85;
+}
+
+.workspace-hero-sub.ngis-student-classes .ngis-oc-toggle {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #1E2923;
+}
+
+/* 6. Loading Skeleton State */
 .ngis-sc--loading {
   gap: 5px;
   padding: 2px 0;
@@ -327,7 +541,7 @@
   to { background-position: 0 0; }
 }
 
-/* 6. Inline Main Class Editor (Admin / Principal authorized editing) */
+/* 7. Inline Main Class Editor (Admin / Principal authorized editing) */
 .ngis-main-class-editor {
   margin-top: 8px;
 }
@@ -336,12 +550,15 @@
   display: grid;
   gap: 10px;
   padding: 12px;
-  margin-top: 6px;
-  border-radius: 8px;
+  margin-top: 8px;
+  border-radius: 10px;
   border: 1px solid #E1E9E3;
-  background: #F8FAF9;
+  background: #FAFBF9;
   color: var(--color-text, #29352E);
   font-size: 13px;
+  width: 100%;
+  max-width: 380px;
+  box-sizing: border-box;
 }
 
 .ngis-mce-hint {
@@ -389,18 +606,21 @@
 }
 
 /* ==========================================================================
-   Responsive Mobile Adjustments
+   Responsive Mobile Adjustments (<= 767px)
    ========================================================================== */
 @media (max-width: 767px) {
-  .ngis-oc-toggle {
-    min-height: 40px;
-    padding: 8px 10px;
-    margin-left: -10px;
-    font-size: 13px;
+  .ngis-oc-toggle,
+  .ngis-sc--table .ngis-oc-toggle {
+    min-height: 44px;
+    padding: 0 12px;
+    margin: 0;
+    font-size: 13.5px;
   }
 
   .ngis-sc--table .ngis-oc-list,
-  .ngis-sc--profile .ngis-oc-list {
+  .ngis-sc--profile .ngis-oc-list,
+  .pf2-grade.ngis-student-classes .ngis-oc-list,
+  .ngis-main-class-editor form {
     max-width: 100%;
   }
 }
@@ -413,6 +633,7 @@
   .ngis-oc-chevron,
   .ngis-oc-collapse,
   .ngis-oc-collapse-inner,
+  .ngis-oc-popover,
   .ngis-sc-skel {
     transition: none !important;
     animation: none !important;
@@ -427,27 +648,47 @@ html[data-theme="dark"] .ngis-oc-grade {
 html[data-theme="dark"] .ngis-sc-eyebrow,
 html[data-theme="dark"] .ngis-sc-dept,
 html[data-theme="dark"] .ngis-oc-dept,
-html[data-theme="dark"] .ngis-sc-missing {
+html[data-theme="dark"] .ngis-sc-missing,
+html[data-theme="dark"] .ngis-oc-count-wrap,
+html[data-theme="dark"] .ngis-oc-item-icon,
+html[data-theme="dark"] .ngis-oc-popover-title,
+html[data-theme="dark"] .ngis-oc-popover-count {
   color: #9FB0A6;
 }
 
 html[data-theme="dark"] .ngis-oc-toggle {
-  color: #4ADE80;
+  background: #18231D;
+  border-color: #2A3A31;
+  color: #ECF2EE;
 }
 
 html[data-theme="dark"] .ngis-oc-toggle:hover {
-  background: rgba(74, 222, 128, 0.1);
-  color: #86EFAC;
+  background: #1F2D25;
+  border-color: #3B5245;
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .ngis-other-classes[data-expanded="true"] > .ngis-oc-toggle,
+html[data-theme="dark"] .ngis-oc-toggle[aria-expanded="true"] {
+  border-color: #4ADE80;
+}
+
+html[data-theme="dark"] .ngis-other-classes[data-expanded="true"] > .ngis-oc-toggle .ngis-oc-chevron,
+html[data-theme="dark"] .ngis-oc-toggle[aria-expanded="true"] .ngis-oc-chevron {
+  color: #4ADE80;
 }
 
 html[data-theme="dark"] .ngis-oc-list,
 html[data-theme="dark"] .ngis-sc--popup .ngis-oc-list,
+html[data-theme="dark"] .ngis-sc--profile .ngis-oc-list,
+html[data-theme="dark"] .ngis-oc-popover,
 html[data-theme="dark"] .ngis-main-class-editor form {
   background: #151F1A;
   border-color: #26362E;
 }
 
 html[data-theme="dark"] .ngis-oc-item + .ngis-oc-item,
-html[data-theme="dark"] .ngis-sc--popup .ngis-other-classes {
-  border-top-color: #26362E;
+html[data-theme="dark"] .ngis-sc--popup .ngis-other-classes,
+html[data-theme="dark"] .ngis-oc-popover-head {
+  border-color: #26362E;
 }

@@ -3036,3 +3036,145 @@ main.ngis-page-enter {
   .main.ngis-page-enter,
   main.ngis-page-enter { animation: none; }
 }
+
+/* ==========================================================================
+   MICROINTERACTIONS 02, 08, 09 (Back), & 27 — Centralized Shared Motion CSS
+   ========================================================================== */
+
+/* 02. Animated Sliding Tab Indicator (interruptible GPU pill inside segmented controls) */
+html body [data-ngis-sliding-tabs].ngis-has-slider {
+  position: relative;
+  isolation: isolate;
+}
+html body [data-ngis-sliding-tabs].ngis-has-slider > .ngis-seg-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 8px;
+  background: #176B45;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 150ms ease;
+}
+html body [data-ngis-sliding-tabs].ngis-has-slider > :is(button, a, [role="tab"]) {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  transition: color 180ms ease;
+}
+html body [data-ngis-sliding-tabs].ngis-has-slider > :is([aria-selected="true"], [aria-pressed="true"], .is-active, .active),
+html body [data-ngis-sliding-tabs].ngis-has-slider > :is([aria-selected="true"], [aria-pressed="true"], .is-active, .active) :is(span, svg) {
+  color: #FFFFFF !important;
+}
+
+/* 08. Contextual Expanding Button (desktop hover & keyboard focus only — never inside table rows) */
+.ngis-expand-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  height: 40px;
+  min-width: 40px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid #E1E9E3;
+  background: #FFFFFF;
+  color: #176B45;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    gap 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    padding 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 150ms ease,
+    transform 100ms ease;
+}
+.ngis-expand-btn.is-primary {
+  background: #176B45;
+  border-color: #176B45;
+  color: #FFFFFF;
+}
+.ngis-expand-btn-label {
+  display: inline-block;
+  max-width: 0;
+  opacity: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  transition:
+    max-width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ngis-expand-btn:hover,
+  .ngis-expand-btn:focus-visible {
+    gap: 8px;
+    padding: 0 14px;
+  }
+  .ngis-expand-btn:hover .ngis-expand-btn-label,
+  .ngis-expand-btn:focus-visible .ngis-expand-btn-label {
+    max-width: 140px;
+    opacity: 1;
+  }
+}
+/* Touch / coarse devices always show the clear label instead of relying on hover */
+@media (hover: none), (pointer: coarse) {
+  .ngis-expand-btn {
+    gap: 8px;
+    padding: 0 14px;
+    min-height: 44px;
+  }
+  .ngis-expand-btn-label {
+    max-width: 160px;
+    opacity: 1;
+  }
+}
+.ngis-expand-btn:active { transform: scale(0.97); }
+.ngis-expand-btn:focus-visible { outline: 2px solid #176B45; outline-offset: 2px; }
+
+/* 09. Directional Backward Page Transition */
+.main.ngis-page-exit-back,
+main.ngis-page-exit-back {
+  opacity: 0;
+  transform: translateX(16px);
+  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.main.ngis-page-enter-back,
+main.ngis-page-enter-back {
+  animation: ngisPageEnterBack 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes ngisPageEnterBack {
+  from { opacity: 0; transform: translateX(-16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* 27. Smooth Image Loading Fade-In (zero CLS, instant if cached) */
+img.ngis-img-fade {
+  opacity: 0;
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+img.ngis-img-fade.is-loaded {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body [data-ngis-sliding-tabs].ngis-has-slider > .ngis-seg-indicator,
+  .ngis-expand-btn,
+  .ngis-expand-btn-label,
+  .main.ngis-page-exit-back,
+  main.ngis-page-exit-back,
+  .main.ngis-page-enter-back,
+  main.ngis-page-enter-back,
+  img.ngis-img-fade {
+    transition: none !important;
+    animation: none !important;
+  }
+  img.ngis-img-fade { opacity: 1; }
+}

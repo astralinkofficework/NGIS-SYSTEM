@@ -1,20 +1,23 @@
 /* ============================================================================
-   NGIS ERP — Global Compact Table Design Standard (MASTER MVP)
-   Single source of truth for ALL data tables across every portal.
+   NGIS ERP — Global Intelligent Table Design System (v2.0 — 5 Reference Rules)
+   Single source of truth for ALL ordinary data tables across every portal.
 
-   Mandatory dimensions (AGENTS.md "Compact Table Design Standard"):
-   - Header height 44px, header font 12px / weight 500, light muted green #E8F3ED
-   - Row height 52px (rows expand naturally for multi-line content; two-line
-     rows land at ~60px+ via 14px body text at 1.6 line-height + 8px padding)
-   - Cell padding 8px vertical / 16px horizontal, vertically centered
-   - Body font 14px, secondary text inside cells 12px
-   - Checkboxes 18px, action icons 18px, status badges 24px (status-badges.css)
-   - 1px horizontal separators across the full row, white rows
-   - Table container radius 12px (global container rule)
+   Five Core Reference-Video Rules (AGENTS.md & docs/TABLE-DESIGN-SYSTEM.md):
+   1. Thin horizontal separators only: 1px #EEF2EF between rows; zero vertical
+      column borders or cell outlines on ordinary tables (matrices preserved).
+   2. Right-align comparable numerical values (.ngis-col-num: text-align right,
+      font-variant-numeric: tabular-nums) across both <th> and <td>.
+   3. Clean solid colored status pills (.status-badge via status-badges.css).
+   4. Consolidate crowded secondary row actions into a horizontal three-dot
+      contextual menu (.ngis-row-more-btn + window.NGIS_MENU), preserving
+      single/primary action exceptions.
+   5. Quiet, visually understated table headers: subtle neutral surface
+      (#FAFBFA), 12.5px medium secondary text (#64746A), natural sentence/title
+      case (no forced uppercase), 44px height, 1px subtle bottom divider.
 
-   Excluded: timetable period grids (.ks-timetable-grid) and skeleton preview
-   tables (.ngis-skeleton-table) — they are layout visualizations, not data lists.
-   This file is injected LAST by layout.js to win all cascades.
+   Excluded specialized matrices: timetable period grids (.ks-timetable-grid),
+   skeleton preview tables (.ngis-skeleton-table), and academic score matrices
+   (.ngis-matrix-table). Injected LAST by layout.js to win all cascades.
    ============================================================================ */
 
 :root {
@@ -22,29 +25,39 @@
   --ngis-td-height: 52px;
   --ngis-table-pad-x: 16px;
   --ngis-table-pad-y: 8px;
-  --ngis-th-font-size: 12px;
+  --ngis-th-font-size: 12.5px;
   --ngis-td-font-size: 14px;
   --ngis-table-secondary-fs: 12px;
+  --ngis-table-header-bg: #FAFBFA;
+  --ngis-table-header-fg: #64746A;
+  --ngis-table-header-border: #E6ECE8;
+  --ngis-table-row-border: #EEF2EF;
 }
 
-/* ── 1. Table Header: light muted green, 44px, 12px uppercase ── */
-html body table:not(.ks-timetable-grid):not(.ngis-skeleton-table) thead th {
+/* ── 1. Quiet Table Header (Rule 5) + Thin Divider Only (Rule 1) ── */
+html body table:not(.ks-timetable-grid):not(.ngis-skeleton-table):not(.ngis-matrix-table) {
+  border-collapse: collapse;
+}
+html body table:not(.ks-timetable-grid):not(.ngis-skeleton-table):not(.ngis-matrix-table) thead th {
   height: var(--ngis-th-height) !important;
   padding: var(--ngis-table-pad-y) var(--ngis-table-pad-x) !important;
-  background-color: #E8F3ED !important;
-  color: #3D5245 !important;
+  background-color: var(--ngis-table-header-bg) !important;
+  color: var(--ngis-table-header-fg) !important;
   font-family: var(--font-primary, 'Plus Jakarta Sans', system-ui, sans-serif) !important;
   font-size: var(--ngis-th-font-size) !important;
   font-weight: 500 !important;
   line-height: 1.3 !important;
-  letter-spacing: 0.04em !important;
-  text-transform: uppercase !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
   vertical-align: middle !important;
-  border-bottom: 1px solid #E1E9E3 !important;
+  border-top: none !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-bottom: 1px solid var(--ngis-table-header-border) !important;
 }
 
-/* ── 2. Table Body: white rows, 14px text, 52px rows, 1px separators ── */
-html body table:not(.ks-timetable-grid):not(.ngis-skeleton-table) tbody td {
+/* ── 2. Clean Table Body: white rows, 14px text, 52px min, thin 1px row line only ── */
+html body table:not(.ks-timetable-grid):not(.ngis-skeleton-table):not(.ngis-matrix-table) tbody td {
   height: var(--ngis-td-height) !important; /* acts as min-height; rows grow naturally */
   padding: var(--ngis-table-pad-y) var(--ngis-table-pad-x) !important;
   background-color: #FFFFFF !important;
@@ -54,7 +67,39 @@ html body table:not(.ks-timetable-grid):not(.ngis-skeleton-table) tbody td {
   font-weight: 400 !important;
   line-height: 1.6 !important;
   vertical-align: middle !important;
-  border-bottom: 1px solid #EEF2EF !important;
+  border-top: none !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-bottom: 1px solid var(--ngis-table-row-border) !important;
+}
+html body table:not(.ks-timetable-grid):not(.ngis-skeleton-table):not(.ngis-matrix-table) tbody tr:last-child td {
+  border-bottom: none !important;
+}
+
+/* Dense 7+ column tables automatically tighten horizontal cell padding & allow natural text wrapping at 1025–1520px so Actions never clip */
+@media (min-width: 768px) and (max-width: 1520px) {
+  html body table:not(.ks-timetable-grid):not(.ngis-skeleton-table):not(.ngis-matrix-table):has(thead th:nth-child(7)) thead th,
+  html body table:not(.ks-timetable-grid):not(.ngis-skeleton-table):not(.ngis-matrix-table):has(thead th:nth-child(7)) tbody td {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+  html body table:not(.ks-timetable-grid):not(.ngis-skeleton-table):not(.ngis-matrix-table):has(thead th:nth-child(7)) tbody td:not(.ngis-col-num):not(.ngis-col-status):not(.ngis-col-actions):not(.ngis-col-date):not(.ngis-col-check) {
+    white-space: normal !important;
+  }
+  html body table:not(.ks-timetable-grid):not(.ngis-skeleton-table):not(.ngis-matrix-table):has(thead th:nth-child(8)) thead th:not(.ngis-col-num):not(.ngis-col-status):not(.ngis-col-actions):not(.ngis-col-check) {
+    white-space: normal !important;
+  }
+  html body table:not(.ks-timetable-grid):not(.ngis-skeleton-table):not(.ngis-matrix-table):has(thead th:nth-child(8)) tbody td * {
+    white-space: normal !important;
+  }
+  html body table:not(.ks-timetable-grid):not(.ngis-skeleton-table):not(.ngis-matrix-table):has(thead th:nth-child(8)) tbody td.ngis-col-status *,
+  html body table:not(.ks-timetable-grid):not(.ngis-skeleton-table):not(.ngis-matrix-table):has(thead th:nth-child(8)) tbody td.ngis-col-actions *,
+  html body table:not(.ks-timetable-grid):not(.ngis-skeleton-table):not(.ngis-matrix-table):has(thead th:nth-child(8)) tbody .status-badge {
+    white-space: nowrap !important;
+  }
+  html body table:has(thead th:nth-child(7)) .ngis-id-sub {
+    max-width: 170px;
+  }
 }
 
 /* ── 3. Secondary text inside cells: 12px ── */
@@ -252,9 +297,59 @@ html[data-theme="dark"] body table:not(.ks-timetable-grid):not(.ngis-skeleton-ta
 
 .ngis-col-num {
   text-align: right !important;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums !important;
   white-space: nowrap;
   width: 1%;
+}
+/* Auto-sync body cells to right-aligned tabular numerals whenever column header is .ngis-col-num */
+html body table:not(.ngis-mobile-records):has(thead th:nth-child(2).ngis-col-num) tbody td:nth-child(2),
+html body table:not(.ngis-mobile-records):has(thead th:nth-child(3).ngis-col-num) tbody td:nth-child(3),
+html body table:not(.ngis-mobile-records):has(thead th:nth-child(4).ngis-col-num) tbody td:nth-child(4),
+html body table:not(.ngis-mobile-records):has(thead th:nth-child(5).ngis-col-num) tbody td:nth-child(5),
+html body table:not(.ngis-mobile-records):has(thead th:nth-child(6).ngis-col-num) tbody td:nth-child(6),
+html body table:not(.ngis-mobile-records):has(thead th:nth-child(7).ngis-col-num) tbody td:nth-child(7),
+html body table:not(.ngis-mobile-records):has(thead th:nth-child(8).ngis-col-num) tbody td:nth-child(8) {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums !important;
+}
+@media (min-width: 768px) {
+  html body table.ngis-mobile-records:has(thead th:nth-child(2).ngis-col-num) tbody td:nth-child(2),
+  html body table.ngis-mobile-records:has(thead th:nth-child(3).ngis-col-num) tbody td:nth-child(3),
+  html body table.ngis-mobile-records:has(thead th:nth-child(4).ngis-col-num) tbody td:nth-child(4),
+  html body table.ngis-mobile-records:has(thead th:nth-child(5).ngis-col-num) tbody td:nth-child(5),
+  html body table.ngis-mobile-records:has(thead th:nth-child(6).ngis-col-num) tbody td:nth-child(6),
+  html body table.ngis-mobile-records:has(thead th:nth-child(7).ngis-col-num) tbody td:nth-child(7),
+  html body table.ngis-mobile-records:has(thead th:nth-child(8).ngis-col-num) tbody td:nth-child(8) {
+    text-align: right !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+}
+.ngis-col-num > .ngis-num-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Rule 4: Compact horizontal three-dot contextual action trigger */
+.ngis-row-more-btn {
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #64746A;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, transform 100ms ease;
+}
+.ngis-row-more-btn:hover { background: #F4F7F5; color: #176B45; }
+.ngis-row-more-btn:active { transform: scale(0.95); }
+.ngis-row-more-btn:focus-visible { outline: 2px solid #176B45; outline-offset: 2px; }
+@media (pointer: coarse) {
+  .ngis-row-more-btn { width: 42px; height: 42px; }
 }
 
 .ngis-col-date {
@@ -407,11 +502,11 @@ table.ngis-matrix-table td:first-child {
 
   html body table.ngis-mobile-records tbody tr td[data-label]:not([data-mobile-role="check"]):not([data-mobile-role="primary"]):not([data-mobile-role="actions"])::before {
     content: attr(data-label);
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 500;
     color: #64746A;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
+    text-transform: none;
+    letter-spacing: 0;
     flex-shrink: 0;
     padding-top: 2px;
   }
