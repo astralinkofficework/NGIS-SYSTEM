@@ -19,6 +19,12 @@
 - Teacher Learning Materials (teacher-lessons.html, sidebar label "Learning Materials"): records render ONLY as `#materialsTable` rows at every width — no card fallback. Responsive = hide `col-subject`/`col-views` ≤1023px, plus `col-type`/`col-date` ≤767px where the date moves inline into `.lesson-file-meta` (`.lesson-meta-date`). Do not reintroduce `.material-card` markup.
 - Roster quick-view modal (`#studentDetailModal`, teacher-roster.html): Personal (Full Name, Class) + Contact (School Email, Parent/Guardian) only, footer = Message + View Full Profile. GPA / advisor rows and the Open Gradebook button were deliberately removed — don't re-add. Use `formatCohort()` for "Grade 10-A" formatting.
 
+## Lost & Found v2.0 (2026-12-20)
+- `assets/js/lost-found-view.js`, `pages/student/css/student-lost-found.css`, `pages/student/js/student-lost-found.js` are the canonical shared renderer/styles/controller for both Student and Teacher Lost & Found; do not fork a second catalog. Hero banners, duplicate Report buttons, category thumbnails, visual freshness chip and duplicate detail Close are permanently retired.
+- One Report Item action uses `NGIS_MENU` desktop / `NGIS_SHEET` mobile. Mobile detail is `NGIS_FULLVIEW`; mobile form is a full-screen sheet. Grid is container-driven from `.lf-shell` (1/2/3/4/5 columns).
+- Stored Unsplash images resolve to exact local copies in `assets/images/lostfound/`; data unchanged. Genuinely missing images use category SVG + `No photo`, never an eye icon. Repeated TI-84 records 9007–9010 are distinct reports and must stay distinct by stable ID.
+- Gate: `tests/probe_lost_found_marketplace.py` (296/296). Docs: `docs/design-system/lost-found.md`, `docs/LOST-FOUND-REDESIGN-REPORT.md`; AGENTS.md has permanent v2.0 lock.
+
 ## Known limits / open items
 - 2026-11-24 QA audit S1 items: topbar name mismatch and logout session-clearing were addressed by hero.js migration; login-session e2e (authenticated writes) still not covered.
 - `data/students_overlay.json` has a dormant `attendance` seed field (inert; left for data safety).

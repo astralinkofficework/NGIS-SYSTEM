@@ -195,7 +195,7 @@ def run_suite(base: str, shot_dir: Path | None = None) -> int:
                 };
             }""")
             check(f"{w}px duplicate opens Create form", dup["titleHeading"] == "Create Examination" and dup["formVisible"] and dup["detailHidden"])
-            check(f"{w}px single required note (no duplicate)", dup["reqNoteCount"] == 1, f"count={dup['reqNoteCount']}")
+            check(f"{w}px zero required notes", dup["reqNoteCount"] == 0, f"count={dup['reqNoteCount']}")
             check(f"{w}px input height >= 44px", dup["inputHeight"] >= 43.5, f"h={dup['inputHeight']}")
             check(f"{w}px duplicate preserves department", bool(dup["deptValue"]))
             check(f"{w}px class chip flex layout", dup["chipDisplay"] in ("flex", "inline-flex"), dup["chipDisplay"])

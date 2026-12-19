@@ -946,6 +946,12 @@
 }
 
 /* ── Create Report & Preview Modals (Blurred Backdrop) ── */
+/* REAL ROOT CAUSE of the "not responsive" popup: the overlay was
+   `display: flex` with default `align-items: stretch`, so the card ignored its
+   own max-width/max-height and stretched to the full viewport width AND height
+   at every breakpoint. The overlay therefore never became a containing block
+   for fixed/absolute descendants either. Centering + a non-stretching flex
+   container is the fix. */
 .inc-modal-overlay {
   position: fixed;
   inset: 0;
@@ -954,6 +960,8 @@
   align-items: center;
   justify-content: center;
   padding: 16px;
+  box-sizing: border-box;
+  overscroll-behavior: contain;
 }
 
 .inc-modal-overlay.is-open {
@@ -963,6 +971,10 @@
 .inc-modal-backdrop {
   position: absolute;
   inset: 0;
+  display: block;
+  width: auto;
+  height: auto;
+  z-index: 0;
   background: rgba(15, 26, 20, 0.44);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
@@ -976,9 +988,11 @@
 
 .inc-modal-card {
   position: relative;
+  flex: 0 1 auto;      /* never shrink to the scrim's intrinsic width */
   width: 100%;
-  max-width: 620px;
-  max-height: calc(100dvh - 32px);
+  /* Width/height contract lives in modal-foundation.css
+     (--ngis-modal-max-width · --ngis-overlay-height). */
+  max-width: var(--ngis-modal-max-width, 620px);
   background: #FFFFFF;
   border: 1px solid #E1E9E3;
   border-radius: 14px;
@@ -1051,13 +1065,10 @@
   .inc-modal-overlay {
     padding: 0;
   }
+  /* The mobile full-screen geometry (100dvh sheet, no radius, no border) is
+     owned by modal-foundation.css so every overlay stays identical. Only the
+     entrance animation is declared here. */
   .inc-modal-card {
-    max-width: none;
-    max-height: none;
-    width: 100%;
-    height: 100dvh;
-    border-radius: 0;
-    border: none;
     /* Mobile full-screen sheets slide in (250ms) instead of scaling */
     transform: translateY(24px);
     transition: opacity 200ms ease, transform 250ms cubic-bezier(0.22, 1, 0.36, 1);

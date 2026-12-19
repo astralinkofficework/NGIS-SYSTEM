@@ -10,7 +10,7 @@ import sys
 from datetime import datetime
 from playwright.sync_api import sync_playwright
 
-BASE = "http://127.0.0.1:8933"
+BASE = "http://127.0.0.1:3000"
 URL = BASE + "/pages/teacher/teacher.html"
 
 results = []
@@ -65,7 +65,7 @@ ANN = {"data": [
 
 
 def mock_api(route):
-    path = route.request.url.split("8933", 1)[-1]
+    path = route.request.url.split("3000", 1)[-1]
     if path.startswith("/api/teacher/me"):
         body = ME
     elif path.startswith("/api/teacher/classes"):

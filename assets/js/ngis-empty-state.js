@@ -340,8 +340,20 @@
      * Build HTML string for an empty table row (<tr class="ngis-empty-row"><td colspan="X">...</td></tr>)
      */
     buildTableRow: function (colspan, contextKeyOrOpts) {
-      var html = NGIS_EMPTY.buildHtml(contextKeyOrOpts);
-      return '<tr class="ngis-empty-row"><td colspan="' + (colspan || 6) + '" class="ngis-empty-cell">' + html + '</td></tr>';
+      // Accept both signatures: buildTableRow(4, 'no-results') and
+      // buildTableRow({ type: 'no-results', colspan: 4 }). Callers in app.js
+      // pass an options object as the first argument; without normalization
+      // the object leaked into the DOM as colspan="[object Object]".
+      var opts = contextKeyOrOpts;
+      var cols = colspan;
+      if (colspan && typeof colspan === "object") {
+        opts = colspan;
+        cols = colspan.colspan;
+      }
+      var numeric = parseInt(cols, 10);
+      if (!isFinite(numeric) || numeric < 1) numeric = 6;
+      var html = NGIS_EMPTY.buildHtml(opts);
+      return '<tr class="ngis-empty-row"><td colspan="' + numeric + '" class="ngis-empty-cell">' + html + '</td></tr>';
     },
 
     /**

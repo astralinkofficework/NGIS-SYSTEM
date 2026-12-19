@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="../../assets/css/ui-states.css">
 <link rel="stylesheet" href="../../assets/css/action-icons.css?v=1.13.2">
 <link rel="stylesheet" href="../../assets/css/ui-cleanup.css">
-<link rel="stylesheet" href="css/student-reports.css?v=1.0">
+<link rel="stylesheet" href="css/student-reports.css?v=3.1">
 
 <script src="../../assets/js/auth.js"></script>
 <script src="../../assets/js/protect.js"></script>
@@ -32,175 +32,126 @@
 <body data-page="student" data-role="student" class="student-dashboard student-reports-page">
 <main class="main">
 
-  <!-- Official NGIS Hero Header (Injected dynamically by js/hero.js) -->
+  <!-- Official NGIS topbar strip (hero body disabled: no banner, no date) -->
   <header id="heroBanner" role="banner"></header>
 
-  <!-- Full-Width Overlapping Document Workspace -->
-  <div class="sr-shell">
+  <div class="sr-page" id="srPage">
 
-    <!-- Unified Overlapping White Academic Information Bar -->
-    <section class="sr-info-bar" aria-label="Academic Enrollment Information">
-      <div class="sr-info-item">
-        <div class="sr-info-icon" aria-hidden="true">
-          <img src="../../assets/images/icons-3d/calendar.png" width="28" height="28" class="ngis-3d-icon" alt="" style="background:transparent !important;">
-        </div>
-        <div class="sr-info-text">
-          <div class="sr-info-label">Current Academic Term</div>
-          <div class="sr-info-value" id="infoCurrentTerm">Semester 2</div>
+    <!-- Page identity + enrollment context + page actions -->
+    <header class="sr-page-head">
+      <div class="sr-page-head-main">
+        <span class="sr-page-icon" aria-hidden="true"><span data-ngis-icon="documents"></span></span>
+        <div class="sr-page-head-text">
+          <div class="sr-eyebrow">
+            <span class="sr-eyebrow-pill" id="srDeptPill">All enrolled programs</span>
+            <span class="sr-eyebrow-year" id="srYearPill" hidden>—</span>
+            <span class="sr-eyebrow-status">
+              <span class="sr-live-dot" id="srSyncDot" aria-hidden="true"></span>
+              <span id="srSyncStatus">Loading records…</span>
+            </span>
+          </div>
+          <h1 class="sr-page-title">Academic Reports &amp; Records</h1>
+          <p class="sr-page-context" id="srContextLine" data-ngis-header-context>Loading enrollment information…</p>
         </div>
       </div>
-
-      <div class="sr-info-item">
-        <div class="sr-info-icon" aria-hidden="true">
-          <img src="../../assets/images/icons-3d/timetable.png" width="28" height="28" class="ngis-3d-icon" alt="" style="background:transparent !important;">
-        </div>
-        <div class="sr-info-text">
-          <div class="sr-info-label">Academic Year</div>
-          <div class="sr-info-value" id="infoAcademicYear">2025–2026</div>
-        </div>
+      <div class="sr-page-actions">
+        <button type="button" class="sr-btn sr-btn-primary" id="srSyncBtn">
+          <span data-ngis-icon="refresh"></span><span>Sync Records</span>
+        </button>
+        <button type="button" class="sr-btn sr-btn-secondary" id="srDownloadAllBtn">
+          <span data-ngis-icon="download"></span><span>Download All</span>
+        </button>
       </div>
+    </header>
 
-      <div class="sr-info-item">
-        <div class="sr-info-icon" aria-hidden="true">
-          <img src="../../assets/images/icons-3d/classroom.png" width="28" height="28" class="ngis-3d-icon" alt="" style="background:transparent !important;">
-        </div>
-        <div class="sr-info-text">
-          <div class="sr-info-label">Class</div>
-          <div class="sr-info-value" id="infoGradeClass"><span data-ngis-student-classes="self" data-main-variant="table">Main class not assigned</span></div>
-        </div>
+    <!-- Search + academic year filter -->
+    <div class="sr-toolbar">
+      <div class="sr-search-box">
+        <span class="sr-search-icon" aria-hidden="true"><span data-ngis-icon="search"></span></span>
+        <input type="text" id="srSearchInput" data-ngis-search-skip="true" autocomplete="off"
+               class="sr-search-input" placeholder="Search reports or periods…"
+               aria-label="Search published reports">
+        <button type="button" class="sr-search-clear" id="srSearchClear" aria-label="Clear search" hidden>
+          <span data-ngis-icon="close"></span>
+        </button>
       </div>
-
-      <div class="sr-info-item">
-        <div class="sr-info-icon" aria-hidden="true">
-          <img src="../../assets/images/icons-3d/school.png" width="28" height="28" class="ngis-3d-icon" alt="" style="background:transparent !important;">
-        </div>
-        <div class="sr-info-text">
-          <div class="sr-info-label">Academic Department</div>
-          <div class="sr-info-value" id="infoDepartment">All Enrolled Programs</div>
-        </div>
-      </div>
-
-      <div class="sr-info-item">
-        <div class="sr-info-icon" aria-hidden="true">
-          <img src="../../assets/images/icons-3d/ok.png" width="28" height="28" class="ngis-3d-icon" alt="" style="background:transparent !important;">
-        </div>
-        <div class="sr-info-text">
-          <div class="sr-info-label">Enrollment Status</div>
-          <div class="sr-info-value is-active" id="infoEnrollmentStatus">Active Enrolled</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Main Two-Panel Academic Workspace (45% Library / 55% Document Viewer) -->
-    <div class="sr-workspace">
-
-      <!-- Left Panel: Academic Records Library (~45%) -->
-      <section class="sr-panel sr-library-panel" aria-label="Academic Records Library">
-        <div class="sr-panel-header">
-          <div class="sr-panel-title-wrap">
-            <span class="sr-panel-icon" aria-hidden="true"><span data-ngis-icon="documents"></span></span>
-            <h2 class="sr-panel-title">Academic Records Library</h2>
-          </div>
-          <span class="sr-count-summary" id="srLibrarySummary">Loading…</span>
-        </div>
-
-        <div class="sr-filter-bar" role="tablist" aria-label="Report Categories">
-          <button type="button" class="sr-filter-pill is-active" data-category="all" aria-pressed="true">
-            <span>All Records</span>
-            <span class="sr-filter-pill-count" id="countAll">0</span>
-          </button>
-          <button type="button" class="sr-filter-pill" data-category="monthly" aria-pressed="false">
-            <span>Monthly Reports</span>
-            <span class="sr-filter-pill-count" id="countMonthly">0</span>
-          </button>
-          <button type="button" class="sr-filter-pill" data-category="semester" aria-pressed="false">
-            <span>Semester Reports</span>
-            <span class="sr-filter-pill-count" id="countSemester">0</span>
-          </button>
-          <button type="button" class="sr-filter-pill" data-category="annual" aria-pressed="false">
-            <span>Annual Reports</span>
-            <span class="sr-filter-pill-count" id="countAnnual">0</span>
-          </button>
-        </div>
-
-        <div class="sr-library-subbar">
-          <div class="sr-search-box">
-            <span class="sr-search-icon" aria-hidden="true"><span data-ngis-icon="search"></span></span>
-            <input type="text" id="srSearchInput" data-ngis-search-skip="true" class="sr-search-input" placeholder="Search report title or period…" aria-label="Search published reports">
-          </div>
-          <select id="srYearSelect" class="sr-year-select" aria-label="Filter by academic year">
-            <option value="all">All Years</option>
-            <option value="2025–2026">2025–2026</option>
-            <option value="2024–2025">2024–2025</option>
-          </select>
-        </div>
-
-        <div class="sr-records-scroll" id="srRecordsList">
-          <!-- Populated dynamically by js/student-reports.js -->
-        </div>
-      </section>
-
-      <!-- Right Panel: Document Viewer -->
-      <section class="sr-panel sr-viewer-panel" id="srViewerPanel" aria-label="Document Preview">
-        <div class="sr-viewer-header">
-          <div class="sr-viewer-heading-group">
-            <div class="sr-viewer-kicker">
-              <button type="button" id="srMobileBackBtn" class="sr-btn-secondary sr-mobile-back-btn" style="padding:6px 11px;font-size:12px;">
-                <span data-ngis-icon="back"></span>
-                <span>Back to Records</span>
-              </button>
-            </div>
-            <h2 class="sr-viewer-title" id="srViewerTitle">Document Preview</h2>
-            <div class="sr-viewer-meta" id="srViewerMeta">Select an academic report to preview the document.</div>
-          </div>
-
-          <div class="sr-viewer-header-actions">
-            <button type="button" class="sr-btn-secondary" id="srViewerFullscreenBtn" disabled>
-              <span data-ngis-icon="open"></span>
-              <span>Fullscreen</span>
-            </button>
-            <button type="button" class="sr-btn-primary" id="srViewerDownloadBtn" disabled>
-              <span data-ngis-icon="download"></span>
-              <span>Download</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="sr-viewer-toolbar" id="srViewerToolbar" style="display:none;">
-          <div class="sr-toolbar-group" id="srPdfPageControls">
-            <button type="button" class="sr-tool-btn" id="srPrevPageBtn" aria-label="Previous page">
-              <span data-ngis-icon="back"></span>
-            </button>
-            <span class="sr-page-indicator" id="srPageIndicator">Page 1 / 1</span>
-            <button type="button" class="sr-tool-btn" id="srNextPageBtn" aria-label="Next page">
-              <span data-ngis-icon="chevronRight"></span>
-            </button>
-          </div>
-
-          <div class="sr-toolbar-group">
-            <button type="button" class="sr-tool-btn" id="srZoomOutBtn" aria-label="Zoom out">&minus;</button>
-            <span class="sr-zoom-readout" id="srZoomReadout">100%</span>
-            <button type="button" class="sr-tool-btn" id="srZoomInBtn" aria-label="Zoom in">+</button>
-            <button type="button" class="sr-tool-btn is-active" id="srFitWidthBtn">Fit Width</button>
-            <button type="button" class="sr-tool-btn" id="srFitPageBtn">Fit Page</button>
-            <button type="button" class="sr-tool-btn" id="srPrintDocBtn" aria-label="Print document">
-              <span data-ngis-icon="print"></span>
-              <span>Print</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="sr-canvas-stage" id="srCanvasStage">
-          <!-- PDF.js Canvas / Original PNG Image / Empty / Loading / Error states -->
-        </div>
-      </section>
-
+      <select id="srYearSelect" class="sr-year-select" aria-label="Filter by academic year">
+        <option value="all">All Years</option>
+      </select>
     </div>
+
+    <!-- Category segmented control + result counter -->
+    <div class="sr-tabs-row">
+      <div class="ngis-segmented sr-tabs" id="srTabs" role="tablist" aria-label="Report categories" data-ngis-sliding-tabs>
+        <button type="button" role="tab" id="srTabAll" data-category="all" class="active" aria-selected="true">
+          <span>All</span><span class="sr-tab-count" id="countAll">0</span>
+        </button>
+        <button type="button" role="tab" id="srTabMonthly" data-category="monthly" aria-selected="false">
+          <span>Monthly</span><span class="sr-tab-count" id="countMonthly">0</span>
+        </button>
+        <button type="button" role="tab" id="srTabSemester" data-category="semester" aria-selected="false">
+          <span>Semester</span><span class="sr-tab-count" id="countSemester">0</span>
+        </button>
+        <button type="button" role="tab" id="srTabAnnual" data-category="annual" aria-selected="false">
+          <span>Annual</span><span class="sr-tab-count" id="countAnnual">0</span>
+        </button>
+      </div>
+      <span class="sr-count" id="srCountLabel">Showing 0 of 0 records</span>
+    </div>
+
+    <!-- Academic document list -->
+    <div class="sr-records" id="srRecordsList" aria-live="polite"></div>
   </div>
 
 </main>
 
-<!-- NGIS Shared Navigation & Hero Configuration -->
+<!-- Document viewer: desktop centered popup / mobile full-screen view.
+     Placed outside <main> so fixed positioning is never affected by page transforms. -->
+<div class="sr-viewer-backdrop" id="srViewerBackdrop" hidden></div>
+<section class="sr-viewer" id="srViewer" role="dialog" aria-modal="true"
+         aria-labelledby="srViewerTitle" hidden>
+  <header class="sr-viewer-head">
+    <button type="button" class="sr-viewer-back" id="srViewerBack" aria-label="Back to reports">
+      <span data-ngis-icon="back"></span><span>Back</span>
+    </button>
+    <div class="sr-viewer-head-text">
+      <h2 class="sr-viewer-title" id="srViewerTitle">Document Preview</h2>
+      <p class="sr-viewer-meta" id="srViewerMeta"></p>
+    </div>
+    <div class="sr-viewer-head-actions">
+      <button type="button" class="sr-icon-btn" id="srViewerDownload" aria-label="Download document" title="Download">
+        <span data-ngis-icon="download"></span>
+      </button>
+      <button type="button" class="sr-icon-btn" id="srViewerPrint" aria-label="Print document" title="Print">
+        <span data-ngis-icon="print"></span>
+      </button>
+      <button type="button" class="sr-icon-btn sr-viewer-close" id="srViewerClose" aria-label="Close document" title="Close">
+        <span data-ngis-icon="close"></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="sr-viewer-toolbar" id="srViewerToolbar" hidden>
+    <div class="sr-toolbar-group" id="srPdfPageControls">
+      <button type="button" class="sr-tool-btn" id="srPrevPageBtn" aria-label="Previous page">
+        <span data-ngis-icon="back"></span>
+      </button>
+      <span class="sr-page-indicator" id="srPageIndicator">Page 1 / 1</span>
+      <button type="button" class="sr-tool-btn" id="srNextPageBtn" aria-label="Next page">
+        <span data-ngis-icon="chevronRight"></span>
+      </button>
+    </div>
+    <div class="sr-toolbar-group">
+      <button type="button" class="sr-tool-btn" id="srZoomOutBtn" aria-label="Zoom out">&minus;</button>
+      <span class="sr-zoom-readout" id="srZoomReadout">100%</span>
+      <button type="button" class="sr-tool-btn" id="srZoomInBtn" aria-label="Zoom in">+</button>
+      <button type="button" class="sr-tool-btn" id="srFitWidthBtn" title="Fit to width">Fit width</button>
+    </div>
+  </div>
+
+  <div class="sr-viewer-body" id="srCanvasStage"></div>
+</section>
+
 <script>
 window.PAGE = { role: 'student', active: 'grades' };
 (function () {
@@ -214,16 +165,12 @@ window.PAGE = { role: 'student', active: 'grades' };
 window.HERO_CONFIG = {
   title: 'Academic Reports & Records',
   greeting: '',
-  name: 'Nrinphouneta Hok',
-  grade: 'Grade 10',
-  avatar: '../../assets/images/dashboard-student-portrait.jpg',
-  avatarSm: '../../assets/images/dashboard-student-portrait.jpg',
+  showHeroBody: false,
   homeLink: 'student.html',
   signOutLink: '../../index.html',
   profileLink: 'student-profile.html',
   notifLink: 'student-notifications.html',
   chatLink: 'student-notifications.html',
-  notifCount: 3,
   breadcrumbs: [
     { label: 'Dashboard', href: 'student.html' },
     { label: 'Academic Reports & Records' }
@@ -232,6 +179,6 @@ window.HERO_CONFIG = {
 </script>
 <script src="js/hero.js"></script>
 <script src="../../assets/js/layout.js"></script>
-<script src="js/student-reports.js?v=1.0"></script>
+<script src="js/student-reports.js?v=3.1"></script>
 </body>
 </html>

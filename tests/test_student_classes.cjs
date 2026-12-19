@@ -32,8 +32,11 @@ const api = window.NGISStudentClasses;
 let checks = 0;
 function check(name, fn) { fn(); checks++; console.log('PASS ' + name); }
 function node(id, edit = false) {
+  const classes = new Set();
   return {dataset: {ngisStudentClasses: id}, innerHTML: '', textContent: '',
     hasAttribute: attr => attr === 'data-main-edit' && edit,
+    getAttribute: () => null,
+    classList: {contains: name => classes.has(name), add: name => classes.add(name)},
     querySelector: () => null, contains: () => false};
 }
 function summary(main = 'Khmer — Grade 12A', version = 1, year = 'current') {
@@ -43,14 +46,23 @@ function summary(main = 'Khmer — Grade 12A', version = 1, year = 'current') {
     additionalClasses: [{classId: 'eng', label: 'English — Grade 11B'}]};
 }
 async function flush() { while (timers.length) timers.shift()(); await new Promise(setImmediate); }
+// v3.0 renders the Main Class as structured spans in .ngis-main-class-label
+// (never a flat "Main Class: Department — Grade" string).
+function mainBlock(html) {
+  const match = html.match(/<div class="ngis-main-class-label[^"]*">([\s\S]*?)<\/div>/);
+  return match ? match[1] : '';
+}
 (async () => {
   check('missing assignment never falls back to class or first enrollment', () => {
     assert.equal(api.label({class: '10A', enrollments: [{class: '11B'}]}), 'Main class not assigned');
   });
   check('Main Class precedes secondary expandable classes', () => {
     const html = api.html({id: 'opaque', ...summary()});
-    assert.ok(html.indexOf('Main Class: Khmer') < html.indexOf('<details'));
-    assert.ok(html.includes('<summary>Other Classes (1)</summary>'));
+    assert.ok(html.indexOf('ngis-main-class-label') < html.indexOf('ngis-other-classes'));
+    assert.ok(mainBlock(html).includes('Grade 12A') && mainBlock(html).includes('Khmer'));
+    assert.ok(html.includes('class="ngis-oc-toggle"'));
+    assert.ok(html.includes('Other Classes <span class="ngis-oc-count-wrap">'));
+    assert.ok(!html.includes('<details'));
     assert.ok(!html.includes('Change Main Class'));
   });
   check('only server-authorized admins receive the editor', () => {
@@ -69,13 +81,14 @@ async function flush() { while (timers.length) timers.shift()(); await new Promi
   nodes.push(node('opaque', true)); responseData = {opaque: summary()};
   events.DOMContentLoaded(); await flush();
   check('fresh authenticated batch data populates general identity', () => {
-    assert.ok(nodes[0].innerHTML.includes('Main Class: Khmer'));
+    assert.ok(mainBlock(nodes[0].innerHTML).includes('Grade 12A'));
+    assert.ok(mainBlock(nodes[0].innerHTML).includes('Khmer'));
     assert.equal(requests[0].options.headers.Authorization, 'Bearer verified-session');
     assert.equal(requests[0].options.cache, 'no-store');
   });
   responseData = {opaque: summary('English — Grade 11B', 2)};
   events['window:storage']({key:'ngis_main_class_updated'}); await flush();
-  check('another tab changing Main updates existing cards', () => assert.ok(nodes[0].innerHTML.includes('Main Class: English')));
+  check('another tab changing Main updates existing cards', () => assert.ok(mainBlock(nodes[0].innerHTML).includes('Grade 11B')));
   responseData = {opaque: summary('Khmer — Grade 12A', 1)};
   api.refresh(); await flush();
   check('late response cannot regress a newer revision', () => assert.equal(nodes[0]._mainClass.mainClassVersion, 2));
@@ -86,12 +99,18 @@ async function flush() { while (timers.length) timers.shift()(); await new Promi
     assert.ok(nodes[0].innerHTML.includes('Main class not assigned'));
   });
   responseData = {opaque: summary()}; api.refresh(); await flush();
-  const currentNode = nodes[0], status = {textContent:''}, button = {disabled:false, blur() {}}, editor = {open:true};
+  const currentNode = nodes[0], status = {textContent:''}, button = {disabled:false, blur() {}};
+  // v3.0 editor is a .ngis-main-class-editor disclosure (button + collapse panel),
+  // not a <details> element.
+  const editorToggle = {setAttribute() {}};
+  const editorPanel = {setAttribute() {}, removeAttribute() {}};
+  const editor = {attrs:{}, setAttribute(k, v) { this.attrs[k] = v; },
+    querySelector: selector => selector === ':scope > .ngis-oc-toggle' ? editorToggle :
+      selector === ':scope > .ngis-oc-collapse' ? editorPanel : null};
   const form = {dataset:{}, elements:{classId:{value:'eng'},reason:{value:'Reviewed by administrator'}},
-    closest: () => currentNode, querySelector: selector => selector === 'button' ? button : status,
+    closest: () => currentNode, querySelector: selector => selector === 'button[type="submit"]' ? button : status,
     setAttribute() {}, removeAttribute() {}};
-  currentNode.querySelector = selector => selector === 'details.ngis-main-class-editor' ? editor :
-    selector === '.ngis-main-class-editor[open]' && editor.open ? editor : null;
+  currentNode.querySelector = selector => selector === '.ngis-main-class-editor' ? editor : null;
   const event = {preventDefault() {}, target:{closest:()=>form}};
   saveResult = {ok:false,json:async()=>({error:{message:'The Main Class changed. Reload the student and try again.'}})};
   await events.submit(event);
@@ -107,8 +126,8 @@ async function flush() { while (timers.length) timers.shift()(); await new Promi
     const body = JSON.parse(requests.at(-1).options.body);
     assert.equal(body.academicYearId,'current'); assert.equal(body.version,1);
     assert.equal(body.reason,'Reviewed by administrator');
-    assert.equal(toasts.length,1); assert.equal(editor.open,false);
-    assert.ok(currentNode.innerHTML.includes('Main Class: English'));
+    assert.equal(toasts.length,1); assert.equal(editor.attrs['data-expanded'],'false');
+    assert.ok(mainBlock(currentNode.innerHTML).includes('Grade 11B'));
   });
   console.log(checks + ' checks passed');
 })().catch(error => { console.error(error); process.exitCode = 1; });

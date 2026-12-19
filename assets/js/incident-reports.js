@@ -993,6 +993,7 @@
     renderStagedFiles();
     updateSafetyBanner();
 
+    overlay.classList.remove("is-visible");
     overlay.classList.add("is-open");
 
     // Shared modal foundation: scroll lock + focus trap + Escape + restore,
@@ -1006,8 +1007,12 @@
       });
     }
 
+    // Re-assert the visible state after the entrance frame. A close→open
+    // sequence inside the 200ms exit window could otherwise leave the panel
+    // hidden (is-open removed by the pending close timer).
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
+        if (!overlay.classList.contains("is-open")) return;
         overlay.classList.add("is-visible");
         var finePointer = !window.matchMedia ||
           !window.matchMedia("(pointer: coarse)").matches;

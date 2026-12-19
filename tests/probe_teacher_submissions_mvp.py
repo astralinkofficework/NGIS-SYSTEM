@@ -8,7 +8,7 @@ import sys, json, base64
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-URL = "http://127.0.0.1:8933/pages/teacher/teacher-submissions.html"
+URL = "http://127.0.0.1:3000/pages/teacher/teacher-submissions.html"
 results = []
 def check(name, ok, detail=""):
     results.append((name, bool(ok)))
@@ -151,7 +151,10 @@ def run():
                 const vis=ths.filter(th=>getComputedStyle(th).display!=='none').map(th=>th.textContent.trim());
                 return {hidden, vis};
             }""")
-            check(f"mobile {width}: secondary columns hidden (list rows)", hidden_cols["hidden"] >= 3, hidden_cols["vis"])
+            # Canonical submissions table is 6 columns; at mobile it compacts
+            # rather than dropping the essential Student / Status / Action set.
+            check(f"mobile {width}: essential columns visible (list rows)",
+                  all(c in hidden_cols["vis"] for c in ("Student", "Status", "Action")), hidden_cols["vis"])
             one_line = mp.evaluate("""() => {
                 const id=document.querySelector('#submissionsTableBody td .font-mono');
                 if (!id) return true;

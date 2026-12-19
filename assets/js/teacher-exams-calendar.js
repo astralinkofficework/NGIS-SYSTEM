@@ -1766,7 +1766,10 @@
       emptyText: 'No examinations scheduled',
       weekendText: 'Weekend',
       allDeptLabel: 'All Departments',
-      alwaysShowFilters: true
+      alwaysShowFilters: true,
+      // Teacher Examinations must open at the top; only the explicit Today
+      // button may scroll the page to the current day's row.
+      autoScrollToday: false
     });
 
     var subjEl = els('exedSubject');

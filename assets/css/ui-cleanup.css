@@ -1442,7 +1442,14 @@ html.ngis-modal-open {
   overscroll-behavior: none;
 }
 
-.ngis-modal-backdrop,
+/* NOTE: base class .ngis-modal-backdrop is intentionally NOT listed here.
+   It is an INNER scrim (page owns overlay + card); only its state classes
+   (.open / .is-open / .is-visible, set by cancel-dialog.js, ui-states.js and
+   khmer-suite-ui.js) are treated as a standalone full-viewport overlay. */
+.ngis-modal-backdrop.open,
+.ngis-modal-backdrop.is-open,
+.ngis-modal-backdrop.is-visible,
+.ngis-modal-backdrop.show,
 .modal-backdrop,
 .smx-modal-backdrop,
 .rp-modal-scrim,
@@ -1488,15 +1495,18 @@ html.ngis-modal-open {
   -webkit-backdrop-filter: blur(6px) !important;
   display: grid !important;
   place-items: center !important;
+  /* Definite single track. Without it the implicit `auto` column sizes to the
+     card's max-content and `width:100%` on the card collapses to shrink-to-fit
+     (the long-standing "desktop popup is too narrow / mobile layout on desktop"
+     bug). With a 1fr track the card's own max-width becomes authoritative again
+     for every popup family above — no page-specific width overrides needed. */
+  grid-template-columns: minmax(0, 1fr) !important;
   padding: 18px !important;
   overflow-y: auto !important;
   overscroll-behavior: contain !important;
   box-sizing: border-box !important;
 }
 
-[id$="Modal"].fixed.inset-0.hidden,
-[id$="modal"].fixed.inset-0.hidden,
-[id*="Modal"].fixed.inset-0.hidden,
 .ngis-modal-backdrop.hidden,
 .modal-backdrop.hidden,
 .smx-modal-backdrop.hidden,
@@ -1512,9 +1522,10 @@ html.ngis-modal-open {
 .lf-modal-overlay.hidden,
 .srv-modal-backdrop.hidden,
 .si-modal-backdrop.hidden,
-.cms-modal-backdrop:not(.open),
-.cms-modal-backdrop.hidden,
-[id$="Backdrop"]:not(.open):not(.is-open):not(.show):not(.is-visible),
+/* Legacy full-viewport backdrop ids only — nested scrims such as
+   #incCreateBackdrop / #incPreviewBackdrop are excluded by :not(.inc-modal-backdrop). */
+[id$="Backdrop"].fixed.inset-0:not(.inc-modal-backdrop):not(.open):not(.is-open):not(.show):not(.is-visible),
+.cms-modal-backdrop:not(.open):not(.is-open):not(.show),
 .oak-modal-overlay:not(.open):not(.is-open):not(.show),
 .oak-preview-modal-overlay:not(.open):not(.is-open):not(.show),
 .oak-modal-overlay.hidden,
@@ -1558,9 +1569,11 @@ html.ngis-modal-open {
 .news-modal-container,
 .srv-modal-panel,
 .oak-modal-card {
-  width: min(100% - 32px, 580px);
+  /* calc() is required: a bare `100% - 32px`/min() mix is invalid and the whole
+     declaration is dropped (legacy card sizes apply instead of this clamp). */
+  width: min(calc(100% - 32px), 580px);
   max-width: 100% !important;
-  max-height: min(88vh, calc(100dvh - 32px)) !important;
+  max-height: min(88vh, calc(var(--ngis-overlay-height, 100dvh) - 32px)) !important;
   background: #FFFFFF !important;
   border: 1px solid var(--ngis-border, #E1E9E3) !important;
   border-radius: 14px !important;
@@ -1577,13 +1590,14 @@ html.ngis-modal-open {
 .ngis-modal.wide,
 [class*="modal-dialog"].wide,
 [class*="modal-card"].wide {
-  width: min(100% - 32px, 800px) !important;
+  width: min(calc(100% - 32px), 800px) !important;
+  max-width: none !important;            /* enable the full 800px ceiling */
 }
 
 .smx-modal.confirm,
 .modal-sm,
 .ngis-modal-sm {
-  width: min(100% - 32px, 420px) !important;
+  width: min(calc(100% - 32px), 420px) !important;
 }
 
 .smx-modal-body,

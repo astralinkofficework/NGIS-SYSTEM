@@ -1,10 +1,10 @@
 // Execute the actual roster controller without network calls or school-data writes.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const html=fs.readFileSync('pages/teacher/teacher-roster.html','utf8');
-const source=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>s.includes('async function fetchStudentsData()'));
+const source=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>s.includes('async function fetchStudentsData('));
 let checks=0;
 function check(ok,label){assert.ok(ok,label);checks++;console.log('PASS '+label);}
-function element(id){return {id,value:'',textContent:'',innerHTML:'',children:[],options:[],hidden:false,classList:{add(){},remove(){}},
+function element(id){return {id,value:'',textContent:'',innerHTML:'',children:[],options:[],hidden:false,classList:{add(){},remove(){},toggle(){},contains(){return false;}},
  appendChild(e){this.children.push(e);this.options=this.children;},replaceChildren(){this.children=[];this.options=[];},addEventListener(){},setAttribute(){},getAttribute(){},querySelectorAll:()=>[],querySelector:()=>null};}
 async function setup(response, status=200, failure=false){
  const nodes=new Map(),events={};let resolve,reject,request;
@@ -14,6 +14,7 @@ async function setup(response, status=200, failure=false){
  const classes={contextLabel:()=>'English - Grade 12A',label:()=>'Main class not assigned',html:()=>'Main class not assigned',escape:s=>s};
  const context={document,URLSearchParams,console,Set,Map,Number,Array,
    localStorage:{getItem:()=>null},sessionStorage:{getItem:()=>null,setItem(){}},NGISStudentClasses:classes,
+   addEventListener(){},removeEventListener(){},setTimeout:(fn)=>{fn();return 0;},
    fetch(url,options){request={url,options};return new Promise((yes,no)=>{resolve=yes;reject=no;});},
    location:{search:''},NGISAuth:{getToken:()=>null}};context.window=context;
  vm.runInNewContext(source,context);const pending=events.DOMContentLoaded();

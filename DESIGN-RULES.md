@@ -327,6 +327,6 @@ Following the foundational UX principles from `@ux_dose` and `vamshi.work`, NGIS
 ## Global UI/UX, Icon & Mobile Back Navigation Additions
 - **Thin Outlined 24×24 SVG System (`assets/js/action-icons.js`, `assets/css/action-icons.css`)**: Uniform `stroke-width: 1.5`, `fill: none`, `stroke: currentColor`, `stroke-linecap: round`, `stroke-linejoin: round`.
 - **Global Mobile Back Navigation (`NGISBackNav` in `assets/js/layout.js` + `assets/js/hero.js` + `assets/css/hero.css`)**: Mobile/tablet (`<= 1024px`) Back button positioned above date & title in Hero subpages or top of non-hero subpages, hidden on root dashboards, enforcing portal isolation, parent fallback, SPA routing, and `"Discard unsaved changes?"` confirmation.
-- **8 Permanent UI/UX Rules (`assets/js/ux-system.js`, `assets/css/design-system.css`)**: Equal-width `.ngis-segmented` tabs, `"All fields are required unless marked optional."` automatic form enhancement with `(optional)` markers, complete button states + double-submit guard, and `Verb + Object` UX copy normalization.
+- **8 Permanent UI/UX Rules (`assets/js/ux-system.js`, `assets/css/design-system.css`)**: Equal-width `.ngis-segmented` tabs, automatic `(optional)` form label tagging without redundant required-fields banner copy, complete button states + double-submit guard, and `Verb + Object` UX copy normalization.
 
 

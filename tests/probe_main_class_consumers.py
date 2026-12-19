@@ -8,6 +8,8 @@ from browser_support import launch_browser
 from local_browser_policy import install_local_only
 ROOT=Path(__file__).resolve().parents[1]
 MAIN='Khmer — Grade 12A';OTHER='English — Grade 11B'
+# v3.0 renders Main Class as structured spans (grade + department), not a flat label.
+MAIN_GRADE='Grade 12A';MAIN_DEPT='Khmer';OTHER_GRADE='Grade 11B';OTHER_DEPT='English'
 PLACEMENTS=[dict(classId='test-khm',className='Grade 12A',department='Khmer',departmentId='khm',label=MAIN,grade='12'),
             dict(classId='test-eng',className='Grade 11B',department='English',departmentId='eng',label=OTHER,grade='11')]
 def summary(key,version=1,label=MAIN):
@@ -30,6 +32,10 @@ def main():
    for path,selector in pages:
     case={'page':path,'checks':0};errors=[];deps=set();version=[1];label=[MAIN]
     context=browser.new_context(viewport={'width':390,'height':844})
+    # The shared component only queries /api/student-classes when an authenticated
+    # token is present; without it the isolated fixtures below are never requested
+    # and the demo fallback renders instead.
+    context.add_init_script("try{localStorage.setItem('ngis_token','verified-session')}catch(_){}")
     install_local_only(context,args.base,deps);page=context.new_page()
     page.on('pageerror',lambda error:errors.append(str(error).splitlines()[0][:180]))
     def class_data(route):
@@ -38,7 +44,16 @@ def main():
     page.route('**/api/student-classes?*',class_data)
     page.route('**/api/notebook/**',lambda route:route.fulfill(json={'data':{'student':summary('qa-student'),'preferences':{},'storage':{},'notebooks':[],'counts':{},'items':[],'folders':[],'breadcrumbs':[],'total':0}}))
     if path.endswith('teacher-roster.html'):
-     page.route('**/api/students',lambda route:route.fulfill(json={'data':[dict(summary('qa-student'),campus='Sensok',status='active')],'meta':{'academicYear':{'label':'2026–2027'}}}))
+     # The roster ships in frontend-demo mode (useBackend:false), so it never
+     # requests the API fixtures below. Flip that flag in the served script only.
+     def roster_demo(route):
+      response=route.fetch()
+      route.fulfill(response=response,body=response.text().replace('useBackend: false','useBackend: true'))
+     page.route('**/js/teacher-roster-demo-data.js',roster_demo)
+     roster_student=dict(summary('qa-student'),campus='Sensok',status='active',
+       contextClass={'classId':'test-eng','className':'Grade 11B','department':'English','label':OTHER})
+     page.route('**/api/students',lambda route:route.fulfill(json={'data':[roster_student],'meta':{'academicYear':{'label':'2026–2027'}}}))
+     page.route('**/api/teacher/classes/*/students',lambda route:route.fulfill(json={'data':[roster_student],'meta':{'academicYear':{'label':'2026–2027'}}}))
     if path.endswith('student-grades.html'):
      def report_data(route):
       department=parse_qs(urlparse(route.request.url).query).get('dept',['all'])[0]
@@ -50,29 +65,40 @@ def main():
      case['checks']+=1
     try:
      page.goto(args.base+'/'+path,wait_until='domcontentloaded',timeout=30000)
-     page.wait_for_function("([selector,main])=>{const n=document.querySelector(selector);return n&&n.textContent.includes(main)}",arg=[selector,MAIN],timeout=18000)
-     verify(MAIN in page.locator(selector).inner_text(),'General surface does not show Main Class')
-     if not path.endswith('student-grades.html'):
+     page.wait_for_function("([selector,grade])=>{const n=document.querySelector(selector);return n&&n.textContent.includes(grade)}",arg=[selector,MAIN_GRADE],timeout=18000)
+     surface=page.locator(selector).inner_text()
+     verify(MAIN_GRADE in surface and MAIN_DEPT in surface,'General surface does not show Main Class')
+     if path.endswith('student-notebook.html'):
+      # Notebook uses the documented compact inline surface, not the structured block.
+      verify(MAIN_GRADE in surface and MAIN_DEPT in surface,'Compact notebook surface missing Main Class')
+     elif not path.endswith('student-grades.html'):
       primary=page.locator(selector).locator('.ngis-main-class-label').first
-      verify(MAIN in primary.inner_text(),'Main Class is not the primary label')
+      verify(MAIN_GRADE in primary.inner_text() and MAIN_DEPT in primary.inner_text(),'Main Class is not the primary label')
       if page.locator(selector).locator('.ngis-other-classes').count():
-       verify(not page.locator(selector).locator('.ngis-other-classes').first.get_attribute('open'),'Other Classes expanded by default')
+       verify(page.locator(selector).locator('.ngis-other-classes').first.get_attribute('data-expanded')!='true','Other Classes expanded by default')
      for width in (390,768,1440):
       page.set_viewport_size({'width':width,'height':844});page.wait_for_timeout(120)
       verify(page.locator(selector).is_visible(),'General class surface unavailable at '+str(width))
      if path.endswith('teacher-roster.html'):
       page.select_option('#rosterClassFilter','test-eng');page.wait_for_timeout(150)
-      verify(OTHER in page.locator('#rosterTableBody').inner_text(),'English roster substitutes Main Class')
-      verify(MAIN not in page.locator('#rosterTableBody').inner_text(),'Context row still displays Main Class')
+      context_labels=page.locator('#rosterTableBody').locator('.ngis-main-class-label')
+      verify(context_labels.count()>0 and OTHER_GRADE in context_labels.first.inner_text(),'English roster substitutes Main Class')
+      verify(MAIN_GRADE not in context_labels.first.inner_text(),'Context row still displays Main Class')
      elif path.endswith('student-grades.html'):
       page.goto(args.base+'/'+path+'?dept=english',wait_until='domcontentloaded')
-      page.wait_for_function("([s,text])=>document.querySelector(s)?.textContent.includes(text)",arg=[selector,OTHER],timeout=12000)
-      verify(OTHER in page.locator(selector).inner_text(),'English report scope substitutes Main Class')
+      page.wait_for_function("([s,text])=>document.querySelector(s)?.textContent.includes(text)",arg=[selector,OTHER_GRADE],timeout=12000)
+      verify(OTHER_GRADE in page.locator(selector).inner_text(),'English report scope substitutes Main Class')
      elif path.endswith(('student.html','student-profile.html','student-notebook.html')):
       version[0]=2;label[0]=OTHER
       page.evaluate("window.dispatchEvent(new Event('ngis:main-class-changed'))")
-      page.wait_for_function("([s,text])=>document.querySelector(s+' .ngis-main-class-label')?.textContent.includes(text)",arg=[selector,OTHER],timeout=12000)
-      verify(OTHER in page.locator(selector).inner_text(),'Main Class change does not refresh live surface')
+      if path.endswith('student-notebook.html'):
+       page.wait_for_function("([s,text])=>document.querySelector(s)?.textContent.includes(text)",arg=[selector,OTHER_GRADE],timeout=12000)
+       verify(OTHER_GRADE in page.locator(selector).inner_text(),'Main Class change does not refresh live surface')
+      else:
+       # textContent of the whole surface also contains the collapsed Other
+       # Classes panel, so assert against the visible Main Class label only.
+       page.wait_for_function("([s,text])=>document.querySelector(s+' .ngis-main-class-label')?.textContent.includes(text)",arg=[selector,OTHER_GRADE],timeout=12000)
+       verify(OTHER_GRADE in page.locator(selector).locator('.ngis-main-class-label').first.inner_text(),'Main Class change does not refresh live surface')
      case['status']='passed'
     except Exception as error:
      case.update(status='failed',error=str(error)[:450]);page.screenshot(path=str(args.output/(Path(path).stem+'.png')))

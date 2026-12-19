@@ -24,6 +24,7 @@
 - Upper corner radius `22px`, pure white background, centered `36 × 4px` neutral drag handle (`#CFD8D2`), circular soft-gray `36 × 36px` close button (`#F1F5F2`), safe-area footer padding, `100dvh` height constraint.
 - **Filter Sheet Helper (`NGIS_SHEET.openFilters`)**: Grouped `50px+` option rows separated by `#EEF2EF` hairlines, green `#176B45` SVG checkmark on selected options, optional `Reset`, and full-width `#176B45` `Apply Filters` CTA (`46px`, `10px` radius).
 - **Opt-in Modal Transformation**: Add `.ngis-mobile-sheet-backdrop` + `.ngis-mobile-sheet-card` to compact modals (`#studentDetailModal`, `#examRescheduleModal`) to transform seamlessly into bottom sheets at `<= 640px`.
+- **Responsive Modal & Popup Contract (permanent)**: Centered dialogs use a fixed header + ONE scrollable body + fixed footer. A `display: grid; place-items: center` backdrop **must** declare `grid-template-columns: minmax(0, 1fr)` — otherwise the implicit `auto` track sizes to max-content and a `width: 100%` card collapses to shrink-to-fit (the "narrow desktop popup / mobile layout on desktop" defect). Desktop/tablet geometry (`600–640px` wide, `max-height: 85dvh`, `16px` radius, id-qualified) is scoped to `@media (min-width: 641px)`; at `<= 640px` the `.ngis-mobile-sheet-*` bottom sheet owns `width`/`max-height`/`margin`/`border-radius`/`padding-bottom`/`animation` and page rules must not redeclare them. Page-managed dialogs call `NGIS_MODAL.adopt(...)` on open and `adapter.release()` only after the exit animation completes. Reference: [`pages/teacher/teacher-roster.html`](../pages/teacher/teacher-roster.html) `.sdp-*`.
 - Supports drag-down dismissal without conflicting with internal body scrolling, plus `onBeforeClose` unsaved-changes protection and deterministic Escape/backdrop scroll-lock cleanup.
 
 ### 04. Native-Style Contextual Menus & Mobile Toolbars (`window.NGIS_MENU` + `.ngis-mob-filter-bar`)
@@ -46,6 +47,7 @@
 | Short action / sort / quick selection lists | `NGIS_MENU` anchored contextual menu |
 | Mobile filters, compact item previews, quick selectors | `NGIS_SHEET` / `.ngis-mobile-sheet-*` bottom sheet |
 | Long editing forms, evaluation preview, profile/exam editors | Full-screen mobile workspace (`100dvh`, sticky header/footer) |
+| Centered record quick-view / profile popup (`>= 641px`) | Responsive centered modal — `600–640px`, `85dvh`, `16px` radius, `.ngis-mobile-sheet-*` at `<= 640px` (`.sdp-*` reference) |
 | Delete confirmations, short warnings, universal upload feedback | Compact centered dialog (`Uploading → Success` / `Uploading → Error`) |
 
 ## 4. Global Tokens (`assets/css/design-tokens.css`)

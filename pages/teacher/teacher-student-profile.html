@@ -540,6 +540,9 @@
     var errorTitle = document.getElementById('profileErrorTitle');
     var errorText = document.getElementById('profileErrorText');
     var requestSeq = 0;
+    var dataFetch = (window.NGIS_DATA && typeof window.NGIS_DATA.fetch === 'function')
+      ? window.NGIS_DATA.fetch
+      : window.fetch.bind(window);
 
     function authToken() {
       try {
@@ -551,7 +554,7 @@
 
     function api(path) {
       var token = authToken();
-      return fetch(path, { headers: token ? { Authorization: 'Bearer ' + token } : {} })
+      return dataFetch(path, { headers: token ? { Authorization: 'Bearer ' + token } : {} })
         .then(function (r) {
           if (r.status === 401) { var e = new Error('unauthenticated'); e.code = 401; throw e; }
           if (r.status === 403) { var f = new Error('forbidden'); f.code = 403; throw f; }
@@ -587,11 +590,12 @@
       errorText.textContent = message;
     }
 
-    function showContent() {
+    function showContent(background) {
       loadingEl.classList.add('hidden');
       errorEl.classList.add('hidden');
       contentEl.classList.remove('hidden');
       contentEl.classList.add('flex');
+      if (background) return; /* never replay the entrance animation on refresh */
       contentEl.classList.remove('ngis-detail-enter');
       void contentEl.offsetWidth; /* restart the entrance animation */
       contentEl.classList.add('ngis-detail-enter');
@@ -640,7 +644,7 @@
       }).catch(function () { /* Unavailable totals remain unknown. */ });
     }
 
-    function renderStudent(student, seq) {
+    function renderStudent(student, seq, background) {
       var cohort = typeof NGISStudentClasses.compactLabel === 'function'
         ? NGISStudentClasses.compactLabel(student)
         : NGISStudentClasses.label(student);
@@ -687,31 +691,36 @@
       setText('infoPhone', student.parentPhone, 'Not recorded');
 
       if (seq !== requestSeq) return;
-      showContent();
+      showContent(background);
       loadClassContext(student, seq);
     }
 
-    function load() {
+    function load(mode) {
       var seq = ++requestSeq;
       var params = new URLSearchParams(window.location.search);
       var id = params.get('id') || '';
-      loadingEl.classList.remove('hidden');
-      errorEl.classList.add('hidden');
-      contentEl.classList.add('hidden');
-      contentEl.classList.remove('flex');
+      var background = mode === 'background';
+      if (!background) {
+        loadingEl.classList.remove('hidden');
+        errorEl.classList.add('hidden');
+        contentEl.classList.add('hidden');
+        contentEl.classList.remove('flex');
+      }
 
-      if (!id) {
+      if (!id && !background) {
         showError('No student selected', 'Open a student from the Student Roster to view their profile.');
         return;
       }
+      if (!id) return;
 
       if (IS_FRONTEND_DEMO) {
         var demoStudent = ROSTER_DEMO.findById(id);
         if (!demoStudent) {
+          if (background) return;
           showError('Student not found', 'This student record is no longer available. Return to the roster and choose another student.');
           return;
         }
-        renderStudent(demoStudent, seq);
+        renderStudent(demoStudent, seq, background);
         return;
       }
 
@@ -719,12 +728,18 @@
         if (seq !== requestSeq) return;
         var student = res && res.data;
         if (!student || !student.id) {
+          if (background) return;
           showError('Student not found', 'This student record is no longer available. Return to the roster and choose another student.');
           return;
         }
-        renderStudent(student, seq);
+        renderStudent(student, seq, background);
       }).catch(function (err) {
         if (seq !== requestSeq) return;
+        if (window.NGIS_DATA && window.NGIS_DATA.isStale(err)) return;
+        if (background) {
+          if (window.toast) window.toast('Profile refresh failed. Showing the last loaded data.', 'info');
+          return;
+        }
         if (err && err.code === 403) {
           showError('Access restricted', 'You are not assigned to this student\'s class, so their record is not available.');
         } else if (err && err.code === 401) {
@@ -740,6 +755,19 @@
     document.getElementById('retryProfile').addEventListener('click', load);
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load);
     else load();
+
+    var bindLifecycle = function () {
+      if (!window.NGIS_DATA || typeof window.NGIS_DATA.registerLoader !== 'function') return false;
+      window.NGIS_DATA.registerLoader({
+        scope: 'teacher-profile',
+        load: function () { return load('background'); }
+      });
+      return true;
+    };
+    if (!bindLifecycle()) {
+      document.addEventListener('ngis:data-ready', bindLifecycle, { once: true });
+      window.addEventListener('load', bindLifecycle, { once: true });
+    }
 
     /* SPA re-entry: refresh the record when the router swaps in this page */
     document.addEventListener('ngis:page-ready', function (e) {

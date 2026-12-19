@@ -358,10 +358,10 @@ try {
           <!-- Submission Queue Tabs + In-Card Search (canonical .ngis-segmented, AGENTS.md Rule 8) -->
           <div class="px-4 pt-4 pb-3 border-b border-slate-100 no-print">
             <div class="ngis-segmented" id="submissionTabs" role="tablist" aria-label="Filter submissions by status">
-              <button type="button" role="tab" id="tabAll" aria-selected="false" aria-controls="submissionsTable" onclick="onTabChange('all')">
+              <button type="button" role="tab" id="tabAll" class="active" aria-selected="true" aria-controls="submissionsTable" onclick="onTabChange('all')">
                 <span>All</span><span class="tab-count" id="tabCountAll">(—)</span>
               </button>
-              <button type="button" role="tab" id="tabToReview" class="active" aria-selected="true" aria-controls="submissionsTable" onclick="onTabChange('review')">
+              <button type="button" role="tab" id="tabToReview" aria-selected="false" aria-controls="submissionsTable" onclick="onTabChange('review')">
                 <span>To Review</span><span class="tab-count" id="tabCountReview">(—)</span>
               </button>
               <button type="button" role="tab" id="tabGraded" aria-selected="false" aria-controls="submissionsTable" onclick="onTabChange('graded')">
@@ -865,6 +865,11 @@ window.HERO_CONFIG = {
 (function() {
   "use strict";
 
+  // Shared request lifecycle (dedupe / cancel / stale ordering / scope cache)
+  const dataFetch = (window.NGIS_DATA && typeof window.NGIS_DATA.fetch === 'function')
+    ? window.NGIS_DATA.fetch
+    : window.fetch.bind(window);
+
   // Authentic 27 students in Grade 10A cohort matching user prompt specifications
   let submissionsData = [
     {
@@ -1303,7 +1308,17 @@ window.HERO_CONFIG = {
 
   let selectedStudentId = null; // Single-selection: only a single row may be selected
   let searchQuery = '';
-  let statusFilter = 'pending'; // Default queue: To Review (Late + Submitted, awaiting evaluation)
+  // Default queue is All (AGENTS.md Teacher Submissions rule). An intentional
+  // deep link (?tab=review|graded|all) may override it.
+  let statusFilter = (function () {
+    try {
+      var t = new URLSearchParams(window.location.search).get('tab');
+      if (t === 'review' || t === 'pending') return 'pending';
+      if (t === 'graded') return 'graded';
+      if (t === 'all') return 'all';
+    } catch (e) {}
+    return 'all';
+  })();
   let sortBy = 'date-desc';
   let currentPage = 1;
   let rowsPerPage = 8;
@@ -1312,7 +1327,7 @@ window.HERO_CONFIG = {
 
   // Resolve the real backend assignment record this page publishes marks to.
   function resolveBackendAssignmentId() {
-    fetch('/api/assignments')
+    return dataFetch('/api/assignments')
       .then(res => (res.ok ? res.json() : Promise.reject(new Error('unavailable'))))
       .then(body => {
         const items = (body && (body.data || body)) || [];
@@ -2171,7 +2186,7 @@ window.HERO_CONFIG = {
 
   function syncSubmissionTabs() {
     const map = { pending: 'tabToReview', graded: 'tabGraded', all: 'tabAll' };
-    const activeId = map[statusFilter] || 'tabToReview';
+    const activeId = map[statusFilter] || 'tabAll';
     ['tabToReview', 'tabGraded', 'tabAll'].forEach(id => {
       const btn = document.getElementById(id);
       if (!btn) return;
@@ -2201,7 +2216,7 @@ window.HERO_CONFIG = {
 
   window.resetFilters = function() {
     searchQuery = '';
-    statusFilter = 'pending'; // back to the default To Review queue
+    statusFilter = 'all'; // back to the default All queue
     sortBy = 'date-desc';
     const sInput = document.getElementById('searchStudent');
     if (sInput) sInput.value = '';
@@ -2551,6 +2566,21 @@ window.HERO_CONFIG = {
     syncSubmissionTabs();
     resolveBackendAssignmentId();
   });
+
+  // Silent background reconciliation of the backend assignment context.
+  // Never re-renders the table, resets tabs or clears the active drawer.
+  var bindLifecycle = function () {
+    if (!window.NGIS_DATA || typeof window.NGIS_DATA.registerLoader !== 'function') return false;
+    window.NGIS_DATA.registerLoader({
+      scope: 'teacher-submissions',
+      load: function () { return resolveBackendAssignmentId(); }
+    });
+    return true;
+  };
+  if (!bindLifecycle()) {
+    document.addEventListener('ngis:data-ready', bindLifecycle, { once: true });
+    window.addEventListener('load', bindLifecycle, { once: true });
+  }
 
 })();
 </script>

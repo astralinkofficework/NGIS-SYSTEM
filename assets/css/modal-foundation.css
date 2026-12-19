@@ -34,6 +34,18 @@
   --ngis-mfp-dur-open-mobile: 250ms;
   --ngis-mfp-dur-close: 200ms;
   --ngis-mfp-control-h: 44px;
+  /* Single source of truth for the centered desktop/tablet panel width.
+     Page stylesheets theme colors only — they never re-declare panel width. */
+  --ngis-modal-max-width: 620px;
+  /* Height reserved at the bottom of a full-screen mobile modal so its fixed
+     footer never sits under the floating bottom dock. The dock hides itself
+     whenever an overlay is open (body.ngis-modal-open / .modal-open). */
+  --ngis-modal-dock-headroom: calc(
+    var(--ngis-dock-edge, 16px)
+    + var(--ngis-sa-bottom, env(safe-area-inset-bottom, 0px))
+    + var(--ngis-dock-height, 64px)
+    + 12px
+  );
 }
 
 /* Shared master/detail editors. Desktop stays in its parent workspace; mobile
@@ -362,7 +374,8 @@ html body .modal-overlay textarea {
     height: var(--ngis-overlay-height, 100dvh);
   }
 
-  .ngis-modal-panel.ngis-modal-panel--form {
+  .ngis-modal-panel.ngis-modal-panel--form,
+  .ngis-modal-overlay.ngis-modal-panel--form {
     max-width: none;
     max-height: none;
     width: 100%;
@@ -373,6 +386,20 @@ html body .modal-overlay textarea {
     transition:
       opacity var(--ngis-mfp-dur-close) ease,
       transform var(--ngis-mfp-dur-open-mobile) var(--ngis-mfp-ease);
+  }
+  /* Full-viewport scrim: page-owned overlays (e.g. the incident Create form)
+     carry the panel variant on the overlay itself. */
+  .ngis-modal-overlay.ngis-modal-panel--form {
+    display: flex;
+    padding: 0;
+  }
+  .ngis-modal-overlay.ngis-modal-panel--form > .inc-modal-card {
+    max-width: none !important;
+    max-height: none !important;
+    width: 100% !important;
+    height: var(--ngis-overlay-height, 100dvh) !important;
+    border-radius: 0 !important;
+    border: none !important;
   }
   .ngis-modal-panel--form .ngis-modal-panel__head {
     padding-top: calc(13px + env(safe-area-inset-top, 0px));
@@ -433,22 +460,28 @@ html body .modal-overlay textarea {
   min-height: var(--ngis-mfp-control-h);
 }
 
-/* ui-cleanup §10.5 catches .inc-modal-card via [class*="modal-card"] and
-   clamps it with !important (max-height 88vh, border-radius 14px). Restore
-   the foundation contract for the incident family: desktop keeps the full
-   viewport cap, mobile becomes a true full-screen sheet. */
+/* ui-cleanup §10.5 clamps EVERY [class*="modal-card"] to
+   `max-width: 100% !important`, which silently stretches page-owned cards to
+   the full overlay width (the long-standing "popup is not responsive / too
+   wide on desktop" bug). The foundation owns the width contract again:
+   centered panel, 620px desktop cap, 16px side margin via the overlay padding,
+   full-screen only when the viewport is genuinely small. */
+.ngis-modal-backdrop-root > :is(.ngis-modal-panel, .modal, .inc-modal-card),
 .inc-modal-overlay .inc-modal-card {
-  max-height: calc(100dvh - 32px) !important;
   width: 100% !important;
+  max-width: var(--ngis-modal-max-width, 620px) !important;
+  max-height: min(85dvh, calc(var(--ngis-overlay-height, 100dvh) - 32px)) !important;
+  margin: 0 auto !important;
 }
 
-@media (max-width: 640px) {
-  .inc-modal-overlay .inc-modal-card {
-    width: 100% !important;
-    max-width: none !important;
-    max-height: none !important;
-    height: var(--ngis-overlay-height, 100dvh) !important;
-    border-radius: 0 !important;
-    border: none !important;
+/* Form variant (.ngis-modal-panel--form) on tablet/desktop: a CENTERED,
+   height-capped dialog rounded to 16px — never a full-height page with a
+   stacked footer. Its full-screen mobile behaviour is defined once in §8. */
+@media (min-width: 641px) {
+  .ngis-modal-backdrop-root > .ngis-modal-panel--form,
+  .inc-modal-overlay .ngis-modal-panel--form > .inc-modal-card {
+    height: auto !important;
+    margin: 0 auto !important;
+    border-radius: 16px !important;
   }
 }

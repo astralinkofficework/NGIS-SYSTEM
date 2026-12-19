@@ -336,6 +336,260 @@ tailwind.config = {
 
   }
 
+
+
+  /* ══════════════════════════════════════════════════════════════════
+     STUDENT PROFILE QUICK-VIEW POPUP (.sdp-*)
+     Reusable modal layout rules. Desktop/tablet geometry is scoped to
+     ≥641px so the global native bottom-sheet pattern (native-ui.css,
+     ≤640px) keeps ownership of small screens. No fixed heights, no
+     absolute positioning, no page-specific width hacks.
+     ══════════════════════════════════════════════════════════════════ */
+
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* ── Shell (all widths) ── */
+  .sdp-card {
+    display: flex;
+    flex-direction: column;
+    background: #FFFFFF;
+    overflow: hidden;
+  }
+
+  .sdp-head {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 16px;
+    background: #FFFFFF;
+    border-bottom: 1px solid #E1E9E3;
+  }
+
+  .sdp-identity { flex: 1 1 auto; min-width: 0; }
+
+  .sdp-name {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.25;
+    font-weight: 500;
+    color: #1E2923;
+    overflow-wrap: anywhere;
+  }
+
+  .sdp-status {
+    margin: 2px 0 0;
+    font-size: 13px;
+    line-height: 1.3;
+    color: #64746A;
+  }
+
+  .sdp-avatar {
+    flex: 0 0 auto;
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #E8F3ED;
+    color: #176B45;
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: .01em;
+    user-select: none;
+  }
+
+  .sdp-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .sdp-close {
+    flex: 0 0 auto;
+    width: 40px; height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #64746A;
+    cursor: pointer;
+    transition: background-color .16s ease, color .16s ease, transform .12s ease;
+  }
+
+  .sdp-close:hover { background: #F1F5F2; color: #1E2923; }
+
+  .sdp-close:active { transform: scale(.94); }
+
+  .sdp-close-icon { display: inline-flex; align-items: center; justify-content: center; }
+
+  .sdp-close-icon svg { width: 20px; height: 20px; display: block; }
+
+  .sdp-close-icon--mobile { display: none; }
+
+  .sdp-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    background: #FFFFFF;
+  }
+
+  .sdp-section { min-width: 0; }
+
+  .sdp-section + .sdp-section { border-top: 1px solid #E1E9E3; padding-top: 18px; }
+
+  .sdp-section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 10px;
+    font-size: 16px;
+    line-height: 1.3;
+    font-weight: 500;
+    color: #1E2923;
+  }
+
+  .sdp-section-title [data-ngis-icon] { display: inline-flex; color: #64746A; }
+
+  .sdp-section-title svg { width: 18px; height: 18px; display: block; }
+
+  .sdp-rows { display: flex; flex-direction: column; }
+
+  .sdp-row {
+    display: grid;
+    grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+    align-items: baseline;
+    gap: 4px 14px;
+    padding: 8px 0;
+  }
+
+  .sdp-label {
+    font-size: 13px;
+    line-height: 1.4;
+    color: #64746A;
+  }
+
+  .sdp-value {
+    font-size: 14.5px;
+    line-height: 1.45;
+    font-weight: 500;
+    color: #1E2923;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .sdp-foot {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 16px;
+    background: #FFFFFF;
+    border-top: 1px solid #E1E9E3;
+  }
+
+  .sdp-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 10px;
+    background: #176B45;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color .16s ease, transform .12s ease;
+  }
+
+  .sdp-primary:hover { background: #14603D; }
+
+  .sdp-primary:active { transform: scale(.98); }
+
+  .sdp-primary-icon { display: inline-flex; }
+
+  .sdp-primary-icon svg { width: 18px; height: 18px; display: block; }
+
+  /* ── Backdrop entrance / exit (all widths) ── */
+  #studentDetailModal { animation: sdpFadeIn .2s ease both; }
+
+  #studentDetailModal.is-closing { animation: sdpFadeOut .16s ease both; }
+
+  /* ── Desktop / tablet geometry (≥641px) ──
+     Id-qualified + !important so these beat ui-cleanup.css's global
+     `[id$="Modal"].fixed.inset-0 > div` radius/border/shadow contract
+     without leaking into the ≤640px native sheet. */
+  @media (min-width: 641px) {
+    #studentDetailModal > .sdp-card {
+      width: min(620px, 100%);
+      max-width: min(620px, calc(100vw - 48px));
+      max-height: 85dvh;
+      border-radius: 16px !important;
+      border: 1px solid #E1E9E3 !important;
+      box-shadow: 0 24px 60px -24px rgba(15, 26, 20, .35) !important;
+      animation: sdpPopIn .22s cubic-bezier(.22, 1, .36, 1) both;
+    }
+
+    #studentDetailModal.is-closing > .sdp-card { animation: sdpPopOut .16s ease both; }
+
+    .sdp-head { padding: 20px 24px; }
+
+    .sdp-body { padding: 20px 24px; gap: 20px; }
+
+    .sdp-foot { padding: 14px 24px; }
+
+    .sdp-section + .sdp-section { padding-top: 20px; }
+
+    .sdp-name { font-size: 21px; }
+  }
+
+  /* ── Mobile (≤640px): native-ui.css owns the sheet geometry.
+     Only control sizing and icon swap are adjusted here. ── */
+  @media (max-width: 640px) {
+    .sdp-close-icon--desktop { display: none; }
+
+    .sdp-close-icon--mobile { display: inline-flex; }
+
+    .sdp-primary { width: 100%; min-height: 48px; }
+  }
+
+  @keyframes sdpFadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  @keyframes sdpFadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+  @keyframes sdpPopIn { from { opacity: 0; transform: scale(.97) translateY(8px); } to { opacity: 1; transform: none; } }
+
+  @keyframes sdpPopOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.98) translateY(4px); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    #studentDetailModal,
+    #studentDetailModal.is-closing,
+    #studentDetailModal > .sdp-card,
+    #studentDetailModal.is-closing > .sdp-card { animation-duration: 1ms !important; }
+
+    .sdp-close:active,
+    .sdp-primary:active { transform: none; }
+  }
+
 </style>
 
 
@@ -685,94 +939,82 @@ try {
 
   <div id="studentDetailModal" class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4 hidden ngis-mobile-sheet-backdrop" onclick="if(event.target===this) closeStudentModal()">
 
-    <div class="bg-surface-container-lowest rounded-2xl shadow-sm border border-slate-200 border-surface-container max-w-lg w-full overflow-hidden flex flex-col anim-up ngis-mobile-sheet-card" onclick="event.stopPropagation()">
+    <div class="sdp-card ngis-mobile-sheet-card" role="dialog" aria-modal="true" aria-labelledby="modalStudentName" onclick="event.stopPropagation()">
 
-      <div class="p-space-lg border-b border-surface-container flex items-center justify-between">
+      <header class="sdp-head">
 
-        <div class="flex items-center gap-3">
+        <div id="modalStudentAvatar" class="sdp-avatar">
 
-          <div id="modalStudentAvatar" class="w-12 h-12 rounded-full overflow-hidden shadow-xs flex items-center justify-center bg-primary-container text-on-primary font-medium text-base">
-
-            <!-- Filled dynamically -->
-
-          </div>
-
-          <div>
-
-            <h3 id="modalStudentName" class="font-headline-sm text-headline-sm text-on-surface leading-tight">Student Name</h3>
-
-            <p id="modalStudentTag" class="font-label-sm text-label-sm text-secondary mt-0.5">Active student</p>
-
-          </div>
+          <!-- Filled dynamically -->
 
         </div>
 
-        <button type="button" onclick="closeStudentModal()" class="w-8 h-8 rounded-lg bg-surface-container-low text-on-surface-variant flex items-center justify-center transition">
+        <div class="sdp-identity">
 
-          <span data-ngis-icon="close" class="text-base"></span>
+          <h3 id="modalStudentName" class="sdp-name"><span id="modalStudentFullName">Student Name</span></h3>
+
+          <p id="modalStudentTag" class="sdp-status">Active student</p>
+
+        </div>
+
+        <!-- Record key for QA/automation only — internal identifiers are never
+             rendered to teachers (see probe_teacher_roster_profile.py). -->
+        <span id="modalStudentId" class="sr-only"></span>
+
+        <button type="button" onclick="closeStudentModal()" class="sdp-close" aria-label="Close student profile">
+
+          <span data-ngis-icon="close" class="sdp-close-icon sdp-close-icon--desktop"></span>
+
+          <span data-ngis-icon="arrow-left" class="sdp-close-icon sdp-close-icon--mobile"></span>
 
         </button>
 
-      </div>
+      </header>
 
 
 
-      <div class="p-space-lg space-y-4 text-sm">
+      <div class="sdp-body">
 
-        <!-- Personal -->
-        <section class="rounded-xl border border-surface-container bg-surface-container-low/60 p-3.5">
-          <h4 class="flex items-center gap-2 text-xs font-medium text-on-surface mb-2">
-            <span data-ngis-icon="user" class="text-[16px] text-secondary"></span>
-            <span>Personal</span>
-          </h4>
-          <div class="flex items-start justify-between gap-3 py-1.5 border-b border-surface-container">
-            <span class="text-xs text-outline">Full Name</span>
-            <span id="modalStudentFullName" class="text-on-surface text-right">Student Name</span>
-          </div>
-          <div class="flex items-start justify-between gap-3 py-1.5">
-            <span class="text-xs text-outline">Enrollment Status</span>
-            <span id="modalStudentStatusVal" class="text-on-surface text-right">Active</span>
-          </div>
-        </section>
-
-        <!-- Dedicated Classes Section (Centralized NGISStudentClasses popup variant) -->
-        <section class="rounded-xl border border-surface-container bg-surface-container-low/60 p-3.5" aria-label="Student Classes">
-          <h4 class="flex items-center gap-2 text-xs font-medium text-on-surface mb-2.5">
-            <span data-ngis-icon="departments" class="text-[16px] text-secondary"></span>
+        <!-- Classes — Main Class first, then the compact Other Classes disclosure -->
+        <section class="sdp-section" aria-label="Student Classes">
+          <h4 class="sdp-section-title">
+            <span data-ngis-icon="school"></span>
             <span>Classes</span>
           </h4>
           <div id="modalStudentCohort" class="w-full text-left"></div>
         </section>
 
-        <!-- Contact -->
-        <section class="rounded-xl border border-surface-container bg-surface-container-low/60 p-3.5">
-          <h4 class="flex items-center gap-2 text-xs font-medium text-on-surface mb-2">
-            <span data-ngis-icon="mail" class="text-[16px] text-secondary"></span>
+        <!-- Contact — flat label/value rows on white, no nested cards -->
+        <section class="sdp-section" aria-label="Contact Information">
+          <h4 class="sdp-section-title">
+            <span data-ngis-icon="mail"></span>
             <span>Contact</span>
           </h4>
-          <div class="flex items-start justify-between gap-3 py-1.5 border-b border-surface-container">
-            <span class="text-xs text-outline">School Email</span>
-            <span id="modalStudentEmail" class="text-on-surface text-right break-all">n.hok@ngis.edu.kh</span>
-          </div>
-          <div class="flex items-start justify-between gap-3 py-1.5">
-            <span class="text-xs text-outline">Parent / Guardian</span>
-            <span id="modalStudentParent" class="text-on-surface text-right">Chan Dara Vuth</span>
+          <div class="sdp-rows">
+            <div class="sdp-row">
+              <span class="sdp-label">School Email</span>
+              <span id="modalStudentEmail" class="sdp-value">n.hok@ngis.edu.kh</span>
+            </div>
+            <div class="sdp-row">
+              <span class="sdp-label">Parent / Guardian</span>
+              <span id="modalStudentParent" class="sdp-value">Chan Dara Vuth</span>
+            </div>
           </div>
         </section>
 
       </div>
 
-      <div class="p-space-lg border-t border-surface-container bg-surface-container-low/40 flex items-center justify-end gap-2 flex-wrap">
+      <footer class="sdp-foot">
 
-        <button type="button" id="modalBtnFullProfile" onclick="openStudentProfile(window.__modalStudentId)" class="px-4 py-2 rounded-lg bg-[#176B45] text-white font-label-md text-label-md transition flex items-center gap-1.5 hover:bg-[#0F5132]">
+        <button type="button" id="modalBtnFullProfile" onclick="openStudentProfile(window.__modalStudentId)" class="sdp-primary">
 
-          <span data-ngis-icon="user" class="text-[16px] text-white"></span>
+          <span data-ngis-icon="user" class="sdp-primary-icon"></span>
 
           <span>View Full Profile</span>
 
         </button>
 
-      </div>
+      </footer>
 
     </div>
 
@@ -807,6 +1049,13 @@ try {
 
   const ITEMS_PER_PAGE = 8; // Matching the user's 8 items per page specification
 
+  // Shared request lifecycle: deduplication, cancellation, stale-response
+  // ordering and per-user/scope caching. Falls back to native fetch in isolated
+  // unit-test harnesses where the shared module is not loaded.
+  const dataFetch = (window.NGIS_DATA && typeof window.NGIS_DATA.fetch === 'function')
+    ? window.NGIS_DATA.fetch
+    : window.fetch.bind(window);
+
   const ROSTER_DEMO = window.NGIS_TEACHER_ROSTER_DEMO || null;
   const IS_FRONTEND_DEMO = Boolean(ROSTER_DEMO && ROSTER_DEMO.useBackend === false);
 
@@ -826,7 +1075,7 @@ try {
 
   let selectedStudentIds = new Set();
 
-  async function fetchStudentsData() {
+  async function fetchStudentsData(background) {
     const params = new URLSearchParams(window.location.search);
     const classId = params.get('classId') || params.get('class');
 
@@ -840,7 +1089,11 @@ try {
     const token = (window.NGISAuth && window.NGISAuth.getToken && window.NGISAuth.getToken()) ||
       (window.getToken && window.getToken()) || localStorage.getItem('ngis_token');
     const url = classId ? `/api/teacher/classes/${encodeURIComponent(classId)}/students` : '/api/students';
-    const res = await fetch(url, {cache: 'no-store', headers: token ? {'Authorization': `Bearer ${token}`} : {}});
+    const res = await dataFetch(url, {
+      cache: 'no-store',
+      force: Boolean(background),
+      headers: token ? {'Authorization': `Bearer ${token}`} : {}
+    });
     if (!res.ok) {
       const error = new Error('Student roster could not be loaded.');
       error.status = res.status;
@@ -876,14 +1129,19 @@ try {
     select.value = choices.has(previous) ? previous : 'ALL';
   }
 
-  async function loadRoster() {
-    if (rosterLoading) return;
+  async function loadRoster(mode) {
+    if (rosterLoading) return null;
     rosterLoading = true;
-    rosterLoadState = 'loading'; rosterLoadMessage = 'Loading students...';
-    updateKpiCards(); renderTable();
+    const background = mode === 'background';
+    const priorPage = currentPage;
+    const priorIds = new Set(allStudents.map(s => String(s.id)));
+    if (!background) {
+      rosterLoadState = 'loading'; rosterLoadMessage = 'Loading students...';
+      updateKpiCards(); renderTable();
+    }
     try {
-      const raw = await fetchStudentsData();
-      if (rosterDisposed) return;
+      const raw = await fetchStudentsData(background);
+      if (rosterDisposed) return null;
       allStudents = raw.map(s => ({...s,
         name: s.name || `${s.first_name || ''} ${s.last_name || ''}`.trim() || 'Enrolled Student',
         email: s.email || '', gpa: s.gpa == null || s.gpa === '' ? null : Number(s.gpa),
@@ -891,11 +1149,31 @@ try {
       }));
       rosterLoadState = 'ready';
       syncClassOptions();
-      const restoredPage = restoreRosterState();
-      applyFilters();
-      if (restoredPage > 1) window.changePage(restoredPage);
+      if (background) {
+        // Silent refresh: keep the current search, filters, sort, page and
+        // scroll position. Never flash a skeleton or jump to the top.
+        applyFilters();
+        const maxPage = Math.max(1, Math.ceil(filteredStudents.length / ITEMS_PER_PAGE));
+        currentPage = Math.min(Math.max(1, priorPage), maxPage);
+        updatePagination();
+        renderTable();
+      } else {
+        const restoredPage = restoreRosterState();
+        applyFilters();
+        if (restoredPage > 1) window.changePage(restoredPage);
+      }
+      let added = 0, removed = 0;
+      allStudents.forEach(s => { if (!priorIds.has(String(s.id))) added++; });
+      priorIds.forEach(id => { if (!allStudents.some(s => String(s.id) === id)) removed++; });
+      return { added: added, updated: 0, removed: removed };
     } catch (error) {
-      if (rosterDisposed) return;
+      if (rosterDisposed) return null;
+      if (window.NGIS_DATA && window.NGIS_DATA.isStale(error)) return null;
+      if (background) {
+        // Last valid authorized data stays on screen; feedback is nonintrusive.
+        if (window.toast) window.toast('Roster refresh failed. Showing the last loaded data.', 'info');
+        return null;
+      }
       rosterLoadState = 'error';
       rosterLoadMessage = error.status === 401 ? 'Your session has expired. Sign in again to load students.' :
         error.status === 409 ? 'The active academic year is unavailable. Ask an administrator to activate one academic year, then retry loading.' :
@@ -1496,6 +1774,32 @@ try {
 
   // Student Profile Detail Modal
 
+  // --- Quick-view modal lifecycle helpers ---------------------------------
+  // Animation-driven, interruptible close: the exit animation always runs to
+  // completion before the node is hidden, and a rapid re-open cancels any
+  // in-flight close so the dialog can never freeze.
+
+  var __sdpCloseTimer = null;
+  var __sdpOnAnimEnd = null;
+
+  function __sdpDetachCloseWatch(modal) {
+    if (__sdpCloseTimer) { clearTimeout(__sdpCloseTimer); __sdpCloseTimer = null; }
+    if (__sdpOnAnimEnd && modal) { modal.removeEventListener('animationend', __sdpOnAnimEnd); }
+    __sdpOnAnimEnd = null;
+  }
+
+  function __sdpFinishClose(modal) {
+    __sdpDetachCloseWatch(modal);
+    if (modal.classList.contains('is-closing')) {
+      modal.classList.add('hidden');
+      modal.classList.remove('is-closing');
+    }
+    if (window.__sdpAdapter) {
+      try { window.__sdpAdapter.release(); } catch (e) { /* already released */ }
+      window.__sdpAdapter = null;
+    }
+  }
+
   window.openStudentModal = function(studentId) {
     const student = allStudents.find(s => s.id === studentId) || filteredStudents.find(s => s.id === studentId);
 
@@ -1513,13 +1817,11 @@ try {
 
 
 
-    const nameEl = document.getElementById('modalStudentName');
-
     const tagEl = document.getElementById('modalStudentTag');
 
     const fullNameEl = document.getElementById('modalStudentFullName');
 
-    const statusValEl = document.getElementById('modalStudentStatusVal');
+    const idEl = document.getElementById('modalStudentId');
 
     const cohortEl = document.getElementById('modalStudentCohort');
 
@@ -1533,13 +1835,13 @@ try {
 
     window.__modalStudentId = student.id;
 
-    if (nameEl) nameEl.textContent = student.name;
-
     if (tagEl) tagEl.textContent = student.status === 'active' ? 'Active student' : 'On leave';
 
+    /* Write the name into the inner span only — the header <h3> keeps its child
+       span node so the accessible name and the automated title hook coexist. */
     if (fullNameEl) fullNameEl.textContent = student.name;
 
-    if (statusValEl) statusValEl.textContent = student.status === 'active' ? 'Active' : 'On Leave';
+    if (idEl) idEl.textContent = student.id;
 
     if (cohortEl) cohortEl.innerHTML = rosterClassHtml(student, 'popup');
 
@@ -1574,7 +1876,22 @@ try {
 
 
 
-    if (modal) modal.classList.remove('hidden');
+    if (modal) {
+      /* Rapid re-open: cancel any in-flight close so the dialog never sticks. */
+      __sdpDetachCloseWatch(modal);
+      modal.classList.remove('is-closing');
+      modal.classList.remove('hidden');
+      if (window.NGIS && typeof window.NGIS.hydrate === 'function') window.NGIS.hydrate(modal);
+      /* Shared modal engine: scroll lock, background scroll prevention, scroll
+         restore on close, focus trap, Escape + focus restoration. The page keeps
+         its own `hidden` / `is-closing` class control. */
+      if (window.NGIS_MODAL && typeof window.NGIS_MODAL.adopt === 'function') {
+        window.__sdpAdapter = window.NGIS_MODAL.adopt(modal, {
+          box: modal.querySelector('.sdp-card'),
+          onEscape: function () { window.closeStudentModal(); }
+        });
+      }
+    }
 
   };
 
@@ -1584,10 +1901,26 @@ try {
 
     const modal = document.getElementById('studentDetailModal');
 
-    if (modal) modal.classList.add('hidden');
+    if (!modal || modal.classList.contains('hidden')) return;
 
-    document.body.classList.remove('modal-open');
-    document.body.style.overflow = '';
+    __sdpDetachCloseWatch(modal);
+
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    modal.classList.add('is-closing');
+
+    if (reduceMotion) { __sdpFinishClose(modal); return; }
+
+    const card = modal.querySelector('.sdp-card');
+
+    __sdpOnAnimEnd = function(ev) {
+      if (ev.target !== modal && ev.target !== card) return;
+      __sdpFinishClose(modal);
+    };
+
+    modal.addEventListener('animationend', __sdpOnAnimEnd);
+    /* Fallback in case animationend is missed (tab hidden, etc.). */
+    __sdpCloseTimer = setTimeout(function() { __sdpFinishClose(modal); }, 260);
 
   };
 
@@ -1811,28 +2144,22 @@ try {
 
     await loadRoster();
 
-    // Register centralized mobile pull-to-refresh (preserves active search, filters, sort & pagination)
-    const bindPtr = () => {
-      if (!window.NGIS_REFRESH || typeof window.NGIS_REFRESH.register !== 'function') return false;
-      window.NGIS_REFRESH.register({
-        category: 'A',
+    // Register the page loader with the shared lifecycle engine. Manual pull,
+    // visibility and connection recovery all route through this silent path.
+    // The shared script is injected dynamically, so it may finish after this
+    // handler — bind both ways to avoid a missed registration.
+    const bindLifecycle = () => {
+      if (!window.NGIS_DATA || typeof window.NGIS_DATA.registerLoader !== 'function') return false;
+      window.NGIS_DATA.registerLoader({
         scope: 'teacher-roster',
-        onRefresh: async () => {
-          const prevPage = currentPage;
-          const prevIds = new Set(allStudents.map(s => String(s.id)));
-          await loadRoster();
-          const maxPg = Math.max(1, Math.ceil(filteredStudents.length / ITEMS_PER_PAGE));
-          currentPage = Math.min(prevPage, maxPg);
-          renderTable();
-          updatePagination();
-          let added = 0;
-          allStudents.forEach(s => { if (!prevIds.has(String(s.id))) added++; });
-          return { added, updated: 0, removed: 0 };
-        }
+        load: function () { return loadRoster('background'); }
       });
       return true;
     };
-    if (!bindPtr()) window.addEventListener('load', bindPtr, { once: true });
+    if (!bindLifecycle()) {
+      document.addEventListener('ngis:data-ready', bindLifecycle, { once: true });
+      window.addEventListener('load', bindLifecycle, { once: true });
+    }
 
   });
 

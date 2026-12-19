@@ -8,7 +8,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-URL = "http://127.0.0.1:8933/pages/teacher/teacher-reports.html"
+URL = "http://127.0.0.1:3000/pages/teacher/teacher-reports.html"
 
 results = []
 def check(name, ok, detail=""):
@@ -132,14 +132,14 @@ def run():
         page.wait_for_timeout(300)
         up_label = page.evaluate("""() => {
             const btns=[...document.querySelectorAll('#reportsTableBody .action-icon-btn')];
-            const up=btns.find(b=>(b.getAttribute('aria-label')||'').startsWith('Upload transcript'));
+            const up=btns.find(b=>(b.getAttribute('aria-label')||'').startsWith('Upload report'));
             if(!up) return null;
             return up.getAttribute('aria-label');
         }""")
         if up_label:
             page.evaluate("""() => {
                 const btns=[...document.querySelectorAll('#reportsTableBody .action-icon-btn')];
-                const up=btns.find(b=>/Upload transcript/.test(b.getAttribute('aria-label')||''));
+                const up=btns.find(b=>/Upload report/.test(b.getAttribute('aria-label')||''));
                 up.click();
             }""")
             page.wait_for_timeout(400)
@@ -265,7 +265,7 @@ def run():
         # open panel via upload icon
         mpage.evaluate("""() => {
             const btns=[...document.querySelectorAll('#reportsTableBody .action-icon-btn')];
-            const up=btns.find(b=>/Upload transcript/.test(b.getAttribute('aria-label')||''));
+            const up=btns.find(b=>/Upload report/.test(b.getAttribute('aria-label')||''));
             if (up) up.click(); else window.selectReportStudent(document.querySelector('#reportsTableBody tr[data-student-id]').dataset.studentId);
         }""")
         mpage.wait_for_timeout(400)

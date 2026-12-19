@@ -346,7 +346,6 @@
         '<div class="ngis-oc-collapse" id="' + esc(panelId) + '" aria-hidden="' + (isOpen ? 'false' : 'true') + '"' + (isOpen ? '' : ' inert') + '>' +
           '<div class="ngis-oc-collapse-inner">' +
             '<form>' +
-              '<p class="ngis-mce-hint">All fields are required unless marked optional.</p>' +
               (!assignments.length
                 ? '<p class="ngis-mce-empty">No active class enrollments for the current academic year. Add an enrollment before assigning a Main Class.</p>'
                 : '') +
@@ -441,6 +440,9 @@
     if (isDesktop) {
       return desktopPref === 'popover' ? 'popover' : 'inline';
     }
+    if (mobilePref === 'popover') {
+      return 'popover';
+    }
     if (mobilePref === 'sheet' && w.NGIS_SHEET && typeof w.NGIS_SHEET.open === 'function') {
       return 'sheet';
     }
@@ -484,6 +486,9 @@
     if (w.NGIS_MENU && typeof w.NGIS_MENU.close === 'function') {
       w.NGIS_MENU.close(false);
     }
+    if (w.NGISSelect && typeof w.NGISSelect.close === 'function') {
+      w.NGISSelect.close(false);
+    }
 
     var others = readOthersFromWrap(wrap);
     if (!others.length) return false;
@@ -510,7 +515,8 @@
 
     function positionPopover() {
       if (!trigger.isConnected) { closePopover(false); return; }
-      if (w.innerWidth < DESKTOP_BP) { closePopover(false); return; }
+      var allowMobilePopover = wrap && wrap.getAttribute('data-oc-mobile') === 'popover';
+      if (w.innerWidth < DESKTOP_BP && !allowMobilePopover) { closePopover(false); return; }
 
       var rect = trigger.getBoundingClientRect();
       var vw = w.innerWidth;
@@ -752,7 +758,13 @@
 
     var next = content(
       student,
-      { variant: variant, editable: node.hasAttribute('data-main-edit'), showMainLabel: showMainLabel },
+      {
+        variant: variant,
+        editable: node.hasAttribute('data-main-edit'),
+        showMainLabel: showMainLabel,
+        ocMode: (node.dataset && node.dataset.mainOcMode) || '',
+        mobileMode: (node.dataset && node.dataset.mainMobileMode) || ''
+      },
       { otherExpanded: otherExpanded, editorExpanded: false }
     );
     if (node.innerHTML !== next) {
@@ -930,14 +942,14 @@
 
   var scriptSrc = d.currentScript && d.currentScript.src;
   function boot() {
-    var cssHref = new URL('../css/student-classes.css?v=3.0', scriptSrc || new URL('/assets/js/student-classes.js', w.location.href)).href;
+    var cssHref = new URL('../css/student-classes.css?v=3.1', scriptSrc || new URL('/assets/js/student-classes.js', w.location.href)).href;
     var existingCss = d.querySelector('link[href*="student-classes.css"]');
     if (!existingCss) {
       var css = d.createElement('link');
       css.rel = 'stylesheet';
       css.href = cssHref;
       d.head.appendChild(css);
-    } else if (existingCss.href.indexOf('v=3.0') === -1) {
+    } else if (existingCss.href.indexOf('v=3.1') === -1) {
       existingCss.href = cssHref;
     }
     if (d.body) {

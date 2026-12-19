@@ -36,26 +36,27 @@ body.student-workspace-page {
   width: 100%;
   max-width: 1360px;
   margin: 0 auto;
-  padding: 0 24px 48px;
+  padding: 0 32px 64px;
   box-sizing: border-box;
+  container-type: inline-size;
+  container-name: ws-shell;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   .workspace-shell {
-    padding: 0 16px 16px;
+    padding: 0 24px 96px;
+  }
+}
+
+@media (max-width: 767px) {
+  .workspace-shell {
+    padding: 0 16px 96px;
   }
 }
 
 /* ══════════════════════════════════════════════════════════════
    HEADER & HERO AREA
    ══════════════════════════════════════════════════════════════ */
-.workspace-hero {
-  position: relative;
-  background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
-  border-bottom: 1px solid var(--ngis-border-subtle);
-  margin-bottom: 24px;
-  overflow: hidden;
-}
 
 /* Topbar Navigation */
 .workspace-topbar {
@@ -249,139 +250,240 @@ body.student-workspace-page {
   }
 }
 
-/* Hero Greeting Section */
+/* Hero Greeting Section — Seamless Flat Layout (NO card container per Rule 5) */
+.workspace-hero {
+  position: relative;
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto 14px;
+  padding: 0 32px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  box-sizing: border-box;
+  overflow: visible;
+}
+
 .workspace-hero-body {
   position: relative;
-  padding: 36px 24px 30px;
+  width: 100%;
+  margin: 0;
+  padding: 22px 0 14px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-}
-
-@media (max-width: 768px) {
-  .workspace-hero-body {
-    padding: 20px 16px 20px;
-    flex-direction: column;
-    align-items: flex-start;
-  }
+  gap: 20px;
+  box-sizing: border-box;
+  min-height: 124px;
+  overflow: hidden;
 }
 
 .workspace-hero-text {
-  flex: 1;
+  position: relative;
+  flex: 1 1 auto;
   min-width: 0;
+  width: 100%;
   z-index: 2;
-  padding-left: 24px;
-}
-
-@media (max-width: 1024px) {
-  .workspace-hero-text {
-    padding-left: 22px;
-  }
-}
-
-@media (max-width: 768px) {
-  .workspace-hero-text {
-    padding-left: 20px;
-  }
-}
-
-@media (max-width: 480px) {
-  .workspace-hero-text {
-    padding-left: 16px;
-  }
+  padding-left: 0;
+  padding-right: clamp(220px, 32%, 340px);
 }
 
 .workspace-hero-date {
   font-size: 13px;
-  color: var(--ngis-text-muted);
+  color: #64746A;
   font-weight: 400;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
+  line-height: 1.35;
 }
 
 .workspace-hero-title {
-  font-size: 30px;
-  font-weight: 500;
-  color: var(--ngis-brand-forest-dark);
+  font-size: 27px;
+  font-weight: 500 !important;
+  color: #1E2923;
   letter-spacing: -0.02em;
   line-height: 1.2;
-  margin: 0 0 6px 0;
-}
-
-@media (max-width: 768px) {
-  .workspace-hero-title {
-    font-size: 24px;
-  }
+  margin: 0 0 12px 0;
+  overflow-wrap: break-word;
 }
 
 .workspace-hero-sub {
   font-size: 14px;
-  color: var(--ngis-text-muted);
+  color: #64746A;
   font-weight: 400;
   margin: 0;
 }
 
-/* NGIS Campus Illustration (Right side of Hero) */
+/* NGIS Campus Illustration (Blends seamlessly into page background with zero box edges) */
 .workspace-hero-art {
   position: absolute;
-  right: 20px;
+  right: 0;
   bottom: 0;
-  height: 120px;
-  max-width: 380px;
+  height: 100%;
+  max-height: 136px;
+  width: auto;
+  max-width: 44%;
   object-fit: contain;
+  object-position: right bottom;
   pointer-events: none;
-  opacity: 0.95;
+  user-select: none;
+  opacity: 0.9;
+  mix-blend-mode: multiply;
   z-index: 1;
+  display: block;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.5) 26%, rgba(0, 0, 0, 0.92) 58%, #000000 100%);
+  mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.5) 26%, rgba(0, 0, 0, 0.92) 58%, #000000 100%);
 }
 
-@media (max-width: 820px) {
+/* Tablet (640px – 1023px): Seamless layout + scaled-down illustration without text overlap */
+@media (max-width: 1023px) {
+  .workspace-hero {
+    margin: 0 auto 12px;
+    padding: 0 24px;
+  }
+  .workspace-hero-body {
+    padding: 18px 0 12px;
+    min-height: 112px;
+  }
+  .workspace-hero-text {
+    padding-right: clamp(160px, 32%, 230px);
+  }
+  .workspace-hero-title {
+    font-size: 24px;
+    margin-bottom: 10px;
+  }
+  .workspace-hero-art {
+    max-width: 38%;
+    max-height: 120px;
+    opacity: 0.72;
+  }
+}
+
+/* Mobile (< 640px): Seamless single-column layout, illustration hidden for legibility */
+@media (max-width: 639px) {
+  .workspace-hero {
+    margin: 0 auto 10px;
+    padding: 0 16px;
+  }
+  .workspace-hero-body {
+    padding: 16px 0 10px;
+    border-radius: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 0;
+  }
+  .workspace-hero-text {
+    padding-right: 0;
+  }
+  .workspace-hero-title {
+    font-size: 22px;
+    margin-bottom: 10px;
+  }
   .workspace-hero-art {
     display: none;
   }
 }
 
+[data-theme="dark"] .workspace-hero-body {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+[data-theme="dark"] .workspace-hero-art {
+  mix-blend-mode: normal;
+  opacity: 0.35;
+}
+
+[data-theme="dark"] .workspace-hero-title {
+  color: #ECF3EE;
+}
+
+[data-theme="dark"] .workspace-hero-date {
+  color: #9FB0A6;
+}
+
 /* ══════════════════════════════════════════════════════════════
-   QUICK NAVIGATION STRIP (5 Pill Cards)
+   QUICK NAVIGATION STRIP (Container-Aware 5 / 3 / 2 Grid — Zero Clipping)
    ══════════════════════════════════════════════════════════════ */
 .workspace-quick-nav {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
-@media (max-width: 1024px) {
+@container ws-shell (min-width: 540px) {
   .workspace-quick-nav {
-    display: flex;
-    overflow-x: auto;
-    padding-bottom: 6px;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@container ws-shell (min-width: 820px) {
+  .workspace-quick-nav {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 22px;
   }
 }
 
 .workspace-nav-card {
-  background: var(--ngis-surface-white);
-  border: 1px solid var(--ngis-border-subtle);
+  background: #FFFFFF;
+  border: 1px solid #E1E9E3;
   border-radius: 12px;
-  padding: 12px 18px;
+  padding: 12px 14px;
+  min-height: 50px;
   display: flex;
   align-items: center;
   gap: 10px;
   text-decoration: none;
-  color: var(--ngis-text-body);
+  color: #1E2923;
   font-size: 13.5px;
   font-weight: 500;
-  transition: all 0.15s ease;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
-  white-space: nowrap;
-  flex-shrink: 0;
+  line-height: 1.25;
+  min-width: 0;
+  box-sizing: border-box;
+  transition: border-color 150ms ease, transform 110ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease;
+  box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-@media (max-width: 1024px) {
+.workspace-nav-card:hover {
+  border-color: #C5D2CA;
+  background: #FAFCFB;
+}
+
+.workspace-nav-card:active {
+  transform: scale(0.98);
+}
+
+.workspace-nav-card:focus-visible {
+  outline: 2px solid #176B45;
+  outline-offset: 2px;
+}
+
+.workspace-nav-card span {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 420px) {
   .workspace-nav-card {
-    scroll-snap-align: start;
-    min-width: 140px;
+    padding: 10px 11px;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .workspace-nav-card .ngis-3d-icon {
+    width: 24px;
+    height: 24px;
   }
 }
 
@@ -582,7 +684,7 @@ html body .workspace-today-class-row:focus-visible {
 
 .workspace-class-subject-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
   min-width: 0;
@@ -593,9 +695,8 @@ html body .workspace-today-class-row:focus-visible {
   font-size: 13.5px;
   font-weight: 500;
   color: var(--ngis-text-main, #29352E);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: break-word;
   min-width: 0;
   line-height: 1.35;
   transition: color 0.12s ease;
@@ -603,13 +704,26 @@ html body .workspace-today-class-row:focus-visible {
 
 .workspace-class-room,
 .workspace-row-sub {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ngis-text-muted, #64746A);
   font-weight: 400;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: break-word;
   line-height: 1.35;
+}
+
+@media (max-width: 420px) {
+  #todayClassesList .workspace-today-class-row {
+    gap: 10px;
+    padding: 10px 6px;
+  }
+  .workspace-class-time,
+  .workspace-row-time {
+    width: 78px;
+    min-width: 78px;
+    max-width: 78px;
+    font-size: 11.5px;
+  }
 }
 
 /* "Now" status text - clean text label, no badge, no colored background */
@@ -790,19 +904,68 @@ html body .workspace-today-class-row:focus-visible {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   3-COLUMN ACADEMIC OVERVIEW DECK
+   CONTAINER-AWARE ACADEMIC OVERVIEW DECK (3 / 2 / 1 Columns)
+   Adapts to actual content width — automatically drops to 2 cols when
+   sidebar narrows viewport, 1 col on mobile.
    ══════════════════════════════════════════════════════════════ */
 .workspace-deck-3col {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-  margin-bottom: 24px;
+  margin-bottom: 22px;
+  align-items: start;
 }
 
-@media (max-width: 1024px) {
+.workspace-deck-3col > * {
+  min-width: 0;
+}
+
+@container ws-shell (min-width: 680px) {
   .workspace-deck-3col {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
+  }
+  .workspace-deck-3col > .workspace-card:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}
+
+@container ws-shell (min-width: 1020px) {
+  .workspace-deck-3col {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .workspace-deck-3col > .workspace-card:nth-child(3) {
+    grid-column: auto;
+  }
+}
+
+/* Lock photo-first Announcement thumbnail dimensions so long titles never squash images */
+.workspace-news-thumb-wrap {
+  flex: 0 0 76px;
+  width: 76px;
+  height: 56px;
+  aspect-ratio: 4 / 3;
+}
+
+/* Smooth fade-out -> swap -> fade-in for Tasks & Deadlines tab content */
+.workspace-tasks-container {
+  transition: opacity 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 170ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.workspace-tasks-container.is-fading-out {
+  opacity: 0;
+  transform: translateY(4px);
+}
+@media (max-width: 767px) {
+  .workspace-tasks-container {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-tasks-container,
+  .workspace-nav-card {
+    transition: none !important;
   }
 }
 

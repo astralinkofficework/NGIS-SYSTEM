@@ -1,7 +1,9 @@
 /**
- * NGIS Student Notebook — Unified File Preview Engine
- * Supports private authenticated streaming for PDF (pdf.js), Images (zoom & pan),
- * Plain Text (UTF-8), and safe local metadata + download cards for Office formats.
+ * NGIS Student Notebook — Responsive File Preview Engine (v2.0)
+ * Frontend-only local preview powered by NGISNotebookStore (IndexedDB / local blobs).
+ * Supports PDF (pdf.js), Images (zoom & pan), Plain Text (UTF-8), and clean local
+ * metadata + download cards for Office formats.
+ * Desktop: centered modal; Mobile: full-screen viewer with scroll lock & safe areas.
  */
 (function (window, document) {
   "use strict";
@@ -14,6 +16,7 @@
   var imgZoom = 1;
   var imgPan = { x: 0, y: 0, dragging: false, startX: 0, startY: 0 };
   var pdfScriptPromise = null;
+  var openerEl = null;
 
   function ensurePdfJs() {
     if (window.pdfjsLib) {
@@ -29,37 +32,26 @@
           window.pdfjsLib.GlobalWorkerOptions.workerSrc = "../../assets/vendor/pdfjs/pdf.worker.min.js";
           resolve(window.pdfjsLib);
         } else {
-          reject(new Error("PDF viewer engine failed to load."));
+          reject(new Error("PDF viewer engine unavailable."));
         }
       };
-      s.onerror = function () { reject(new Error("Could not load local PDF.js engine.")); };
+      s.onerror = function () { reject(new Error("Could not load local PDF viewer.")); };
       document.head.appendChild(s);
     });
     return pdfScriptPromise;
   }
 
-  function authHeaders() {
-    var h = {};
-    if (window.NGISAuth && typeof window.NGISAuth.getToken === "function") {
-      var tok = window.NGISAuth.getToken();
-      if (tok) h["Authorization"] = "Bearer " + tok;
+  async function resolveLocalBlob(itemId) {
+    if (window.NGISNotebookStore && typeof window.NGISNotebookStore.getFileBlob === "function") {
+      var b = await window.NGISNotebookStore.getFileBlob(itemId);
+      if (b) return b;
     }
-    return h;
-  }
-
-  async function fetchBlobUrl(url) {
-    var res = await fetch(url, { headers: authHeaders() });
-    if (!res.ok) throw new Error("Unable to load private file (HTTP " + res.status + ").");
-    return await res.blob();
+    throw new Error("File content is not stored locally.");
   }
 
   async function triggerDownload(itemId, filename) {
     try {
-      var res = await fetch("/api/notebook/files/" + encodeURIComponent(itemId) + "/download", {
-        headers: authHeaders()
-      });
-      if (!res.ok) throw new Error("Download failed (" + res.status + ")");
-      var blob = await res.blob();
+      var blob = await resolveLocalBlob(itemId);
       var url = URL.createObjectURL(blob);
       var a = document.createElement("a");
       a.href = url;
@@ -69,15 +61,22 @@
       a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 2500);
     } catch (err) {
-      if (window.NGIS_UX && window.NGIS_UX.toast) {
-        window.NGIS_UX.toast(err.message || "Failed to download file.", "error");
-      } else {
-        alert(err.message || "Failed to download file.");
+      if (window.NGISNotebookDrive && window.NGISNotebookDrive.toast) {
+        window.NGISNotebookDrive.toast(err.message || "Download failed.", "error");
       }
     }
   }
 
+  function onKeyDown(e) {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closePreview();
+    }
+  }
+
   function closePreview() {
+    document.removeEventListener("keydown", onKeyDown);
+    document.body.classList.remove("nb-modal-open");
     if (activeBlobUrl) {
       URL.revokeObjectURL(activeBlobUrl);
       activeBlobUrl = null;
@@ -89,6 +88,10 @@
     if (modalEl) {
       modalEl.remove();
       modalEl = null;
+    }
+    if (openerEl && typeof openerEl.focus === "function") {
+      try { openerEl.focus({ preventScroll: true }); } catch (_) {}
+      openerEl = null;
     }
   }
 
@@ -126,15 +129,16 @@
   async function openPreview(item) {
     closePreview();
     if (!item || !item.id) return;
+    openerEl = document.activeElement;
 
     var ext = String(item.file_ext || "").toLowerCase();
     var isPdf = ext === "pdf";
-    var isImg = ["png", "jpg", "jpeg", "webp"].indexOf(ext) !== -1;
+    var isImg = ["png", "jpg", "jpeg", "webp", "gif"].indexOf(ext) !== -1;
     var isTxt = ext === "txt";
     var isOffice = ["docx", "pptx", "xlsx"].indexOf(ext) !== -1;
 
     modalEl = document.createElement("div");
-    modalEl.className = "ngis-dialog-backdrop is-visible nb-preview-backdrop";
+    modalEl.className = "nb-preview-backdrop nb-file-viewer-backdrop";
     modalEl.setAttribute("role", "dialog");
     modalEl.setAttribute("aria-modal", "true");
     modalEl.setAttribute("aria-label", "Preview " + (item.title || "File"));
@@ -145,12 +149,9 @@
         '<button type="button" class="nb-prev-btn" id="nbPrevPdfPrev" title="Previous page">Prev</button>' +
         '<span class="nb-prev-status" id="nbPrevPageStatus">Page 1</span>' +
         '<button type="button" class="nb-prev-btn" id="nbPrevPdfNext" title="Next page">Next</button>' +
-        '<span class="nb-prev-sep"></span>' +
         '<button type="button" class="nb-prev-btn" id="nbPrevZoomOut" title="Zoom out">−</button>' +
         '<span class="nb-prev-status" id="nbPrevZoomStatus">115%</span>' +
-        '<button type="button" class="nb-prev-btn" id="nbPrevZoomIn" title="Zoom in">+</button>' +
-        '<button type="button" class="nb-prev-btn" id="nbPrevFitW">Fit Width</button>' +
-        '<button type="button" class="nb-prev-btn" id="nbPrevFitP">Fit Page</button>';
+        '<button type="button" class="nb-prev-btn" id="nbPrevZoomIn" title="Zoom in">+</button>';
     } else if (isImg) {
       controlsHtml =
         '<button type="button" class="nb-prev-btn" id="nbPrevZoomOut" title="Zoom out">−</button>' +
@@ -163,53 +164,45 @@
       '<div class="nb-preview-shell">' +
         '<div class="nb-preview-topbar">' +
           '<div class="nb-preview-title-wrap">' +
-            '<span class="nb-preview-ext">' + ext.toUpperCase() + '</span>' +
+            '<span class="nb-preview-ext">' + (ext || "FILE").toUpperCase() + "</span>" +
             '<h3 class="nb-preview-title"></h3>' +
-          '</div>' +
+          "</div>" +
           '<div class="nb-preview-actions">' +
             controlsHtml +
-            '<button type="button" class="nb-prev-btn" id="nbPrevFull" title="Toggle Fullscreen">Fullscreen</button>' +
             '<button type="button" class="btn btn-primary btn-sm" id="nbPrevDownload">Download</button>' +
             '<button type="button" class="nb-prev-close" id="nbPrevClose" aria-label="Close preview">&times;</button>' +
-          '</div>' +
-        '</div>' +
-        '<div class="nb-preview-stage" id="nbPrevStage"><div class="nb-prev-loading">Loading private file preview…</div></div>' +
-      '</div>';
+          "</div>" +
+        "</div>" +
+        '<div class="nb-preview-stage" id="nbPrevStage"><div class="nb-prev-loading">Loading preview…</div></div>' +
+      "</div>";
 
     modalEl.querySelector(".nb-preview-title").textContent = item.title || "Untitled";
     document.body.appendChild(modalEl);
+    document.body.classList.add("nb-modal-open");
+    document.addEventListener("keydown", onKeyDown);
 
     modalEl.querySelector("#nbPrevClose").addEventListener("click", closePreview);
     modalEl.addEventListener("click", function (e) { if (e.target === modalEl) closePreview(); });
     modalEl.querySelector("#nbPrevDownload").addEventListener("click", function () { triggerDownload(item.id, item.title); });
-    modalEl.querySelector("#nbPrevFull").addEventListener("click", function () {
-      var sh = modalEl.querySelector(".nb-preview-shell");
-      if (!document.fullscreenElement && sh && sh.requestFullscreen) {
-        sh.requestFullscreen().catch(function () {});
-      } else if (document.exitFullscreen) {
-        document.exitFullscreen().catch(function () {});
-      }
-    });
 
     var stage = modalEl.querySelector("#nbPrevStage");
-    var contentUrl = "/api/notebook/files/" + encodeURIComponent(item.id) + "/content";
 
     try {
       if (isOffice) {
         stage.innerHTML =
           '<div class="nb-office-preview-card">' +
-            '<div class="nb-office-badge">' + ext.toUpperCase() + ' Document</div>' +
+            '<div class="nb-office-badge">' + ext.toUpperCase() + " Document</div>" +
             '<h4 class="nb-office-name"></h4>' +
-            '<p class="nb-office-meta">Size: ' + fmtSize(item.size_bytes) + ' &middot; Folder: ' + (item.folder_name || "My Drive") + '</p>' +
-            '<p class="nb-office-note">Direct browser editing for Office binaries (' + ext.toUpperCase() + ') is not enabled. Download this file securely to open it in your local application.</p>' +
-            '<button type="button" class="btn btn-primary" id="nbOfficeDlBtn">Download ' + ext.toUpperCase() + ' File</button>' +
-          '</div>';
+            '<p class="nb-office-meta">' + fmtSize(item.size_bytes) + " &middot; " + (item.folder_name || "My Drive") + "</p>" +
+            '<p class="nb-office-note">Inline preview is unavailable for Office files. Download the file to open it in your document app.</p>' +
+            '<button type="button" class="btn btn-primary" id="nbOfficeDlBtn">Download File</button>' +
+          "</div>";
         stage.querySelector(".nb-office-name").textContent = item.title || "Document";
         stage.querySelector("#nbOfficeDlBtn").addEventListener("click", function () { triggerDownload(item.id, item.title); });
         return;
       }
 
-      var blob = await fetchBlobUrl(contentUrl);
+      var blob = await resolveLocalBlob(item.id);
 
       if (isImg) {
         activeBlobUrl = URL.createObjectURL(blob);
@@ -222,7 +215,7 @@
 
         var applyImgTf = function () {
           img.style.transform = "translate(" + imgPan.x + "px, " + imgPan.y + "px) scale(" + imgZoom + ")";
-          var zEl = modalEl.querySelector("#nbPrevZoomStatus");
+          var zEl = modalEl && modalEl.querySelector("#nbPrevZoomStatus");
           if (zEl) zEl.textContent = Math.round(imgZoom * 100) + "%";
         };
         modalEl.querySelector("#nbPrevZoomIn").addEventListener("click", function () { imgZoom = Math.min(4, imgZoom + 0.25); applyImgTf(); });
@@ -232,7 +225,7 @@
           imgPan.dragging = true;
           imgPan.startX = e.clientX - imgPan.x;
           imgPan.startY = e.clientY - imgPan.y;
-          img.setPointerCapture && img.setPointerCapture(e.pointerId);
+          if (img.setPointerCapture) img.setPointerCapture(e.pointerId);
         });
         img.addEventListener("pointermove", function (e) {
           if (!imgPan.dragging) return;
@@ -253,44 +246,48 @@
         var ab = await blob.arrayBuffer();
         pdfDoc = await lib.getDocument({ data: new Uint8Array(ab) }).promise;
         pdfPageNum = 1;
-        pdfScale = 1.15;
+        var pg1 = await pdfDoc.getPage(1);
+        var baseVp = pg1.getViewport({ scale: 1 });
+        pdfScale = Math.max(0.55, Math.min(1.25, (stage.clientWidth - 32) / baseVp.width));
         stage.innerHTML = '<div class="nb-pdf-wrap"></div>';
         var wrap = stage.querySelector(".nb-pdf-wrap");
         await renderPdfPage(wrap);
 
         modalEl.querySelector("#nbPrevPdfPrev").addEventListener("click", function () {
-          if (pdfPageNum > 1) { pdfPageNum--; renderPdfPage(wrap); }
+          if (pdfPageNum > 1) { pdfPageNum -= 1; renderPdfPage(wrap); }
         });
         modalEl.querySelector("#nbPrevPdfNext").addEventListener("click", function () {
-          if (pdfDoc && pdfPageNum < pdfDoc.numPages) { pdfPageNum++; renderPdfPage(wrap); }
+          if (pdfDoc && pdfPageNum < pdfDoc.numPages) { pdfPageNum += 1; renderPdfPage(wrap); }
         });
         modalEl.querySelector("#nbPrevZoomIn").addEventListener("click", function () {
-          pdfScale = Math.min(2.8, pdfScale + 0.2); renderPdfPage(wrap);
+          pdfScale = Math.min(2.6, pdfScale + 0.2); renderPdfPage(wrap);
         });
         modalEl.querySelector("#nbPrevZoomOut").addEventListener("click", function () {
           pdfScale = Math.max(0.5, pdfScale - 0.2); renderPdfPage(wrap);
         });
-        modalEl.querySelector("#nbPrevFitW").addEventListener("click", async function () {
-          var pg = await pdfDoc.getPage(pdfPageNum);
-          var base = pg.getViewport({ scale: 1 });
-          pdfScale = Math.max(0.5, Math.min(2.5, (stage.clientWidth - 48) / base.width));
-          renderPdfPage(wrap);
-        });
-        modalEl.querySelector("#nbPrevFitP").addEventListener("click", async function () {
-          var pg = await pdfDoc.getPage(pdfPageNum);
-          var base = pg.getViewport({ scale: 1 });
-          var sw = (stage.clientWidth - 48) / base.width;
-          var sh = (stage.clientHeight - 36) / base.height;
-          pdfScale = Math.max(0.4, Math.min(2.5, Math.min(sw, sh)));
-          renderPdfPage(wrap);
-        });
+      } else {
+        stage.innerHTML =
+          '<div class="nb-office-preview-card">' +
+            '<div class="nb-office-badge">' + (ext || "FILE").toUpperCase() + "</div>" +
+            '<h4 class="nb-office-name"></h4>' +
+            '<p class="nb-office-note">Preview is not supported for this file type. Download it to inspect locally.</p>' +
+            '<button type="button" class="btn btn-primary" id="nbErrDl">Download File</button>' +
+          "</div>";
+        stage.querySelector(".nb-office-name").textContent = item.title || "File";
+        stage.querySelector("#nbErrDl").addEventListener("click", function () { triggerDownload(item.id, item.title); });
       }
     } catch (err) {
-      stage.innerHTML = '<div class="nb-office-preview-card"><p class="nb-office-note"></p><button type="button" class="btn btn-primary" id="nbErrDl">Download File Instead</button></div>';
+      stage.innerHTML =
+        '<div class="nb-office-preview-card">' +
+          '<p class="nb-office-note"></p>' +
+          '<button type="button" class="btn btn-primary" id="nbErrDl">Download File</button>' +
+        "</div>";
       stage.querySelector(".nb-office-note").textContent = err.message || "Preview unavailable.";
       stage.querySelector("#nbErrDl").addEventListener("click", function () { triggerDownload(item.id, item.title); });
     }
   }
+
+  document.addEventListener("ngis:page-destroy", closePreview);
 
   window.NGISNotebookPreview = {
     open: openPreview,

@@ -14,7 +14,7 @@ Measures, at runtime (not by reading HTML):
   overflow - no page-level horizontal scroll
 
 Usage: py -3.14 tests/probe_global_shell_audit.py [--pages glob] [--json out.json]
-Server must run on http://127.0.0.1:8933.
+Server must run on http://127.0.0.1:3000.
 """
 import json
 import sys
@@ -24,7 +24,7 @@ import urllib.request
 from playwright.sync_api import sync_playwright
 from browser_support import launch_browser
 
-BASE = "http://127.0.0.1:8933"
+BASE = "http://127.0.0.1:3000"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 SKIP = {"admin.html.bak", "PAGE_TEMPLATE.html"}

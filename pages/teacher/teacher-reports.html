@@ -658,9 +658,13 @@ try {
           </button>
         </div>
 
-        <!-- Existing Uploaded Document (shown when the student has a server record) -->
+        <!-- Existing Uploaded Document (shown only when a persisted attachment exists) -->
         <div id="panelExistingDoc" class="hidden mt-3.5 space-y-2.5">
           <div class="p-3 bg-[#F7F9F7] border border-[#E1E9E3] rounded-xl">
+            <p id="panelWorkflowNotice" class="hidden text-[11px] text-slate-600 mb-2 flex items-start gap-1.5" role="status">
+              <span data-ngis-icon="info" data-icon-size="14" aria-hidden="true" class="flex-shrink-0 mt-0.5"></span>
+              <span id="panelWorkflowNoticeText"></span>
+            </p>
             <div class="flex items-center gap-2.5 min-w-0">
               <div class="w-9 h-9 rounded-lg bg-white border border-[#E1E9E3] flex items-center justify-center text-[#176B45] flex-shrink-0">
                 <span data-ngis-icon="documents" data-icon-size="18" aria-hidden="true"></span>
@@ -675,8 +679,8 @@ try {
                 <span data-ngis-icon="download" data-icon-size="13" aria-hidden="true"></span>
                 <span>Download</span>
               </button>
-              <button type="button" onclick="window.stageReplacementFile()" class="px-2.5 py-1 text-[11px] font-medium rounded-lg bg-white border border-[#E1E9E3] text-[#29352E] transition active:scale-95 flex items-center gap-1">
-                <span data-ngis-icon="upload" data-icon-size="13" aria-hidden="true"></span>
+              <button type="button" id="panelReplaceBtn" onclick="window.stageReplacementFile()" class="px-2.5 py-1 text-[11px] font-medium rounded-lg bg-white border border-[#E1E9E3] text-[#29352E] transition active:scale-95 flex items-center gap-1">
+                <span data-ngis-icon="swapHorizontal" data-icon-size="13" aria-hidden="true"></span>
                 <span>Replace File</span>
               </button>
             </div>
@@ -965,6 +969,12 @@ window.HERO_CONFIG = {
 (function() {
   "use strict";
 
+  // Shared request lifecycle for JSON reads only. Binary downloads continue
+  // to use native fetch so blobs are never passed through the text cache.
+  const dataFetch = (window.NGIS_DATA && typeof window.NGIS_DATA.fetch === 'function')
+    ? window.NGIS_DATA.fetch
+    : window.fetch.bind(window);
+
   // ═══════════════════════════════════════════════════════════════════
   // Official Academic Reports — On-Demand Transcript Upload Workspace
   // Reuses: .ngis-segmented tabs, NGIS_STATUS, NGIS_PAGINATION, NGISUndo,
@@ -1119,7 +1129,17 @@ window.HERO_CONFIG = {
         '&id=' + encodeURIComponent(r.id) + '&gpa=' + (Number(r.gpa) || 0).toFixed(2);
     }
 
-    clearStagedFileState();
+    // Reset all temporary state before showing another student's report so
+    // nothing from the previously opened record can leak into this popup.
+    panelStagedFile = null;
+    panelBusy = false;
+    const fileInput = document.getElementById('panelFileInput');
+    if (fileInput) fileInput.value = '';
+    if (window.__stagedPreviewUrl) { URL.revokeObjectURL(window.__stagedPreviewUrl); window.__stagedPreviewUrl = null; }
+    const stagedCard = document.getElementById('panelStagedFile');
+    if (stagedCard) stagedCard.classList.add('hidden');
+    const progress = document.getElementById('panelUploadProgress');
+    if (progress) progress.classList.add('hidden');
     hidePanelError();
     renderPanelDocument();
   }
@@ -1161,10 +1181,27 @@ window.HERO_CONFIG = {
     }, 260);
   }
 
+  // Workflow status and attachment availability are independent: a record may
+  // be "published"/"pending" without a persisted file, and a file may exist
+  // for a draft. Only a real persisted attachment may show Replace File.
+  function getPanelAttachment() {
+    if (!selectedReportStudentId) return null;
+    const matches = serverTranscripts.filter(t => t.studentId === selectedReportStudentId);
+    if (!matches.length) return null;
+    return matches.sort(function (a, b) {
+      return String(b.uploadedAt || b.publishedAt || '').localeCompare(String(a.uploadedAt || a.publishedAt || ''));
+    })[0];
+  }
+  function isReadOnlyWorkflow(wf) {
+    return wf === 'published' || wf === 'approved' || wf === 'results_published' || wf === 'locked';
+  }
+
   function renderPanelDocument() {
     const existingWrap = document.getElementById('panelExistingDoc');
     const stagedCard = document.getElementById('panelStagedFile');
-    const tr = serverTranscripts.find(t => t.studentId === selectedReportStudentId);
+    const tr = getPanelAttachment();
+    const wf = tr ? String(tr.workflow || '').toLowerCase() : '';
+    const readOnly = isReadOnlyWorkflow(wf);
 
     if (tr && existingWrap) {
       existingWrap.classList.remove('hidden');
@@ -1174,15 +1211,39 @@ window.HERO_CONFIG = {
       const metaEl = document.getElementById('panelDocMeta');
       if (nameEl) nameEl.textContent = tr.fileName || 'transcript.pdf';
       if (metaEl) {
-        metaEl.textContent = (tr.fileSize || '') +
-          (tr.uploadedAt ? ' · Uploaded ' + new Date(tr.uploadedAt).toLocaleDateString() : '') +
-          (tr.uploadedBy ? ' by ' + tr.uploadedBy : '');
+        metaEl.textContent = (tr.fileType || '').toUpperCase().replace('/PDF', ' PDF') +
+          (tr.fileSize ? ' · ' + tr.fileSize : '') +
+          (tr.uploadedAt ? ' · Uploaded ' + new Date(tr.uploadedAt).toLocaleDateString() : '');
+      }
+      const replaceBtn = document.getElementById('panelReplaceBtn');
+      if (replaceBtn) replaceBtn.hidden = readOnly;
+      const notice = document.getElementById('panelWorkflowNotice');
+      const noticeText = document.getElementById('panelWorkflowNoticeText');
+      if (notice && noticeText) {
+        const correction = (tr.decisionNote || tr.correctionNote || '').trim();
+        notice.hidden = !(readOnly || correction);
+        noticeText.textContent = readOnly
+          ? 'This report is published or locked and shown as read-only. Ask an administrator to open a correction workflow.'
+          : (correction ? 'Correction requested: ' + correction : '');
       }
     } else if (existingWrap) {
       existingWrap.classList.add('hidden');
       window.__panelDocId = null;
       window.__panelDocName = null;
+      // Never retain a previous student's filename / metadata in hidden DOM.
+      const nameEl = document.getElementById('panelDocFileName');
+      const metaEl = document.getElementById('panelDocMeta');
+      if (nameEl) nameEl.textContent = '—';
+      if (metaEl) metaEl.textContent = '—';
+      const replaceBtn = document.getElementById('panelReplaceBtn');
+      if (replaceBtn) replaceBtn.hidden = true; // no persisted file → no replacement action
+      const notice = document.getElementById('panelWorkflowNotice');
+      if (notice) notice.hidden = true;
     }
+
+    // Published / locked reports cannot be replaced: hide the dropzone too.
+    const dropzone = document.getElementById('panelDropzone');
+    if (dropzone) dropzone.hidden = readOnly;
 
     if (panelStagedFile && stagedCard) {
       // State B — file card only; the dropzone collapses away entirely.
@@ -1211,11 +1272,12 @@ window.HERO_CONFIG = {
   function updatePanelActions() {
     const submitBtn = document.getElementById('panelSubmitBtn');
     const draftBtn = document.getElementById('panelDraftBtn');
-    const tr = serverTranscripts.find(t => t.studentId === selectedReportStudentId);
-    const wf = tr ? (tr.workflow || '').toLowerCase() : '';
-    const promotable = !panelStagedFile && tr && ['draft', 'needs_revision', 'rejected'].includes(wf);
-    if (submitBtn) submitBtn.disabled = panelBusy || (!panelStagedFile && !promotable);
-    if (draftBtn) draftBtn.disabled = panelBusy || !panelStagedFile;
+    const tr = getPanelAttachment();
+    const wf = tr ? String(tr.workflow || '').toLowerCase() : '';
+    const readOnly = isReadOnlyWorkflow(wf);
+    const promotable = !panelStagedFile && tr && !readOnly && ['draft', 'needs_revision', 'rejected'].includes(wf);
+    if (submitBtn) submitBtn.disabled = panelBusy || readOnly || (!panelStagedFile && !promotable);
+    if (draftBtn) draftBtn.disabled = panelBusy || readOnly || !panelStagedFile;
   }
 
   // ── Staged file selection + drag & drop ──
@@ -1574,7 +1636,7 @@ window.HERO_CONFIG = {
   // ═══════════════════════════════════════════════════════════════════
   async function loadServerTranscripts() {
     try {
-      const res = await fetch('/api/academic/transcripts', {
+      const res = await dataFetch('/api/academic/transcripts', {
         headers: { 'Authorization': 'Bearer ' + authToken() }
       });
       const json = await res.json();
@@ -1879,6 +1941,48 @@ window.HERO_CONFIG = {
   window.addEventListener('ngis:transcripts-changed', () => {
     loadServerTranscripts();
   });
+
+  // Silent background workflow reconciliation: keeps the active tab, selected
+  // student, pagination and upload panel untouched.
+  var bindLifecycle = function () {
+    if (!window.NGIS_DATA || typeof window.NGIS_DATA.registerLoader !== 'function') return false;
+    window.NGIS_DATA.registerLoader({
+      scope: 'teacher-reports',
+      load: function () {
+        return dataFetch('/api/academic/transcripts', {
+          headers: { 'Authorization': 'Bearer ' + authToken() },
+          force: true
+        }).then(function (res) {
+          if (!res.ok) throw new Error('transcript refresh failed');
+          return res.json();
+        }).then(function (json) {
+          if (!json || json.success === false || !Array.isArray(json.data)) return { skipped: true };
+          serverTranscripts = json.data;
+          serverTranscripts.forEach(function (tr) {
+            var s = reportsData.find(function (item) { return item.id === tr.studentId; });
+            if (!s) return;
+            var wf = (tr.workflow || '').toLowerCase();
+            if (wf === 'published' || tr.verified) s.status = 'Published';
+            else if (wf === 'rejected') s.status = 'Rejected';
+            else if (wf === 'needs_revision') s.status = 'Needs Revision';
+            else if (wf === 'draft') s.status = 'Draft';
+            else s.status = 'Pending Approval';
+          });
+          renderTable();
+          if (selectedReportStudentId) renderPanelDocument();
+          return { updated: serverTranscripts.length };
+        });
+      },
+      onError: function () {
+        if (window.toast) window.toast('Reports refresh failed. Showing the last loaded data.', 'info');
+      }
+    });
+    return true;
+  };
+  if (!bindLifecycle()) {
+    document.addEventListener('ngis:data-ready', bindLifecycle, { once: true });
+    window.addEventListener('load', bindLifecycle, { once: true });
+  }
 
 })();</script>
 </body>

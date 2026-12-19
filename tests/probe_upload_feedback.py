@@ -16,7 +16,7 @@ def main():
         try:
             for width in [320,375,390,430,768,1024,1280,1440,1920]:
                 page=browser.new_page(viewport={'width':width,'height':844})
-                page.goto('http://127.0.0.1:8933/docs/ui-previews/upload-feedback.html',wait_until='domcontentloaded')
+                page.goto('http://127.0.0.1:3000/docs/ui-previews/upload-feedback.html',wait_until='domcontentloaded')
                 page.wait_for_function('!!window.NGIS_UPLOAD_DESIGN')
                 page.locator('[data-demo=unknown]').click()
                 popup=page.locator('.uf-design-overlay')

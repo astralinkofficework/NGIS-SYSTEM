@@ -20,13 +20,13 @@
     initials: 'SO'
   };
 
-  /* ── 2. Today's Classes Data (9 Periods) ── */
+  /* ── 2. Today's Classes Data (Aligned to Student Demo Enrollment: Grade 10A) ── */
   var TODAY_CLASSES = [
     {
       id: 'cls-today-1',
       time: '07:00 – 07:50',
       subject: 'Khmer Literature',
-      gradeRoom: '12A · Room A302',
+      gradeRoom: 'Grade 10A · Room A302',
       teacher: 'Mr. Chhem Sokha',
       dept: 'Khmer Studies Department',
       active: true,
@@ -35,9 +35,9 @@
     {
       id: 'cls-today-2',
       time: '07:50 – 08:40',
-      subject: 'English',
-      gradeRoom: '12A · Room A302',
-      teacher: 'Mr. James Miller',
+      subject: 'English Literature',
+      gradeRoom: 'Grade 10A · Room A302',
+      teacher: 'Dr. Vance Miller',
       dept: 'English Department',
       active: false,
       room: 'Room A302'
@@ -45,10 +45,10 @@
     {
       id: 'cls-today-3',
       time: '08:40 – 09:30',
-      subject: 'Mathematics',
-      gradeRoom: '12A · Room A203',
-      teacher: 'Mr. David Wilson',
-      dept: 'Mathematics Department',
+      subject: 'Advanced Mathematics',
+      gradeRoom: 'Grade 10A · Room A203',
+      teacher: 'Dr. Sarah Jenkins',
+      dept: 'Khmer Studies Department',
       active: false,
       room: 'Room A203'
     },
@@ -56,61 +56,41 @@
       id: 'cls-today-4',
       time: '09:50 – 10:40',
       subject: 'Physics',
-      gradeRoom: '12A · Science Lab 1',
-      teacher: 'Dr. Elizabeth Chen',
-      dept: 'Science & STEM Department',
+      gradeRoom: 'Grade 10A · Science Lab 1',
+      teacher: 'Ms. Rathana Chea',
+      dept: 'Khmer Studies Department',
       active: false,
       room: 'Science Lab 1'
     },
     {
       id: 'cls-today-5',
       time: '10:40 – 11:30',
-      subject: 'Chemistry',
-      gradeRoom: '12A · Science Lab 2',
-      teacher: 'Mr. Robert Taylor',
-      dept: 'Science & STEM Department',
+      subject: 'Biology',
+      gradeRoom: 'Grade 10A · Science Lab 2',
+      teacher: 'Ms. Bopha Vann',
+      dept: 'Khmer Studies Department',
       active: false,
       room: 'Science Lab 2'
     },
     {
       id: 'cls-today-6',
       time: '13:00 – 13:50',
-      subject: 'History & Civics',
-      gradeRoom: '12A · Room B104',
-      teacher: 'Mrs. Emily Watson',
-      dept: 'Social Studies Department',
+      subject: 'World History',
+      gradeRoom: 'Grade 10A · Room B104',
+      teacher: 'Mr. Sokha Chann',
+      dept: 'Khmer Studies Department',
       active: false,
       room: 'Room B104'
     },
     {
       id: 'cls-today-7',
       time: '13:50 – 14:40',
-      subject: 'Computer Science & ICT',
-      gradeRoom: '12A · ICT Lab 2',
-      teacher: 'Mr. Alex Turner',
-      dept: 'Computer Science Department',
-      active: false,
-      room: 'ICT Lab 2'
-    },
-    {
-      id: 'cls-today-8',
-      time: '15:00 – 15:50',
-      subject: 'Mandarin Chinese',
-      gradeRoom: '12A · Room C105',
-      teacher: 'Ms. Li Wei',
+      subject: 'Chinese Language',
+      gradeRoom: 'Grade 10A · Room C105',
+      teacher: 'Ms. Mei Lin Zhou',
       dept: 'Chinese Language Department',
       active: false,
       room: 'Room C105'
-    },
-    {
-      id: 'cls-today-9',
-      time: '15:50 – 16:40',
-      subject: 'Law & Governance',
-      gradeRoom: '12A · Room B101',
-      teacher: 'Dr. Pichdara Pen',
-      dept: 'Social Sciences & Jurisprudence',
-      active: false,
-      room: 'Room B101'
     }
   ];
 
@@ -674,94 +654,134 @@
   window.TODAY_CLASSES = TODAY_CLASSES;
   window.renderTodayClasses = renderTodayClasses;
 
-  /* ── 8. Render Tasks & Deadlines (ManageBac-inspired) ── */
-  function renderUpcomingAssignments() {
+  /* ── 8. Render Tasks & Deadlines (Centralized NGIS_STUDENT_ASSIGNMENTS Store) ── */
+  var taskTabSeq = 0;
+
+  function getCentralTasksByTab() {
+    var Store = window.NGIS_STUDENT_ASSIGNMENTS;
+    if (Store && typeof Store.getAll === 'function' && typeof Store.resolveStatus === 'function') {
+      var all = Store.getAll();
+      var upcoming = [];
+      var past = [];
+      var overdue = [];
+      all.forEach(function (it) {
+        var st = Store.resolveStatus(it);
+        if (st.key === 'overdue') overdue.push({ item: it, st: st });
+        else if (st.key === 'todo') upcoming.push({ item: it, st: st });
+        else past.push({ item: it, st: st });
+      });
+      return { upcoming: upcoming, past: past, overdue: overdue, fromStore: true };
+    }
+    return {
+      upcoming: UPCOMING_TASKS.map(function (t) { return { item: t, st: { key: 'todo', label: 'To Do' } }; }),
+      past: PAST_TASKS.map(function (t) { return { item: t, st: { key: 'graded', label: 'Graded' } }; }),
+      overdue: OVERDUE_TASKS.map(function (t) { return { item: t, st: { key: 'overdue', label: 'Overdue' } }; }),
+      fromStore: false
+    };
+  }
+
+  function renderUpcomingAssignments(animate) {
     var container = document.getElementById('upcomingAssignmentsList');
     if (!container) return;
 
+    var buckets = getCentralTasksByTab();
+    updateOverdueTabCount(buckets);
+
     var currentList = currentTaskTab === 'past'
-      ? PAST_TASKS
+      ? buckets.past
       : currentTaskTab === 'overdue'
-        ? OVERDUE_TASKS
-        : UPCOMING_TASKS;
+        ? buckets.overdue
+        : buckets.upcoming;
 
-    if (!currentList.length) {
-      container.innerHTML =
-        '<div class="workspace-empty-state" style="padding: 36px 16px; text-align: center;">' +
-          '<img src="../../assets/images/icons-3d/ok.png" width="48" height="48" class="ngis-3d-icon" alt="No Tasks" style="margin-bottom:8px;">' +
-          '<div style="font-size: 14px; font-weight: 500; color: #29352E;">No Tasks</div>' +
-          '<p style="font-size: 12px; color: #64746A; margin: 4px 0 0;">There are no ' + currentTaskTab + ' tasks at this time.</p>' +
-        '</div>';
-      return;
-    }
+    var seq = ++taskTabSeq;
+    var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    container.innerHTML = currentList.map(function (task) {
-      // Deduplicate tags defensively (Phase 5 rule)
-      var uniqueTags = [];
-      (task.tags || []).forEach(function (t) {
-        if (uniqueTags.indexOf(t) === -1) uniqueTags.push(t);
-      });
+    function paintList() {
+      if (seq !== taskTabSeq) return;
 
-      var tagsHtml = uniqueTags.map(function (tg) {
-        var cls = tg === 'Formative' ? 'workspace-task-tag-formative' : 'workspace-task-tag-summative';
-        return '<span class="workspace-task-tag ' + cls + '">' + tg + '</span>';
-      }).join(' ');
+      if (!currentList.length) {
+        container.innerHTML =
+          '<div class="workspace-empty-state" style="padding: 32px 16px; text-align: center;">' +
+            '<img src="../../assets/images/icons-3d/ok.png" width="44" height="44" class="ngis-3d-icon" alt="No Tasks" style="margin-bottom:6px;">' +
+            '<div style="font-size: 14px; font-weight: 500; color: #29352E;">No Tasks</div>' +
+            '<p style="font-size: 12px; color: #64746A; margin: 4px 0 0;">There are no ' + currentTaskTab + ' tasks right now.</p>' +
+          '</div>';
+        container.classList.remove('is-fading-out');
+        return;
+      }
 
-      var statusCls = task.status === 'Graded'
-        ? 'workspace-task-status-graded'
-        : task.status === 'Overdue'
-          ? 'workspace-task-status-overdue'
-          : 'workspace-task-status-pending';
+      container.innerHTML = currentList.map(function (entry) {
+        var task = entry.item;
+        var st = entry.st;
+        var isGraded = st.key === 'graded';
+        var isSubmitted = st.key === 'submitted';
+        var isOverdue = st.key === 'overdue';
 
-      var statusText = task.status === 'Graded'
-        ? (task.points || 'Graded')
-        : task.status === 'Overdue'
-          ? 'Overdue'
-          : 'Pending';
+        var iconSrc = '../../assets/images/icons-3d/' + (task.icon3d || 'notepad.png');
+        var subLine = (task.subject || task.course || '') + (task.weight ? ' · Weight: ' + task.weight : '');
+        var dueText = isGraded || isSubmitted
+          ? (task.submission && task.submission.submittedLabel ? ('Submitted ' + task.submission.submittedLabel) : (task.due || task.dueLabel || ''))
+          : ('Due ' + (task.dueLabel || task.due || ''));
+        var statusCls = isGraded || isSubmitted
+          ? 'workspace-task-status-graded'
+          : isOverdue
+            ? 'workspace-task-status-overdue'
+            : 'workspace-task-status-pending';
+        var statusText = isGraded && task.grade && task.grade.score != null
+          ? (task.grade.score + '/' + (task.grade.maxScore || 100) + ' · Graded')
+          : st.label;
 
-      var btnClass = task.status === 'Overdue'
-        ? 'workspace-task-submit-btn btn-overdue'
-        : task.status === 'Graded'
+        var btnClass = (isGraded || isSubmitted)
           ? 'workspace-task-submit-btn btn-graded'
           : 'workspace-task-submit-btn';
+        var btnLabel = isGraded
+          ? 'View Feedback'
+          : isSubmitted
+            ? 'View Submission'
+            : (isOverdue ? 'Submit Late Work' : 'Submit Assignment');
+        var btnAction = (isGraded || isSubmitted) ? 'detail' : 'submit';
 
-      var btnLabel = task.status === 'Graded' ? 'View Evaluation' : 'Submit Coursework';
-      var btnIcon = task.status === 'Graded' ? 'view' : 'upload';
-      var courseName = task.course || task.subject || '';
+        return (
+          '<article class="workspace-task-card-row" tabindex="0" role="button" data-task-id="' + task.id + '" onclick="window.NGISWorkspace.openTaskDetail(\'' + task.id + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();window.NGISWorkspace.openTaskDetail(\'' + task.id + '\');}">' +
+            '<div class="workspace-task-header">' +
+              '<div class="workspace-task-icon-wrap">' +
+                '<img src="' + iconSrc + '" width="22" height="22" class="ngis-3d-icon" alt="" style="background:transparent!important;">' +
+              '</div>' +
+              '<div class="workspace-task-title-wrap">' +
+                '<span class="workspace-task-title-text">' + task.title + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="workspace-task-course-line">' +
+              '<span class="workspace-task-course">' + subLine + '</span>' +
+            '</div>' +
+            '<div class="workspace-task-meta-action-row">' +
+              '<div class="workspace-task-meta-group">' +
+                '<span class="workspace-task-time">' + dueText + '</span>' +
+                '<span class="workspace-task-status ' + statusCls + '">' + statusText + '</span>' +
+              '</div>' +
+              '<div class="workspace-task-action-wrap">' +
+                '<button type="button" class="' + btnClass + '" data-ngis-label-keep="true" onclick="event.stopPropagation(); window.NGISWorkspace.' + (btnAction === 'submit' ? 'openTaskSubmit' : 'openTaskDetail') + '(\'' + task.id + '\')">' +
+                  '<span>' + btnLabel + '</span>' +
+                '</button>' +
+              '</div>' +
+            '</div>' +
+          '</article>'
+        );
+      }).join('');
 
-      return (
-        '<article class="workspace-task-card-row" data-task-id="' + task.id + '" title="View ' + task.title + '">' +
-          '<div class="workspace-task-header">' +
-            '<div class="workspace-task-icon-wrap">' +
-              '<img src="../../assets/images/icons-3d/notepad.png" width="20" height="20" class="ngis-3d-icon" alt="" style="background:transparent!important;">' +
-            '</div>' +
-            '<div class="workspace-task-title-wrap">' +
-              '<span class="workspace-task-title-text" onclick="event.stopPropagation(); window.NGISWorkspace.openTaskDetail(\'' + task.id + '\')">' + task.title + '</span>' +
-              '<button type="button" class="workspace-task-info-trigger" onclick="event.stopPropagation(); window.NGISWorkspace.openTaskDetail(\'' + task.id + '\')" title="Task details &amp; rubric" aria-label="Details">ⓘ</button>' +
-            '</div>' +
-          '</div>' +
-          '<div class="workspace-task-course-line">' +
-            '<span class="workspace-task-course" title="' + courseName + '">' + courseName + '</span>' +
-          '</div>' +
-          '<div class="workspace-task-meta-action-row">' +
-            '<div class="workspace-task-meta-group">' +
-              '<span class="workspace-task-time"><span data-ngis-icon="alarmClock"></span> ' + task.due + '</span>' +
-              '<span class="workspace-task-status ' + statusCls + '">' + statusText + '</span>' +
-            '</div>' +
-          '<div class="workspace-task-action-wrap">' +
-            '<button type="button" class="' + btnClass + '" onclick="event.stopPropagation(); window.NGISWorkspace.openTaskDetail(\'' + task.id + '\')">' +
-              '<span data-ngis-icon="' + btnIcon + '"></span>' +
-              '<span>' + btnLabel + '</span>' +
-            '</button>' +
-            '</div>' +
-          '</div>' +
-        '</article>'
-      );
-    }).join('');
+      if (window.NGIS && typeof window.NGIS.hydrate === 'function') {
+        window.NGIS.hydrate(container);
+      }
+      requestAnimationFrame(function () {
+        if (seq === taskTabSeq) container.classList.remove('is-fading-out');
+      });
+    }
 
-    // Hydrate action icons
-    if (window.NGIS && typeof window.NGIS.hydrate === 'function') {
-      window.NGIS.hydrate(container);
+    if (animate && !rm) {
+      container.classList.add('is-fading-out');
+      setTimeout(paintList, 130);
+    } else {
+      paintList();
     }
   }
 
@@ -980,7 +1000,7 @@
           '<div class="workspace-class-left">' +
             '<div class="workspace-class-icon">' + iconHtml + '</div>' +
             '<div class="workspace-class-info">' +
-              '<h4 class="workspace-class-title">' + cls.name + ' · 12A (Grade 12)</h4>' +
+              '<h4 class="workspace-class-title">' + cls.name + ' · Grade 10A</h4>' +
               '<div class="workspace-class-sub">' + cls.code + ' · ' + (cls.dept || 'Academic Core') + ' · ' + (cls.room || 'Hall A') + '</div>' +
             '</div>' +
           '</div>' +
@@ -1320,12 +1340,14 @@
   }
 
   /* ── 13. Event Listeners & Wire-up ── */
-  function updateOverdueTabCount() {
+  function updateOverdueTabCount(buckets) {
+    var b = buckets || getCentralTasksByTab();
+    var upBtn = document.querySelector('.workspace-task-tab[data-task-tab="upcoming"]');
+    var pastBtn = document.querySelector('.workspace-task-tab[data-task-tab="past"]');
     var overdueBtn = document.querySelector('.workspace-task-tab[data-task-tab="overdue"]');
-    if (overdueBtn) {
-      var count = (typeof OVERDUE_TASKS !== 'undefined' && OVERDUE_TASKS) ? OVERDUE_TASKS.length : 15;
-      overdueBtn.textContent = 'Overdue (' + count + ')';
-    }
+    if (upBtn) upBtn.textContent = 'Upcoming (' + b.upcoming.length + ')';
+    if (pastBtn) pastBtn.textContent = 'Past (' + b.past.length + ')';
+    if (overdueBtn) overdueBtn.textContent = 'Overdue (' + b.overdue.length + ')';
   }
 
   window.handleAssignmentSubmit = function (taskId) {
@@ -1376,7 +1398,7 @@
         btn.focus();
       }
 
-      renderUpcomingAssignments();
+      renderUpcomingAssignments(true);
     }
 
     tabBtns.forEach(function (btn) {
@@ -1480,6 +1502,10 @@
     initWorkspace();
   }
 
+  window.addEventListener('ngis:student-assignments-changed', function () {
+    renderUpcomingAssignments(false);
+  });
+
   // Export for external trigger
   window.NGISWorkspace = {
     init: initWorkspace,
@@ -1489,11 +1515,22 @@
     openTeacherProfile: openTeacherProfilePopover,
     closeTeacherProfile: closeTeacherProfilePopover,
     openTaskDetail: function (taskId) {
+      if (window.NGIS_SA_UI && typeof window.NGIS_SA_UI.openAssignment === 'function' &&
+          window.NGIS_STUDENT_ASSIGNMENTS && window.NGIS_STUDENT_ASSIGNMENTS.getById(taskId)) {
+        window.NGIS_SA_UI.openAssignment(taskId);
+        return;
+      }
       var all = UPCOMING_TASKS.concat(PAST_TASKS).concat(OVERDUE_TASKS);
       var found = all.find(function (t) { return t.id === taskId; });
-      if (found) {
-        openAssignmentModal(found);
+      if (found) openAssignmentModal(found);
+    },
+    openTaskSubmit: function (taskId) {
+      if (window.NGIS_SA_UI && typeof window.NGIS_SA_UI.openSubmit === 'function' &&
+          window.NGIS_STUDENT_ASSIGNMENTS && window.NGIS_STUDENT_ASSIGNMENTS.getById(taskId)) {
+        window.NGIS_SA_UI.openSubmit(taskId);
+        return;
       }
+      window.NGISWorkspace.openTaskDetail(taskId);
     },
     closeModal: closeModal
   };

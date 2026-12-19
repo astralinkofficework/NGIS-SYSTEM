@@ -1,70 +1,55 @@
-/* ══════════════════════════════════════════════════════════════
-   NGIS TEACHER PORTAL — DAILY ACADEMIC WORKSPACE ENGINE
-   Renders the approved Teacher Dashboard layout from real,
-   permission-scoped backend data:
-     · /api/teacher/me               greeting + hero
-     · /api/teacher/classes          My Classes / My Students / To Review
-     · /api/teacher/exams            Upcoming Examinations + Principal Updates
-     · /api/timetables?teacherId=…   Today's Classes
-     · /api/academic/transcripts     Academic Report Progress
-     · /api/announcements            School Announcements
-   Every section implements loading / empty / error states.
-   Vanilla JS only — no dependencies, no placeholders.
-   ══════════════════════════════════════════════════════════════ */
-(function () {
+/* ============================================================================
+   NGIS Teacher Dashboard — Daily Academic Workspace Engine (v2.0)
+   100% Frontend-Only DEMO Architecture:
+     - Computes ALL summary statistics, Today's Classes, Pending Actions,
+       Principal Updates, Upcoming Examinations, Academic Report Progress,
+       and School Announcements from one unified, consistent local dataset.
+     - Zero backend /api/teacher/* calls, zero hardcoded mismatched numbers.
+     - Reuses NGIS_MENU / NGIS_SHEET for contextual actions & detail previews.
+     - Supports SPA re-entry, pull-to-refresh, reduced motion & scroll lock.
+   ============================================================================ */
+(function (window, document) {
   'use strict';
 
   var DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var STORAGE_KEY = 'ngis_teacher_dashboard_demo_v2';
 
-  /* null = "not loaded yet" so renders can wait for their inputs. */
-  var STATE = {
-    teacher: null,
-    classes: null,
-    exams: null,
-    examStats: null,
-    transcripts: null,
-    announcements: null,
-    slots: null
+  var state = {
+    data: null,
+    lastUpdated: null,
+    hasRefreshed: false
   };
 
-  /* ── Small helpers ─────────────────────────────────────────── */
   function $(sel, root) { return (root || document).querySelector(sel); }
 
-  function esc(value) {
-    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+  function esc(val) {
+    return String(val == null ? '' : val).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
 
-  function icon(name) {
-    return '<span data-ngis-icon="' + name + '" aria-hidden="true"></span>';
+  function icon(name, size) {
+    if (window.NGIS && typeof window.NGIS.icon === 'function') {
+      return window.NGIS.icon(name, size || 18);
+    }
+    return '<span data-ngis-icon="' + esc(name) + '"' + (size ? ' data-icon-size="' + size + '"' : '') + ' aria-hidden="true"></span>';
   }
 
   function hydrate(el) {
-    try { if (window.NGIS && window.NGIS.hydrate) window.NGIS.hydrate(el || document); } catch (e) {}
+    if (!el || !window.NGIS) return;
+    if (typeof window.NGIS.hydrate === 'function') window.NGIS.hydrate(el);
+    else if (typeof window.NGIS.hydrateIcons === 'function') window.NGIS.hydrateIcons(el);
   }
 
-  function api(path) {
-    if (window.NGISAuth && typeof NGISAuth.api === 'function') return NGISAuth.api(path);
-    var token = '';
-    try { token = localStorage.getItem('ngis_token') || localStorage.getItem('token') || ''; } catch (e) {}
-    return fetch(path, { headers: token ? { Authorization: 'Bearer ' + token } : {} })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  function todayISO() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
 
-  function payload(res) {
-    if (!res) return null;
-    if (Array.isArray(res.data)) return res.data;
-    return res.data != null ? res.data : null;
-  }
-
-  function setText(sel, txt) { var n = $(sel); if (n) n.textContent = txt; }
-
-  function setCount(sel, n) { var el = $(sel); if (el) el.textContent = n ? '· ' + n : ''; }
-
-  function list(arr, sep) {
-    return Array.isArray(arr) ? arr.filter(Boolean).join(sep || ' · ') : '';
+  function plusDaysISO(days) {
+    var d = new Date(Date.now() + days * 86400 * 1000);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
 
   function shortDate(iso) {
@@ -74,528 +59,760 @@
     return MONTHS[d.getMonth()] + ' ' + String(d.getDate()).padStart(2, '0');
   }
 
-  function todayISO() {
-    var d = new Date();
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
-
-  function startOfRange(range) { return String(range || '').split('-')[0].trim(); }
-
   function toMinutes(hhmm) {
     var p = String(hhmm || '').split(':');
     return p.length === 2 ? (+p[0]) * 60 + (+p[1]) : null;
   }
 
-  function slotStatus(slot) {
-    var parts = String(slot.time || '').split('-');
-    var s = toMinutes((parts[0] || '').trim());
-    var e = toMinutes((parts[1] || '').trim());
-    if (s == null || e == null) return '';
+  function resolveTeacherProfile() {
+    var u = null;
+    try {
+      u = JSON.parse(localStorage.getItem('ngis_user') || localStorage.getItem('user') || 'null');
+    } catch (_) {}
+    var name = (u && (u.fullName || u.name)) || (window.NGIS_CURRENT_TEACHER && window.NGIS_CURRENT_TEACHER.name) || 'Dr. Sarah Jenkins';
+    return {
+      id: (u && u.id) || 'demo-teacher-1',
+      name: name,
+      department: (u && u.department) || 'Mathematics & Science'
+    };
+  }
+
+  /* ── Unified Scoped Local Teacher Demonstration Dataset ─────────────── */
+  function buildDefaultDataset() {
+    var todayName = DAY_NAMES[new Date().getDay()];
+    var classes = [
+      { id: 'cls-10a', name: 'Grade 10A', subject: 'Advanced Mathematics', studentCount: 30, pendingSubmissions: 3, pendingTitle: 'Grade 10A — Cell Biology Lab' },
+      { id: 'cls-10b', name: 'Grade 10B', subject: 'Physics', studentCount: 28, pendingSubmissions: 0 },
+      { id: 'cls-11a', name: 'Grade 11A', subject: 'Chemistry', studentCount: 29, pendingSubmissions: 0 },
+      { id: 'cls-11b', name: 'Grade 11B', subject: 'Advanced Mathematics', studentCount: 27, pendingSubmissions: 4, pendingTitle: 'Grade 11B — Integration Quiz' },
+      { id: 'cls-11c', name: 'Grade 11C', subject: 'Biology', studentCount: 28, pendingSubmissions: 0 },
+      { id: 'cls-12a', name: 'Grade 12A', subject: 'Calculus', studentCount: 29, pendingSubmissions: 0 },
+      { id: 'cls-12b', name: 'Grade 12B', subject: 'Physics & Lab', studentCount: 28, pendingSubmissions: 0 }
+    ];
+
+    var timetableSlots = [
+      { id: 'sl-1', day: todayName, period: 1, start: '08:00', end: '09:00', subject: 'Advanced Mathematics', className: 'Grade 10A', room: 'Room 302' },
+      { id: 'sl-2', day: todayName, period: 2, start: '09:15', end: '10:15', subject: 'Chemistry Practicum', className: 'Grade 11A', room: 'Science Lab 2' },
+      { id: 'sl-3', day: todayName, period: 4, start: '13:30', end: '14:30', subject: 'Advanced Mathematics', className: 'Grade 11B', room: 'Room 304' },
+      { id: 'sl-4', day: todayName, period: 5, start: '15:00', end: '16:00', subject: 'Physics & Lab', className: 'Grade 12B', room: 'Physics Lab 1' }
+    ];
+
+    var exams = [
+      {
+        id: 'ex-chem-draft',
+        title: 'Chemistry Practicum',
+        subject: 'Chemistry Practicum',
+        classes: ['Grade 11A'],
+        exam_date: plusDaysISO(3),
+        start_time: '09:00',
+        end_time: '10:30',
+        room_name: 'Lab 202',
+        status: 'draft'
+      },
+      {
+        id: 'ex-math-mid',
+        title: 'Advanced Mathematics — Term Quiz',
+        subject: 'Advanced Mathematics',
+        classes: ['Grade 10A', 'Grade 11B'],
+        exam_date: plusDaysISO(5),
+        start_time: '08:30',
+        end_time: '10:00',
+        room_name: 'Room 302',
+        status: 'published'
+      },
+      {
+        id: 'ex-phy-lab',
+        title: 'Physics — Mechanics Assessment',
+        subject: 'Physics',
+        classes: ['Grade 12B'],
+        exam_date: plusDaysISO(9),
+        start_time: '13:30',
+        end_time: '15:00',
+        room_name: 'Hall B',
+        status: 'approved'
+      },
+      {
+        id: 'ex-wh-corr',
+        title: 'World History Examination',
+        subject: 'World History',
+        classes: ['Grade 10A'],
+        exam_date: plusDaysISO(6),
+        start_time: '10:30',
+        end_time: '12:00',
+        room_name: 'Room 301',
+        status: 'needs_correction',
+        correction_notes: 'Please include the primary source appendix and specify the rubric weighting for Section B essay responses before final publication.'
+      },
+      {
+        id: 'ex-past-bio',
+        title: 'Biology — Unit 2 Quiz',
+        subject: 'Biology',
+        classes: ['Grade 11C'],
+        exam_date: plusDaysISO(-4),
+        start_time: '08:00',
+        end_time: '09:00',
+        room_name: 'Room 204',
+        status: 'published'
+      }
+    ];
+
+    var reports = [
+      { id: 'rep-1', studentName: 'Bopha Devi', term: 'Term 2', workflow: 'published' },
+      { id: 'rep-2', studentName: 'Bormey Sen', term: 'Term 2', workflow: 'published' },
+      { id: 'rep-3', studentName: 'Chantrea Seng', term: 'Term 2', workflow: 'published' },
+      { id: 'rep-4', studentName: 'Chenda Sam', term: 'Term 2', workflow: 'published' },
+      { id: 'rep-5', studentName: 'Dara Chan', term: 'Term 2', workflow: 'published' },
+      { id: 'rep-6', studentName: 'Kosal Nhem', term: 'Term 2', workflow: 'published' },
+      { id: 'rep-7', studentName: 'Sokha Meas', term: 'Term 2', workflow: 'pending_approval' },
+      { id: 'rep-8', studentName: 'Sovann Lim', term: 'Term 2', workflow: 'pending_approval' },
+      { id: 'rep-9', studentName: 'Vanna Keo', term: 'Term 2', workflow: 'pending_approval' }
+    ];
+
+    var principalUpdates = [
+      {
+        id: 'pu-1',
+        kind: 'correction',
+        title: 'Changes requested',
+        subtitle: 'World History Examination',
+        timeLabel: 'Today, 10:30 AM',
+        detail: 'Please provide the primary source appendix and clarify Section B rubric weighting so the examination can be approved for publication.',
+        href: 'teacher-exams.html'
+      },
+      {
+        id: 'pu-2',
+        kind: 'published',
+        title: 'Exam published',
+        subtitle: 'Advanced Mathematics — Term Quiz',
+        timeLabel: 'Yesterday',
+        detail: 'Your examination notice for Grade 10A and Grade 11B has been published and is now visible on student exam calendars.',
+        href: 'teacher-exams.html'
+      },
+      {
+        id: 'pu-3',
+        kind: 'approved',
+        title: 'Exam approved',
+        subtitle: 'Physics — Mechanics Assessment',
+        timeLabel: shortDate(plusDaysISO(-2)),
+        detail: 'Approved by the Principal Office. Room Hall B is reserved for the assessment window.',
+        href: 'teacher-exams.html'
+      },
+      {
+        id: 'pu-4',
+        kind: 'published',
+        title: 'Reports published',
+        subtitle: '6 Grade 11B Term 2 transcripts released',
+        timeLabel: shortDate(plusDaysISO(-3)),
+        detail: 'Six verified Term 2 academic reports have been approved and released to student and parent portals.',
+        href: 'teacher-reports.html'
+      }
+    ];
+
+    var announcements = [
+      {
+        id: 'ann-1',
+        title: 'Semester 2 Examination Moderation Guidelines',
+        category: 'Academics',
+        date: plusDaysISO(-1),
+        pinned: true,
+        body: 'Faculty members should submit final examination papers and grading rubrics at least five working days prior to the scheduled assessment date for Principal review.'
+      },
+      {
+        id: 'ann-2',
+        title: '2026 Inter-Campus STEM & Robotics Showcase',
+        category: 'Campus Life',
+        date: plusDaysISO(-3),
+        pinned: false,
+        body: 'Mentoring teachers for participating Grade 10–12 robotics teams should verify lab safety checklists and report to Hall A by 08:30 AM on showcase morning.'
+      },
+      {
+        id: 'ann-3',
+        title: 'Parent–Teacher Conference Booking Window Opens',
+        category: 'Faculty Notice',
+        date: plusDaysISO(-5),
+        pinned: false,
+        body: 'Homeroom and subject teachers are asked to confirm their office consultation availability for next Friday afternoon via the Academic Calendar.'
+      }
+    ];
+
+    return {
+      classes: classes,
+      timetableSlots: timetableSlots,
+      exams: exams,
+      reports: reports,
+      principalUpdates: principalUpdates,
+      announcements: announcements
+    };
+  }
+
+  function loadDataset() {
+    if (window.NGIS_TEACHER_DEMO_OVERRIDE && typeof window.NGIS_TEACHER_DEMO_OVERRIDE === 'object') {
+      return window.NGIS_TEACHER_DEMO_OVERRIDE;
+    }
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.classes) && Array.isArray(parsed.exams)) {
+          return parsed;
+        }
+      }
+    } catch (_) {}
+    var seeded = buildDefaultDataset();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded)); } catch (_) {}
+    return seeded;
+  }
+
+  /* ── Detail Modal (Principal Updates & Announcements) ────────────────── */
+  function closeDetailModal() {
+    var prev = document.getElementById('twDetailBackdrop');
+    if (prev) prev.remove();
+    document.body.classList.remove('tw-modal-open');
+  }
+
+  function openDetailModal(opts) {
+    closeDetailModal();
+    var opener = document.activeElement;
+    var bd = document.createElement('div');
+    bd.id = 'twDetailBackdrop';
+    bd.className = 'tw-detail-backdrop';
+    bd.setAttribute('role', 'dialog');
+    bd.setAttribute('aria-modal', 'true');
+    bd.setAttribute('aria-label', opts.title || 'Details');
+
+    bd.innerHTML =
+      '<div class="tw-detail-card">' +
+        '<div class="tw-detail-head">' +
+          '<h3 class="tw-detail-title">' + esc(opts.title) + '</h3>' +
+          '<button type="button" class="tw-detail-close" aria-label="Close">' + icon('close', 18) + '</button>' +
+        '</div>' +
+        '<div class="tw-detail-body">' +
+          (opts.meta ? '<div class="tw-detail-meta">' + esc(opts.meta) + '</div>' : '') +
+          '<p style="margin:0;">' + esc(opts.body || '') + '</p>' +
+        '</div>' +
+        '<div class="tw-detail-foot">' +
+          '<button type="button" class="tw-btn tw-btn--outline" data-tw-close="1">Close</button>' +
+          (opts.href ? '<a class="tw-btn tw-btn--primary" href="' + esc(opts.href) + '">' + esc(opts.cta || 'Open Module') + '</a>' : '') +
+        '</div>' +
+      '</div>';
+
+    document.body.appendChild(bd);
+    document.body.classList.add('tw-modal-open');
+    hydrate(bd);
+
+    function dismiss() {
+      document.removeEventListener('keydown', onEsc);
+      closeDetailModal();
+      if (opener && typeof opener.focus === 'function') {
+        try { opener.focus({ preventScroll: true }); } catch (_) {}
+      }
+    }
+    function onEsc(e) {
+      if (e.key === 'Escape') { e.preventDefault(); dismiss(); }
+    }
+    document.addEventListener('keydown', onEsc);
+    bd.addEventListener('click', function (e) { if (e.target === bd) dismiss(); });
+    bd.querySelector('.tw-detail-close').addEventListener('click', dismiss);
+    bd.querySelector('[data-tw-close="1"]').addEventListener('click', dismiss);
+  }
+
+  /* ── Section Renderers ──────────────────────────────────────────────── */
+  function renderWelcome() {
+    var teacher = resolveTeacherProfile();
+    var now = new Date();
+    var hour = now.getHours();
+    var greet = hour < 12 ? 'Good morning' : (hour < 18 ? 'Good afternoon' : 'Good evening');
+
+    var dateEl = $('#twHeroDate');
+    var greetEl = $('#twHeroGreeting');
+    var updEl = $('#twUpdatedText');
+
+    if (dateEl) {
+      dateEl.textContent = now.toLocaleDateString(undefined, {
+        weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+      });
+    }
+    if (greetEl) {
+      greetEl.textContent = greet + ', ' + teacher.name;
+    }
+    if (updEl) {
+      updEl.textContent = state.hasRefreshed && state.lastUpdated
+        ? relativeUpdateText(state.lastUpdated)
+        : 'Not refreshed yet';
+    }
+  }
+
+  function relativeUpdateText(when) {
+    var secs = Math.max(0, Math.floor((Date.now() - when.getTime()) / 1000));
+    if (secs < 45) return 'Updated just now';
+    var mins = Math.floor(secs / 60);
+    if (mins < 60) return 'Updated ' + mins + ' min ago';
+    var hrs = Math.floor(mins / 60);
+    return 'Updated ' + hrs + (hrs === 1 ? ' hour ago' : ' hours ago');
+  }
+
+  function resolveSlotStatus(slot) {
+    var s = toMinutes(slot.start);
+    var e = toMinutes(slot.end);
+    if (s == null || e == null) return 'upcoming';
     var now = new Date();
     var cur = now.getHours() * 60 + now.getMinutes();
     if (cur >= s && cur < e) return 'now';
     if (cur >= e) return 'done';
-    return 'next';
+    return 'upcoming';
   }
 
-  /* ── Section states ────────────────────────────────────────── */
-  function skeletonRows(box, n) {
-    var html = '';
-    for (var i = 0; i < (n || 3); i++) {
-      html += '<div class="tw-row">'
-        + '<span class="tw-row-time"><span class="ngis-skeleton-line sm" style="width:54px;display:inline-block;margin:0;"></span></span>'
-        + '<span class="tw-row-info">'
-        + '<span class="ngis-skeleton-line" style="width:' + (48 + (i % 3) * 14) + '%;"></span>'
-        + '<span class="ngis-skeleton-line sm" style="width:' + (28 + (i % 3) * 9) + '%;"></span>'
-        + '</span></div>';
-    }
-    box.innerHTML = html;
-  }
-
-  function skeletonStats(box) {
-    var html = '';
-    for (var i = 0; i < 4; i++) {
-      html += '<div class="tw-stat tw-stat--skeleton">'
-        + '<div class="tw-stat-top">'
-        + '<span class="ngis-skeleton-line lg" style="width:56px;margin:0;"></span>'
-        + '<span class="ngis-skeleton-circle" style="width:24px;height:24px;"></span>'
-        + '</div>'
-        + '<div><span class="ngis-skeleton-line sm" style="width:70%;"></span>'
-        + '<span class="ngis-skeleton-line sm" style="width:48%;margin-bottom:0;"></span></div>'
-        + '</div>';
-    }
-    box.innerHTML = html;
-  }
-
-  function emptyState(box, iconName, title, desc) {
-    box.innerHTML = '<div class="tw-empty">'
-      + '<span class="tw-empty-icon">' + icon(iconName) + '</span>'
-      + '<div class="tw-empty-title">' + esc(title) + '</div>'
-      + (desc ? '<div class="tw-empty-desc">' + esc(desc) + '</div>' : '')
-      + '</div>';
-    hydrate(box);
-  }
-
-  function errorState(box, retryKey) {
-    box.innerHTML = '<div class="tw-empty">'
-      + '<span class="tw-empty-icon">' + icon('warning') + '</span>'
-      + '<div class="tw-empty-title">Couldn\u2019t load this section</div>'
-      + '<div class="tw-empty-desc">Please check your connection and try again.</div>'
-      + '<button type="button" class="tw-retry" data-tw-retry="' + retryKey + '">'
-      + icon('refresh') + '<span>Try Again</span></button>'
-      + '</div>';
-    hydrate(box);
-  }
-
-  function statCard(opts) {
-    return '<a class="tw-stat tw-rise" href="' + esc(opts.href || '#') + '">'
-      + '<div class="tw-stat-top">'
-      + '<span class="tw-stat-value">' + esc(opts.value) + '</span>'
-      + '<span class="tw-stat-icon">' + icon(opts.icon) + '</span>'
-      + '</div>'
-      + '<div>'
-      + '<div class="tw-stat-label">' + esc(opts.label) + '</div>'
-      + '<div class="tw-stat-sub">' + esc(opts.sub) + '</div>'
-      + '</div></a>';
-  }
-
-  /* ── Renderers ─────────────────────────────────────────────── */
-
-  function renderStats() {
-    var box = $('#twStats');
-    if (!box || STATE.classes === null || STATE.exams === null) return;
-
-    var classes = STATE.classes || [];
-    var exams = STATE.exams || [];
-    var students = classes.reduce(function (sum, c) { return sum + (+c.studentCount || 0); }, 0);
-    var toReview = classes.reduce(function (sum, c) { return sum + (+c.pendingSubmissions || 0); }, 0);
-    var today = todayISO();
-    var upcoming = exams.filter(function (e) { return e.exam_date && e.exam_date >= today; });
-    var nextExam = upcoming.slice().sort(function (a, b) { return String(a.exam_date).localeCompare(String(b.exam_date)); })[0];
-
-    box.innerHTML =
-      statCard({
-        value: classes.length, label: 'My Classes', icon: 'school',
-        sub: classes.length === 1 ? 'Assigned this term' : 'Assigned this term',
-        href: 'teacher-roster.html'
-      }) +
-      statCard({
-        value: students, label: 'My Students', icon: 'users',
-        sub: 'Across all your classes',
-        href: 'teacher-roster.html'
-      }) +
-      statCard({
-        value: toReview, label: 'To Review', icon: 'documents',
-        sub: toReview ? 'Submissions waiting' : 'Nothing waiting',
-        href: 'teacher-submissions.html'
-      }) +
-      statCard({
-        value: upcoming.length, label: 'Upcoming Exams', icon: 'exams',
-        sub: nextExam ? 'Next on ' + shortDate(nextExam.exam_date) : 'Nothing scheduled',
-        href: 'teacher-exams.html'
-      });
-
-    hydrate(box);
-  }
-
-  function renderToday() {
+  function renderTodayClasses() {
     var box = $('#twTodayList');
-    if (!box || STATE.slots === null) return;
+    var cntEl = $('#twTodayCount');
+    if (!box || !state.data) return;
 
     var todayName = DAY_NAMES[new Date().getDay()];
-    var today = (STATE.slots || [])
-      .filter(function (s) { return String(s.day || '') === todayName; })
-      .sort(function (a, b) { return (+a.period || 0) - (+b.period || 0); });
+    var allToday = (state.data.timetableSlots || [])
+      .filter(function (s) { return !s.day || String(s.day) === todayName; })
+      .sort(function (a, b) { return (Number(a.period) || 0) - (Number(b.period) || 0); });
 
-    setCount('#twTodayCount', today.length);
+    if (cntEl) cntEl.textContent = allToday.length ? '(' + allToday.length + ')' : '';
 
-    if (!today.length) {
-      emptyState(box, 'calendar', 'No classes today',
-        'You have no scheduled lessons for ' + todayName + '. Check your weekly timetable.');
+    if (!allToday.length) {
+      box.innerHTML =
+        '<div class="tw-empty">' +
+          '<span class="tw-empty-icon">' + icon('calendar', 18) + '</span>' +
+          '<span>No classes today.</span>' +
+        '</div>';
+      hydrate(box);
       return;
     }
 
-    var firstNext = -1;
-    var html = today.map(function (s, i) {
-      var st = slotStatus(s);
-      if (st === 'next' && firstNext === -1) firstNext = i;
+    // Prioritize: current class -> upcoming classes -> recently completed (max 5)
+    var enriched = allToday.map(function (s) {
+      var st = resolveSlotStatus(s);
+      var prio = st === 'now' ? 0 : (st === 'upcoming' ? 1 : 2);
+      return { slot: s, status: st, prio: prio };
+    });
+    enriched.sort(function (a, b) {
+      if (a.prio !== b.prio) return a.prio - b.prio;
+      return (Number(a.slot.period) || 0) - (Number(b.slot.period) || 0);
+    });
+    var visible = enriched.slice(0, 5);
+    // Keep chronological order inside display for easy scanning
+    visible.sort(function (a, b) { return (Number(a.slot.period) || 0) - (Number(b.slot.period) || 0); });
+
+    var firstUpcomingMarked = false;
+    box.innerHTML = visible.map(function (entry) {
+      var s = entry.slot;
+      var st = entry.status;
       var badge = '';
-      if (st === 'now') badge = '<span class="tw-badge tw-badge--now">Now</span>';
-      else if (st === 'done') badge = '<span class="tw-badge tw-badge--done">Done</span>';
-      else if (i === firstNext) badge = '<span class="tw-badge tw-badge--next">Next</span>';
-      return '<a class="tw-row" href="teacher-timetable.html">'
-        + '<span class="tw-row-time">' + esc(startOfRange(s.time) || '—') + '</span>'
-        + '<span class="tw-row-info">'
-        + '<span class="tw-row-heading">' + esc(s.subject || 'Class') + '</span>'
-        + '<span class="tw-row-sub">' + esc(list([s.className, s.room])) + '</span>'
-        + '</span>'
-        + badge
-        + '<span class="tw-row-chevron">' + icon('chevronRight') + '</span>'
-        + '</a>';
-    }).join('');
+      if (st === 'now') {
+        badge = '<span class="tw-row-pill tw-row-pill--now">In Class</span>';
+      } else if (st === 'upcoming' && !firstUpcomingMarked) {
+        firstUpcomingMarked = true;
+        badge = '<span class="tw-row-pill tw-row-pill--next">Up Next</span>';
+      } else if (st === 'done') {
+        badge = '<span class="tw-row-pill tw-row-pill--done">Completed</span>';
+      }
 
-    box.innerHTML = html;
+      var meta = [s.className, s.room].filter(Boolean).join(' · ');
+      return (
+        '<a class="tw-row tw-row--schedule" href="teacher-calendar.html">' +
+          '<span class="tw-row-time">' + esc(s.start || '—') + '</span>' +
+          '<div class="tw-row-info">' +
+            '<span class="tw-row-heading" title="' + esc(s.subject) + '">' + esc(s.subject) + '</span>' +
+            '<span class="tw-row-sub">' + esc(meta) + '</span>' +
+          '</div>' +
+          '<div class="tw-row-trailing">' +
+            badge +
+            '<span class="tw-row-chevron">' + icon('chevronRight', 16) + '</span>' +
+          '</div>' +
+        '</a>'
+      );
+    }).join('');
     hydrate(box);
   }
 
-  function renderPending() {
+  function renderPendingActions() {
     var box = $('#twPendingList');
-    if (!box || STATE.classes === null || STATE.exams === null) return;
+    var cntEl = $('#twPendingCount');
+    if (!box || !state.data) return;
 
-    var rows = [];
+    var actions = [];
 
-    (STATE.classes || []).forEach(function (c) {
-      var n = +c.pendingSubmissions || 0;
+    (state.data.classes || []).forEach(function (c) {
+      var n = Number(c.pendingSubmissions) || 0;
       if (n > 0) {
-        rows.push({
-          href: 'teacher-submissions.html?classId=' + encodeURIComponent(c.id || ''),
+        actions.push({
+          prio: 1,
           icon: 'documents',
-          heading: c.name || 'Class',
-          sub: n === 1 ? '1 submission to review' : n + ' submissions to review',
-          count: n
+          title: c.pendingTitle || c.name,
+          sub: n === 1 ? '1 submission awaiting grading' : n + ' submissions awaiting grading',
+          count: n,
+          href: 'teacher-submissions.html?classId=' + encodeURIComponent(c.id || '')
         });
       }
     });
 
-    (STATE.exams || []).forEach(function (e) {
-      if (String(e.status) === 'draft') {
-        rows.push({
-          href: 'teacher-exams.html',
+    (state.data.exams || []).forEach(function (e) {
+      if (e.status === 'needs_correction') {
+        actions.push({
+          prio: 0,
+          icon: 'warning',
+          attention: true,
+          title: e.title || e.subject,
+          sub: 'Principal requested corrections',
+          href: 'teacher-exams.html'
+        });
+      } else if (e.status === 'draft') {
+        actions.push({
+          prio: 2,
           icon: 'exams',
-          heading: e.title || (e.subject + ' — ' + (e.exam_type_label || 'Exam')),
-          sub: 'Draft exam · finish and submit for review',
-          count: ''
+          title: e.title || e.subject,
+          sub: 'Examination draft requires completion',
+          href: 'teacher-exams.html'
         });
       }
     });
 
-    setCount('#twPendingCount', rows.length);
+    (state.data.reports || []).forEach(function (rep) {
+      if (rep.workflow === 'needs_revision') {
+        actions.push({
+          prio: 0,
+          icon: 'report',
+          attention: true,
+          title: rep.studentName + ' — ' + rep.term,
+          sub: 'Academic report requires revision',
+          href: 'teacher-reports.html'
+        });
+      }
+    });
 
-    if (!rows.length) {
-      emptyState(box, 'checkCircle', 'You\u2019re all caught up', 'No grading or exam drafts need your attention right now.');
+    actions.sort(function (a, b) { return a.prio - b.prio; });
+    if (cntEl) cntEl.textContent = actions.length ? '(' + actions.length + ')' : '';
+
+    if (!actions.length) {
+      box.innerHTML =
+        '<div class="tw-empty">' +
+          '<span class="tw-empty-icon">' + icon('checkCircle', 18) + '</span>' +
+          '<span>You’re all caught up.</span>' +
+        '</div>';
+      hydrate(box);
       return;
     }
 
-    box.innerHTML = rows.slice(0, 6).map(function (r) {
-      return '<a class="tw-row" href="' + esc(r.href) + '">'
-        + '<span class="tw-row-icon">' + icon(r.icon) + '</span>'
-        + '<span class="tw-row-info">'
-        + '<span class="tw-row-heading">' + esc(r.heading) + '</span>'
-        + '<span class="tw-row-sub">' + esc(r.sub) + '</span>'
-        + '</span>'
-        + (r.count ? '<span class="tw-row-count">' + esc(r.count) + '</span>' : '')
-        + '<span class="tw-row-chevron">' + icon('chevronRight') + '</span>'
-        + '</a>';
+    box.innerHTML = actions.slice(0, 4).map(function (a) {
+      return (
+        '<a class="tw-row' + (a.attention ? ' tw-row--attention' : '') + '" href="' + esc(a.href) + '">' +
+          '<span class="tw-row-icon">' + icon(a.icon, 18) + '</span>' +
+          '<div class="tw-row-info">' +
+            '<span class="tw-row-heading" title="' + esc(a.title) + '">' + esc(a.title) + '</span>' +
+            '<span class="tw-row-sub">' + esc(a.sub) + '</span>' +
+          '</div>' +
+          '<div class="tw-row-trailing">' +
+            (a.count ? '<span class="tw-row-pill tw-row-pill--count">' + esc(a.count) + '</span>' : '') +
+            '<span class="tw-row-chevron">' + icon('chevronRight', 16) + '</span>' +
+          '</div>' +
+        '</a>'
+      );
     }).join('');
     hydrate(box);
   }
 
-  function renderUpdates() {
+  function renderPrincipalUpdates() {
     var box = $('#twUpdatesList');
-    if (!box || STATE.exams === null || STATE.transcripts === null) return;
+    var cntEl = $('#twUpdatesCount');
+    if (!box || !state.data) return;
 
-    var rows = [];
+    var updates = (state.data.principalUpdates || []).slice();
+    if (cntEl) cntEl.textContent = updates.length ? '(' + updates.length + ')' : '';
 
-    (STATE.exams || []).forEach(function (e) {
-      var title = e.title || (e.subject + ' — ' + (e.exam_type_label || 'Exam'));
-      if (String(e.status) === 'needs_correction' || (e.correction_notes && String(e.status) !== 'draft')) {
-        rows.push({
-          order: 0, icon: 'warning', tone: 'tw-row--attention',
-          heading: 'Changes requested on ' + title,
-          sub: e.correction_notes || 'Review the Principal\u2019s feedback and resubmit.'
-        });
-      } else if (String(e.status) === 'approved') {
-        rows.push({ order: 1, icon: 'checkCircle', heading: 'Exam approved — ' + title, sub: 'Cleared by the Principal.' });
-      } else if (String(e.status) === 'published') {
-        rows.push({ order: 2, icon: 'megaphone', heading: 'Exam published — ' + title, sub: 'Schedule is now visible to students.' });
-      }
-    });
-
-    (STATE.transcripts || []).forEach(function (t) {
-      if (String(t.workflow) === 'needs_revision') {
-        rows.push({
-          order: 0, icon: 'warning', tone: 'tw-row--attention',
-          heading: 'Report needs revision',
-          sub: list([t.studentName, t.reportingPeriod || t.term])
-        });
-      } else if (String(t.workflow) === 'published') {
-        rows.push({
-          order: 3, icon: 'checkCircle',
-          heading: 'Report published',
-          sub: list([t.studentName, t.reportingPeriod || t.term])
-        });
-      }
-    });
-
-    rows.sort(function (a, b) { return a.order - b.order; });
-    var shown = rows.slice(0, 5);
-    setCount('#twUpdatesCount', rows.length);
-
-    if (!shown.length) {
-      emptyState(box, 'shield', 'No updates from the Principal', 'Approvals, correction requests and published reports appear here.');
+    if (!updates.length) {
+      box.innerHTML =
+        '<div class="tw-empty">' +
+          '<span class="tw-empty-icon">' + icon('info', 18) + '</span>' +
+          '<span>No recent updates.</span>' +
+        '</div>';
+      hydrate(box);
       return;
     }
 
-    box.innerHTML = shown.map(function (r) {
-      return '<a class="tw-row' + (r.tone ? ' ' + r.tone : '') + '" href="' + (r.order === 3 ? 'teacher-reports.html' : 'teacher-exams.html') + '">'
-        + '<span class="tw-row-icon">' + icon(r.icon) + '</span>'
-        + '<span class="tw-row-info">'
-        + '<span class="tw-row-heading">' + esc(r.heading) + '</span>'
-        + '<span class="tw-row-sub tw-row-sub--two">' + esc(r.sub) + '</span>'
-        + '</span>'
-        + '<span class="tw-row-chevron">' + icon('chevronRight') + '</span>'
-        + '</a>';
+    box.innerHTML = updates.slice(0, 4).map(function (u) {
+      var isCorr = u.kind === 'correction';
+      var ic = isCorr ? 'warning' : (u.kind === 'approved' ? 'checkCircle' : 'megaphone');
+      var subLine = [u.subtitle, u.timeLabel].filter(Boolean).join(' · ');
+      return (
+        '<button type="button" class="tw-row' + (isCorr ? ' tw-row--attention' : '') + '" data-tw-update="' + esc(u.id) + '">' +
+          '<span class="tw-row-icon">' + icon(ic, 18) + '</span>' +
+          '<div class="tw-row-info">' +
+            '<span class="tw-row-heading tw-row-heading--wrap">' + esc(u.title) + '</span>' +
+            '<span class="tw-row-sub">' + esc(subLine) + '</span>' +
+          '</div>' +
+          '<div class="tw-row-trailing">' +
+            '<span class="tw-row-chevron">' + icon('chevronRight', 16) + '</span>' +
+          '</div>' +
+        '</button>'
+      );
     }).join('');
     hydrate(box);
+
+    box.querySelectorAll('[data-tw-update]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-tw-update');
+        var item = updates.find(function (x) { return x.id === id; });
+        if (!item) return;
+        openDetailModal({
+          title: item.title + ' — ' + item.subtitle,
+          meta: 'Principal Office · ' + (item.timeLabel || ''),
+          body: item.detail,
+          href: item.href,
+          cta: item.href === 'teacher-reports.html' ? 'Open Reports' : 'Open Examinations'
+        });
+      });
+    });
   }
 
-  function renderExams() {
+  function renderUpcomingExams() {
     var box = $('#twExamsList');
-    if (!box || STATE.exams === null) return;
+    var cntEl = $('#twExamsCount');
+    if (!box || !state.data) return;
 
     var today = todayISO();
-    var upcoming = (STATE.exams || [])
+    var upcoming = (state.data.exams || [])
       .filter(function (e) { return e.exam_date && e.exam_date >= today; })
-      .sort(function (a, b) {
-        var d = String(a.exam_date).localeCompare(String(b.exam_date));
-        return d !== 0 ? d : String(a.start_time || '').localeCompare(String(b.start_time || ''));
-      });
+      .sort(function (a, b) { return String(a.exam_date).localeCompare(String(b.exam_date)); });
 
-    setCount('#twExamsCount', upcoming.length);
+    if (cntEl) cntEl.textContent = upcoming.length ? '(' + upcoming.length + ')' : '';
 
     if (!upcoming.length) {
-      emptyState(box, 'exams', 'No upcoming examinations', 'Scheduled examinations for your classes will appear here.');
+      box.innerHTML =
+        '<div class="tw-empty">' +
+          '<span class="tw-empty-icon">' + icon('exams', 18) + '</span>' +
+          '<span>No upcoming examinations.</span>' +
+        '</div>';
+      hydrate(box);
       return;
     }
 
-    box.innerHTML = upcoming.slice(0, 5).map(function (e) {
-      var badge = '';
-      if (String(e.status) === 'needs_correction') badge = '<span class="tw-badge tw-badge--next">Action needed</span>';
-      else if (String(e.status) === 'draft') badge = '<span class="tw-badge tw-badge--done">Draft</span>';
-      var sub = list([
-        e.start_time ? e.start_time + (e.end_time ? '–' + e.end_time : '') : '',
-        Array.isArray(e.classes) && e.classes.length ? e.classes.join(', ') : '',
+    var statusLabels = {
+      published: { text: 'Published', cls: 'tw-row-pill--now' },
+      approved: { text: 'Approved', cls: 'tw-row-pill--next' },
+      draft: { text: 'Draft', cls: 'tw-row-pill--done' },
+      needs_correction: { text: 'Needs Action', cls: 'tw-row-pill--pending' }
+    };
+
+    box.innerHTML = upcoming.slice(0, 3).map(function (e) {
+      var st = statusLabels[e.status] || { text: 'Scheduled', cls: 'tw-row-pill--done' };
+      var sub = [
+        Array.isArray(e.classes) ? e.classes.join(', ') : '',
         e.room_name
-      ]);
-      return '<a class="tw-row" href="teacher-exams.html">'
-        + '<span class="tw-row-time">' + esc(shortDate(e.exam_date)) + '</span>'
-        + '<span class="tw-row-info">'
-        + '<span class="tw-row-heading">' + esc(e.subject || e.title || 'Examination') + '</span>'
-        + '<span class="tw-row-sub">' + esc(sub) + '</span>'
-        + '</span>'
-        + badge
-        + '<span class="tw-row-chevron">' + icon('chevronRight') + '</span>'
-        + '</a>';
+      ].filter(Boolean).join(' · ');
+      return (
+        '<a class="tw-row tw-row--schedule" href="teacher-exams.html">' +
+          '<span class="tw-row-time">' + esc(shortDate(e.exam_date)) + '</span>' +
+          '<div class="tw-row-info">' +
+            '<span class="tw-row-heading" title="' + esc(e.title) + '">' + esc(e.title) + '</span>' +
+            '<span class="tw-row-sub">' + esc(sub) + '</span>' +
+          '</div>' +
+          '<div class="tw-row-trailing">' +
+            '<span class="tw-row-pill ' + st.cls + '">' + esc(st.text) + '</span>' +
+            '<span class="tw-row-chevron">' + icon('chevronRight', 16) + '</span>' +
+          '</div>' +
+        '</a>'
+      );
     }).join('');
     hydrate(box);
   }
 
-  function renderProgress() {
+  function renderReportProgress() {
     var box = $('#twReportProgress');
-    if (!box || STATE.transcripts === null) return;
+    if (!box || !state.data) return;
 
-    var all = STATE.transcripts || [];
+    var all = state.data.reports || [];
     var total = all.length;
-    setCount('#twReportCount', total);
 
     if (!total) {
-      emptyState(box, 'report', 'No academic reports yet', 'Report cards you generate for your classes will be tracked here.');
+      box.innerHTML =
+        '<div class="tw-empty">' +
+          '<span class="tw-empty-icon">' + icon('report', 18) + '</span>' +
+          '<span>No academic reports yet.</span>' +
+        '</div>';
+      hydrate(box);
       return;
     }
 
-    function bucket(pred) { return all.filter(pred).length; }
-    var published = bucket(function (t) { return String(t.workflow) === 'published'; });
-    var pending = bucket(function (t) { return String(t.workflow) === 'pending_approval'; });
-    var revision = bucket(function (t) { return String(t.workflow) === 'needs_revision'; });
-    var draft = bucket(function (t) { return String(t.workflow) === 'draft'; });
+    var published = all.filter(function (r) { return r.workflow === 'published'; }).length;
+    var pending = all.filter(function (r) { return r.workflow === 'pending_approval'; }).length;
+    var revision = all.filter(function (r) { return r.workflow === 'needs_revision'; }).length;
+    var draft = all.filter(function (r) { return r.workflow === 'draft'; }).length;
+    var pct = Math.round((published / total) * 100);
 
-    var rows = [
-      { label: 'Published', value: published, tone: '' },
-      { label: 'Awaiting approval', value: pending, tone: 'tw-progress-fill--amber' },
-      { label: 'Needs revision', value: revision, tone: 'tw-progress-fill--red' },
-      { label: 'Draft', value: draft, tone: 'tw-progress-fill--muted' }
-    ];
-
-    box.innerHTML = rows.map(function (r) {
-      var pct = total ? Math.round((r.value / total) * 100) : 0;
-      return '<div class="tw-progress-row">'
-        + '<div class="tw-progress-top"><span>' + esc(r.label) + '</span>'
-        + '<span class="tw-progress-val">' + r.value + ' <span class="tw-progress-pct">(' + pct + '%)</span></span></div>'
-        + '<div class="tw-progress-track"><div class="tw-progress-fill ' + r.tone + '" style="width:' + pct + '%"></div></div>'
-        + '</div>';
-    }).join('');
-    hydrate(box);
+    box.innerHTML =
+      '<div class="tw-progress-summary">' +
+        '<div class="tw-progress-headline">' +
+          '<span class="tw-progress-main">' + published + ' of ' + total + ' published</span>' +
+          '<span class="tw-progress-pct">' + pct + '% complete</span>' +
+        '</div>' +
+        '<div class="tw-progress-track" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Academic reports published">' +
+          '<div class="tw-progress-fill" style="width:' + pct + '%;"></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="tw-progress-breakdown">' +
+        '<div class="tw-progress-item"><span>Published</span><span class="tw-progress-item-val">' + published + '</span></div>' +
+        '<div class="tw-progress-item"><span>Awaiting approval</span><span class="tw-progress-item-val' + (pending > 0 ? ' is-pending' : '') + '">' + pending + '</span></div>' +
+        '<div class="tw-progress-item"><span>Needs revision</span><span class="tw-progress-item-val' + (revision > 0 ? ' is-attention' : '') + '">' + revision + '</span></div>' +
+        '<div class="tw-progress-item"><span>Draft</span><span class="tw-progress-item-val">' + draft + '</span></div>' +
+      '</div>';
   }
 
   function renderAnnouncements() {
     var box = $('#twAnnouncementsList');
-    if (!box || STATE.announcements === null) return;
+    var cntEl = $('#twAnnCount');
+    if (!box || !state.data) return;
 
-    var items = (STATE.announcements || []).filter(function (a) {
-      var aud = String(a.audience || 'all').toLowerCase();
-      return aud === 'all' || aud.indexOf('teacher') !== -1 || aud.indexOf('faculty') !== -1;
-    }).sort(function (a, b) {
-      if (!!b.pinned !== !!a.pinned) return b.pinned ? 1 : -1;
+    var items = (state.data.announcements || []).slice().sort(function (a, b) {
+      if (Boolean(b.pinned) !== Boolean(a.pinned)) return b.pinned ? 1 : -1;
       return String(b.date || '').localeCompare(String(a.date || ''));
     });
 
-    setCount('#twAnnCount', items.length);
+    if (cntEl) cntEl.textContent = items.length ? '(' + items.length + ')' : '';
 
     if (!items.length) {
-      emptyState(box, 'megaphone', 'No announcements', 'School announcements will show up here.');
+      box.innerHTML =
+        '<div class="tw-empty">' +
+          '<span class="tw-empty-icon">' + icon('megaphone', 18) + '</span>' +
+          '<span>No announcements.</span>' +
+        '</div>';
+      hydrate(box);
       return;
     }
 
-    box.innerHTML = items.slice(0, 4).map(function (a) {
-      return '<a class="tw-row" href="../shared/announcements.html?portal=teacher">'
-        + '<span class="tw-row-icon">' + icon(a.pinned ? 'flag' : 'megaphone') + '</span>'
-        + '<span class="tw-row-info">'
-        + '<span class="tw-row-heading">' + esc(a.title || 'Announcement') + '</span>'
-        + '<span class="tw-row-sub tw-row-sub--two">' + esc(a.message || '') + '</span>'
-        + '</span>'
-        + '<span class="tw-row-time" style="min-width:auto;color:#94A3B8;font-weight:400;">' + esc(shortDate(a.date)) + '</span>'
-        + '</a>';
+    box.innerHTML = items.slice(0, 3).map(function (a) {
+      var meta = [a.category, shortDate(a.date)].filter(Boolean).join(' · ');
+      return (
+        '<button type="button" class="tw-row" data-tw-ann="' + esc(a.id) + '">' +
+          '<span class="tw-row-icon">' + icon(a.pinned ? 'flag' : 'megaphone', 17) + '</span>' +
+          '<div class="tw-row-info">' +
+            '<span class="tw-row-heading tw-row-heading--wrap">' + esc(a.title) + '</span>' +
+            '<span class="tw-row-sub">' + esc(meta) + '</span>' +
+          '</div>' +
+          '<div class="tw-row-trailing">' +
+            '<span class="tw-row-chevron">' + icon('chevronRight', 16) + '</span>' +
+          '</div>' +
+        '</button>'
+      );
     }).join('');
     hydrate(box);
-  }
 
-  function renderHero() {
-    var teacher = STATE.teacher || {};
-    var hour = new Date().getHours();
-    var greet = hour < 12 ? 'Good morning' : (hour < 18 ? 'Good afternoon' : 'Good evening');
-    setText('#twHeroGreeting', greet + (teacher.name ? ', ' + teacher.name : ''));
-    setText('#twHeroDate', new Date().toLocaleDateString(undefined, {
-      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
-    }));
-  }
-
-  /* ── Loaders ───────────────────────────────────────────────── */
-
-  function loadMe() {
-    return api('/api/teacher/me').then(function (res) {
-      var d = payload(res) || {};
-      STATE.teacher = d.teacher || window.NGIS_CURRENT_TEACHER || {};
-      renderHero();
-      return STATE.teacher;
-    }, function () {
-      STATE.teacher = window.NGIS_CURRENT_TEACHER || {};
-      renderHero();
-      return STATE.teacher;
+    box.querySelectorAll('[data-tw-ann]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-tw-ann');
+        var item = items.find(function (x) { return x.id === id; });
+        if (!item) return;
+        openDetailModal({
+          title: item.title,
+          meta: [item.category, shortDate(item.date)].filter(Boolean).join(' · '),
+          body: item.body,
+          href: '../shared/announcements.html?portal=teacher',
+          cta: 'Open Announcements'
+        });
+      });
     });
   }
 
-  function loadClasses() {
-    var box = $('#twStats');
-    return api('/api/teacher/classes').then(function (res) {
-      STATE.classes = payload(res) || [];
-      renderStats(); renderPending();
-    }, function () {
-      STATE.classes = [];
-      if (box && STATE.exams !== null) errorState(box, 'stats');
-      var p = $('#twPendingList'); if (p) errorState(p, 'pending');
-    });
+  function renderAll(markUpdated) {
+    state.data = loadDataset();
+    if (markUpdated) {
+      state.lastUpdated = new Date();
+      state.hasRefreshed = true;
+    }
+    renderWelcome();
+    renderTodayClasses();
+    renderPendingActions();
+    renderPrincipalUpdates();
+    renderUpcomingExams();
+    renderReportProgress();
+    renderAnnouncements();
   }
 
-  function loadExams() {
-    return api('/api/teacher/exams').then(function (res) {
-      STATE.exams = (res && Array.isArray(res.data)) ? res.data : [];
-      STATE.examStats = (res && res.stats) || null;
-      renderStats(); renderPending(); renderExams(); renderUpdates();
-    }, function () {
-      STATE.exams = [];
-      var e = $('#twExamsList'); if (e) errorState(e, 'exams');
-      var u = $('#twUpdatesList'); if (u) errorState(u, 'updates');
-    });
+  function refreshDashboard() {
+    // Do not refresh while a modal or sheet is active
+    if (document.body.classList.contains('tw-modal-open') || document.body.classList.contains('ngis-sheet-open')) {
+      return;
+    }
+    var btn = $('#twRefreshBtn');
+    if (btn) btn.classList.add('is-spinning');
+    renderAll(true);
+    setTimeout(function () {
+      if (btn) btn.classList.remove('is-spinning');
+    }, 360);
   }
 
-  function loadSlots(teacherId) {
-    var box = $('#twTodayList');
-    return api('/api/timetables?teacherId=' + encodeURIComponent(teacherId || 'all')).then(function (res) {
-      STATE.slots = payload(res) || [];
-      renderToday();
-    }, function () {
-      STATE.slots = [];
-      if (box) errorState(box, 'today');
-    });
-  }
+  function bindHeaderControls() {
+    var root = $('#twDashboardRoot');
+    if (!root || root.dataset.twBound === '1') return;
+    root.dataset.twBound = '1';
 
-  function loadTranscripts() {
-    return api('/api/academic/transcripts').then(function (res) {
-      STATE.transcripts = payload(res) || [];
-      renderProgress(); renderUpdates();
-    }, function () {
-      STATE.transcripts = [];
-      var p = $('#twReportProgress'); if (p) errorState(p, 'progress');
-      var u = $('#twUpdatesList'); if (u) errorState(u, 'updates');
-    });
-  }
+    var refreshBtn = $('#twRefreshBtn');
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', refreshDashboard);
+    }
 
-  function loadAnnouncements() {
-    return api('/api/announcements').then(function (res) {
-      STATE.announcements = payload(res) || [];
-      renderAnnouncements();
-    }, function () {
-      STATE.announcements = [];
-      var a = $('#twAnnouncementsList'); if (a) errorState(a, 'announcements');
-    });
-  }
-
-  var RETRY = {
-    stats: function () { return Promise.all([loadClasses(), loadExams()]); },
-    pending: function () { return Promise.all([loadClasses(), loadExams()]); },
-    updates: function () { return Promise.all([loadExams(), loadTranscripts()]); },
-    today: function () { return loadSlots(STATE.teacher && STATE.teacher.id); },
-    exams: loadExams,
-    progress: loadTranscripts,
-    announcements: loadAnnouncements
-  };
-
-  function retry(key) {
-    var fn = RETRY[key];
-    if (!fn) return;
-    var box = {
-      stats: '#twStats', pending: '#twPendingList', updates: '#twUpdatesList',
-      today: '#twTodayList', exams: '#twExamsList', progress: '#twReportProgress',
-      announcements: '#twAnnouncementsList'
-    }[key];
-    var el = box ? $(box) : null;
-    if (el && (key === 'stats')) skeletonStats(el);
-    else if (el) skeletonRows(el, 3);
-    fn();
-  }
-
-  /* ── Boot ──────────────────────────────────────────────────── */
-
-  function showInitialSkeletons() {
-    var stats = $('#twStats'); if (stats) skeletonStats(stats);
-    ['#twTodayList', '#twPendingList', '#twUpdatesList', '#twExamsList', '#twAnnouncementsList'].forEach(function (sel) {
-      var el = $(sel); if (el) skeletonRows(el, 3);
-    });
-    var prog = $('#twReportProgress');
-    if (prog) skeletonRows(prog, 4);
+    var moreBtn = $('#twHeaderMoreBtn');
+    if (moreBtn) {
+      moreBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var items = [
+          {
+            label: 'Lesson Plans',
+            icon: 'book',
+            onClick: function () { window.location.href = 'teacher-lessons.html'; }
+          },
+          {
+            label: 'Full Timetable',
+            icon: 'timetable',
+            onClick: function () { window.location.href = 'teacher-calendar.html'; }
+          }
+        ];
+        if (window.NGIS_MENU && typeof window.NGIS_MENU.open === 'function') {
+          window.NGIS_MENU.open({
+            trigger: moreBtn,
+            title: 'Quick Actions',
+            align: 'right',
+            mobileSheet: true,
+            items: items
+          });
+        }
+      });
+    }
   }
 
   function boot() {
-    if (!$('#twStats')) return;               // not the dashboard page
-    showInitialSkeletons();
-
-    document.addEventListener('click', function (e) {
-      var btn = e.target.closest && e.target.closest('[data-tw-retry]');
-      if (btn) { e.preventDefault(); retry(btn.getAttribute('data-tw-retry')); }
-    });
-
-    loadMe().then(function (teacher) {
-      loadClasses();
-      loadExams();
-      loadTranscripts();
-      loadAnnouncements();
-      loadSlots(teacher && teacher.id);
-    });
+    if (!$('#twDashboardRoot')) return;
+    bindHeaderControls();
+    renderAll();
+    if (window.NGISRefresh && typeof window.NGISRefresh.register === 'function') {
+      window.NGISRefresh.register({
+        onRefresh: function () { refreshDashboard(); }
+      });
+    }
   }
+
+  if (!window.__NGIS_TW_DASH_BOUND) {
+    window.__NGIS_TW_DASH_BOUND = true;
+    document.addEventListener('ngis:pull-refresh', function () {
+      if ($('#twDashboardRoot')) refreshDashboard();
+    });
+    document.addEventListener('ngis:page-enter', function () {
+      if ($('#twDashboardRoot')) boot();
+    });
+    document.addEventListener('ngis:page-destroy', closeDetailModal);
+  }
+
+  window.NGISTeacherDashboard = {
+    refresh: refreshDashboard,
+    renderAll: renderAll
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);
   } else {
     boot();
   }
-})();
+})(window, document);

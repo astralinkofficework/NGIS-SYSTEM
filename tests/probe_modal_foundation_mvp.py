@@ -21,7 +21,7 @@ import urllib.request
 
 from playwright.sync_api import sync_playwright
 
-BASE = "http://127.0.0.1:8933"
+BASE = "http://127.0.0.1:3000"
 PASS, FAIL = 0, 0
 FAILURES = []
 

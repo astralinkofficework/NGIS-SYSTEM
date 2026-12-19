@@ -471,6 +471,8 @@
     renderModalContent();
 
     document.body.classList.add('ngis-sheet-open');
+    backdrop.classList.remove('hidden');
+    backdrop.style.display = '';
     backdrop.removeAttribute('hidden');
     backdrop.setAttribute('aria-hidden', 'false');
     requestAnimationFrame(function () {
@@ -776,6 +778,7 @@
           state.comments = '';
           state.newlySubmittedId = item.id;
           renderMain({ immediate: true });
+          window.dispatchEvent(new CustomEvent('ngis:student-assignments-changed'));
           announce('Assignment submitted successfully.');
           transitionToModal('success', item.id);
         }, rm ? 20 : 160);
@@ -956,7 +959,10 @@
 
   /* ── 7. Single Guarded Event Delegation (Zero Duplicate Listeners) ─────── */
   function switchTab(nextTab) {
-    if (TAB_ORDER.indexOf(nextTab) === -1 || nextTab === state.activeTab) return;
+    if (TAB_ORDER.indexOf(nextTab) === -1) return;
+    var domBtn = document.querySelector('#saMainTabs [data-sa-tab="' + nextTab + '"]');
+    var domAlreadyActive = Boolean(domBtn && domBtn.getAttribute('aria-selected') === 'true');
+    if (nextTab === state.activeTab && domAlreadyActive) return;
     var prevIdx = TAB_ORDER.indexOf(state.activeTab);
     var nextIdx = TAB_ORDER.indexOf(nextTab);
     state.activeTab = nextTab;
@@ -1013,7 +1019,8 @@
       else openModalShell('submit', id);
     } else if (action === 'open-submission') {
       openModalShell('submission', id, { detailTab: 'submission' });
-    } else if (action === 'close-modal') {
+    } else if (action === 'close-modal' || action === 'sa-close-modal') {
+      e.stopPropagation();
       closeModalShell(false);
     } else if (action === 'done-success') {
       state.activeTab = 'submitted';
@@ -1103,6 +1110,9 @@
     });
 
     document.addEventListener('ngis:page-enter', function () {
+      if (isOnPage()) mountPage();
+    });
+    document.addEventListener('ngis:page-ready', function () {
       if (isOnPage()) mountPage();
     });
     window.addEventListener('popstate', function () {

@@ -431,11 +431,26 @@
       .trim();
   }
 
+  var toastLedger = new Map();
   function Toast(message, type, duration) {
     var rawMsg = typeof message === "object" ? message.message : message;
     var cleanMsg = sanitizeCopy(rawMsg);
     var tType = (typeof message === "object" ? message.type : type) || "info";
-    var dur = (typeof message === "object" ? message.duration : duration) || 3200;
+    var dur = (typeof message === "object" ? message.duration : duration);
+    if (dur === undefined || dur === null) dur = 3200;
+
+    // Collapse identical feedback fired twice by one operation (e.g. an
+    // upload helper and its caller both reporting success).
+    var dedupeKey = tType + "::" + cleanMsg;
+    var now = Date.now();
+    var last = toastLedger.get(dedupeKey) || 0;
+    if (now - last < 900) return null;
+    toastLedger.set(dedupeKey, now);
+    if (toastLedger.size > 60) {
+      toastLedger.forEach(function (at, key) {
+        if (now - at > 5000) toastLedger.delete(key);
+      });
+    }
 
     var container = doc.getElementById("ngisToastContainer");
     if (!container) {
@@ -453,13 +468,40 @@
     toastEl.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">' + iconName + '</span><span class="ngis-toast-text">' + esc(cleanMsg) + '</span>';
     container.appendChild(toastEl);
 
-    setTimeout(function () {
-      toastEl.classList.add("is-leaving");
+    if (dur > 0) {
       setTimeout(function () {
-        if (toastEl.parentElement) toastEl.remove();
-      }, 300);
-    }, dur);
+        toastEl.classList.add("is-leaving");
+        setTimeout(function () {
+          if (toastEl.parentElement) toastEl.remove();
+        }, 300);
+      }, dur);
+    }
+    return toastEl;
   }
+
+  /* Single public toast surface for the whole application. window.toast in
+     layout.js delegates here; previously this component was never exposed and
+     every page silently fell back to a different legacy toast implementation. */
+  var ToastAPI = {
+    info: function (m, d, o) { return Toast(m, "info", o && o.duration); },
+    success: function (m, d, o) { return Toast(m, "success", o && o.duration); },
+    error: function (m, d, o) { return Toast(m, "error", o && o.duration); },
+    warning: function (m, d, o) { return Toast(m, "warning", o && o.duration); },
+    loading: function (m, d, o) { return Toast(m, "loading", o && o.duration); },
+    operation: function (msg, work, opts) {
+      opts = opts || {};
+      var pending = typeof work === "function" ? work() : work;
+      return Promise.resolve(pending).then(function (result) {
+        Toast(opts.successTitle || msg, "success");
+        return result;
+      }).catch(function (err) {
+        Toast(opts.errorTitle || msg, "error");
+        throw err;
+      });
+    }
+  };
+  if (!global.NGISUI) global.NGISUI = {};
+  if (!global.NGISUI.toast) global.NGISUI.toast = ToastAPI;
 
   /* ── 11. Accessible Empty State Builder ── */
   function EmptyState(opts) {

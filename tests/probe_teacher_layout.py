@@ -37,7 +37,7 @@ MEASURE=r'''() => {
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--base',default='http://127.0.0.1:8933')
+    parser.add_argument('--base',default='http://127.0.0.1:3000')
     parser.add_argument('--output',type=Path,default=ROOT/'scratch'/('teacher-layout-'+datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S')))
     args=parser.parse_args()
     args.output.mkdir(parents=True,exist_ok=False)

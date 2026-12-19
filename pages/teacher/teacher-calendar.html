@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="NGIS">
-<title>NGIS — Teacher Calendar &amp; Timetable</title>
+<title>NGIS — Teaching Schedule</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -27,24 +27,35 @@
 <script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
 <script src="../../assets/js/khmer-suite-data.js"></script>
 <style>
-  /* ── Shared segmented control (44px per Timetable Standard) ───────────── */
-  html body .ttw-seg > :is(button, [role="tab"]) {
-    height: 44px !important;
-  }
-  .ttw-seg { min-width: 0; width: 340px; max-width: 100%; }
-  @media (max-width: 640px) {
-    .ttw-seg { width: 100%; min-width: 0; }
+  /* ==========================================================================
+     Teaching Schedule — schedule-first minimal redesign (Teacher Portal)
+     The weekly timetable is the page's primary (and only) content.
+     Structure is ALWAYS rendered from school configuration — even when the
+     authenticated teacher has no assigned subjects or published lessons.
+     ========================================================================== */
+
+  /* ── Container-aware shell (adapts to sidebar open/collapsed width) ────── */
+  .tp-workspace {
+    container-type: inline-size;
+    container-name: ts-shell;
   }
 
-  .tt-chip {
-    display:inline-flex; align-items:center; gap:5px;
-    padding:3px 8px; border-radius:6px;
-    font-size:11.5px; font-weight:500; letter-spacing:.2px;
-    background:transparent; color:var(--text, #29352E);
-    border:1px solid transparent;
+  /* ── Compact page title ─────────────────────────────────────────────────── */
+  .ts-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #E1E9E3;
   }
-  .tt-chip.green {
-    background:transparent; color:#176B45; border-color:transparent;
+  .ts-title {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 500;
+    color: #29352E;
+    line-height: 1.25;
   }
 
   .ks-select {
@@ -53,256 +64,242 @@
     border: 1px solid #C9D9CE;
     font-size: 13px;
     font-weight: 500;
-    background:#fff;
-    color:#29352E;
-    outline:none;
+    background: #fff;
+    color: #29352E;
+    outline: none;
   }
   .ks-select:focus-visible {
-    border-color:#176B45;
-    box-shadow:0 0 0 2px rgba(23,107,69,0.2);
+    border-color: #176B45;
+    box-shadow: 0 0 0 2px rgba(23,107,69,0.2);
   }
 
-  /* ── Teacher summary banner ───────────────────────────────────────────── */
-  .ttw-summary { padding:16px 20px; border-radius:12px; border:1px solid #E1E9E3; background:#FFFFFF; }
-  .ttw-kpi {
-    text-align:right; background:#F7FAF8; padding:10px 16px;
-    border-radius:10px; border:1px solid #E1E9E3;
+  /* Slim load-error notice (network failure only — never used for empty data) */
+  .ts-notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    padding: 10px 14px;
+    border: 1px solid #F0D9D4;
+    border-radius: 10px;
+    background: #FDF6F4;
+    color: #8A4B3C;
+    font-size: 13px;
   }
+  .ts-notice[hidden] { display: none; }
+  .ts-retry {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid #C9D9CE;
+    background: #fff;
+    color: #176B45;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+  }
+  .ts-retry:hover { background: #F4F9F6; }
 
-  /* ── Timetable card ───────────────────────────────────────────────────── */
+  /* ── Timetable surface (single container = the required 12px outer radius) ─ */
   .ttw-card {
-    background:#fff;
-    border:1px solid #E1E9E3;
-    border-radius:12px;
-    overflow:hidden;
-    margin-top:16px;
+    background: #fff;
+    border: 1px solid #E1E9E3;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 16px;
   }
-  .ttw-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; }
-  .ttw-grid { display:grid; width:100%; }
+  .ttw-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .ttw-grid { display: grid; width: 100%; }
 
-  /* Day header row */
+  /* Day header row (44–48px) */
   .ttw-head {
-    height:46px;
-    display:flex; align-items:center; justify-content:center;
-    font-size:13px; font-weight:500; color:#29352E;
-    background:#F7FAF8;
-    border-bottom:1px solid #E7EEE8;
-    border-right:1px solid #E7EEE8;
+    height: 46px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 500; color: #29352E;
+    background: #F7FAF8;
+    border-bottom: 1px solid #E7EEE8;
+    border-right: 1px solid #E7EEE8;
   }
-  .ttw-head:last-child { border-right:0; }
+  .ttw-head:last-child { border-right: 0; }
   .ttw-head-corner {
-    justify-content:flex-start; padding-left:14px;
-    font-size:11px; color:#64746A; text-transform:uppercase; letter-spacing:.5px;
-    position:sticky; left:0; z-index:3;
+    justify-content: flex-start; padding-left: 12px;
+    font-size: 11px; color: #64746A; text-transform: uppercase; letter-spacing: .5px;
+    position: sticky; left: 0; z-index: 3;
   }
 
-  /* Time column */
+  /* Time column (compact) */
   .ttw-time {
-    position:sticky; left:0; z-index:2;
-    background:#fff;
-    display:flex; flex-direction:column; justify-content:center; gap:3px;
-    padding:8px 12px;
-    border-right:1px solid #E7EEE8;
-    border-bottom:1px solid #E7EEE8;
-    min-height:66px;
+    position: sticky; left: 0; z-index: 2;
+    background: #fff;
+    display: flex; flex-direction: column; justify-content: center; gap: 3px;
+    padding: 8px 10px;
+    border-right: 1px solid #E7EEE8;
+    border-bottom: 1px solid #E7EEE8;
+    min-height: 66px;
   }
-  .ttw-time-name { font-size:12.5px; font-weight:500; color:#29352E; white-space:nowrap; }
+  .ttw-time-name { font-size: 12.5px; font-weight: 500; color: #29352E; white-space: nowrap; }
   .ttw-time-span {
-    font-size:11.5px; color:#8FA095;
-    font-variant-numeric:tabular-nums; white-space:nowrap;
+    font-size: 11.5px; color: #8FA095;
+    font-variant-numeric: tabular-nums; white-space: nowrap;
   }
 
-  /* Period cells */
+  /* Teaching period cells (64–76px) */
   .ttw-cell {
-    border-right:1px solid #E7EEE8;
-    border-bottom:1px solid #E7EEE8;
-    padding:5px;
-    min-height:66px;
-    display:flex;
-    background:#fff;
+    border-right: 1px solid #E7EEE8;
+    border-bottom: 1px solid #E7EEE8;
+    padding: 5px;
+    min-height: 66px;
+    display: flex;
+    background: #fff;
   }
-  .ttw-cell:last-child { border-right:0; }
+  .ttw-cell:last-child { border-right: 0; }
   .ttw-lesson {
-    flex:1; border-radius:6px; padding:7px 10px;
-    display:flex; flex-direction:column; justify-content:center; gap:1px;
-    min-width:0;
+    flex: 1; border-radius: 6px; padding: 7px 10px;
+    display: flex; flex-direction: column; justify-content: center; gap: 1px;
+    min-width: 0;
   }
-  .ttw-lesson-name { font-size:13.5px; font-weight:500; line-height:1.25; overflow-wrap:anywhere; }
-  .ttw-lesson-meta { font-size:11.5px; line-height:1.3; opacity:.85; }
-  .ttw-lesson-room { font-size:11px; line-height:1.3; opacity:.72; }
-  .ttw-empty { flex:1; }
+  .ttw-lesson-name { font-size: 13.5px; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
+  .ttw-lesson-meta { font-size: 11.5px; line-height: 1.3; opacity: .85; }
+  .ttw-empty { flex: 1; }
   .ttw-unavail {
-    flex:1; display:flex; align-items:center; justify-content:center;
-    font-size:11px; color:#A9B6AC; background:#FAFBFA; border-radius:6px;
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: #A9B6AC; background: #FAFBFA; border-radius: 6px;
   }
 
-  /* Shift label + break rows */
+  /* Shift label + break rows (breaks 36–40px) */
   .ttw-shift {
-    grid-column:1 / -1;
-    height:26px;
-    display:flex; align-items:center; justify-content:center;
-    font-size:10.5px; font-weight:500; letter-spacing:.8px; text-transform:uppercase;
-    color:#8FA095;
-    background:#fff;
-    border-bottom:1px solid #E7EEE8;
+    grid-column: 1 / -1;
+    height: 26px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10.5px; font-weight: 500; letter-spacing: .8px; text-transform: uppercase;
+    color: #8FA095;
+    background: #fff;
+    border-bottom: 1px solid #E7EEE8;
   }
   .ttw-break {
-    grid-column:1 / -1;
-    height:42px;
-    display:flex; align-items:center; justify-content:center; gap:8px;
-    background:#FAFBFA;
-    border-bottom:1px solid #E7EEE8;
-    font-size:12px; color:#64746A;
+    grid-column: 1 / -1;
+    height: 38px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: #FAFBFA;
+    border-bottom: 1px solid #E7EEE8;
+    font-size: 12px; color: #64746A;
   }
-  .ttw-break-time { font-variant-numeric:tabular-nums; color:#8FA095; }
+  .ttw-break-time { font-variant-numeric: tabular-nums; color: #8FA095; }
 
-  /* ── Mobile: day-focused schedule ─────────────────────────────────────── */
-  .ttw-mobile { display:none; }
+  /* Live current-time indicator: thin red line + dot + compact label. */
+  .ttw-now-line {
+    position: absolute; z-index: 4; pointer-events: none;
+    height: 0; border-top: 1.5px solid #DC2626;
+  }
+  .ttw-now-dot {
+    position: absolute; left: -4px; top: -5px;
+    width: 9px; height: 9px; border-radius: 50%;
+    background: #DC2626; border: 1.5px solid #FFFFFF; box-sizing: border-box;
+  }
+  .ttw-now-label {
+    position: absolute; right: 2px; top: -9px;
+    padding: 1px 5px; border-radius: 4px;
+    background: #FFFFFF; color: #DC2626;
+    font-size: 10.5px; font-weight: 500; line-height: 15px;
+    white-space: nowrap; font-variant-numeric: tabular-nums;
+    box-shadow: 0 0 0 1px rgba(220,38,38,.18);
+  }
+  .ttw-grid, .ttw-mobile { position: relative; }
+
+  /* Narrow desktop / small tablet: keep the weekly grid, trim column floors
+     when container is 721–920px wide. */
+  @container ts-shell (min-width: 721px) and (max-width: 920px) {
+    /* The weekly grid keeps its readable column floors; only its own wrapper
+       scrolls, so the page never overflows on narrow tablets. */
+    .ttw-desktop { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .ttw-time { width: 96px; padding: 8px 8px; }
+    .ttw-time-name, .ttw-time-span { font-size: 11.5px; }
+  }
+
+  /* ── Mobile (≤ 640px): day-focused schedule ────────────────────────────── */
+  .ttw-mobile { display: none; }
   .ttw-daybar {
-    display:flex; gap:6px; padding:3px;
-    background:#F7F9F7; border:1px solid #E1E9E3; border-radius:10px;
-    overflow-x:auto; -webkit-overflow-scrolling:touch;
+    display: flex; gap: 6px; padding: 3px;
+    background: #F7F9F7; border: 1px solid #E1E9E3; border-radius: 10px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
   }
+  .ttw-daybar::-webkit-scrollbar { display: none; }
   .ttw-day-chip {
-    flex:1 1 0; min-width:48px; height:40px;
-    border-radius:8px; border:1px solid transparent;
-    background:transparent; color:#64746A;
-    font-size:12.5px; font-weight:500;
-    display:inline-flex; align-items:center; justify-content:center;
-    cursor:pointer; transition:background-color 150ms ease, color 150ms ease;
+    flex: 1 1 0; min-width: 48px; height: 44px;
+    border-radius: 8px; border: 1px solid transparent;
+    background: transparent; color: #64746A;
+    font-size: 12.5px; font-weight: 500;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: background-color 150ms ease, color 150ms ease;
   }
-  .ttw-day-chip.active { background:#176B45; color:#fff; border-color:#176B45; }
-  .ttw-day-chip:focus-visible { outline:2px solid #176B45; outline-offset:2px; }
+  .ttw-day-chip.active { background: #176B45; color: #fff; border-color: #176B45; }
+  .ttw-day-chip:focus-visible { outline: 2px solid #176B45; outline-offset: 2px; }
 
-  .ttw-m-day-title { margin:16px 2px 6px; font-size:14px; font-weight:500; color:#29352E; }
+  .ttw-m-day-title { margin: 16px 2px 4px; font-size: 14px; font-weight: 500; color: #29352E; }
   .ttw-m-row {
-    display:flex; gap:10px; align-items:stretch;
-    padding:8px 0;
-    border-bottom:1px solid #EEF3EF;
+    display: flex; gap: 10px; align-items: stretch;
+    padding: 8px 0;
+    border-bottom: 1px solid #EEF3EF;
   }
+  .ttw-m-row:last-child { border-bottom: 0; }
   .ttw-m-time {
-    width:88px; flex:none;
-    display:flex; flex-direction:column; justify-content:center; gap:3px;
+    width: 88px; flex: none;
+    display: flex; flex-direction: column; justify-content: center; gap: 3px;
   }
-  .ttw-m-time-name { font-size:12.5px; font-weight:500; color:#29352E; }
-  .ttw-m-time-span { font-size:11px; color:#8FA095; font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .ttw-m-block { flex:1; min-width:0; }
-  .ttw-m-block .ttw-lesson { min-height:56px; height:100%; }
-  .ttw-m-block .ttw-empty { min-height:56px; height:100%; }
+  .ttw-m-time-name { font-size: 12.5px; font-weight: 500; color: #29352E; }
+  .ttw-m-time-span { font-size: 11px; color: #8FA095; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ttw-m-block { flex: 1; min-width: 0; }
+  .ttw-m-block .ttw-lesson { min-height: 56px; height: 100%; }
+  .ttw-m-block .ttw-empty { min-height: 56px; height: 100%; }
   .ttw-m-break {
-    display:flex; align-items:center; justify-content:center; gap:8px;
-    height:40px; margin:6px 0;
-    background:#FAFBFA; border-radius:8px;
-    font-size:12px; color:#64746A;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    height: 38px; margin: 6px 0;
+    background: #FAFBFA; border-radius: 8px;
+    font-size: 12px; color: #64746A;
   }
 
-  /* Phones use the day-focused schedule; tablets keep the full grid
-     (with horizontal scroll inside the card only when necessary). */
-  @media (max-width: 560px) {
-    .ttw-desktop { display:none; }
-    .ttw-mobile { display:block; }
-    .ttw-card { margin-top:12px; }
-    /* Bottom dock clearance is owned by body { padding-bottom: var(--ngis-dock-clearance) }
-       in bottom-nav.css — no extra page-level padding here (single source of truth). */
+  /* Container-driven switch: <= 720px available content width uses the native
+     day-focused schedule; >= 721px keeps the weekly grid.
+     Bottom dock clearance is owned by body { padding-bottom: var(--ngis-dock-clearance) }
+     in bottom-nav.css — no extra page-level padding here (single source of truth). */
+  @container ts-shell (max-width: 720px) {
+    .ttw-desktop { display: none; }
+    .ttw-mobile { display: block; padding: 12px 14px; }
+    .ttw-card { margin-top: 12px; }
+    .ts-title { font-size: 21px; }
+    .ttw-day-chip { min-width: 44px; padding: 0 6px; }
   }
 
-  /* ── Loading skeleton / empty / error ─────────────────────────────────── */
-  @keyframes ttwPulse { 0%, 100% { opacity:.5; } 50% { opacity:1; } }
-  .ttw-sk { padding:0; }
-  .ttw-sk-bar { height:46px; background:#F1F5F2; border-bottom:1px solid #E7EEE8; }
-  .ttw-sk-row { display:flex; gap:8px; padding:10px 12px; border-bottom:1px solid #F1F5F2; }
-  .ttw-sk-cell { height:44px; border-radius:6px; background:#F1F5F2; animation:ttwPulse 1.4s ease-in-out infinite; }
-  .ttw-state { padding:44px 20px; text-align:center; color:#738479; }
-  .ttw-state-title { font-size:14px; font-weight:500; color:#29352E; margin:0 0 4px; }
-  .ttw-state-text { font-size:13px; color:#738479; margin:0 0 14px; }
-  .ttw-retry {
-    display:inline-flex; align-items:center; gap:6px;
-    padding:8px 16px; border-radius:8px; border:1px solid #C9D9CE;
-    background:#fff; color:#176B45; font-size:13px; font-weight:500;
-    cursor:pointer; transition:background-color 150ms ease;
-  }
-  .ttw-retry:hover { background:#F4F9F6; }
+  /* ── Loading skeleton ──────────────────────────────────────────────────── */
+  @keyframes ttwPulse { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+  .ttw-sk-bar { height: 46px; background: #F1F5F2; border-bottom: 1px solid #E7EEE8; }
+  .ttw-sk-row { display: flex; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #F1F5F2; }
+  .ttw-sk-cell { height: 44px; border-radius: 6px; background: #F1F5F2; animation: ttwPulse 1.4s ease-in-out infinite; }
 
-  /* ── View switch animation (fade out → slide in) ──────────────────────── */
-  .ttw-view { transition:opacity 180ms ease, transform 180ms ease; }
-  .ttw-view.ttw-anim-out { opacity:0; transform:translateY(6px); }
-  .ttw-view.ttw-anim-in { opacity:0; transform:translateY(8px); }
+  /* ── Day switch animation (fade out → slide in, interruptible) ─────────── */
+  .ttw-pane { transition: opacity 160ms ease, transform 160ms ease; }
+  .ttw-pane.is-fading { opacity: 0; transform: translateY(6px); }
   @media (prefers-reduced-motion: reduce) {
-    .ttw-view, .ttw-day-chip { transition:none !important; animation:none !important; }
-    .ttw-sk-cell { animation:none !important; }
-    .ttw-view.ttw-anim-out, .ttw-view.ttw-anim-in { opacity:1; transform:none; }
+    .ttw-pane, .ttw-day-chip { transition: none !important; animation: none !important; }
+    .ttw-pane.is-fading { opacity: 1; transform: none; }
+    .ttw-sk-cell { animation: none !important; }
   }
-
-  /* Class breakdown strip */
-  .ttw-hrs-chip {
-    background:#F7F9F7; padding:7px 12px; border-radius:8px;
-    border:1px solid #E1E9E3; font-size:12.5px; color:#29352E;
-    font-variant-numeric:tabular-nums;
-  }
-  .ttw-hrs-chip strong { font-weight:500; color:#176B45; }
-
-  /* ── Monthly calendar (clean, compact, consistent) ────────────────────── */
-  .ttw-cal-grid-wrap { display:grid; grid-template-columns:2fr 1fr; gap:16px; margin-top:16px; align-items:start; }
-  @media (max-width: 960px) { .ttw-cal-grid-wrap { grid-template-columns:1fr; } }
-  .ttw-cal-card { background:#fff; border:1px solid #E1E9E3; border-radius:12px; overflow:hidden; }
-  .ttw-cal-head {
-    display:flex; align-items:center; justify-content:space-between; gap:12px;
-    padding:14px 18px; border-bottom:1px solid #E7EEE8; background:#F7FAF8;
-  }
-  .ttw-cal-title { display:flex; align-items:center; gap:8px; margin:0; font-size:15px; font-weight:500; color:#29352E; }
-  .ttw-cal-nav { display:flex; align-items:center; gap:6px; }
-  .ttw-cal-nav-btn {
-    height:32px; min-width:32px; padding:0 10px; border-radius:8px;
-    border:1px solid #E1E9E3; background:#fff; color:#29352E;
-    font-size:12.5px; font-weight:500; cursor:pointer;
-    display:inline-flex; align-items:center; justify-content:center;
-    transition:background-color 150ms ease;
-  }
-  .ttw-cal-nav-btn:hover { background:#F4F8F5; }
-  .ttw-cal-body { padding:14px 16px; }
-  .ttw-cal-dow { display:grid; grid-template-columns:repeat(7,1fr); text-align:center; gap:4px; margin-bottom:6px; }
-  .ttw-cal-dow > div { font-size:11.5px; font-weight:500; color:#64746A; padding:4px 0; text-transform:uppercase; letter-spacing:.03em; }
-  .ttw-cal-days { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
-  .ttw-cal-day {
-    height:44px; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    border-radius:8px; font-size:13px; color:#29352E; position:relative;
-    font-variant-numeric:tabular-nums; transition:background-color 150ms ease;
-  }
-  .ttw-cal-day.has-ev { cursor:pointer; }
-  .ttw-cal-day.has-ev:hover { background:#F4F8F5; }
-  .ttw-cal-day.is-today { background:#176B45; color:#fff; font-weight:500; }
-  .ttw-cal-dot { width:5px; height:5px; border-radius:50%; position:absolute; bottom:5px; }
-  .ttw-cal-legend {
-    padding:12px 18px; border-top:1px solid #E7EEE8;
-    display:flex; gap:18px; flex-wrap:wrap; font-size:12px; color:#64746A;
-  }
-  .ttw-cal-legend-item { display:inline-flex; align-items:center; gap:6px; }
-  .ttw-cal-legend-dot { width:8px; height:8px; border-radius:50%; flex:none; }
-  .ttw-cal-upcoming-list { padding:12px 16px; display:flex; flex-direction:column; gap:10px; }
-  .ttw-cal-upcoming-item {
-    display:flex; align-items:center; gap:12px; padding:10px 12px;
-    border:1px solid #EEF2EF; border-radius:10px; background:#FAFBFA;
-  }
-  .ttw-cal-date-pill {
-    width:42px; height:42px; border-radius:8px; flex:none;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    line-height:1.1; font-variant-numeric:tabular-nums;
-  }
-  .ttw-cal-date-pill .mo { font-size:9.5px; text-transform:uppercase; font-weight:500; opacity:.85; }
-  .ttw-cal-date-pill .dy { font-size:16px; font-weight:500; }
-  .ttw-cal-upcoming-body { display:flex; flex-direction:column; gap:2px; min-width:0; }
-  .ttw-cal-upcoming-title { font-size:13.5px; font-weight:500; color:#29352E; }
-  .ttw-cal-upcoming-meta { font-size:12px; color:#64746A; }
 
   @media print {
-    .ks-no-print { display:none !important; }
-    #heroBanner, .hero { display:none !important; }
-    .page { padding:0 !important; }
-    .ttw-card { border:1px solid #ccc !important; border-radius:0 !important; margin-top:10px !important; }
-    .ttw-scroll { overflow:visible !important; }
-    .ttw-lesson, .ttw-break, .ttw-head, .ttw-shift { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-    .ttw-grid { min-width:0 !important; }
-    @page { size:A4 landscape; margin:12mm; }
+    .ks-no-print { display: none !important; }
+    #heroBanner, .hero { display: none !important; }
+    .page { padding: 0 !important; }
+    .ttw-card { border: 1px solid #ccc !important; border-radius: 0 !important; margin-top: 10px !important; }
+    .ttw-scroll { overflow: visible !important; }
+    .ttw-lesson, .ttw-break, .ttw-head, .ttw-shift { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .ttw-grid { min-width: 0 !important; }
+    @page { size: A4 landscape; margin: 12mm; }
   }
 </style>
 
@@ -311,39 +308,11 @@
 <main class="main">
 <header id="heroBanner" role="banner"></header>
 <div class="page tp-workspace">
-  <!-- Standardized Page Header -->
-  <div class="tp-page-header ks-no-print">
-    <div class="tp-page-heading">
-      <div class="tp-title-row">
-        <span class="tp-title-icon" data-ngis-icon="calendar" aria-hidden="true"></span>
-        <h1 class="tp-page-title">Calendar &amp; Timetable</h1>
-      </div>
-    </div>
-    <div class="tp-page-actions">
-      <button type="button" class="tp-btn-secondary" onclick="exportTeacherICS()">
-        <span data-ngis-icon="download" aria-hidden="true"></span>
-        <span>Export (.ICS)</span>
-      </button>
-      <button type="button" class="tp-btn-secondary" onclick="window.print()">
-        <span data-ngis-icon="documents" aria-hidden="true"></span>
-        <span>Print Timetable</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- View Switcher & Teacher Filter Bar -->
-  <div class="tp-filter-bar ks-no-print">
-    <div class="ngis-segmented ttw-seg" role="tablist" aria-label="Calendar view" data-ngis-sliding-tabs>
-      <button id="viewWeeklyBtn" class="active" role="tab" aria-selected="true" onclick="switchTeacherView('weekly')">
-        <span data-ngis-icon="timetable" style="width:16px;height:16px;" aria-hidden="true"></span>
-        <span>Weekly Timetable</span>
-      </button>
-      <button id="viewMonthlyBtn" role="tab" aria-selected="false" onclick="switchTeacherView('monthly')">
-        <span data-ngis-icon="calendar" style="width:16px;height:16px;" aria-hidden="true"></span>
-        <span>Monthly Calendar</span>
-      </button>
-    </div>
-    <div id="teacherSelectorWrap" style="display:none;gap:10px;align-items:center;flex-wrap:wrap;">
+  <!-- Simple page title (the schedule itself is the content) -->
+  <div class="ts-header ks-no-print">
+    <h1 class="ts-title">Teaching Schedule</h1>
+    <!-- Admin / Principal deep-link navigation only; hidden for teachers -->
+    <div id="teacherSelectorWrap" style="display:none;gap:10px;align-items:center;">
       <label for="teacherSelector" style="font-size:12.5px;color:#64746A;font-weight:500;">Select Teacher:</label>
       <select id="teacherSelector" class="ks-select tp-select" aria-label="Select teacher timetable">
         <option value="">Loading…</option>
@@ -351,86 +320,18 @@
     </div>
   </div>
 
-  <!-- VIEW 1: WEEKLY TEACHER TIMETABLE -->
-  <div id="teacherWeeklyView" class="ttw-view">
-    <!-- Teacher Summary -->
-    <div class="ttw-summary" style="margin-bottom:0;">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-        <div style="display:flex;align-items:center;gap:14px;min-width:0;">
-          <span class="tp-outline-icon" data-ngis-icon="user" style="width:26px;height:26px;" aria-hidden="true"></span>
-          <div style="min-width:0;">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <h3 style="margin:0;font-size:16px;font-weight:500;" id="teacherNameDisplay">—</h3>
-              <span id="teacherCodeBadge" class="tt-chip green">—</span>
-              <span id="teacherPublishBadge" class="tt-chip green" style="display:none;"></span>
-            </div>
-            <div style="display:flex;gap:10px;font-size:12px;color:#64746A;margin-top:4px;flex-wrap:wrap;">
-              <span id="teacherDeptDisplay">—</span>
-              <span aria-hidden="true">·</span>
-              <span id="teacherSubjectsDisplay">—</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Teaching Hours KPI -->
-        <div class="ttw-kpi">
-          <div style="font-size:11px;color:#64746A;font-weight:500;text-transform:uppercase;letter-spacing:0.04em;">Teaching Hours</div>
-          <div style="font-size:18px;font-weight:500;color:#176B45;" id="teacherWorkloadKpi">—</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Timetable Grid Card -->
-    <div class="ttw-card">
-      <div id="teacherTimetableContainer" class="ttw-scroll"></div>
-    </div>
-
-    <!-- Class Breakdown Summary -->
-    <div class="ttw-summary" id="classBreakdownCard" style="margin-top:16px;display:none;">
-      <h4 style="margin:0 0 10px 0;font-size:13.5px;font-weight:500;color:#29352E;">Teaching Hours by Class</h4>
-      <div id="classBreakdownStrip" style="display:flex;gap:10px;flex-wrap:wrap;"></div>
-    </div>
+  <!-- Slim network-error notice (the timetable structure stays visible) -->
+  <div id="scheduleNotice" class="ts-notice" hidden role="status">
+    <span>Could not load your schedule. Check your connection, then try again.</span>
+    <button type="button" class="ts-retry" onclick="loadTeacherTimetable()">
+      <span data-ngis-icon="refresh" style="width:15px;height:15px;" aria-hidden="true"></span>
+      <span>Try Again</span>
+    </button>
   </div>
 
-  <!-- VIEW 2: MONTHLY CALENDAR -->
-  <div id="teacherMonthlyView" class="ttw-view" style="display:none;">
-    <div class="ttw-cal-grid-wrap">
-      <div class="ttw-cal-card">
-        <div class="ttw-cal-head">
-          <h3 class="ttw-cal-title">
-            <span class="tp-outline-icon" data-ngis-icon="calendar" style="width:18px;height:18px;" aria-hidden="true"></span>
-            <span id="calMonthLabel">—</span>
-          </h3>
-          <div class="ttw-cal-nav" data-ngis-pag-skip>
-            <button type="button" class="ttw-cal-nav-btn" onclick="calShift(-1)" aria-label="Previous month">
-              <span data-ngis-icon="chevronLeft" style="width:15px;height:15px;" aria-hidden="true"></span>
-            </button>
-            <button type="button" class="ttw-cal-nav-btn" onclick="calToday()">Today</button>
-            <button type="button" class="ttw-cal-nav-btn" onclick="calShift(1)" aria-label="Next month">
-              <span data-ngis-icon="chevronRight" style="width:15px;height:15px;" aria-hidden="true"></span>
-            </button>
-          </div>
-        </div>
-        <div class="ttw-cal-body">
-          <div id="calGrid"></div>
-        </div>
-        <div class="ttw-cal-legend">
-          <span class="ttw-cal-legend-item"><span class="ttw-cal-legend-dot" style="background:#176B45;"></span>School &amp; Class Event</span>
-          <span class="ttw-cal-legend-item"><span class="ttw-cal-legend-dot" style="background:#D97706;"></span>Notice &amp; Review</span>
-          <span class="ttw-cal-legend-item"><span class="ttw-cal-legend-dot" style="background:#C62828;"></span>Exam &amp; Deadline</span>
-        </div>
-      </div>
-
-      <div class="ttw-cal-card">
-        <div class="ttw-cal-head">
-          <h3 class="ttw-cal-title">
-            <span class="tp-outline-icon" data-ngis-icon="clock" style="width:18px;height:18px;" aria-hidden="true"></span>
-            <span>School Events</span>
-          </h3>
-        </div>
-        <div class="ttw-cal-upcoming-list" id="calUpcomingList"></div>
-      </div>
-    </div>
+  <!-- THE SCHEDULE — always rendered, filled or empty -->
+  <div class="ttw-card">
+    <div id="teacherTimetableContainer" class="ttw-scroll"></div>
   </div>
 
 </div>
@@ -509,16 +410,17 @@
     return toEn(lesson.room, function (v) { return window.KSData.toEnRoom(v); }) || '';
   }
 
-  function lessonBlock(lesson, forMobile) {
+  /* Personal timetable: subject + class + room only. The viewer IS the teacher. */
+  function lessonBlock(lesson) {
     var bg = subjectColor(lesson);
     var fg = textColorFor(bg);
+    var cls = lessonClass(lesson);
     var room = lessonRoom(lesson);
-    var html = '<div class="ttw-lesson" style="background:' + esc(bg) + ';color:' + fg + ';">' +
+    var meta = room ? (cls + ' · ' + room) : cls;
+    return '<div class="ttw-lesson" style="background:' + esc(bg) + ';color:' + esc(fg) + ';">' +
       '<div class="ttw-lesson-name">' + esc(lessonSubject(lesson)) + '</div>' +
-      '<div class="ttw-lesson-meta">' + esc(lessonClass(lesson)) + ' · ' + esc(lesson.teacher_code || '') + '</div>';
-    if (room) html += '<div class="ttw-lesson-room">' + esc(room) + '</div>';
-    html += '</div>';
-    return html;
+      '<div class="ttw-lesson-meta">' + esc(meta) + '</div>' +
+      '</div>';
   }
 
   /* ── Break rows derived from actual configured period gaps ────────────── */
@@ -567,50 +469,12 @@
     return shifts;
   }
 
-  /* ── View switching (fade out → swap → slide in) ──────────────────────── */
-  var viewAnimating = false;
-  window.switchTeacherView = function (mode) {
-    var wView = document.getElementById('teacherWeeklyView');
-    var mView = document.getElementById('teacherMonthlyView');
-    var wBtn = document.getElementById('viewWeeklyBtn');
-    var mBtn = document.getElementById('viewMonthlyBtn');
-    var showWeekly = mode === 'weekly';
-    if (showWeekly && wView.style.display !== 'none') { /* already visible */ }
-    if (!showWeekly && mView.style.display !== 'none') { /* already visible */ }
-
-    wBtn.classList.toggle('active', showWeekly);
-    mBtn.classList.toggle('active', !showWeekly);
-    wBtn.setAttribute('aria-selected', showWeekly ? 'true' : 'false');
-    mBtn.setAttribute('aria-selected', showWeekly ? 'false' : 'true');
-
-    if (viewAnimating) return;
-    viewAnimating = true;
-    var target = showWeekly ? wView : mView;
-    var other = showWeekly ? mView : wView;
-
-    var current = other.style.display === 'none' ? target : other;
-    current.classList.add('ttw-anim-out');
-
-    window.setTimeout(function () {
-      current.classList.remove('ttw-anim-out');
-      current.style.display = 'none';
-      target.style.display = 'block';
-      target.classList.add('ttw-anim-in');
-      window.requestAnimationFrame(function () {
-        window.requestAnimationFrame(function () {
-          target.classList.remove('ttw-anim-in');
-          window.setTimeout(function () { viewAnimating = false; }, 200);
-        });
-      });
-    }, 190);
-  };
-
   /* ── Data loading ─────────────────────────────────────────────────────── */
   function renderSkeleton() {
     var container = document.getElementById('teacherTimetableContainer');
     if (!container) return;
     var cols = Math.max(state.days.length, 5);
-    var html = '<div class="ttw-sk"><div class="ttw-sk-bar"></div>';
+    var html = '<div><div class="ttw-sk-bar"></div>';
     for (var r = 0; r < 7; r++) {
       html += '<div class="ttw-sk-row"><div class="ttw-sk-cell" style="width:110px;flex:none;"></div>';
       for (var c = 0; c < cols; c++) {
@@ -622,28 +486,16 @@
     container.innerHTML = html;
   }
 
-  function renderError() {
-    var container = document.getElementById('teacherTimetableContainer');
-    if (!container) return;
-    container.innerHTML = '<div class="ttw-state">' +
-      '<p class="ttw-state-title">Could not load your timetable.</p>' +
-      '<p class="ttw-state-text">Check your connection, then try again.</p>' +
-      '<button type="button" class="ttw-retry" onclick="loadTeacherTimetable()">' +
-        '<span data-ngis-icon="refresh" style="width:16px;height:16px;" aria-hidden="true"></span>' +
-        '<span>Try Again</span></button></div>';
-    if (window.NGIS && window.NGIS.hydrate) window.NGIS.hydrate();
+  /* Slim network-failure notice only — the timetable structure is never
+     replaced by an empty-state message. */
+  function showLoadError() {
+    var notice = document.getElementById('scheduleNotice');
+    if (notice) notice.hidden = false;
   }
 
-  function renderNoTimetable() {
-    var container = document.getElementById('teacherTimetableContainer');
-    if (!container) return;
-    container.innerHTML = '<div class="ttw-state">' +
-      '<p class="ttw-state-title">No timetable available yet.</p>' +
-      '<p class="ttw-state-text">Your schedule will appear here once the school publishes it.</p></div>';
-    var badge = document.getElementById('teacherPublishBadge');
-    if (badge) badge.style.display = 'none';
-    var hrs = document.getElementById('classBreakdownCard');
-    if (hrs) hrs.style.display = 'none';
+  function hideLoadError() {
+    var notice = document.getElementById('scheduleNotice');
+    if (notice) notice.hidden = true;
   }
 
   async function loadCatalog() {
@@ -681,30 +533,6 @@
         }
       });
     }
-  }
-
-  function teacherLessonCount(id) {
-    var n = 0;
-    var grid = state.catalogGrid || {};
-    Object.keys(grid).forEach(function (k) {
-      var cell = grid[k] || {};
-      if (cell.teacher_id === id) n++;
-    });
-    return n;
-  }
-
-  function lessonMinutes(lesson) {
-    var p = state.periods.find(function (x) {
-      return x.shift === lesson.shift && Number(x.number) === Number(lesson.period);
-    });
-    if (!p || !p.start || !p.end) return 50;
-    var diff = toMin(p.end) - toMin(p.start);
-    return diff > 0 ? diff : 50;
-  }
-
-  function formatHours(minutes) {
-    var hrs = Math.round((minutes / 60) * 10) / 10;
-    return String(hrs).replace(/\.0$/, '');
   }
 
   function currentUserContext() {
@@ -776,7 +604,8 @@
     if (me) {
       var match = matchTeacherByName(me);
       if (match) return match.id;
-      /* Authenticated teacher has no timetable record yet — do not show someone else's schedule */
+      /* Authenticated teacher has no timetable record yet — show their own
+         (empty) structure, never someone else's schedule. */
       if (ctx.role === 'teacher' || (me.name && me.id)) {
         state.teacherInfo = {
           name_en: me.name || 'Teacher',
@@ -791,8 +620,13 @@
     if (!allowSwitch) return '';
     var best = null, bestN = -1;
     state.teachers.forEach(function (t) {
-      var n = teacherLessonCount(t.id);
-      if (n > bestN || (n === bestN && best && t.id < best.id)) { best = t; bestN = n; }
+      var count = 0;
+      var grid = state.catalogGrid || {};
+      Object.keys(grid).forEach(function (k) {
+        var cell = grid[k] || {};
+        if (cell.teacher_id === t.id) count++;
+      });
+      if (count > bestN || (count === bestN && best && t.id < best.id)) { best = t; bestN = count; }
     });
     return best ? best.id : (state.teachers[0] && state.teachers[0].id) || '';
   }
@@ -822,11 +656,13 @@
     };
   }
 
+  /* Loads the published schedule. Every outcome (no match, unpublished,
+     zero lessons) still renders the full timetable structure. */
   window.loadTeacherTimetable = async function () {
+    hideLoadError();
     if (!state.teacherId) {
       state.lessons = [];
-      renderSummary();
-      renderNoTimetable();
+      renderWeekly();
       if (window.NGIS && window.NGIS.hydrate) window.NGIS.hydrate();
       return;
     }
@@ -838,119 +674,33 @@
         data = await window.NGISAuth.api(url);
       } else {
         var res = await fetch(url);
-        if (res.status === 404) {
+        if (!res.ok) {
           state.lessons = [];
-          renderSummary();
-          renderNoTimetable();
+          renderWeekly();
           return;
         }
-        if (!res.ok) throw new Error('HTTP ' + res.status);
         data = await res.json();
       }
       if (!data || data.success === false) {
         state.lessons = [];
-        renderSummary();
-        renderNoTimetable();
+        renderWeekly();
         return;
       }
       state.teacherInfo = data.teacher || null;
       state.lessons = data.lessons || [];
       state.isPublished = true;
       state.version = data.version || 1;
-      renderAll();
+      renderWeekly();
     } catch (e) {
-      if (String(e && e.message || '').indexOf('404') !== -1) {
-        state.lessons = [];
-        renderSummary();
-        renderNoTimetable();
-        return;
-      }
       console.error('Failed to load teacher timetable:', e);
-      renderError();
+      showLoadError();
+      renderWeekly();
     }
+    if (window.NGIS && window.NGIS.hydrate) window.NGIS.hydrate();
   };
-
-  /* ── Teacher summary ──────────────────────────────────────────────────── */
-  function renderSummary() {
-    var t = state.teacherInfo || {};
-    var nameEl = document.getElementById('teacherNameDisplay');
-    var tNameEn = toEn(t.name_en || t.name_kh, function (v) { return window.KSData.toEnTeacher(v); }) || t.name_kh || 'Teacher';
-    if (nameEl) nameEl.textContent = tNameEn;
-
-    var codeEl = document.getElementById('teacherCodeBadge');
-    if (codeEl) {
-      var codeTxt = t.code || (t.codes && t.codes.join(', ')) || '';
-      codeEl.textContent = codeTxt;
-      codeEl.style.display = codeTxt ? '' : 'none';
-    }
-
-    var pubBadge = document.getElementById('teacherPublishBadge');
-    if (pubBadge) {
-      if (state.lessons.length) {
-        pubBadge.style.display = '';
-        pubBadge.className = 'tt-chip green';
-        pubBadge.innerHTML = '<span data-ngis-icon="checkCircle" style="width:14px;height:14px;"></span> Published' +
-          (state.version > 1 ? ' · v' + state.version : '');
-      } else {
-        pubBadge.style.display = 'none';
-      }
-    }
-
-    /* Department from the teacher's specialization (shown in plain English) */
-    var deptEl = document.getElementById('teacherDeptDisplay');
-    var spec = toEn(t.specialization, function (v) { return window.KSData.toEnSubject(v); }) || t.specialization || '';
-    if (deptEl) deptEl.textContent = spec ? ('Department: ' + spec) : 'Teaching staff';
-
-    /* Assigned subjects derived from actual scheduled lessons */
-    var subjEl = document.getElementById('teacherSubjectsDisplay');
-    if (subjEl) {
-      var uniq = [];
-      state.lessons.forEach(function (l) {
-        var s = lessonSubject(l);
-        if (s && uniq.indexOf(s) === -1) uniq.push(s);
-      });
-      subjEl.textContent = uniq.length ? ('Subjects: ' + uniq.join(', ')) : 'No subjects assigned';
-    }
-
-    /* Teaching hours computed from actual scheduled period durations */
-    var kpiEl = document.getElementById('teacherWorkloadKpi');
-    if (kpiEl) {
-      var totalMin = 0;
-      state.lessons.forEach(function (l) { totalMin += lessonMinutes(l); });
-      var hrsTxt = formatHours(totalMin) + ' hrs';
-      var target = t.target || 0;
-      kpiEl.textContent = target
-        ? (hrsTxt + ' (' + state.lessons.length + ' / ' + target + ' periods)')
-        : hrsTxt;
-    }
-  }
-
-  function renderClassBreakdown() {
-    var card = document.getElementById('classBreakdownCard');
-    var strip = document.getElementById('classBreakdownStrip');
-    if (!card || !strip) return;
-    var mins = {};
-    state.lessons.forEach(function (l) {
-      var c = lessonClass(l);
-      mins[c] = (mins[c] || 0) + lessonMinutes(l);
-    });
-    var keys = Object.keys(mins).sort();
-    if (!keys.length) { card.style.display = 'none'; return; }
-    card.style.display = '';
-    var html = '';
-    keys.forEach(function (k) {
-      var hStr = formatHours(mins[k]);
-      html += '<div class="ttw-hrs-chip"><strong>' + esc(k) + '</strong> — ' + hStr +
-        (hStr === '1' ? ' hour' : ' hours') + '</div>';
-    });
-    strip.innerHTML = html;
-  }
 
   /* ── Weekly timetable: desktop grid ───────────────────────────────────── */
   function renderGridHtml() {
-    var container = document.getElementById('teacherTimetableContainer');
-    if (!container) return;
-
     var lMap = {};
     state.lessons.forEach(function (l) {
       lMap[l.day + '|' + l.shift + '|' + l.period] = l;
@@ -962,10 +712,13 @@
 
     var days = state.days;
     var shifts = shiftsToRender();
-    var colTemplate = '132px repeat(' + days.length + ', minmax(118px, 1fr))';
+    // Flexible day tracks keep the weekly grid readable on narrow tablets
+    // without pushing the page into horizontal overflow. The wrapper still
+    // scrolls if a very long academic week forces the floor below this value.
+    var colTemplate = '112px repeat(' + days.length + ', minmax(0, 1fr))';
 
     var html = '<div class="ttw-grid" style="grid-template-columns:' + colTemplate + ';min-width:' +
-      (132 + days.length * 118) + 'px;">';
+      (112 + days.length * 80) + 'px;">';
 
     /* Header row */
     html += '<div class="ttw-head ttw-head-corner">Day / Period</div>';
@@ -997,9 +750,9 @@
         days.forEach(function (d) {
           var key = d + '|' + p.shift + '|' + p.number;
           var lesson = lMap[key];
-          html += '<div class="ttw-cell">';
+          html += '<div class="ttw-cell" data-ttw-day="' + esc(d) + '" data-ttw-start="' + esc(p.start) + '" data-ttw-end="' + esc(p.end) + '">';
           if (lesson) {
-            html += lessonBlock(lesson, false);
+            html += lessonBlock(lesson);
           } else if (unavailSet[key]) {
             html += '<div class="ttw-unavail">Unavailable</div>';
           } else {
@@ -1064,14 +817,14 @@
         }
         var p = row.period;
         var key = p.shift + '|' + p.number;
-        html += '<div class="ttw-m-row">' +
+        html += '<div class="ttw-m-row" data-ttw-day="' + esc(day) + '" data-ttw-start="' + esc(p.start) + '" data-ttw-end="' + esc(p.end) + '">' +
           '<div class="ttw-m-time">' +
             '<div class="ttw-m-time-name">' + esc(SHIFT_EN[p.shift] || p.shift) + ' ' + p.number + '</div>' +
             '<div class="ttw-m-time-span">' + esc(p.start) + '–' + esc(p.end) + '</div>' +
           '</div>' +
           '<div class="ttw-m-block">';
         if (lMap[key]) {
-          html += lessonBlock(lMap[key], true);
+          html += lessonBlock(lMap[key]);
         } else if (unavailSet[key]) {
           html += '<div class="ttw-unavail">Unavailable</div>';
         } else {
@@ -1084,6 +837,7 @@
     return html;
   }
 
+  /* The structure is ALWAYS rendered — filled or empty. */
   function renderWeekly() {
     var container = document.getElementById('teacherTimetableContainer');
     if (!container) return;
@@ -1097,192 +851,119 @@
     state.mobileDay = day;
     var pane = document.getElementById('teacherTimetableContainer');
     if (!pane) return;
-    pane.style.opacity = '0';
-    pane.style.transform = 'translateY(6px)';
-    pane.style.transition = 'opacity 160ms ease, transform 160ms ease';
-    window.setTimeout(function () {
-      var mobileWrap = pane.querySelector('.ttw-mobile');
+    var reduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var mobileWrap = pane.querySelector('.ttw-mobile');
+
+    function swap() {
       if (mobileWrap) mobileWrap.innerHTML = renderMobileHtml();
-      pane.style.transform = 'translateY(-4px)';
+      pane.classList.remove('is-fading');
+    }
+
+    if (reduced) { swap(); return; }
+    pane.classList.add('is-fading');
+    window.setTimeout(function () {
+      swap();
       window.requestAnimationFrame(function () {
         window.requestAnimationFrame(function () {
-          pane.style.opacity = '1';
-          pane.style.transform = 'translateY(0)';
+          pane.classList.remove('is-fading');
         });
       });
     }, 170);
   };
 
-  function renderAll() {
-    renderSummary();
-    renderWeekly();
-    renderClassBreakdown();
-    if (window.NGIS && window.NGIS.hydrate) window.NGIS.hydrate();
-  }
+  /* ── Live current-time indicator ──────────────────────────────────────── */
+  var nowTimer = null;
+  var nowResizeObserver = null;
+  var schoolZone = 'Asia/Phnom_Penh';
 
-  /* ── Monthly calendar (real months, existing event categories) ────────── */
-  var calState = null;
-  var CAL_EVENTS = {
-    0: [
-      { day: 14, color: '#176B45', bg: '#E8F3ED', fg: '#176B45', title: 'Term 2 Classes Resume', meta: 'All Campuses · 07:00 AM' },
-      { day: 22, color: '#D97706', bg: '#FEF3C7', fg: '#967000', title: 'Lesson Plan Review', meta: 'Department Heads · 02:00 PM' },
-      { day: 28, color: '#C62828', bg: '#FEE2E2', fg: '#C62828', title: 'Coursework Deadline', meta: 'Grade 10–12 Submissions' }
-    ],
-    10: [
-      { day: 21, color: '#176B45', bg: '#E8F3ED', fg: '#176B45', title: 'Saturday Academic Review', meta: 'Academic Hall B · 08:00 AM' },
-      { day: 26, color: '#C62828', bg: '#FEE2E2', fg: '#C62828', title: 'Midterm Examinations Begin', meta: 'Grades 7–12 · Halls 1–4' }
-    ],
-    11: [
-      { day: 4,  color: '#176B45', bg: '#E8F3ED', fg: '#176B45', title: 'Department Coordination', meta: 'Conference Room A · 03:30 PM' },
-      { day: 11, color: '#D97706', bg: '#FEF3C7', fg: '#967000', title: 'Grade Submission Review', meta: 'Faculty Portal · 04:00 PM' },
-      { day: 18, color: '#C62828', bg: '#FEE2E2', fg: '#C62828', title: 'Final Examination Period', meta: 'Grades 7–12 · All Campuses' },
-      { day: 24, color: '#176B45', bg: '#E8F3ED', fg: '#176B45', title: 'End-of-Term Faculty Assembly', meta: 'Main Hall · 09:00 AM' }
-    ]
-  };
-
-  function ensureCalState() {
-    if (!calState) {
-      var now = new Date();
-      calState = { y: now.getFullYear(), m: now.getMonth() };
+  function schoolNow() {
+    try {
+      var parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: schoolZone, hour: '2-digit', minute: '2-digit',
+        hour12: false, weekday: 'short'
+      }).formatToParts(new Date());
+      var map = {};
+      parts.forEach(function (p) { map[p.type] = p.value; });
+      var weekIdx = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(map.weekday);
+      return { minutes: (parseInt(map.hour, 10) || 0) * 60 + (parseInt(map.minute, 10) || 0),
+               weekIdx: weekIdx, label: (map.hour || '00') + ':' + (map.minute || '00') };
+    } catch (e) {
+      var d = new Date();
+      return { minutes: d.getHours() * 60 + d.getMinutes(), weekIdx: (d.getDay() + 6) % 7,
+               label: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') };
     }
   }
 
-  window.calShift = function (dir) {
-    ensureCalState();
-    calState.m += dir;
-    if (calState.m < 0) { calState.m = 11; calState.y--; }
-    if (calState.m > 11) { calState.m = 0; calState.y++; }
-    renderMonth();
-  };
+  function dayForWeekIdx(idx) { return state.days[idx]; }
 
-  window.calToday = function () {
-    var now = new Date();
-    calState = { y: now.getFullYear(), m: now.getMonth() };
-    renderMonth();
-  };
-
-  function renderMonth() {
-    ensureCalState();
-    var labelEl = document.getElementById('calMonthLabel');
-    var grid = document.getElementById('calGrid');
-    var upcomingEl = document.getElementById('calUpcomingList');
-    if (!labelEl || !grid) return;
-
-    var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'];
-    var SHORT_MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-    labelEl.textContent = MONTHS[calState.m] + ' ' + calState.y;
-
-    var first = new Date(calState.y, calState.m, 1);
-    var daysInMonth = new Date(calState.y, calState.m + 1, 0).getDate();
-    var lead = first.getDay();
-    var today = new Date();
-    var events = CAL_EVENTS[calState.m] || [];
-
-    var html = '<div class="ttw-cal-dow">';
-    ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(function (d) {
-      html += '<div>' + d + '</div>';
-    });
-    html += '</div><div class="ttw-cal-days">';
-
-    for (var i = 0; i < lead; i++) html += '<div></div>';
-    for (var d = 1; d <= daysInMonth; d++) {
-      var isToday = today.getFullYear() === calState.y && today.getMonth() === calState.m && today.getDate() === d;
-      var ev = events.find(function (e) { return e.day === d; });
-      var cls = 'ttw-cal-day' + (isToday ? ' is-today' : '') + (ev ? ' has-ev' : '');
-      html += '<div class="' + cls + '"' + (ev ? ' title="' + esc(ev.title + ' — ' + ev.meta) + '"' : '') + '>' + d;
-      if (ev && !isToday) {
-        html += '<span class="ttw-cal-dot" style="background:' + ev.color + ';"></span>';
-      }
-      html += '</div>';
+  function positionNowOn(scope, container, todayKey, now) {
+    if (!container || !todayKey) return false;
+    var cells = Array.prototype.filter.call(
+      container.querySelectorAll('[data-ttw-day][data-ttw-start][data-ttw-end]'),
+      function (el) { return el.getAttribute('data-ttw-day') === todayKey; });
+    for (var i = 0; i < cells.length; i++) {
+      var cell = cells[i];
+      var s = toMin(cell.getAttribute('data-ttw-start'));
+      var e = toMin(cell.getAttribute('data-ttw-end'));
+      if (now.minutes < s || now.minutes > e) continue;
+      var frac = e > s ? (now.minutes - s) / (e - s) : 0;
+      var base = container.getBoundingClientRect();
+      var rect = cell.getBoundingClientRect();
+      var line = document.createElement('div');
+      line.className = 'ttw-now-line';
+      line.style.left = (rect.left - base.left) + 'px';
+      line.style.width = rect.width + 'px';
+      line.style.top = (rect.top - base.top + rect.height * frac) + 'px';
+      line.innerHTML = '<span class="ttw-now-dot"></span><span class="ttw-now-label">' +
+        esc(now.label) + ' — Now</span>';
+      scope.appendChild(line);
+      return true;
     }
-    html += '</div>';
-    grid.innerHTML = html;
+    return false;
+  }
 
-    if (upcomingEl) {
-      if (!events.length) {
-        upcomingEl.innerHTML = '<div style="padding:20px 8px;text-align:center;font-size:13px;color:#64746A;">No scheduled school events for ' + esc(MONTHS[calState.m]) + '.</div>';
-      } else {
-        upcomingEl.innerHTML = events.map(function (ev) {
-          return '<div class="ttw-cal-upcoming-item">' +
-            '<div class="ttw-cal-date-pill" style="background:' + ev.bg + ';color:' + ev.fg + ';">' +
-              '<span class="mo">' + SHORT_MONTHS[calState.m] + '</span>' +
-              '<span class="dy">' + ev.day + '</span>' +
-            '</div>' +
-            '<div class="ttw-cal-upcoming-body">' +
-              '<div class="ttw-cal-upcoming-title">' + esc(ev.title) + '</div>' +
-              '<div class="ttw-cal-upcoming-meta">' + esc(ev.meta) + '</div>' +
-            '</div>' +
-          '</div>';
-        }).join('');
+  function updateNowIndicator() {
+    var root = document.getElementById('teacherTimetableContainer');
+    if (!root || !state.periods.length) return;
+    Array.prototype.forEach.call(root.querySelectorAll('.ttw-now-line'), function (el) { el.remove(); });
+    // The weekly timetable always represents the current week. Hidden when
+    // no current teaching day (Sunday) or when the schedule is not published.
+    if (!state.isPublished || state.weekOffset && state.weekOffset !== 0) return;
+    var now = schoolNow();
+    var todayKey = dayForWeekIdx(now.weekIdx);
+    if (!todayKey || state.days.indexOf(todayKey) === -1) return;
+
+    var desktop = root.querySelector('.ttw-desktop');
+    var mobile = root.querySelector('.ttw-mobile');
+    if (desktop && getComputedStyle(desktop).display !== 'none') {
+      positionNowOn(desktop, desktop, todayKey, now);
+    } else if (mobile && getComputedStyle(mobile).display !== 'none') {
+      // Mobile shows one chosen day; only draw the line for today's view.
+      if (!state.mobileDay || state.mobileDay === todayKey) {
+        positionNowOn(mobile, mobile, todayKey, now);
       }
     }
   }
 
-  /* ── ICS export (actual configured period times, current week anchor) ─── */
-  window.exportTeacherICS = function () {
-    if (!state.lessons.length) {
-      if (window.toast) window.toast('No teaching hours available for export', 'info');
-      return;
+  function startNowIndicator() {
+    stopNowIndicator();
+    updateNowIndicator();
+    nowTimer = window.setInterval(updateNowIndicator, 30000);
+    document.addEventListener('visibilitychange', updateNowIndicator);
+    window.addEventListener('resize', updateNowIndicator);
+    if (window.ResizeObserver) {
+      var root = document.getElementById('teacherTimetableContainer');
+      if (root) { nowResizeObserver = new ResizeObserver(updateNowIndicator); nowResizeObserver.observe(root); }
     }
-
-    function periodDef(shift, number) {
-      return state.periods.find(function (p) { return p.shift === shift && p.number === number; });
-    }
-
-    /* Anchor: Monday of the current week */
-    var now = new Date();
-    var monday = new Date(now);
-    monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
-    function pad(n) { return n < 10 ? '0' + n : '' + n; }
-    function dateFor(dayIndex) {
-      var d = new Date(monday);
-      d.setDate(monday.getDate() + dayIndex);
-      return '' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
-    }
-
-    var lines = [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'PRODID:-//NGIS Cambodian School ERP//Teacher Timetable//KM',
-      'CALSCALE:GREGORIAN',
-      'METHOD:PUBLISH',
-      'X-WR-CALNAME:NGIS ' + (state.teacherInfo ? (state.teacherInfo.name_en || state.teacherInfo.name_kh) : 'Teacher') + ' Schedule'
-    ];
-
-    state.lessons.forEach(function (l, idx) {
-      var pDef = periodDef(l.shift, l.period);
-      if (!pDef) return;
-      var start = pDef.start.split(':');
-      var end = pDef.end.split(':');
-      var dayIndex = state.days.indexOf(l.day);
-      if (dayIndex === -1) return;
-
-      var dateStr = dateFor(dayIndex);
-      lines.push('BEGIN:VEVENT');
-      lines.push('UID:ngis-teacher-' + state.teacherId + '-' + idx + '@ngis.edu.kh');
-      lines.push('DTSTAMP:' + dateStr + 'T000000Z');
-      lines.push('DTSTART:' + dateStr + 'T' + start[0] + start[1] + '00');
-      lines.push('DTEND:' + dateStr + 'T' + end[0] + end[1] + '00');
-      lines.push('RRULE:FREQ=WEEKLY;COUNT=20');
-      lines.push('SUMMARY:' + lessonClass(l) + ' — ' + lessonSubject(l));
-      lines.push('DESCRIPTION:NGIS School Schedule | Instructor: ' +
-        (state.teacherInfo ? (state.teacherInfo.name_en || state.teacherInfo.name_kh) : state.teacherId));
-      lines.push('LOCATION:' + (lessonRoom(l) || 'School'));
-      lines.push('END:VEVENT');
-    });
-
-    lines.push('END:VCALENDAR');
-
-    var blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'NGIS_Teacher_' + (state.teacherInfo ? (state.teacherInfo.code || state.teacherInfo.id) : state.teacherId) + '_Schedule.ics';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    if (window.toast) window.toast('Teacher schedule (.ICS) exported', 'success');
-  };
+    window.addEventListener('pagehide', stopNowIndicator, { once: true });
+    if (window.NGISRouter) window.addEventListener('ngis:page-destroy', stopNowIndicator);
+  }
+  function stopNowIndicator() {
+    if (nowTimer) { clearInterval(nowTimer); nowTimer = null; }
+    document.removeEventListener('visibilitychange', updateNowIndicator);
+    window.removeEventListener('resize', updateNowIndicator);
+    if (nowResizeObserver) { nowResizeObserver.disconnect(); nowResizeObserver = null; }
+  }
 
   /* ── Init ─────────────────────────────────────────────────────────────── */
   (async function init() {
@@ -1290,15 +971,14 @@
     await loadCatalog();
     state.teacherId = await resolveDefaultTeacher();
     populateTeacherSelector();
-    renderMonth();
     await loadTeacherTimetable();
+    startNowIndicator();
   })();
 
 })();
 </script>
 <script>window.HERO_CONFIG = {
   name: 'Dr. Sarah Jenkins',
-  id: 'Teacher ID: TCH-2026-088',
   grade: 'Mathematics Teacher',
   avatar: 'https://images.pexels.com/photos/3769021/pexels-photo-3769021.jpeg?auto=compress&cs=tinysrgb&w=160',
   avatarSm: 'https://images.pexels.com/photos/3769021/pexels-photo-3769021.jpeg?auto=compress&cs=tinysrgb&w=80',
@@ -1307,16 +987,8 @@
   profileLink: 'teacher-profile.html',
   notifLink: 'teacher-notifications.html',
   notifCount: 2,
-  title: 'Calendar & Timetable',
-  greeting: 'View your teaching schedule and school events.',
-  breadcrumbs: [{ label: 'Timetable' }],
-  ddRows: [
-    { icon: 'work', text: 'Mathematics Department' },
-    { icon: 'class', text: 'Grade 11-A, 10-C, 12-B' },
-    { icon: 'email', text: 'sarah.jenkins@ngis.edu.kh' },
-    { icon: 'calendar_today', text: 'Since: Aug 2019' },
-    { icon: 'star', text: 'Senior Teacher' }
-  ]
+  title: 'Teaching Schedule',
+  breadcrumbs: [{ label: 'Timetable' }]
 };</script>
 <script src="../../assets/js/auth.js"></script>
 <script src="../../assets/js/hero.js"></script>

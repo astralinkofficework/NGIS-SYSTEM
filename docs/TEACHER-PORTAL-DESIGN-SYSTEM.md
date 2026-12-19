@@ -144,12 +144,24 @@ Spacing tokens are 4/8/12/16/20/24/32/40px; approved dense-record stacks retain
 | Table dimensions, padding, typography | `compact-tables.css` only |
 | Status pills / pagination | `status-badges.css` + `ngis-status.js` / `ngis-pagination.js` |
 | Long editors, focus, viewport and scroll ownership | `modal-foundation.css` + `modal-system.js` |
+| Record quick-view popup (`.sdp-*`, e.g. roster student profile) | Page-local `@media (min-width: 641px)` geometry + `native-ui.css` bottom sheet at `<= 640px` |
 | Shell navigation and dock clearance | Existing layout/navigation; dock space belongs to body only |
 
 Generic legacy page padding excludes Teacher context using zero-specificity
 role guards; other portal padding declarations retain their original specificity.
 Teacher page boundaries must not carry arbitrary max-width or padding utilities.
 Dashboard hero/content share the same gutter and do not reserve the dock twice.
+
+The Teacher record quick-view popup (`.sdp-*`, reference: the roster Student
+Profile) is a centered modal on `>= 641px` (`600–640px` wide, `max-height: 85dvh`,
+`16px` radius, fixed header + one scrollable body + fixed footer, flat white
+sections separated by a single `#E1E9E3` hairline) and adopts the global native
+bottom sheet at `<= 640px` via `.ngis-mobile-sheet-backdrop` /
+`.ngis-mobile-sheet-card`. Desktop geometry is scoped inside
+`@media (min-width: 641px)`; the page rules never redeclare the mobile sheet's
+`width`, `max-height`, `margin`, `border-radius`, `padding-bottom` or `animation`.
+It adopts `NGIS_MODAL` for scroll lock, scroll restore, focus trap and Escape, and
+writes no inline `document.body.style.overflow`.
 
 `NGISTeacherPortal.normalizeControls(root)` adopts existing Teacher-owned text,
 select and textarea fields without changing values, required/disabled states or

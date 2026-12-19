@@ -20,6 +20,11 @@
     'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
 
+  var BACK_SVG =
+    '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<polyline points="15 18 9 12 15 6"></polyline></svg>';
+
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -50,7 +55,10 @@
   var activeSheet = null;
 
   function closeSheet(opts) {
-    if (!activeSheet) return false;
+    if (!activeSheet) {
+      document.body.classList.remove('ngis-sheet-open');
+      return false;
+    }
     opts = opts || {};
     var current = activeSheet;
     if (!opts.force && typeof current.onBeforeClose === 'function') {
@@ -67,6 +75,9 @@
     setTimeout(function () {
       if (current.backdrop.parentNode) current.backdrop.parentNode.removeChild(current.backdrop);
       if (typeof current.onClose === 'function') current.onClose();
+      if (typeof current.savedScrollY === 'number' && Math.abs((window.scrollY || 0) - current.savedScrollY) > 4) {
+        window.scrollTo(0, current.savedScrollY);
+      }
       if (current.prevFocus && typeof current.prevFocus.focus === 'function') {
         try { current.prevFocus.focus({ preventScroll: true }); } catch (e) {}
       }
@@ -136,24 +147,33 @@
   function openSheet(opts) {
     opts = opts || {};
     if (activeSheet) closeSheet({ force: true });
+    if (window.NGISSelect && typeof window.NGISSelect.close === 'function') {
+      window.NGISSelect.close(false);
+    }
 
     var prevFocus = document.activeElement;
-    var swipeable = opts.swipeToDismiss !== false;
+    var savedScrollY = window.scrollY || window.pageYOffset || 0;
+    var isFullScreen = Boolean(opts.fullScreen);
+    var swipeable = isFullScreen ? false : (opts.swipeToDismiss !== false);
 
     var backdrop = document.createElement('div');
-    backdrop.className = 'ngis-sheet-backdrop';
+    backdrop.className = 'ngis-sheet-backdrop' + (isFullScreen ? ' ngis-sheet-backdrop--fullscreen' : '');
     backdrop.setAttribute('role', 'dialog');
     backdrop.setAttribute('aria-modal', 'true');
     backdrop.setAttribute('aria-label', opts.title || 'Options');
 
     var panel = document.createElement('div');
-    panel.className = 'ngis-sheet-panel' + (opts.className ? ' ' + opts.className : '');
+    panel.className = 'ngis-sheet-panel' + (isFullScreen ? ' ngis-sheet-panel--fullscreen' : '') + (opts.className ? ' ' + opts.className : '');
 
     var handleHtml = swipeable
       ? '<div class="ngis-sheet-handle-bar" aria-hidden="true"><span class="ngis-sheet-handle"></span></div>'
       : '';
+    var backLabel = esc(opts.backLabel || 'Back');
     var headerHtml = opts.hideHeader ? '' : (
       '<div class="ngis-sheet-header">' +
+        (isFullScreen
+          ? '<button type="button" class="ngis-sheet-back" aria-label="' + backLabel + '">' + BACK_SVG + '<span>' + backLabel + '</span></button>'
+          : '') +
         '<h2 class="ngis-sheet-title">' + esc(opts.title || '') + '</h2>' +
         '<button type="button" class="ngis-sheet-close" aria-label="Close">' + CLOSE_SVG + '</button>' +
       '</div>'
@@ -172,7 +192,9 @@
     hydrate(panel);
 
     var closeBtn = panel.querySelector('.ngis-sheet-close');
+    var backBtn = panel.querySelector('.ngis-sheet-back');
     if (closeBtn) closeBtn.addEventListener('click', function () { closeSheet(); });
+    if (backBtn) backBtn.addEventListener('click', function () { closeSheet(); });
     backdrop.addEventListener('click', function (e) {
       if (e.target === backdrop) closeSheet();
     });
@@ -189,6 +211,8 @@
       panel: panel,
       bodyEl: bodyEl,
       prevFocus: prevFocus,
+      savedScrollY: savedScrollY,
+      fullScreen: isFullScreen,
       onBeforeClose: opts.onBeforeClose,
       onClose: function () {
         if (cleanupSwipe) cleanupSwipe();
@@ -254,6 +278,9 @@
     closeMenu(false);
     if (window.NGISStudentClasses && typeof window.NGISStudentClasses.closePopover === 'function') {
       window.NGISStudentClasses.closePopover(false);
+    }
+    if (window.NGISSelect && typeof window.NGISSelect.close === 'function') {
+      window.NGISSelect.close(false);
     }
 
     // Promote longer menus into a mobile bottom sheet when requested
@@ -479,9 +506,147 @@
     return api;
   }
 
+  function openFullScreen(opts) {
+    return openSheet(Object.assign({}, opts || {}, { fullScreen: true, swipeToDismiss: false }));
+  }
+
+  /* ════════════════════════════════════════════════════════════════════════
+     3. VIRTUAL KEYBOARD, NATIVE FORMS & SLIDING SEGMENTED TABS (v2.0)
+     ════════════════════════════════════════════════════════════════════════ */
+  function initViewportKeyboardGuard() {
+    var root = document.documentElement;
+    function syncViewport() {
+      var vv = window.visualViewport;
+      if (!vv) {
+        root.style.setProperty('--ngis-kb-inset', '0px');
+        root.style.setProperty('--ngis-vvh', window.innerHeight + 'px');
+        document.body.classList.remove('ngis-kb-open');
+        return;
+      }
+      var kbInset = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      root.style.setProperty('--ngis-kb-inset', kbInset + 'px');
+      root.style.setProperty('--ngis-vvh', Math.round(vv.height) + 'px');
+      var isMobile = window.innerWidth <= 1024;
+      document.body.classList.toggle('ngis-kb-open', isMobile && kbInset > 120);
+    }
+    syncViewport();
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncViewport);
+      window.visualViewport.addEventListener('scroll', syncViewport);
+    }
+    window.addEventListener('orientationchange', function () {
+      setTimeout(syncViewport, 120);
+    });
+    document.addEventListener('focusin', function (e) {
+      if (window.innerWidth > 1024) return;
+      var el = e.target;
+      if (!el || !el.matches || !el.matches('input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), textarea, select')) return;
+      setTimeout(function () {
+        if (document.activeElement === el && typeof el.scrollIntoView === 'function') {
+          try { el.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' }); } catch (_) {}
+        }
+      }, 220);
+    });
+  }
+
+  function enhanceMobileForms(scope) {
+    var root = scope || document;
+    if (!root || !root.querySelectorAll) return;
+    var inputs = root.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"])');
+    Array.prototype.forEach.call(inputs, function (el) {
+      var type = (el.getAttribute('type') || 'text').toLowerCase();
+      var hint = ((el.id || '') + ' ' + (el.name || '') + ' ' + (el.placeholder || '')).toLowerCase();
+      if (!el.hasAttribute('inputmode')) {
+        if (type === 'search' || el.hasAttribute('data-ngis-search') || /search/.test(hint)) {
+          el.setAttribute('inputmode', 'search');
+          if (!el.hasAttribute('enterkeyhint')) el.setAttribute('enterkeyhint', 'search');
+        } else if (type === 'email' || /email/.test(hint)) {
+          el.setAttribute('inputmode', 'email');
+        } else if (type === 'tel' || /phone|mobile/.test(hint)) {
+          el.setAttribute('inputmode', 'tel');
+        } else if (type === 'number') {
+          el.setAttribute('inputmode', 'decimal');
+        }
+      }
+      if (!el.hasAttribute('autocomplete')) {
+        if (type === 'email') el.setAttribute('autocomplete', 'email');
+        else if (type === 'tel') el.setAttribute('autocomplete', 'tel');
+      }
+    });
+  }
+
+  function syncSegmentedSlider(container) {
+    if (!container || !container.isConnected) return;
+    var active = container.querySelector(':scope > .active, :scope > .is-active, :scope > [aria-selected="true"]');
+    var slider = container.querySelector(':scope > .ngis-seg-slider');
+    if (!active) {
+      if (slider) slider.style.opacity = '0';
+      return;
+    }
+    if (!slider) {
+      slider = document.createElement('span');
+      slider.className = 'ngis-seg-slider';
+      slider.setAttribute('aria-hidden', 'true');
+      container.insertBefore(slider, container.firstChild);
+    }
+    container.classList.add('ngis-has-slider');
+    var cRect = container.getBoundingClientRect();
+    var aRect = active.getBoundingClientRect();
+    if (!aRect.width || !cRect.width) return;
+    slider.style.opacity = '1';
+    slider.style.width = Math.round(aRect.width) + 'px';
+    slider.style.height = Math.round(aRect.height) + 'px';
+    slider.style.transform = 'translate3d(' + Math.round(aRect.left - cRect.left) + 'px, ' + Math.round(aRect.top - cRect.top) + 'px, 0)';
+  }
+
+  function initSegmentedControls(scope) {
+    var root = scope || document;
+    if (!root || !root.querySelectorAll) return;
+    var lists = root.querySelectorAll('.ngis-segmented, .segmented-control, [role="tablist"].segmented');
+    Array.prototype.forEach.call(lists, function (list) {
+      if (list.dataset.ngisSegBound === '1') {
+        syncSegmentedSlider(list);
+        return;
+      }
+      list.dataset.ngisSegBound = '1';
+      list.addEventListener('click', function () {
+        requestAnimationFrame(function () { syncSegmentedSlider(list); });
+      });
+      if (typeof MutationObserver === 'function') {
+        var obs = new MutationObserver(function () {
+          requestAnimationFrame(function () { syncSegmentedSlider(list); });
+        });
+        obs.observe(list, { subtree: true, attributes: true, attributeFilter: ['class', 'aria-selected'] });
+      }
+      requestAnimationFrame(function () { syncSegmentedSlider(list); });
+    });
+  }
+
+  function bootNativeEnhancements() {
+    initViewportKeyboardGuard();
+    enhanceMobileForms(document);
+    initSegmentedControls(document);
+    window.addEventListener('resize', function () {
+      document.querySelectorAll('.ngis-has-slider').forEach(syncSegmentedSlider);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootNativeEnhancements);
+  } else {
+    bootNativeEnhancements();
+  }
+
+  document.addEventListener('ngis:page-ready', function (e) {
+    var scope = (e && e.detail && e.detail.main) || document;
+    enhanceMobileForms(scope);
+    initSegmentedControls(scope);
+  });
+
   function cleanupOnNavigate() {
     closeMenu(false);
     closeSheet({ force: true });
+    document.body.classList.remove('ngis-sheet-open', 'ngis-kb-open');
   }
   window.addEventListener('popstate', cleanupOnNavigate);
   window.addEventListener('hashchange', cleanupOnNavigate);
@@ -490,9 +655,20 @@
 
   window.NGIS_SHEET = {
     open: openSheet,
+    openFullScreen: openFullScreen,
     openFilters: openFilterSheet,
     close: closeSheet,
     isOpen: function () { return Boolean(activeSheet); }
   };
+  window.NGIS_FULLVIEW = {
+    open: openFullScreen,
+    close: closeSheet,
+    isOpen: function () { return Boolean(activeSheet && activeSheet.fullScreen); }
+  };
   window.NGIS_MENU = { open: openMenu, close: closeMenu, isOpen: function () { return Boolean(activeMenu); } };
+  window.NGIS_NATIVE = {
+    version: '2.0',
+    enhanceForms: enhanceMobileForms,
+    syncSegmented: initSegmentedControls
+  };
 })(window, document);

@@ -375,7 +375,7 @@
         const _mfLink = document.createElement("link");
         _mfLink.rel = "stylesheet";
         _mfLink.setAttribute("data-ngis-shell", "");
-        _mfLink.href = _root + "assets/css/modal-foundation.css?v=1.2";
+        _mfLink.href = _root + "assets/css/modal-foundation.css?v=1.3";
         document.head.appendChild(_mfLink);
       }
       if (!window.NGIS_MOTION && !document.querySelector('script[src*="motion.js"]')) {
@@ -4677,8 +4677,17 @@
       const nativeCss = document.createElement("link");
       nativeCss.rel = "stylesheet";
       nativeCss.setAttribute("data-ngis-shell", "");
-      nativeCss.href = _P + "assets/css/native-ui.css?v=1.2";
+      nativeCss.href = _P + "assets/css/native-ui.css?v=2.0";
       document.head.appendChild(nativeCss);
+    }
+
+    /* Global Custom Select Dropdown System (Eliminates OS-native <select> popups) */
+    if (!document.querySelector('link[href*="ngis-select.css"]')) {
+      const selCss = document.createElement("link");
+      selCss.rel = "stylesheet";
+      selCss.setAttribute("data-ngis-shell", "");
+      selCss.href = _P + "assets/css/ngis-select.css?v=2.0";
+      document.head.appendChild(selCss);
     }
 
     /* Global Mobile Pull-to-Refresh & Content Reconciliation (v1.0) */
@@ -4686,7 +4695,7 @@
       const ptrCss = document.createElement("link");
       ptrCss.rel = "stylesheet";
       ptrCss.setAttribute("data-ngis-shell", "");
-      ptrCss.href = _P + "assets/css/mobile-refresh.css?v=1.0";
+      ptrCss.href = _P + "assets/css/mobile-refresh.css?v=1.1";
       document.head.appendChild(ptrCss);
     }
 
@@ -4701,8 +4710,10 @@
 
     const sharedComponents = [
       "assets/js/upload-feedback.js",
-      "assets/js/native-ui.js?v=1.2",
-      "assets/js/mobile-refresh.js?v=1.0",
+      "assets/js/native-ui.js?v=2.0",
+      "assets/js/ngis-select.js?v=2.0",
+      "assets/js/mobile-refresh.js?v=1.1",
+      "assets/js/ngis-teacher-data.js?v=1.0",
       "assets/js/student-classes.js?v=3.0",
       "assets/js/ngis-copy.js",
       "assets/js/error-messages.js",

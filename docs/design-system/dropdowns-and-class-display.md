@@ -99,7 +99,26 @@ NGISStudentClasses.openClassSelector({
 
 ---
 
-## 6. Verification & Regression Gates
+## 6. Global Custom Select Dropdown System (`NGISSelect` v1.0)
 
+> **PERMANENT RULE**: Never render unstyled OS-native HTML `<select>` popups anywhere in NGIS-SYSTEM. Every single-select `<select>` across all portals, modals, drawers, and filter bars is automatically upgraded by [`assets/js/ngis-select.js`](../../assets/js/ngis-select.js) + [`assets/css/ngis-select.css`](../../assets/css/ngis-select.css) (auto-loaded via `assets/js/layout.js` and included directly on standalone pages without `layout.js`).
+
+### Architecture & Namespace Isolation
+- **Collision-Free Namespace**: Uses `.ngis-dd*` (`.ngis-dd`, `.ngis-dd-trigger`, `.ngis-dd-popover`, `.ngis-dd-sheet`, `.ngis-dd-option`, `.ngis-dd-search`) so it never collides with legacy `.ngis-select` native-select utility rules in `assets/css/design-system.css`.
+- **Two-Way Native Sync**: Preserves the underlying `<select>` inside `.ngis-dd` (`.ngis-dd-native`, `opacity: 0; pointer-events: none; tabindex="-1"; aria-hidden="true"`) so native `<form>` submission, `FormData`, `change`/`input` listeners, programmatic `select.value = ...` / `selectedIndex` updates, form `reset`, and async `<option>` mutations (`MutationObserver`) remain 100% synchronized.
+- **Trigger Variants**: Automatically mirrors pill (`.ngis-dd--pill`), subtle filter (`.ngis-dd--subtle`), compact toolbar (`.ngis-dd--compact`), and borderless year/header (`.ngis-dd--ghost`) selects, plus full-width form fields (`.is-block`) and dynamic hidden/disabled states.
+- **Visual Spec**:
+  - Trigger: `#FFFFFF` surface, `1px solid #DCE5DF`, `10px` radius (`9999px` pill), `40px` desktop / `>= 44px` mobile touch height, thin `16×16` outlined SVG chevron (`stroke-width="1.5"`) rotating `180deg`, soft `#176B45` focus ring.
+  - Desktop Popover (`>= 640px`): body-mounted (`position: fixed`, `z-index: var(--ngis-z-menu, 980)`), `6px` detached gap, `12px` radius, soft elevation shadow, fade + scale transition, smart viewport collision flip (`.is-above`), thin `5px` custom scrollbar, max-height `340px`.
+  - Options: `>= 40px` desktop / `>= 48px` mobile rows, soft sage hover (`#F2F7F4`), selected emerald tint (`#E8F3ED`) with `#176B45` medium text (`font-weight: 500` — strictly NO bold) + thin outlined SVG checkmark (`✓`). **Zero OS-default blue highlight.**
+  - **Built-in Search (`8+` options)**: Automatically displayed whenever a select has 8 or more options (e.g., Subjects, Categories, Fonts/Sizes), marked `data-ngis-search-skip="true"` to avoid duplicate clear controls.
+  - **Mobile Native Bottom Sheet (`< 640px`)**: Slide-up white sheet (`22px` top corners), drag handle with swipe-down dismissal, derived field title, close button, optional search (`8+` items), `env(safe-area-inset-bottom)` clearance, scroll lock & `#ngisChipDock` hiding via `body.ngis-dd-sheet-open`.
+  - **Overlay Coordination**: Single-open lifecycle synchronized with `NGIS_MENU`, `NGIS_SHEET`, and `NGISStudentClasses`; closes cleanly on `Escape`, outside click, `popstate`, `hashchange`, `ngis:navigate`, and `ngis:page-destroy`.
+
+---
+
+## 7. Verification & Regression Gates
+
+- Run `python tests/test_ngis_select_regression.py` (verifies global `<select>` replacement across Student, Teacher, Admin, Principal, and standalone modal pages; desktop popover + 8+ search + keyboard nav + bottom-edge flip + programmatic sync + mobile bottom sheet + zero overflow across 10 viewports `320px–1920px`).
 - Run `python tests/test_student_classes_component.py` (covers 10 viewports `320px–1920px`, desktop anchored popover flip/clamping, zero table row-height shift, mobile inline + `4+` bottom sheet, read-only immutability, single-open, Escape focus restore, long department names, SPA navigation cleanup, keyboard navigation, and zero horizontal overflow).
 - Run `python tests/test_global_native_ui_regression.py` and `python tools/check_statusbar.py`.

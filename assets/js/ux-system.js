@@ -1041,17 +1041,6 @@
       form.dataset.ngisFormEnhanced = "1";
 
       var reqCount = controls.filter(function (c) { return c.hasAttribute("required"); }).length;
-      var existingNote = form.querySelector(".ngis-form-required-note, [data-ngis-required-note]") ||
-        Array.from(form.querySelectorAll("p")).find(function (p) {
-          return p.textContent.trim() === "All fields are required unless marked optional.";
-        });
-      if (existingNote) existingNote.classList.add("ngis-form-required-note");
-      if (reqCount >= 1 && !existingNote) {
-        var note = document.createElement("p");
-        note.className = "ngis-form-required-note";
-        note.textContent = "All fields are required unless marked optional.";
-        form.insertBefore(note, form.firstChild);
-      }
 
       controls.forEach(function (ctrl) {
         if (!ctrl.id) return;

@@ -96,6 +96,10 @@
   function create(config) {
     var els = config.els || {};
     var nowReal = new Date();
+    // Auto-scrolling to "today" on first render is opt-in. Teacher portals
+    // must open at the top (AGENTS.md Teacher Examination rule); the explicit
+    // Today button always calls jumpToToday regardless of this setting.
+    var autoScrollToday = config.autoScrollToday !== false;
 
     var state = {
       loading: true,
@@ -391,7 +395,7 @@
         bindScheduleInteractions();
       }
 
-      if (isCurrentMonth && !state.hasScrolledTodayOnce) {
+      if (autoScrollToday && isCurrentMonth && !state.hasScrolledTodayOnce) {
         state.hasScrolledTodayOnce = true;
         setTimeout(function () {
           var todayRow = document.getElementById('examTodayRow');

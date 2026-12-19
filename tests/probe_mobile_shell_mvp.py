@@ -8,7 +8,7 @@ import json
 import sys
 from playwright.sync_api import sync_playwright
 
-BASE = "http://127.0.0.1:8933"
+BASE = "http://127.0.0.1:3000"
 PAGE = BASE + "/pages/teacher/teacher-reports.html"
 ENTRY = BASE + "/index.html"
 NO_LAYOUT = BASE + "/pages/teacher/teacher-gradebook.html"  # static-tags page

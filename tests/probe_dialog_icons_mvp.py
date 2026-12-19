@@ -8,7 +8,7 @@ Desktop (1440) + mobile (390) across teacher / student / admin / principal porta
 import sys
 from playwright.sync_api import sync_playwright
 
-BASE = "http://127.0.0.1:8933"
+BASE = "http://127.0.0.1:3000"
 results = []
 
 

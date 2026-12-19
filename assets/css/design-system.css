@@ -201,7 +201,7 @@ body, button, input, select, textarea, p, span, div, label, a, table, tr, td, th
 }
 
 /* Main page headings: Plus Jakarta Sans, 500 weight max per AGENTS.md (exclude hero banner titles) */
-h1:not(.hero-title):not(.workspace-hero-title):not(.tp-page-title):not(.exw-page-title),
+h1:not(.hero-title):not(.workspace-hero-title):not(.tp-page-title):not(.exw-page-title):not(.ngis-page-banner-title):not(.sr-page-title),
 .page-title,
 .dash-hero-title,
 [data-purpose="page-title"],
@@ -344,7 +344,7 @@ html body .font-khmer, html body .khmer-text,
 
 /* ── 2b. Visual Hierarchy & Heading-to-Content Spacing ──────── */
 /* Rule: Headings remain visually tied to the information they introduce */
-h1:not(.hero-title):not(.workspace-hero-title) + p:not(.hero-greeting):not(.workspace-hero-sub), h1:not(.hero-title):not(.workspace-hero-title) + .page-sub, h1:not(.hero-title):not(.workspace-hero-title) + .subtitle, h1:not(.hero-title):not(.workspace-hero-title) + .desc,
+h1:not(.hero-title):not(.workspace-hero-title):not(.ngis-page-banner-title) + p:not(.hero-greeting):not(.workspace-hero-sub):not(.ngis-page-banner-sub), h1:not(.hero-title):not(.workspace-hero-title):not(.ngis-page-banner-title) + .page-sub, h1:not(.hero-title):not(.workspace-hero-title):not(.ngis-page-banner-title) + .subtitle, h1:not(.hero-title):not(.workspace-hero-title):not(.ngis-page-banner-title) + .desc,
 h2 + p, h2 + .section-sub, h2 + .subtitle, h2 + .desc,
 h3 + p, h3 + .card-desc, h3 + .sub, h3 + .subtitle,
 h4 + p, h4 + .subcard-desc, h4 + .card-desc,
@@ -359,9 +359,129 @@ h4 + p, h4 + .subcard-desc, h4 + .card-desc,
 }
 
 /* Headings without descriptions: maintain clean separation */
-h1:not(.hero-title):not(.workspace-hero-title):not(.tp-page-title):not(.exw-page-title):not(:has(+ p)):not(:has(+ .page-sub)):not(:has(+ .subtitle)),
-.page-title:not(:has(+ p)):not(:has(+ .page-sub)) {
+h1:not(.hero-title):not(.workspace-hero-title):not(.tp-page-title):not(.exw-page-title):not(.ngis-page-banner-title):not(:has(+ p)):not(:has(+ .page-sub)):not(:has(+ .subtitle)):not(:has(+ .ngis-ptr-freshness)),
+.page-title:not(:has(+ p)):not(:has(+ .page-sub)):not(:has(+ .ngis-ptr-freshness)) {
   margin-bottom: var(--space-4, 16px) !important;
+}
+
+/* ── Unified Reusable Page Header Banner (Icon + Title + Subtitle/Status) ─ */
+.ngis-page-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 16px;
+  margin-bottom: 20px;
+  padding: 16px 20px;
+  background: #FFFFFF;
+  border: 1px solid #E1E9E3;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  box-sizing: border-box;
+}
+
+.ngis-page-banner-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.ngis-page-banner-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: #F4F9F6;
+  border: 1px solid #DDECE3;
+  color: #176B45;
+  box-sizing: border-box;
+}
+
+.ngis-page-banner-icon svg {
+  width: 22px !important;
+  height: 22px !important;
+  display: block;
+}
+
+.ngis-page-banner-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.ngis-page-banner-title {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-family: var(--font-heading, var(--font-primary)) !important;
+  font-size: 22px !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.02em;
+  color: #1E2923 !important;
+  overflow-wrap: break-word;
+}
+
+.ngis-page-banner-sub {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 1.35 !important;
+  color: #64746A !important;
+}
+
+.ngis-page-banner-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 639px) {
+  .ngis-page-banner {
+    padding: 14px 16px;
+    gap: 12px;
+  }
+  .ngis-page-banner-main {
+    gap: 12px;
+  }
+  .ngis-page-banner-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+  }
+  .ngis-page-banner-icon svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+  .ngis-page-banner-title {
+    font-size: 20px !important;
+  }
+}
+
+html[data-theme="dark"] .ngis-page-banner {
+  background: #1A2420;
+  border-color: #2C3A34;
+}
+html[data-theme="dark"] .ngis-page-banner-icon {
+  background: #162B22;
+  border-color: #254436;
+  color: #6EE7B7;
+}
+html[data-theme="dark"] .ngis-page-banner-title {
+  color: #ECF3EE !important;
+}
+html[data-theme="dark"] .ngis-page-banner-sub {
+  color: #9FB0A6 !important;
 }
 h2:not(:has(+ p)):not(:has(+ .section-sub)):not(:has(+ .subtitle)),
 .section-title:not(:has(+ p)):not(:has(+ .section-sub)) {

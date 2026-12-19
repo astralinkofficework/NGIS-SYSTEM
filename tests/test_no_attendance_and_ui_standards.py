@@ -117,7 +117,7 @@ class PermanentArchitectureGuardTests(unittest.TestCase):
         self.assertIn('stroke-width="1.5"', agents)
         self.assertIn('Feather Icons / Tabler Icons', agents)
         self.assertIn('Mobile Back Navigation System', agents)
-        self.assertIn('All fields are required unless marked optional.', agents)
+        self.assertIn('Cleaner Form Required Rules', agents)
         self.assertIn('Attendance Module Permanently Removed', agents)
         self.assertIn('Unified Page Header, Vertical Alignment & Mandatory Divider', agents)
 

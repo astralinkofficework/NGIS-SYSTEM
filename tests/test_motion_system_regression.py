@@ -3,7 +3,7 @@ Permanent Automated Motion & Microinteractions Regression Suite (NGIS-SYSTEM)
 Verifies all 13 reference microinteraction decisions, interruptible animations,
 reduced-motion compliance, protected navigation geometry, and 10 viewports:
   - 01. Button press (scale 0.97 on active, disabled excluded, zero layout shift)
-  - 02. Animated sliding tab indicator (GPU translate3d pill on teacher-calendar.html
+  - 02. Animated sliding tab indicator (GPU translate3d pill on teacher-reports.html
         & motion-preview.html, rapid switching interruptible, #ngisChipDock 64px untouched)
   - 03. Interruptible number counter (retargets mid-flight, tabular-nums, snaps under reduced-motion)
   - 04. Expanding card (smooth grid-row collapse, rapid clicks return to exact 0px height)
@@ -150,24 +150,26 @@ def test_preview_and_microinteractions(browser):
 
 
 def test_production_sliding_tabs_and_reduced_motion(browser):
-    # A. Production Teacher Calendar sliding tabs + 0 global magnetic card pointermove
+    # A. Production Teacher Reports sliding tabs + 0 global magnetic card pointermove
+    # teacher-calendar.html is intentionally weekly-only (no Monthly toggle); the
+    # canonical segmented control lives on teacher-reports.html (#reportTabs).
     ctx = browser.new_context(viewport={"width": 1440, "height": 900})
     page = ctx.new_page()
     errs = []
     page.on("pageerror", lambda e: errs.append(str(e)))
     page.add_init_script("() => { localStorage.setItem('ngis_role','teacher'); localStorage.setItem('ngis_token','mock-jwt-token-teacher'); }")
-    page.goto(f"{BASE}/pages/teacher/teacher-calendar.html", wait_until="networkidle")
+    page.goto(f"{BASE}/pages/teacher/teacher-reports.html", wait_until="networkidle")
     page.wait_for_timeout(300)
 
-    has_slider = page.locator("[data-ngis-sliding-tabs] .ngis-seg-indicator").count() == 1
-    check(has_slider, "prod-calendar: sliding tab indicator mounted on Weekly/Monthly toggle")
+    has_slider = page.locator("#reportTabs .ngis-seg-indicator").count() == 1
+    check(has_slider, "prod-reports: sliding tab indicator mounted on All/To Upload/Submitted toggle")
     if has_slider:
-        before_tf = page.locator("[data-ngis-sliding-tabs] .ngis-seg-indicator").evaluate("el => el.style.transform")
-        page.locator("#viewMonthlyBtn").click()
+        before_tf = page.locator("#reportTabs .ngis-seg-indicator").evaluate("el => el.style.transform")
+        page.locator("#tabToUpload").click()
         page.wait_for_timeout(280)
-        after_tf = page.locator("[data-ngis-sliding-tabs] .ngis-seg-indicator").evaluate("el => el.style.transform")
-        check(before_tf != after_tf, "prod-calendar: indicator slides smoothly Weekly -> Monthly", f"{before_tf} -> {after_tf}")
-    check(len(errs) == 0, "prod-calendar: 0 pageerrors", str(errs))
+        after_tf = page.locator("#reportTabs .ngis-seg-indicator").evaluate("el => el.style.transform")
+        check(before_tf != after_tf, "prod-reports: indicator slides smoothly All -> To Upload", f"{before_tf} -> {after_tf}")
+    check(len(errs) == 0, "prod-reports: 0 pageerrors", str(errs))
     ctx.close()
 
     # B. Reduced motion mode snaps counter immediately & disables indicator transition

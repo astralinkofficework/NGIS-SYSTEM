@@ -1315,14 +1315,18 @@
 
   function initEditorEvents() {
     var surface = el("nbDocSurface");
-    if (!surface) return;
+    if (!surface || surface.dataset.nbEdBound === "1") return;
+    surface.dataset.nbEdBound = "1";
 
     // Prevent toolbar clicks from stealing selection
-    el("nbFormatToolbar").addEventListener("mousedown", function (e) {
-      if (!e.target.closest("select") && !e.target.closest("input")) {
-        e.preventDefault();
-      }
-    });
+    var tbEl = el("nbFormatToolbar");
+    if (tbEl) {
+      tbEl.addEventListener("mousedown", function (e) {
+        if (!e.target.closest("select") && !e.target.closest("input") && !e.target.closest(".ngis-dd")) {
+          e.preventDefault();
+        }
+      });
+    }
 
     el("nbEdBackBtn").addEventListener("click", closeEditor);
 
@@ -1479,9 +1483,37 @@
       });
     }
 
-    // Share Document Button
+    // Export Document Button (Desktop Menu / Mobile Bottom Sheet)
     var shareBtn = el("nbShareDocBtn");
     if (shareBtn) {
+      shareBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (!ed.doc) return;
+        var runExport = async function (fmt) {
+          if (ed.dirty) await saveDocument(true);
+          if (fmt === "print") { window.print(); return; }
+          window.NGISNotebookDrive.exportDocument(ed.doc.id, el("nbDocTitleInput").value || ed.doc.title, fmt);
+        };
+        if (window.NGIS_MENU && typeof window.NGIS_MENU.open === "function") {
+          window.NGIS_MENU.open({
+            trigger: shareBtn,
+            title: "Export Document",
+            align: "right",
+            mobileSheet: true,
+            items: [
+              { label: "Download as PDF (.pdf)", icon: "download", onClick: function () { runExport("pdf"); } },
+              { label: "Download as Word (.docx)", icon: "documents", onClick: function () { runExport("docx"); } },
+              { label: "Download as Plain Text (.txt)", icon: "file", onClick: function () { runExport("txt"); } },
+              { divider: true },
+              { label: "Print", icon: "print", onClick: function () { runExport("print"); } }
+            ]
+          });
+        } else {
+          runExport("pdf");
+        }
+      });
+    }
+    if (false) {
       shareBtn.addEventListener("click", function () {
         if (!ed.doc) return;
         var docUrl = window.location.origin + window.location.pathname + "#doc=" + encodeURIComponent(ed.doc.id);
@@ -1814,9 +1846,12 @@
       btn.addEventListener("click", function () { adjustIndent(btn.getAttribute("data-indent")); });
     });
 
-    el("nbBlockSelect").addEventListener("change", function (e) { setBlockType(e.target.value); });
-    el("nbFontSelect").addEventListener("change", function (e) { applyInlineStyle("fontFamily", e.target.value); });
-    el("nbFontSizeSelect").addEventListener("change", function (e) { applyInlineStyle("fontSize", e.target.value); });
+    var blkSel = el("nbBlockSelect");
+    if (blkSel) blkSel.addEventListener("change", function (e) { setBlockType(e.target.value); });
+    var fontSel = el("nbFontSelect");
+    if (fontSel) fontSel.addEventListener("change", function (e) { applyInlineStyle("fontFamily", e.target.value); });
+    var fSizeSel = el("nbFontSizeSelect");
+    if (fSizeSel) fSizeSel.addEventListener("change", function (e) { applyInlineStyle("fontSize", e.target.value); });
     function stepFontSize(delta) {
       var selEl = el("nbFontSizeSelect");
       if (!selEl) return;
@@ -1828,17 +1863,20 @@
     var fInc = el("nbFontSizeInc");
     if (fDec) fDec.addEventListener("click", function () { stepFontSize(-1); });
     if (fInc) fInc.addEventListener("click", function () { stepFontSize(1); });
-    el("nbTextColorPicker").addEventListener("input", function (e) {
+    var txtColor = el("nbTextColorPicker");
+    if (txtColor) txtColor.addEventListener("input", function (e) {
       var bar = el("nbTextColorBar");
       if (bar) bar.style.background = e.target.value;
       applyInlineStyle("color", e.target.value);
     });
-    el("nbBgColorPicker").addEventListener("input", function (e) {
+    var bgColor = el("nbBgColorPicker");
+    if (bgColor) bgColor.addEventListener("input", function (e) {
       var bar = el("nbBgColorBar");
       if (bar) bar.style.background = e.target.value;
       applyInlineStyle("backgroundColor", e.target.value);
     });
-    el("nbAlignSelect").addEventListener("change", function (e) {
+    var alignSel = el("nbAlignSelect");
+    if (alignSel) alignSel.addEventListener("change", function (e) {
       pushUndoSnapshot();
       restoreSelection();
       var sel = window.getSelection();
@@ -1846,11 +1884,13 @@
       if (blk) blk.style.textAlign = e.target.value;
       onEditorMutated();
     });
-    el("nbLineHeightSelect").addEventListener("change", function (e) {
+    var lhSel = el("nbLineHeightSelect");
+    if (lhSel) lhSel.addEventListener("change", function (e) {
       surface.style.lineHeight = e.target.value;
       onEditorMutated();
     });
-    el("nbZoomSelect").addEventListener("change", function (e) {
+    var zoomSel = el("nbZoomSelect");
+    if (zoomSel) zoomSel.addEventListener("change", function (e) {
       setZoom(parseFloat(e.target.value) || 1);
     });
 
@@ -1952,11 +1992,13 @@
       });
     });
 
-    el("nbEditorImgInput").addEventListener("change", function (e) {
+    var edImgInp = el("nbEditorImgInput");
+    if (edImgInp) edImgInp.addEventListener("change", function (e) {
       if (e.target.files && e.target.files[0]) handleEditorImageFile(e.target.files[0]);
       e.target.value = "";
     });
-    el("nbEditorAttachInput").addEventListener("change", function (e) {
+    var edAttInp = el("nbEditorAttachInput");
+    if (edAttInp) edAttInp.addEventListener("change", function (e) {
       if (e.target.files && e.target.files[0]) handleEditorAttachmentFile(e.target.files[0]);
       e.target.value = "";
     });
@@ -2035,29 +2077,19 @@
     window.addEventListener("offline", function () {
       if (ed.isOpen && ed.dirty) setSaveStatus("Offline — changes pending", true);
     });
-    window.addEventListener("beforeunload", function (e) {
+    window.addEventListener("beforeunload", function () {
       if (ed.isOpen && ed.dirty && ed.doc) {
         syncActiveSectionTabHtml();
         saveLocalDraft();
-        try {
-          fetch("/api/notebook/items/" + encodeURIComponent(ed.doc.id), {
-            method: "PUT",
-            keepalive: true,
-            headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
-            body: JSON.stringify({
-              title: (el("nbDocTitleInput").value || "").trim() || ed.doc.title,
-              content_html: serializeEditorHtml(),
-              tabs: ed.sectionTabs.map(function (t) {
-                return { id: t.id, title: t.title, content_html: t.content_html || "<p><br></p>" };
-              }),
-              active_tab_id: ed.activeSectionTabId || "tab-1",
-              expected_revision: ed.doc.revision
-            })
-          });
-        } catch (_) {}
-        e.preventDefault();
-        e.returnValue = "";
+        saveDocument(false);
       }
+    });
+  }
+
+  if (!window.__NGIS_NB_ED_SPA_BOUND) {
+    window.__NGIS_NB_ED_SPA_BOUND = true;
+    document.addEventListener("ngis:page-enter", function () {
+      if (el("nbDocSurface")) initEditorEvents();
     });
   }
 

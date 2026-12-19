@@ -1,0 +1,832 @@
+/* ==========================================================================
+   NGIS Global Custom Dropdown System (NGISSelect v1.0)
+   Collision-free namespace (.ngis-dd*) — never conflicts with legacy
+   design-system.css .ngis-select native-select utility rules.
+
+   Replaces every OS-native <select> popup across all portals, modals, forms,
+   and filter bars with a unified emerald-green & white custom combobox:
+     - Desktop (>= 640px): detached rounded popover, soft elevation shadow,
+       smart viewport flip/clamping, built-in search for 8+ options, zero
+       OS-blue highlight, thin custom scrollbar.
+     - Mobile (< 640px): >= 44px touch target trigger + smooth slide-up
+       native bottom sheet with drag handle, search (8+ options), safe-area
+       padding, scroll lock, and chip-dock hiding.
+   Strict AGENTS.md compliance:
+     - Primary accent: #176B45 (NGIS Forest Green)
+     - Typography: Regular (400) & Medium (500) ONLY — NO bold (600/700+)
+     - Icons: Thin outlined 24x24 SVGs (stroke-width 1.5, transparent surface)
+   ========================================================================== */
+
+/* ── 1. Host Wrapper & Hidden Native Select ──────────────────────────────── */
+.ngis-dd {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+  min-width: 0;
+  vertical-align: middle;
+  box-sizing: border-box;
+  border: none;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  font-family: var(--font-primary, 'Plus Jakarta Sans', 'Kantumruy Pro', system-ui, sans-serif);
+}
+
+.ngis-dd.is-block {
+  display: flex;
+  width: 100%;
+}
+
+.ngis-dd.is-hidden {
+  display: none !important;
+}
+
+/* Native <select> stays in DOM for FormData, validation, JS bindings & tests,
+   but is non-interactive for pointer/keyboard so OS dropdowns NEVER appear. */
+.ngis-dd > select.ngis-dd-native {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+/* Hide any legacy adjacent absolute chevron spans next to enhanced wrappers */
+.ngis-dd + .material-symbols-outlined.pointer-events-none,
+.ngis-dd + span.pointer-events-none[class*="right-"],
+.ngis-dd + svg.pointer-events-none,
+.ngis-dd + i.pointer-events-none {
+  display: none !important;
+}
+
+/* ── 2. Two-Variant Trigger System (.ui-select-trigger & --ghost) ────────── */
+/* Variant A: Modern Filter & Page Control Trigger */
+.ngis-dd:not(.is-block) {
+  width: auto;
+  flex-shrink: 0;
+}
+
+.ngis-dd-trigger,
+.ui-select-trigger {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: auto;
+  min-width: fit-content;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 0 10px 0 12px;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  background-color: #FFFFFF;
+  color: #1F2937;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  box-sizing: border-box;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease,
+    color 150ms ease;
+}
+
+.ngis-dd.is-block > .ngis-dd-trigger {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 12px 0 13px;
+  font-weight: 400;
+}
+
+.ngis-dd-trigger:hover:not(:disabled),
+.ui-select-trigger:hover:not(:disabled) {
+  border-color: #D1D5DB;
+  background-color: #F9FAFB;
+}
+
+.ngis-dd-trigger:focus-visible,
+.ui-select-trigger:focus-visible,
+.ngis-dd.is-open .ngis-dd-trigger {
+  outline: none !important;
+  border-color: #176B45;
+  background-color: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(23, 107, 69, 0.12);
+}
+
+/* Active Filter Applied State (soft emerald cue) */
+.ngis-dd.is-filter-active > .ngis-dd-trigger,
+.ui-select-trigger.is-active {
+  background-color: #ECFDF5;
+  border-color: #A7F3D0;
+  color: #065F46;
+  box-shadow: 0 1px 2px rgba(6, 95, 70, 0.05);
+}
+
+.ngis-dd.is-filter-active > .ngis-dd-trigger:hover:not(:disabled),
+.ui-select-trigger.is-active:hover:not(:disabled) {
+  background-color: #E2FAEE;
+  border-color: #6EE7B7;
+  color: #065F46;
+}
+
+.ngis-dd.is-filter-active > .ngis-dd-trigger .ngis-dd-chevron,
+.ui-select-trigger.is-active .ngis-dd-chevron {
+  color: #176B45;
+}
+
+.ngis-dd-trigger:disabled,
+.ngis-dd.is-disabled .ngis-dd-trigger {
+  background-color: #F4F7F5;
+  border-color: #E3EAE6;
+  color: #8FA095;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.ngis-dd-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-block: 1px;
+  line-height: 1.35;
+  font-weight: inherit;
+}
+
+.ngis-dd-value.is-placeholder {
+  color: #64746A;
+  font-weight: 400;
+}
+
+.ngis-dd-chevron {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  color: #64746A;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms ease;
+}
+
+.ngis-dd-chevron svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
+.ngis-dd.is-open .ngis-dd-chevron {
+  transform: rotate(180deg);
+  color: #176B45;
+}
+
+/* Variant B: Sleek Borderless Ghost Toolbar Trigger (.ui-select-trigger--ghost) */
+.ngis-dd--ghost .ngis-dd-trigger,
+.ui-select-trigger--ghost {
+  min-height: 30px;
+  height: 30px;
+  padding: 0 7px 0 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background-color: transparent;
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: #1F2937;
+  gap: 5px;
+}
+
+.ngis-dd--ghost .ngis-dd-chevron,
+.ui-select-trigger--ghost .ngis-dd-chevron {
+  width: 14px;
+  height: 14px;
+}
+
+.ngis-dd--ghost .ngis-dd-chevron svg,
+.ui-select-trigger--ghost .ngis-dd-chevron svg {
+  width: 14px;
+  height: 14px;
+}
+
+.ngis-dd--ghost .ngis-dd-trigger:hover:not(:disabled),
+.ui-select-trigger--ghost:hover:not(:disabled) {
+  border-color: transparent;
+  background-color: #F3F4F6;
+  color: #111827;
+  box-shadow: none;
+}
+
+.ngis-dd--ghost.is-open .ngis-dd-trigger,
+.ngis-dd--ghost .ngis-dd-trigger:focus-visible,
+.ui-select-trigger--ghost:focus-visible {
+  border-color: #A7F3D0;
+  background-color: #ECFDF5;
+  color: #065F46;
+  box-shadow: none;
+}
+
+.ngis-dd--ghost.is-open .ngis-dd-chevron {
+  color: #065F46;
+}
+
+/* Compact pagination / micro-control trigger */
+.ngis-dd--compact .ngis-dd-trigger {
+  min-height: 32px;
+  padding: 0 8px 0 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  gap: 5px;
+}
+
+.ngis-dd--subtle .ngis-dd-trigger {
+  background-color: #F8FAF9;
+  border-color: #E5E7EB;
+  font-size: 13px;
+}
+
+.ngis-dd--subtle .ngis-dd-trigger:hover:not(:disabled) {
+  background-color: #F3F4F6;
+  border-color: #D1D5DB;
+}
+
+.ngis-dd--subtle.is-open .ngis-dd-trigger {
+  background-color: #FFFFFF;
+  border-color: #176B45;
+}
+
+/* Mobile touch target protection (>= 44px for filter & form triggers; compact 36px for toolbar ghosts) */
+@media (max-width: 639px) {
+  .ngis-dd:not(.ngis-dd--compact):not(.ngis-dd--ghost) .ngis-dd-trigger {
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .ngis-dd--ghost .ngis-dd-trigger,
+  .ui-select-trigger--ghost {
+    min-height: 34px;
+    height: 34px;
+    padding: 0 8px;
+  }
+}
+
+/* ── 3. Desktop Popover Panel (Body-Mounted, Detached, Soft Elevation) ───── */
+.ngis-dd-popover {
+  position: fixed;
+  z-index: var(--ngis-z-menu, 980);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  background: #FFFFFF;
+  border: 1px solid rgba(23, 107, 69, 0.12);
+  border-radius: 12px;
+  box-shadow:
+    0 12px 32px rgba(15, 23, 42, 0.11),
+    0 2px 6px rgba(15, 23, 42, 0.05),
+    0 0 0 1px rgba(15, 23, 42, 0.03);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-4px) scale(0.98);
+  transform-origin: top center;
+  font-family: var(--font-primary, 'Plus Jakarta Sans', 'Kantumruy Pro', system-ui, sans-serif);
+  transition:
+    opacity 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ngis-dd-popover.is-above {
+  transform: translateY(4px) scale(0.98);
+  transform-origin: bottom center;
+}
+
+.ngis-dd-popover.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.ngis-dd-popover.is-leaving {
+  opacity: 0;
+  transform: translateY(-4px) scale(0.98);
+  pointer-events: none;
+}
+
+.ngis-dd-popover.is-above.is-leaving {
+  transform: translateY(4px) scale(0.98);
+}
+
+/* ── 4. Built-in Search Input (Auto-enabled for 8+ options) ──────────────── */
+.ngis-dd-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 8px 8px 6px;
+  border-bottom: 1px solid #EEF2EF;
+  background: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.ngis-dd-search-icon {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 15px;
+  height: 15px;
+  color: #7D8D83;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.ngis-dd-search-icon svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
+.ngis-dd-search {
+  width: 100% !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 30px 0 32px !important;
+  border: 1px solid #E1E9E3 !important;
+  border-radius: 8px !important;
+  background: #F7F9F7 !important;
+  color: #29352E !important;
+  font-family: inherit !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 1.4 !important;
+  box-sizing: border-box !important;
+  outline: none !important;
+  box-shadow: none !important;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.ngis-dd-search::placeholder {
+  color: #829389;
+}
+
+.ngis-dd-search:focus,
+.ngis-dd-search:focus-visible {
+  background: #FFFFFF !important;
+  border-color: #176B45 !important;
+  outline: none !important;
+  box-shadow: 0 0 0 2px rgba(23, 107, 69, 0.12) !important;
+}
+
+.ngis-dd-search-clear {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  border: none !important;
+  border-radius: 6px;
+  background: transparent !important;
+  color: #7D8D83;
+  display: none !important;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0 !important;
+}
+
+.ngis-dd-search-clear.is-visible {
+  display: inline-flex !important;
+}
+
+.ngis-dd-search-clear:hover {
+  background: #EFF3F0 !important;
+  color: #29352E;
+}
+
+/* ── 5. Option Listbox & Items (Zero OS Blue Highlight) ──────────────────── */
+.ngis-dd-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  margin: 0;
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: #CEDAD2 transparent;
+}
+
+.ngis-dd-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.ngis-dd-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ngis-dd-list::-webkit-scrollbar-thumb {
+  background: #CEDAD2;
+  border-radius: 9999px;
+}
+
+.ngis-dd-list::-webkit-scrollbar-thumb:hover {
+  background: #B1C4B8;
+}
+
+.ngis-dd-group-label {
+  padding: 8px 10px 4px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #718278;
+  letter-spacing: 0.02em;
+  user-select: none;
+}
+
+.ngis-dd-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #29352E;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 110ms ease, color 110ms ease;
+}
+
+.ngis-dd-option:hover:not([aria-disabled="true"]),
+.ngis-dd-option.is-active:not([aria-disabled="true"]) {
+  background-color: #F2F7F4;
+  color: #1E2923;
+}
+
+.ngis-dd-option.is-selected {
+  background-color: #E8F3ED;
+  color: #176B45;
+  font-weight: 500;
+}
+
+.ngis-dd-option.is-selected:hover:not([aria-disabled="true"]),
+.ngis-dd-option.is-selected.is-active:not([aria-disabled="true"]) {
+  background-color: #DCECE3;
+  color: #125638;
+}
+
+.ngis-dd-option[aria-disabled="true"] {
+  color: #9AA9A0;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.ngis-dd-option-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-block: 2px;
+  line-height: 1.45;
+}
+
+.ngis-dd-check {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #176B45;
+}
+
+.ngis-dd-check svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.ngis-dd-empty {
+  padding: 18px 12px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 400;
+  color: #7D8D83;
+}
+
+/* ── 6. Mobile Native Bottom Sheet (< 640px) ─────────────────────────────── */
+body.ngis-dd-sheet-open {
+  overflow: hidden !important;
+}
+
+body.ngis-dd-sheet-open #ngisChipDock,
+body.ngis-dd-sheet-open .ngis-mobile-dock,
+body.ngis-dd-sheet-open .mobile-bottom-nav {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.ngis-dd-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ngis-z-menu, 980);
+  background: rgba(15, 26, 20, 0.44);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  box-sizing: border-box;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  font-family: var(--font-primary, 'Plus Jakarta Sans', 'Kantumruy Pro', system-ui, sans-serif);
+}
+
+.ngis-dd-sheet-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ngis-dd-sheet {
+  width: 100%;
+  max-height: min(78vh, 78dvh);
+  background: #FFFFFF;
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -10px 36px rgba(15, 23, 42, 0.18);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  transform: translateY(100%);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ngis-dd-sheet-backdrop.is-open .ngis-dd-sheet {
+  transform: translateY(0);
+}
+
+.ngis-dd-sheet.is-dragging {
+  transition: none !important;
+}
+
+.ngis-dd-sheet-handle-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0 4px;
+  cursor: grab;
+  touch-action: none;
+  flex-shrink: 0;
+}
+
+.ngis-dd-sheet-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 9999px;
+  background: #CFD8D2;
+}
+
+.ngis-dd-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px 12px 20px;
+  border-bottom: 1px solid #EEF2EF;
+  flex-shrink: 0;
+}
+
+.ngis-dd-sheet-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 500;
+  color: #1E2923;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ngis-dd-sheet-close {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 9999px;
+  background: #F1F5F2;
+  color: #4A5A51;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.ngis-dd-sheet-close:active {
+  transform: scale(0.95);
+}
+
+.ngis-dd-sheet .ngis-dd-search-wrap {
+  padding: 10px 16px;
+}
+
+.ngis-dd-sheet .ngis-dd-search-icon {
+  left: 26px;
+}
+
+.ngis-dd-sheet .ngis-dd-search-clear {
+  right: 22px;
+}
+
+.ngis-dd-sheet .ngis-dd-search {
+  height: 42px !important;
+  min-height: 42px !important;
+  font-size: 14px !important;
+  border-radius: 10px !important;
+}
+
+.ngis-dd-sheet .ngis-dd-list {
+  padding: 8px 12px;
+}
+
+.ngis-dd-sheet .ngis-dd-option {
+  min-height: 48px;
+  padding: 11px 14px;
+  font-size: 15px;
+  border-radius: 10px;
+}
+
+/* ── 7. Dark Theme Support ───────────────────────────────────────────────── */
+[data-theme="dark"] .ngis-dd-trigger {
+  background-color: #1A2420;
+  border-color: #2C3A34;
+  color: #ECF3EE;
+}
+
+[data-theme="dark"] .ngis-dd-trigger:hover:not(:disabled) {
+  background-color: #202C27;
+  border-color: #3A4D44;
+}
+
+[data-theme="dark"] .ngis-dd-trigger:focus-visible,
+[data-theme="dark"] .ngis-dd.is-open .ngis-dd-trigger {
+  border-color: #2E9E6B;
+  box-shadow: 0 0 0 3px rgba(46, 158, 107, 0.22);
+}
+
+[data-theme="dark"] .ngis-dd--ghost .ngis-dd-trigger {
+  background-color: transparent;
+  border-color: transparent;
+  color: #ECF3EE;
+}
+
+[data-theme="dark"] .ngis-dd--ghost .ngis-dd-trigger:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="dark"] .ngis-dd--subtle .ngis-dd-trigger {
+  background-color: #1E2A25;
+  border-color: #2C3A34;
+}
+
+[data-theme="dark"] .ngis-dd-trigger:disabled,
+[data-theme="dark"] .ngis-dd.is-disabled .ngis-dd-trigger {
+  background-color: #161F1B;
+  border-color: #24302B;
+  color: #6B7D74;
+}
+
+[data-theme="dark"] .ngis-dd-chevron,
+[data-theme="dark"] .ngis-dd-value.is-placeholder {
+  color: #93A59B;
+}
+
+[data-theme="dark"] .ngis-dd.is-open .ngis-dd-chevron {
+  color: #4ADE80;
+}
+
+[data-theme="dark"] .ngis-dd.is-filter-active > .ngis-dd-trigger,
+[data-theme="dark"] .ui-select-trigger.is-active {
+  background-color: rgba(23, 107, 69, 0.24);
+  border-color: rgba(74, 222, 128, 0.36);
+  color: #6EE7B7;
+}
+
+[data-theme="dark"] .ngis-dd--ghost .ngis-dd-trigger,
+[data-theme="dark"] .ui-select-trigger--ghost {
+  background-color: transparent;
+  border-color: transparent;
+  color: #E2ECE6;
+}
+
+[data-theme="dark"] .ngis-dd--ghost .ngis-dd-trigger:hover:not(:disabled) {
+  background-color: #23312B;
+}
+
+[data-theme="dark"] .ngis-dd--ghost.is-open .ngis-dd-trigger {
+  background-color: rgba(23, 107, 69, 0.26);
+  border-color: rgba(74, 222, 128, 0.36);
+  color: #6EE7B7;
+}
+
+[data-theme="dark"] .ngis-dd-popover,
+[data-theme="dark"] .ngis-dd-sheet {
+  background: #1A2420;
+  border-color: #2C3A34;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="dark"] .ngis-dd-search-wrap,
+[data-theme="dark"] .ngis-dd-sheet-header {
+  background: #1A2420;
+  border-bottom-color: #283630;
+}
+
+[data-theme="dark"] .ngis-dd-sheet-title {
+  color: #ECF3EE;
+}
+
+[data-theme="dark"] .ngis-dd-sheet-close {
+  background: #25332D;
+  color: #C2D0C8;
+}
+
+[data-theme="dark"] .ngis-dd-search {
+  background: #131B18 !important;
+  border-color: #2C3A34 !important;
+  color: #ECF3EE !important;
+}
+
+[data-theme="dark"] .ngis-dd-search:focus,
+[data-theme="dark"] .ngis-dd-search:focus-visible {
+  background: #17211D !important;
+  border-color: #2E9E6B !important;
+}
+
+[data-theme="dark"] .ngis-dd-option {
+  color: #E2ECE6;
+}
+
+[data-theme="dark"] .ngis-dd-option:hover:not([aria-disabled="true"]),
+[data-theme="dark"] .ngis-dd-option.is-active:not([aria-disabled="true"]) {
+  background-color: #23312B;
+  color: #FFFFFF;
+}
+
+[data-theme="dark"] .ngis-dd-option.is-selected {
+  background-color: rgba(23, 107, 69, 0.28);
+  color: #5EE09A;
+}
+
+[data-theme="dark"] .ngis-dd-check {
+  color: #5EE09A;
+}
+
+[data-theme="dark"] .ngis-dd-list {
+  scrollbar-color: #364940 transparent;
+}
+
+/* ── 8. Reduced Motion Protection ────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .ngis-dd-trigger,
+  .ngis-dd-chevron,
+  .ngis-dd-popover,
+  .ngis-dd-sheet-backdrop,
+  .ngis-dd-sheet,
+  .ngis-dd-option {
+    transition: none !important;
+  }
+}

@@ -106,9 +106,9 @@
       var num = raw ? parseInt(raw, 10) : 0;
       if (num && isFinite(num)) return num;
     } catch (_) {}
-    var now = Date.now();
-    writeStoredTimestamp(now);
-    return now;
+    // Never manufacture a timestamp. "Updated just now" is only truthful
+    // after a successful refresh has actually persisted a timestamp.
+    return 0;
   }
 
   function writeStoredTimestamp(ms) {
@@ -117,7 +117,7 @@
   }
 
   function formatRelativeTime(ms) {
-    if (!ms || !isFinite(ms)) return 'Updated just now';
+    if (!ms || !isFinite(ms)) return 'Not refreshed yet';
     var diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
     if (diffSec < 45) return 'Updated just now';
     var mins = Math.floor(diffSec / 60);
@@ -261,6 +261,7 @@
 
     // Mount subtly inside existing page heading without creating a second header or enlarging topbar
     var host =
+      document.querySelector('.ngis-page-banner-text') ||
       document.querySelector('.tp-page-heading') ||
       document.querySelector('.sa-title-block') ||
       document.querySelector('.ngis-compact-header-main') ||
@@ -709,6 +710,9 @@
         lastUpdatedLabel: formatRelativeTime(state.lastUpdatedAt),
         isBlocked: isProtectedState()
       };
+    },
+    getRegistered: function () {
+      return state.registered;
     },
     register: function (opts) {
       opts = opts || {};

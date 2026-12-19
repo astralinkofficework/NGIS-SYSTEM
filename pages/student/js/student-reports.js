@@ -1,20 +1,22 @@
 /* ═══════════════════════════════════════════════════════════════════════
-   NGIS Student Portal — Academic Reports & Document Viewer Controller
-   Strict Document-Based Viewer (PDF.js + Image Pan/Zoom, Auth Token Fetch)
+   NGIS Student Portal — Academic Reports & Records (v2.0)
+   Document library + on-demand viewer (PDF.js / image), no auto-preview.
+   All records come from the authenticated student's published reports only.
    ═══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
 
+  var LOCK_OWNER = 'sr-viewer';
   var state = {
     department: 'all',
     category: 'all',
     academicYear: 'all',
     search: '',
+    allRecords: [],
     records: [],
-    enrollments: [],
+    counts: { all: 0, monthly: 0, semester: 0, annual: 0 },
     student: null,
     activeEnrollment: null,
-    counts: { all: 0, monthly: 0, semester: 0, annual: 0 },
     selectedId: null,
     selectedRecord: null,
     loadingList: true,
@@ -22,47 +24,46 @@
     loadingDoc: false,
     docError: null,
     docBlobUrl: null,
-    docType: null, // 'pdf' | 'image'
+    docType: null,
     pdfDoc: null,
     pdfPage: 1,
     pdfTotalPages: 1,
-    zoomMode: 'fit-width', // 'fit-width' | 'fit-page' | 'custom'
+    zoomMode: 'fit-width',
     scale: 1.0,
-    isFullscreen: false
+    viewerOpen: false,
+    savedScrollY: 0
   };
 
   var els = {};
 
+  /* ── helpers ────────────────────────────────────────────────────────── */
   function getAuthToken() {
     if (window.NGISAuth && typeof window.NGISAuth.getToken === 'function') {
       return window.NGISAuth.getToken() || 'mock-jwt-token-student';
     }
-    try {
-      return localStorage.getItem('ngis_token') || 'mock-jwt-token-student';
-    } catch (e) {
-      return 'mock-jwt-token-student';
-    }
+    try { return localStorage.getItem('ngis_token') || 'mock-jwt-token-student'; }
+    catch (e) { return 'mock-jwt-token-student'; }
   }
 
   function esc(val) {
     return String(val == null ? '' : val)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
   function iconHtml(name, size) {
-    if (window.NGIS && typeof window.NGIS.icon === 'function') {
-      return window.NGIS.icon(name, size || 16);
-    }
+    if (window.NGIS && typeof window.NGIS.icon === 'function') return window.NGIS.icon(name, size || 16);
     return '<span data-ngis-icon="' + esc(name) + '"></span>';
   }
 
   function hydrateIcons(root) {
-    if (window.NGIS && typeof window.NGIS.hydrateIcons === 'function') {
-      window.NGIS.hydrateIcons(root || document);
+    if (window.NGIS && typeof window.NGIS.hydrateIcons === 'function') window.NGIS.hydrateIcons(root || document);
+  }
+
+  function notify(message, kind) {
+    if (typeof window.toast === 'function') { window.toast(message, kind || 'info'); return; }
+    if (window.NGISUI && window.NGISUI.toast && typeof window.NGISUI.toast[kind || 'info'] === 'function') {
+      window.NGISUI.toast[kind || 'info'](message);
     }
   }
 
@@ -82,10 +83,6 @@
     return 'IMAGE';
   }
 
-  function isMobileViewport() {
-    return window.innerWidth <= 960;
-  }
-
   function resolveInitialDeptFromUrl() {
     try {
       var params = new URLSearchParams(window.location.search || '');
@@ -95,77 +92,135 @@
       if (raw.indexOf('chinese') !== -1 || raw === 'zh') return 'chinese';
       if (raw.indexOf('english') !== -1 || raw === 'eng') return 'english';
       return raw;
-    } catch (e) {
-      return 'all';
+    } catch (e) { return 'all'; }
+  }
+
+  /* Live main-class mount so the shared student-classes engine keeps the class
+     label in sync everywhere — never a static Main Class substitute. */
+  function classBindingHtml(fallback) {
+    return '<span data-ngis-student-classes="' + esc(state.student && state.student.id || 'self') +
+      '" data-main-compact>' + esc(fallback || 'Main class not assigned') + '</span>';
+  }
+
+  /* ── context line (compact; live class mount + enrollment meta) ── */
+  function renderContextLine() {
+    if (!els.contextLine) return;
+    var enr = state.activeEnrollment || {};
+    var parts = [];
+    if (state.department === 'all') {
+      parts.push('<span>All enrolled programs</span>');
+      parts.push(classBindingHtml((state.student && state.student.mainClassLabel) || 'Main class not assigned'));
+    } else {
+      parts.push('<span>' + esc(enr.department || 'Enrolled program') + '</span>');
+      parts.push(classBindingHtml(enr.gradeClass || 'Class enrollment unavailable'));
+    }
+    if (enr.academicYear && enr.academicYear !== 'Not recorded') {
+      parts.push('<span>' + esc(enr.academicYear) + '</span>');
+    }
+    els.contextLine.innerHTML = parts.join('<span class="sr-context-sep" aria-hidden="true">·</span>');
+    if (window.NGISStudentClasses && typeof window.NGISStudentClasses.refresh === 'function') {
+      window.NGISStudentClasses.refresh();
     }
   }
 
-  function renderAcademicInfoBar() {
-    var enr = state.activeEnrollment || {
-      currentTerm: 'Semester 2',
-      academicYear: '2025–2026',
-      gradeClass: 'Class enrollment unavailable',
-      department: 'All Enrolled Programs',
-      status: 'Active Enrolled'
+  /* ── client-side filtering (one fetch, consistent counts) ───────────── */
+  function applyFilters() {
+    var q = state.search.trim().toLowerCase();
+    var yearMatches = state.allRecords.filter(function (r) {
+      if (state.academicYear !== 'all' && (r.academicYear || '') !== state.academicYear) return false;
+      if (!q) return true;
+      return (r.title || '').toLowerCase().indexOf(q) !== -1 ||
+             (r.reportingPeriod || '').toLowerCase().indexOf(q) !== -1 ||
+             (r.fileName || '').toLowerCase().indexOf(q) !== -1;
+    });
+    state.counts = {
+      all: yearMatches.length,
+      monthly: yearMatches.filter(function (r) { return r.category === 'monthly'; }).length,
+      semester: yearMatches.filter(function (r) { return r.category === 'semester'; }).length,
+      annual: yearMatches.filter(function (r) { return r.category === 'annual'; }).length
     };
-    if (els.infoTerm) els.infoTerm.textContent = enr.currentTerm || 'Semester 2';
-    if (els.infoYear) els.infoYear.textContent = enr.academicYear || '2025–2026';
-    if (els.infoClass) {
-      if (state.department === 'all') {
-        els.infoClass.innerHTML = window.NGISStudentClasses
-          ? NGISStudentClasses.html(state.student || {})
-          : '<span data-ngis-student-classes="' + esc(state.student && state.student.id || 'self') + '">Main class not assigned</span>';
-      } else {
-        els.infoClass.textContent = enr.gradeClass || 'Class enrollment unavailable';
-      }
-    }
-    if (els.infoDept) els.infoDept.textContent = enr.department || 'All Enrolled Programs';
-    if (els.infoStatus) {
-      els.infoStatus.textContent = enr.status || 'Active Enrolled';
-      els.infoStatus.classList.toggle('is-active', String(enr.status || '').toLowerCase().indexOf('active') !== -1);
-    }
+    state.records = state.category === 'all'
+      ? yearMatches
+      : yearMatches.filter(function (r) { return r.category === state.category; });
   }
 
-  function renderFilterCounts() {
+  function renderYearOptions() {
+    if (!els.yearSelect) return;
+    var years = {};
+    state.allRecords.forEach(function (r) { if (r.academicYear) years[r.academicYear] = true; });
+    var list = Object.keys(years).sort().reverse();
+    var html = '<option value="all">All Years</option>';
+    list.forEach(function (y) {
+      html += '<option value="' + esc(y) + '"' + (state.academicYear === y ? ' selected' : '') + '>' + esc(y) + '</option>';
+    });
+    els.yearSelect.innerHTML = html;
+  }
+
+  function renderCountsAndTabs() {
     if (els.countAll) els.countAll.textContent = state.counts.all;
     if (els.countMonthly) els.countMonthly.textContent = state.counts.monthly;
     if (els.countSemester) els.countSemester.textContent = state.counts.semester;
     if (els.countAnnual) els.countAnnual.textContent = state.counts.annual;
-
-    if (els.filterPills) {
-      Array.prototype.forEach.call(els.filterPills, function (btn) {
+    if (els.countLabel) {
+      els.countLabel.textContent = 'Showing ' + state.records.length + ' of ' +
+        state.allRecords.length + ' records';
+    }
+    if (els.tabs) {
+      Array.prototype.forEach.call(els.tabs.querySelectorAll('[data-category]'), function (btn) {
         var active = btn.getAttribute('data-category') === state.category;
-        btn.classList.toggle('is-active', active);
-        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
       });
     }
   }
 
-  function groupRecords(records) {
+  function groupByYear(records) {
     var groups = [];
-    var byKey = {};
+    var byYear = {};
     records.forEach(function (r) {
-      var year = r.academicYear || '2025–2026';
-      var cat = r.category || 'semester';
-      var key;
-      var label;
-      if (cat === 'monthly') {
-        key = year + '|monthly|' + (r.reportingPeriod || 'Monthly');
-        label = year + ' · Monthly Reports (' + (r.reportingPeriod || 'Monthly') + ')';
-      } else if (cat === 'annual') {
-        key = year + '|annual';
-        label = year + ' · Annual Reports';
-      } else {
-        key = year + '|semester|' + (r.reportingPeriod || 'Semester');
-        label = year + ' · ' + (r.reportingPeriod || 'Semester Reports');
-      }
-      if (!byKey[key]) {
-        byKey[key] = { key: key, label: label, items: [] };
-        groups.push(byKey[key]);
-      }
-      byKey[key].items.push(r);
+      var year = r.academicYear || 'Academic year not recorded';
+      if (!byYear[year]) { byYear[year] = { year: year, items: [] }; groups.push(byYear[year]); }
+      byYear[year].items.push(r);
     });
     return groups;
+  }
+
+  /* ── header eyebrow + page actions ──────────────────────────────────── */
+  function deptLabel() {
+    if (state.department === 'all') return 'All enrolled programs';
+    var enr = state.activeEnrollment || {};
+    return enr.department || 'Enrolled program';
+  }
+
+  function renderEyebrow() {
+    if (els.deptPill) els.deptPill.textContent = deptLabel();
+    if (els.yearPill) {
+      var hasYear = state.academicYear && state.academicYear !== 'all';
+      els.yearPill.hidden = !hasYear;
+      if (hasYear) els.yearPill.textContent = state.academicYear;
+    }
+    if (els.syncDot) els.syncDot.classList.toggle('is-busy', !!state.loadingList);
+    if (els.syncStatus) {
+      if (state.loadingList) els.syncStatus.textContent = 'Syncing records…';
+      else if (state.listError) els.syncStatus.textContent = 'Sync failed';
+      else {
+        var n = state.allRecords.length;
+        els.syncStatus.textContent = n + ' record' + (n === 1 ? '' : 's') + ' synced';
+      }
+    }
+  }
+
+  function resetFilters() {
+    state.search = '';
+    state.academicYear = 'all';
+    state.category = 'all';
+    if (els.searchInput) els.searchInput.value = '';
+    if (els.searchClear) els.searchClear.hidden = true;
+    if (els.yearSelect) els.yearSelect.value = 'all';
+    applyFilters();
+    renderEyebrow();
+    renderCountsAndTabs();
+    renderRecordsList();
   }
 
   function renderRecordsList() {
@@ -173,17 +228,16 @@
 
     if (state.loadingList) {
       els.recordsList.innerHTML =
-        '<div style="padding:16px 18px;display:flex;flex-direction:column;gap:12px;">' +
-          [1, 2, 3, 4].map(function () {
-            return '<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--sr-border);">' +
-              '<div class="sr-skeleton-line" style="width:28px;height:28px;flex-shrink:0;"></div>' +
-              '<div style="flex:1;display:flex;flex-direction:column;gap:7px;">' +
-                '<div class="sr-skeleton-line" style="width:70%;height:13px;"></div>' +
-                '<div class="sr-skeleton-line" style="width:45%;height:11px;"></div>' +
-              '</div>' +
-            '</div>';
-          }).join('') +
-        '</div>';
+        '<div class="sr-skeleton-card">' + [1, 2, 3, 4].map(function () {
+          return '<div class="sr-skeleton-row">' +
+            '<div class="sr-skeleton-line" style="width:38px;height:38px;flex:0 0 38px;border-radius:9px;"></div>' +
+            '<div style="flex:1;display:flex;flex-direction:column;gap:7px;">' +
+              '<div class="sr-skeleton-line" style="width:58%;height:14px;"></div>' +
+              '<div class="sr-skeleton-line" style="width:34%;height:11px;"></div>' +
+            '</div>' +
+            '<div class="sr-skeleton-line" style="width:104px;height:34px;flex:0 0 104px;border-radius:8px;"></div>' +
+          '</div>';
+        }).join('') + '</div>';
       return;
     }
 
@@ -193,279 +247,235 @@
           '<div class="sr-state-icon">' + iconHtml('warning', 28) + '</div>' +
           '<p class="sr-state-title">Unable to load academic records</p>' +
           '<p class="sr-state-sub">' + esc(state.listError) + '</p>' +
-          '<button type="button" class="sr-btn-secondary" id="retryListBtn">Retry</button>' +
+          '<button type="button" class="sr-state-action" id="srRetryList">' +
+            iconHtml('refresh', 16) + '<span>Try again</span>' +
+          '</button>' +
         '</div>';
       hydrateIcons(els.recordsList);
-      var retryBtn = document.getElementById('retryListBtn');
-      if (retryBtn) retryBtn.addEventListener('click', loadReports);
+      var retry = document.getElementById('srRetryList');
+      if (retry) retry.addEventListener('click', loadReports);
       return;
-    }
-
-    if (els.librarySummary) {
-      els.librarySummary.textContent = state.records.length + (state.records.length === 1 ? ' document' : ' documents');
     }
 
     if (!state.records.length) {
+      var filtered = Boolean(state.search.trim()) || state.academicYear !== 'all' || state.category !== 'all';
       els.recordsList.innerHTML =
         '<div class="sr-state-box" data-empty-state="reports">' +
           '<div class="sr-state-icon">' + iconHtml('documents', 28) + '</div>' +
-          '<p class="sr-state-title">No academic report has been published for this period.</p>' +
-          '<p class="sr-state-sub">Published PDF or PNG report cards uploaded by your teachers will appear here automatically.</p>' +
+          '<p class="sr-state-title">' + (filtered ? 'No matching reports.' : 'No reports published yet.') + '</p>' +
+          '<p class="sr-state-sub">' + (filtered
+            ? 'Try a different title, reporting period, year, or category.'
+            : 'Report cards appear here once your teachers publish them for the selected program.') +
+          '</p>' +
+          (filtered
+            ? '<button type="button" class="sr-state-action" id="srResetFilters">' +
+                iconHtml('refresh', 16) + '<span>Reset filters</span></button>'
+            : '') +
         '</div>';
       hydrateIcons(els.recordsList);
+      var reset = document.getElementById('srResetFilters');
+      if (reset) reset.addEventListener('click', resetFilters);
       return;
     }
 
-    var groups = groupRecords(state.records);
+    var groups = groupByYear(state.records);
+    var latestYear = groups.length ? groups[0].year : null;
     var html = '';
     groups.forEach(function (g) {
-      html += '<div class="sr-group-heading"><span>' + esc(g.label) + '</span><span>' + g.items.length + '</span></div>';
-      g.items.forEach(function (r) {
+      var archived = latestYear && g.year !== latestYear && g.year !== 'Academic year not recorded';
+      var items = g.items.map(function (r) {
         var ext = fileExtLabel(r);
         var isPdf = ext === 'PDF';
-        var isSel = state.selectedId === r.id;
-        html +=
-          '<div class="sr-record-row' + (isSel ? ' is-selected' : '') + '" data-record-id="' + esc(r.id) + '" tabindex="0" role="button" aria-pressed="' + (isSel ? 'true' : 'false') + '">' +
-            '<div class="sr-record-main">' +
-              '<div class="sr-file-icon ' + (isPdf ? 'is-pdf' : 'is-image') + '" aria-hidden="true">' +
-                iconHtml(isPdf ? 'documents' : 'view', 19) +
-              '</div>' +
-              '<div class="sr-record-info">' +
-                '<div class="sr-record-title">' + esc(r.title) + '</div>' +
-                '<div class="sr-record-meta">' +
-                  '<span>' + esc(r.reportingPeriod || r.term || '') + '</span>' +
-                  '<span class="sr-meta-dot">&bull;</span>' +
-                  '<span>' + esc(r.academicYear || '2025–2026') + '</span>' +
-                  (state.department === 'all' ? '<span class="sr-meta-dot">&bull;</span><span>' + esc(r.departmentLabel || '') + '</span>' : '') +
-                '</div>' +
-                '<div class="sr-record-submeta">' +
-                  '<span>Published ' + esc(fmtDate(r.publishedAt || r.uploadedAt)) + '</span>' +
-                  '<span class="sr-meta-dot">&bull;</span>' +
-                  '<span>' + esc(ext) + '</span>' +
-                  (r.fileSize ? '<span class="sr-meta-dot">&bull;</span><span>' + esc(r.fileSize) + '</span>' : '') +
-                '</div>' +
-              '</div>' +
+        return '<li>' +
+          '<button type="button" class="sr-doc-row' + (state.selectedId === r.id ? ' is-open' : '') + '"' +
+          ' data-record-id="' + esc(r.id) + '" aria-label="Open ' + esc(r.title) + '">' +
+            '<span class="sr-doc-icon' + (isPdf ? '' : ' is-image') + '" aria-hidden="true">' +
+              iconHtml(isPdf ? 'documents' : 'view', 20) + '</span>' +
+            '<span class="sr-doc-body">' +
+              '<span class="sr-doc-title">' + esc(r.title) + '</span>' +
+              '<span class="sr-doc-meta">' +
+                '<span class="sr-ext">' + esc(ext) + '</span>' +
+                '<span class="sr-dot" aria-hidden="true">·</span>' +
+                '<span>Published ' + esc(fmtDate(r.publishedAt || r.uploadedAt)) + '</span>' +
+                (r.reportingPeriod && r.category !== 'annual'
+                  ? '<span class="sr-dot" aria-hidden="true">·</span><span>' + esc(r.reportingPeriod) + '</span>' : '') +
+              '</span>' +
+            '</span>' +
+            '<span class="sr-cta" aria-hidden="true">' + iconHtml('view', 16) + '<span>Open Report</span></span>' +
+          '</button>' +
+        '</li>';
+      }).join('');
+      html +=
+        '<div class="sr-year-card">' +
+          '<div class="sr-group-heading">' +
+            '<div class="sr-group-heading-main">' +
+              '<span class="sr-group-title">' + esc(g.year) + '</span>' +
+              (archived ? '<span class="sr-archive-badge">Archived</span>' : '') +
             '</div>' +
-            '<div class="sr-record-actions">' +
-              '<button type="button" class="sr-row-btn is-view' + (isSel ? ' is-active' : '') + '" data-action="view-record" data-id="' + esc(r.id) + '" aria-label="View ' + esc(r.title) + '">' +
-                iconHtml('view', 14) +
-                '<span class="sr-btn-lbl">View</span>' +
-              '</button>' +
-              '<button type="button" class="sr-row-btn" data-action="download-record" data-id="' + esc(r.id) + '" aria-label="Download ' + esc(r.title) + '" title="Download file">' +
-                iconHtml('download', 14) +
-              '</button>' +
-            '</div>' +
-          '</div>';
-      });
+            '<span class="sr-group-count">' + g.items.length + ' report' +
+              (g.items.length === 1 ? '' : 's') + '</span>' +
+          '</div>' +
+          '<ul class="sr-list">' + items + '</ul>' +
+        '</div>';
     });
-
     els.recordsList.innerHTML = html;
     hydrateIcons(els.recordsList);
   }
 
-  function revokeDocBlob() {
-    if (state.docBlobUrl) {
-      URL.revokeObjectURL(state.docBlobUrl);
-      state.docBlobUrl = null;
+  /* ── viewer ─────────────────────────────────────────────────────────── */
+  function lockBackground() {
+    document.body.classList.add('sr-viewer-active');
+    if (window.NGIS_SCROLL_LOCK) window.NGIS_SCROLL_LOCK.acquire(LOCK_OWNER);
+    else document.body.style.overflow = 'hidden';
+  }
+
+  function unlockBackground() {
+    document.body.classList.remove('sr-viewer-active');
+    if (window.NGIS_SCROLL_LOCK) window.NGIS_SCROLL_LOCK.release(LOCK_OWNER);
+    else document.body.style.overflow = '';
+  }
+
+  function openViewer() {
+    if (!els.viewer || state.viewerOpen) return;
+    state.savedScrollY = window.scrollY || window.pageYOffset || 0;
+    state.viewerOpen = true;
+    if (els.backdrop) {
+      els.backdrop.hidden = false;
+      // layout.js global dialog helper may have left these behind on a prior close.
+      els.backdrop.classList.remove('hidden', 'show', 'open', 'active');
     }
+    els.viewer.hidden = false;
+    els.viewer.classList.remove('hidden', 'show', 'open', 'active');
+    els.viewer.style.display = '';
+    lockBackground();
+    // next frame: allow CSS transition to run from the hidden state
+    requestAnimationFrame(function () {
+      if (els.backdrop) els.backdrop.classList.add('is-visible');
+      els.viewer.classList.add('is-open');
+      if (els.viewerClose) els.viewerClose.focus();
+    });
+  }
+
+  function closeViewer() {
+    if (!els.viewer || !state.viewerOpen) return;
+    state.viewerOpen = false;
+    els.viewer.classList.remove('is-open');
+    if (els.backdrop) els.backdrop.classList.remove('is-visible');
+    revokeDocBlob();
+    state.selectedId = null;
+    state.selectedRecord = null;
+    state.docType = null;
+    state.pdfDoc = null;
+    state.docError = null;
+    if (els.canvasStage) els.canvasStage.innerHTML = '';
+    renderRecordsList();
+    var finish = function () {
+      els.viewer.hidden = true;
+      if (els.backdrop) els.backdrop.hidden = true;
+      unlockBackground();
+      window.scrollTo(0, state.savedScrollY);
+      var row = els.recordsList && els.recordsList.querySelector('.sr-doc-row');
+      if (row) row.focus({ preventScroll: true });
+    };
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) finish(); else setTimeout(finish, 220);
   }
 
   function updateViewerHeader() {
     var rec = state.selectedRecord;
-    if (!rec) {
-      if (els.viewerTitle) els.viewerTitle.textContent = 'Select an Academic Report';
-      if (els.viewerMeta) els.viewerMeta.textContent = 'Select a published academic report card to inspect.';
-      if (els.viewerDownloadBtn) els.viewerDownloadBtn.disabled = true;
-      if (els.viewerFullscreenBtn) els.viewerFullscreenBtn.disabled = true;
-      if (els.viewerToolbar) els.viewerToolbar.style.display = 'none';
-      return;
-    }
-
-    var ext = fileExtLabel(rec);
+    if (!rec) return;
     if (els.viewerTitle) els.viewerTitle.textContent = rec.title || rec.fileName;
     if (els.viewerMeta) {
-      els.viewerMeta.innerHTML =
-        '<span>' + esc(rec.departmentLabel || 'English Language') + '</span>' +
-        '<span class="sr-meta-dot">&bull;</span>' +
-        '<span>' + esc(rec.reportingPeriod || '') + ' (' + esc(rec.academicYear || '2025–2026') + ')</span>' +
-        '<span class="sr-meta-dot">&bull;</span>' +
-        '<span>Published ' + esc(fmtDate(rec.publishedAt || rec.uploadedAt)) + '</span>' +
-        '<span class="sr-meta-dot">&bull;</span>' +
-        '<span>' + esc(ext) + (rec.fileSize ? ' · ' + esc(rec.fileSize) : '') + '</span>';
+      var bits = [rec.departmentLabel || 'Academic report',
+                  (rec.reportingPeriod || rec.academicYear || ''),
+                  'Published ' + fmtDate(rec.publishedAt || rec.uploadedAt),
+                  fileExtLabel(rec) + (rec.fileSize ? ' · ' + rec.fileSize : '')];
+      els.viewerMeta.textContent = bits.filter(Boolean).join(' · ');
     }
-    if (els.viewerDownloadBtn) els.viewerDownloadBtn.disabled = false;
-    if (els.viewerFullscreenBtn) els.viewerFullscreenBtn.disabled = false;
+    if (els.viewerDownload) els.viewerDownload.disabled = false;
+    if (els.viewerPrint) els.viewerPrint.disabled = false;
   }
 
-  function renderViewerEmptyOrError() {
+  function renderViewerState(kind, message) {
     if (!els.canvasStage) return;
-    if (!state.selectedRecord) {
-      if (els.viewerToolbar) els.viewerToolbar.style.display = 'none';
-      els.canvasStage.innerHTML =
-        '<div class="sr-state-box" data-viewer-state="unselected">' +
-          '<div class="sr-state-icon">' + iconHtml('documents', 34) + '</div>' +
-          '<p class="sr-state-title">Select an academic report to preview the document.</p>' +
-          '<p class="sr-state-sub">All report cards are displayed verbatim exactly as uploaded by your faculty.</p>' +
-        '</div>';
-      hydrateIcons(els.canvasStage);
-      return;
-    }
-
-    if (state.loadingDoc) {
-      if (els.viewerToolbar) els.viewerToolbar.style.display = 'none';
+    var icon = kind === 'error' ? 'warning' : 'documents';
+    var title = kind === 'loading' ? 'Loading document…' : (message || 'This document could not be loaded.');
+    if (kind === 'loading') {
       els.canvasStage.innerHTML =
         '<div class="sr-skeleton-page" aria-label="Loading academic report">' +
-          '<div class="sr-skeleton-line" style="width:55%;height:20px;"></div>' +
-          '<div class="sr-skeleton-line" style="width:35%;height:14px;"></div>' +
-          '<div class="sr-skeleton-line" style="width:100%;height:120px;margin-top:8px;"></div>' +
-          '<div class="sr-skeleton-line" style="width:100%;height:220px;"></div>' +
+          '<div class="sr-skeleton-line" style="width:55%;height:18px;"></div>' +
+          '<div class="sr-skeleton-line" style="width:100%;height:420px;margin-top:12px;"></div>' +
         '</div>';
       return;
     }
+    els.canvasStage.innerHTML =
+      '<div class="sr-state-box" data-viewer-state="' + esc(kind) + '">' +
+        '<div class="sr-state-icon">' + iconHtml(icon, 30) + '</div>' +
+        '<p class="sr-state-title">' + esc(title) + '</p>' +
+        (kind === 'error' ? '<button type="button" class="sr-tool-btn" id="srRetryDoc">Try again</button>' : '') +
+      '</div>';
+    hydrateIcons(els.canvasStage);
+    var btn = document.getElementById('srRetryDoc');
+    if (btn && state.selectedRecord) btn.addEventListener('click', function () { loadDocument(state.selectedRecord); });
+  }
 
-    if (state.docError) {
-      if (els.viewerToolbar) els.viewerToolbar.style.display = 'none';
-      els.canvasStage.innerHTML =
-        '<div class="sr-state-box" data-viewer-state="error">' +
-          '<div class="sr-state-icon">' + iconHtml('warning', 32) + '</div>' +
-          '<p class="sr-state-title">This document could not be loaded. Please try again.</p>' +
-          '<p class="sr-state-sub">' + esc(state.docError) + '</p>' +
-          '<button type="button" class="sr-btn-primary" id="retryDocBtn">Retry</button>' +
-        '</div>';
-      hydrateIcons(els.canvasStage);
-      var btn = document.getElementById('retryDocBtn');
-      if (btn && state.selectedRecord) {
-        btn.addEventListener('click', function () {
-          loadDocument(state.selectedRecord);
-        });
-      }
-    }
+  function revokeDocBlob() {
+    if (state.docBlobUrl) { URL.revokeObjectURL(state.docBlobUrl); state.docBlobUrl = null; }
   }
 
   function updateToolbarControls() {
     if (!els.viewerToolbar) return;
-    els.viewerToolbar.classList.remove('sr-hidden');
-    els.viewerToolbar.style.display = 'flex';
     var isPdf = state.docType === 'pdf';
-    if (els.pdfPageControls) {
-      els.pdfPageControls.classList.toggle('sr-hidden', !isPdf);
-    }
-    if (els.fitPageBtn) {
-      els.fitPageBtn.classList.toggle('sr-hidden', !isPdf);
-    }
-    if (els.printDocBtn) {
-      els.printDocBtn.classList.toggle('sr-hidden', !isPdf);
-    }
-    if (isPdf && els.pageIndicator) {
-      els.pageIndicator.textContent = 'Page ' + state.pdfPage + ' / ' + state.pdfTotalPages;
-    }
-    if (els.prevPageBtn) els.prevPageBtn.disabled = !isPdf || state.pdfPage <= 1;
-    if (els.nextPageBtn) els.nextPageBtn.disabled = !isPdf || state.pdfPage >= state.pdfTotalPages;
+    var multiPage = isPdf && state.pdfTotalPages > 1;
+    els.viewerToolbar.hidden = !isPdf && state.docType !== 'image';
+    if (els.pdfPageControls) els.pdfPageControls.hidden = !multiPage;
+    if (els.pageIndicator) els.pageIndicator.textContent = 'Page ' + state.pdfPage + ' / ' + state.pdfTotalPages;
+    if (els.prevPageBtn) els.prevPageBtn.disabled = !multiPage || state.pdfPage <= 1;
+    if (els.nextPageBtn) els.nextPageBtn.disabled = !multiPage || state.pdfPage >= state.pdfTotalPages;
     if (els.zoomReadout) els.zoomReadout.textContent = Math.round(state.scale * 100) + '%';
-    if (els.fitWidthBtn) els.fitWidthBtn.classList.toggle('is-active', state.zoomMode === 'fit-width');
-    if (els.fitPageBtn) els.fitPageBtn.classList.toggle('is-active', state.zoomMode === 'fit-page');
   }
 
   async function renderPdfCurrentPage() {
     if (!state.pdfDoc || !els.canvasStage) return;
     try {
       var page = await state.pdfDoc.getPage(state.pdfPage);
-      var stageW = Math.max(260, els.canvasStage.clientWidth - 44);
-      var stageH = Math.max(320, els.canvasStage.clientHeight - 44);
+      var stageW = Math.max(260, els.canvasStage.clientWidth - 36);
+      var stageH = Math.max(320, els.canvasStage.clientHeight - 36);
       var baseVp = page.getViewport({ scale: 1.0 });
-
       if (state.zoomMode === 'fit-width') {
         state.scale = Math.max(0.4, Math.min(2.5, stageW / baseVp.width));
-      } else if (state.zoomMode === 'fit-page') {
-        state.scale = Math.max(0.4, Math.min(2.5, Math.min(stageW / baseVp.width, stageH / baseVp.height)));
       }
-
       var cssVp = page.getViewport({ scale: state.scale });
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       var renderVp = page.getViewport({ scale: state.scale * dpr });
-
-      els.canvasStage.innerHTML =
-        '<div class="sr-canvas-pages">' +
-          '<div class="sr-pdf-canvas-wrap">' +
-            '<canvas id="srPdfCanvas" class="sr-pdf-canvas"></canvas>' +
-          '</div>' +
-        '</div>';
-
+      els.canvasStage.innerHTML = '<canvas id="srPdfCanvas" class="sr-pdf-canvas"></canvas>';
       var canvas = document.getElementById('srPdfCanvas');
-      if (!canvas) return;
       canvas.width = Math.floor(renderVp.width);
       canvas.height = Math.floor(renderVp.height);
       canvas.style.width = Math.floor(cssVp.width) + 'px';
       canvas.style.height = Math.floor(cssVp.height) + 'px';
-
-      var ctx = canvas.getContext('2d');
-      await page.render({ canvasContext: ctx, viewport: renderVp }).promise;
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport: renderVp }).promise;
       updateToolbarControls();
     } catch (err) {
-      state.docError = 'Unable to render PDF page.';
-      renderViewerEmptyOrError();
+      renderViewerState('error', 'Unable to render this PDF page.');
     }
   }
 
   function renderImageDocument() {
     if (!els.canvasStage || !state.docBlobUrl) return;
     els.canvasStage.innerHTML =
-      '<div class="sr-image-stage" id="srImageStage">' +
-        '<img id="srReportImage" class="sr-report-image" src="' + state.docBlobUrl + '" alt="' + esc((state.selectedRecord && state.selectedRecord.title) || 'Academic Report Document') + '">' +
-      '</div>';
-
+      '<img id="srReportImage" class="sr-report-image" src="' + state.docBlobUrl +
+      '" alt="' + esc((state.selectedRecord && state.selectedRecord.title) || 'Academic report') + '">';
     var img = document.getElementById('srReportImage');
-    var stage = document.getElementById('srImageStage');
     if (!img) return;
-
-    function applyImageScale() {
-      var natW = img.naturalWidth || 900;
-      var stageW = Math.max(260, els.canvasStage.clientWidth - 44);
-      if (state.zoomMode === 'fit-width') {
-        state.scale = Math.max(0.25, Math.min(2.5, stageW / natW));
-      }
-      var targetW = Math.max(180, Math.round(natW * state.scale));
-      img.style.width = targetW + 'px';
-      if (stage) {
-        var pannable = targetW > els.canvasStage.clientWidth - 36;
-        stage.classList.toggle('is-pannable', pannable);
-      }
-      updateToolbarControls();
-    }
-
     img.onload = function () {
-      applyImageScale();
+      var natW = img.naturalWidth || 900;
+      var stageW = Math.max(260, els.canvasStage.clientWidth - 36);
+      if (state.zoomMode === 'fit-width') state.scale = Math.max(0.25, Math.min(2.5, stageW / natW));
+      img.style.width = Math.max(180, Math.round(natW * state.scale)) + 'px';
+      updateToolbarControls();
     };
-    img.onerror = function () {
-      state.docError = 'Image file is unreadable or corrupted.';
-      renderViewerEmptyOrError();
-    };
-
-    // Drag-to-pan when zoomed beyond container width/height
-    if (stage) {
-      var dragging = false;
-      var startX = 0, startY = 0, startScrollL = 0, startScrollT = 0;
-      stage.addEventListener('mousedown', function (e) {
-        if (!stage.classList.contains('is-pannable')) return;
-        dragging = true;
-        stage.classList.add('is-panning');
-        startX = e.clientX;
-        startY = e.clientY;
-        startScrollL = els.canvasStage.scrollLeft;
-        startScrollT = els.canvasStage.scrollTop;
-        e.preventDefault();
-      });
-      window.addEventListener('mousemove', function (e) {
-        if (!dragging) return;
-        els.canvasStage.scrollLeft = startScrollL - (e.clientX - startX);
-        els.canvasStage.scrollTop = startScrollT - (e.clientY - startY);
-      });
-      window.addEventListener('mouseup', function () {
-        if (!dragging) return;
-        dragging = false;
-        stage.classList.remove('is-panning');
-      });
-    }
+    img.onerror = function () { renderViewerState('error', 'This image could not be read.'); };
   }
 
   async function loadDocument(rec) {
@@ -480,420 +490,282 @@
     state.zoomMode = 'fit-width';
     state.scale = 1.0;
     revokeDocBlob();
-
     renderRecordsList();
     updateViewerHeader();
-    renderViewerEmptyOrError();
-
-    if (isMobileViewport() && els.viewerPanel) {
-      els.viewerPanel.classList.add('is-mobile-open');
-      document.body.classList.add('sr-mobile-viewer-active');
-      if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.lock(); } else { document.body.style.overflow = "hidden"; }
-    }
+    renderViewerState('loading');
+    openViewer();
 
     try {
       var viewUrl = rec.viewUrl || ('/api/academic/transcripts/view/' + encodeURIComponent(rec.id));
-      var res = await fetch(viewUrl, {
-        headers: { 'Authorization': 'Bearer ' + getAuthToken() }
-      });
+      var res = await fetch(viewUrl, { headers: { 'Authorization': 'Bearer ' + getAuthToken() } });
       if (!res.ok) {
         var msg = 'HTTP ' + res.status;
-        try {
-          var errJson = await res.json();
-          if (errJson && errJson.error && errJson.error.message) msg = errJson.error.message;
-        } catch (e) {}
+        try { var j = await res.json(); if (j && j.error && j.error.message) msg = j.error.message; } catch (e) {}
         throw new Error(msg);
       }
-
-      var ext = fileExtLabel(rec);
       state.loadingDoc = false;
-
-      if (ext === 'PDF') {
-        var arrayBuffer = await res.arrayBuffer();
-        var pdfBlob = new Blob([arrayBuffer], { type: 'application/pdf' });
-        state.docBlobUrl = URL.createObjectURL(pdfBlob);
+      if (fileExtLabel(rec) === 'PDF') {
+        var buf = await res.arrayBuffer();
+        state.docBlobUrl = URL.createObjectURL(new Blob([buf], { type: 'application/pdf' }));
         state.docType = 'pdf';
-
         if (window.pdfjsLib) {
           window.pdfjsLib.GlobalWorkerOptions.workerSrc = '../../assets/vendor/pdfjs/pdf.worker.min.js';
-          var loadingTask = window.pdfjsLib.getDocument({ data: arrayBuffer });
-          state.pdfDoc = await loadingTask.promise;
+          state.pdfDoc = await window.pdfjsLib.getDocument({ data: buf }).promise;
           state.pdfTotalPages = state.pdfDoc.numPages || 1;
-          state.pdfPage = 1;
           await renderPdfCurrentPage();
         } else {
-          // Safe embed fallback if PDF.js fails to load
-          els.canvasStage.innerHTML =
-            '<iframe src="' + state.docBlobUrl + '" title="' + esc(rec.title) + '" style="width:100%;height:100%;min-height:520px;border:0;border-radius:8px;background:#fff;"></iframe>';
+          els.canvasStage.innerHTML = '<iframe src="' + state.docBlobUrl + '" title="' + esc(rec.title) + '"></iframe>';
           updateToolbarControls();
         }
       } else {
-        var imgBlob = await res.blob();
-        state.docBlobUrl = URL.createObjectURL(imgBlob);
+        state.docBlobUrl = URL.createObjectURL(await res.blob());
         state.docType = 'image';
         renderImageDocument();
       }
     } catch (err) {
       state.loadingDoc = false;
-      state.docError = err && err.message ? err.message : 'Unable to retrieve official document.';
-      renderViewerEmptyOrError();
+      renderViewerState('error', err && err.message ? err.message : 'Unable to retrieve this document.');
     }
   }
 
   async function downloadRecord(rec) {
     if (!rec) return;
     try {
-      var dlUrl = rec.downloadUrl || ('/api/academic/transcripts/download/' + encodeURIComponent(rec.id));
-      var res = await fetch(dlUrl, {
-        headers: { 'Authorization': 'Bearer ' + getAuthToken() }
-      });
+      var url = rec.downloadUrl || ('/api/academic/transcripts/download/' + encodeURIComponent(rec.id));
+      var res = await fetch(url, { headers: { 'Authorization': 'Bearer ' + getAuthToken() } });
       if (!res.ok) throw new Error('Download failed (' + res.status + ')');
-      var blob = await res.blob();
-      var url = URL.createObjectURL(blob);
+      var blobUrl = URL.createObjectURL(await res.blob());
       var a = document.createElement('a');
-      a.href = url;
+      a.href = blobUrl;
       a.download = rec.fileName || (rec.title || 'academic_report').replace(/\s+/g, '_') + '.pdf';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1200);
-      if (window.NGISUI && window.NGISUI.toast) {
-        window.NGISUI.toast.show('success', 'Downloading ' + (rec.fileName || rec.title));
-      }
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 1200);
+      notify('Downloading ' + (rec.fileName || rec.title), 'success');
     } catch (err) {
-      if (window.NGISUI && window.NGISUI.toast) {
-        window.NGISUI.toast.show('error', err.message || 'Unable to download document.');
-      }
+      notify(err.message || 'Unable to download document.', 'error');
     }
   }
 
-  function printCurrentPdf() {
+  async function downloadAll() {
+    if (state.loadingList || !state.records.length) return;
+    var items = state.records.slice();
+    notify('Preparing ' + items.length + ' report' + (items.length === 1 ? '' : 's') + '…', 'info');
+    for (var i = 0; i < items.length; i++) {
+      await downloadRecord(items[i]);
+      if (i < items.length - 1) await new Promise(function (r) { setTimeout(r, 350); });
+    }
+  }
+
+  function printDocument() {
     if (!state.selectedRecord || !state.docBlobUrl) return;
-    if (state.docType === 'pdf') {
-      var win = window.open(state.docBlobUrl, '_blank');
-      if (win) {
-        setTimeout(function () {
-          try { win.print(); } catch (e) {}
-        }, 450);
-      } else {
-        window.print();
-      }
-    } else {
-      window.print();
-    }
+    var win = window.open(state.docBlobUrl, '_blank');
+    if (win) setTimeout(function () { try { win.print(); } catch (e) {} }, 450);
+    else window.print();
   }
 
-  function closeMobileViewer() {
-    if (els.viewerPanel) {
-      els.viewerPanel.classList.remove('is-mobile-open');
-    }
-    document.body.classList.remove('sr-mobile-viewer-active');
-    if (state.isFullscreen) {
-      toggleFullscreen(false);
-    }
-    if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ""; };
-  }
-
-  function toggleFullscreen(force) {
-    var next = typeof force === 'boolean' ? force : !state.isFullscreen;
-    state.isFullscreen = next;
-    if (els.viewerPanel) {
-      els.viewerPanel.classList.toggle('is-fullscreen', next);
-    }
-    if (els.viewerFullscreenBtn) {
-      els.viewerFullscreenBtn.innerHTML = iconHtml(next ? 'close' : 'open', 14) +
-        '<span>' + (next ? 'Exit Fullscreen' : 'Fullscreen') + '</span>';
-      hydrateIcons(els.viewerFullscreenBtn);
-    }
-    if (next) {
-      if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.lock(); } else { document.body.style.overflow = "hidden"; }
-    } else if (!isMobileViewport() || !(els.viewerPanel && els.viewerPanel.classList.contains('is-mobile-open'))) {
-      if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ""; };
-    }
-    setTimeout(function () {
-      if (state.docType === 'pdf' && state.pdfDoc) renderPdfCurrentPage();
-      else if (state.docType === 'image' && state.docBlobUrl) {
-        var img = document.getElementById('srReportImage');
-        if (img && img.naturalWidth && state.zoomMode === 'fit-width') {
-          var stageW = Math.max(260, els.canvasStage.clientWidth - 44);
-          state.scale = Math.max(0.25, Math.min(2.5, stageW / img.naturalWidth));
-          img.style.width = Math.round(img.naturalWidth * state.scale) + 'px';
-          updateToolbarControls();
-        }
-      }
-    }, 60);
-  }
-
+  /* ── data ───────────────────────────────────────────────────────────── */
   async function loadReports() {
     state.loadingList = true;
     state.listError = null;
+    if (els.syncBtn) els.syncBtn.disabled = true;
     renderRecordsList();
-
+    renderEyebrow();
     try {
+      // Fetch the department's full published set once; filter client-side so
+      // category counts always agree with the selected year and search query.
       var params = new URLSearchParams();
-      if (state.department && state.department !== 'all') params.set('dept', state.department);
-      if (state.category && state.category !== 'all') params.set('category', state.category);
-      if (state.academicYear && state.academicYear !== 'all') params.set('academicYear', state.academicYear);
-      if (state.search) params.set('q', state.search);
-
+      if (state.department !== 'all') params.set('dept', state.department);
       var res = await fetch('/api/student/academic-reports?' + params.toString(), {
         headers: { 'Authorization': 'Bearer ' + getAuthToken() }
       });
       var json = await res.json();
-      if (!res.ok || !json.success) {
-        throw new Error((json && json.error && json.error.message) || 'Failed to load academic reports');
-      }
-
+      if (!res.ok || !json.success) throw new Error((json && json.error && json.error.message) || 'Failed to load academic reports');
       state.loadingList = false;
-      state.records = Array.isArray(json.data) ? json.data : [];
-      state.enrollments = Array.isArray(json.enrollments) ? json.enrollments : [];
+      state.allRecords = Array.isArray(json.data) ? json.data : [];
       state.student = json.student || null;
       state.activeEnrollment = json.activeEnrollment || null;
-      state.counts = json.counts || { all: 0, monthly: 0, semester: 0, annual: 0 };
-
-      renderAcademicInfoBar();
-      renderFilterCounts();
+      renderYearOptions();
+      applyFilters();
+      renderContextLine();
+      renderCountsAndTabs();
       renderRecordsList();
-
-      if (state.selectedId) {
-        var stillHere = state.records.find(function (r) { return r.id === state.selectedId; });
-        if (!stillHere) {
-          state.selectedId = null;
-          state.selectedRecord = null;
-          revokeDocBlob();
-          updateViewerHeader();
-          renderViewerEmptyOrError();
-        }
-      } else if (!isMobileViewport() && state.records.length > 0) {
-        loadDocument(state.records[0]);
-      } else {
-        updateViewerHeader();
-        renderViewerEmptyOrError();
+      renderEyebrow();
+      if (els.syncBtn) els.syncBtn.disabled = false;
+      if (window.NGIS_MOTION && typeof window.NGIS_MOTION.initSlidingTabs === 'function' && els.tabs) {
+        window.NGIS_MOTION.initSlidingTabs(els.tabs);
       }
     } catch (err) {
       state.loadingList = false;
       state.listError = err && err.message ? err.message : 'Network error loading records.';
       renderRecordsList();
+      renderEyebrow();
+      if (els.syncBtn) els.syncBtn.disabled = false;
     }
   }
 
+  /* ── events ─────────────────────────────────────────────────────────── */
   function wireEvents() {
-    if (els.filterPills) {
-      Array.prototype.forEach.call(els.filterPills, function (btn) {
-        btn.addEventListener('click', function () {
-          state.category = btn.getAttribute('data-category') || 'all';
-          loadReports();
-        });
+    if (els.tabs) {
+      els.tabs.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-category]');
+        if (!btn) return;
+        var next = btn.getAttribute('data-category') || 'all';
+        if (next === state.category) return;
+        state.category = next;
+        applyFilters();
+        renderCountsAndTabs();
+        renderRecordsList();
+      });
+    }
+
+    if (els.syncBtn) {
+      els.syncBtn.addEventListener('click', function () {
+        if (state.loadingList) return;
+        loadReports();
+      });
+    }
+    if (els.downloadAllBtn) {
+      els.downloadAllBtn.addEventListener('click', function () {
+        if (state.loadingList) return;
+        downloadAll();
       });
     }
 
     if (els.yearSelect) {
       els.yearSelect.addEventListener('change', function () {
         state.academicYear = els.yearSelect.value || 'all';
-        loadReports();
+        applyFilters();
+        renderEyebrow();
+        renderCountsAndTabs();
+        renderRecordsList();
       });
     }
 
     if (els.searchInput) {
       var timer = null;
       els.searchInput.addEventListener('input', function () {
+        if (els.searchClear) els.searchClear.hidden = !els.searchInput.value;
         clearTimeout(timer);
         timer = setTimeout(function () {
           state.search = els.searchInput.value.trim();
-          loadReports();
-        }, 180);
+          applyFilters();
+          renderCountsAndTabs();
+          renderRecordsList();
+        }, 160);
+      });
+    }
+    if (els.searchClear) {
+      els.searchClear.addEventListener('click', function () {
+        els.searchInput.value = '';
+        els.searchClear.hidden = true;
+        state.search = '';
+        applyFilters();
+        renderCountsAndTabs();
+        renderRecordsList();
+        els.searchInput.focus();
       });
     }
 
     if (els.recordsList) {
       els.recordsList.addEventListener('click', function (e) {
-        var dlBtn = e.target.closest('[data-action="download-record"]');
-        if (dlBtn) {
-          e.stopPropagation();
-          var dlRec = state.records.find(function (r) { return r.id === dlBtn.getAttribute('data-id'); });
-          if (dlRec) downloadRecord(dlRec);
-          return;
-        }
-        var viewBtn = e.target.closest('[data-action="view-record"]');
-        var row = e.target.closest('.sr-record-row');
-        var id = (viewBtn && viewBtn.getAttribute('data-id')) || (row && row.getAttribute('data-record-id'));
-        if (id) {
-          var rec = state.records.find(function (r) { return r.id === id; });
-          if (rec) loadDocument(rec);
-        }
-      });
-
-      els.recordsList.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') {
-          var row = e.target.closest('.sr-record-row');
-          if (row && e.target === row) {
-            e.preventDefault();
-            var rec = state.records.find(function (r) { return r.id === row.getAttribute('data-record-id'); });
-            if (rec) loadDocument(rec);
-          }
-        }
+        var row = e.target.closest('.sr-doc-row');
+        if (!row) return;
+        var rec = state.records.find(function (r) { return r.id === row.getAttribute('data-record-id'); });
+        if (rec) loadDocument(rec);
       });
     }
 
-    if (els.prevPageBtn) {
-      els.prevPageBtn.addEventListener('click', function () {
-        if (state.pdfDoc && state.pdfPage > 1) {
-          state.pdfPage--;
-          renderPdfCurrentPage();
-        }
-      });
+    // Stop propagation so layout.js's delegated modal-close handler does not
+    // also add a `hidden` class to this viewer (it would survive the next open).
+    function dismiss(e) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      closeViewer();
     }
+    if (els.viewerClose) els.viewerClose.addEventListener('click', dismiss);
+    if (els.viewerBack) els.viewerBack.addEventListener('click', dismiss);
+    if (els.backdrop) els.backdrop.addEventListener('click', dismiss);
+    if (els.viewerDownload) els.viewerDownload.addEventListener('click', function () {
+      if (state.selectedRecord) downloadRecord(state.selectedRecord);
+    });
+    if (els.viewerPrint) els.viewerPrint.addEventListener('click', printDocument);
 
-    if (els.nextPageBtn) {
-      els.nextPageBtn.addEventListener('click', function () {
-        if (state.pdfDoc && state.pdfPage < state.pdfTotalPages) {
-          state.pdfPage++;
-          renderPdfCurrentPage();
-        }
-      });
-    }
-
-    if (els.zoomOutBtn) {
-      els.zoomOutBtn.addEventListener('click', function () {
-        state.zoomMode = 'custom';
-        state.scale = Math.max(0.4, +(state.scale - 0.15).toFixed(2));
-        if (state.docType === 'pdf') renderPdfCurrentPage();
-        else if (state.docType === 'image') {
-          var img = document.getElementById('srReportImage');
-          var stage = document.getElementById('srImageStage');
-          if (img && img.naturalWidth) {
-            var tw = Math.round(img.naturalWidth * state.scale);
-            img.style.width = tw + 'px';
-            if (stage) stage.classList.toggle('is-pannable', tw > els.canvasStage.clientWidth - 36);
-          }
+    if (els.prevPageBtn) els.prevPageBtn.addEventListener('click', function () {
+      if (state.pdfDoc && state.pdfPage > 1) { state.pdfPage--; renderPdfCurrentPage(); }
+    });
+    if (els.nextPageBtn) els.nextPageBtn.addEventListener('click', function () {
+      if (state.pdfDoc && state.pdfPage < state.pdfTotalPages) { state.pdfPage++; renderPdfCurrentPage(); }
+    });
+    function applyZoom(delta) {
+      state.zoomMode = 'custom';
+      state.scale = Math.max(0.4, Math.min(2.5, +(state.scale + delta).toFixed(2)));
+      if (state.docType === 'pdf') renderPdfCurrentPage();
+      else if (state.docType === 'image') {
+        var img = document.getElementById('srReportImage');
+        if (img && img.naturalWidth) {
+          img.style.width = Math.max(180, Math.round(img.naturalWidth * state.scale)) + 'px';
           updateToolbarControls();
-        }
-      });
-    }
-
-    if (els.zoomInBtn) {
-      els.zoomInBtn.addEventListener('click', function () {
-        state.zoomMode = 'custom';
-        state.scale = Math.min(2.5, +(state.scale + 0.15).toFixed(2));
-        if (state.docType === 'pdf') renderPdfCurrentPage();
-        else if (state.docType === 'image') {
-          var img = document.getElementById('srReportImage');
-          var stage = document.getElementById('srImageStage');
-          if (img && img.naturalWidth) {
-            var tw = Math.round(img.naturalWidth * state.scale);
-            img.style.width = tw + 'px';
-            if (stage) stage.classList.toggle('is-pannable', tw > els.canvasStage.clientWidth - 36);
-          }
-          updateToolbarControls();
-        }
-      });
-    }
-
-    if (els.fitWidthBtn) {
-      els.fitWidthBtn.addEventListener('click', function () {
-        state.zoomMode = 'fit-width';
-        if (state.docType === 'pdf') renderPdfCurrentPage();
-        else if (state.docType === 'image') {
-          var img = document.getElementById('srReportImage');
-          var stage = document.getElementById('srImageStage');
-          if (img && img.naturalWidth) {
-            var stageW = Math.max(260, els.canvasStage.clientWidth - 44);
-            state.scale = Math.max(0.25, Math.min(2.5, stageW / img.naturalWidth));
-            img.style.width = Math.round(img.naturalWidth * state.scale) + 'px';
-            if (stage) stage.classList.remove('is-pannable');
-          }
-          updateToolbarControls();
-        }
-      });
-    }
-
-    if (els.fitPageBtn) {
-      els.fitPageBtn.addEventListener('click', function () {
-        state.zoomMode = 'fit-page';
-        if (state.docType === 'pdf') renderPdfCurrentPage();
-      });
-    }
-
-    if (els.printDocBtn) {
-      els.printDocBtn.addEventListener('click', printCurrentPdf);
-    }
-
-    if (els.viewerDownloadBtn) {
-      els.viewerDownloadBtn.addEventListener('click', function () {
-        if (state.selectedRecord) downloadRecord(state.selectedRecord);
-      });
-    }
-
-    if (els.viewerFullscreenBtn) {
-      els.viewerFullscreenBtn.addEventListener('click', function () {
-        toggleFullscreen();
-      });
-    }
-
-    if (els.mobileBackBtn) {
-      els.mobileBackBtn.addEventListener('click', closeMobileViewer);
-    }
-
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') {
-        if (state.isFullscreen) toggleFullscreen(false);
-        else if (isMobileViewport() && els.viewerPanel && els.viewerPanel.classList.contains('is-mobile-open')) {
-          closeMobileViewer();
         }
       }
+    }
+    if (els.zoomInBtn) els.zoomInBtn.addEventListener('click', function () { applyZoom(0.15); });
+    if (els.zoomOutBtn) els.zoomOutBtn.addEventListener('click', function () { applyZoom(-0.15); });
+    if (els.fitWidthBtn) els.fitWidthBtn.addEventListener('click', function () {
+      state.zoomMode = 'fit-width';
+      if (state.docType === 'pdf') renderPdfCurrentPage();
+      else if (state.docType === 'image') renderImageDocument();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && state.viewerOpen) { e.preventDefault(); closeViewer(); }
     });
 
     var resizeTimer = null;
     window.addEventListener('resize', function () {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(function () {
-        if (!isMobileViewport() && els.viewerPanel && els.viewerPanel.classList.contains('is-mobile-open')) {
-          els.viewerPanel.classList.remove('is-mobile-open');
-          if (window.NGIS_MODAL_LOCK) { NGIS_MODAL_LOCK.unlock(); } else { document.body.style.overflow = ""; };
-        }
-        if (state.docType === 'pdf' && state.pdfDoc && state.zoomMode !== 'custom') {
-          renderPdfCurrentPage();
-        }
-      }, 160);
+        if (state.viewerOpen && state.docType === 'pdf' && state.pdfDoc && state.zoomMode !== 'custom') renderPdfCurrentPage();
+      }, 180);
     });
   }
 
   document.addEventListener('DOMContentLoaded', function () {
     els = {
-      infoTerm: document.getElementById('infoCurrentTerm'),
-      infoYear: document.getElementById('infoAcademicYear'),
-      infoClass: document.getElementById('infoGradeClass'),
-      infoDept: document.getElementById('infoDepartment'),
-      infoStatus: document.getElementById('infoEnrollmentStatus'),
-      filterPills: document.querySelectorAll('.sr-filter-pill'),
+      contextLine: document.getElementById('srContextLine'),
+      deptPill: document.getElementById('srDeptPill'),
+      yearPill: document.getElementById('srYearPill'),
+      syncDot: document.getElementById('srSyncDot'),
+      syncStatus: document.getElementById('srSyncStatus'),
+      syncBtn: document.getElementById('srSyncBtn'),
+      downloadAllBtn: document.getElementById('srDownloadAllBtn'),
+      yearSelect: document.getElementById('srYearSelect'),
+      searchInput: document.getElementById('srSearchInput'),
+      searchClear: document.getElementById('srSearchClear'),
+      tabs: document.getElementById('srTabs'),
+      countLabel: document.getElementById('srCountLabel'),
       countAll: document.getElementById('countAll'),
       countMonthly: document.getElementById('countMonthly'),
       countSemester: document.getElementById('countSemester'),
       countAnnual: document.getElementById('countAnnual'),
-      yearSelect: document.getElementById('srYearSelect'),
-      searchInput: document.getElementById('srSearchInput'),
-      librarySummary: document.getElementById('srLibrarySummary'),
       recordsList: document.getElementById('srRecordsList'),
-      viewerPanel: document.getElementById('srViewerPanel'),
+      viewer: document.getElementById('srViewer'),
+      backdrop: document.getElementById('srViewerBackdrop'),
+      viewerBack: document.getElementById('srViewerBack'),
+      viewerClose: document.getElementById('srViewerClose'),
+      viewerDownload: document.getElementById('srViewerDownload'),
+      viewerPrint: document.getElementById('srViewerPrint'),
       viewerTitle: document.getElementById('srViewerTitle'),
       viewerMeta: document.getElementById('srViewerMeta'),
-      viewerDownloadBtn: document.getElementById('srViewerDownloadBtn'),
-      viewerFullscreenBtn: document.getElementById('srViewerFullscreenBtn'),
       viewerToolbar: document.getElementById('srViewerToolbar'),
       pdfPageControls: document.getElementById('srPdfPageControls'),
       prevPageBtn: document.getElementById('srPrevPageBtn'),
       nextPageBtn: document.getElementById('srNextPageBtn'),
       pageIndicator: document.getElementById('srPageIndicator'),
-      zoomOutBtn: document.getElementById('srZoomOutBtn'),
       zoomInBtn: document.getElementById('srZoomInBtn'),
+      zoomOutBtn: document.getElementById('srZoomOutBtn'),
       zoomReadout: document.getElementById('srZoomReadout'),
       fitWidthBtn: document.getElementById('srFitWidthBtn'),
-      fitPageBtn: document.getElementById('srFitPageBtn'),
-      printDocBtn: document.getElementById('srPrintDocBtn'),
-      mobileBackBtn: document.getElementById('srMobileBackBtn'),
       canvasStage: document.getElementById('srCanvasStage')
     };
-
     state.department = resolveInitialDeptFromUrl();
     hydrateIcons(document);
     wireEvents();
