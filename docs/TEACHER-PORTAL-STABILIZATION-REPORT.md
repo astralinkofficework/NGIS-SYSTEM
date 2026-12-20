@@ -75,3 +75,80 @@ label, 6-column compact table).
   stabilization: student report-card redesign from the supplied visual reference, student
   profile popup responsiveness, global dropdown/menu standardization, Lost & Found redesign,
   and Create Incident Report popup responsiveness.
+
+---
+
+## 6. Verification pass on the real authenticated backend (2026-12-19)
+
+Everything in this section was exercised against the live Flask server on
+`http://127.0.0.1:3000` with a real teacher Bearer session (`mock-jwt-token-teacher`),
+Chromium via Playwright, and the database checked before and after each write.
+
+### 6.1 Root causes found and fixed
+
+| # | Symptom | Root cause | Fix (at the source) |
+|---|---------|-----------|---------------------|
+| 1 | Exam month arrows, month pills, Today, filters and search did nothing (Teacher **and** Student exam pages) | `NGISExamCalendar.create()` defined `init()` / `wireEvents()` but never called it | `init()` now runs before the API is returned; `refresh()` coalesces in-flight loads; `?v=1.2` on both pages |
+| 2 | Drag-and-drop reschedule was refused for a teacher's own exam; identity could be spoofed | `_get_current_actor()` trusted `X-Actor`, `X-Actor-Role`, `?actor=`, `?portal=`; a pure reschedule was validated as a new subject assignment | Identity comes only from the verified Bearer token; anonymous writes → 401; retained subject/class pairs allowed; published exams stay locked (403) |
+| 3 | Admin/principal exam pages stopped loading after the identity fix | those pages relied on `?portal=` elevation and sent no token | `exams-simple.js`, `teacher-management.js`, `ngis-teacher-workspace.js` send `Authorization` |
+| 4 | Teacher scope fell back to demo slices; `/api/teacher/me` returned fake classes | `DB['classes'][:2]` / `DB['students'][:3]` fallbacks | single `_teacher_scope()`; role-enforced endpoints; empty class → `[]` |
+| 5 | Teachers could mutate teacher-management records | no role gate on `/api/teacher-mgmt/*` | `_teacher_mgmt_write_gate`: 401 without token, 403 unless admin/superadmin/principal |
+| 6 | Teacher profile could be edited in the UI and through the API | enforcement existed only in markup | `editableFields: []`, `canChangePhoto: false`; `POST /api/account/profile` and `/api/account/avatar` → 403 for teachers; UI hides Edit Profile / Change Photo when not allowed |
+| 7 | Rich toasts sometimes replaced by the plain fallback; `ToastAPI.show()` missing | `ui-states.js` returned early when any `window.NGISUI` existed; kit called a non-existent method | guard on `__NGIS_UI_STATES_LOADED`, merge with ui-states winning; `ToastAPI.show()` added; 900 ms duplicate collapse ported |
+| 8 | Reports upload panel: dropzone disappeared after switching students quickly | late collapse/close animation callbacks hid the dropzone of the newly opened student | timers tracked and cancelled; callbacks re-check state |
+| 9 | Announcements feed showed a text "Loading…" in a large empty card | no skeleton; a shimmer placed on `.ann-card-media` is forced white by the global `card-*` card reset | skeleton cards mirroring the real grid; shimmer on an inner `.ann-skeleton-media` |
+
+### 6.2 Verified behaviour (live)
+
+- **Exams**: opens at the top; published card not draggable; drag → highlight → confirm dialog → nothing persisted before Save → exactly one success toast after persistence → DB updated, identity preserved; simulated server failure restores the card and shows an error toast (24/24).
+- **Calendar**: live time line at the correct timetable position (0.90 of the 09:30 cell at 10:15), lunch-gap handling, hidden outside the schedule, redrawn on mobile day switch, school timezone from `/api/school-config/profile` (11/11).
+- **Reports**: Replace File only for a persisted attachment, read-only workflows hide the dropzone, switching students resets every panel state (10/10).
+- **Authorization**: anonymous/spoofed exam writes rejected, teacher cannot move published exams, `/api/teacher/me` and `/api/teacher/classes` enforce the role, teacher-management mutations gated, teacher official profile read-only at the API (15/15).
+- **Profile page**: no Edit Profile / Change Photo for teachers, one lock notice, Change Password sheet, three preferences that persist, mobile grouped list, no overflow, no page errors (11/11 at 1440 and 390).
+
+### 6.3 Regression results
+
+| Gate | Result |
+|------|--------|
+| `tests/test_teacher_api_authz_live.py` (new) | 15/15 |
+| `tests/probe_teacher_exam_drag_live.py` (new) | 24/24 |
+| `tests/probe_teacher_now_indicator.py` (new) | 11/11 |
+| `tests/probe_teacher_reports_states.py` (new) | 10/10 |
+| `tests/test_exam_drag_drop_reschedule.py` | 64/64 |
+| `tests/test_simplified_exams.py` (needs `PYTHONPATH=.`) | 12/12 |
+| `tests/probe_teacher_interactions.py` | 167/167 |
+| `tests/probe_teacher_roster_profile.py` | 76/76 |
+| `tests/probe_teacher_submissions_mvp.py` | 31/31 |
+| `tests/probe_teacher_silent_refresh.py` | 24/24 |
+| `tests/probe_reports_workspace.py` | 36/36 |
+| `tests/probe_teacher_reports_mvp.py` | 29/29 |
+| `tests/probe_teacher_schedule.py` | 0 failures |
+| `tests/probe_statusbar_theme_mvp.py` | 33/33 |
+| `tests/test_master_mvp_gates.py` | 41/41 |
+| `tests/test_global_native_ui_regression.py` | 175/175 (two stale profile assertions updated to the shared account-settings markup) |
+| `tests/test_native_mobile_architecture.py` | 99/99 |
+| `tests/check_ux_copy.py`, `test_teacher_portal_standards.py`, `test_no_attendance_and_ui_standards.py`, `test_teacher_design_source.py` | pass |
+| Responsive audit at 320/375/390 on 17 teacher pages | 0 horizontal overflow, hamburger present on every page |
+
+### 6.4 Disclosures and open items
+
+- **Self-inflicted data change, reverted**: an early "anonymous write" probe hit the exam
+  submit endpoint and moved draft `EXM-2026-CHM-07` to `submitted`. The row was restored
+  exactly from `backups/pre-teacher-stabilization-verify-20261219/` (status, academic
+  status, updated_at). Three audit-log rows created by testing remain in the database.
+- **Roster is frontend-demo data**: `teacher-roster.html` and
+  `teacher-student-profile.html` ship with `useBackend: false`
+  (`pages/teacher/js/teacher-roster-demo-data.js`). The 27 students shown are static seed
+  data; the backend path exists and works. In addition `/api/students` returns every
+  school student to a teacher instead of only their classes. Switching the roster to live
+  data is a one-line change but needs that endpoint scoped first — left for an owner decision.
+- **Shared demo endpoints answer anonymous callers**: `/api/notifications`,
+  `/api/assignments` (names and scores), `/api/timetable/state`, `/api/lost-found`,
+  `/api/news` return 200 without a token.
+- **Not dead**: the `.id-card-*` CSS is used by the principal, admin and student pages;
+  the teacher portal no longer references it. `pages/teacher/js/hero.js` (contains a
+  "Faculty ID" label) is legacy and loaded by no teacher page.
+- **Pre-existing, unrelated**: `tests/test_ui_states_mvp.py` crashes on a stale selector
+  (file unchanged since 2026-11-17).
+- **Not tested**: physical iOS/Android devices and non-Chromium browsers. All mobile
+  results are Chromium viewport emulation.

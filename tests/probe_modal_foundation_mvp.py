@@ -15,7 +15,6 @@ Verifies the shared modal architecture:
   G. Multi-portal spot checks
 """
 import json
-import re
 import sys
 import urllib.request
 
@@ -54,7 +53,7 @@ def main():
             check(f"A2 foundation contains {token!r}", token in css)
         layout_js = fetch_text(BASE + "/assets/js/layout.js")
         check("A3 layout.js injects modal-foundation.css",
-              'modal-foundation.css?v=1.0' in layout_js)
+              "modal-foundation.css" in layout_js)
         ms = fetch_text(BASE + "/assets/js/modal-system.js?v=2.0")
         for token in ("adopt:", "persist", "data-modal-open", "pointer: coarse",
                       "onEscape"):
@@ -90,15 +89,16 @@ def main():
                 "document.getElementById('incCreateContextSummary').innerHTML")
             ctx_txt0 = pg.evaluate(
                 "document.getElementById('incCreateContextSummary').innerText")
-            check("C1 modal never shows the static placeholder (spinner or ready)",
+            check("C1 modal never shows the static placeholder (spinner or confidential recipient)",
                   ("ngis-modal-context__spinner" in ctx_html)
-                  or ("Dr. Sarah Jenkins" in ctx_txt0),
+                  or ("Confidential" in ctx_txt0),
                   ctx_txt0[:80])
             pg.wait_for_timeout(1500)
             ctx_txt = pg.evaluate(
                 "document.getElementById('incCreateContextSummary').innerText")
-            check("C2 loading replaced by real faculty name",
-                  "Dr. Sarah Jenkins" in ctx_txt, ctx_txt[:100])
+            check("C2 loading replaced by verified confidential routing context",
+                  "Confidential" in ctx_txt and "Dr. Ly Bunheng" in ctx_txt,
+                  ctx_txt[:100])
             check("C3 real assigned Principal name shown",
                   "Dr. Ly Bunheng" in ctx_txt, ctx_txt[:100])
             check("C4 no stale 'Identifying authenticated' placeholder",

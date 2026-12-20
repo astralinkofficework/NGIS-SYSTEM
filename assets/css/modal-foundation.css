@@ -375,7 +375,8 @@ html body .modal-overlay textarea {
   }
 
   .ngis-modal-panel.ngis-modal-panel--form,
-  .ngis-modal-overlay.ngis-modal-panel--form {
+  .ngis-modal-overlay.ngis-modal-panel--form,
+  .inc-modal-overlay.ngis-modal-panel--form {
     max-width: none;
     max-height: none;
     width: 100%;
@@ -393,7 +394,8 @@ html body .modal-overlay textarea {
     display: flex;
     padding: 0;
   }
-  .ngis-modal-overlay.ngis-modal-panel--form > .inc-modal-card {
+  .ngis-modal-overlay.ngis-modal-panel--form > .inc-modal-card,
+  .inc-modal-overlay.ngis-modal-panel--form > .inc-modal-card {
     max-width: none !important;
     max-height: none !important;
     width: 100% !important;
@@ -484,4 +486,111 @@ html body .modal-overlay textarea {
     margin: 0 auto !important;
     border-radius: 16px !important;
   }
+
+  /* Incident Create is a deliberately wider long-form dialog. This scoped
+     contract beats ui-cleanup's generic modal-card clamp without changing the
+     attachment preview or other modal families. 24px viewport gutters remain
+     available even on compact tablet/desktop windows. */
+  .inc-modal-overlay.ngis-modal-panel--form > .inc-modal-card {
+    box-sizing: border-box !important;
+    width: min(720px, calc(100vw - 48px)) !important;
+    max-width: min(800px, calc(100vw - 48px)) !important;
+    height: auto !important;
+    max-height: min(90dvh, calc(var(--ngis-overlay-height, 100dvh) - 48px)) !important;
+    min-height: 0 !important;
+    margin: auto !important;
+    border-radius: 16px !important;
+  }
+
+  .inc-modal-overlay.ngis-modal-panel--form > .inc-modal-card > .inc-modal-head,
+  .inc-modal-overlay.ngis-modal-panel--form > .inc-modal-card > .inc-modal-foot {
+    flex: 0 0 auto;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .inc-modal-overlay.ngis-modal-panel--form > .inc-modal-card > .inc-modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 20px 24px;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  /* The page-owned overlay is .inc-modal-overlay (not .ngis-modal-overlay).
+     Anchor it to the live visual viewport so the form remains usable above a
+     virtual keyboard, including when VisualViewport.offsetTop is non-zero. */
+  .inc-modal-overlay.ngis-modal-panel--form {
+    display: none;
+    inset: var(--ngis-overlay-top, 0px) 0 auto !important;
+    width: 100% !important;
+    height: var(--ngis-overlay-height, 100dvh) !important;
+    padding: 0 !important;
+    align-items: stretch;
+    justify-content: flex-start;
+    overflow: hidden;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .inc-modal-overlay.ngis-modal-panel--form.is-open {
+    display: flex;
+  }
+
+  .inc-modal-overlay.ngis-modal-panel--form > .inc-modal-card {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .inc-modal-overlay.ngis-modal-panel--form > .inc-modal-card > .inc-modal-head {
+    flex: 0 0 auto;
+    padding-top: calc(14px + var(--ngis-sa-top, env(safe-area-inset-top, 0px)));
+    padding-left: max(16px, var(--ngis-sa-left, env(safe-area-inset-left, 0px)));
+    padding-right: max(16px, var(--ngis-sa-right, env(safe-area-inset-right, 0px)));
+  }
+
+  .inc-modal-overlay.ngis-modal-panel--form > .inc-modal-card > .inc-modal-body {
+    flex: 1 1 0;
+    min-height: 0;
+    padding: 16px max(16px, var(--ngis-sa-left, env(safe-area-inset-left, 0px)))
+      16px max(16px, var(--ngis-sa-right, env(safe-area-inset-right, 0px)));
+    gap: 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+  }
+
+  .inc-modal-overlay.ngis-modal-panel--form > .inc-modal-card > .inc-modal-foot {
+    flex: 0 0 auto;
+    padding-left: max(16px, var(--ngis-sa-left, env(safe-area-inset-left, 0px)));
+    padding-right: max(16px, var(--ngis-sa-right, env(safe-area-inset-right, 0px)));
+    padding-bottom: calc(12px + var(--ngis-sa-bottom, env(safe-area-inset-bottom, 0px)));
+  }
+}
+
+.inc-modal-overlay.ngis-modal-panel--form .inc-field input[type="text"],
+.inc-modal-overlay.ngis-modal-panel--form .inc-field input[type="datetime-local"],
+.inc-modal-overlay.ngis-modal-panel--form .inc-field select {
+  height: 44px;
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.inc-modal-overlay.ngis-modal-panel--form .inc-field textarea {
+  min-height: 112px;
+  font-size: 16px;
+}
+
+.inc-modal-overlay.ngis-modal-panel--form .inc-modal-foot > button {
+  min-height: 46px;
 }

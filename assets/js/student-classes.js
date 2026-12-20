@@ -774,8 +774,26 @@
     node.dataset.studentKey = student.studentKey || node.dataset.ngisStudentClasses;
   }
 
+  function isStrictNode(node) {
+    return Boolean(node && node.dataset && node.dataset.ngisStudentClassesStrict === 'true');
+  }
+
+  function markUnavailable(node, message) {
+    if (!node) return;
+    delete node._mainClass;
+    node.classList.add('ngis-student-classes', 'ngis-sc--' + inferVariant(node), 'ngis-sc--unavailable');
+    node.innerHTML = '<span class="ngis-sc-missing">' + esc(message || UNAVAILABLE_LABEL) + '</span>';
+  }
+
+  function markStrictNodesUnavailable(nodes, message) {
+    nodes.forEach(function (node) {
+      if (isStrictNode(node)) markUnavailable(node, message);
+    });
+  }
+
   function applyDemoFallback(nodes) {
     nodes.forEach(function (node) {
+      if (isStrictNode(node)) return;
       if (node.dataset.ngisStudentClasses === 'self' && !node._mainClass) {
         summaries.set('self', DEMO_SELF_STUDENT);
         apply(node, DEMO_SELF_STUDENT);
@@ -789,9 +807,12 @@
     var ids = Array.from(new Set(nodes.map(function (n) { return n.dataset.ngisStudentClasses; }).filter(Boolean)));
     if (!ids.length) return;
 
-    // Immediately hydrate 'self' with centralized DEMO enrollment when no auth token is present
+    // Frontend demo surfaces may use the centralized DEMO enrollment, but
+    // explicitly strict hosts (such as the signed-in account profile) must
+    // never substitute fabricated enrollment data for an unavailable API.
     var token = (w.NGISAuth && w.NGISAuth.getToken) ? w.NGISAuth.getToken() : w.localStorage.getItem('ngis_token');
     if (!token) {
+      markStrictNodesUnavailable(nodes);
       applyDemoFallback(nodes);
       return;
     }
@@ -806,6 +827,7 @@
         });
         if (!response.ok) {
           if (response.status === 401 || response.status === 403) {
+            markStrictNodesUnavailable(nodes);
             applyDemoFallback(nodes);
             return;
           }
@@ -828,7 +850,8 @@
           if (value) {
             apply(node, value);
           } else if (node.dataset.ngisStudentClasses === 'self') {
-            applyDemoFallback([node]);
+            if (isStrictNode(node)) markUnavailable(node);
+            else applyDemoFallback([node]);
           } else if (batch.includes(node.dataset.ngisStudentClasses)) {
             summaries.delete(String(node.dataset.studentKey || node.dataset.ngisStudentClasses));
             delete node._mainClass;
@@ -837,6 +860,7 @@
         });
       }
     } catch (_) {
+      markStrictNodesUnavailable(nodes);
       applyDemoFallback(nodes);
     } finally {
       busy = false;

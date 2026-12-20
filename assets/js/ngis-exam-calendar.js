@@ -498,7 +498,9 @@
       }, 150);
     }
 
-    async function refresh() {
+    var inflightRefresh = null;
+
+    async function runRefresh() {
       state.loading = true;
       state.error = null;
       renderSchedule(false);
@@ -516,7 +518,17 @@
         state.loading = false;
         state.error = (err && err.message) ? err.message : 'Unable to reach examination service.';
         renderSchedule(false);
+      } finally {
+        inflightRefresh = null;
       }
+    }
+
+    // A refresh that is already running is shared, so a page-level
+    // `calendar.refresh()` fired during initialization never issues a
+    // second identical examination request.
+    function refresh() {
+      if (!inflightRefresh) inflightRefresh = runRefresh();
+      return inflightRefresh;
     }
 
     function wireEvents() {
@@ -579,7 +591,7 @@
       refresh();
     }
 
-    return {
+    var api = {
       refresh: refresh,
       rerender: function (withFade) {
         renderMonthPills();
@@ -617,6 +629,12 @@
       MONTHS: MONTHS,
       DAY_NAMES: DAY_NAMES
     };
+
+    // Wire month navigation, filters and search, then perform the first load.
+    // Every caller relies on this; without it the controls render but do nothing.
+    init();
+
+    return api;
   }
 
   window.NGISExamCalendar = {

@@ -15,6 +15,18 @@
 
 (function (window, document) {
   'use strict';
+  /* Session token for this portal's management calls. The server only
+     authorizes teacher-record changes for a role proven by the token. */
+  function authHeaders(extra) {
+    var headers = Object.assign({}, extra || {});
+    var token = '';
+    try {
+      token = (window.NGISAuth && typeof window.NGISAuth.getToken === 'function')
+        ? window.NGISAuth.getToken() : localStorage.getItem('ngis_token');
+    } catch (e) { token = ''; }
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+    return headers;
+  }
 
   var TM = window.TEACHER_MGMT = window.TEACHER_MGMT || {};
 
@@ -271,7 +283,7 @@
         var reviewer = portalRole === 'principal' ? 'Dr. Sophal Meas (Principal)' : 'Mr. Heng Samnang (Admin)';
         fetch('/api/teacher-mgmt/verify/' + encodeURIComponent(state.activeItem.id) + '/action', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({ action: act, reviewer: reviewer, comments: comments })
         })
           .then(function (res) { return res.json(); })
@@ -474,7 +486,7 @@
             confirmed = confirm("Remove this teaching assignment?");
           }
           if (!confirmed) return;
-          fetch('/api/teacher-mgmt/assignments/' + encodeURIComponent(id), { method: 'DELETE' })
+          fetch('/api/teacher-mgmt/assignments/' + encodeURIComponent(id), { method: 'DELETE', headers: authHeaders() })
             .then(function (res) { return res.json(); })
             .then(function (res) {
               if (res.success) {
@@ -640,7 +652,7 @@
 
           fetch('/api/teacher-mgmt/homeroom/' + encodeURIComponent(targetClassId), {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: authHeaders({ 'Content-Type': 'application/json' }),
             body: JSON.stringify({ teacherName: teacherName, teacherId: teacherId })
           })
             .then(function (res) { return res.json(); })
@@ -1039,7 +1051,7 @@
           var id = btn.getAttribute('data-id');
           fetch('/api/teacher-mgmt/efforts/' + encodeURIComponent(id) + '/action', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: authHeaders({ 'Content-Type': 'application/json' }),
             body: JSON.stringify({ action: 'verify', reviewer: portalRole === 'principal' ? 'Dr. Sophal Meas' : 'Mr. Heng Samnang' })
           })
             .then(function (res) { return res.json(); })

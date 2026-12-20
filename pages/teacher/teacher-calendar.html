@@ -209,7 +209,7 @@
     white-space: nowrap; font-variant-numeric: tabular-nums;
     box-shadow: 0 0 0 1px rgba(220,38,38,.18);
   }
-  .ttw-grid, .ttw-mobile { position: relative; }
+  .ttw-grid, .ttw-mobile, .ttw-desktop { position: relative; }
 
   /* Narrow desktop / small tablet: keep the weekly grid, trim column floors
      when container is 721–920px wide. */
@@ -844,6 +844,7 @@
     container.innerHTML =
       '<div class="ttw-desktop">' + renderGridHtml() + '</div>' +
       '<div class="ttw-mobile">' + renderMobileHtml() + '</div>';
+    if (nowTimer) queueNowIndicator();
   }
 
   window.selectMobileDay = function (day) {
@@ -856,6 +857,7 @@
 
     function swap() {
       if (mobileWrap) mobileWrap.innerHTML = renderMobileHtml();
+      if (nowTimer) queueNowIndicator();
       pane.classList.remove('is-fading');
     }
 
@@ -901,25 +903,35 @@
     var cells = Array.prototype.filter.call(
       container.querySelectorAll('[data-ttw-day][data-ttw-start][data-ttw-end]'),
       function (el) { return el.getAttribute('data-ttw-day') === todayKey; });
-    for (var i = 0; i < cells.length; i++) {
-      var cell = cells[i];
-      var s = toMin(cell.getAttribute('data-ttw-start'));
-      var e = toMin(cell.getAttribute('data-ttw-end'));
-      if (now.minutes < s || now.minutes > e) continue;
-      var frac = e > s ? (now.minutes - s) / (e - s) : 0;
-      var base = container.getBoundingClientRect();
-      var rect = cell.getBoundingClientRect();
-      var line = document.createElement('div');
-      line.className = 'ttw-now-line';
-      line.style.left = (rect.left - base.left) + 'px';
-      line.style.width = rect.width + 'px';
-      line.style.top = (rect.top - base.top + rect.height * frac) + 'px';
-      line.innerHTML = '<span class="ttw-now-dot"></span><span class="ttw-now-label">' +
-        esc(now.label) + ' — Now</span>';
-      scope.appendChild(line);
-      return true;
+    if (!cells.length) return false;
+    var timed = cells.map(function (cell) {
+      return { cell: cell, s: toMin(cell.getAttribute('data-ttw-start')), e: toMin(cell.getAttribute('data-ttw-end')) };
+    }).sort(function (a, b) { return a.s - b.s; });
+
+    // Inside a period: interpolate across that cell. In a break between two
+    // consecutive periods: sit on the boundary row so the line stays visible.
+    var hit = null, edge = null, prev = null;
+    for (var i = 0; i < timed.length; i++) {
+      var t = timed[i];
+      if (now.minutes >= t.s && now.minutes <= t.e) { hit = t; break; }
+      if (prev && now.minutes > prev.e && now.minutes < t.s) { edge = t; break; }
+      prev = t;
     }
-    return false;
+    if (!hit && !edge) return false;
+    var target = hit || edge;
+    var frac = hit && target.e > target.s ? (now.minutes - target.s) / (target.e - target.s) : 0;
+    var base = container.getBoundingClientRect();
+    var rect = target.cell.getBoundingClientRect();
+    var line = document.createElement('div');
+    line.className = 'ttw-now-line';
+    line.style.left = (rect.left - base.left) + 'px';
+    line.style.width = rect.width + 'px';
+    line.style.top = (rect.top - base.top + rect.height * frac) + 'px';
+    line.setAttribute('aria-hidden', 'true');
+    line.innerHTML = '<span class="ttw-now-dot"></span><span class="ttw-now-label">' +
+      esc(now.label) + ' — Now</span>';
+    scope.appendChild(line);
+    return true;
   }
 
   function updateNowIndicator() {
@@ -943,6 +955,36 @@
         positionNowOn(mobile, mobile, todayKey, now);
       }
     }
+  }
+
+  /* Re-draw after the timetable markup has been rebuilt (week/teacher change,
+     silent refresh, mobile day switch) — innerHTML replacement removes the line. */
+  function queueNowIndicator() {
+    window.requestAnimationFrame(updateNowIndicator);
+  }
+
+  /* The school's configured timezone, with a safe regional fallback. */
+  async function resolveSchoolZone() {
+    var raw = '';
+    try {
+      var payload;
+      if (window.NGISAuth && typeof window.NGISAuth.api === 'function') {
+        payload = await window.NGISAuth.api('/api/school-config/profile');
+      } else {
+        var res = await fetch('/api/school-config/profile');
+        if (res.ok) payload = await res.json();
+      }
+      raw = ((payload && payload.data) || payload || {}).timezone || '';
+    } catch (e) {
+      return;
+    }
+    var match = String(raw).match(/[A-Za-z]+\/[A-Za-z_]+/);
+    if (!match) return;
+    try {
+      // Reject anything the browser's time database does not know.
+      new Intl.DateTimeFormat('en-GB', { timeZone: match[0] });
+      schoolZone = match[0];
+    } catch (e) {}
   }
 
   function startNowIndicator() {
@@ -972,6 +1014,7 @@
     state.teacherId = await resolveDefaultTeacher();
     populateTeacherSelector();
     await loadTeacherTimetable();
+    await resolveSchoolZone();
     startNowIndicator();
   })();
 

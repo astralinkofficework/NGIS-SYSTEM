@@ -67,6 +67,18 @@
     return window.innerWidth < MOBILE_BREAKPOINT;
   }
 
+  function visibleFocusables(root) {
+    if (!root || !root.querySelectorAll) return [];
+    return Array.prototype.filter.call(root.querySelectorAll(
+      'a[href], area[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), ' +
+      'select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    ), function (el) {
+      if (el.closest('[hidden], [aria-hidden="true"]')) return false;
+      var style = window.getComputedStyle(el);
+      return style.display !== 'none' && style.visibility !== 'hidden' && el.getClientRects().length > 0;
+    });
+  }
+
   function esc(str) {
     return String(str == null ? '' : str).replace(/[&<>"']/g, function (ch) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
@@ -268,6 +280,7 @@
     cur.inst.wrapper.classList.remove('is-open');
     cur.inst.trigger.setAttribute('aria-expanded', 'false');
     cur.inst.trigger.removeAttribute('aria-controls');
+    cur.inst.trigger.removeAttribute('aria-activedescendant');
 
     document.removeEventListener('pointerdown', cur.onOutsidePointer, true);
     document.removeEventListener('keydown', cur.onKeyDown, true);
@@ -283,6 +296,7 @@
       var sDelay = reducedMotion() ? 0 : 250;
       setTimeout(function () {
         if (cur.el.parentNode) cur.el.parentNode.removeChild(cur.el);
+        if (window.NGIS_SCROLL_LOCK && cur.lockOwner) window.NGIS_SCROLL_LOCK.release(cur.lockOwner);
       }, sDelay);
     } else {
       cur.el.classList.remove('is-open');
@@ -372,6 +386,9 @@
     var listboxId = nextId('ngis-dd-listbox');
     var mobile = isMobileViewport();
     var labelText = resolveLabelText(inst.select);
+    var sheetTitleId = mobile ? nextId('ngis-dd-title') : '';
+    var sheetDialogId = mobile ? nextId('ngis-dd-dialog') : '';
+    var lockOwner = mobile ? nextId('ngis-dd-lock') : '';
 
     var filtered = items.slice();
     var activeIdx = -1;
@@ -566,13 +583,15 @@
 
     if (mobile) {
       var backdrop = document.createElement('div');
+      backdrop.id = sheetDialogId;
       backdrop.className = 'ngis-dd-sheet-backdrop';
       backdrop.setAttribute('role', 'dialog');
       backdrop.setAttribute('aria-modal', 'true');
-      backdrop.setAttribute('aria-label', labelText);
+      backdrop.setAttribute('aria-labelledby', sheetTitleId);
 
       var sheet = document.createElement('div');
       sheet.className = 'ngis-dd-sheet';
+      sheet.tabIndex = -1;
 
       var handleBar = document.createElement('div');
       handleBar.className = 'ngis-dd-sheet-handle-bar';
@@ -582,7 +601,7 @@
       var header = document.createElement('div');
       header.className = 'ngis-dd-sheet-header';
       header.innerHTML =
-        '<h2 class="ngis-dd-sheet-title">' + esc(labelText) + '</h2>' +
+        '<h2 class="ngis-dd-sheet-title" id="' + sheetTitleId + '">' + esc(labelText) + '</h2>' +
         '<button type="button" class="ngis-dd-sheet-close" aria-label="Close">' + CLOSE_SVG + '</button>';
 
       sheet.appendChild(handleBar);
@@ -636,7 +655,7 @@
         var pRect = popover.getBoundingClientRect();
         var naturalH = Math.min(maxPanelH, pRect.height || 240);
         var placeAbove = spaceBelow < Math.min(naturalH, 200) && spaceAbove > spaceBelow;
-        var availH = Math.max(120, Math.min(maxPanelH, placeAbove ? spaceAbove : spaceBelow));
+        var availH = Math.max(0, Math.min(maxPanelH, placeAbove ? spaceAbove : spaceBelow));
 
         popover.classList.toggle('is-above', placeAbove);
         popover.style.maxHeight = Math.round(availH) + 'px';
@@ -680,7 +699,38 @@
         return;
       }
       if (e.key === 'Tab') {
-        closeActive(false);
+        if (mobile) {
+          var sheetFocusables = visibleFocusables(sheet);
+          if (!sheetFocusables.length) {
+            e.preventDefault();
+            try { sheet.focus({ preventScroll: true }); } catch (err) {}
+            return;
+          }
+          var firstSheetStop = sheetFocusables[0];
+          var lastSheetStop = sheetFocusables[sheetFocusables.length - 1];
+          if (!sheet.contains(document.activeElement)) {
+            e.preventDefault();
+            (e.shiftKey ? lastSheetStop : firstSheetStop).focus();
+          } else if (e.shiftKey && document.activeElement === firstSheetStop) {
+            e.preventDefault();
+            lastSheetStop.focus();
+          } else if (!e.shiftKey && document.activeElement === lastSheetStop) {
+            e.preventDefault();
+            firstSheetStop.focus();
+          }
+        } else {
+          var pageStops = visibleFocusables(document.body).filter(function (el) {
+            return !containerEl.contains(el) && (!inst.wrapper.contains(el) || el === inst.trigger);
+          });
+          var triggerIndex = pageStops.indexOf(inst.trigger);
+          var targetIndex = triggerIndex + (e.shiftKey ? -1 : 1);
+          e.preventDefault();
+          closeActive(false);
+          if (targetIndex < 0) targetIndex = pageStops.length - 1;
+          if (targetIndex >= pageStops.length) targetIndex = 0;
+          var target = pageStops[targetIndex];
+          if (target && typeof target.focus === 'function') target.focus();
+        }
         return;
       }
       if (e.key === 'ArrowDown') {
@@ -761,8 +811,12 @@
       onKeyDown: onKeyDown,
       onScroll: onScroll,
       onResize: onResize,
-      cleanupSwipe: cleanupSwipe
+      cleanupSwipe: cleanupSwipe,
+      lockOwner: lockOwner
     };
+    if (mobile && window.NGIS_SCROLL_LOCK && typeof window.NGIS_SCROLL_LOCK.acquire === 'function') {
+      window.NGIS_SCROLL_LOCK.acquire(lockOwner);
+    }
 
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
@@ -770,6 +824,13 @@
         containerEl.classList.add('is-open');
         if (searchInput && !mobile) {
           try { searchInput.focus({ preventScroll: true }); } catch (e) {}
+        } else if (mobile) {
+          var selectedOption = listEl.querySelector('.ngis-dd-option.is-active') || listEl.querySelector('.ngis-dd-option:not(:disabled)');
+          if (selectedOption && typeof selectedOption.focus === 'function') {
+            try { selectedOption.focus({ preventScroll: true }); } catch (e) {}
+          } else {
+            try { sheet.focus({ preventScroll: true }); } catch (e) {}
+          }
         }
       });
     });

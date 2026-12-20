@@ -173,7 +173,7 @@
 
           '<div class="htb-ctrl-divider" aria-hidden="true"></div>' +
 
-          '<div class="htb-profile-chip" id="htbProfile" role="button" tabindex="0" aria-label="Account menu" aria-haspopup="true" aria-expanded="false">' +
+          '<div class="htb-profile-chip" id="htbProfile" role="button" tabindex="0" aria-label="Account menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="htbDropdown">' +
             '<div class="htb-chip-avatar-wrap">' +
               '<img class="htb-chip-avatar" src="' + (STUDENT.avatarSm || '../../assets/images/dashboard-student-portrait.jpg') + '" alt="' + STUDENT.name + '">' +
               '<span class="htb-chip-pip" aria-label="Online"></span>' +
@@ -219,7 +219,7 @@
 
   /* ── Profile dropdown HTML ── */
   var ddHtml =
-    '<div class="htb-dropdown" id="htbDropdown">' +
+    '<div class="htb-dropdown" id="htbDropdown" role="dialog" aria-label="Account menu" aria-modal="false" aria-hidden="true" tabindex="-1">' +
       '<div class="htb-dd-header">' +
         '<img class="htb-dd-avatar" src="' + STUDENT.avatar + '" alt="' + STUDENT.name + '">' +
         '<div>' +
@@ -250,15 +250,39 @@
     var profile = document.getElementById('htbProfile');
     if (!profile) return;
     var rect = profile.getBoundingClientRect();
-    if (window.innerWidth <= 600) {
-      dropdown.style.top   = (rect.bottom + 8) + 'px';
-      dropdown.style.right = '12px';
-      dropdown.style.left  = 'auto';
-      return;
+    var pad = 12;
+    var gap = window.innerWidth <= 600 ? 8 : 10;
+    var naturalHeight = Math.min(dropdown.scrollHeight || 360, Math.max(0, window.innerHeight - pad * 2));
+    var spaceBelow = window.innerHeight - rect.bottom - gap - pad;
+    var spaceAbove = rect.top - gap - pad;
+    var placeAbove = spaceBelow < Math.min(naturalHeight, 200) && spaceAbove > spaceBelow;
+    var availableHeight = Math.max(0, Math.min(naturalHeight, placeAbove ? spaceAbove : spaceBelow));
+    var top = placeAbove
+      ? Math.max(pad, rect.top - gap - availableHeight)
+      : Math.max(pad, Math.min(window.innerHeight - availableHeight - pad, rect.bottom + gap));
+    dropdown.style.right = Math.max(pad, window.innerWidth - rect.right) + 'px';
+    dropdown.style.left = 'auto';
+    dropdown.style.top = Math.round(top) + 'px';
+    dropdown.style.maxHeight = Math.round(availableHeight) + 'px';
+    dropdown.style.overflowY = 'auto';
+    dropdown.style.overscrollBehavior = 'contain';
+  }
+
+  function profileFocusables() {
+    return Array.prototype.filter.call(dropdown.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), [tabindex]:not([tabindex="-1"])'), function (el) {
+      if (el.closest('[hidden], [aria-hidden="true"]')) return false;
+      var style = window.getComputedStyle(el);
+      return style.display !== 'none' && style.visibility !== 'hidden' && el.getClientRects().length > 0;
+    });
+  }
+
+  function syncProfileScrollLock() {
+    if (!window.NGIS_SCROLL_LOCK) return;
+    if (dropdown.classList.contains('open') && window.innerWidth <= 600) {
+      window.NGIS_SCROLL_LOCK.acquire('student-hero-profile');
+    } else {
+      window.NGIS_SCROLL_LOCK.release('student-hero-profile');
     }
-    dropdown.style.top   = (rect.bottom + 10) + 'px';
-    dropdown.style.right = (window.innerWidth - rect.right) + 'px';
-    dropdown.style.left  = 'auto';
   }
 
   function closePanels() {
@@ -271,24 +295,36 @@
     closePanels();
     positionDropdown();
     dropdown.classList.add('open');
+    dropdown.setAttribute('aria-hidden', 'false');
+    dropdown.setAttribute('aria-modal', window.innerWidth <= 600 ? 'true' : 'false');
     var profileTrigger = document.getElementById('htbProfile');
     if (profileTrigger) profileTrigger.setAttribute('aria-expanded', 'true');
     var arr = document.getElementById('htbParr');
     if (arr) arr.classList.add('open');
     var bd = document.getElementById('htbBackdrop');
     if (bd) bd.classList.add('open');
-    document.body.style.overflow = window.innerWidth <= 600 ? 'hidden' : '';
+    syncProfileScrollLock();
+    if (window.innerWidth <= 600) {
+      var firstAction = profileFocusables()[0];
+      if (firstAction) {
+        try { firstAction.focus({ preventScroll: true }); } catch (e) { firstAction.focus(); }
+      } else {
+        try { dropdown.focus({ preventScroll: true }); } catch (e) { dropdown.focus(); }
+      }
+    }
   }
 
   function closeDD() {
     dropdown.classList.remove('open');
+    dropdown.setAttribute('aria-hidden', 'true');
+    dropdown.setAttribute('aria-modal', 'false');
     var profileTrigger = document.getElementById('htbProfile');
     if (profileTrigger) profileTrigger.setAttribute('aria-expanded', 'false');
     var arr = document.getElementById('htbParr');
     if (arr) arr.classList.remove('open');
     var bd = document.getElementById('htbBackdrop');
     if (bd) bd.classList.remove('open');
-    document.body.style.overflow = '';
+    syncProfileScrollLock();
   }
 
   var profileTrigger = document.getElementById('htbProfile');
@@ -296,7 +332,15 @@
     profileTrigger.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        dropdown.classList.contains('open') ? closeDD() : openDD();
+        if (dropdown.classList.contains('open')) {
+          closeDD();
+        } else {
+          openDD();
+          if (window.innerWidth > 600) {
+            var firstAction = profileFocusables()[0];
+            if (firstAction) firstAction.focus();
+          }
+        }
       }
     });
   }
@@ -313,14 +357,54 @@
   });
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { closeDD(); closePanels(); }
+    if (e.key === 'Escape' && dropdown.classList.contains('open')) {
+      var profileTrigger = document.getElementById('htbProfile');
+      var hadProfileFocus = Boolean(profileTrigger && (profileTrigger === document.activeElement || dropdown.contains(document.activeElement)));
+      e.preventDefault();
+      e.stopPropagation();
+      closeDD();
+      closePanels();
+      if (hadProfileFocus && profileTrigger) profileTrigger.focus();
+      return;
+    }
+    if (e.key === 'Tab' && dropdown.classList.contains('open') && window.innerWidth <= 600) {
+      var focusables = profileFocusables();
+      if (!focusables.length) {
+        e.preventDefault();
+        dropdown.focus();
+      } else {
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        if (!dropdown.contains(document.activeElement)) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        } else if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+      return;
+    }
     if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
       e.preventDefault();
       var sInp = document.getElementById('htbSearchInput');
       if (sInp) sInp.focus();
     }
   });
-  window.addEventListener('resize', function () { if (dropdown.classList.contains('open')) positionDropdown(); });
+  window.addEventListener('resize', function () {
+    if (!dropdown.classList.contains('open')) return;
+    var wasModal = dropdown.getAttribute('aria-modal') === 'true';
+    positionDropdown();
+    dropdown.setAttribute('aria-modal', window.innerWidth <= 600 ? 'true' : 'false');
+    syncProfileScrollLock();
+    if (!wasModal && window.innerWidth <= 600 && !dropdown.contains(document.activeElement)) {
+      var firstAction = profileFocusables()[0];
+      if (firstAction) firstAction.focus();
+    }
+  });
   window.addEventListener('scroll', function () { if (dropdown.classList.contains('open')) positionDropdown(); }, true);
 
   /* ── Hamburger ── */

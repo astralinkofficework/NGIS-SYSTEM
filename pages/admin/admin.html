@@ -577,29 +577,17 @@
             <legend style="font-weight:var(--font-weight-medium);font-size:14px;color:var(--color-text-secondary);margin-bottom:10px;padding-left:2px;">Step 2 · Placement</legend>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
               <div class="select-wrap" style="width:100%;">
-                <label style="margin-bottom:6px;">Campus <span class="required"></span></label>
-                <div class="select-trigger" id="aaCampusTrigger" role="combobox" aria-expanded="false" aria-haspopup="listbox">
-                  <span class="select-value select-placeholder">Select campus</span>
-                  <i class="ph ph-chevron-down select-chevron" style="width:16px;height:16px;"></i>
-                </div>
-                <input type="hidden" name="campus">
-                <div class="select-menu" id="aaCampusMenu" role="listbox">
-                  <input type="text" class="select-search" placeholder="Filter campuses…" aria-label="Filter campuses">
-                  <div class="select-no-results" style="display:none;">No results</div>
-                </div>
+                <label for="aaCampusTrigger" style="margin-bottom:6px;">Campus <span class="required"></span></label>
+                <select id="aaCampusTrigger" name="campus" class="form-select w-full" required aria-describedby="aaErr-campus">
+                  <option value="">Select campus</option>
+                </select>
                 <div class="field-error" id="aaErr-campus" style="display:none;"></div>
               </div>
               <div class="select-wrap" style="width:100%;">
-                <label style="margin-bottom:6px;">Department <span class="required"></span></label>
-                <div class="select-trigger" id="aaDeptTrigger" role="combobox" aria-expanded="false" aria-haspopup="listbox">
-                  <span class="select-value select-placeholder">Select department</span>
-                  <i class="ph ph-chevron-down select-chevron" style="width:16px;height:16px;"></i>
-                </div>
-                <input type="hidden" name="department">
-                <div class="select-menu" id="aaDeptMenu" role="listbox">
-                  <input type="text" class="select-search" placeholder="Filter departments…" aria-label="Filter departments">
-                  <div class="select-no-results" style="display:none;">No results</div>
-                </div>
+                <label for="aaDeptTrigger" style="margin-bottom:6px;">Department <span class="required"></span></label>
+                <select id="aaDeptTrigger" name="department" class="form-select w-full" required aria-describedby="aaErr-department">
+                  <option value="">Select department</option>
+                </select>
                 <div class="field-error" id="aaErr-department" style="display:none;"></div>
               </div>
             </div>
@@ -723,7 +711,6 @@
       }
 
       function openModal(){
-        if (typeof window.ngisDropdown === 'function') window.ngisDropdown('#aaCampusTrigger, #aaDeptTrigger');
         loadCampuses();
         loadDepartments();
         loadSubjects();
@@ -826,46 +813,28 @@
         return ok;
       }
 
+      function populateRemoteSelect(select, rows, placeholder) {
+        if (!select) return;
+        select.innerHTML = '<option value="">' + esc(placeholder) + '</option>' + rows.map(function (row) {
+          return '<option value="' + esc(row.name) + '">' + esc(row.name) + '</option>';
+        }).join('');
+        select.value = rows.length ? String(rows[0].name || '') : '';
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      }
       function loadCampuses(){
-        var trig = document.getElementById('aaCampusTrigger');
-        var menu = document.getElementById('aaCampusMenu');
-        var hidden = form.elements['campus'];
+        var select = document.getElementById('aaCampusTrigger');
         fetch('/api/admin/operations/campuses', { cache: 'no-store' })
           .then(function(res){ return res.json(); })
           .then(function(res){
-            var rows = (res && res.data) || [];
-            menu.innerHTML = rows.map(function(c){
-              return '<div class="select-option" role="option" data-value="' + esc(c.name) + '">' + esc(c.name) + '</div>';
-            }).join('');
-            var opts = menu.querySelectorAll('.select-option');
-            opts.forEach(function(o){ o.addEventListener('click', function(){
-              hidden.value = o.getAttribute('data-value');
-              trig.querySelector('.select-value').textContent = o.textContent;
-              trig.setAttribute('aria-checked','true');
-              menu.classList.remove('open'); trig.setAttribute('aria-expanded','false');
-            }); });
-            if (rows.length) { opts[0].click(); }
+            populateRemoteSelect(select, (res && res.data) || [], 'Select campus');
           });
       }
       function loadDepartments(){
-        var trig = document.getElementById('aaDeptTrigger');
-        var menu = document.getElementById('aaDeptMenu');
-        var hidden = form.elements['department'];
+        var select = document.getElementById('aaDeptTrigger');
         fetch('/api/admin/operations/departments', { cache: 'no-store' })
           .then(function(res){ return res.json(); })
           .then(function(res){
-            var rows = (res && res.data) || [];
-            menu.innerHTML = rows.map(function(d){
-              return '<div class="select-option" role="option" data-value="' + esc(d.name) + '">' + esc(d.name) + '</div>';
-            }).join('');
-            var opts = menu.querySelectorAll('.select-option');
-            opts.forEach(function(o){ o.addEventListener('click', function(){
-              hidden.value = o.getAttribute('data-value');
-              trig.querySelector('.select-value').textContent = o.textContent;
-              trig.setAttribute('aria-checked','true');
-              menu.classList.remove('open'); trig.setAttribute('aria-expanded','false');
-            }); });
-            if (rows.length) { opts[0].click(); }
+            populateRemoteSelect(select, (res && res.data) || [], 'Select department');
           });
       }
       function loadSubjects(){

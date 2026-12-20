@@ -343,6 +343,15 @@
         _pgScript.defer = true;
         document.head.appendChild(_pgScript);
       }
+      /* Global Record Row / List Pagination controller (frontend-first).
+         Uses the canonical NGIS_PAGINATION component; opt-in via
+         data-ngis-row-limit on the table/list container. */
+      if (!window.NGIS_ROWS && !document.querySelector('script[src*="ngis-rows.js"]')) {
+        const _rowScript = document.createElement("script");
+        _rowScript.src = _root + "assets/js/ngis-rows.js?v=1.0";
+        _rowScript.defer = true;
+        document.head.appendChild(_rowScript);
+      }
       if (!window.NGIS_EMPTY && !document.querySelector('script[src*="ngis-empty-state.js"]')) {
         const _esScript = document.createElement("script");
         _esScript.src = _root + "assets/js/ngis-empty-state.js?v=2.0";
@@ -370,12 +379,21 @@
         _intLink.href = _root + "assets/css/interactions.css?v=3.0";
         document.head.appendChild(_intLink);
       }
+      /* Global Filled-Button System — appended last so its normalization layer
+         wins the cascade over page-local and !important legacy button CSS. */
+      if (!document.querySelector('link[href*="ngis-buttons.css"]')) {
+        const _btnLink = document.createElement("link");
+        _btnLink.rel = "stylesheet";
+        _btnLink.setAttribute("data-ngis-shell", "");
+        _btnLink.href = _root + "assets/css/ngis-buttons.css?v=1.0";
+        document.head.appendChild(_btnLink);
+      }
       /* Global Modal Foundation — shared responsive popup/form standard */
       if (!document.querySelector('link[href*="modal-foundation.css"]')) {
         const _mfLink = document.createElement("link");
         _mfLink.rel = "stylesheet";
         _mfLink.setAttribute("data-ngis-shell", "");
-        _mfLink.href = _root + "assets/css/modal-foundation.css?v=1.3";
+        _mfLink.href = _root + "assets/css/modal-foundation.css?v=1.6";
         document.head.appendChild(_mfLink);
       }
       if (!window.NGIS_MOTION && !document.querySelector('script[src*="motion.js"]')) {
@@ -399,7 +417,7 @@
       }
       if (!window.__NGIS_NAVBAR_INITIALIZED__ && !document.querySelector('script[src*="navbar.js"]')) {
         const _navbarScript = document.createElement("script");
-        _navbarScript.src = _root + "assets/js/navbar.js?v=2.0";
+        _navbarScript.src = _root + "assets/js/navbar.js?v=2.2";
         _navbarScript.defer = true;
         document.head.appendChild(_navbarScript);
       }
@@ -4672,13 +4690,26 @@
       document.head.appendChild(ctCss);
     }
 
+    /* Global Record Row & List Standard — shared row tokens/classes and
+       reusable row presentation; appended after compact-tables.css. */
+    if (!document.querySelector('link[href*="ngis-rows.css"]')) {
+      const rowCss = document.createElement("link");
+      rowCss.rel = "stylesheet";
+      rowCss.setAttribute("data-ngis-shell", "");
+      rowCss.href = _P + "assets/css/ngis-rows.css?v=1.0";
+      document.head.appendChild(rowCss);
+    }
+
     /* Global Native-Style UI System (Back chevron, Bottom Sheets, Context Menus, Grouped Lists) */
-    if (!document.querySelector('link[href*="native-ui.css"]')) {
-      const nativeCss = document.createElement("link");
+    let nativeCss = document.querySelector('link[href*="native-ui.css"]');
+    if (!nativeCss) {
+      nativeCss = document.createElement("link");
       nativeCss.rel = "stylesheet";
       nativeCss.setAttribute("data-ngis-shell", "");
-      nativeCss.href = _P + "assets/css/native-ui.css?v=2.0";
       document.head.appendChild(nativeCss);
+    }
+    if (nativeCss.href.indexOf("v=2.2") === -1) {
+      nativeCss.href = _P + "assets/css/native-ui.css?v=2.2";
     }
 
     /* Global Custom Select Dropdown System (Eliminates OS-native <select> popups) */
@@ -4710,7 +4741,7 @@
 
     const sharedComponents = [
       "assets/js/upload-feedback.js",
-      "assets/js/native-ui.js?v=2.0",
+      "assets/js/native-ui.js?v=2.1",
       "assets/js/ngis-select.js?v=2.0",
       "assets/js/mobile-refresh.js?v=1.1",
       "assets/js/ngis-teacher-data.js?v=1.0",

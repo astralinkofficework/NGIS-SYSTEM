@@ -45,8 +45,9 @@ def run():
           window.toast('Upload failed', 'error');
         }""")
         pg.wait_for_timeout(200)
+        # The rich toast renders title + a "×" dismiss glyph; compare titles only.
         texts = pg.evaluate("""() => [...document.querySelectorAll('#ngisToastContainer .ngis-toast')]
-          .map(n => n.textContent.trim())""")
+          .map(n => ((n.querySelector('.ngis-toast-title') || n).textContent || '').replace(/\\s+/g, ' ').trim())""")
         check("toast: duplicate notification suppressed", texts.count("Examination rescheduled") == 1, texts)
         classes = pg.evaluate("""() => [...document.querySelectorAll('#ngisToastContainer .ngis-toast')]
           .map(n => n.className)""")

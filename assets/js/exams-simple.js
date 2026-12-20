@@ -69,6 +69,15 @@
     if (opts.body) headers['Content-Type'] = 'application/json';
     var actor = actorHeader();
     if (actor) headers['X-Actor'] = actor;
+    /* The session token is what authorizes the call; the X-Actor value above is
+       only a hint that the server verifies against it. */
+    var token = '';
+    try {
+      token = (window.NGISAuth && typeof window.NGISAuth.getToken === 'function')
+        ? window.NGISAuth.getToken()
+        : localStorage.getItem('ngis_token');
+    } catch (e) { token = ''; }
+    if (token) headers['Authorization'] = 'Bearer ' + token;
     var response = await fetch(path, {
       method: opts.method || 'GET',
       headers: headers,
@@ -207,13 +216,11 @@
   }
 
   function shell(config) {
-    var iconMarkup = ROLE === 'teacher'
-      ? '<span class="tp-title-icon" data-ngis-icon="documents" data-icon-size="24" aria-hidden="true"></span>'
-      : '';
+    // Page-title icon removal standard: no decorative icon beside the heading.
     root.innerHTML =
       '<div class="exw">' +
         '<div class="exw-head">' +
-          '<div class="tp-page-heading"><div class="tp-title-row">' + iconMarkup +
+          '<div class="tp-page-heading"><div class="tp-title-row">' +
           '<h1 class="exw-page-title">' + esc(config.title) + '</h1></div>' +
           '</div>' +
           '<div class="exw-inline-actions tp-page-actions">' + (config.actions || '') + '</div>' +

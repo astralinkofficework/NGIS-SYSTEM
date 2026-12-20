@@ -1127,12 +1127,6 @@ function oakSwitchSubject(subjId) {
     window.history.replaceState({}, '', u.toString());
   } catch(e) {}
 
-  document.querySelectorAll('.oak-subj-item').forEach(function(el) {
-    el.classList.toggle('active', el.getAttribute('onclick') && el.getAttribute('onclick').includes("'" + _oakCurrentSubject + "'"));
-  });
-  var dd = document.getElementById('oakSubjDropdown');
-  if (dd) dd.classList.remove('show');
-
   var searchInput = document.getElementById('oakFilterInput');
   if (searchInput) searchInput.value = '';
   _oakCurrentSearch = '';
@@ -1142,18 +1136,24 @@ function oakSwitchSubject(subjId) {
 
 function oakToggleSubjDropdown(e) {
   if (e && e.stopPropagation) e.stopPropagation();
-  var dd = document.getElementById('oakSubjDropdown');
-  if (dd) dd.classList.toggle('show');
+  var trigger = document.getElementById('curSubjBreadcrumb');
+  if (!trigger || !window.NGIS_MENU || typeof window.NGIS_MENU.open !== 'function') return;
+  var items = Object.keys(OAK_SUBJECT_TITLES).map(function (subjectId) {
+    var label = OAK_SUBJECT_TITLES[subjectId] || subjectId;
+    label = label.split(' ').map(function (word) {
+      return word.charAt(0) + word.slice(1).toLowerCase();
+    }).join(' ');
+    return { value: subjectId, label: label };
+  });
+  window.NGIS_MENU.open({
+    trigger: trigger,
+    title: 'Choose Subject',
+    selectedValue: _oakCurrentSubject,
+    mobileSheet: true,
+    items: items,
+    onSelect: function (item) { oakSwitchSubject(item.value); }
+  });
 }
-document.addEventListener('click', function(e) {
-  var crumb = document.getElementById('curSubjBreadcrumb');
-  var dd = document.getElementById('oakSubjDropdown');
-  if (dd && dd.classList.contains('show')) {
-    if (crumb && !crumb.contains(e.target) && !dd.contains(e.target)) {
-      dd.classList.remove('show');
-    }
-  }
-});
 
 function oakFilterTab(tabName) {
   _oakCurrentTab = tabName;

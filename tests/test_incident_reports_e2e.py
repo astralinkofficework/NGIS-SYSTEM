@@ -33,6 +33,177 @@ def _make_png(w=8, h=8):
 PNG_1X1 = _make_png()
 
 
+INCIDENT_MODAL_VIEWPORTS = (
+    (320, 740), (375, 812), (390, 844), (430, 932),
+    (768, 900), (1024, 768), (1440, 900), (1920, 1080),
+)
+
+
+def verify_incident_modal_responsiveness(browser):
+    """Render the live Create form at the required widths and assert geometry."""
+    for width, height in INCIDENT_MODAL_VIEWPORTS:
+        mobile = width <= 640
+        ctx = browser.new_context(
+            viewport={"width": width, "height": height},
+            is_mobile=mobile,
+            has_touch=mobile,
+        )
+        ctx.add_cookies([{
+            "name": "ngis_actor", "value": "teacher@ngis.edu.kh", "url": BASE,
+        }])
+        page = ctx.new_page()
+        errors = []
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        try:
+            page.goto(f"{BASE}/pages/teacher/teacher-incident-reports.html",
+                      wait_until="networkidle", timeout=25000)
+            page.wait_for_function("typeof window.NGISIncidentWorkspace === 'object'")
+            if mobile:
+                closed_state = page.evaluate("""() => {
+                  const overlay = document.querySelector('#incCreateModal');
+                  return !overlay.classList.contains('is-open') &&
+                         getComputedStyle(overlay).display === 'none';
+                }""")
+                assert closed_state, f"{width}px closed mobile form intercepted the page"
+            page.evaluate("window.NGISIncidentWorkspace.openCreateModal()")
+            page.wait_for_function(
+                "document.querySelector('#incCreateModal').classList.contains('is-visible')"
+            )
+            page.wait_for_timeout(280)
+            box = page.evaluate("""() => {
+              const overlay = document.querySelector('#incCreateModal');
+              const card = overlay.querySelector('.inc-modal-card');
+              const body = overlay.querySelector('.inc-modal-body');
+              const rect = el => {
+                const r = el.getBoundingClientRect();
+                return {x:r.x, y:r.y, width:r.width, height:r.height,
+                        right:r.right, bottom:r.bottom};
+              };
+              return {
+                viewport:{width:innerWidth,height:innerHeight},
+                overlay:rect(overlay), card:rect(card),
+                radius:getComputedStyle(card).borderRadius,
+                maxHeight:getComputedStyle(card).maxHeight,
+                body:{clientHeight:body.clientHeight,scrollHeight:body.scrollHeight,
+                      overflowY:getComputedStyle(body).overflowY},
+                head:rect(overlay.querySelector('.inc-modal-head')),
+                foot:rect(overlay.querySelector('.inc-modal-foot')),
+                back:getComputedStyle(document.querySelector('#incCreateBackBtn')).display,
+                close:getComputedStyle(document.querySelector('#incCreateCloseBtn')).display,
+                inputHeight:document.querySelector('#incFieldTitle').getBoundingClientRect().height,
+                inputFont:getComputedStyle(document.querySelector('#incFieldTitle')).fontSize,
+                dock:document.querySelector('#ngisChipDock') &&
+                     getComputedStyle(document.querySelector('#ngisChipDock')).display,
+                locked:document.body.classList.contains('ngis-modal-open')
+              };
+            }""")
+            card = box["card"]
+            assert box["overlay"]["x"] <= 1 and box["overlay"]["y"] <= 1
+            assert box["overlay"]["right"] >= width - 1
+            assert box["overlay"]["bottom"] >= height - 1
+            assert box["locked"], f"{width}px modal did not lock background scroll"
+            assert box["inputHeight"] >= 43.5, f"{width}px input too short: {box['inputHeight']}"
+            assert float(box["inputFont"].replace("px", "")) >= 16
+            assert box["body"]["overflowY"] == "auto"
+            if mobile:
+                assert abs(card["x"]) <= 2 and card["right"] >= width - 2, (width, box)
+                assert abs(card["y"]) <= 2 and card["bottom"] >= height - 2, (width, box)
+                assert box["radius"] == "0px", (width, box["radius"])
+                assert box["back"] != "none" and box["close"] == "none", (width, box)
+                assert box["body"]["scrollHeight"] > box["body"]["clientHeight"]
+                if box["dock"] is not None:
+                    assert box["dock"] == "none", f"{width}px dock remained visible under modal"
+            else:
+                expected_width = min(720, width - 48)
+                assert abs(card["width"] - expected_width) <= 2, (width, box)
+                assert card["x"] >= 23 and width - card["right"] >= 23, (width, box)
+                assert card["height"] <= height * 0.9 + 1, (width, box)
+                assert box["radius"] == "16px", (width, box["radius"])
+                assert box["back"] == "none" and box["close"] != "none", (width, box)
+
+            # Scrolling the body must not move the stationary header/footer.
+            before = (box["head"]["y"], box["foot"]["bottom"])
+            page.locator("#incCreateModal .inc-modal-body").evaluate(
+                "el => { el.scrollTop = el.scrollHeight; }"
+            )
+            after = page.evaluate("""() => [
+              document.querySelector('#incCreateModal .inc-modal-head').getBoundingClientRect().y,
+              document.querySelector('#incCreateModal .inc-modal-foot').getBoundingClientRect().bottom
+            ]""")
+            assert abs(after[0] - before[0]) <= 1 and abs(after[1] - before[1]) <= 1, (width, before, after)
+            if mobile:
+                page.evaluate("window.NGISIncidentWorkspace.closeCreateModal(true)")
+                page.wait_for_timeout(280)
+                restored = page.evaluate("""() => ({
+                  closed: !document.querySelector('#incCreateModal').classList.contains('is-open'),
+                  unlocked: !document.body.classList.contains('ngis-modal-open'),
+                  dock: document.querySelector('#ngisChipDock') &&
+                        getComputedStyle(document.querySelector('#ngisChipDock')).display
+                })""")
+                assert restored["closed"] and restored["unlocked"], (width, restored)
+                if restored["dock"] is not None:
+                    assert restored["dock"] != "none", f"{width}px dock did not restore after close"
+            assert not errors, f"{width}px page errors: {errors}"
+            print(f"  PASS Create modal geometry {width}x{height}")
+        finally:
+            try:
+                page.evaluate("window.NGISIncidentWorkspace.closeCreateModal(true)")
+                page.wait_for_timeout(280)
+            except Exception:
+                pass
+            ctx.close()
+
+
+def verify_mobile_keyboard_and_zoom(browser):
+    """Exercise virtual-keyboard-sized viewport changes and browser zoom stress."""
+    ctx = browser.new_context(viewport={"width": 390, "height": 844},
+                              is_mobile=True, has_touch=True)
+    ctx.add_cookies([{
+        "name": "ngis_actor", "value": "teacher@ngis.edu.kh", "url": BASE,
+    }])
+    page = ctx.new_page()
+    try:
+        page.goto(f"{BASE}/pages/teacher/teacher-incident-reports.html",
+                  wait_until="networkidle", timeout=25000)
+        page.wait_for_function("typeof window.NGISIncidentWorkspace === 'object'")
+        page.evaluate("window.NGISIncidentWorkspace.openCreateModal()")
+        page.wait_for_function(
+            "document.querySelector('#incCreateModal').classList.contains('is-visible')"
+        )
+        page.locator("#incFieldDescription").focus()
+        page.set_viewport_size({"width": 390, "height": 430})
+        page.wait_for_function(
+            "parseFloat(getComputedStyle(document.querySelector('#incCreateModal')).height) <= innerHeight + 1"
+        )
+        keyboard_box = page.evaluate("""() => {
+          const overlay = document.querySelector('#incCreateModal');
+          const card = overlay.querySelector('.inc-modal-card');
+          const foot = overlay.querySelector('.inc-modal-foot').getBoundingClientRect();
+          const body = overlay.querySelector('.inc-modal-body');
+          return {height:innerHeight, overlay:overlay.getBoundingClientRect().height,
+                  card:card.getBoundingClientRect().height, footBottom:foot.bottom,
+                  bodyHeight:body.clientHeight, bodyScroll:body.scrollHeight,
+                  active:document.activeElement.id};
+        }""")
+        assert keyboard_box["overlay"] <= 431 and keyboard_box["footBottom"] <= 431, keyboard_box
+        assert keyboard_box["bodyScroll"] > keyboard_box["bodyHeight"], keyboard_box
+        assert keyboard_box["active"] == "incFieldDescription", keyboard_box
+
+        # CSS zoom is used as a browser-zoom stress proxy: the panel must stay
+        # within the visual viewport and must not create page-level overflow.
+        page.evaluate("document.documentElement.style.zoom = '125%'")
+        zoom_box = page.evaluate("""() => {
+          const r=document.querySelector('#incCreateModal .inc-modal-card').getBoundingClientRect();
+          return {width:innerWidth,height:innerHeight,left:r.left,right:r.right,top:r.top,bottom:r.bottom,
+                  scrollWidth:document.documentElement.scrollWidth,clientWidth:document.documentElement.clientWidth};
+        }""")
+        assert zoom_box["left"] >= -1 and zoom_box["right"] <= zoom_box["width"] + 1, zoom_box
+        assert zoom_box["scrollWidth"] <= zoom_box["clientWidth"] + 2, zoom_box
+        print("  PASS mobile visual-viewport keyboard and 125% zoom stress")
+    finally:
+        ctx.close()
+
+
 def main():
     tmp_png = SHOT_DIR / "_test_attachment.png"
     tmp_png.write_bytes(PNG_1X1)
@@ -44,6 +215,9 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=str(exe) if exe.exists() else None)
         try:
+            verify_incident_modal_responsiveness(browser)
+            verify_mobile_keyboard_and_zoom(browser)
+
             # ── 1. TEACHER PORTAL (DESKTOP 1440x900) ──────────────────────────
             ctx = browser.new_context(viewport={"width": 1440, "height": 900})
             page = ctx.new_page()
@@ -67,9 +241,11 @@ def main():
             split_w = page.locator("#incSplitLayout").bounding_box()["width"]
             assert timeline_w >= split_w * 0.98, f"Default timeline not full width: {timeline_w} vs {split_w}"
 
-            # Verify date groups (Today, Yesterday, etc.)
+            # Verify chronological date groups are rendered. Persisted demo data
+            # can predate the current browser date, so do not require a Today group.
             groups = page.locator(".inc-date-group-title").all_inner_texts()
-            assert "Today" in groups, f"Expected Today group, got {groups}"
+            assert groups and all(group.strip() for group in groups), f"Missing date groups: {groups}"
+            assert len(groups) == len(set(groups)), f"Duplicate date groups: {groups}"
             page.screenshot(path=str(SHOT_DIR / "teacher_default_desktop.png"))
 
             # Verify toolbar was removed (user request) and timeline still lists all cards
@@ -96,9 +272,42 @@ def main():
             page.click("#btnCreateIncidentReport")
             page.wait_for_timeout(280)
             assert page.locator("#incCreateModal").evaluate("el => el.classList.contains('is-open')")
+            page.wait_for_function("!document.getElementById('incCreateSubmitBtn').disabled")
             page.screenshot(path=str(SHOT_DIR / "teacher_create_modal.png"))
 
+            # Pristine Cancel closes cleanly, restores focus, and a rapid reopen
+            # cannot be hidden by the previous close timer.
+            page.click("#incCreateCancelBtn")
+            page.wait_for_timeout(40)
+            page.evaluate("window.NGISIncidentWorkspace.openCreateModal()")
+            page.wait_for_timeout(300)
+            assert page.locator("#incCreateModal").evaluate("el => el.classList.contains('is-visible')"), "Rapid reopen lost the modal"
+            page.keyboard.press("Escape")
+            page.wait_for_timeout(300)
+            assert not page.locator("#incCreateModal").evaluate("el => el.classList.contains('is-open')"), "Escape did not close a pristine report"
+            assert page.evaluate("document.activeElement.id") == "btnCreateIncidentReport", "Focus was not restored after close"
+
+            # Reopen for validation/submission; a rejected discard must preserve
+            # the current title and keep the form open.
+            page.click("#btnCreateIncidentReport")
+            page.wait_for_timeout(280)
             page.fill("#incFieldTitle", created_title)
+            has_confirm = page.evaluate("!!(window.NGIS_UX && typeof window.NGIS_UX.confirm === 'function')")
+            assert has_confirm, "Shared unsaved-change confirmation is unavailable"
+            page.evaluate("window.__qaOriginalConfirm = window.NGIS_UX.confirm; window.NGIS_UX.confirm = () => Promise.resolve(false)")
+            page.click("#incCreateCancelBtn")
+            page.wait_for_timeout(120)
+            assert page.locator("#incCreateModal").evaluate("el => el.classList.contains('is-open')"), "Rejected discard closed the report form"
+            assert page.input_value("#incFieldTitle") == created_title, "Rejected discard lost entered text"
+            page.evaluate("window.NGIS_UX.confirm = window.__qaOriginalConfirm; delete window.__qaOriginalConfirm")
+
+            # Validation reports actionable errors without discarding the draft.
+            page.click("#incCreateSubmitBtn")
+            assert page.locator("#incCreateError").is_visible(), "Missing description did not trigger validation"
+            assert "at least 10 characters" in page.locator("#incCreateErrorText").inner_text()
+            assert page.input_value("#incFieldTitle") == created_title
+            page.screenshot(path=str(SHOT_DIR / "teacher_create_modal_validation.png"))
+
             page.select_option("#incFieldCategory", "safety_security")
             page.select_option("#incFieldPriority", "urgent")
             page.fill("#incFieldInvolved", "Grade 10A")
@@ -177,7 +386,9 @@ def main():
 
             # ── 3. TABLET (768x1024) & MOBILE (390x844) RESPONSIVENESS ───────
             for label, vp in (("tablet", {"width": 768, "height": 1024}), ("mobile", {"width": 390, "height": 844})):
-                ctx_m = browser.new_context(viewport=vp)
+                ctx_m = browser.new_context(
+                    viewport=vp, is_mobile=(label == "mobile"), has_touch=(label == "mobile")
+                )
                 mp = ctx_m.new_page()
                 mp.goto(f"{BASE}/pages/teacher/teacher-incident-reports.html", wait_until="networkidle", timeout=25000)
                 mp.wait_for_selector(".inc-card", timeout=10000)
@@ -198,6 +409,20 @@ def main():
                 mp.wait_for_timeout(300)
                 assert not mp.locator("#incSplitLayout").evaluate("el => el.classList.contains('has-selection')")
                 mp.screenshot(path=str(SHOT_DIR / f"teacher_{label}_timeline.png"))
+
+                if label == "mobile":
+                    create = mp.locator("#btnCreateIncidentReport")
+                    assert create.is_visible(), "Mobile Create Report action is not reachable"
+                    create.click()
+                    mp.wait_for_timeout(300)
+                    assert mp.locator("#incCreateModal .inc-modal-card").evaluate(
+                        "el => getComputedStyle(el).borderRadius === '0px'"
+                    ), "Mobile Create form is not full-screen"
+                    assert mp.locator("#incCreateBackBtn").is_visible(), "Mobile form Back control missing"
+                    assert not mp.locator("#incCreateCloseBtn").is_visible(), "Mobile form shows duplicate Close"
+                    mp.click("#incCreateBackBtn")
+                    mp.wait_for_timeout(300)
+                    assert not mp.locator("#incCreateModal").evaluate("el => el.classList.contains('is-open')")
 
                 # Tap hamburger to verify mobile drawer opens
                 ham.click()

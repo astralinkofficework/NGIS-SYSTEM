@@ -497,7 +497,6 @@ try {
     <div class="tp-page-header no-print">
       <div class="tp-page-heading">
         <div class="tp-title-row">
-          <span class="tp-title-icon" data-ngis-icon="grades" data-icon-size="24" aria-hidden="true"></span>
           <h1 class="tp-page-title">Official Academic Reports</h1>
         </div>
       </div>
@@ -1141,6 +1140,8 @@ window.HERO_CONFIG = {
     const progress = document.getElementById('panelUploadProgress');
     if (progress) progress.classList.add('hidden');
     hidePanelError();
+    cancelStagedClose();
+    if (stagedCard) stagedCard.classList.remove('filecard-closing', 'animate-filecard-in');
     renderPanelDocument();
   }
 
@@ -1148,7 +1149,10 @@ window.HERO_CONFIG = {
   //   State A (no file)  → dropzone visible, staged card hidden
   //   State B (file ok)  → dropzone collapses out of layout, file card in
   // The saved server document card (if any) always stays visible above both.
+  // Collapse/restore timers are tracked so a rapid student switch cannot be
+  // overridden by a late "finish collapsing" callback (dropzone stuck hidden).
   let dropzoneCollapsed = false;
+  let dropzoneTimer = null;
 
   function collapseDropzone() {
     const dz = document.getElementById('panelDropzone');
@@ -1157,7 +1161,10 @@ window.HERO_CONFIG = {
     void dz.offsetHeight; // force reflow so the transition starts from full size
     dz.classList.add('dz-collapsing');
     dropzoneCollapsed = true;
-    setTimeout(() => {
+    if (dropzoneTimer) clearTimeout(dropzoneTimer);
+    dropzoneTimer = setTimeout(() => {
+      dropzoneTimer = null;
+      if (!dropzoneCollapsed) return; // restored before the animation finished
       dz.classList.add('hidden');
       dz.classList.remove('dz-collapsing');
       dz.style.maxHeight = '';
@@ -1166,7 +1173,9 @@ window.HERO_CONFIG = {
 
   function restoreDropzone() {
     const dz = document.getElementById('panelDropzone');
-    if (!dz || !dropzoneCollapsed) return;
+    if (!dz) return;
+    if (dropzoneTimer) { clearTimeout(dropzoneTimer); dropzoneTimer = null; }
+    if (!dropzoneCollapsed) return;
     dropzoneCollapsed = false;
     dz.classList.remove('hidden', 'dz-collapsing');
     dz.classList.add('dz-restoring');
@@ -1176,8 +1185,11 @@ window.HERO_CONFIG = {
     dz.style.maxHeight = dz.scrollHeight + 'px';
     dz.style.opacity = '';
     setTimeout(() => {
-      dz.classList.remove('dz-restoring');
-      dz.style.maxHeight = '';
+      // Only finish restoring if another collapse has not started meanwhile.
+      if (!dropzoneCollapsed) {
+        dz.classList.remove('dz-restoring');
+        dz.style.maxHeight = '';
+      }
     }, 260);
   }
 
@@ -1298,6 +1310,7 @@ window.HERO_CONFIG = {
       return;
     }
     hidePanelError();
+    cancelStagedClose();
     panelStagedFile = file;
     const input = document.getElementById('panelFileInput');
     if (input) input.value = '';
@@ -1330,6 +1343,14 @@ window.HERO_CONFIG = {
     clearStagedFileState();
   };
 
+  let stagedCloseTimer = null;
+
+  function cancelStagedClose() {
+    if (stagedCloseTimer) { clearTimeout(stagedCloseTimer); stagedCloseTimer = null; }
+    const card = document.getElementById('panelStagedFile');
+    if (card) card.classList.remove('filecard-closing');
+  }
+
   function clearStagedFileState() {
     const hadFile = !!panelStagedFile;
     panelStagedFile = null;
@@ -1343,8 +1364,11 @@ window.HERO_CONFIG = {
     // State D — animate the file card out, then restore the dropzone.
     const stagedCard = document.getElementById('panelStagedFile');
     if (stagedCard && !stagedCard.classList.contains('hidden')) {
+      cancelStagedClose();
       stagedCard.classList.add('filecard-closing');
-      setTimeout(() => {
+      stagedCloseTimer = setTimeout(() => {
+        stagedCloseTimer = null;
+        if (panelStagedFile) return; // a new file was staged during the animation
         stagedCard.classList.add('hidden');
         stagedCard.classList.remove('filecard-closing', 'animate-filecard-in');
         renderPanelDocument(); // restores the dropzone + footer state

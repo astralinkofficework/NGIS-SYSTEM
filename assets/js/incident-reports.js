@@ -41,7 +41,12 @@
     stagedFiles: [],
     submissionToken: "",
     lastSubmittedDraft: null,
-    blobUrls: []
+    blobUrls: [],
+    modalAdapter: null,
+    modalCloseTimer: null,
+    modalCloseGeneration: 0,
+    createDraftBaseline: null,
+    closePromptPending: false
   };
 
   function esc(str) {
@@ -941,23 +946,79 @@
   function updateRoutingBanner() {
     var banner = document.getElementById("incCreateContextSummary");
     if (!banner || !state.context) return;
-    var actor = state.context.actor || {};
     var principal = state.context.assigned_principal || {};
     var escalation = state.context.escalation_recipient || {};
     var escalateEl = document.getElementById("incFieldEscalate");
     var isEsc = Boolean(escalateEl && escalateEl.checked);
     var recipientText = isEsc
-      ? (escalation.name || "School Administration") + " (Oversight)"
+      ? (escalation.name || "School Administration Oversight")
       : (principal.name || "Assigned Principal");
 
     banner.innerHTML =
-      '<div><span class="text-[#64746A]">Reporter:</span> <span class="font-medium">' + esc(actor.name || "Teacher") + "</span> &middot; " + esc(actor.department || "Faculty") + " &middot; " + esc(actor.campus || "Sensok") + "</div>" +
-      '<div><span class="text-[#64746A]">Private Recipient:</span> <span class="font-medium text-[#176B45]">' + esc(recipientText) + "</span></div>";
+      '<span class="inc-form-context__icon" aria-hidden="true">' + iconHtml("shield", 16) + "</span>" +
+      '<span class="inc-form-context__copy"><span class="inc-form-context__label">Confidential</span>' +
+      '<span>Private to ' + esc(recipientText) + "</span></span>";
+    hydrateIcons(banner);
+  }
+
+  function readCreateDraftSnapshot() {
+    var value = function (id) {
+      var field = document.getElementById(id);
+      return field ? field.value : "";
+    };
+    return {
+      title: value("incFieldTitle"),
+      category: value("incFieldCategory"),
+      incident_at: value("incFieldDatetime"),
+      priority: value("incFieldPriority"),
+      involved_subject: value("incFieldInvolved"),
+      description: value("incFieldDescription"),
+      escalate: Boolean((document.getElementById("incFieldEscalate") || {}).checked),
+      files: state.stagedFiles.slice()
+    };
+  }
+
+  function isCreateDraftDirty() {
+    var baseline = state.createDraftBaseline;
+    if (!baseline) return false;
+    var current = readCreateDraftSnapshot();
+    var keys = ["title", "category", "incident_at", "priority", "involved_subject", "description", "escalate"];
+    if (keys.some(function (key) { return current[key] !== baseline[key]; })) return true;
+    if (current.files.length !== baseline.files.length) return true;
+    return current.files.some(function (file, index) { return file !== baseline.files[index]; });
+  }
+
+  function confirmDiscardCreateDraft() {
+    var options = {
+      title: "Discard incident report?",
+      description: "Your unsaved report details and selected attachments will be lost.",
+      consequence: "The report has not been submitted.",
+      confirmLabel: "Discard Report",
+      cancelLabel: "Keep Editing",
+      isDestructive: true,
+      isRecoverable: false,
+      icon: "warning"
+    };
+    if (window.NGIS_UX && typeof window.NGIS_UX.confirm === "function") {
+      return window.NGIS_UX.confirm(options);
+    }
+    return Promise.resolve(window.confirm("Discard this unsaved incident report?"));
+  }
+
+  function modalExitDelay(overlay) {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
+    return window.matchMedia && window.matchMedia("(max-width: 640px)").matches ? 260 : 210;
   }
 
   function openCreateModal(prefillDraft) {
     var overlay = document.getElementById("incCreateModal");
     if (!overlay) return;
+    if (state.modalCloseTimer) {
+      clearTimeout(state.modalCloseTimer);
+      state.modalCloseTimer = null;
+    }
+    state.modalCloseGeneration++;
+    state.closePromptPending = false;
     clearCreateError();
 
     state.submissionToken = "sub-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
@@ -969,6 +1030,7 @@
     var invEl = document.getElementById("incFieldInvolved");
     var descEl = document.getElementById("incFieldDescription");
     var escEl = document.getElementById("incFieldEscalate");
+    populateCreateModalOptions(state.context || {});
 
     if (prefillDraft) {
       titleEl.value = prefillDraft.title || "";
@@ -992,13 +1054,14 @@
 
     renderStagedFiles();
     updateSafetyBanner();
+    state.createDraftBaseline = readCreateDraftSnapshot();
 
     overlay.classList.remove("is-visible");
     overlay.classList.add("is-open");
 
-    // Shared modal foundation: scroll lock + focus trap + Escape + restore,
-    // page keeps its own animation classes. No auto-focus on touch devices
-    // (never pop the keyboard over a form that was just opened).
+    // Shared modal foundation: scroll lock + focus trap + Escape + restore.
+    // Keep the adapter until the exit transition ends so the page never unlocks
+    // or steals focus while the overlay is still visible.
     if (window.NGIS_MODAL && typeof window.NGIS_MODAL.adopt === "function") {
       state.modalAdapter = window.NGIS_MODAL.adopt(overlay, {
         box: overlay.querySelector(".inc-modal-card"),
@@ -1007,9 +1070,6 @@
       });
     }
 
-    // Re-assert the visible state after the entrance frame. A close→open
-    // sequence inside the 200ms exit window could otherwise leave the panel
-    // hidden (is-open removed by the pending close timer).
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
         if (!overlay.classList.contains("is-open")) return;
@@ -1023,15 +1083,37 @@
     ensureCreateContext();
   }
 
-  function closeCreateModal() {
+  function closeCreateModal(force) {
     var overlay = document.getElementById("incCreateModal");
-    if (!overlay) return;
-    if (state.modalAdapter) {
-      state.modalAdapter.release();
-      state.modalAdapter = null;
+    if (!overlay || !overlay.classList.contains("is-open")) return;
+    if (state.modalCloseTimer) return;
+    if (state.busyAction && force !== true) return;
+
+    if (force !== true && isCreateDraftDirty()) {
+      if (state.closePromptPending) return;
+      state.closePromptPending = true;
+      Promise.resolve(confirmDiscardCreateDraft()).then(function (confirmed) {
+        if (confirmed) closeCreateModal(true);
+      }).catch(function () {
+        // A rejected confirmation leaves every form value and file staged.
+      }).finally(function () {
+        state.closePromptPending = false;
+      });
+      return;
     }
+
+    var generation = ++state.modalCloseGeneration;
     overlay.classList.remove("is-visible");
-    setTimeout(function () { overlay.classList.remove("is-open"); }, 200);
+    state.modalCloseTimer = setTimeout(function () {
+      if (generation !== state.modalCloseGeneration || overlay.classList.contains("is-visible")) return;
+      overlay.classList.remove("is-open");
+      state.modalCloseTimer = null;
+      if (state.modalAdapter) {
+        state.modalAdapter.release();
+        state.modalAdapter = null;
+      }
+      state.createDraftBaseline = null;
+    }, modalExitDelay(overlay));
   }
 
   async function submitCreateReport() {
@@ -1106,7 +1188,7 @@
       var res = await api("/api/incidents", { method: "POST", body: fd });
       var created = res.data;
 
-      closeCreateModal();
+      closeCreateModal(true);
       state.stagedFiles = [];
       state.newlyCreatedId = created.id;
       state.reports.unshift(created);
@@ -1209,10 +1291,12 @@
     if (mobCreateBtn) mobCreateBtn.onclick = function () { openCreateModal(); };
 
     var closeModalBtn = document.getElementById("incCreateCloseBtn");
+    var backModalBtn = document.getElementById("incCreateBackBtn");
     var cancelModalBtn = document.getElementById("incCreateCancelBtn");
     var modalBackdrop = document.getElementById("incCreateBackdrop");
     var createForm = document.getElementById("incCreateForm");
     if (closeModalBtn) closeModalBtn.onclick = closeCreateModal;
+    if (backModalBtn) backModalBtn.onclick = closeCreateModal;
     if (cancelModalBtn) cancelModalBtn.onclick = closeCreateModal;
     if (modalBackdrop) modalBackdrop.onclick = closeCreateModal;
     if (createForm) createForm.onsubmit = function (e) { e.preventDefault(); submitCreateReport(); };

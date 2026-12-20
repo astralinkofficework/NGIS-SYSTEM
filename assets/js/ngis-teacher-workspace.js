@@ -146,6 +146,14 @@
 
   function fetchJson(url, options) {
     if (typeof fetch !== 'function') return Promise.reject(new Error('fetch unavailable'));
+    options = options || {};
+    options.headers = Object.assign({ 'Accept': 'application/json' }, options.headers || {});
+    var token = '';
+    try {
+      token = (window.NGISAuth && typeof window.NGISAuth.getToken === 'function')
+        ? window.NGISAuth.getToken() : localStorage.getItem('ngis_token');
+    } catch (e) { token = ''; }
+    if (token) options.headers['Authorization'] = 'Bearer ' + token;
     return fetch(url, options).then(function (res) {
       if (res && res.ok === false) throw new Error('HTTP ' + (res.status || 0));
       return res.json();

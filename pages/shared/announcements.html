@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="../../assets/css/app.css">
 <link rel="stylesheet" href="../../assets/css/hero.css">
 <link rel="stylesheet" href="../../assets/css/navbar.css?v=2.0">
-<link rel="stylesheet" href="../../assets/css/announcements.css?v=2.0">
+<link rel="stylesheet" href="../../assets/css/announcements.css?v=2.3">
 
 <script id="tailwind-config">
   tailwind.config = {
@@ -688,7 +688,21 @@
       feedSec.hidden = false;
       heading.textContent = 'Latest News';
       countEl.textContent = 'Loading...';
-      grid.innerHTML = '<div class="ann-empty"><p>Loading published announcements...</p></div>';
+      // Skeleton cards mirror the real card shape (media + title + description)
+      // so the layout does not jump when the feed arrives.
+      grid.innerHTML = '<div class="ann-skeleton" role="status" aria-live="polite" aria-label="Loading published announcements">' +
+        Array.from({ length: 3 }, function () {
+          return '<div class="ann-card ann-skeleton-card" aria-hidden="true">' +
+            '<div class="ann-card-media"><div class="ann-skeleton-media ngis-sk-shimmer"></div></div>' +
+            '<div class="ann-card-body">' +
+              '<span class="ngis-sk-badge ngis-sk-shimmer"></span>' +
+              '<span class="ngis-sk-text ngis-sk-shimmer" style="width:92%"></span>' +
+              '<span class="ngis-sk-text ngis-sk-text-sm ngis-sk-shimmer" style="width:80%"></span>' +
+              '<span class="ngis-sk-text ngis-sk-text-sm ngis-sk-shimmer" style="width:55%"></span>' +
+            '</div>' +
+          '</div>';
+        }).join('') +
+      '</div>';
       lmWrap.hidden = true;
       return;
     }

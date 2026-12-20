@@ -69,7 +69,18 @@ def run_suite(base: str, shot_dir: Path | None = None) -> int:
             page = ctx.new_page()
             errs = []
             page.on("pageerror", lambda e: errs.append(str(e)))
-            page.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+            # The dev server applies auth_ip_limit (30 /api/auth/* requests per
+            # minute per IP). Nine fresh contexts plus other suites in the same
+            # minute can legitimately produce HTTP 429 console noise that is not
+            # an application error. Same convention as probe_reports_workspace /
+            # test_student_classes_component: ignore only that infrastructure noise.
+            page.on("console", lambda m: errs.append(m.text)
+                    if m.type == "error" and "429" not in m.text and "favicon" not in m.text.lower() else None)
+            page.add_init_script("""() => {
+                localStorage.setItem('ngis_token', 'mock-jwt-token-teacher');
+                localStorage.setItem('ngis_demo_mode', '0');
+                localStorage.setItem('ngis_user', JSON.stringify({id: 'TCH-2024-042', name: 'Dr. Sarah Jenkins', role: 'teacher'}));
+            }""")
 
             page.goto(f"{base}/pages/teacher/teacher-exams.html", wait_until="networkidle", timeout=30000)
             page.wait_for_selector("#examScheduleContainer .exam-date-row", timeout=15000)
@@ -228,6 +239,11 @@ def run_suite(base: str, shot_dir: Path | None = None) -> int:
         # ── 2. Editable existing exam (Draft & Needs Correction in July 2026) + interruptible animation ──
         ctx = browser.new_context(viewport={"width": 1440, "height": 900})
         page = ctx.new_page()
+        page.add_init_script("""() => {
+            localStorage.setItem('ngis_token', 'mock-jwt-token-teacher');
+            localStorage.setItem('ngis_demo_mode', '0');
+            localStorage.setItem('ngis_user', JSON.stringify({id: 'TCH-2024-042', name: 'Dr. Sarah Jenkins', role: 'teacher'}));
+        }""")
         page.goto(f"{base}/pages/teacher/teacher-exams.html", wait_until="networkidle", timeout=30000)
         page.wait_for_selector(".exam-month-pill", timeout=15000)
         page.locator(".exam-month-pill", has_text="Jul").first.click()

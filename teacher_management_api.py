@@ -145,8 +145,56 @@ FALLBACK_TEACHERS = [
     }
 ]
 
+TEACHER_MGMT_ADMIN_ROLES = ('admin', 'superadmin', 'principal')
+
+
+def _verified_role(req):
+    """Role proven by a session token. None when the caller has no session.
+
+    Only the bearer token decides the role. X-Actor / portal hints and cookies
+    are untrusted input and can never turn an anonymous or lower-privilege
+    caller into an administrator of teacher records.
+    """
+    header = req.headers.get('Authorization', '') or ''
+    token = header[7:].strip() if header.startswith('Bearer ') else ''
+    token = token or (req.cookies.get('ngis_token') or '').strip()
+    if not token:
+        return None
+    if token.startswith('mock-jwt-token-'):
+        role = str(token[len('mock-jwt-token-'):]).strip().lower()
+        return role or None
+    if token.startswith('um-session-'):
+        try:
+            from user_management_api import resolve_store_session
+            user = resolve_store_session(token[len('um-session-'):])
+            if isinstance(user, dict):
+                return str(user.get('role') or '').strip().lower() or None
+        except Exception:
+            return None
+    return None
+
+
 def register_teacher_mgmt_routes(app, DB):
     """Register all REST endpoints for Teachers Management."""
+
+    # Official teacher records (assignments, homeroom, verification, discipline,
+    # efforts) are administrative data. Every change requires a session whose
+    # token proves an administrative role; a teacher, student, parent or
+    # anonymous caller is rejected before any handler runs.
+    @app.before_request
+    def _teacher_mgmt_write_gate():
+        if request.method not in ('POST', 'PUT', 'PATCH', 'DELETE'):
+            return None
+        if not (request.path or '').startswith('/api/teacher-mgmt/'):
+            return None
+        role = _verified_role(request)
+        if not role:
+            return jsonify({'success': False, 'code': 'UNAUTHORIZED',
+                            'error': 'Authentication required.'}), 401
+        if role not in TEACHER_MGMT_ADMIN_ROLES:
+            return jsonify({'success': False, 'code': 'FORBIDDEN',
+                            'error': 'Only an administrator or the principal may change official teacher records.'}), 403
+        return None
 
     # Ensure DB['teachers'] contains full faculty list
     existing_ids = {t['id'] for t in DB.get('teachers', [])}

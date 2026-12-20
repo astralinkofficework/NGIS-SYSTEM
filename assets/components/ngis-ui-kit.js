@@ -483,6 +483,32 @@
      layout.js delegates here; previously this component was never exposed and
      every page silently fell back to a different legacy toast implementation. */
   var ToastAPI = {
+    /* Common entry point used by many modules and pages:
+         show(kind, message)            -> single-line notification
+         show(kind, title, detail, opts) -> title + detail, optional action
+       It mirrors the signature of the ui-states toast so a page can be served
+       by either implementation without throwing. */
+    show: function (type, title, detail, opts) {
+      opts = opts || {};
+      var text = title == null ? "" : String(title);
+      if (detail) text += (text ? " — " : "") + String(detail);
+      var dur = opts.duration;
+      if (dur === undefined && (type === "error" || type === "danger")) dur = 0;
+      var el = Toast(text, type, dur);
+      if (el && opts.actionText) {
+        var action = doc.createElement("button");
+        action.type = "button";
+        action.className = "ngis-toast-action";
+        action.textContent = opts.actionText;
+        action.addEventListener("click", function () {
+          if (typeof opts.onAction === "function") opts.onAction();
+          var host = action.closest ? action.closest(".ngis-toast") : null;
+          if (host) host.remove();
+        });
+        el.appendChild(action);
+      }
+      return el;
+    },
     info: function (m, d, o) { return Toast(m, "info", o && o.duration); },
     success: function (m, d, o) { return Toast(m, "success", o && o.duration); },
     error: function (m, d, o) { return Toast(m, "error", o && o.duration); },

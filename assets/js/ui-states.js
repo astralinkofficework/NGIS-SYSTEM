@@ -18,8 +18,12 @@
 (function (window, document) {
   "use strict";
 
-  // Prevent multiple initializations
-  if (window.NGISUI) return;
+  // Prevent multiple initializations of THIS engine only. Other shared
+  // modules may legitimately create window.NGISUI first (script order is not
+  // deterministic); an earlier guard on `window.NGISUI` made this engine exit
+  // before exporting, which silently dropped its toast actions and progress.
+  if (window.__NGIS_UI_STATES_LOADED) return;
+  window.__NGIS_UI_STATES_LOADED = true;
 
   const NGISUI = {
     version: "1.0.0",
@@ -697,7 +701,24 @@
         return 4200;
       },
 
+      /* Collapse identical feedback fired twice by one operation (an upload
+         helper and its caller both reporting success). Rows that carry an
+         action (Undo / Retry) are never collapsed. */
+      _isDuplicate(type, title, detail, options) {
+        const key = type + "::" + title + "::" + (detail || "");
+        const now = Date.now();
+        if (options.actionText || options.onAction) return false;
+        const last = this._toastLedger.get(key) || 0;
+        this._toastLedger.set(key, now);
+        if (this._toastLedger.size > 60) {
+          this._toastLedger.forEach((at, k) => { if (now - at > 5000) this._toastLedger.delete(k); });
+        }
+        return now - last < 900;
+      },
+
       show(type, title, detail = "", options = {}) {
+        if (!this._toastLedger) this._toastLedger = new Map();
+        if (this._isDuplicate(type, title, detail, options)) return null;
         const container = this.getContainer();
         const toast = document.createElement("div");
         toast.className = `ngis-toast ${type} ngis-toast-enter`;
@@ -953,7 +974,19 @@
   // Auto initialize
   NGISUI.init();
 
-  // Export to window
-  window.NGISUI = NGISUI;
+  /* Export to window as a MERGE. Other shared modules attach their own methods
+     to window.NGISUI and load in a non-deterministic order; replacing the
+     object wholesale let a leaner toast implementation win on some page loads.
+     This module owns the toast surface (actions, countdown, progress), so its
+     toast methods always take precedence while other modules' extras remain. */
+  const shared = window.NGISUI || {};
+  Object.keys(NGISUI).forEach((key) => {
+    if (key === "toast") {
+      shared.toast = Object.assign({}, shared.toast || {}, NGISUI.toast);
+    } else if (typeof shared[key] === "undefined") {
+      shared[key] = NGISUI[key];
+    }
+  });
+  window.NGISUI = shared;
 
 })(window, document);

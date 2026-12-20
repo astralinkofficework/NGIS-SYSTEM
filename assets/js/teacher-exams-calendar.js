@@ -71,12 +71,31 @@
     return exam && ['draft', 'needs_correction', 'rejected', 'cancelled'].indexOf(exam.status) !== -1;
   }
 
+  function isTodayOrFuture(dateStr) {
+    return Boolean(dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr) && dateStr >= todayStr());
+  }
+
+  function canEditPublishedSchedule(exam) {
+    return Boolean(exam && !exam.conflict && (actor && actor.role || 'teacher') === 'teacher' &&
+      actor && actor.id && String(exam.teacher_id) === String(actor.id) &&
+      exam.status === 'published' && (exam.result_status || 'not_started') === 'not_started' &&
+      isTodayOrFuture(exam.exam_date));
+  }
+
+  function canEditExam(exam) {
+    return isEditable(exam) || canEditPublishedSchedule(exam);
+  }
+
+  function canCancelPublishedSchedule(exam) {
+    return canEditPublishedSchedule(exam);
+  }
+
   function canReschedule(exam) {
     if (!exam || exam.conflict) return false;
     var role = (actor && actor.role) || 'teacher';
     if (role === 'teacher') {
       if (actor && actor.id && exam.teacher_id && String(exam.teacher_id) !== String(actor.id)) return false;
-      return ['draft', 'needs_correction', 'rejected', 'submitted', 'approved'].indexOf(exam.status) !== -1;
+      return ['draft', 'needs_correction', 'rejected', 'submitted', 'approved'].indexOf(exam.status) !== -1 || canEditPublishedSchedule(exam);
     }
     if (['principal', 'admin', 'superadmin'].indexOf(role) !== -1) {
       return ['cancelled', 'results_processing', 'results_published'].indexOf(exam.status) === -1;
@@ -89,9 +108,10 @@
     return role === 'teacher' && exam && (exam.status === 'approved' || exam.academic_status === 'approved' || exam.status === 'submitted');
   }
 
-  function isValidDropDate(dateStr, isWeekend) {
-    if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
-    return !isWeekend;
+  function isValidDropDate(dateStr, isWeekend, exam) {
+    if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr) || isWeekend) return false;
+    if (exam && exam.status === 'published' && dateStr < todayStr()) return false;
+    return true;
   }
 
   function parseLocalDate(dateStr) {
@@ -152,7 +172,8 @@
     var iconName = resolveSubjectIconName(ex);
     var classText = (ex.classes && ex.classes.length) ? ex.classes[0] : 'Assigned';
     var deptText = h.shortDeptLabel(ex.department);
-    var editable = isEditable(ex);
+    var editable = canEditExam(ex);
+    var scheduleOnly = canEditPublishedSchedule(ex);
     var deletable = canDelete(ex);
     var draggable = canReschedule(ex);
 
@@ -183,8 +204,8 @@
         '<div class="exam-card-foot">' +
           statusBadge(ex) +
           '<span class="exam-card-foot-actions">' +
-            (editable ? '<button type="button" class="exam-card-action-btn" data-exam-edit="' + h.esc(ex.id) + '" aria-label="Edit examination: ' + h.esc(ex.title) + '">' + h.iconHtml('edit', 15) + '</button>' : '') +
-            (deletable ? '<button type="button" class="exam-card-action-btn is-danger" data-exam-delete="' + h.esc(ex.id) + '" aria-label="Delete examination: ' + h.esc(ex.title) + '">' + h.iconHtml('delete', 15) + '</button>' : '') +
+            (editable ? '<button type="button" class="exam-card-action-btn" data-exam-edit="' + h.esc(ex.id) + '" aria-label="' + (scheduleOnly ? 'Edit schedule: ' : 'Edit examination: ') + h.esc(ex.title) + '">' + h.iconHtml('edit', 15) + '</button>' : '') +
+            (deletable ? '<button type="button" class="exam-card-action-btn is-danger" data-exam-delete="' + h.esc(ex.id) + '" aria-label="Archive examination: ' + h.esc(ex.title) + '">' + h.iconHtml('archive', 15) + '</button>' : '') +
           '</span>' +
         '</div>' +
       '</article>'
@@ -359,7 +380,7 @@
     editingExam = (mode === 'edit' && exam) ? exam : null;
     stagedAttachments = [];
 
-    var editable = (editorMode === 'create') || (editingExam && isEditable(editingExam));
+    var editable = (editorMode === 'create') || (editingExam && canEditExam(editingExam));
     if (editable) {
       populateEditorForm(presetDate);
     } else if (editingExam) {
@@ -407,7 +428,7 @@
 
   function guardUnsavedChanges() {
     if (editorBusy || !editorMode) return true;
-    if (editorMode === 'edit' && editingExam && !isEditable(editingExam)) return true;
+    if (editorMode === 'edit' && editingExam && !canEditExam(editingExam)) return true;
     var snapshot = formSnapshot();
     if (snapshot !== lastSavedSnapshot) {
       var ok = window.confirm('You have unsaved changes in the examination editor. Discard them?');
@@ -556,19 +577,22 @@
 
   function updateFieldLocks() {
     var ex = editingExam;
-    var viewOnly = editorMode === 'edit' && ex && !isEditable(ex);
+    var viewOnly = editorMode === 'edit' && ex && !canEditExam(ex);
+    var scheduleOnly = editorMode === 'edit' && canEditPublishedSchedule(ex);
+    var immutableFields = ['exedTitle', 'exedSubject', 'exedClassList', 'exedDepartment', 'exedType'];
     ['exedTitle', 'exedSubject', 'exedClassList', 'exedDepartment', 'exedType', 'exedDate',
      'exedStart', 'exedEnd', 'exedRoom', 'exedInstructions'].forEach(function (id) {
       var el = els(id);
       if (!el) return;
+      var locked = viewOnly || (scheduleOnly && immutableFields.indexOf(id) !== -1);
       if (id === 'exedClassList') {
-        el.querySelectorAll('input[type=checkbox]').forEach(function (cb) { cb.disabled = viewOnly; });
+        el.querySelectorAll('input[type=checkbox]').forEach(function (cb) { cb.disabled = locked; });
       } else {
-        el.disabled = viewOnly;
+        el.disabled = locked;
       }
     });
     var attBtn = els('exedAttachmentBtn');
-    if (attBtn) attBtn.disabled = viewOnly;
+    if (attBtn) attBtn.disabled = viewOnly || scheduleOnly;
   }
 
   function formSnapshot() {
@@ -695,7 +719,9 @@
       dangerRow.classList.add('hidden');
     } else if (ex) {
       var editable = isEditable(ex);
-      title.textContent = editable ? 'Edit Examination' : 'Examination Details';
+      var scheduleOnly = canEditPublishedSchedule(ex);
+      var canEdit = editable || scheduleOnly;
+      title.textContent = scheduleOnly ? 'Edit Published Schedule' : (editable ? 'Edit Examination' : 'Examination Details');
       if (headerBadge) headerBadge.innerHTML = statusBadge(ex);
 
       var note = (ex.correction_notes || '').trim();
@@ -707,20 +733,26 @@
       }
 
       var showDelete = canDelete(ex);
-      var showCancel = (ex.status === 'submitted' || ex.status === 'draft' || ex.status === 'needs_correction' || ex.status === 'approved');
+      var showCancel = (ex.status === 'submitted' || ex.status === 'draft' || ex.status === 'needs_correction' || ex.status === 'approved' || canCancelPublishedSchedule(ex));
 
-      if (editable) {
-        // Editable examination form (Draft / Changes Requested / Rejected)
+      if (canEdit) {
+        // Editable examination form, or the restricted post-publication schedule form.
         detailView.classList.add('hidden');
         formView.classList.remove('hidden');
 
-        submitBtn.classList.remove('hidden');
-        submitBtn.disabled = false;
-        submitText.textContent = 'Submit for Approval';
-
-        draftBtn.classList.remove('hidden');
-        draftBtn.disabled = false;
-        draftText.textContent = 'Save Changes';
+        if (scheduleOnly) {
+          submitBtn.classList.add('hidden');
+          draftBtn.classList.remove('hidden');
+          draftBtn.disabled = false;
+          draftText.textContent = 'Save Schedule';
+        } else {
+          submitBtn.classList.remove('hidden');
+          submitBtn.disabled = false;
+          submitText.textContent = 'Submit for Approval';
+          draftBtn.classList.remove('hidden');
+          draftBtn.disabled = false;
+          draftText.textContent = 'Save Changes';
+        }
 
         secondaryBtn.classList.remove('hidden');
         secondaryBtn.disabled = false;
@@ -749,7 +781,7 @@
       if (showDelete) {
         dangerBtn.classList.remove('hidden');
         dangerBtn.disabled = false;
-        els('exedDangerText').textContent = ex.status === 'draft' ? 'Delete Draft' : 'Delete Record';
+        els('exedDangerText').textContent = ex.status === 'draft' ? 'Archive Draft' : 'Archive Record';
       } else {
         dangerBtn.classList.add('hidden');
       }
@@ -762,7 +794,7 @@
       dangerRow.classList.toggle('hidden', !showDelete && !showCancel);
     }
 
-    if (editorMode === 'create' || (ex && isEditable(ex))) {
+    if (editorMode === 'create' || (ex && canEditExam(ex))) {
       lastSavedSnapshot = formSnapshot();
     } else {
       lastSavedSnapshot = '';
@@ -817,18 +849,18 @@
   window.examDangerAction = function () {
     if (!editingExam || editorBusy) return;
     var ex = editingExam;
-    if (!window.confirm('Delete "' + (ex.title || 'this examination') + '"? You can undo within five seconds.')) return;
+    if (!window.confirm('Archive "' + (ex.title || 'this examination') + '" from active calendars? Academic records will be preserved, and you can undo within five seconds.')) return;
     editorBusy = true;
-    setBusy(true, 'Deleting…');
+    setBusy(true, 'Archiving…');
     api('/api/exams/' + encodeURIComponent(ex.id), { method: 'DELETE' })
       .then(function () {
         editorBusy = false;
         setBusy(false);
         window.closeExamEditor(true);
-        if (window.toast) window.toast('Examination deleted.', 'success');
+        if (window.toast) window.toast('Examination archived. Academic records were preserved.', 'success');
         if (window.NGISUndo) {
           window.NGISUndo.begin({
-            title: 'Examination deleted',
+            title: 'Examination archived',
             description: (ex.subject || 'Examination') + ' · Undo to restore',
             durationMs: 5000,
             onUndo: function () {
@@ -1046,14 +1078,15 @@
     pop.setAttribute('aria-label', 'Examination actions');
     pop._trigger = triggerBtn;
 
-    var editable = isEditable(exam);
+    var editable = canEditExam(exam);
+    var scheduleOnly = canEditPublishedSchedule(exam);
     var movable = canReschedule(exam);
     var deletable = canDelete(exam);
     var itemsHtml = '';
 
     itemsHtml += '<button type="button" class="exam-card-popover-item" role="menuitem" data-pop-action="open">' +
       C.iconHtml(editable ? 'edit' : 'view', 16) +
-      '<span>' + (editable ? 'Edit Examination' : 'View Details') + '</span>' +
+      '<span>' + (scheduleOnly ? 'Edit Schedule' : (editable ? 'Edit Examination' : 'View Details')) + '</span>' +
     '</button>';
 
     if (movable) {
@@ -1071,12 +1104,12 @@
     if (deletable) {
       itemsHtml += '<div class="exam-card-popover-divider" role="separator"></div>';
       itemsHtml += '<button type="button" class="exam-card-popover-item is-danger" role="menuitem" data-pop-action="delete">' +
-        C.iconHtml('delete', 16) +
-        '<span>' + (exam.status === 'draft' ? 'Delete Draft' : 'Delete Record') + '</span>' +
+        C.iconHtml('archive', 16) +
+        '<span>' + (exam.status === 'draft' ? 'Archive Draft' : 'Archive Record') + '</span>' +
       '</button>';
     } else if (!movable && exam.status === 'published') {
       itemsHtml += '<div class="exam-card-popover-divider" role="separator"></div>';
-      itemsHtml += '<div class="exam-card-popover-note">Published schedules can only be rescheduled by the Principal or an administrator.</div>';
+      itemsHtml += '<div class="exam-card-popover-note">This schedule is locked because the exam date has passed or academic results have started. Contact the Principal for review.</div>';
     }
 
     pop.innerHTML = itemsHtml;
@@ -1167,6 +1200,8 @@
       errMsg = 'Select a valid target examination date.';
     } else if (parsed.getDay() === 0 || parsed.getDay() === 6) {
       errMsg = 'Weekends are non-instructional days. Choose a weekday (Monday\u2013Friday).';
+    } else if (exam.status === 'published' && targetDate < todayStr()) {
+      errMsg = 'A published schedule can only be moved to today or a future weekday.';
     } else if (targetDate === exam.exam_date) {
       errMsg = 'Choose a different date from the current examination date.';
     } else {
@@ -1185,11 +1220,30 @@
     return errMsg;
   }
 
+  // Global [aria-busy="true"] styles disable pointer events. A stale busy flag from
+  // a previous save would silently block every later Move to Date / drag confirm,
+  // so the modal's button state is reset both on open and on close.
+  function resetRescheduleBusyUI() {
+    var saveLabel = els('exresSaveLabel');
+    if (saveLabel) saveLabel.textContent = 'Save Changes';
+    var saveBtn = els('exresSaveBtn');
+    if (saveBtn) {
+      saveBtn.disabled = false;
+      saveBtn.removeAttribute('aria-busy');
+    }
+    var cancelBtn = els('exresCancelBtn');
+    if (cancelBtn) cancelBtn.disabled = false;
+    return saveBtn;
+  }
+
   function openRescheduleModal(ctx) {
     if (!ctx || !ctx.exam) return;
     if (!canReschedule(ctx.exam)) {
       restoreDragPreview(ctx);
-      showSharedToast('error', 'Cannot reschedule examination', 'Published schedules can only be changed by the Principal or an administrator.');
+      showSharedToast('error', 'Cannot reschedule examination',
+        ctx.exam.status === 'published'
+          ? 'The published schedule is locked because its date has passed or academic results have started.'
+          : 'You are not authorized to change this examination schedule.');
       return;
     }
     if (pendingReschedule) restoreDragPreview(pendingReschedule);
@@ -1234,18 +1288,16 @@
       if (requiresPrincipalReviewOnMove(ex)) {
         approvalText.textContent = 'Saving this date change will submit the examination for Principal review before it becomes official.';
         approvalBox.classList.remove('hidden');
+      } else if (canEditPublishedSchedule(ex)) {
+        approvalText.textContent = 'This correction is saved in place and remains published. Students see it on their next successful calendar load; no push or email notification is sent.';
+        approvalBox.classList.remove('hidden');
       } else {
         approvalBox.classList.add('hidden');
       }
     }
 
-    var saveLabel = els('exresSaveLabel');
-    if (saveLabel) saveLabel.textContent = 'Save Changes';
-    var saveBtn = els('exresSaveBtn');
-    if (saveBtn) saveBtn.disabled = false;
+    var saveBtn = resetRescheduleBusyUI();
     var cancelBtn = els('exresCancelBtn');
-    if (cancelBtn) cancelBtn.disabled = false;
-
     updateRescheduleConflictBanner(ex, ctx.targetDate);
 
     modal.classList.remove('hidden');
@@ -1266,6 +1318,7 @@
     var ctx = pendingReschedule;
     pendingReschedule = null;
     rescheduleBusy = false;
+    resetRescheduleBusyUI();
 
     if (restorePreview && ctx) {
       restoreDragPreview(ctx);
@@ -1360,10 +1413,12 @@
 
       var displayName = (saved && (saved.subject || saved.title)) || ex.subject || ex.title || 'Examination';
       var movedForReview = saved && saved.status === 'submitted' && prevStatus === 'approved';
-      var toastTitle = movedForReview ? 'Schedule change submitted for review' : 'Examination rescheduled';
+      var correctedPublished = prevStatus === 'published' && saved && saved.status === 'published';
+      var toastTitle = movedForReview ? 'Schedule change submitted for review'
+        : (correctedPublished ? 'Published schedule updated' : 'Examination rescheduled');
       var toastDetail = movedForReview
         ? (displayName + ' proposed for ' + formatShortMonthDay(targetDate) + '.')
-        : (displayName + ' moved to ' + formatShortMonthDay(targetDate) + '.');
+        : (displayName + ' moved to ' + formatShortMonthDay(targetDate) + (correctedPublished ? '. Students see the update on their next calendar load.' : '.'));
 
       var toastOpts = { duration: 5000, showCountdown: true };
       if (undoAvailable && saved && saved.id) {
@@ -1486,7 +1541,7 @@
             hoveredValid = false;
             return;
           }
-          if (isValidDropDate(dStr, isWknd)) {
+          if (isValidDropDate(dStr, isWknd, exam)) {
             hoveredValid = true;
             row.classList.add('is-drop-target');
             var contentCol = row.querySelector('.exam-content-col');

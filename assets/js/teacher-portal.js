@@ -151,12 +151,12 @@
   }
 
   function normalizeExistingHeaders(main) {
+    // Global Page Header standard: the main page title stands alone. Decorative
+    // icons beside the title are removed (never left as empty containers), while
+    // sidebar, button, row and status icons are untouched.
     var icons = main.querySelectorAll(".tp-page-header .tp-title-icon, .exw-head .tp-title-icon");
     for (var i = 0; i < icons.length; i++) {
-      if (!icons[i].getAttribute("data-icon-size")) {
-        icons[i].setAttribute("data-icon-size", "24");
-      }
-      icons[i].setAttribute("aria-hidden", "true");
+      if (icons[i].parentNode) icons[i].parentNode.removeChild(icons[i]);
     }
   }
 
@@ -166,9 +166,7 @@
       ? h1.parentElement
       : h1;
 
-    var iconEl = h1.querySelector("[data-ngis-icon], svg") || (block !== h1 ? block.querySelector("[data-ngis-icon]") : null);
-    var iconName = (iconEl && iconEl.getAttribute && iconEl.getAttribute("data-ngis-icon")) || meta.icon || "grid";
-
+    // The old decorative title icon is intentionally not carried over.
     var subEl = null;
     if (h1.nextElementSibling && h1.nextElementSibling.tagName === "P") {
       subEl = h1.nextElementSibling;
@@ -187,7 +185,6 @@
     wrap.innerHTML =
       '<div class="tp-page-heading">' +
         '<div class="tp-title-row">' +
-          '<span class="tp-title-icon" data-ngis-icon="' + iconName + '" data-icon-size="24" aria-hidden="true"></span>' +
           '<h1 class="tp-page-title"></h1>' +
         '</div>' +
       '</div>';
@@ -242,7 +239,6 @@
     wrap.innerHTML =
       '<div class="tp-page-heading">' +
         '<div class="tp-title-row">' +
-          '<span class="tp-title-icon" data-ngis-icon="' + meta.icon + '" data-icon-size="24" aria-hidden="true"></span>' +
           '<h1 class="tp-page-title"></h1>' +
         '</div>' +
       '</div>';

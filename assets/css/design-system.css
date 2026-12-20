@@ -1,5 +1,7 @@
 @import url('ngis-search.css');
 @import url('design-tokens.css');
+@import url('ngis-buttons.css');
+@import url('ngis-rows.css');
 @import url('shared-components.css');
 @import url('action-icons.css');
 @import url('ui-cleanup.css');
@@ -5865,12 +5867,40 @@ select.ngis-select {
   color: #29352E !important;
   background: rgba(23, 107, 69, 0.06) !important;
 }
+/* Active label colour MUST be pure white — unconditionally.
+   The green pill is normally painted by the runtime native-ui.css slider
+   layer (.ngis-has-slider > .ngis-seg-slider). Keeping the white text here,
+   in the always-loaded stylesheet, guarantees legibility even before that
+   layer loads or if a stale copy is served from cache. */
+.ngis-segmented > :is(.active, [aria-selected="true"]),
+.segmented-control > :is(.active, [aria-selected="true"]),
+.ngis-notif-tabs > :is(.active, [aria-selected="true"]),
+[role="tablist"].segmented > :is(.active, [aria-selected="true"]) {
+  color: #FFFFFF !important;
+}
+/* Count badge on the active pill: light translucent white so it stays clearly
+   readable on the dark-green fill. Inactive counts keep inheriting the
+   dark-gray label colour. Transition keeps the swap smooth on tab change. */
+.ngis-segmented :is(.tab-count, .sa-tab-count, .count),
+.segmented-control :is(.tab-count, .sa-tab-count, .count),
+.ngis-notif-tabs :is(.tab-count, .sa-tab-count, .count),
+[role="tablist"].segmented :is(.tab-count, .sa-tab-count, .count) {
+  transition: color 0.15s ease;
+}
+.ngis-segmented > :is(.active, [aria-selected="true"]) :is(.tab-count, .sa-tab-count, .count),
+.segmented-control > :is(.active, [aria-selected="true"]) :is(.tab-count, .sa-tab-count, .count),
+.ngis-notif-tabs > :is(.active, [aria-selected="true"]) :is(.tab-count, .sa-tab-count, .count),
+[role="tablist"].segmented > :is(.active, [aria-selected="true"]) :is(.tab-count, .sa-tab-count, .count) {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+/* Solid pill shown only before the JS slider takes over (no-slider state).
+   Once .ngis-has-slider is present, native-ui.css makes the tab background
+   transparent so the animated slider element provides the green fill. */
 .ngis-segmented:not(.ngis-has-slider) > :is(.active, [aria-selected="true"]),
 .segmented-control:not(.ngis-has-slider) > :is(.active, [aria-selected="true"]),
 .ngis-notif-tabs:not(.ngis-has-slider) > :is(.active, [aria-selected="true"]),
 [role="tablist"].segmented:not(.ngis-has-slider) > :is(.active, [aria-selected="true"]) {
   background: #176B45 !important;
-  color: #FFFFFF !important;
   border-color: #176B45 !important;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08) !important;
 }

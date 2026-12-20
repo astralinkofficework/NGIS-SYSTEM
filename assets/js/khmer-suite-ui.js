@@ -2917,7 +2917,7 @@
         '<!-- Main Subject Matrix Table -->' +
         '<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden border border-slate-200/70">' +
           '<div class="overflow-x-auto no-scrollbar">' +
-            '<table class="w-full text-left font-body-md text-body-md min-w-[760px]">' +
+            '<table class="w-full text-left font-body-md text-body-md min-w-[760px]" data-ngis-row-limit="10" data-ngis-row-pager="#subjectTableFooter" data-ngis-row-search="#subjectSearch" data-ngis-row-label="subjects">' +
               '<thead class="bg-surface-container-low text-on-surface-variant font-label-md text-label-md uppercase tracking-wider select-none font-medium">' +
                 '<tr>' +
                   '<th class="py-3.5 pl-5 pr-2 w-12 text-center font-medium" scope="col">#</th>' +
@@ -2936,7 +2936,7 @@
             '</table>' +
           '</div>' +
           '<!-- Table Footer -->' +
-          '<div class="bg-surface-container-low px-space-md py-3 flex flex-col sm:flex-row items-center justify-between gap-space-sm text-on-surface-variant font-label-sm text-label-sm">' +
+          '<div class="bg-surface-container-low px-space-md py-3 flex flex-col sm:flex-row items-center justify-between gap-space-sm text-on-surface-variant font-label-sm text-label-sm" id="subjectTableFooter">' +
             '<div class="flex items-center gap-space-sm">' +
               '<span id="subjectCountFooter">Showing 1–' + subjects.length + ' of ' + subjects.length + ' subjects</span>' +
               '<div class="flex items-center gap-1">' +

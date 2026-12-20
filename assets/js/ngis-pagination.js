@@ -399,6 +399,13 @@
   function pagClassify(btn) {
     // Never touch topbar / hero controls (notification badges etc.)
     if (btn.closest && btn.closest(".hero-topbar")) return null;
+    // Content navigation (calendar month switchers) is NOT pagination.
+    // AGENTS.md Pagination Design Standard rule 3: such controls keep their
+    // own labels and are never restyled. Structural discovery can otherwise
+    // mistake the icon-only prev/next pair for a pagination bar and inject
+    // "Previous" / "Next Page" text into 36px icon buttons, which then
+    // overflows and overlaps the month/year label on every viewport.
+    if (btn.closest && btn.closest(".exam-month-switcher, .calendar-nav")) return null;
     var t = pagText(btn);
     if (!t) {
       // Textless control — decide by aria-label, then by icon glyph

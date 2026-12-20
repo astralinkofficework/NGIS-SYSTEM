@@ -19,6 +19,13 @@
 - Teacher Learning Materials (teacher-lessons.html, sidebar label "Learning Materials"): records render ONLY as `#materialsTable` rows at every width — no card fallback. Responsive = hide `col-subject`/`col-views` ≤1023px, plus `col-type`/`col-date` ≤767px where the date moves inline into `.lesson-file-meta` (`.lesson-meta-date`). Do not reintroduce `.material-card` markup.
 - Roster quick-view modal (`#studentDetailModal`, teacher-roster.html): Personal (Full Name, Class) + Contact (School Email, Parent/Guardian) only, footer = Message + View Full Profile. GPA / advisor rows and the Open Gradebook button were deliberately removed — don't re-add. Use `formatCohort()` for "Grade 10-A" formatting.
 
+## Global Filled-Button System (2026-12-20)
+- `assets/css/design-tokens.css` owns `--button-*` tokens (dark overrides included); `assets/css/ngis-buttons.css` is the single normalization layer, imported by `design-system.css` and injected last by `layout.js` (`?v=1.0`). Permanent rules: `AGENTS.md` "Global Filled-Button Design System"; spec: `docs/design-system/buttons.md`.
+- Every button is filled in normal state; no circular/pill hover overlays, gradients, glows, ripples or hover lift/scale. States = shade-only (secondary normal/hover/active), 2px focus outline, filled disabled/loading. Icon-only uses 6px compact radius; standard 8px.
+- Legacy transparent families are normalized via explicit selector lists (chrome/icon/ghost/tab/toolbar/dropdown triggers). Documented exceptions: native Back chevrons, bottom dock/chip nav, canonical numbered pagination, full-width nav rows/sidebar labels, active sliding-pill tabs.
+- `ngis-pagination.js pagClassify()` excludes `.exam-month-switcher` / `.calendar-nav`: calendar month arrows are content navigation, never retagged with "Previous"/"Next Page" text (was overflowing 36px icons).
+- Gate: `tests/probe_filled_buttons.py` (146/146; `--shots` writes before/after evidence to `scratch/button-audit/`), covers 12 pages and 320–1920px. Browser suites must run sequentially (`auth_ip_limit` 30/min).
+
 ## Lost & Found v2.0 (2026-12-20)
 - `assets/js/lost-found-view.js`, `pages/student/css/student-lost-found.css`, `pages/student/js/student-lost-found.js` are the canonical shared renderer/styles/controller for both Student and Teacher Lost & Found; do not fork a second catalog. Hero banners, duplicate Report buttons, category thumbnails, visual freshness chip and duplicate detail Close are permanently retired.
 - One Report Item action uses `NGIS_MENU` desktop / `NGIS_SHEET` mobile. Mobile detail is `NGIS_FULLVIEW`; mobile form is a full-screen sheet. Grid is container-driven from `.lf-shell` (1/2/3/4/5 columns).
@@ -29,3 +36,8 @@
 - 2026-11-24 QA audit S1 items: topbar name mismatch and logout session-clearing were addressed by hero.js migration; login-session e2e (authenticated writes) still not covered.
 - `data/students_overlay.json` has a dormant `attendance` seed field (inert; left for data safety).
 - Static demo pagination bars with dead click handlers (pre-existing, design-only): principal-reports, admin-campus, admin-grade-release, admin-logs, principal-services. admin-lessons/assignments demo handler only toasts on Next/Prev (no active move).
+
+## Teacher Portal hardening (2026-12-19 verification pass)
+- Shared exam calendar now self-inits; exam identity is Bearer-only (anonymous 401, published 403); teacher scope = `_teacher_scope()`; teacher-mgmt mutations admin-only; teacher official profile read-only at API; toast = `NGISUI.toast.show()` with 900 ms dedupe; reports panel timers tracked (no stuck dropzone); skeleton shimmer must not sit on `card-*` classes.
+- Live gates (server on :3000): `tests/test_teacher_api_authz_live.py`, `probe_teacher_exam_drag_live.py`, `probe_teacher_now_indicator.py`, `probe_teacher_reports_states.py`. `test_simplified_exams.py` needs `PYTHONPATH=.`.
+- Owner decision pending: teacher roster is frontend-demo (`teacher-roster-demo-data.js` `useBackend:false`); `/api/students` is not teacher-scoped. Shared demo GET endpoints answer anonymous callers.

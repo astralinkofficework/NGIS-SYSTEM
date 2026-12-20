@@ -751,6 +751,64 @@ body[data-page="announcements"] b {
   color: var(--ap-muted);
 }
 
+/* Loading skeleton: same grid and card geometry as the rendered feed. */
+.ann-skeleton {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.ann-skeleton-card {
+  cursor: default;
+  pointer-events: none;
+  position: relative;
+}
+
+/* No <img> inside: reserve the 16:9 media box explicitly. The shimmer
+   lives on an inner element whose class does not contain "card-", because the
+   global card reset (ui-cleanup.css) forces a white card background. */
+.ann-skeleton-card .ann-card-media {
+  aspect-ratio: auto;
+  height: 0;
+  padding-top: 56.25%;
+}
+
+.ann-skeleton-media {
+  position: absolute;
+  inset: 0;
+}
+
+.ann-skeleton-card .ann-card-body {
+  justify-content: flex-start;
+}
+
+.ann-skeleton-card .ngis-sk-badge {
+  align-self: flex-start;
+  margin-bottom: 12px;
+}
+
+.ann-skeleton-card .ngis-sk-text {
+  display: block;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 1199px) {
+  .ann-skeleton {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .ann-skeleton {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ann-skeleton-card:nth-child(n + 2) {
+    display: none;
+  }
+}
+
 /* ══════════════════════════════════════════════════════════════════════════
    ARTICLE READER VIEW
    ══════════════════════════════════════════════════════════════════════════ */

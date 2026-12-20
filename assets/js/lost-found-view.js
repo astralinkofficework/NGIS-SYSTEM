@@ -14,7 +14,6 @@
     '    <header class="lf-page-header" id="lfPageHeader">',
     '      <div class="lf-page-heading">',
     '        <div class="lf-title-row">',
-    '          <span class="lf-title-icon" data-ngis-icon="lostFound" aria-hidden="true"></span>',
     '          <h1 class="lf-page-title">Lost &amp; Found</h1>',
     '        </div>',
     '      </div>',
@@ -168,12 +167,10 @@
       pageHeader.classList.add('tp-page-header');
       var heading = pageHeader.querySelector('.lf-page-heading');
       var titleRow = pageHeader.querySelector('.lf-title-row');
-      var titleIcon = pageHeader.querySelector('.lf-title-icon');
       var title = pageHeader.querySelector('h1.lf-page-title');
       var trigger = pageHeader.querySelector('#lfReportBtn');
       if (heading) heading.classList.add('tp-page-heading');
       if (titleRow) titleRow.classList.add('tp-title-row');
-      if (titleIcon) titleIcon.classList.add('tp-title-icon');
       if (title) title.classList.add('tp-page-title');
       if (trigger) trigger.classList.add('tp-btn-primary');
     }

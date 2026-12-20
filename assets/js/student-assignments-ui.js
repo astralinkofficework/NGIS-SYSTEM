@@ -259,7 +259,7 @@
     }).join('');
     return (
       '<div class="sa-desktop-table-wrap">' +
-        '<table id="saAllTable">' +
+        '<table id="saAllTable" data-ngis-row-limit="10" data-ngis-row-search="#saSearchInput" data-ngis-row-label="assignments">' +
           '<thead><tr><th>Assignment</th><th>Due date</th><th class="ngis-col-status">Status</th><th class="ngis-col-num">Score</th><th class="ngis-col-actions">Action</th></tr></thead>' +
           '<tbody>' + rows + '</tbody>' +
         '</table>' +
@@ -268,7 +268,7 @@
   }
 
   function renderAllMobile(items, Store) {
-    return '<div class="sa-mobile-list" id="saAllList">' + items.map(function (item) {
+    return '<div class="sa-mobile-list" id="saAllList" data-ngis-row-limit="10" data-ngis-row-search="#saSearchInput" data-ngis-row-label="assignments">' + items.map(function (item) {
       var st = Store.resolveStatus(item);
       var g = item.grade && item.grade.published ? item.grade : null;
       var dateHint = st.tab === 'todo'

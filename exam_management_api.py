@@ -343,6 +343,7 @@ def _simplified_exam(row, conflict=False):
         'status': d.get('status') or 'draft',
         'status_label': _status_label(d.get('status'), d),
         'academic_status': d.get('academic_status') or '',
+        'result_status': d.get('result_status') or 'not_started',
         'teacher_id': d.get('teacher_id') or '',
         'teacher': d.get('teacher_name') or '',
         'campus_id': d.get('campus_id') or '',
@@ -1105,62 +1106,98 @@ def _seed_nov_dec_exams(conn: sqlite3.Connection):
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, ("EXM-2026-MTH-11", "PRN-2024-002", "principal", "Dr. Ly Bunheng", "publish", "approved", "published", "Seeded Nov-Dec 2026 semester exam timetable.", now_ts))
 
-def _get_current_actor(req):
-    """Resolve actor from the real identity store, with a demo-portal fallback.
+DEMO_ROLE_EMAILS = {
+    'admin': 'admin@ngis.edu.kh', 'principal': 'principal@ngis.edu.kh',
+    'teacher': 'teacher@ngis.edu.kh', 'student': 'student@ngis.edu.kh',
+    'parent': 'parent@ngis.edu.kh', 'staff': 'staff@ngis.edu.kh',
+}
 
-    Browser pages send X-Actor (or persist ngis_actor) with the signed-in email.
-    We resolve that through user_accounts.json so permissions follow the actual
-    teacher / student / principal record instead of a shared demo identifier.
-    """
-    identity_value = (
-        req.headers.get('X-Actor')
-        or req.cookies.get('ngis_actor')
-        or req.args.get('actor')
-        or ''
-    )
-    resolved = _resolve_identity(identity_value)
-    if resolved:
-        return resolved
+# Identity presented to callers that offer no verifiable session at all. It can
+# only reach the read-only student demo view; every staff role check rejects it.
+ANONYMOUS_ACTOR = {
+    'id': '2026-STD-0142', 'role': 'student', 'name': 'Nrinphouneta Hok',
+    'email': '', 'campus': '', 'department': '', 'anonymous': True,
+}
 
-    auth_h = req.headers.get('Authorization', '')
-    token = auth_h[7:].strip() if auth_h.startswith('Bearer ') else ''
+
+def _bearer_token(req):
+    header = req.headers.get('Authorization', '') or ''
+    if header.startswith('Bearer '):
+        return header[7:].strip()
+    return (req.cookies.get('ngis_token') or '').strip()
+
+
+def _session_from_token(token):
+    """Resolve a bearer token to the signed-in account. None when invalid."""
+    token = (token or '').strip()
+    if not token:
+        return None
     if token.startswith('mock-jwt-token-'):
-        token_role = _normalise_role(token[len('mock-jwt-token-'):])
-        token_identity = _resolve_identity(token_role + '@ngis.edu.kh')
-        if token_identity:
-            return token_identity
+        # Built-in demo accounts (same convention as the portal auth service).
+        role = _normalise_role(token[len('mock-jwt-token-'):])
+        if not role:
+            return None
+        return {'role': role, 'email': DEMO_ROLE_EMAILS.get(role, role + '@ngis.edu.kh'), 'demo': True}
+    if token.startswith('um-session-'):
+        try:
+            from user_management_api import resolve_store_session
+            user = resolve_store_session(token[len('um-session-'):])
+            return user if isinstance(user, dict) and user.get('role') else None
+        except Exception:
+            return None
+    return None
 
-    actor_role = _normalise_role(
-        req.headers.get('X-Actor-Role') or ''
-    )
-    if not actor_role and not req.path.startswith('/api/exams/student'):
-        # Preserve legacy staff demo compatibility only outside student endpoints
-        portal_hint = _normalise_role(req.args.get('portal') or req.args.get('role') or '')
-        if portal_hint in ('teacher', 'principal', 'admin', 'superadmin', 'student'):
-            actor_role = portal_hint
-    if req.path.startswith('/api/exams/student'):
-        actor_role = 'student'
-    actor_id = req.headers.get('X-Actor-Id') or ''
 
-    names = {
-        'admin': ('ADM-2024-001', 'Sok Panha Heng'),
-        'principal': ('PRN-2024-002', 'Dr. Ly Bunheng'),
-        'teacher': ('TCH-2024-042', 'Dr. Sarah Jenkins'),
-        'student': ('2026-STD-0142', 'Nrinphouneta Hok'),
-        'superadmin': ('SUP-2024-001', 'Sok Panha Heng'),
-    }
-    default_id, default_name = names.get(actor_role, ('2026-STD-0142', 'Nrinphouneta Hok'))
-    if not actor_role:
-        actor_role = 'student'
+def _get_current_actor(req):
+    """Resolve the caller from a verified bearer token — never from a hint.
+
+    The signed-in account decides the role. An ``X-Actor`` header, the
+    ``ngis_actor`` cookie, an ``?actor=`` value, ``X-Actor-Role`` and the
+    ``?portal=`` argument are untrusted input: a claimed identity is honoured
+    only when it names the account that owns the token, and none of them can
+    turn an anonymous request into a staff identity.
+    """
+    session = _session_from_token(_bearer_token(req))
+    if not session:
+        return dict(ANONYMOUS_ACTOR)
+
+    account_email = str(session.get('email') or '').strip().lower()
+    account_user = str(session.get('username') or '').strip().lower()
+    claimed = str(
+        req.headers.get('X-Actor') or req.cookies.get('ngis_actor') or req.args.get('actor') or ''
+    ).strip().lower()
+    if claimed and claimed not in (account_email, account_user):
+        # The token and the claimed identity disagree: trust the token only.
+        claimed = ''
+
+    identity = _resolve_identity(claimed or account_email or account_user)
+    if identity:
+        # A resolved person record may refine the id/name, but the role always
+        # follows the authenticated account.
+        identity['role'] = _normalise_role(session.get('role')) or identity['role']
+        identity.pop('anonymous', None)
+        return identity
+
     return {
-        'id': actor_id or default_id,
-        'role': actor_role if actor_role in names else 'student',
-        'name': default_name,
-        'email': '',
-        'campus': '',
-        'department': '',
+        'id': str(session.get('id') or ''),
+        'role': _normalise_role(session.get('role')) or 'student',
+        'name': session.get('name') or ' '.join(
+            [str(session.get('firstName') or ''), str(session.get('lastName') or '')]).strip(),
+        'email': account_email,
+        'campus': session.get('campus') or '',
+        'department': session.get('department') or '',
     }
 
+
+@exam_bp.before_request
+def _reject_anonymous_writes():
+    """No examination may be created, changed or deleted without a session."""
+    if request.method in ('GET', 'HEAD', 'OPTIONS'):
+        return None
+    if _get_current_actor(request).get('anonymous'):
+        return jsonify({'success': False, 'code': 'UNAUTHORIZED',
+                        'error': 'Authentication required.'}), 401
+    return None
 def _log_audit(exam_id, actor, action, prev_state, new_state, notes="", details=None):
     try:
         conn = _conn()
@@ -1192,6 +1229,8 @@ def list_exams():
     try:
         sql = "SELECT * FROM exams WHERE 1=1"
         args = []
+        if status != 'deleted' or actor['role'] == 'student':
+            sql += " AND status <> 'deleted'"
 
         # Role-based visibility
         if actor['role'] == 'student':
@@ -1486,11 +1525,11 @@ def update_exam(exam_id):
 
 @exam_bp.route('/api/exams/<exam_id>', methods=['DELETE'])
 def delete_exam(exam_id):
-    """Delete or archive an examination (Admin only, or Teacher for draft)."""
+    """Archive an eligible examination without deleting academic history."""
     init_exam_schema()
     actor = _get_current_actor(request)
     if actor['role'] not in STAFF_ROLES:
-        return jsonify({'success': False, 'error': "Permission denied: students cannot delete examinations."}), 403
+        return jsonify({'success': False, 'error': "Permission denied: students cannot archive examinations."}), 403
     conn = _conn()
     try:
         row = conn.execute("SELECT * FROM exams WHERE id = ?", (exam_id,)).fetchone()
@@ -1498,21 +1537,33 @@ def delete_exam(exam_id):
             return jsonify({'success': False, 'error': "Exam not found."}), 404
         current = dict(row)
 
-        if current['result_status'] == 'published':
-            return jsonify({'success': False, 'error': "Cannot delete an examination with published student results."}), 400
+        if actor['role'] == 'teacher':
+            if current['teacher_id'] != actor['id']:
+                return jsonify({'success': False, 'error': 'You can only archive examinations you created.'}), 403
+            if current['status'] not in ('draft', 'needs_correction', 'rejected', 'cancelled'):
+                return jsonify({'success': False, 'error': 'Only your draft, returned, rejected, or already-cancelled examinations can be archived. Use Cancel Schedule for an approved or published schedule.'}), 409
+        elif actor['role'] not in ('principal', 'superadmin', 'admin'):
+            return jsonify({'success': False, 'error': 'Permission denied.'}), 403
 
-        conn.execute("DELETE FROM exams WHERE id = ?", (exam_id,))
-        conn.execute("DELETE FROM exam_student_results WHERE exam_id = ?", (exam_id,))
-        # Register the server-validated Undo opportunity for draft deletions.
-        if current['status'] == 'draft':
-            EXAM_UNDO_LEDGER[exam_id] = {
-                'kind': 'delete',
-                'row': current,
-                'createdAt': time.time(),
-                'actorId': actor.get('id'),
-            }
-        _log_audit(exam_id, actor, 'delete', current['status'], 'deleted', "Exam record deleted by administrator.")
-        return jsonify({'success': True, 'message': f"Exam '{exam_id}' deleted successfully."})
+        if current['status'] == 'deleted':
+            return jsonify({'success': False, 'error': 'This examination is already archived.'}), 409
+        if current['status'] not in ('draft', 'needs_correction', 'rejected', 'cancelled'):
+            return jsonify({'success': False, 'error': 'Approved, submitted, and published examinations must be cancelled or reviewed, not archived.'}), 409
+        if _has_exam_academic_activity(conn, current):
+            return jsonify({'success': False, 'error': 'This examination contains attendance or result data and cannot be archived from this workflow.'}), 409
+
+        now_ts = _now()
+        conn.execute("UPDATE exams SET status='deleted', updated_by=?, updated_at=? WHERE id=?",
+                     (actor['id'], now_ts, exam_id))
+        EXAM_UNDO_LEDGER[exam_id] = {
+            'kind': 'delete',
+            'row': current,
+            'createdAt': time.time(),
+            'actorId': actor.get('id'),
+        }
+        _log_audit(exam_id, actor, 'archive', current['status'], 'deleted',
+                   'Examination archived from active calendars; roster, result rows, attachments, and audit history were preserved.')
+        return jsonify({'success': True, 'message': f"Exam '{exam_id}' archived. Academic records were preserved."})
     finally:
         conn.close()
 
@@ -1704,12 +1755,18 @@ def get_exam_grades(exam_id):
     """Retrieve enrolled student roster and recorded marks."""
     init_exam_schema()
     actor = _get_current_actor(request)
+    if actor.get('anonymous'):
+        return jsonify({'success': False, 'code': 'UNAUTHORIZED', 'error': 'Authentication required.'}), 401
+    if actor['role'] not in ('teacher', 'principal', 'admin', 'superadmin'):
+        return jsonify({'success': False, 'error': 'Permission denied.'}), 403
     conn = _conn()
     try:
         row = conn.execute("SELECT * FROM exams WHERE id = ?", (exam_id,)).fetchone()
         if not row:
             return jsonify({'success': False, 'error': "Exam not found."}), 404
         exam = dict(row)
+        if actor['role'] == 'teacher' and exam.get('teacher_id') != actor['id']:
+            return jsonify({'success': False, 'error': 'You can only view results for examinations you created.'}), 403
 
         # Retrieve student results
         results = conn.execute("""
@@ -1742,6 +1799,8 @@ def save_exam_grades(exam_id):
         if not row:
             return jsonify({'success': False, 'error': "Exam not found."}), 404
         current = dict(row)
+        if actor['role'] == 'teacher' and current.get('teacher_id') != actor['id']:
+            return jsonify({'success': False, 'error': 'You can only record results for examinations you created.'}), 403
 
         if current['result_status'] == 'published' and actor['role'] == 'teacher':
             return jsonify({'success': False, 'error': "Results have been published and locked. Contact the Principal to reopen grading."}), 400
@@ -2113,6 +2172,32 @@ def get_student_exam_attachment(exam_id, filename):
 # Teachers create schedules, Principals review/publish, Admins monitor,
 # students only see published schedules for their own enrolled classes.
 
+def _has_exam_academic_activity(conn, exam):
+    """Return whether results contain teacher-entered or finalized academic data.
+
+    Exam creation pre-populates blank roster rows, so row existence alone is
+    not evidence of marked work. Treat a non-default result workflow, marks,
+    attendance changes, feedback, correction history, or locks as protected.
+    """
+    if not exam:
+        return False
+    result_status = str(exam.get('result_status') or 'not_started').strip().lower()
+    if result_status not in ('', 'not_started'):
+        return True
+    row = conn.execute("""
+        SELECT 1 FROM exam_student_results
+        WHERE exam_id=? AND (
+            score IS NOT NULL OR
+            (COALESCE(attendance_status, '') NOT IN ('', 'present')) OR
+            COALESCE(teacher_feedback, '') <> '' OR
+            COALESCE(correction_history_json, '[]') NOT IN ('', '[]') OR
+            COALESCE(is_locked, 0) <> 0
+        )
+        LIMIT 1
+    """, (exam.get('id'),)).fetchone()
+    return row is not None
+
+
 def _simple_conflict(conn, exam_id, exam_date, start_time, end_time, class_ids, subject_id, exam_type, room_name='', teacher_id=''):
     if not (exam_date and start_time and end_time):
         return None
@@ -2144,7 +2229,14 @@ def _simple_conflict(conn, exam_id, exam_date, start_time, end_time, class_ids, 
                 row['title'], row['start_time'], row['end_time'])
     return None
 
-def _validate_simple_payload(conn, data, actor):
+def _validate_simple_payload(conn, data, actor, existing=None):
+    """Validate a create/update payload.
+
+    `existing` is the stored exam row on update. A teacher may only introduce
+    subject/class pairs inside their own assignment scope, but pairs that are
+    already on their own stored examination stay permitted so that a pure
+    reschedule (date/time/room) is not treated as a new assignment.
+    """
     if actor['role'] not in ('teacher', 'principal', 'superadmin', 'admin'):
         return None, (jsonify({'success': False, 'error': 'Permission denied.'}), 403)
 
@@ -2179,8 +2271,16 @@ def _validate_simple_payload(conn, data, actor):
 
     if actor['role'] == 'teacher':
         scope = _teacher_assignments(conn, actor['id'])
+        retained = set()
+        if existing is not None:
+            retained_subject = str(existing.get('subject_id') or '').strip()
+            try:
+                retained_classes = [str(c).strip() for c in json.loads(existing.get('class_ids') or '[]')]
+            except Exception:
+                retained_classes = []
+            retained = {(retained_subject, c) for c in retained_classes if c}
         unauthorised = [(sid, cid) for sid, cid in ((subject_id, c) for c in class_ids)
-                        if (sid, cid) not in scope['pairs']]
+                        if (sid, cid) not in scope['pairs'] and (sid, cid) not in retained]
         if unauthorised:
             return None, (jsonify({
                 'success': False,
@@ -2195,8 +2295,8 @@ def _validate_simple_payload(conn, data, actor):
             return None, (jsonify({'success': False, 'error': 'This department is outside your assigned scope.'}), 403)
 
     dept_name = _department_name(department_id)
-    campus_id = str(data.get('campus_id') or '').strip()
-    campus_name = ''
+    campus_id = str(data.get('campus_id') or (existing.get('campus_id') if existing else '') or '').strip()
+    campus_name = str(data.get('campus_name') or (existing.get('campus_name') if existing else '') or '')
     for campus in directory['campuses']:
         if campus_id and str(campus['id']).lower() == campus_id.lower():
             campus_name = campus['name']
@@ -2210,9 +2310,15 @@ def _validate_simple_payload(conn, data, actor):
                 break
 
     try:
-        datetime.strptime(exam_date, '%Y-%m-%d')
+        parsed_exam_date = datetime.strptime(exam_date, '%Y-%m-%d')
+        parsed_start = datetime.strptime(start_time, '%H:%M')
+        parsed_end = datetime.strptime(end_time, '%H:%M')
     except Exception:
-        return None, (jsonify({'success': False, 'error': 'Invalid examination date.'}), 400)
+        return None, (jsonify({'success': False, 'error': 'Invalid examination date or time.'}), 400)
+    if parsed_exam_date.weekday() >= 5:
+        return None, (jsonify({'success': False, 'error': 'Examinations must be scheduled on a weekday (Monday–Friday).'}), 400)
+    if parsed_start >= parsed_end:
+        return None, (jsonify({'success': False, 'error': 'End time must be after the start time.'}), 400)
 
     room_name = str(data.get('room_name') or '').strip()[:80]
     instructions = str(data.get('instructions') or '').strip()[:2000]
@@ -2454,18 +2560,44 @@ def update_simple_exam(exam_id):
         if not row:
             return jsonify({'success': False, 'error': 'Examination not found.'}), 404
         current = dict(row)
+        teacher_published_schedule_edit = actor['role'] == 'teacher' and current['status'] == 'published'
         if actor['role'] == 'teacher':
             if current['teacher_id'] != actor['id']:
                 return jsonify({'success': False, 'error': 'You can only edit schedules you created.'}), 403
-            if current['status'] == 'published':
-                return jsonify({'success': False, 'error': 'A published schedule can only be corrected by the Principal or an administrator.'}), 403
+            if teacher_published_schedule_edit:
+                if current.get('exam_date') and current['exam_date'] < datetime.now().strftime('%Y-%m-%d'):
+                    return jsonify({'success': False, 'error': 'A published examination that is already in the past cannot be rescheduled.'}), 409
+                if _has_exam_academic_activity(conn, current):
+                    return jsonify({'success': False, 'error': 'This published examination is locked because academic results or attendance have started.'}), 409
         elif actor['role'] not in ('principal', 'superadmin', 'admin'):
             return jsonify({'success': False, 'error': 'Permission denied.'}), 403
 
         body_json = request.get_json(silent=True) or {}
-        payload, error = _validate_simple_payload(conn, body_json, actor)
+        payload, error = _validate_simple_payload(conn, body_json, actor, existing=current)
         if error:
             return error
+        if teacher_published_schedule_edit:
+            unchanged_fields = {
+                'title': str(current.get('title') or ''),
+                'subject_id': str(current.get('subject_id') or ''),
+                'department_id': _canonical_department_id(current.get('department_id') or ''),
+                'exam_type': _canonical_exam_type(current.get('exam_type')),
+                'campus_id': str(current.get('campus_id') or ''),
+                'class_ids': sorted(str(value) for value in _json_list(current.get('class_ids'))),
+            }
+            proposed_fields = {
+                'title': payload['title'],
+                'subject_id': payload['subject_id'],
+                'department_id': payload['department_id'],
+                'exam_type': payload['exam_type'],
+                'campus_id': payload['campus_id'],
+                'class_ids': sorted(str(value) for value in payload['class_ids']),
+            }
+            if proposed_fields != unchanged_fields:
+                return jsonify({
+                    'success': False,
+                    'error': 'After publication, Teachers may correct the date, time, room, or instructions only. Assessment identity and assigned classes require Principal review.'
+                }), 409
         conflict = _simple_conflict(
             conn, exam_id, payload['exam_date'], payload['start_time'], payload['end_time'],
             payload['class_ids'], payload['subject_id'], payload['exam_type'],
@@ -2479,7 +2611,8 @@ def update_simple_exam(exam_id):
         submit_now = bool(body_json.get('submit_for_review'))
         if submit_now and current['status'] in ('draft', 'needs_correction', 'rejected'):
             new_status, new_academic = 'submitted', 'pending'
-        elif actor['role'] == 'teacher' and current['academic_status'] == 'approved':
+        elif (not teacher_published_schedule_edit and actor['role'] == 'teacher'
+              and current['academic_status'] == 'approved'):
             new_status, new_academic = 'submitted', 'pending'
         now_ts = _now()
         conn.execute("""
@@ -2498,7 +2631,8 @@ def update_simple_exam(exam_id):
             new_status, new_academic, actor['id'], now_ts, exam_id,
         ))
         undo_available = False
-        if not was_published and current['status'] in ('draft', 'needs_correction', 'rejected', 'submitted'):
+        if (teacher_published_schedule_edit or
+                (not was_published and current['status'] in ('draft', 'needs_correction', 'rejected', 'submitted'))):
             EXAM_UNDO_LEDGER[exam_id] = {
                 'kind': 'update',
                 'previous': current,
@@ -2507,12 +2641,23 @@ def update_simple_exam(exam_id):
                 'actorId': actor.get('id'),
             }
             undo_available = True
-        _log_audit(exam_id, actor, 'update', current['status'], new_status, 'Examination schedule corrected.')
+        published_changed_fields = []
+        if teacher_published_schedule_edit:
+            published_changed_fields = [
+                field for field in ('exam_date', 'start_time', 'end_time', 'room_name', 'instructions')
+                if str(current.get(field) or '') != str(payload.get(field) or '')
+            ]
+        _log_audit(
+            exam_id, actor, 'update', current['status'], new_status,
+            'Published schedule correction saved; examination identity, student roster, and result records were preserved.'
+            if teacher_published_schedule_edit else 'Examination schedule corrected.',
+            {'changed_fields': published_changed_fields} if teacher_published_schedule_edit else None,
+        )
         if submit_now and current['status'] != new_status:
             _log_audit(exam_id, actor, 'submit', current['status'], 'submitted', 'Submitted to Principal for review.')
         if was_published:
-            _log_audit(exam_id, actor, 'notify_students', 'published', 'published',
-                       'Published schedule changed; affected students are notified on their calendar.')
+            _log_audit(exam_id, actor, 'calendar_data_changed', 'published', 'published',
+                       'The Student calendar reads this stored schedule on its next successful load; no push or email delivery is implemented here.')
         updated = conn.execute("SELECT * FROM exams WHERE id=?", (exam_id,)).fetchone()
         return jsonify({'success': True, 'data': _simplified_exam(updated), 'undoAvailable': undo_available})
     finally:
@@ -2555,12 +2700,14 @@ def cancel_simple_exam(exam_id):
         if actor['role'] == 'teacher':
             if current['teacher_id'] != actor['id']:
                 return jsonify({'success': False, 'error': 'You can only cancel schedules you created.'}), 403
-            if current['status'] == 'published':
-                return jsonify({'success': False, 'error': 'Only the Principal may cancel a published schedule.'}), 403
         elif actor['role'] not in ('principal', 'superadmin', 'admin'):
             return jsonify({'success': False, 'error': 'Permission denied.'}), 403
         if current['status'] == 'cancelled':
             return jsonify({'success': False, 'error': 'This schedule is already cancelled.'}), 400
+        if current['status'] == 'published' and current.get('exam_date') and current['exam_date'] < datetime.now().strftime('%Y-%m-%d'):
+            return jsonify({'success': False, 'error': 'A published examination that is already in the past cannot be cancelled from this workflow.'}), 409
+        if _has_exam_academic_activity(conn, current):
+            return jsonify({'success': False, 'error': 'This examination cannot be cancelled because attendance or results have started. Contact the Principal to preserve the academic record.'}), 409
         now_ts = _now()
         conn.execute("UPDATE exams SET status='cancelled', academic_status='cancelled', updated_by=?, updated_at=? WHERE id=?",
                      (actor['id'], now_ts, exam_id))
@@ -2573,8 +2720,8 @@ def cancel_simple_exam(exam_id):
         }
         _log_audit(exam_id, actor, 'cancel', current['status'], 'cancelled', 'Examination schedule cancelled.')
         if current['status'] == 'published':
-            _log_audit(exam_id, actor, 'notify_students', 'published', 'cancelled',
-                       'Cancelled published schedule removed from student calendars.')
+            _log_audit(exam_id, actor, 'calendar_data_changed', 'published', 'cancelled',
+                       'The cancelled schedule is excluded from the Student calendar on its next successful load; no push or email delivery is implemented here.')
         return jsonify({'success': True, 'message': 'Examination schedule cancelled.'})
     finally:
         conn.close()
@@ -2591,7 +2738,7 @@ EXAM_UNDO_LEDGER = {}
 
 @exam_bp.route('/api/exams/simple/<exam_id>/undo-delete', methods=['POST'])
 def undo_exam_delete(exam_id):
-    """Server-validated Undo of a draft examination deletion (within window)."""
+    """Server-validated Undo of a reversible examination archive."""
     init_exam_schema()
     actor = _get_current_actor(request)
     if actor['role'] not in ('teacher', 'principal', 'superadmin', 'admin'):
@@ -2601,45 +2748,23 @@ def undo_exam_delete(exam_id):
         EXAM_UNDO_LEDGER.pop(exam_id, None)
         return jsonify({'success': False, 'error': 'The Undo window has expired.'}), 409
     if actor['role'] == 'teacher' and entry.get('actorId') and entry.get('actorId') != actor['id']:
-        return jsonify({'success': False, 'error': 'Only the deleting teacher can undo this deletion.'}), 403
+        return jsonify({'success': False, 'error': 'Only the archiving teacher can undo this archive.'}), 403
     conn = _conn()
     try:
-        existing = conn.execute("SELECT id FROM exams WHERE id=?", (exam_id,)).fetchone()
-        if existing:
-            return jsonify({'success': False, 'error': 'This examination already exists.'}), 409
-        row = dict(entry['row'])
-        conn.execute("""
-            INSERT INTO exams (
-                id, title, exam_type, academic_year_id, term, campus_id, campus_name,
-                department_id, department_name, subject_id, subject_name,
-                teacher_id, teacher_name, class_ids, class_names,
-                exam_date, start_time, end_time, duration_mins,
-                room_id, room_name, seating_capacity, instructions,
-                max_marks, passing_marks, weight_pct, syllabus,
-                prep_resources_json, attachments_json,
-                status, academic_status, operational_status, result_status,
-                correction_notes, internal_notes,
-                created_by, updated_by, created_at, updated_at
-            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-        """, (
-            row.get('id'), row.get('title'), row.get('exam_type'), row.get('academic_year_id'), row.get('term'),
-            row.get('campus_id'), row.get('campus_name'), row.get('department_id'), row.get('department_name'),
-            row.get('subject_id'), row.get('subject_name'), row.get('teacher_id'), row.get('teacher_name'),
-            row.get('class_ids'), row.get('class_names'), row.get('exam_date'), row.get('start_time'),
-            row.get('end_time'), row.get('duration_mins') or 0, row.get('room_id'), row.get('room_name'),
-            row.get('seating_capacity') or 0, row.get('instructions'), row.get('max_marks') or 0,
-            row.get('passing_marks') or 0, row.get('weight_pct') or 0, row.get('syllabus'),
-            row.get('prep_resources_json') or '[]', row.get('attachments_json') or '[]',
-            row.get('status'), row.get('academic_status'), row.get('operational_status'),
-            row.get('result_status'), row.get('correction_notes'), row.get('internal_notes'),
-            row.get('created_by'), row.get('updated_by'), row.get('created_at'), row.get('updated_at'),
-        ))
-        _log_audit(exam_id, actor, 'undo_delete', 'deleted', row.get('status') or 'draft',
-                   'Draft deletion reversed via Undo notification.')
+        current = conn.execute("SELECT * FROM exams WHERE id=?", (exam_id,)).fetchone()
+        if not current or current['status'] != 'deleted':
+            return jsonify({'success': False, 'error': 'This examination is no longer in the archived state.'}), 409
+        previous = dict(entry.get('row') or {})
+        prior_status = previous.get('status') or 'draft'
+        now_ts = _now()
+        conn.execute("UPDATE exams SET status=?, updated_by=?, updated_at=? WHERE id=?",
+                     (prior_status, actor['id'], now_ts, exam_id))
+        _log_audit(exam_id, actor, 'undo_archive', 'deleted', prior_status,
+                   'Examination archive reversed; academic records remained attached throughout.')
         restored = conn.execute("SELECT * FROM exams WHERE id=?", (exam_id,)).fetchone()
         EXAM_UNDO_LEDGER.pop(exam_id, None)
         return jsonify({'success': True, 'data': _simplified_exam(restored),
-                        'message': 'Draft examination restored.'})
+                        'message': 'Examination restored. Academic records were preserved.'})
     finally:
         conn.close()
 
@@ -2662,7 +2787,19 @@ def undo_exam_cancel(exam_id):
         row = conn.execute("SELECT * FROM exams WHERE id=?", (exam_id,)).fetchone()
         if not row:
             return jsonify({'success': False, 'error': 'Examination not found.'}), 404
+        current = dict(row)
+        if current.get('status') != 'cancelled':
+            return jsonify({'success': False, 'error': 'This examination is no longer cancelled.'}), 409
+        if _has_exam_academic_activity(conn, current):
+            return jsonify({'success': False, 'error': 'Cannot restore this schedule because attendance or results have started.'}), 409
         prev = entry.get('previous') or {}
+        conflict = _simple_conflict(
+            conn, exam_id, current.get('exam_date'), current.get('start_time'), current.get('end_time'),
+            _json_list(current.get('class_ids')), current.get('subject_id'),
+            _canonical_exam_type(current.get('exam_type')), room_name=current.get('room_name') or '',
+            teacher_id=current.get('teacher_id') or '')
+        if conflict:
+            return jsonify({'success': False, 'error': 'Cannot undo cancellation: ' + conflict, 'code': 'CONFLICT'}), 409
         conn.execute("UPDATE exams SET status=?, academic_status=?, updated_by=?, updated_at=? WHERE id=?",
                      (prev.get('status') or 'draft', prev.get('academic_status') or 'draft',
                       actor['id'], _now(), exam_id))
@@ -2773,8 +2910,10 @@ def upload_simple_exam_attachment(exam_id):
         if actor['role'] == 'teacher':
             if current['teacher_id'] != actor['id']:
                 return jsonify({'success': False, 'error': 'You can only attach files to schedules you created.'}), 403
-            if current['status'] == 'published':
-                return jsonify({'success': False, 'error': 'Published examinations cannot be altered directly.'}), 403
+            if current['status'] not in ('draft', 'needs_correction', 'rejected'):
+                return jsonify({'success': False, 'error': 'Attachments can only be changed before approval and publication.'}), 409
+        if current['status'] in ('published', 'completed', 'results_processing', 'results_published') or _has_exam_academic_activity(conn, current):
+            return jsonify({'success': False, 'error': 'Attachments on published or academically active examinations are locked to preserve the student-facing record.'}), 409
         upload_dir = ROOT / 'assets' / 'uploads' / 'exams'
         upload_dir.mkdir(parents=True, exist_ok=True)
         clean_name = re.sub(r'[^a-zA-Z0-9_.\-]', '_', orig_name)
@@ -2805,9 +2944,15 @@ def delete_simple_exam_attachment(exam_id, filename):
         if not row:
             return jsonify({'success': False, 'error': 'Examination not found.'}), 404
         current = dict(row)
-        if actor['role'] == 'teacher' and (current['teacher_id'] != actor['id'] or current['status'] == 'published'):
+        if actor['role'] == 'teacher' and (current['teacher_id'] != actor['id'] or current['status'] not in ('draft', 'needs_correction', 'rejected')):
             return jsonify({'success': False, 'error': 'Permission denied for this examination.'}), 403
-        atts = [a for a in _json_list(current.get('attachments_json')) if isinstance(a, dict) and os.path.basename(str(a.get('name') or '')) != safe_name]
+        if current['status'] in ('published', 'completed', 'results_processing', 'results_published') or _has_exam_academic_activity(conn, current):
+            return jsonify({'success': False, 'error': 'Attachments on published or academically active examinations are locked.'}), 409
+        atts = _json_list(current.get('attachments_json'))
+        matched = [a for a in atts if isinstance(a, dict) and os.path.basename(str(a.get('name') or '')) == safe_name]
+        if not matched:
+            return jsonify({'success': False, 'error': 'Attachment not found on this examination.'}), 404
+        atts = [a for a in atts if not (isinstance(a, dict) and os.path.basename(str(a.get('name') or '')) == safe_name)]
         conn.execute("UPDATE exams SET attachments_json=?, updated_by=?, updated_at=? WHERE id=?",
                      (json.dumps(atts), actor['id'], _now(), exam_id))
         fpath = ROOT / 'assets' / 'uploads' / 'exams' / safe_name
@@ -2892,8 +3037,8 @@ def publish_simple_exam(exam_id):
                 published_by=?, published_at=?, updated_by=?, updated_at=? WHERE id=?
         """, (actor['id'], now_ts, actor['id'], now_ts, exam_id))
         _log_audit(exam_id, actor, 'publish', current['status'], 'published', 'Schedule published to student calendars.')
-        _log_audit(exam_id, actor, 'notify_students', current['status'], 'published',
-                   'Published examination is now visible to affected students.')
+        _log_audit(exam_id, actor, 'calendar_data_changed', current['status'], 'published',
+                   'The published record is available in the Student calendar on its next successful load; no push or email delivery is implemented here.')
         return jsonify({'success': True, 'message': 'Examination schedule published.'})
     finally:
         conn.close()
@@ -2916,8 +3061,8 @@ def unpublish_simple_exam(exam_id):
         conn.execute("""UPDATE exams SET status='approved', updated_by=?, updated_at=? WHERE id=?""",
                      (actor['id'], now_ts, exam_id))
         _log_audit(exam_id, actor, 'unpublish', 'published', 'approved', 'Schedule withdrawn from student calendars.')
-        _log_audit(exam_id, actor, 'notify_students', 'published', 'approved',
-                   'Students were notified that the schedule was withdrawn.')
+        _log_audit(exam_id, actor, 'calendar_data_changed', 'published', 'approved',
+                   'The withdrawn record is omitted from the Student calendar on its next successful load; no push or email delivery is implemented here.')
         return jsonify({'success': True, 'message': 'Schedule withdrawn from student calendars.'})
     finally:
         conn.close()

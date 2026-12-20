@@ -63,7 +63,7 @@ _install_services_policy(app, lambda: _resolve_lf_user())
 @app.before_request
 def _block_protected_static_files():
     req_path = urllib.parse.unquote(request.path or '').replace('\\', '/').lower()
-    if '/assets/uploads/transcripts' in req_path or req_path.startswith('/data/transcripts.json') or req_path.startswith('/data/lost_found.json') or '/.data/' in req_path or req_path.startswith('/.data') or '/notebook_storage' in req_path or '/incident_storage' in req_path:
+    if '/assets/uploads/transcripts' in req_path or req_path.startswith('/data/transcripts.json') or req_path.startswith('/data/lost_found.json') or req_path.startswith('/data/account_overrides.json') or '/.data/' in req_path or req_path.startswith('/.data') or '/notebook_storage' in req_path or '/incident_storage' in req_path:
         return jsonify({'error': {'code': 'FORBIDDEN', 'message': 'Direct access to protected academic report, incident attachment, or private notebook files is prohibited. Use authenticated document endpoints.'}}), 403
 
 
@@ -224,7 +224,10 @@ def add_security_headers(response):
 
     # Static asset caching vs dynamic code/API no-cache
     path = request.path.lower()
-    if any(path.endswith(ext) for ext in ('.png', '.jpg', '.jpeg', '.svg', '.woff', '.woff2', '.ico')):
+    if path == '/api/student/profile/activity-logs' or path.startswith('/api/account/'):
+        response.headers['Cache-Control'] = 'private, no-store, max-age=0'
+        response.headers['Pragma'] = 'no-cache'
+    elif any(path.endswith(ext) for ext in ('.png', '.jpg', '.jpeg', '.svg', '.woff', '.woff2', '.ico')):
         response.headers['Cache-Control'] = 'public, max-age=86400'
     else:
         response.headers['Cache-Control'] = 'no-cache, must-revalidate, max-age=0'
@@ -1576,8 +1579,23 @@ def get_notifications():
     actor_role = (actor or {}).get('role', '')
     actor_id = (actor or {}).get('id', '')
     actor_email = ((actor or {}).get('email') or '').lower()
+    pref_map = _account_preferences(actor) if actor and actor_role in ('student', 'teacher') else None
+
+    def _preference_allows(n):
+        if not pref_map:
+            return True
+        kind = (n.get('type') or '').lower()
+        if kind == 'assignment':
+            return pref_map['assignments']
+        if kind in ('exam', 'grade'):
+            return pref_map['academicUpdates']
+        if kind in ('general', 'club', 'announcement', 'news'):
+            return pref_map['announcements']
+        return True
 
     def _visible(n):
+        if not _preference_allows(n):
+            return False
         if n.get('confidential'):
             if not actor or actor_role in ('student', 'parent', 'staff'):
                 return False
@@ -3250,6 +3268,19 @@ AUTH_USERS = {
     }
 
 }
+
+
+def _account_has_hash(email):
+    """True when a provisioned credential has replaced the shared demo password."""
+    try:
+        from user_management_api import _store
+        ident = (email or '').strip().lower()
+        account = next((a for a in _store().get('accounts', [])
+                        if a.get('username', '').lower() == ident or
+                        (a.get('email') or '').lower() == ident), None)
+        return bool(account and account.get('password_hash'))
+    except Exception:
+        return False
 
 
 
@@ -5491,7 +5522,7 @@ def auth_login():
     password = data.get('password', '')
     user = AUTH_USERS.get(email)
 
-    if user and password == 'password123':
+    if user and password == 'password123' and not _account_has_hash(email):
 
         token = f"mock-jwt-token-{user['role']}"
 
@@ -5578,91 +5609,283 @@ def auth_me():
 
 # ── CONNECTED ROLE-SPECIFIC APIS ──
 
-@app.route('/api/teacher/me', methods=['GET'])
+def _teacher_scope(user):
 
-def get_teacher_me():
 
-    # Provisioned store accounts resolve to their own teacher record; the
-    # demo session keeps the seeded first teacher.
-    user = _academic_user() or {}
 
-    teacher = None
+    """Resolve (teacher, classes, teacher_name) for an authenticated teacher.
 
-    if user.get('role') == 'teacher' and user.get('id'):
 
-        teacher = next((t for t in DB.get('teachers', [])
-                        if t.get('id') == user['id']), None)
+
+    Single source of truth for the classes a teacher is authorized to see. It
+
+    is shared by /api/teacher/me and /api/teacher/classes so the two endpoints
+
+    can never disagree, and it never falls back to school-wide class lists.
+
+    """
+
+
+
+    teacher = next((t for t in DB['teachers']
+
+
+
+                    if t.get('id') == user['id'] or t.get('email') == user.get('email')), None)
+
+
 
     if not teacher:
 
-        teacher = DB['teachers'][0]
 
-        user = user if user.get('role') == 'teacher' else AUTH_USERS['teacher@ngis.edu.kh']
+
+        return None, [], ''
+
+
+
+    teacher_name = teacher.get('name', '')
+
+
+
+    assigned_names = set(c.replace('Grade ', '').strip() for c in teacher.get('classes', []))
+
+
+
+    for a in teacher.get('assignments', []):
+
+
+
+        if a.get('class'): assigned_names.add(a.get('class').replace('Grade ', '').strip())
+
+
+
+        if a.get('class_id'): assigned_names.add(a.get('class_id').strip())
+
+
+
+    # SQLite assignments
+
+
+
+    try:
+
+
+
+        sq_asgns = ACADEMIC.query("SELECT class_id, department_id, grade FROM teacher_assignments WHERE teacher_id=?", [teacher['id']])
+
+
+
+        for r in sq_asgns:
+
+
+
+            assigned_names.add(r['class_id'])
+
+
+
+    except Exception:
+
+
+
+        pass
+
+
+
+    matched_classes = [c for c in DB['classes'] if c.get('name', '').replace('Grade ', '') in assigned_names or c.get('id') in assigned_names]
+
+
+
+    # Synthesize any assigned classes that are not in DB['classes']
+
+
+
+    matched_ids = {c.get('id') for c in matched_classes} | {c.get('name', '').replace('Grade ', '') for c in matched_classes}
+
+
+
+    for a in teacher.get('assignments', []):
+
+
+
+        ac_code = (a.get('class') or '').replace('Grade ', '').strip()
+
+
+
+        ac_id = a.get('class_id') or f"cls-{ac_code.lower()}"
+
+
+
+        if ac_code and ac_code not in matched_ids and ac_id not in matched_ids:
+
+
+
+            matched_classes.append({
+
+
+
+                'id': ac_id,
+
+
+
+                'name': f"Grade {ac_code}",
+
+
+
+                'grade': a.get('grade', '').replace('Grade ', '') or '12',
+
+
+
+                'room': 'Room ' + ac_code,
+
+
+
+                'capacity': 30,
+
+
+
+                'department': a.get('department', teacher.get('department', 'General Studies'))
+
+
+
+            })
+
+
+
+            matched_ids.add(ac_code)
+
+
+
+            matched_ids.add(ac_id)
+
+
+
+    return teacher, matched_classes, teacher_name
+
+
+
+
+
+
+
+@app.route('/api/teacher/me', methods=['GET'])
+
+
+
+def get_teacher_me():
+
+
+
+    # Only an authenticated teacher may read a teacher identity. There is no
+
+
+
+    # anonymous or cross-role fallback: an unauthenticated caller, a student or
+
+
+
+    # a parent must never receive any teacher's record.
+
+
+
+    user, error = _academic_require(('teacher',))
+
+
+
+    if error:
+
+
+
+        return error
+
+
+
+    teacher, classes_list, _teacher_name = _teacher_scope(user)
+
+
+
+    if not teacher:
+
+
+
+        return _academic_error('NOT_FOUND', 'No teacher record is linked to this account.', 404)
+
+
 
     return jsonify({
 
+
+
         'data': {
+
+
 
             'teacher': teacher,
 
+
+
             'user': user,
 
-            'classes': DB['classes'][:2],
+
+
+            'classes': classes_list,
+
+
 
             'subjects': teacher.get('subjects') or []
 
+
+
         }
+
+
 
     })
 
 
 
 @app.route('/api/teacher/classes', methods=['GET'])
+
+
+
 def get_teacher_classes():
-    user = _academic_user()
-    if not user:
-        return _academic_error('UNAUTHORIZED', 'Authentication required', 401)
+
+
+
+    # Class lists are staff-only. Students and parents must never receive the
+
+    # school-wide class catalogue from a teacher endpoint.
+
+
+
+    user, error = _academic_require(('teacher', 'admin', 'principal'))
+
+
+
+    if error: return error
+
+
 
     classes_list = DB['classes']
-    teacher_name = 'Dr. Sarah Jenkins'
+
+
+
+    teacher_name = ''
+
+
 
     if user['role'] == 'teacher':
-        teacher = next((t for t in DB['teachers'] if t.get('id') == user['id'] or t.get('email') == user.get('email')), None)
-        if teacher:
-            teacher_name = teacher.get('name', 'Dr. Sarah Jenkins')
-            assigned_names = set(c.replace('Grade ', '').strip() for c in teacher.get('classes', []))
-            for a in teacher.get('assignments', []):
-                if a.get('class'): assigned_names.add(a.get('class').replace('Grade ', '').strip())
-                if a.get('class_id'): assigned_names.add(a.get('class_id').strip())
-            # SQLite assignments
-            try:
-                sq_asgns = ACADEMIC.query("SELECT class_id, department_id, grade FROM teacher_assignments WHERE teacher_id=?", [teacher['id']])
-                for r in sq_asgns:
-                    assigned_names.add(r['class_id'])
-            except Exception:
-                pass
 
-            matched_classes = [c for c in DB['classes'] if c.get('name', '').replace('Grade ', '') in assigned_names or c.get('id') in assigned_names]
 
-            # Synthesize any assigned classes that are not in DB['classes']
-            matched_ids = {c.get('id') for c in matched_classes} | {c.get('name', '').replace('Grade ', '') for c in matched_classes}
-            for a in teacher.get('assignments', []):
-                ac_code = (a.get('class') or '').replace('Grade ', '').strip()
-                ac_id = a.get('class_id') or f"cls-{ac_code.lower()}"
-                if ac_code and ac_code not in matched_ids and ac_id not in matched_ids:
-                    synth_cls = {
-                        'id': ac_id,
-                        'name': f"Grade {ac_code}",
-                        'grade': a.get('grade', '').replace('Grade ', '') or '12',
-                        'room': 'Room ' + ac_code,
-                        'capacity': 30,
-                        'department': a.get('department', teacher.get('department', 'General Studies'))
-                    }
-                    matched_classes.append(synth_cls)
-                    matched_ids.add(ac_code)
-                    matched_ids.add(ac_id)
 
-            classes_list = matched_classes if matched_classes else (DB['classes'][:3] if not teacher.get('assignments') and not teacher.get('classes') else [])
+        _teacher, classes_list, teacher_name = _teacher_scope(user)
+
+
+
+        if not _teacher:
+
+
+
+            return jsonify({'data': [], 'meta': {'total': 0}})
 
     enriched = []
     for c in classes_list:
@@ -5723,7 +5946,8 @@ def get_teacher_class_workspace(class_id):
 
     if not students:
 
-        students = [DB['students'][0]]
+        # An empty class has an empty roster; never substitute an unrelated student.
+        students = []
 
 
 
@@ -5785,9 +6009,10 @@ def get_teacher_class_workspace(class_id):
 
 
 
-    teacher = next((t for t in DB['teachers'] if t.get('id') == user['id']), DB['teachers'][0])
+    # Only the signed-in teacher's own record decides homeroom status.
+    teacher = next((t for t in DB['teachers'] if t.get('id') == user['id']), None)
 
-    is_homeroom = cls_obj.get('homeroomTeacher') == teacher.get('name')
+    is_homeroom = bool(teacher) and cls_obj.get('homeroomTeacher') == teacher.get('name')
 
 
 
@@ -6147,8 +6372,14 @@ def handle_student_profile():
 
 @app.route('/api/student/profile/avatar', methods=['POST', 'DELETE'])
 def handle_student_avatar():
-    user = _academic_user() or {}
-    student_id = request.args.get('student_id') or (user.get('id') if user.get('role') == 'student' else '2026-STD-0142')
+    user, error = _academic_require(('student',))
+    if error:
+        return error
+    # The query parameter is a legacy client value, never an identity source.
+    # Bind avatar writes and resets to the authenticated student's own record.
+    student_id = str(user.get('id') or '')
+    if not student_id:
+        return jsonify({'success': False, 'error': 'Student identity is unavailable.'}), 403
     
     upload_dir = os.path.join(ROOT, 'assets', 'uploads', 'avatars')
     os.makedirs(upload_dir, exist_ok=True)
@@ -6272,15 +6503,33 @@ def handle_student_avatar():
 
 @app.route('/api/student/profile/activity-logs', methods=['GET'])
 def get_student_activity_logs():
-    user = _academic_user() or {}
-    if user.get('role') == 'student' and user.get('id'):
-        student_id = user['id']
-    else:
-        student_id = request.args.get('student_id') or '2026-STD-0142'
-        
-    date_filter = request.args.get('date', '').strip()
+    user, error = _academic_require(('student',))
+    if error:
+        return error
+
+    # The authenticated identity is the only scope. Retain the legacy query
+    # parameter for compatibility, but never use it to select a student's data.
+    student_id = str(user.get('id') or '')
+    if not student_id:
+        return jsonify({'success': False, 'error': 'Student identity is unavailable.'}), 401
+
+    action_meta = {
+        'PROFILE_PICTURE_UPDATED': {'title': 'Profile photo changed', 'category': 'profile', 'icon': 'image', 'details': 'Updated profile photo'},
+        'PROFILE_PICTURE_REMOVED': {'title': 'Profile photo removed', 'category': 'profile', 'icon': 'delete', 'details': 'Restored the default profile photo'},
+        'PROFILE_INFO_UPDATED': {'title': 'Profile information updated', 'category': 'profile', 'icon': 'edit', 'details': 'Updated personal profile information'},
+        'STUDENT_LOGIN': {'title': 'Account login', 'category': 'auth', 'icon': 'key', 'details': 'Signed in to NGIS'},
+        'ASSIGNMENT_SUBMITTED': {'title': 'Assignment submitted', 'category': 'academic', 'icon': 'documents', 'details': 'Submitted an assignment'},
+        'FILE_UPLOADED': {'title': 'File uploaded', 'category': 'academic', 'icon': 'download', 'details': 'Uploaded a file'},
+        'SERVICE_REQUEST_SUBMITTED': {'title': 'Service request submitted', 'category': 'service', 'icon': 'help', 'details': 'Submitted a student service request'},
+        'DOCUMENT_DOWNLOADED': {'title': 'Academic document downloaded', 'category': 'academic', 'icon': 'download', 'details': 'Downloaded an academic document'}
+    }
     category_filter = request.args.get('category', '').strip().lower()
-    
+    allowed_actions = [action for action, meta in action_meta.items()
+                       if not category_filter or category_filter == 'all' or
+                       meta['category'] == category_filter]
+    if not allowed_actions:
+        allowed_actions = []
+
     try:
         limit = min(50, max(1, int(request.args.get('limit', 10))))
     except Exception:
@@ -6289,102 +6538,71 @@ def get_student_activity_logs():
         offset = max(0, int(request.args.get('offset', 0)))
     except Exception:
         offset = 0
+    date_filter = request.args.get('date', '').strip()
 
     try:
         conn = sqlite3.connect(ACADEMIC.DB_PATH)
         conn.row_factory = sqlite3.Row
         c = conn.cursor()
-        
-        where_clauses = ["(actor_id = ? OR entity_id LIKE ?)"]
-        params = [student_id, f"%{student_id}%"]
-        
-        if date_filter:
-            where_clauses.append("created_at LIKE ?")
-            params.append(f"{date_filter}%")
-            
-        where_sql = " AND ".join(where_clauses)
-        
-        c.execute(f"SELECT COUNT(*) FROM audit_events WHERE {where_sql}", params)
-        total_count = c.fetchone()[0]
-        
-        c.execute(f"SELECT id, actor_id, actor_role, action, entity_type, entity_id, reason, details_json, created_at FROM audit_events WHERE {where_sql} ORDER BY id DESC LIMIT ? OFFSET ?", params + [limit, offset])
-        rows = c.fetchall()
+        if not allowed_actions:
+            total_count, rows = 0, []
+        else:
+            action_placeholders = ','.join('?' for _ in allowed_actions)
+            where_clauses = [
+                'actor_id = ?',
+                "lower(actor_role) = 'student'",
+                f'action IN ({action_placeholders})'
+            ]
+            params = [student_id] + allowed_actions
+            if date_filter:
+                where_clauses.append('created_at LIKE ?')
+                params.append(date_filter + '%')
+            where_sql = ' AND '.join(where_clauses)
+            c.execute(f'SELECT COUNT(*) FROM audit_events WHERE {where_sql}', params)
+            total_count = c.fetchone()[0]
+            c.execute(
+                f'SELECT id, action, created_at FROM audit_events WHERE {where_sql} '
+                'ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?',
+                params + [limit, offset]
+            )
+            rows = c.fetchall()
         conn.close()
-    except Exception as exc:
-        print(f"Error reading audit_events: {exc}")
-        return jsonify({'success': False, 'error': str(exc)}), 500
-
-    ACTION_META = {
-        'PROFILE_PICTURE_UPDATED': {'title': 'Profile picture changed', 'category': 'profile', 'icon': 'image', 'color': '#176B45'},
-        'PROFILE_PICTURE_REMOVED': {'title': 'Profile picture removed', 'category': 'profile', 'icon': 'delete', 'color': '#D97706'},
-        'PROFILE_INFO_UPDATED': {'title': 'Profile information updated', 'category': 'profile', 'icon': 'edit', 'color': '#176B45'},
-        'STUDENT_LOGIN': {'title': 'Account login', 'category': 'auth', 'icon': 'key', 'color': '#2563EB'},
-        'ASSIGNMENT_SUBMITTED': {'title': 'Assignment submitted', 'category': 'academic', 'icon': 'documents', 'color': '#176B45'},
-        'FILE_UPLOADED': {'title': 'File uploaded', 'category': 'academic', 'icon': 'download', 'color': '#2563EB'},
-        'SERVICE_REQUEST_SUBMITTED': {'title': 'Service request submitted', 'category': 'service', 'icon': 'help', 'color': '#D97706'},
-        'DOCUMENT_DOWNLOADED': {'title': 'Academic document downloaded', 'category': 'academic', 'icon': 'download', 'color': '#176B45'},
-        'PRINCIPAL_STUDENT_RECORD_EDIT': {'title': 'Official registry record updated', 'category': 'profile', 'icon': 'checkCircle', 'color': '#64746A'}
-    }
+    except Exception:
+        try:
+            conn.close()
+        except Exception:
+            pass
+        app.logger.exception('Unable to read the authenticated student activity timeline')
+        return jsonify({'success': False, 'error': 'Activity history is temporarily unavailable.'}), 500
 
     formatted_logs = []
-    for r in rows:
-        action = r['action']
-        meta = ACTION_META.get(action, {'title': action.replace('_', ' ').title(), 'category': 'general', 'icon': 'info', 'color': '#64746A'})
-        
-        if category_filter and category_filter != 'all' and meta['category'] != category_filter:
+    for row in rows:
+        action = row['action']
+        meta = action_meta.get(action)
+        if not meta:
             continue
-            
-        dt_str = r['created_at']
-        date_part = dt_str[:10] if len(dt_str) >= 10 else ''
-        time_part = dt_str[11:16] if len(dt_str) >= 16 else ''
-        
-        details = {}
-        try:
-            details = json.loads(r['details_json']) if r['details_json'] else {}
-        except Exception:
-            details = {}
-            
-        summary = r['reason'] or ''
-        if not summary:
-            if action == 'ASSIGNMENT_SUBMITTED':
-                summary = f"Submitted {details.get('assignmentTitle', 'coursework')} for {details.get('subject', 'class')}"
-            elif action == 'FILE_UPLOADED':
-                summary = f"Uploaded {details.get('fileName', 'file')} ({details.get('fileSize', '')})"
-            elif action == 'DOCUMENT_DOWNLOADED':
-                summary = f"Downloaded {details.get('documentType', 'academic document')}"
-            elif action == 'SERVICE_REQUEST_SUBMITTED':
-                summary = f"Submitted request: {details.get('category', 'Student service')}"
-            elif action == 'STUDENT_LOGIN':
-                summary = f"Signed in from {details.get('device', 'browser')} · {details.get('location', '')}"
-            elif action == 'PROFILE_PICTURE_UPDATED':
-                summary = "New profile photo saved and synchronized"
-            elif action == 'PROFILE_PICTURE_REMOVED':
-                summary = "Restored default school avatar"
-            elif action == 'PROFILE_INFO_UPDATED':
-                summary = "Updated personal profile information"
-                
+        dt_str = row['created_at'] or ''
         formatted_logs.append({
-            'id': r['id'],
+            'id': row['id'],
             'action': action,
             'title': meta['title'],
             'category': meta['category'],
             'icon': meta['icon'],
-            'color': meta['color'],
-            'details': summary,
-            'extra': details,
+            'details': meta['details'],
             'timestamp': dt_str,
-            'date': date_part,
-            'time': time_part,
-            'actor_id': r['actor_id']
+            'date': dt_str[:10] if len(dt_str) >= 10 else '',
+            'time': dt_str[11:16] if len(dt_str) >= 16 else ''
         })
 
-    return jsonify({
+    response = jsonify({
         'success': True,
         'total': total_count,
         'offset': offset,
         'limit': limit,
         'logs': formatted_logs
     })
+    response.headers['Cache-Control'] = 'no-store'
+    return response
 
 
 # ── LESSONS MANAGEMENT API ──
@@ -6933,6 +7151,374 @@ def _persist_students():
         return  # design mode: never touch disk
 
     _write_json_file(STUDENTS_OVERLAY_FILE, DB['students'])
+
+
+
+# ── ACCOUNT SETTINGS (authenticated self-service layer) ──────────────────
+
+ACCOUNT_OVERRIDES_FILE = os.path.join(ROOT, 'data', 'account_overrides.json')
+ACCOUNT_PREFERENCE_DEFAULTS = {
+    'assignments': True,
+    'academicUpdates': True,
+    'announcements': True
+}
+ACCOUNT_PREFERENCE_KEYS = tuple(ACCOUNT_PREFERENCE_DEFAULTS)
+
+
+def _load_account_overrides():
+    data = _load_json_file(ACCOUNT_OVERRIDES_FILE, {})
+    return data if isinstance(data, dict) else {}
+
+
+def _save_account_overrides(data):
+    _write_json_file(ACCOUNT_OVERRIDES_FILE, data)
+
+
+def _account_key(user):
+    return '%s:%s' % (user.get('role') or '', user.get('id') or user.get('email') or '')
+
+
+def _account_override(user):
+    return _load_account_overrides().get(_account_key(user), {}) or {}
+
+
+def _account_preferences(user):
+    saved = _account_override(user).get('preferences') or {}
+    result = {}
+    for key, default in ACCOUNT_PREFERENCE_DEFAULTS.items():
+        value = saved.get(key, default)
+        result[key] = value if isinstance(value, bool) else default
+    return result
+
+
+def _account_store_entry(user):
+    try:
+        from user_management_api import _store
+        ident = (user.get('email') or '').strip().lower()
+        return next((a for a in _store().get('accounts', [])
+                     if (a.get('username') or '').lower() == ident or
+                     (a.get('email') or '').lower() == ident), None)
+    except Exception:
+        return None
+
+
+def _account_password_available(user):
+    account = _account_store_entry(user)
+    return bool((account and account.get('password_hash')) or
+                (user.get('email') or '').lower() in AUTH_USERS)
+
+
+def _account_field(key, label, value, component=None):
+    field = {'key': key, 'label': label, 'value': value if value not in (None, '') else ''}
+    if component:
+        field['component'] = component
+    return field
+
+
+def _account_profile_payload(user):
+    role = user.get('role')
+    override = _account_override(user)
+    key = _account_key(user)
+    prefs = _account_preferences(user)
+    security = {
+        'changePasswordAvailable': _account_password_available(user),
+        'twoFactorAvailable': False
+    }
+
+    if role == 'student':
+        sid = str(user.get('id') or '')
+        live = _student(sid) or {}
+        overlay = next((s for s in (_load_json_file(STUDENTS_OVERLAY_FILE, []) or [])
+                        if str(s.get('id')) == sid), {})
+        record = dict(live)
+        record.update(overlay)
+        try:
+            classes = STUDENT_CLASSES.resolve(sid, user)
+        except Exception:
+            classes = {}
+        main = classes.get('mainClass') or {}
+        others = classes.get('additionalClasses') or []
+        fields = [
+            _account_field('fullName', 'Full Name', record.get('name') or user.get('firstName', '') + ' ' + user.get('lastName', '')),
+            _account_field('email', 'Email', record.get('email') or user.get('email')),
+            _account_field('dateOfBirth', 'Date of Birth', record.get('dob')),
+            _account_field('campus', 'Campus', record.get('campus')),
+            _account_field('mainClass', 'Main Class', classes.get('mainClassLabel'), 'studentClasses'),
+            _account_field('department', 'Academic Department', main.get('department')),
+            _account_field('otherClasses', 'Other Classes', str(len(others)) if others else '', 'studentClasses'),
+            _account_field('status', 'Enrollment Status', record.get('status'))
+        ]
+        editable = ['phone', 'address', 'dob', 'gender']
+        values = {
+            'phone': record.get('phone', ''), 'address': record.get('address', ''),
+            'dob': record.get('dob', ''), 'gender': record.get('gender', '')
+        }
+        # The account override is the current profile-photo source. Before this
+        # feature existed, student uploads were stored on the Student record, so
+        # preserve that canonical record photo ahead of the auth-user placeholder.
+        avatar = (override.get('avatarUrl') or record.get('avatar') or
+                  user.get('avatar') or '/assets/images/dashboard-student-portrait.jpg')
+        status = record.get('status', '')
+    else:
+        # Official teacher information is owned by the school administration.
+        # It is read straight from the authoritative teacher record: nothing a
+        # teacher submits (phone override or uploaded photo) can replace it.
+        teacher = next((t for t in DB.get('teachers', [])
+                        if t.get('id') == user.get('id') or t.get('email') == user.get('email')), None) or {}
+        assigned = set(str(x) for x in teacher.get('classes', []))
+        campus = ''
+        for cls in DB.get('classes', []):
+            section = str(cls.get('section') or '')
+            name = str(cls.get('name') or '').replace('Grade ', '').strip()
+            if cls.get('homeroomTeacher') == teacher.get('name') or section in assigned or name in assigned:
+                campus = cls.get('campus') or ''
+                if campus:
+                    break
+        fields = [
+            _account_field('fullName', 'Full Name', teacher.get('name') or user.get('firstName', '') + ' ' + user.get('lastName', '')),
+            _account_field('email', 'School Email', user.get('email') or teacher.get('email')),
+            _account_field('phone', 'Phone', teacher.get('phone', '')),
+            _account_field('campus', 'Campus', campus),
+            _account_field('department', 'Department', teacher.get('department')),
+            _account_field('position', 'Position', user.get('title') or teacher.get('position')),
+            _account_field('qualifications', 'Qualifications', teacher.get('qualifications')),
+            _account_field('dateJoined', 'Joining Date', teacher.get('dateJoined') or teacher.get('date_joined')),
+            _account_field('classes', 'Assigned Classes', ', '.join(teacher.get('classes') or [])),
+            _account_field('subjects', 'Assigned Subjects', ', '.join(teacher.get('subjects') or []))
+        ]
+        editable = []
+        values = {}
+        avatar = teacher.get('avatar') or user.get('avatar') or ''
+        status = teacher.get('status', '')
+
+    can_change_photo = role == 'student'
+    return {
+        'role': role,
+        'accountKey': key,
+        'avatarUrl': avatar,
+        'status': status,
+        'fields': fields,
+        'editableFields': editable,
+        'canChangePhoto': can_change_photo,
+        'readOnlyNotice': ('' if editable or can_change_photo
+                           else 'Official profile information is managed by the school administration.'),
+        'values': values,
+        'preferences': prefs,
+        'security': security
+    }
+
+
+def _account_error(message, status=400):
+    return jsonify({'success': False, 'error': message}), status
+
+
+@app.route('/api/account/me', methods=['GET'])
+def account_me():
+    user, error = _academic_require(('student', 'teacher'))
+    if error:
+        return error
+    return jsonify({'success': True, 'data': _account_profile_payload(user)})
+
+
+@app.route('/api/account/profile', methods=['POST'])
+def account_update_profile():
+    user, error = _academic_require(('student', 'teacher'))
+    if error:
+        return error
+    payload = request.get_json(silent=True) or {}
+    if not isinstance(payload, dict):
+        return _account_error('Invalid profile payload.')
+    role = user.get('role')
+    # Field allowlist per role. Teachers have none: every official teacher
+    # field is managed by the school administration, so any attempted change
+    # is refused rather than silently ignored.
+    allowed = {'phone', 'address', 'dob', 'gender'} if role == 'student' else set()
+    supplied = [k for k in payload if isinstance(payload, dict)]
+    changes = {}
+    for field in allowed:
+        if field not in payload:
+            continue
+        value = payload[field]
+        if value is None:
+            value = ''
+        if not isinstance(value, str) or len(value) > 500:
+            return _account_error('Invalid value for ' + field + '.', 422)
+        changes[field] = value.strip()
+    if not changes:
+        if role == 'teacher' and supplied:
+            return _account_error('Official profile information is managed by the school administration.', 403)
+        return _account_error('No supported profile fields were provided.')
+
+    if role == 'student':
+        sid = str(user.get('id') or '')
+        if not _student(sid):
+            return _account_error('Student profile not found.', 404)
+        students = _load_json_file(STUDENTS_OVERLAY_FILE, []) or []
+        record = next((s for s in students if str(s.get('id')) == sid), None)
+        if record is None:
+            record = dict(_student(sid))
+            students.append(record)
+        record.update(changes)
+        _write_json_file(STUDENTS_OVERLAY_FILE, students)
+        live = _student(sid)
+        if live:
+            live.update(changes)
+    else:
+        # Unreachable for teachers today (their allowlist is empty); kept as a
+        # guarded path so a future non-official preference field stays isolated
+        # from the authoritative teacher record.
+        overrides = _load_account_overrides()
+        key = _account_key(user)
+        entry = overrides.setdefault(key, {})
+        entry.update(changes)
+        _save_account_overrides(overrides)
+
+    try:
+        ACADEMIC.audit(
+            actor_id=user.get('id'), actor_role=role, action='ACCOUNT_PROFILE_UPDATED',
+            entity_type='account_profile', entity_id=user.get('id'),
+            reason='Self-service account profile update',
+            details={'fields': sorted(changes)}
+        )
+    except Exception:
+        pass
+    return jsonify({'success': True, 'data': _account_profile_payload(user)})
+
+
+@app.route('/api/account/preferences', methods=['POST'])
+def account_update_preferences():
+    user, error = _academic_require(('student', 'teacher'))
+    if error:
+        return error
+    payload = request.get_json(silent=True) or {}
+    if not isinstance(payload, dict):
+        return _account_error('Invalid preference payload.')
+    updates = {}
+    for key, value in payload.items():
+        if key not in ACCOUNT_PREFERENCE_KEYS:
+            continue
+        if not isinstance(value, bool):
+            return _account_error('Invalid value for ' + key + '.', 422)
+        updates[key] = value
+    if not updates:
+        return _account_error('No supported preferences were provided.')
+    overrides = _load_account_overrides()
+    key = _account_key(user)
+    entry = overrides.setdefault(key, {})
+    prefs = dict(ACCOUNT_PREFERENCE_DEFAULTS)
+    prefs.update(entry.get('preferences') or {})
+    prefs.update(updates)
+    entry['preferences'] = prefs
+    _save_account_overrides(overrides)
+    return jsonify({'success': True, 'data': _account_preferences(user)})
+
+
+@app.route('/api/account/avatar', methods=['POST', 'DELETE'])
+def account_avatar():
+    user, error = _academic_require(('student', 'teacher'))
+    if error:
+        return error
+    overrides = _load_account_overrides()
+    key = _account_key(user)
+    entry = overrides.setdefault(key, {})
+
+    if request.method == 'DELETE':
+        if user.get('role') == 'teacher':
+            return _account_error('Official profile information is managed by the school administration.', 403)
+        entry['avatarUrl'] = ('/assets/images/dashboard-student-portrait.jpg'
+                              if user.get('role') == 'student' else '')
+        _save_account_overrides(overrides)
+        return jsonify({'success': True, 'avatarUrl': entry['avatarUrl'],
+                        'message': 'Profile photo reset.'})
+
+    if not _account_profile_payload(user)['canChangePhoto']:
+        return _account_error('Official profile information is managed by the school administration.', 403)
+
+    file_bytes = None
+    ext = 'png'
+    if 'file' in request.files:
+        uploaded = request.files['file']
+        if not uploaded or not uploaded.filename:
+            return _account_error('No file selected.')
+        ext = uploaded.filename.rsplit('.', 1)[-1].lower() if '.' in uploaded.filename else ''
+        if ext not in ('png', 'jpg', 'jpeg', 'webp'):
+            return _account_error('Unsupported format. Use JPG, PNG, or WebP.')
+        file_bytes = uploaded.read()
+    else:
+        payload = request.get_json(silent=True) or {}
+        data_url = payload.get('avatarBase64', '')
+        if not data_url:
+            return _account_error('No image data provided.')
+        try:
+            import base64
+            header, encoded = data_url.split(',', 1) if ',' in data_url else ('', data_url)
+            if 'jpeg' in header or 'jpg' in header:
+                ext = 'jpg'
+            elif 'webp' in header:
+                ext = 'webp'
+            file_bytes = base64.b64decode(encoded)
+        except Exception:
+            return _account_error('Invalid image data.')
+
+    if not file_bytes or len(file_bytes) > 5 * 1024 * 1024:
+        return _account_error('Image must be a valid file under 5MB.')
+    try:
+        from PIL import Image
+        from io import BytesIO
+        image = Image.open(BytesIO(file_bytes))
+        image.verify()
+    except Exception:
+        return _account_error('The selected file is not a valid image.')
+
+    upload_dir = os.path.join(ROOT, 'assets', 'uploads', 'avatars')
+    os.makedirs(upload_dir, exist_ok=True)
+    safe_key = re.sub(r'[^a-zA-Z0-9_-]', '_', key)
+    filename = 'avatar_%s_%d.%s' % (safe_key, int(time.time()), ext)
+    with open(os.path.join(upload_dir, filename), 'wb') as fh:
+        fh.write(file_bytes)
+    avatar_url = '/assets/uploads/avatars/' + filename
+    entry['avatarUrl'] = avatar_url
+    _save_account_overrides(overrides)
+    return jsonify({'success': True, 'avatarUrl': avatar_url,
+                    'message': 'Profile photo updated.'})
+
+
+@app.route('/api/account/change-password', methods=['POST'])
+def account_change_password():
+    user, error = _academic_require(('student', 'teacher'))
+    if error:
+        return error
+    payload = request.get_json(silent=True) or {}
+    current = payload.get('currentPassword') or ''
+    new = payload.get('newPassword') or ''
+    if not current or not new:
+        return _account_error('Current and new passwords are required.')
+    if len(new) < 8:
+        return _account_error('New password must be at least 8 characters.')
+    account = _account_store_entry(user)
+    if not account:
+        return _account_error('No credential is provisioned for this account.', 404)
+
+    try:
+        from user_management_api import _store, _hash_secret, _verify_secret, _audit, _save_store
+        store = _store()
+        stored = account.get('password_hash')
+        valid = _verify_secret(current, stored) if stored else current == 'password123'
+        if not valid:
+            return _account_error('Current password is incorrect.', 401)
+        if stored and _verify_secret(new, stored):
+            return _account_error('New password must be different from the current one.', 422)
+        if not stored and new == 'password123':
+            return _account_error('New password must be different from the current one.', 422)
+        account['password_hash'] = _hash_secret(new)
+        account['must_change_password'] = False
+        _audit(store, account.get('username', ''), 'password_changed_self_service',
+               target=account.get('id'), target_name=account.get('name', ''),
+               details={'self_service': True})
+        _save_store(store)
+    except Exception:
+        return _account_error('Unable to update the password. Try again.', 500)
+    return jsonify({'success': True, 'message': 'Password updated.'})
 
 
 

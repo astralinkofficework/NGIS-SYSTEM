@@ -1,0 +1,216 @@
+/* ============================================================================
+   NGIS — Global Record Row & Table Design System (v1.0, 2026-12-20)
+   Permanent companion to compact-tables.css (ordinary <table> columns) and
+   ngis-pagination.js (canonical Previous | numbers | Next Page controls).
+
+   Reference: Academic Reports & Records (.sr-doc-row) — full-width horizontal
+   rows, white/neutral surface, fine separators, left-aligned primary text with
+   secondary metadata beneath, small functional leading indicator, right-side
+   status/action, no individual card borders, no excessive decoration.
+
+   This file is injected LAST by layout.js. It only supplies reusable tokens
+   and classes; pages decide their own columns, fields and actions.
+   ============================================================================ */
+
+:root {
+  /* Row-height tokens — reuse the approved compact-table dimensions */
+  --ngis-row-h-compact: 48px;
+  --ngis-row-h-standard: 56px;
+  --ngis-row-h-two-line: var(--ngis-td-height, 52px);
+  --ngis-row-h-complex: 72px;
+  --ngis-row-pad-x: 16px;
+  --ngis-row-pad-y: 12px;
+  --ngis-row-gap: 14px;
+  --ngis-row-icon-size: 38px;
+  --ngis-row-title-fs: 14px;
+  --ngis-row-meta-fs: 12px;
+  --ngis-row-status-fs: 12px;
+  --ngis-row-surface: #FFFFFF;
+  --ngis-row-surface-hover: #F7F9F7;
+  --ngis-row-line: #EEF2EF;
+  --ngis-row-ink: #29352E;
+  --ngis-row-muted: #64746A;
+}
+
+[data-theme="dark"], html[data-theme="dark"] {
+  --ngis-row-surface: var(--color-surface, #18231D);
+  --ngis-row-surface-hover: var(--color-surface-hover, #1F2E26);
+  --ngis-row-line: var(--color-border, #2D3A31);
+  --ngis-row-ink: var(--color-text, #E8F3ED);
+  --ngis-row-muted: var(--color-text-secondary, #C9D6CC);
+}
+
+/* ── Reusable standard record row (list variant, no <table> required) ── */
+.ngis-record-list {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--ngis-row-surface);
+  display: flex;
+  flex-direction: column;
+}
+
+.ngis-record-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ngis-row-gap);
+  width: 100%;
+  min-height: var(--ngis-row-h-standard);
+  padding: var(--ngis-row-pad-y) var(--ngis-row-pad-x);
+  box-sizing: border-box;
+  background: var(--ngis-row-surface);
+  border: 0;
+  border-bottom: 1px solid var(--ngis-row-line);
+  border-radius: 0;
+  color: var(--ngis-row-ink);
+  text-align: left;
+  font: inherit;
+  transition: background-color var(--ngis-dur-hover, 150ms) ease;
+}
+.ngis-record-row:last-child { border-bottom: 0; }
+.ngis-record-row:hover { background: var(--ngis-row-surface-hover); }
+.ngis-record-row:focus-visible {
+  outline: 2px solid var(--color-primary, #176B45);
+  outline-offset: -2px;
+}
+.ngis-record-row.is-compact { min-height: var(--ngis-row-h-compact); }
+.ngis-record-row.is-two-line { min-height: var(--ngis-row-h-complex); }
+.ngis-record-row[aria-disabled="true"], .ngis-record-row:disabled {
+  pointer-events: none; opacity: 0.65;
+}
+
+.ngis-row-indicator {
+  flex: 0 0 var(--ngis-row-icon-size);
+  width: var(--ngis-row-icon-size);
+  height: var(--ngis-row-icon-size);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--button-radius, 8px);
+  background: #EDF5EF;
+  color: var(--color-primary, #176B45);
+}
+.ngis-row-indicator svg { width: 20px; height: 20px; }
+.ngis-row-main { flex: 1 1 auto; min-width: 0; }
+.ngis-row-title {
+  display: block;
+  font-size: var(--ngis-row-title-fs);
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ngis-row-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ngis-row-meta {
+  display: block;
+  margin-top: 3px;
+  font-size: var(--ngis-row-meta-fs);
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--ngis-row-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ngis-row-middle {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: var(--ngis-row-meta-fs);
+  color: var(--ngis-row-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ngis-row-end {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ngis-row-muted);
+  font-size: var(--ngis-row-status-fs);
+}
+.ngis-row-end .status-badge { flex: 0 0 auto; }
+.ngis-row-chevron { display: inline-flex; color: var(--ngis-row-muted); }
+.ngis-row-chevron svg { width: 18px; height: 18px; }
+
+/* ── Page-size selector and canonical pager placement ── */
+.ngis-rows-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px var(--ngis-row-pad-x);
+  border-top: 1px solid var(--ngis-row-line);
+  background: var(--ngis-row-surface);
+  box-sizing: border-box;
+}
+.ngis-rows-size-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ngis-row-muted);
+}
+.ngis-rows-size {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ngis-row-ink);
+  background: var(--button-secondary-bg, #F0F4F1);
+  border: 1px solid var(--button-secondary-border, #D5E0D8);
+  border-radius: var(--button-radius-compact, 6px);
+  cursor: pointer;
+}
+.ngis-rows-footer[hidden] { display: none !important; }
+.ngis-rows-size:focus-visible {
+  outline: 2px solid var(--color-primary, #176B45);
+  outline-offset: 2px;
+}
+.ngis-rows-footer .ngis-pagination-wrapper { flex: 1 1 auto; min-width: 0; }
+
+/* ── Empty and skeleton rows match the final row geometry ── */
+.ngis-rows-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--ngis-row-h-standard);
+  padding: var(--ngis-row-pad-y) var(--ngis-row-pad-x);
+  font-size: 13px;
+  color: var(--ngis-row-muted);
+  background: var(--ngis-row-surface);
+  box-sizing: border-box;
+}
+tr.ngis-rows-empty { display: table-row; }
+tr.ngis-rows-empty > td {
+  height: var(--ngis-row-h-standard) !important;
+  text-align: center;
+  color: var(--ngis-row-muted) !important;
+  font-size: 13px !important;
+}
+.ngis-rows-skeleton {
+  min-height: var(--ngis-row-h-standard);
+  background: linear-gradient(90deg, var(--ngis-row-surface-hover) 25%, var(--ngis-row-surface) 50%, var(--ngis-row-surface-hover) 75%);
+  background-size: 200% 100%;
+  animation: ngis-rows-shimmer 1.2s ease-in-out infinite;
+}
+@keyframes ngis-rows-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ngis-rows-skeleton { animation: none; }
+}
+
+/* ── Responsive: compact rows, secondary metadata only when justified ── */
+@media (max-width: 767px) {
+  .ngis-record-row { gap: 10px; padding: 10px 12px; min-height: var(--ngis-row-h-compact); }
+  .ngis-row-indicator { flex-basis: 32px; width: 32px; height: 32px; }
+  .ngis-row-middle { display: none; }
+  .ngis-row-title { font-size: 13px; }
+  .ngis-rows-footer { padding: 10px 12px; }
+}

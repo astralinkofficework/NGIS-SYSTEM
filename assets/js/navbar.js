@@ -33,61 +33,41 @@
     superadmin: rootPrefix + "pages/admin/admin-calendar.html"
   };
 
+  var DEFAULT_AVATAR = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" rx="40" fill="#F2F6F3"/><circle cx="40" cy="29" r="13" fill="none" stroke="#64746A" stroke-width="3"/><path d="M16 69c2-14 11-22 24-22s22 8 24 22" fill="none" stroke="#64746A" stroke-width="3" stroke-linecap="round"/></svg>'
+  );
+
   var PROFILES = {
     student: {
-      name: "Seila Chan",
       role: "Student",
-      roleMeta: "Main class not assigned",
-      email: "seila.chan@ngis.edu.kh",
-      avatar: "https://images.pexels.com/photos/3785079/pexels-photo-3785079.jpeg?auto=compress&cs=tinysrgb&w=80",
       profileUrl: rootPrefix + "pages/student/student-profile.html",
       settingsUrl: rootPrefix + "pages/student/student-profile.html",
       notifUrl: rootPrefix + "pages/student/student-notifications.html",
       calUrl: rootPrefix + "pages/student/student-calendar.html"
     },
     teacher: {
-      name: "Dr. Sarah Jenkins",
       role: "Teacher",
-      roleMeta: "Mathematics Lead · Campus A",
-      id: "TCH-2024-042",
-      email: "sarah.jenkins@ngis.edu.kh",
-      avatar: "https://images.pexels.com/photos/1181686/pexels-photo-1181686.jpeg?auto=compress&cs=tinysrgb&w=80",
       profileUrl: rootPrefix + "pages/teacher/teacher-profile.html",
       settingsUrl: rootPrefix + "pages/teacher/teacher-profile.html",
       notifUrl: rootPrefix + "pages/shared/announcements.html?portal=teacher",
       calUrl: rootPrefix + "pages/teacher/teacher-calendar.html"
     },
     principal: {
-      name: "Dr. Ly Bunheng",
       role: "Principal",
-      roleMeta: "Executive Principal · Campus A",
-      id: "PRN-2024-002",
-      email: "ly.bunheng@ngis.edu.kh",
-      avatar: "https://images.pexels.com/photos/2182970/pexels-photo-2182970.jpeg?auto=compress&cs=tinysrgb&w=80",
       profileUrl: rootPrefix + "pages/principal/principal-profile.html",
       settingsUrl: rootPrefix + "pages/principal/principal-profile.html",
       notifUrl: rootPrefix + "pages/shared/announcements.html?portal=principal",
       calUrl: rootPrefix + "pages/principal/principal-calendar.html"
     },
     admin: {
-      name: "Sok Panha Heng",
       role: "Admin",
-      roleMeta: "School Administrator · Campus A",
-      id: "ADM-2024-001",
-      email: "admin@ngis.edu.kh",
-      avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&fit=crop&crop=face",
       profileUrl: rootPrefix + "pages/admin/admin-security.html",
       settingsUrl: rootPrefix + "pages/admin/admin-system-general-setting.html",
       notifUrl: rootPrefix + "pages/shared/announcements.html?portal=admin",
       calUrl: rootPrefix + "pages/admin/admin-calendar.html"
     },
     superadmin: {
-      name: "Sok Panha Heng",
       role: "Super Admin",
-      roleMeta: "Super Administrator · Campus A",
-      id: "SUP-2024-001",
-      email: "superadmin@ngis.edu.kh",
-      avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&fit=crop&crop=face",
       profileUrl: rootPrefix + "pages/admin/admin-security.html",
       settingsUrl: rootPrefix + "pages/admin/admin-system-general-setting.html",
       notifUrl: rootPrefix + "pages/shared/announcements.html?portal=superadmin",
@@ -96,9 +76,13 @@
   };
 
   // State
+  var identityRequestId = 0;
   var state = {
     role: "student",
-    user: PROFILES.student,
+    user: Object.assign({}, PROFILES.student),
+    authenticated: false,
+    identityRole: "",
+    identityStatus: "loading",
     notifications: [],
     unreadCount: 0,
     isNotifOpen: false,
@@ -108,16 +92,185 @@
     theme: localStorage.getItem("ngis-theme") || "light"
   };
 
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (character) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character];
+    });
+  }
+
+  function normalizeRole(value) {
+    var role = String(value || "").toLowerCase().replace(/[\s-]+/g, "_");
+    if (role === "editor" || role === "staff") return "admin";
+    if (role === "super_admin" || role === "superadministrator") return "superadmin";
+    return role;
+  }
+
+  function roleLabel(role) {
+    return (PROFILES[role] && PROFILES[role].role) || "Account";
+  }
+
+  function roleFromIdentity(user) {
+    return normalizeRole(user && (user.portal || user.role));
+  }
+
+  function displayName(user) {
+    var whole = String(user && (user.name || user.fullName) || "").trim();
+    if (whole) return whole;
+    var first = String(user && user.firstName || "").trim();
+    var last = String(user && user.lastName || "").trim();
+    return [first, last].filter(Boolean).join(" ");
+  }
+
+  function accountField(account, key) {
+    var fields = account && Array.isArray(account.fields) ? account.fields : [];
+    for (var i = 0; i < fields.length; i++) {
+      if (fields[i] && fields[i].key === key) return fields[i].value;
+    }
+    return "";
+  }
+
+  function tokenForIdentity() {
+    try {
+      if (window.NGISAuth && typeof window.NGISAuth.getToken === "function") {
+        return window.NGISAuth.getToken() || "";
+      }
+      return localStorage.getItem("ngis_token") || "";
+    } catch (e) { return ""; }
+  }
+
+  async function fetchIdentityPayload(path, token) {
+    var headers = token ? { Authorization: "Bearer " + token } : {};
+    var response = await window.fetch(path, { method: "GET", cache: "no-store", credentials: "same-origin", headers: headers });
+    var payload = null;
+    try { payload = await response.json(); } catch (e) {}
+    if (!response.ok || !payload || !payload.data) throw new Error("Authenticated identity is unavailable.");
+    return payload.data;
+  }
+
+  function safeAvatarUrl(value) {
+    var raw = String(value || "").trim();
+    if (!raw) return DEFAULT_AVATAR;
+    if (raw === DEFAULT_AVATAR) return raw;
+    if (raw.charAt(0) === "/" && raw.charAt(1) !== "/") return raw;
+    try {
+      var parsed = new URL(raw, window.location.href);
+      if (parsed.protocol === "https:" || (parsed.origin === window.location.origin && parsed.protocol === "http:")) {
+        return parsed.href;
+      }
+    } catch (e) {}
+    return DEFAULT_AVATAR;
+  }
+
+  function setAvatar(img, url, name) {
+    if (!img) return;
+    img.alt = name || "Account profile photo";
+    img.onerror = function () {
+      img.onerror = null;
+      img.src = DEFAULT_AVATAR;
+    };
+    img.src = safeAvatarUrl(url);
+  }
+
+  function applyNavbarIdentity(user) {
+    state.user = user;
+    state.authenticated = true;
+    state.identityRole = state.role;
+    state.identityStatus = "ready";
+    var name = user.name || "Account";
+    var nameNodes = document.querySelectorAll(".ngis-profile-name, .ngis-account-header-name");
+    Array.prototype.forEach.call(nameNodes, function (node) { node.textContent = name; });
+    Array.prototype.forEach.call(document.querySelectorAll(".ngis-profile-role, .ngis-account-header-role-badge"), function (node) {
+      node.textContent = user.role || roleLabel(state.role);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".ngis-account-header-meta"), function (node) {
+      if (state.role !== "student") node.textContent = user.roleMeta || "";
+      else {
+        node.setAttribute("data-ngis-student-classes", "self");
+        node.setAttribute("data-ngis-student-classes-strict", "true");
+      }
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".ngis-profile-avatar, .ngis-mobile-avatar-img, .ngis-account-header-avatar"), function (img) {
+      setAvatar(img, user.avatar, name);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#ngisNavProfileChip, #ngisMobileProfileBtn"), function (button) {
+      button.disabled = false;
+      button.removeAttribute("aria-disabled");
+      button.setAttribute("aria-label", "Account menu for " + name);
+    });
+    if (state.role === "student" && window.NGISStudentClasses && typeof window.NGISStudentClasses.refresh === "function") {
+      window.NGISStudentClasses.refresh();
+    }
+    window.dispatchEvent(new CustomEvent("ngis:navbar-identity-ready", { detail: { role: state.role, name: name } }));
+  }
+
+  function setNavbarIdentityUnavailable() {
+    identityRequestId += 1;
+    closeAllPanels();
+    state.authenticated = false;
+    state.identityRole = "";
+    state.identityStatus = "unavailable";
+    state.user = Object.assign({}, PROFILES[state.role] || PROFILES.student, {
+      name: "Account unavailable",
+      roleMeta: "",
+      avatar: DEFAULT_AVATAR
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".ngis-profile-name, .ngis-account-header-name"), function (node) {
+      node.textContent = "Account unavailable";
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".ngis-profile-avatar, .ngis-mobile-avatar-img, .ngis-account-header-avatar"), function (img) {
+      setAvatar(img, DEFAULT_AVATAR, "Account unavailable");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#ngisNavProfileChip, #ngisMobileProfileBtn"), function (button) {
+      button.disabled = true;
+      button.setAttribute("aria-disabled", "true");
+      button.setAttribute("aria-label", "Account unavailable");
+    });
+    window.dispatchEvent(new CustomEvent("ngis:navbar-identity-unavailable", { detail: { role: state.role } }));
+  }
+
+  async function hydrateNavbarIdentity() {
+    var requestId = ++identityRequestId;
+    var requestedRole = state.role;
+    var token = tokenForIdentity();
+    try {
+      var identity = await fetchIdentityPayload("/api/auth/me", token);
+      var identityRole = roleFromIdentity(identity);
+      if (!identityRole || identityRole !== requestedRole) throw new Error("Authenticated portal does not match this page.");
+      var account = null;
+      if (requestedRole === "student") {
+        account = await fetchIdentityPayload("/api/account/me", token);
+        if (roleFromIdentity(account) !== requestedRole) throw new Error("Student profile identity is unavailable.");
+      }
+      var name = account ? String(accountField(account, "fullName") || "").trim() : "";
+      if (!name) name = displayName(identity);
+      if (!name) throw new Error("Authenticated name is unavailable.");
+      if (requestId !== identityRequestId || requestedRole !== state.role) return;
+      applyNavbarIdentity(Object.assign({}, PROFILES[requestedRole] || PROFILES.student, {
+        name: name,
+        role: roleLabel(requestedRole),
+        roleMeta: "",
+        email: account ? accountField(account, "email") : identity.email || "",
+        avatar: account ? account.avatarUrl : (identity.avatar || "")
+      }));
+    } catch (error) {
+      if (requestId === identityRequestId && requestedRole === state.role) setNavbarIdentityUnavailable();
+    }
+  }
+
   /**
-   * Detect current role
+   * Detect current portal role without treating stored profile data as authority.
    */
   function detectRole() {
     var r = (document.body && (document.body.getAttribute("data-role") || document.body.getAttribute("data-portal"))) ||
             (window.PAGE && window.PAGE.role) || "student";
-    state.role = String(r).toLowerCase();
-    if (state.role === "editor") state.role = "admin";
-    if (state.role === "staff") state.role = "admin";
-    state.user = PROFILES[state.role] || PROFILES.student;
+    var nextRole = normalizeRole(r) || "student";
+    if (nextRole !== state.role) {
+      state.role = nextRole;
+      state.user = Object.assign({}, PROFILES[state.role] || PROFILES.student);
+      state.authenticated = false;
+      state.identityRole = "";
+      state.identityStatus = "loading";
+    }
     return state.role;
   }
 
@@ -254,13 +407,13 @@
           '</button>' +
 
           // 4. User Profile Chip
-          '<button type="button" class="ngis-nav-profile-chip" id="ngisNavProfileChip" aria-label="Account menu" aria-expanded="false">' +
+          '<button type="button" class="ngis-nav-profile-chip" id="ngisNavProfileChip" aria-label="Account profile loading" aria-disabled="true" disabled aria-expanded="false" aria-controls="ngisNavAccountPanel">' +
             '<div class="ngis-profile-avatar-wrap">' +
-              '<img src="' + user.avatar + '" alt="' + user.name + '" class="ngis-profile-avatar">' +
+              '<img src="' + escapeHtml(DEFAULT_AVATAR) + '" alt="" class="ngis-profile-avatar">' +
             '</div>' +
             '<div class="ngis-profile-meta">' +
-              '<span class="ngis-profile-name">' + user.name + '</span>' +
-              '<span class="ngis-profile-role">' + user.role + '</span>' +
+              '<span class="ngis-profile-name">Loading profile…</span>' +
+              '<span class="ngis-profile-role">' + escapeHtml(user.role || roleLabel(role)) + '</span>' +
             '</div>' +
             '<span class="ngis-profile-caret">' + iconSvg("chevron-down") + '</span>' +
           '</button>' +
@@ -292,8 +445,8 @@
             iconSvg("bell") +
             '<span class="ngis-nav-notif-dot" id="ngisMobileNotifDot" style="display:none;"></span>' +
           '</button>' +
-          '<button type="button" class="ngis-mobile-avatar-btn" id="ngisMobileProfileBtn" aria-label="Account menu" aria-expanded="false">' +
-            '<img src="' + user.avatar + '" alt="' + user.name + '" class="ngis-mobile-avatar-img">' +
+          '<button type="button" class="ngis-mobile-avatar-btn" id="ngisMobileProfileBtn" aria-label="Account profile loading" aria-disabled="true" disabled aria-expanded="false" aria-controls="ngisNavAccountPanel">' +
+            '<img src="' + escapeHtml(DEFAULT_AVATAR) + '" alt="" class="ngis-mobile-avatar-img">' +
           '</button>' +
         '</div>' +
       '</div>' +
@@ -341,13 +494,13 @@
       '</div>' +
 
       // ── FLOATING PANEL 3: USER PROFILE MENU ─────────────────────────────────
-      '<div class="ngis-nav-panel ngis-account-panel" id="ngisNavAccountPanel" aria-hidden="true" style="display:none;">' +
+      '<div class="ngis-nav-panel ngis-account-panel" id="ngisNavAccountPanel" role="region" aria-label="Account menu" aria-hidden="true" style="display:none;">' +
         '<div class="ngis-account-profile-header">' +
-          '<img src="' + user.avatar + '" alt="' + user.name + '" class="ngis-account-header-avatar">' +
+          '<img src="' + escapeHtml(DEFAULT_AVATAR) + '" alt="" class="ngis-account-header-avatar">' +
           '<div class="ngis-account-header-info">' +
-            '<div class="ngis-account-header-name">' + user.name + '</div>' +
-            '<span class="ngis-account-header-role-badge">' + user.role + '</span>' +
-            '<div class="ngis-account-header-meta"' + (role === 'student' ? ' data-ngis-student-classes="self" data-main-compact' : '') + '>' + (role === 'student' ? 'Main class not assigned' : user.roleMeta) + '</div>' +
+            '<div class="ngis-account-header-name">Loading profile…</div>' +
+            '<span class="ngis-account-header-role-badge">' + escapeHtml(user.role || roleLabel(role)) + '</span>' +
+            '<div class="ngis-account-header-meta"' + (role === 'student' ? ' data-ngis-student-classes="self" data-ngis-student-classes-strict="true" data-main-compact' : '') + '>' + (role === 'student' ? 'Main class not assigned' : escapeHtml(user.roleMeta || '')) + '</div>' +
           '</div>' +
         '</div>' +
         '<div class="ngis-account-menu-body">' +
@@ -458,14 +611,29 @@
   /**
    * Close all floating panels
    */
-  function closeAllPanels() {
+  function closeAllPanels(restoreFocus) {
+    var accountPanel = document.getElementById("ngisNavAccountPanel");
+    var returnTarget = null;
+    if (restoreFocus && accountPanel && accountPanel.classList.contains("is-open")) {
+      var profileTriggers = document.querySelectorAll("#ngisNavProfileChip, #ngisMobileProfileBtn");
+      for (var i = 0; i < profileTriggers.length; i++) {
+        var candidate = profileTriggers[i];
+        if (candidate.getAttribute("aria-controls") === accountPanel.id && candidate.getAttribute("aria-expanded") === "true") {
+          returnTarget = candidate;
+          break;
+        }
+      }
+      if (returnTarget && !accountPanel.contains(document.activeElement) && document.activeElement !== returnTarget) {
+        returnTarget = null;
+      }
+    }
+
     state.isNotifOpen = false;
     state.isQuickOpen = false;
     state.isAccountOpen = false;
 
     var notifPanel = document.getElementById("ngisNavNotifPanel");
     var quickPanel = document.getElementById("ngisNavQuickPanel");
-    var accountPanel = document.getElementById("ngisNavAccountPanel");
     var mobileSearchPanel = document.getElementById("ngisMobileSearchPanel");
 
     [notifPanel, quickPanel, accountPanel].forEach(function (panel) {
@@ -495,6 +663,10 @@
       if (typeof window.NGISGlobalSearch.close === "function") window.NGISGlobalSearch.close();
       if (typeof window.NGISGlobalSearch.closeMobile === "function") window.NGISGlobalSearch.closeMobile();
     }
+
+    if (returnTarget && returnTarget.isConnected && typeof returnTarget.focus === "function") {
+      try { returnTarget.focus({ preventScroll: true }); } catch (e) { returnTarget.focus(); }
+    }
   }
 
   /**
@@ -508,6 +680,14 @@
     var navRect = nav.getBoundingClientRect();
     var btnRect = anchorBtn.getBoundingClientRect();
     var panelW = panel.offsetWidth || (panel.id === "ngisNavNotifPanel" ? 380 : (panel.id === "ngisNavAccountPanel" ? 280 : 250));
+
+    if (panel.id === "ngisNavAccountPanel") {
+      var availableHeight = Math.max(0, window.innerHeight - navRect.bottom - 20);
+      panel.style.setProperty("max-height", availableHeight + "px", "important");
+      panel.style.setProperty("overflow-y", "auto", "important");
+      panel.style.setProperty("overscroll-behavior", "contain", "important");
+      panel.style.setProperty("-webkit-overflow-scrolling", "touch", "important");
+    }
 
     // Align panel cleanly inside navbar width
     var btnCenterFromRight = navRect.right - (btnRect.left + btnRect.width / 2);
@@ -646,6 +826,7 @@
    * Toggle Account Dropdown
    */
   function toggleAccountPanel(anchorBtn) {
+    if (!state.authenticated) return;
     var panel = document.getElementById("ngisNavAccountPanel");
     if (!panel) return;
     if (state.isAccountOpen) {
@@ -1067,7 +1248,7 @@
 
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") {
-        closeAllPanels();
+        closeAllPanels(true);
       }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -1115,11 +1296,24 @@
     }
     updateSearchPlaceholder();
     window.addEventListener("resize", updateSearchPlaceholder);
+    window.addEventListener("ngis:session-expired", function (event) {
+      var expiredRole = event && event.detail ? normalizeRole(event.detail.role) : "";
+      if (expiredRole && expiredRole !== state.role) return;
+      setNavbarIdentityUnavailable();
+    });
+    hydrateNavbarIdentity();
+    window.addEventListener("storage", function (event) {
+      if (!event.key || event.key === "ngis_token" || event.key === "ngis_user") hydrateNavbarIdentity();
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) hydrateNavbarIdentity();
+    });
 
     window.NGIS_NAVBAR = {
       syncRoute: function () {
         closeAllPanels();
         detectRole();
+        hydrateNavbarIdentity();
         updateNavbarHeroSurface();
         updateSearchPlaceholder();
         setTimeout(updateNavbarHeroSurface, 60);

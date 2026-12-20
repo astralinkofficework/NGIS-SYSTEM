@@ -278,23 +278,30 @@ def test_native_components_interactive(browser):
     check(gl_info["prefMinH"] >= 60, "grouped-list: two-line preference rows meet ~64px height", str(gl_info))
     check(gl_info["ov"] <= 1, "grouped-list: 0 horizontal overflow on mobile 375px", str(gl_info))
 
-    # F. Student, Teacher & Principal Profiles: clean icon surfaces, solid status pills, grouped lists
+    # F. Student, Teacher & Principal Profiles: solid status pills and native grouped lists.
+    # Student and Teacher profiles are rendered by the shared account-settings module
+    # (tabbed: one grouped list for the active section plus the tablist).
     seed_role(page, "student", "/pages/student/student-profile.html")
     sp_ok = page.evaluate("""() => {
-        const ico = document.querySelector('.pf2-detail-ico');
         const pill = document.querySelector('.pf2-pill');
         return {
-            icoBg: ico ? getComputedStyle(ico).backgroundColor : null,
+            accountRoot: Boolean(document.querySelector('#accountSettingsRoot')),
+            groups: document.querySelectorAll('.ngis-grouped-list').length,
             pillBg: pill ? getComputedStyle(pill).backgroundColor : null,
             pillColor: pill ? getComputedStyle(pill).color : null,
         };
     }""")
-    check(sp_ok["icoBg"] == "rgba(0, 0, 0, 0)" and sp_ok["pillBg"] == "rgb(23, 107, 69)" and sp_ok["pillColor"] == "rgb(255, 255, 255)",
-          "student-profile: transparent icon surfaces and solid green status pill", str(sp_ok))
+    check(sp_ok["accountRoot"] and sp_ok["groups"] >= 1 and sp_ok["pillBg"] == "rgb(23, 107, 69)" and sp_ok["pillColor"] == "rgb(255, 255, 255)",
+          "student-profile: account settings renders with a solid green status pill", str(sp_ok))
 
     seed_role(page, "teacher", "/pages/teacher/teacher-profile.html")
-    tp_groups = page.locator(".ngis-grouped-list").count()
-    check(tp_groups >= 2, "teacher-profile: uses native grouped list sections", f"count={tp_groups}")
+    tp_ok = page.evaluate("""() => ({
+        accountRoot: Boolean(document.querySelector('#accountSettingsRoot')),
+        groups: document.querySelectorAll('.ngis-grouped-list').length,
+        tabs: document.querySelectorAll('[role=tab]').length
+    })""")
+    check(tp_ok["accountRoot"] and tp_ok["groups"] >= 1 and tp_ok["tabs"] >= 2,
+          "teacher-profile: uses native grouped list sections", str(tp_ok))
 
     seed_role(page, "principal", "/pages/principal/principal-profile.html")
     pp_groups = page.locator(".ngis-grouped-list").count()

@@ -49,6 +49,20 @@
     else if (typeof window.NGIS.hydrateIcons === 'function') window.NGIS.hydrateIcons(el);
   }
 
+  function visibleFocusables(root) {
+    if (!root || !root.querySelectorAll) return [];
+    return Array.prototype.filter.call(root.querySelectorAll(
+      'a[href], area[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), ' +
+      'select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    ), function (el) {
+      if (el.closest('[hidden], [aria-hidden="true"]')) return false;
+      var style = window.getComputedStyle(el);
+      return style.display !== 'none' && style.visibility !== 'hidden' && el.getClientRects().length > 0;
+    });
+  }
+
+  var sheetCounter = 0;
+
   /* ════════════════════════════════════════════════════════════════════════
      1. NATIVE MOBILE BOTTOM SHEET (window.NGIS_SHEET)
      ════════════════════════════════════════════════════════════════════════ */
@@ -68,21 +82,36 @@
     current.backdrop.classList.remove('is-open');
     current.backdrop.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('ngis-sheet-open');
+    if (current.trigger) {
+      current.trigger.setAttribute('aria-expanded', 'false');
+      if (current.prevControls) current.trigger.setAttribute('aria-controls', current.prevControls);
+      else current.trigger.removeAttribute('aria-controls');
+      if (current.prevHasPopup) current.trigger.setAttribute('aria-haspopup', current.prevHasPopup);
+      else current.trigger.removeAttribute('aria-haspopup');
+    }
 
-    if (current.onKeyDown) document.removeEventListener('keydown', current.onKeyDown);
+    if (current.onKeyDown) document.removeEventListener('keydown', current.onKeyDown, true);
 
     var delay = reducedMotion() ? 0 : 250;
     setTimeout(function () {
       if (current.backdrop.parentNode) current.backdrop.parentNode.removeChild(current.backdrop);
+      if (window.NGIS_SCROLL_LOCK && current.lockOwner) window.NGIS_SCROLL_LOCK.release(current.lockOwner);
       if (typeof current.onClose === 'function') current.onClose();
-      if (typeof current.savedScrollY === 'number' && Math.abs((window.scrollY || 0) - current.savedScrollY) > 4) {
+      if (!activeSheet && typeof current.savedScrollY === 'number' && Math.abs((window.scrollY || 0) - current.savedScrollY) > 4) {
         window.scrollTo(0, current.savedScrollY);
       }
-      if (current.prevFocus && typeof current.prevFocus.focus === 'function') {
-        try { current.prevFocus.focus({ preventScroll: true }); } catch (e) {}
+      var focusTarget = current.trigger && current.trigger.isConnected ? current.trigger : current.prevFocus;
+      if (opts.returnFocus !== false && !activeSheet && focusTarget && focusTarget.isConnected && typeof focusTarget.focus === 'function') {
+        try { focusTarget.focus({ preventScroll: true }); } catch (e) {}
       }
     }, delay);
     return true;
+  }
+
+  function backSheet(current) {
+    if (!current || activeSheet !== current) return false;
+    if (typeof current.onBack === 'function') return current.onBack() !== false;
+    return closeSheet();
   }
 
   function attachSwipeDismiss(panel, bodyEl, handleBar, canSwipe) {
@@ -146,7 +175,11 @@
 
   function openSheet(opts) {
     opts = opts || {};
-    if (activeSheet) closeSheet({ force: true });
+    if (activeSheet && !closeSheet({ returnFocus: false })) return null;
+    if (window.NGIS_MENU && typeof window.NGIS_MENU.close === 'function') window.NGIS_MENU.close(false);
+    if (window.NGISStudentClasses && typeof window.NGISStudentClasses.closePopover === 'function') {
+      window.NGISStudentClasses.closePopover(false);
+    }
     if (window.NGISSelect && typeof window.NGISSelect.close === 'function') {
       window.NGISSelect.close(false);
     }
@@ -155,15 +188,24 @@
     var savedScrollY = window.scrollY || window.pageYOffset || 0;
     var isFullScreen = Boolean(opts.fullScreen);
     var swipeable = isFullScreen ? false : (opts.swipeToDismiss !== false);
+    sheetCounter += 1;
+    var sheetId = 'ngis-sheet-' + sheetCounter;
+    var lockOwner = 'ngis-sheet-' + sheetCounter;
+    var titleId = 'ngis-sheet-title-' + sheetCounter;
+    var prevControls = opts.trigger ? opts.trigger.getAttribute('aria-controls') : null;
+    var prevHasPopup = opts.trigger ? opts.trigger.getAttribute('aria-haspopup') : null;
 
     var backdrop = document.createElement('div');
+    backdrop.id = sheetId;
     backdrop.className = 'ngis-sheet-backdrop' + (isFullScreen ? ' ngis-sheet-backdrop--fullscreen' : '');
     backdrop.setAttribute('role', 'dialog');
     backdrop.setAttribute('aria-modal', 'true');
-    backdrop.setAttribute('aria-label', opts.title || 'Options');
+    if (opts.title && !opts.hideHeader) backdrop.setAttribute('aria-labelledby', titleId);
+    else backdrop.setAttribute('aria-label', opts.ariaLabel || opts.title || 'Options');
 
     var panel = document.createElement('div');
     panel.className = 'ngis-sheet-panel' + (isFullScreen ? ' ngis-sheet-panel--fullscreen' : '') + (opts.className ? ' ' + opts.className : '');
+    panel.tabIndex = -1;
 
     var handleHtml = swipeable
       ? '<div class="ngis-sheet-handle-bar" aria-hidden="true"><span class="ngis-sheet-handle"></span></div>'
@@ -174,7 +216,7 @@
         (isFullScreen
           ? '<button type="button" class="ngis-sheet-back" aria-label="' + backLabel + '">' + BACK_SVG + '<span>' + backLabel + '</span></button>'
           : '') +
-        '<h2 class="ngis-sheet-title">' + esc(opts.title || '') + '</h2>' +
+        '<h2 class="ngis-sheet-title" id="' + titleId + '" tabindex="-1">' + esc(opts.title || '') + '</h2>' +
         '<button type="button" class="ngis-sheet-close" aria-label="Close">' + CLOSE_SVG + '</button>' +
       '</div>'
     );
@@ -194,7 +236,10 @@
     var closeBtn = panel.querySelector('.ngis-sheet-close');
     var backBtn = panel.querySelector('.ngis-sheet-back');
     if (closeBtn) closeBtn.addEventListener('click', function () { closeSheet(); });
-    if (backBtn) backBtn.addEventListener('click', function () { closeSheet(); });
+    if (backBtn) backBtn.addEventListener('click', function () {
+      if (activeSheet && activeSheet.backdrop === backdrop) backSheet(activeSheet);
+      else closeSheet();
+    });
     backdrop.addEventListener('click', function (e) {
       if (e.target === backdrop) closeSheet();
     });
@@ -202,9 +247,46 @@
     var cleanupSwipe = attachSwipeDismiss(panel, bodyEl, panel.querySelector('.ngis-sheet-handle-bar'), swipeable);
 
     var onKeyDown = function (e) {
-      if (e.key === 'Escape') closeSheet();
+      var nestedFloating = document.querySelector('.ngis-dd-sheet-backdrop.is-open, .ngis-dd-popover.is-open, .ngis-menu.is-open');
+      var focusInNestedFloating = Boolean(nestedFloating && !panel.contains(nestedFloating) && nestedFloating.contains(document.activeElement));
+      if (focusInNestedFloating && (e.key === 'Escape' || e.key === 'Tab')) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        if (activeSheet && activeSheet.backdrop === backdrop && activeSheet.fullScreen && typeof activeSheet.onBack === 'function') {
+          backSheet(activeSheet);
+        } else {
+          closeSheet();
+        }
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      var focusables = visibleFocusables(panel);
+      if (!focusables.length) {
+        e.preventDefault();
+        try { panel.focus({ preventScroll: true }); } catch (err) {}
+        return;
+      }
+      var first = focusables[0];
+      var last = focusables[focusables.length - 1];
+      if (!panel.contains(document.activeElement)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      } else if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
-    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('keydown', onKeyDown, true);
+
+    if (opts.trigger) {
+      opts.trigger.setAttribute('aria-haspopup', 'dialog');
+      opts.trigger.setAttribute('aria-expanded', 'true');
+      opts.trigger.setAttribute('aria-controls', sheetId);
+    }
 
     activeSheet = {
       backdrop: backdrop,
@@ -213,6 +295,11 @@
       prevFocus: prevFocus,
       savedScrollY: savedScrollY,
       fullScreen: isFullScreen,
+      trigger: opts.trigger || null,
+      prevControls: prevControls,
+      prevHasPopup: prevHasPopup,
+      lockOwner: lockOwner,
+      onBack: opts.onBack,
       onBeforeClose: opts.onBeforeClose,
       onClose: function () {
         if (cleanupSwipe) cleanupSwipe();
@@ -222,10 +309,14 @@
     };
 
     document.body.classList.add('ngis-sheet-open');
+    if (window.NGIS_SCROLL_LOCK && typeof window.NGIS_SCROLL_LOCK.acquire === 'function') {
+      window.NGIS_SCROLL_LOCK.acquire(lockOwner);
+    }
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
-        backdrop.classList.add('is-open');
-        var firstFocusable = panel.querySelector('button:not(.ngis-sheet-close), input, select, [tabindex="0"]') || closeBtn;
+        if (activeSheet && activeSheet.backdrop === backdrop) backdrop.classList.add('is-open');
+        var focusables = visibleFocusables(panel);
+        var firstFocusable = focusables[0] || panel;
         if (firstFocusable && typeof firstFocusable.focus === 'function') {
           try { firstFocusable.focus({ preventScroll: true }); } catch (e) {}
         }
@@ -243,12 +334,18 @@
      2. NATIVE-STYLE CONTEXTUAL MENU (window.NGIS_MENU)
      ════════════════════════════════════════════════════════════════════════ */
   var activeMenu = null;
+  var menuCounter = 0;
 
   function closeMenu(returnFocus) {
     if (!activeMenu) return;
     var cur = activeMenu;
     activeMenu = null;
-    if (cur.trigger) cur.trigger.setAttribute('aria-expanded', 'false');
+    if (cur.trigger) {
+      cur.trigger.setAttribute('aria-expanded', 'false');
+      if (cur.prevControls) cur.trigger.setAttribute('aria-controls', cur.prevControls);
+      else cur.trigger.removeAttribute('aria-controls');
+      cur.trigger.setAttribute('aria-haspopup', cur.prevHasPopup || 'menu');
+    }
     document.removeEventListener('click', cur.onDocClick, true);
     document.removeEventListener('keydown', cur.onKeyDown, true);
     document.removeEventListener('scroll', cur.onScroll, true);
@@ -283,16 +380,25 @@
       window.NGISSelect.close(false);
     }
 
-    // Promote longer menus into a mobile bottom sheet when requested
+    // Promote longer menus into a mobile bottom sheet when requested. Let
+    // openSheet capture the trigger's original popup semantics before updating it.
     if (opts.mobileSheet && window.innerWidth <= 640) {
       var listEl = document.createElement('div');
       listEl.className = 'ngis-grouped-list';
+      if (opts.selectedValue !== undefined) {
+        listEl.setAttribute('role', 'listbox');
+        listEl.setAttribute('aria-label', opts.title || 'Options');
+      }
       items.forEach(function (item) {
         if (item.divider) return;
         var isSel = opts.selectedValue !== undefined && String(item.value) === String(opts.selectedValue);
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'ngis-grouped-row ngis-grouped-row--nav' + (isSel ? ' is-active' : '');
+        if (opts.selectedValue !== undefined) {
+          btn.setAttribute('role', 'option');
+          btn.setAttribute('aria-selected', isSel ? 'true' : 'false');
+        }
         btn.innerHTML =
           (item.icon ? '<span class="ngis-grouped-icon">' + iconMarkup(item.icon, 18) + '</span>' : '') +
           '<span class="ngis-grouped-body"><span class="ngis-grouped-title">' + esc(item.label) + '</span></span>' +
@@ -304,10 +410,19 @@
         });
         listEl.appendChild(btn);
       });
-      return openSheet({ title: opts.title || 'Choose Option', content: listEl });
+      return openSheet({
+        title: opts.title || 'Choose Option',
+        content: listEl,
+        trigger: trigger,
+        ariaLabel: opts.title || 'Choose Option'
+      });
     }
 
     var menu = document.createElement('div');
+    menuCounter += 1;
+    menu.id = 'ngis-menu-' + menuCounter;
+    var prevControls = trigger.getAttribute('aria-controls');
+    var prevHasPopup = trigger.getAttribute('aria-haspopup');
     menu.className = 'ngis-menu';
     menu.setAttribute('role', 'menu');
     menu.setAttribute('aria-label', opts.title || 'Actions');
@@ -366,7 +481,7 @@
       menu.style.overflowY = 'auto';
       var mRect = menu.getBoundingClientRect();
       var placeAbove = spaceBelow < mRect.height && spaceAbove > spaceBelow;
-      var availH = Math.max(120, Math.min(320, placeAbove ? spaceAbove : spaceBelow));
+      var availH = Math.max(0, Math.min(320, placeAbove ? spaceAbove : spaceBelow));
       menu.style.maxHeight = availH + 'px';
       mRect = menu.getBoundingClientRect();
 
@@ -384,13 +499,36 @@
       if (!menu.contains(e.target) && !trigger.contains(e.target)) closeMenu(false);
     };
     var onKeyDown = function (e) {
-      var focusables = Array.prototype.slice.call(menu.querySelectorAll('.ngis-menu-item:not(:disabled)'));
-      if (!focusables.length) return;
-      var idx = focusables.indexOf(document.activeElement);
       if (e.key === 'Escape') {
         e.preventDefault();
         closeMenu(true);
-      } else if (e.key === 'ArrowDown') {
+        return;
+      }
+      if (e.key === 'Tab') {
+        var modalScope = trigger.closest('[role="dialog"][aria-modal="true"], [aria-modal="true"], dialog[open], .ngis-modal-panel, .ngis-sheet-panel, .ngis-mobile-sheet-card');
+        var focusScope = modalScope || document.body;
+        var pageStops = visibleFocusables(focusScope).filter(function (el) {
+          return !el.closest('.ngis-menu') && (!modalScope || modalScope.contains(el));
+        });
+        var triggerIndex = pageStops.indexOf(trigger);
+        e.preventDefault();
+        closeMenu(false);
+        if (triggerIndex === -1) {
+          if (trigger.isConnected) trigger.focus();
+          return;
+        }
+        var targetIndex = triggerIndex + (e.shiftKey ? -1 : 1);
+        if (targetIndex < 0) targetIndex = pageStops.length - 1;
+        if (targetIndex >= pageStops.length) targetIndex = 0;
+        var nextTarget = pageStops[targetIndex];
+        if (nextTarget && typeof nextTarget.focus === 'function') nextTarget.focus();
+        else if (trigger.isConnected) trigger.focus();
+        return;
+      }
+      var focusables = Array.prototype.slice.call(menu.querySelectorAll('.ngis-menu-item:not(:disabled)'));
+      if (!focusables.length) return;
+      var idx = focusables.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') {
         e.preventDefault();
         focusables[(idx + 1) % focusables.length].focus();
       } else if (e.key === 'ArrowUp') {
@@ -412,6 +550,7 @@
 
     trigger.setAttribute('aria-haspopup', 'menu');
     trigger.setAttribute('aria-expanded', 'true');
+    trigger.setAttribute('aria-controls', menu.id);
     document.addEventListener('click', onDocClick, true);
     document.addEventListener('keydown', onKeyDown, true);
     document.addEventListener('scroll', onScroll, true);
@@ -420,6 +559,8 @@
     activeMenu = {
       trigger: trigger,
       menu: menu,
+      prevControls: prevControls,
+      prevHasPopup: prevHasPopup,
       onDocClick: onDocClick,
       onKeyDown: onKeyDown,
       onScroll: onScroll,
@@ -489,6 +630,7 @@
       content: wrap,
       footerHtml: footerHtml
     });
+    if (!api) return null;
     var applyBtn = api.panel.querySelector('.ngis-sheet-apply-btn');
     if (applyBtn) {
       applyBtn.addEventListener('click', function () {

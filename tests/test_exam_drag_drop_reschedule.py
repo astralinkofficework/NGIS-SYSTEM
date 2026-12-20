@@ -17,6 +17,7 @@ import os
 import sys
 import json
 import urllib.request
+from datetime import date
 import urllib.error
 from playwright.sync_api import sync_playwright
 
@@ -69,8 +70,7 @@ def http_json(path, method="GET", body=None):
 
 
 def seed_teacher_page(page):
-    page.goto(f"{BASE}/pages/teacher/teacher-exams.html", wait_until="domcontentloaded")
-    page.evaluate("""() => {
+    page.add_init_script("""() => {
         localStorage.setItem('ngis_user', JSON.stringify({
             id: 'TCH-2024-042', name: 'Dr. Sarah Jenkins', role: 'teacher', campus: 'Sensok', email: 'teacher@ngis.edu.kh'
         }));
@@ -217,18 +217,32 @@ def run():
                     dec_pill.click()
                     page.wait_for_timeout(300)
 
-                # A. Published exam protection
+                # A. Published records expose only the bounded schedule controls when eligible.
                 pub_card = page.locator(".exam-card[data-exam-status='published']").first
                 check(pub_card.count() == 1, "published: at least one published exam visible")
                 if pub_card.count() == 1:
-                    check(pub_card.get_attribute("data-draggable") == "false", "published: data-draggable is false")
-                    check(pub_card.locator("[data-exam-drag-handle]").count() == 0, "published: no drag handle rendered")
+                    teacher_records = http_json("/api/exams/simple?portal=teacher").get("data") or []
+                    pub_id = pub_card.get_attribute("data-exam-id")
+                    pub_record = next((item for item in teacher_records if str(item.get("id")) == str(pub_id)), {})
+                    pub_manageable = bool(
+                        (pub_record.get("result_status") or "not_started") == "not_started"
+                        and (pub_record.get("exam_date") or "") >= date.today().isoformat()
+                    )
+                    expected_draggable = "true" if pub_manageable else "false"
+                    check(pub_card.get_attribute("data-draggable") == expected_draggable,
+                          "published: drag eligibility follows future-date and result-state policy", expected_draggable)
+                    check(pub_card.locator("[data-exam-drag-handle]").count() == (1 if pub_manageable else 0),
+                          "published: dedicated handle follows safe-edit policy")
                     pub_card.locator("[data-exam-menu]").click()
                     page.wait_for_timeout(150)
                     pop = page.locator(".exam-card-popover")
                     check(pop.is_visible(), "published: three-dot popover opens")
-                    check(pop.locator("[data-pop-action='move']").count() == 0, "published: Move to Date omitted")
-                    check("Principal" in pop.inner_text(), "published: read-only Principal explanation shown")
+                    check(pop.locator("[data-pop-action='move']").count() == (1 if pub_manageable else 0),
+                          "published: Move to Date follows safe-edit policy")
+                    if pub_manageable:
+                        check("Edit Schedule" in pop.inner_text(), "published: schedule-only edit action shown")
+                    else:
+                        check("Principal" in pop.inner_text(), "published: locked-state explanation shown")
                     page.keyboard.press("Escape")
                     page.wait_for_timeout(100)
 

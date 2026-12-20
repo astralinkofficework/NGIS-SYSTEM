@@ -1,0 +1,527 @@
+@import url('design-tokens.css');
+
+/* ============================================================
+   NGIS — Global Filled-Button System (v1.0)
+   Single normalization layer for the whole application.
+   Colors/dimensions come from design-tokens.css (--button-*) and
+   the existing approved Forest Green #176B45 brand palette.
+
+   Root cause fixed here: icon/chrome controls were transparent and
+   only gained a colored (often circular) background on hover, while
+   interactions.css added hover lift/scale. Those controls now have
+   a permanent neutral fill, moderate 8px radius, and only a subtle
+   background-shade change across normal / hover / active / focus.
+
+   Deliberately NOT normalized (documented exceptions):
+     - native-style borderless Back chevrons (AGENTS.md native UI rule 2)
+     - bottom dock / chip navigation (bottom-nav.css approved active pill)
+     - numbered pagination (AGENTS.md Pagination Design Standard)
+     - full-width list/navigation rows, sidebar nav links & group labels
+     - buttons already using a semantic filled variant (.btn-primary,
+       .btn-secondary, .btn-danger, .btn-success, .btn-warning, .tp-*,
+       .exed-*, .ngis-pag-*, .status-badge, ...)
+   ============================================================ */
+
+/* ── 1. Reusable semantic utilities for new pages ─────────────── */
+.btn-compact {
+  height: var(--button-height-sm);
+  min-height: var(--button-height-sm);
+  padding: 0 12px;
+  font-size: var(--button-font-size);
+  font-weight: var(--button-font-weight);
+  border-radius: var(--button-radius-compact);
+}
+
+.btn-disabled,
+.btn-compact.btn-disabled {
+  background: var(--button-disabled-bg) !important;
+  background-color: var(--button-disabled-bg) !important;
+  color: var(--button-disabled-text) !important;
+  border-color: var(--button-disabled-bg) !important;
+  box-shadow: none !important;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+}
+
+/* Normalize the EXISTING transparent icon/ghost/chrome controls.
+   Explicit selector list only — never a broad `button` selector. */
+html body :is(
+  .ngis-nav-btn,
+  .ngis-nav-notif-btn,
+  .ngis-nav-quick-btn,
+  .ngis-nav-profile-chip,
+  .htb-ctrl-btn,
+  .htb-hamburger,
+  .hamburger-btn,
+  .mobile-hamburger-btn,
+  .action-icon-btn,
+  .icon-btn,
+  .btn-icon,
+  .icon-only-btn,
+  .btn-ghost,
+  .btn-transparent,
+  .ngis-btn-ghost,
+  .smart-popover-close,
+  .lf-dialog-close-x,
+  .lf-search-clear,
+  .ngis-nav-search-clear,
+  .sidebar-collapse-btn,
+  .ngis-ptr-freshness-btn,
+  .exam-nav-arrow,
+  .exam-today-btn,
+  .hpd-head-action,
+  .ann-ic-btn,
+  .ann-ctrl-btn,
+  .ngis-oc-toggle,
+  .nb-tool-btn,
+  .nb-icon-btn,
+  .sr-tool-btn,
+  .cal-btn,
+  .lf-view-btn,
+  .lf-page-btn,
+  .ngx-page-btn,
+  .ngis-btn-more,
+  .exres-close,
+  .smx-action-link,
+  .exw-link,
+  .exw-link-danger,
+  .ov-pill--outline,
+  .ann-cat-tab,
+  .exw-tab,
+  .sa-tab-btn,
+  .workspace-task-tab,
+  .ngis-tab-btn,
+  .lf-tab-btn,
+  .tab-btn,
+  .rp-tab,
+  .smx-tab,
+  .nb-tab,
+  .overdue-tab,
+  .ngis-segmented > button
+):not(.active):not(.is-active):not([aria-selected="true"]):not([aria-current="page"]):not([aria-busy="true"]):not(.is-loading):not([data-loading="true"]) {
+  background: var(--button-secondary-bg) !important;
+  background-color: var(--button-secondary-bg) !important;
+  background-image: none !important;
+  color: var(--button-secondary-text) !important;
+  border: 1px solid var(--button-secondary-border) !important;
+  border-radius: var(--button-radius) !important;
+  box-shadow: none !important;
+  font-weight: var(--button-font-weight) !important;
+  transition: background-color var(--button-state-duration) ease,
+              border-color var(--button-state-duration) ease,
+              color var(--button-state-duration) ease !important;
+}
+
+/* Compact icon-only controls: slightly smaller radius, never circular */
+html body :is(
+  .action-icon-btn, .icon-btn, .btn-icon, .icon-only-btn,
+  .smart-popover-close, .lf-dialog-close-x, .lf-search-clear,
+  .ngis-nav-search-clear, .sidebar-collapse-btn, .ngis-ptr-freshness-btn,
+  .exam-nav-arrow, .ann-ic-btn, .nb-tool-btn, .nb-icon-btn,
+  .sr-tool-btn, .lf-view-btn, .exres-close
+):not([aria-busy="true"]):not(.is-loading) {
+  border-radius: var(--button-radius-compact) !important;
+}
+
+/* ── 1b. Legacy high-specificity overrides ──
+   app.css scopes these to `html body #sidebar.sidebar ... !important`, so the
+   shared layer needs matching specificity to keep them filled. */
+html body #sidebar.sidebar :is(.sidebar-collapse-btn, .sidebar-close-btn),
+html body #sidebar.sidebar :is(.sidebar-collapse-btn, .sidebar-close-btn):not([aria-busy="true"]) {
+  background: var(--button-secondary-bg) !important;
+  background-color: var(--button-secondary-bg) !important;
+  background-image: none !important;
+  color: var(--button-secondary-text) !important;
+  border: 1px solid var(--button-secondary-border) !important;
+  border-radius: var(--button-radius-compact) !important;
+  box-shadow: none !important;
+  transition: background-color var(--button-state-duration) ease !important;
+}
+html body #sidebar.sidebar :is(.sidebar-collapse-btn, .sidebar-close-btn):not(:disabled):hover {
+  background: var(--button-secondary-hover) !important;
+  background-color: var(--button-secondary-hover) !important;
+  transform: none !important;
+}
+html body #sidebar.sidebar :is(.sidebar-collapse-btn, .sidebar-close-btn):not(:disabled):active {
+  background: var(--button-secondary-active) !important;
+  background-color: var(--button-secondary-active) !important;
+  transform: scale(0.98) !important;
+}
+
+/* Sidebar group labels (.nav-subgroup-label) are intentionally excluded:
+   they are full-width navigation labels governed by app.css/design-system.css
+   with a repeated high-specificity transparent reset. Overriding that cascade
+   creates a white→transparent flicker on load; their approved subtle neutral
+   hover tint is rectangular, never a colored circle. */
+
+/* Small-height text actions use the compact radius, never a pill.
+   hero.js injects a late `padding:0` style for "Mark all read", leaving a
+   16px-high hit area; restore a real compact touch target (30px) here. */
+html body :is(.hpd-head-action):not(#ngis-filled-button-scope) {
+  min-height: var(--button-height-icon-sm) !important;
+  padding: 0 10px !important;
+  line-height: 1.2 !important;
+  border-radius: var(--button-radius-compact) !important;
+}
+
+/* Ghost dropdown triggers were transparent until hover, which is the exact
+   root-cause pattern banned by the global button system (calendar year
+   selector, toolbar filters). They now share the filled secondary surface
+   and the same shade-only state changes. */
+html body :is(
+  .ui-select-trigger--ghost, .ngis-dd--ghost .ngis-dd-trigger
+):not(#ngis-filled-button-scope):not(.is-active):not([aria-busy="true"]) {
+  background: var(--button-secondary-bg) !important;
+  background-color: var(--button-secondary-bg) !important;
+  background-image: none !important;
+  color: var(--button-secondary-text) !important;
+  border: 1px solid var(--button-secondary-border) !important;
+  border-radius: var(--button-radius-compact) !important;
+  box-shadow: none !important;
+  transition: background-color var(--button-state-duration) ease !important;
+}
+html body :is(
+  .ui-select-trigger--ghost, .ngis-dd--ghost .ngis-dd-trigger
+):not(#ngis-filled-button-scope):not(.is-active):not(:disabled):hover {
+  background: var(--button-secondary-hover) !important;
+  background-color: var(--button-secondary-hover) !important;
+  background-image: none !important;
+  border-color: var(--button-secondary-border) !important;
+  color: var(--button-secondary-text) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+html body :is(
+  .ui-select-trigger--ghost, .ngis-dd--ghost .ngis-dd-trigger
+):not(#ngis-filled-button-scope):not(.is-active):not(:disabled):active {
+  background: var(--button-secondary-active) !important;
+  background-color: var(--button-secondary-active) !important;
+  box-shadow: none !important;
+  transform: scale(0.98) !important;
+}
+html body :is(
+  .ui-select-trigger--ghost, .ngis-dd--ghost .ngis-dd-trigger
+):not(#ngis-filled-button-scope):focus-visible {
+  outline: 2px solid var(--color-primary, #176B45) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
+
+/* Utility-token-only controls (Reset / Call officer / Download / Remove file).
+   These have no semantic button class; normalize them explicitly rather than
+   using a broad `button` selector. */
+html body button.text-on-surface-variant:not([aria-busy="true"]):not(.is-loading) {
+  background: var(--button-secondary-bg) !important;
+  background-color: var(--button-secondary-bg) !important;
+  background-image: none !important;
+  color: var(--button-secondary-text) !important;
+  border: 1px solid var(--button-secondary-border) !important;
+  border-radius: var(--button-radius-compact) !important;
+  box-shadow: none !important;
+  transition: background-color var(--button-state-duration) ease !important;
+}
+html body button.text-on-surface-variant:not(:disabled):hover {
+  background: var(--button-secondary-hover) !important;
+  background-color: var(--button-secondary-hover) !important;
+  color: var(--button-secondary-text) !important;
+  transform: none !important;
+}
+html body button.text-on-surface-variant:not(:disabled):active {
+  background: var(--button-secondary-active) !important;
+  background-color: var(--button-secondary-active) !important;
+  transform: scale(0.98) !important;
+}
+
+/* ── 2. Interaction states: shade only, shape preserved ───────── */
+html body :is(
+  .ngis-nav-btn,
+  .ngis-nav-notif-btn,
+  .ngis-nav-quick-btn,
+  .ngis-nav-profile-chip,
+  .htb-ctrl-btn,
+  .htb-hamburger,
+  .hamburger-btn,
+  .mobile-hamburger-btn,
+  .action-icon-btn,
+  .icon-btn,
+  .btn-icon,
+  .icon-only-btn,
+  .btn-ghost,
+  .btn-transparent,
+  .ngis-btn-ghost,
+  .smart-popover-close,
+  .lf-dialog-close-x,
+  .lf-search-clear,
+  .ngis-nav-search-clear,
+  .sidebar-collapse-btn,
+  .ngis-ptr-freshness-btn,
+  .exam-nav-arrow,
+  .exres-close,
+  .hpd-head-action,
+  .ann-ic-btn,
+  .ann-ctrl-btn,
+  .ngis-oc-toggle,
+  .nb-tool-btn,
+  .nb-icon-btn,
+  .sr-tool-btn,
+  .cal-btn,
+  .lf-view-btn,
+  .lf-page-btn,
+  .ngx-page-btn,
+  .ngis-btn-more,
+  .smx-action-link,
+  .exw-link,
+  .exw-link-danger,
+  .ov-pill--outline,
+  .ann-cat-tab,
+  .exw-tab,
+  .sa-tab-btn,
+  .workspace-task-tab,
+  .ngis-tab-btn,
+  .lf-tab-btn,
+  .tab-btn,
+  .rp-tab,
+  .smx-tab,
+  .nb-tab,
+  .overdue-tab,
+  .ngis-segmented > button
+):not(.active):not(.is-active):not([aria-selected="true"]):not(:disabled):not([disabled]):not(.disabled):not(.is-disabled):not([aria-disabled="true"]):hover {
+  background: var(--button-secondary-hover) !important;
+  background-color: var(--button-secondary-hover) !important;
+  background-image: none !important;
+  border-color: var(--button-secondary-border) !important;
+  color: var(--button-secondary-text) !important;
+  box-shadow: none !important;
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+}
+
+html body :is(
+  .ngis-nav-btn,
+  .ngis-nav-notif-btn,
+  .ngis-nav-quick-btn,
+  .ngis-nav-profile-chip,
+  .htb-ctrl-btn,
+  .htb-hamburger,
+  .hamburger-btn,
+  .mobile-hamburger-btn,
+  .action-icon-btn,
+  .icon-btn,
+  .btn-icon,
+  .icon-only-btn,
+  .btn-ghost,
+  .btn-transparent,
+  .ngis-btn-ghost,
+  .smart-popover-close,
+  .lf-dialog-close-x,
+  .lf-search-clear,
+  .ngis-nav-search-clear,
+  .sidebar-collapse-btn,
+  .ngis-ptr-freshness-btn,
+  .exam-nav-arrow,
+  .exres-close,
+  .hpd-head-action,
+  .ann-ic-btn,
+  .ann-ctrl-btn,
+  .ngis-oc-toggle,
+  .nb-tool-btn,
+  .nb-icon-btn,
+  .sr-tool-btn,
+  .cal-btn,
+  .lf-view-btn,
+  .lf-page-btn,
+  .ngx-page-btn,
+  .ngis-btn-more,
+  .smx-action-link,
+  .exw-link,
+  .exw-link-danger,
+  .ov-pill--outline,
+  .ann-cat-tab,
+  .exw-tab,
+  .sa-tab-btn,
+  .workspace-task-tab,
+  .ngis-tab-btn,
+  .lf-tab-btn,
+  .tab-btn,
+  .rp-tab,
+  .smx-tab,
+  .nb-tab,
+  .overdue-tab,
+  .ngis-segmented > button
+):not(:disabled):not([disabled]):not(.disabled):not([aria-disabled="true"]):active {
+  background: var(--button-secondary-active) !important;
+  background-color: var(--button-secondary-active) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  transform: scale(0.98) !important;
+}
+
+/* Global hover shape invariant for button controls. interactions.css applies
+   translateY(-1.5px) scale(1.01) / scale(1.06) to many button families; only
+   the transform is neutralized here (no background or layout changes), and
+   :active is excluded so the approved subtle press feedback still works. */
+html body :is(
+  button, [role="button"], a.btn, a.button,
+  input[type="button"], input[type="submit"]
+):not(:active):not(:disabled):not([disabled]):hover {
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+}
+
+/* Existing semantic filled variants: preserve shade, remove hover lift/scale */
+html body :is(
+  .btn-primary, .ngis-btn-primary, .tp-btn-primary,
+  .btn-secondary, .ngis-btn-secondary, .tp-btn-secondary,
+  .btn-danger, .ngis-btn-danger, .btn-destructive,
+  .btn-success, .btn-warning, .btn-utility, .btn-soft, .btn-neutral,
+  .btn-outline, .exed-btn-primary, .exed-btn-secondary
+):not(:disabled):not([disabled]):hover {
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  background-image: none !important;
+}
+
+/* Accessible keyboard focus — outline only, never a circular overlay */
+html body :is(
+  .ngis-nav-btn, .ngis-nav-notif-btn, .ngis-nav-quick-btn,
+  .ngis-nav-profile-chip, .htb-ctrl-btn, .htb-hamburger,
+  .hamburger-btn, .mobile-hamburger-btn, .action-icon-btn,
+  .icon-btn, .btn-icon, .icon-only-btn, .btn-ghost,
+  .btn-transparent, .ngis-btn-ghost, .smart-popover-close,
+  .sidebar-collapse-btn, .ngis-ptr-freshness-btn, .exam-nav-arrow,
+  .exam-today-btn, .hpd-head-action, .ann-ic-btn,
+  .ngis-oc-toggle, .btn-compact
+):focus-visible {
+  outline: 2px solid var(--color-primary, #176B45) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
+
+/* Disabled: distinguishable filled surface, readable text, no interaction */
+html body :is(
+  .ngis-nav-btn, .ngis-nav-quick-btn, .ngis-nav-notif-btn,
+  .htb-ctrl-btn, .hamburger-btn, .mobile-hamburger-btn,
+  .action-icon-btn, .icon-btn, .btn-icon, .icon-only-btn,
+  .btn-ghost, .btn-transparent, .ngis-btn-ghost,
+  .smart-popover-close, .sidebar-collapse-btn,
+  .ngis-ptr-freshness-btn, .exam-nav-arrow, .exam-today-btn,
+  .ann-ic-btn, .nb-tool-btn, .nb-icon-btn, .sr-tool-btn,
+  .cal-btn, .lf-view-btn, .ngis-oc-toggle
+):disabled,
+html body :is(
+  .ngis-nav-btn, .ngis-nav-quick-btn, .ngis-nav-notif-btn,
+  .htb-ctrl-btn, .hamburger-btn, .mobile-hamburger-btn,
+  .action-icon-btn, .icon-btn, .btn-icon, .icon-only-btn,
+  .btn-ghost, .btn-transparent, .ngis-btn-ghost,
+  .smart-popover-close, .sidebar-collapse-btn,
+  .ngis-ptr-freshness-btn, .exam-nav-arrow, .exam-today-btn,
+  .ann-ic-btn, .nb-tool-btn, .nb-icon-btn, .sr-tool-btn,
+  .cal-btn, .lf-view-btn, .ngis-oc-toggle
+)[disabled],
+html body :is(
+  .ngis-nav-btn, .ngis-nav-quick-btn, .ngis-nav-notif-btn,
+  .htb-ctrl-btn, .hamburger-btn, .mobile-hamburger-btn,
+  .action-icon-btn, .icon-btn, .btn-icon, .icon-only-btn,
+  .btn-ghost, .btn-transparent, .ngis-btn-ghost,
+  .smart-popover-close, .sidebar-collapse-btn,
+  .ngis-ptr-freshness-btn, .exam-nav-arrow, .exam-today-btn,
+  .ann-ic-btn, .nb-tool-btn, .nb-icon-btn, .sr-tool-btn,
+  .cal-btn, .lf-view-btn, .ngis-oc-toggle
+)[aria-disabled="true"] {
+  background: var(--button-disabled-bg) !important;
+  background-color: var(--button-disabled-bg) !important;
+  background-image: none !important;
+  color: var(--button-disabled-text) !important;
+  border-color: var(--button-disabled-bg) !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+  transform: none !important;
+}
+
+/* Loading: keep the filled background, keep the shared spinner aligned */
+html body :is(
+  .ngis-nav-btn, .htb-ctrl-btn, .action-icon-btn, .icon-btn,
+  .btn-icon, .btn-ghost, .ngis-btn-ghost, .smart-popover-close,
+  .exam-nav-arrow, .ngis-oc-toggle, .btn-compact
+)[aria-busy="true"],
+html body :is(
+  .ngis-nav-btn, .htb-ctrl-btn, .action-icon-btn, .icon-btn,
+  .btn-icon, .btn-ghost, .ngis-btn-ghost, .smart-popover-close,
+  .exam-nav-arrow, .ngis-oc-toggle, .btn-compact
+).is-loading {
+  background: var(--button-secondary-bg) !important;
+  background-color: var(--button-secondary-bg) !important;
+  background-image: none !important;
+  border-radius: var(--button-radius) !important;
+  box-shadow: none !important;
+}
+
+/* No expanding-circle / ripple pseudo overlays on normalized controls.
+   Touch-target hit-area pseudo elements stay intact (transparent, no radius). */
+html body :is(
+  .ngis-nav-btn, .htb-ctrl-btn, .action-icon-btn, .icon-btn,
+  .btn-icon, .btn-ghost, .ngis-btn-ghost, .smart-popover-close,
+  .exam-nav-arrow, .ngis-oc-toggle
+):not([aria-busy="true"]):not(.is-loading)::before,
+html body :is(
+  .ngis-nav-btn, .htb-ctrl-btn, .action-icon-btn, .icon-btn,
+  .btn-icon, .btn-ghost, .ngis-btn-ghost, .smart-popover-close,
+  .exam-nav-arrow, .ngis-oc-toggle
+):not([aria-busy="true"]):not(.is-loading)::after {
+  border-radius: 0 !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+
+/* ── 3. Navigation surfaces & avatar controls ──
+   Full-width sidebar labels, workspace rows, avatar controls and underline
+   tabs keep their approved layout, but now carry a deliberate white filled
+   surface instead of being transparent until hover. No circular overlay,
+   no hover lift/scale, no ripple. */
+/* `:not(#ngis-filled-button-scope)` is a no-match ID specificity guard:
+   app.css and admin-portal rules reset these to transparent with higher
+   class specificity + !important. Surfaces are theme-aware CSS variables,
+   so light and dark mode both stay correct. */
+html body :is(
+  .tw-row, .workspace-news-row, .smx-avatar-btn,
+  .workspace-task-tab.ngis-tab-btn.active, .exw-tab.active, .ann-cat-tab.active
+):not(#ngis-filled-button-scope) {
+  background: var(--color-surface, #FFFFFF) !important;
+  background-color: var(--color-surface, #FFFFFF) !important;
+  background-image: none !important;
+  transition: background-color var(--button-state-duration) ease !important;
+}
+html body :is(
+  .tw-row, .workspace-news-row, .smx-avatar-btn
+):not(#ngis-filled-button-scope):not(:disabled):hover {
+  background: var(--color-surface-hover, #F7F9F7) !important;
+  background-color: var(--color-surface-hover, #F7F9F7) !important;
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  box-shadow: none !important;
+}
+html body :is(
+  .tw-row, .workspace-news-row, .smx-avatar-btn
+):not(#ngis-filled-button-scope):not(:disabled):active {
+  background: var(--button-secondary-active) !important;
+  background-color: var(--button-secondary-active) !important;
+  transform: none !important;
+}
+html body .smx-avatar-btn { border-radius: var(--button-radius-compact) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  html body :is(
+    .ngis-nav-btn, .htb-ctrl-btn, .action-icon-btn, .icon-btn,
+    .btn-icon, .btn-ghost, .ngis-btn-ghost, .smart-popover-close,
+    .exam-nav-arrow, .ngis-oc-toggle, .btn-compact
+  ) {
+    transition: none !important;
+  }
+}
