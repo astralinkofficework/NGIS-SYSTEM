@@ -1,0 +1,229 @@
+/* ============================================================================
+   NGIS ERP — Teacher Portal Shell & Spacing Rhythm (SINGLE SOURCE OF TRUTH)
+   Scoped strictly to body[data-role="teacher"] / body[data-portal="teacher"].
+   Never alters Student, Admin, Principal, or Super Admin portals.
+
+   Injected LAST by layout.js tail-order coordinator (after stitch-design.css
+   and flat-surfaces.css) so it wins the cascade over all runtime-injected
+   shell sheets (app.css, ui-cleanup.css, navbar.css, compact-tables.css).
+
+   Reference: clean spacing structure of Student Work Submissions.
+   ============================================================================ */
+
+/* ── 1. Shared spacing tokens ────────────────────────────────────────────── */
+html body[data-role="teacher"],
+html body[data-portal="teacher"] {
+  /* Main content container & vertical rhythm */
+  --page-px: 28px;
+  --page-py: 24px;
+  --section-gap: 24px;
+  --card-p: 20px;
+  --grid-gap: 16px;
+  --control-gap: 12px;
+
+  /* Sidebar geometry */
+  --sidebar-w: 240px !important;
+  --sidebar-w-collapsed: 0px !important;
+  --token-sidebar-width: 240px !important;
+  --sb-px: 16px;
+  --sb-item-gap: 8px;
+  --sb-section-mt: 20px;
+
+  /* Table cell rhythm (consumed by compact-tables.css single source) */
+  --ngis-table-pad-x: 16px;
+  --ngis-table-pad-y: 12px;
+  --avatar-text-gap: 12px;
+}
+
+@media (min-width: 1440px) {
+  html body[data-role="teacher"],
+  html body[data-portal="teacher"] {
+    --page-px: 32px;
+  }
+}
+
+@media (max-width: 640px) {
+  html body[data-role="teacher"],
+  html body[data-portal="teacher"] {
+    --page-px: 16px;
+    --page-py: 16px;
+    --section-gap: 16px;
+    --card-p: 16px;
+  }
+}
+
+/* ── 2. Shell & Sidebar alignment (desktop docked layout) ────────────────── */
+@media (min-width: 1025px) {
+  /* ONE brand: the sidebar carries the school brand; the topbar must not
+     repeat a second overlapping "NGIS / New Gateway International School". */
+  html body[data-role="teacher"] .ngis-navbar .ngis-nav-brand-wrap,
+  html body[data-portal="teacher"] .ngis-navbar .ngis-nav-brand-wrap,
+  html body[data-role="teacher"] .ngis-navbar .ngis-nav-brand-divider,
+  html body[data-portal="teacher"] .ngis-navbar .ngis-nav-brand-divider {
+    display: none !important;
+  }
+
+  /* Remove the stray "K"-looking collapse chevron inside the sidebar brand
+     (the topbar hamburger remains the single, functional sidebar toggle). */
+  html body[data-role="teacher"] #sidebar .sidebar-collapse-btn,
+  html body[data-portal="teacher"] #sidebar .sidebar-collapse-btn {
+    display: none !important;
+  }
+
+  /* Remove the redundant sidebar "Find a page…" search block; the topbar
+     global search is the single search surface. */
+  html body[data-role="teacher"] #sidebar .sb-search-wrap,
+  html body[data-portal="teacher"] #sidebar .sb-search-wrap {
+    display: none !important;
+  }
+
+  /* Legacy sheets hardcode 256px !important on #sidebar / .main / .ngis-navbar
+     with :has()/specificity chains. Boost with :not(#__spacing_never__) so the
+     shared --sidebar-w token locks sidebar, topbar offset, and main content to
+     the same width (no negative-margin overlap and no dead gap). */
+  html body[data-role="teacher"] #sidebar.sidebar:not(.collapsed):not(#__spacing_never__),
+  html body[data-portal="teacher"] #sidebar.sidebar:not(.collapsed):not(#__spacing_never__) {
+    width: var(--sidebar-w) !important;
+    min-width: var(--sidebar-w) !important;
+  }
+  html body[data-role="teacher"] .main:not(.sidebar-collapsed):not(#__spacing_never__),
+  html body[data-portal="teacher"] .main:not(.sidebar-collapsed):not(#__spacing_never__) {
+    margin-left: var(--sidebar-w) !important;
+    width: calc(100% - var(--sidebar-w)) !important;
+    max-width: calc(100% - var(--sidebar-w)) !important;
+  }
+  html body[data-role="teacher"] .ngis-navbar:not(#__spacing_never__),
+  html body[data-portal="teacher"] .ngis-navbar:not(#__spacing_never__) {
+    margin-left: var(--sidebar-w) !important;
+    width: calc(100% - var(--sidebar-w)) !important;
+    max-width: calc(100% - var(--sidebar-w)) !important;
+  }
+  html body[data-role="teacher"].sidebar-collapsed .ngis-navbar:not(#__spacing_never__),
+  html body[data-portal="teacher"].sidebar-collapsed .ngis-navbar:not(#__spacing_never__),
+  html body[data-role="teacher"].sidebar-collapsed .main:not(#__spacing_never__),
+  html body[data-portal="teacher"].sidebar-collapsed .main:not(#__spacing_never__) {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Sidebar brand header: 16px horizontal padding */
+  html body[data-role="teacher"] #sidebar .side-brand,
+  html body[data-portal="teacher"] #sidebar .side-brand {
+    height: 72px !important;
+    min-height: 72px !important;
+    padding: 0 var(--sb-px) !important;
+    gap: 12px !important;
+  }
+
+  /* Sidebar nav: consistent 8px vertical item spacing via gap and 16px
+     horizontal padding, with 20-24px top margins on section headers. */
+  html body[data-role="teacher"] #sidebar .side-nav,
+  html body[data-portal="teacher"] #sidebar .side-nav {
+    padding: 6px 8px !important;
+    gap: 0 !important;
+  }
+  html body[data-role="teacher"] #sidebar .nav-group,
+  html body[data-portal="teacher"] #sidebar .nav-group {
+    margin-bottom: 0 !important;
+    gap: var(--sb-item-gap) !important;
+  }
+  html body[data-role="teacher"] #sidebar .nav-group-label,
+  html body[data-portal="teacher"] #sidebar .nav-group-label {
+    padding: var(--sb-section-mt) 12px 2px 12px !important;
+    margin-top: 0 !important;
+  }
+  html body[data-role="teacher"] #sidebar .nav-group:first-child .nav-group-label,
+  html body[data-portal="teacher"] #sidebar .nav-group:first-child .nav-group-label {
+    padding-top: 8px !important;
+  }
+  html body[data-role="teacher"] #sidebar .nav-link,
+  html body[data-portal="teacher"] #sidebar .nav-link {
+    padding: 6px 10px !important;
+    gap: 10px !important;
+    min-height: 36px !important;
+    margin-bottom: 0 !important;
+  }
+  html body[data-role="teacher"] #sidebar .side-foot,
+  html body[data-portal="teacher"] #sidebar .side-foot {
+    padding: 8px 8px 10px 8px !important;
+    gap: var(--sb-item-gap) !important;
+  }
+}
+
+/* Nav labels: truncate cleanly rather than awkward mid-word clipping; full
+   label revealed on hover/title for long names. */
+html body[data-role="teacher"] #sidebar .nav-link-label,
+html body[data-portal="teacher"] #sidebar .nav-link-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── 3. Main content container & vertical rhythm ─────────────────────────── */
+/* Gap-based vertical rhythm (no ad-hoc margin-left/margin-right hacks):
+   Topbar -> Page Header -> KPI/Summary Grid -> Filter Bar -> Tabs -> Table. */
+html body[data-role="teacher"] .tp-workspace,
+html body[data-portal="teacher"] .tp-workspace,
+html body[data-role="teacher"] .main > .page,
+html body[data-portal="teacher"] .main > .page {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: var(--section-gap) !important;
+  padding: var(--page-py) var(--page-px) calc(var(--page-py) + 16px) !important;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Neutralize conflicting sibling margins on direct children so the parent
+   flex `gap` is the single authority for vertical spacing. */
+html body[data-role="teacher"] :is(.tp-workspace, .main > .page) > *,
+html body[data-portal="teacher"] :is(.tp-workspace, .main > .page) > * {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Page header: preserve the mandatory 1px divider, use gap for rhythm. */
+html body[data-role="teacher"] .tp-page-header,
+html body[data-portal="teacher"] .tp-page-header,
+html body[data-role="teacher"] .exw .exw-head,
+html body[data-portal="teacher"] .exw .exw-head {
+  margin: 0 !important;
+  padding: 0 0 16px 0 !important;
+}
+
+/* KPI grid: shared grid gap and card padding. */
+html body[data-role="teacher"] .tp-kpi-grid,
+html body[data-portal="teacher"] .tp-kpi-grid {
+  gap: var(--grid-gap) !important;
+}
+html body[data-role="teacher"] .tp-kpi-card,
+html body[data-portal="teacher"] .tp-kpi-card {
+  padding: 16px var(--card-p) !important;
+}
+
+/* Filter bars: gap-based control spacing (no margin hacks). */
+html body[data-role="teacher"] :is(.tp-filter-bar, .roster-filter-bar, .sub-filter-bar, .reports-filter-bar),
+html body[data-portal="teacher"] :is(.tp-filter-bar, .roster-filter-bar, .sub-filter-bar, .reports-filter-bar) {
+  gap: var(--control-gap) !important;
+}
+
+/* ── 4. Controls, cards & tables ─────────────────────────────────────────── */
+/* Table header/cell padding: 12px 16px (via --ngis-table-pad-y/x consumed by
+   compact-tables.css). Avatar-to-text gap: 12px. */
+html body[data-role="teacher"] :is(.ngis-id-cell, .tp-id-cell),
+html body[data-portal="teacher"] :is(.ngis-id-cell, .tp-id-cell) {
+  gap: var(--avatar-text-gap) !important;
+}
+
+/* Gap-based button/action groups. */
+html body[data-role="teacher"] :is(.tp-page-actions, .tp-actions, .tp-header-actions, .tp-filter-actions),
+html body[data-portal="teacher"] :is(.tp-page-actions, .tp-actions, .tp-header-actions, .tp-filter-actions) {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: var(--control-gap) !important;
+}

@@ -1,0 +1,1190 @@
+/* ============================================================================
+   Teacher Portal — Stitch Modern Responsive UI Redesign (Exact Design Layer)
+   ----------------------------------------------------------------------------
+   Faithful reproduction of the approved Stitch design system tokens and
+   component geometry, scoped strictly to the Teacher Portal
+   (body[data-role="teacher"] / body[data-portal="teacher"]).
+
+   Tokens (identical across all 21 Stitch code.html files):
+     Colors   light-primary #005230 · primary-container #146C43
+              secondary-container #E9F4E9 · background #F7FAF4
+              surface #FFFFFF · surface-container-low #F1F5EE
+              outline-variant #E0E4DE · on-surface #181D19
+              on-surface-variant #4F5951
+              success-container #DCFCE7 / on-success-container #14532D
+              warning-container #FEF3C7 / on-warning-container #713F12
+              error-container #FFDAD6 / on-error-container #93000A
+     Radii    sm 6px · DEFAULT 8px · md 12px · lg 16px · full 9999px
+     Gutters  xs 4px · sm 8px · md 16px · lg 24px · xl 32px
+     Fonts    Red Hat Text 600 (display/headline)
+              Instrument Sans 400/500/600 (body/label/title)
+              Spline Sans Mono 500 (mono)
+   Injected last by layout.js so it wins the cascade over legacy sheets.
+   Never alters Student, Admin, Principal or Super Admin portals.
+   ============================================================================ */
+
+/* ── 0. Tokens & base typography ────────────────────────────────────────── */
+html body[data-role="teacher"],
+html body[data-portal="teacher"] {
+  --st-primary: #005230;
+  --st-on-primary: #FFFFFF;
+  --st-primary-container: #146C43;
+  --st-on-primary-container: #FFFFFF;
+  --st-secondary-container: #E9F4E9;
+  --st-on-secondary-container: #141E17;
+  --st-background: #F7FAF4;
+  --st-on-background: #181D19;
+  --st-surface: #FFFFFF;
+  --st-surface-low: #F1F5EE;
+  --st-surface-container: #EBEFE9;
+  --st-surface-high: #E5E9E3;
+  --st-on-surface: #181D19;
+  --st-on-surface-variant: #4F5951;
+  --st-outline: #6F7A71;
+  --st-outline-variant: #E0E4DE;
+  --st-success: #15803D;
+  --st-success-container: #DCFCE7;
+  --st-on-success-container: #14532D;
+  --st-warning: #A16207;
+  --st-warning-container: #FEF3C7;
+  --st-on-warning-container: #713F12;
+  --st-error: #BA1A1A;
+  --st-error-container: #FFDAD6;
+  --st-on-error-container: #93000A;
+
+  --st-font-display: "Red Hat Text", "Plus Jakarta Sans", sans-serif;
+  --st-font-body: "Instrument Sans", "Inter", sans-serif;
+  --st-font-mono: "Spline Sans Mono", ui-monospace, monospace;
+
+  --st-r-sm: 6px;
+  --st-r: 8px;
+  --st-r-md: 12px;
+  --st-r-lg: 16px;
+  --st-r-full: 9999px;
+  --st-gutter-xs: 4px;
+  --st-gutter-sm: 8px;
+  --st-gutter-md: 16px;
+  --st-gutter-lg: 24px;
+  --st-gutter-xl: 32px;
+
+  background: var(--st-background) !important;
+  background-color: var(--st-background) !important;
+  color: var(--st-on-background) !important;
+  font-family: var(--st-font-body) !important;
+  font-size: 14px !important;
+  line-height: 20px !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+html body[data-role="teacher"] *,
+html body[data-portal="teacher"] * {
+  box-sizing: border-box;
+}
+
+/* Canvas containers inherit Stitch background, not legacy #F7F9F7 / #FFFFFF */
+html body[data-role="teacher"] .main,
+html body[data-portal="teacher"] .main,
+html body[data-role="teacher"] .main-content,
+html body[data-portal="teacher"] .main-content,
+html body[data-role="teacher"] .page,
+html body[data-portal="teacher"] .page,
+html body[data-role="teacher"] .content-area,
+html body[data-portal="teacher"] .content-area,
+html body[data-role="teacher"] .app-main,
+html body[data-portal="teacher"] .app-main,
+html body[data-role="teacher"] .tp-workspace,
+html body[data-portal="teacher"] .tp-workspace {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Headings: Red Hat Text 600, exact Stitch scale */
+html body[data-role="teacher"] h1,
+html body[data-portal="teacher"] h1,
+html body[data-role="teacher"] .tp-page-title,
+html body[data-portal="teacher"] .tp-page-title,
+html body[data-role="teacher"] .tw-welcome-title,
+html body[data-portal="teacher"] .tw-welcome-title,
+html body[data-role="teacher"] .exw-page-title,
+html body[data-portal="teacher"] .exw-page-title,
+html body[data-role="teacher"] .ann-title,
+html body[data-portal="teacher"] .ann-title {
+  font-family: var(--st-font-display) !important;
+  font-size: 24px !important;
+  line-height: 32px !important;
+  letter-spacing: -0.25px !important;
+  font-weight: 600 !important;
+  color: var(--st-on-surface) !important;
+}
+
+html body[data-role="teacher"] .tp-page-subtitle,
+html body[data-portal="teacher"] .tp-page-subtitle,
+html body[data-role="teacher"] .ngis-page-purpose,
+html body[data-portal="teacher"] .ngis-page-purpose,
+html body[data-role="teacher"] .exw-page-sub,
+html body[data-portal="teacher"] .exw-page-sub {
+  font-family: var(--st-font-body) !important;
+  font-size: 13px !important;
+  line-height: 18px !important;
+  font-weight: 400 !important;
+  color: var(--st-on-surface-variant) !important;
+  margin: 0 !important;
+}
+
+/* ── 1. Shared page header (no bottom rule, tight 24px rhythm) ──────────── */
+html body[data-role="teacher"] .tp-page-header,
+html body[data-portal="teacher"] .tp-page-header,
+html body[data-role="teacher"] .tw-welcome.tp-page-header,
+html body[data-portal="teacher"] .tw-welcome.tp-page-header {
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  gap: var(--st-gutter-md) !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+}
+
+html body[data-role="teacher"] .tp-page-heading,
+html body[data-portal="teacher"] .tp-page-heading,
+html body[data-role="teacher"] .tp-title-row,
+html body[data-portal="teacher"] .tp-title-row {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: var(--st-gutter-xs) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+
+/* Keep only the compact context subtitle (hide redundant long purpose line) */
+html body[data-role="teacher"] .ngis-page-purpose,
+html body[data-portal="teacher"] .ngis-page-purpose {
+  display: none !important;
+}
+
+html body[data-role="teacher"] .tp-title-icon,
+html body[data-portal="teacher"] .tp-title-icon {
+  display: none !important;
+}
+
+/* ── 2. Workspace geometry: max-w-6xl, 24px gutters, 24px grid gap ─────── */
+html body[data-role="teacher"] .tp-workspace,
+html body[data-portal="teacher"] .tp-workspace {
+  width: 100% !important;
+  max-width: 1152px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding: var(--st-gutter-lg) !important;
+  gap: var(--st-gutter-lg) !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+/* Dashboard workspace */
+html body[data-role="teacher"] .tw-shell,
+html body[data-portal="teacher"] .tw-shell {
+  width: 100% !important;
+  max-width: 1152px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding: var(--st-gutter-lg) !important;
+  gap: var(--st-gutter-lg) !important;
+}
+
+/* ── 3. Cards: white, 1px #E0E4DE, 12px radius, no shadow ──────────────── */
+html body[data-role="teacher"] :is(.tp-table-card, .tp-kpi-card, .tw-card, .exw-card, .ann-card, .ann-lead-card, .ann-lead-secondary-item, .tp-filter-bar, .roster-filter-bar),
+html body[data-portal="teacher"] :is(.tp-table-card, .tp-kpi-card, .tw-card, .exw-card, .ann-card, .ann-lead-card, .ann-lead-secondary-item, .tp-filter-bar, .roster-filter-bar) {
+  background: var(--st-surface) !important;
+  border: 1px solid var(--st-outline-variant) !important;
+  border-radius: var(--st-r-md) !important;
+  box-shadow: none !important;
+}
+
+/* ── 4. KPI strip: 34px display-lg values, 40px round icon tile ─────────── */
+html body[data-role="teacher"] .tp-kpi-grid,
+html body[data-portal="teacher"] .tp-kpi-grid {
+  gap: var(--st-gutter-md) !important;
+  display: grid !important;
+}
+
+html body[data-role="teacher"] :is(.tp-kpi-grid--3, .tp-kpi-grid--4),
+html body[data-portal="teacher"] :is(.tp-kpi-grid--3, .tp-kpi-grid--4) {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+html body[data-role="teacher"] .tp-kpi-grid--4,
+html body[data-portal="teacher"] .tp-kpi-grid--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+}
+html body[data-role="teacher"] .tp-kpi-grid--2,
+html body[data-portal="teacher"] .tp-kpi-grid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+html body[data-role="teacher"] .tp-kpi-card,
+html body[data-portal="teacher"] .tp-kpi-card {
+  padding: var(--st-gutter-lg) !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: var(--st-gutter-md) !important;
+}
+
+html body[data-role="teacher"] .tp-kpi-label,
+html body[data-portal="teacher"] .tp-kpi-label {
+  font-family: var(--st-font-body) !important;
+  font-size: 12px !important;
+  line-height: 16px !important;
+  letter-spacing: 0.2px !important;
+  font-weight: 500 !important;
+  text-transform: uppercase !important;
+  color: var(--st-on-surface-variant) !important;
+  margin: 0 !important;
+}
+
+html body[data-role="teacher"] .tp-kpi-mid,
+html body[data-portal="teacher"] .tp-kpi-mid {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: var(--st-gutter-md) !important;
+  margin: 0 !important;
+}
+
+html body[data-role="teacher"] .tp-kpi-num-wrap,
+html body[data-portal="teacher"] .tp-kpi-num-wrap {
+  display: flex !important;
+  align-items: baseline !important;
+  gap: var(--st-gutter-sm) !important;
+}
+
+html body[data-role="teacher"] .tp-kpi-value,
+html body[data-portal="teacher"] .tp-kpi-value {
+  font-family: var(--st-font-display) !important;
+  font-size: 34px !important;
+  line-height: 40px !important;
+  letter-spacing: -0.5px !important;
+  font-weight: 600 !important;
+  color: var(--st-on-surface) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+html body[data-role="teacher"] .tp-kpi-unit,
+html body[data-portal="teacher"] .tp-kpi-unit {
+  font-family: var(--st-font-body) !important;
+  font-size: 14px !important;
+  line-height: 20px !important;
+  font-weight: 400 !important;
+  color: var(--st-on-surface-variant) !important;
+}
+
+/* Icon tile: 40x40 rounded-full secondary-container, primary glyph */
+html body[data-role="teacher"] .tp-kpi-icon,
+html body[data-portal="teacher"] .tp-kpi-icon {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  border-radius: var(--st-r-full) !important;
+  background: var(--st-secondary-container) !important;
+  color: var(--st-primary) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html body[data-role="teacher"] .tp-kpi-icon svg,
+html body[data-portal="teacher"] .tp-kpi-icon svg {
+  width: 20px !important;
+  height: 20px !important;
+  stroke-width: 1.5 !important;
+}
+html body[data-role="teacher"] .tp-kpi-icon.is-warn,
+html body[data-portal="teacher"] .tp-kpi-icon.is-warn {
+  background: var(--st-warning-container) !important;
+  color: var(--st-warning) !important;
+}
+html body[data-role="teacher"] .tp-kpi-icon.is-danger,
+html body[data-portal="teacher"] .tp-kpi-icon.is-danger,
+html body[data-role="teacher"] .tp-kpi-icon.is-error,
+html body[data-portal="teacher"] .tp-kpi-icon.is-error {
+  background: var(--st-error-container) !important;
+  color: var(--st-error) !important;
+}
+
+/* ── 5. Filter bars: #F1F5EE filled controls inside clean card ──────────── */
+html body[data-role="teacher"] :is(.tp-filter-bar, .roster-filter-bar),
+html body[data-portal="teacher"] :is(.tp-filter-bar, .roster-filter-bar) {
+  padding: var(--st-gutter-sm) !important;
+  gap: var(--st-gutter-sm) !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+}
+
+html body[data-role="teacher"] :is(.tp-filter-bar, .roster-filter-bar) :is(
+    .tp-input, .tp-select, .tp-search-box, .ngis-search, .roster-select-wrap,
+    select, input[type="search"], input[type="text"]
+  ),
+html body[data-portal="teacher"] :is(.tp-filter-bar, .roster-filter-bar) :is(
+    .tp-input, .tp-select, .tp-search-box, .ngis-search, .roster-select-wrap,
+    select, input[type="search"], input[type="text"]
+  ) {
+  background: var(--st-surface-low) !important;
+  border: 0 !important;
+  border-radius: var(--st-r) !important;
+  min-height: 36px !important;
+  height: 36px !important;
+  font-family: var(--st-font-body) !important;
+  font-size: 13px !important;
+  line-height: 18px !important;
+  color: var(--st-on-surface) !important;
+  box-shadow: none !important;
+}
+
+html body[data-role="teacher"] :is(.tp-filter-bar, .roster-filter-bar) select,
+html body[data-portal="teacher"] :is(.tp-filter-bar, .roster-filter-bar) select,
+html body[data-role="teacher"] .roster-filter-select,
+html body[data-portal="teacher"] .roster-filter-select {
+  width: 100% !important;
+  padding-left: var(--st-gutter-md) !important;
+  padding-right: 28px !important;
+  appearance: auto !important;
+}
+
+html body[data-role="teacher"] .ngis-search-input,
+html body[data-portal="teacher"] .ngis-search-input {
+  background: transparent !important;
+  border: 0 !important;
+  font-family: var(--st-font-body) !important;
+  font-size: 13px !important;
+  color: var(--st-on-surface) !important;
+  padding-left: 0 !important;
+}
+html body[data-role="teacher"] .ngis-search,
+html body[data-portal="teacher"] .ngis-search {
+  flex: 1 1 240px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: var(--st-gutter-sm) !important;
+  padding: 0 var(--st-gutter-md) !important;
+}
+html body[data-role="teacher"] .roster-desktop-filters,
+html body[data-portal="teacher"] .roster-desktop-filters {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: var(--st-gutter-sm) !important;
+  flex: 1 1 auto !important;
+}
+html body[data-role="teacher"] .roster-select-wrap,
+html body[data-portal="teacher"] .roster-select-wrap {
+  flex: 0 1 auto !important;
+  min-width: 150px !important;
+}
+html body[data-role="teacher"] .roster-reset-btn,
+html body[data-portal="teacher"] .roster-reset-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: var(--st-gutter-xs) !important;
+  padding: 0 var(--st-gutter-md) !important;
+  height: 36px !important;
+  border-radius: var(--st-r) !important;
+  background: transparent !important;
+  color: var(--st-on-surface-variant) !important;
+  font-family: var(--st-font-body) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  border: 0 !important;
+  cursor: pointer !important;
+}
+
+/* ── 6. Tables: #F1F5EE header, crisp #E0E4DE dividers, compact rows ───── */
+html body[data-role="teacher"] .tp-table,
+html body[data-portal="teacher"] .tp-table {
+  border-collapse: collapse !important;
+  width: 100% !important;
+  font-family: var(--st-font-body) !important;
+}
+html body[data-role="teacher"] .tp-table thead th,
+html body[data-portal="teacher"] .tp-table thead th {
+  background: var(--st-surface-low) !important;
+  color: var(--st-on-surface-variant) !important;
+  font-family: var(--st-font-body) !important;
+  font-size: 12px !important;
+  line-height: 16px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.2px !important;
+  padding: 12px 16px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--st-outline-variant) !important;
+  text-transform: none !important;
+}
+html body[data-role="teacher"] .tp-table tbody td,
+html body[data-portal="teacher"] .tp-table tbody td {
+  padding: 14px 16px !important;
+  border-bottom: 1px solid var(--st-outline-variant) !important;
+  color: var(--st-on-surface) !important;
+  font-size: 13px !important;
+  line-height: 18px !important;
+  vertical-align: middle !important;
+}
+html body[data-role="teacher"] .tp-table tbody tr:last-child td,
+html body[data-portal="teacher"] .tp-table tbody tr:last-child td {
+  border-bottom: 0 !important;
+}
+html body[data-role="teacher"] .tp-table tbody td strong,
+html body[data-portal="teacher"] .tp-table tbody td strong,
+html body[data-role="teacher"] .tp-table tbody td .font-semibold,
+html body[data-portal="teacher"] .tp-table tbody td .font-semibold {
+  font-weight: 600 !important;
+  color: var(--st-on-surface) !important;
+}
+
+/* ── 7. Status pills: light-tinted semantic containers, rounded-full ────── */
+/* Specificity must exceed status-badges.css `html body :is(...):not(button):not(a)` */
+html body[data-role="teacher"] :is(.status-badge.status-success, .status-badge.status-pending, .status-badge.status-error, .status-badge, .ngis-status-badge, .st-pill, .roster-status-pill, .ann-cat-pill, .badge, .status-success, .status-pending, .status-error, .status-warning):not(button):not(a):not(input):not(select),
+html body[data-portal="teacher"] :is(.status-badge.status-success, .status-badge.status-pending, .status-badge.status-error, .status-badge, .ngis-status-badge, .st-pill, .roster-status-pill, .ann-cat-pill, .badge, .status-success, .status-pending, .status-error, .status-warning):not(button):not(a):not(input):not(select) {
+  font-family: var(--st-font-body) !important;
+  font-size: 12px !important;
+  line-height: 14px !important;
+  letter-spacing: 0.4px !important;
+  font-weight: 600 !important;
+  border-radius: var(--st-r-full) !important;
+  padding: 4px 8px !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  background-color: var(--st-success-container) !important;
+  color: var(--st-on-success-container) !important;
+}
+html body[data-role="teacher"] :is(.status-badge.status-pending, .status-badge.status-warning, .status-badge, .ngis-status-badge, .st-pill, .roster-status-pill):not(button):not(a):not(input):not(select):is([class*="warn"], [class*="pending"], [class*="submitted"], [data-status="on-leave"]),
+html body[data-portal="teacher"] :is(.status-badge.status-pending, .status-badge.status-warning, .status-badge, .ngis-status-badge, .st-pill, .roster-status-pill):not(button):not(a):not(input):not(select):is([class*="warn"], [class*="pending"], [class*="submitted"], [data-status="on-leave"]) {
+  background-color: var(--st-warning-container) !important;
+  color: var(--st-on-warning-container) !important;
+}
+html body[data-role="teacher"] :is(.status-badge.status-error, .status-badge.status-danger, .status-badge, .ngis-status-badge, .st-pill, .roster-status-pill):not(button):not(a):not(input):not(select):is([class*="danger"], [class*="error"], [class*="late"]),
+html body[data-portal="teacher"] :is(.status-badge.status-error, .status-badge.status-danger, .status-badge, .ngis-status-badge, .st-pill, .roster-status-pill):not(button):not(a):not(input):not(select):is([class*="danger"], [class*="error"], [class*="late"]) {
+  background-color: var(--st-error-container) !important;
+  color: var(--st-on-error-container) !important;
+}
+html body[data-role="teacher"] :is(.status-badge, .ngis-status-badge, .st-pill, .roster-status-pill) :is(svg, [data-ngis-icon]),
+html body[data-portal="teacher"] :is(.status-badge, .ngis-status-badge, .st-pill, .roster-status-pill) :is(svg, [data-ngis-icon]) {
+  color: inherit !important;
+  stroke: currentColor !important;
+  fill: none !important;
+}
+
+/* ── 8. Buttons: filled primary / outlined secondary, 8px radius ────────── */
+html body[data-role="teacher"] :is(.tp-btn-primary, .ngis-btn-primary),
+html body[data-portal="teacher"] :is(.tp-btn-primary, .ngis-btn-primary) {
+  background: var(--st-primary) !important;
+  color: var(--st-on-primary) !important;
+  border: 1px solid var(--st-primary) !important;
+  border-radius: var(--st-r) !important;
+  font-family: var(--st-font-body) !important;
+  font-size: 14px !important;
+  line-height: 20px !important;
+  font-weight: 500 !important;
+  padding: 8px 16px !important;
+  min-height: 36px !important;
+  box-shadow: none !important;
+}
+html body[data-role="teacher"] :is(.tp-btn-primary, .ngis-btn-primary):hover,
+html body[data-portal="teacher"] :is(.tp-btn-primary, .ngis-btn-primary):hover {
+  background: var(--st-primary-container) !important;
+  border-color: var(--st-primary-container) !important;
+}
+html body[data-role="teacher"] :is(.tp-btn-secondary, .tp-btn-ghost, .ngis-btn-secondary),
+html body[data-portal="teacher"] :is(.tp-btn-secondary, .tp-btn-ghost, .ngis-btn-secondary) {
+  background: var(--st-surface) !important;
+  color: var(--st-on-surface) !important;
+  border: 1px solid var(--st-outline-variant) !important;
+  border-radius: var(--st-r) !important;
+  font-family: var(--st-font-body) !important;
+  font-size: 14px !important;
+  line-height: 20px !important;
+  font-weight: 500 !important;
+  padding: 8px 16px !important;
+  min-height: 36px !important;
+  box-shadow: none !important;
+}
+html body[data-role="teacher"] :is(.tp-btn-secondary, .tp-btn-ghost, .ngis-btn-secondary):hover,
+html body[data-portal="teacher"] :is(.tp-btn-secondary, .tp-btn-ghost, .ngis-btn-secondary):hover {
+  background: var(--st-surface-low) !important;
+}
+
+/* Row action icon buttons: bare outlined glyph, no square tile.
+   `:not(#__stitch_never__)` raises specificity above ngis-buttons.css's
+   long :not() chain without touching the DOM. */
+html body[data-role="teacher"] .tp-table tbody :is(.tp-row-action, .row-action-btn, .action-icon-btn, [data-ngis-action="view"]):not(#__stitch_never__),
+html body[data-portal="teacher"] .tp-table tbody :is(.tp-row-action, .row-action-btn, .action-icon-btn, [data-ngis-action="view"]):not(#__stitch_never__) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--st-on-surface-variant) !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: var(--st-r) !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html body[data-role="teacher"] .tp-table tbody :is(.tp-row-action, .row-action-btn, .action-icon-btn, [data-ngis-action="view"]):not(#__stitch_never__):hover,
+html body[data-portal="teacher"] .tp-table tbody :is(.tp-row-action, .row-action-btn, .action-icon-btn, [data-ngis-action="view"]):not(#__stitch_never__):hover {
+  background: var(--st-surface-low) !important;
+  color: var(--st-primary) !important;
+}
+
+/* ── 6b. Roster identity cells & class disclosure (exact Stitch roster) ─── */
+html body[data-role="teacher"] .tp-table .ngis-id-avatar,
+html body[data-portal="teacher"] .tp-table .ngis-id-avatar {
+  background: var(--st-primary) !important;
+  color: var(--st-on-primary) !important;
+  border-radius: var(--st-r-full) !important;
+  font-family: var(--st-font-body) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  width: 32px !important;
+  height: 32px !important;
+}
+html body[data-role="teacher"] .tp-table .ngis-id-name,
+html body[data-portal="teacher"] .tp-table .ngis-id-name {
+  font-family: var(--st-font-body) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: var(--st-on-surface) !important;
+}
+html body[data-role="teacher"] .tp-table .ngis-id-sub,
+html body[data-portal="teacher"] .tp-table .ngis-id-sub,
+html body[data-role="teacher"] .tp-table .ngis-sc-dept,
+html body[data-portal="teacher"] .tp-table .ngis-sc-dept {
+  font-family: var(--st-font-body) !important;
+  font-size: 12px !important;
+  color: var(--st-on-surface-variant) !important;
+}
+html body[data-role="teacher"] .tp-table .ngis-sc-grade,
+html body[data-portal="teacher"] .tp-table .ngis-sc-grade {
+  font-family: var(--st-font-body) !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  color: var(--st-on-surface) !important;
+}
+/* Stitch shows "+1 other" inline text instead of an "Other Classes" button */
+html body[data-role="teacher"] .tp-table .ngis-student-classes:not(#__stitch_never__),
+html body[data-portal="teacher"] .tp-table .ngis-student-classes:not(#__stitch_never__) {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: baseline !important;
+  gap: 2px 0 !important;
+}
+html body[data-role="teacher"] .tp-table .ngis-main-class-label:not(#__stitch_never__),
+html body[data-portal="teacher"] .tp-table .ngis-main-class-label:not(#__stitch_never__) {
+  display: contents !important;
+}
+html body[data-role="teacher"] .tp-table .ngis-sc-grade:not(#__stitch_never__),
+html body[data-portal="teacher"] .tp-table .ngis-sc-grade:not(#__stitch_never__) {
+  flex: 0 0 100% !important;
+}
+html body[data-role="teacher"] .tp-table .ngis-sc-dept:not(#__stitch_never__),
+html body[data-portal="teacher"] .tp-table .ngis-sc-dept:not(#__stitch_never__),
+html body[data-role="teacher"] .tp-table .ngis-other-classes:not(#__stitch_never__),
+html body[data-portal="teacher"] .tp-table .ngis-other-classes:not(#__stitch_never__) {
+  display: inline !important;
+  white-space: nowrap !important;
+  width: auto !important;
+  max-width: none !important;
+  flex: 0 0 auto !important;
+}
+html body[data-role="teacher"] .tp-table .ngis-other-classes > *:not(#__stitch_never__),
+html body[data-portal="teacher"] .tp-table .ngis-other-classes > *:not(#__stitch_never__) {
+  display: none !important;
+}
+html body[data-role="teacher"] .tp-table .ngis-other-classes::after,
+html body[data-portal="teacher"] .tp-table .ngis-other-classes::after {
+  content: " · +" attr(data-oc-count) " other";
+  font-family: var(--st-font-body) !important;
+  font-size: 12px !important;
+  color: var(--st-on-surface-variant) !important;
+}
+html body[data-role="teacher"] .tp-table .ngis-other-classes[data-oc-count]:not([data-oc-count="1"])::after,
+html body[data-portal="teacher"] .tp-table .ngis-other-classes[data-oc-count]:not([data-oc-count="1"])::after {
+  content: " · +" attr(data-oc-count) " others";
+}
+/* Stitch roster goes straight from filter bar to table card */
+html body[data-role="teacher"] .roster-feedback-bar,
+html body[data-portal="teacher"] .roster-feedback-bar {
+  display: none !important;
+}
+
+/* Stitch single-line context subtitle with "Synced just now" indicator */
+html body[data-role="teacher"] .ngis-ptr-freshness,
+html body[data-portal="teacher"] .ngis-ptr-freshness {
+  display: none !important;
+}
+html body[data-role="teacher"] .tp-page-subtitle[data-ngis-header-context],
+html body[data-portal="teacher"] .tp-page-subtitle[data-ngis-header-context] {
+  display: flex !important;
+  align-items: center !important;
+  gap: var(--st-gutter-sm) !important;
+}
+html body[data-role="teacher"] .tp-page-subtitle[data-ngis-header-context]::after,
+html body[data-portal="teacher"] .tp-page-subtitle[data-ngis-header-context]::after {
+  content: "·  Synced just now";
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--st-on-surface-variant);
+}
+
+/* ── 9. Sidebar: white, 1px #E0E4DE border, sage active pill ────────────── */
+html body[data-role="teacher"] #sidebar,
+html body[data-portal="teacher"] #sidebar {
+  background: var(--st-surface) !important;
+  border-right: 1px solid var(--st-outline-variant) !important;
+  color: var(--st-on-surface) !important;
+}
+html body[data-role="teacher"] #sidebar .nav-link.active:not(.nav-sub-link):not(.nav-nested-link),
+html body[data-portal="teacher"] #sidebar .nav-link.active:not(.nav-sub-link):not(.nav-nested-link) {
+  background: var(--st-secondary-container) !important;
+  background-color: var(--st-secondary-container) !important;
+  color: var(--st-primary) !important;
+  border-radius: var(--st-r) !important;
+}
+html body[data-role="teacher"] #sidebar .nav-link.active:not(.nav-sub-link):not(.nav-nested-link) :is(.nav-link-icon, .nav-link-label, i, svg, span),
+html body[data-portal="teacher"] #sidebar .nav-link.active:not(.nav-sub-link):not(.nav-nested-link) :is(.nav-link-icon, .nav-link-label, i, svg, span) {
+  color: var(--st-primary) !important;
+}
+html body[data-role="teacher"] #sidebar .nav-link.active:not(.nav-sub-link):not(.nav-nested-link) svg,
+html body[data-portal="teacher"] #sidebar .nav-link.active:not(.nav-sub-link):not(.nav-nested-link) svg {
+  stroke: var(--st-primary) !important;
+}
+html body[data-role="teacher"] #sidebar .nav-section-label,
+html body[data-portal="teacher"] #sidebar .nav-section-label,
+html body[data-role="teacher"] #sidebar .nav-group-title,
+html body[data-portal="teacher"] #sidebar .nav-group-title {
+  color: var(--st-outline) !important;
+  font-family: var(--st-font-body) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.2px !important;
+  text-transform: uppercase !important;
+}
+html body[data-role="teacher"] #sidebar .nav-link,
+html body[data-portal="teacher"] #sidebar .nav-link {
+  font-family: var(--st-font-body) !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+}
+
+/* ── 10. Topbar: white, 1px #E0E4DE border, low-surface search ──────────── */
+html body[data-role="teacher"] .topbar,
+html body[data-portal="teacher"] .topbar,
+html body[data-role="teacher"] .hero-topbar,
+html body[data-portal="teacher"] .hero-topbar {
+  background: var(--st-surface) !important;
+  border-bottom: 1px solid var(--st-outline-variant) !important;
+  color: var(--st-on-surface) !important;
+}
+html body[data-role="teacher"] .topbar :is(.topbar-search, .search-box, .tb-search, input[type="search"]),
+html body[data-portal="teacher"] .topbar :is(.topbar-search, .search-box, .tb-search, input[type="search"]) {
+  background: var(--st-surface-low) !important;
+  border-radius: var(--st-r) !important;
+  border: 0 !important;
+  font-family: var(--st-font-body) !important;
+  font-size: 13px !important;
+  color: var(--st-on-surface) !important;
+}
+
+/* ── 11. Feedback / count strips: hide redundant status line ────────────── */
+html body[data-role="teacher"] .roster-feedback-bar,
+html body[data-portal="teacher"] .roster-feedback-bar {
+  border: 0 !important;
+  border-bottom: 1px solid var(--st-outline-variant) !important;
+  background: var(--st-surface-low) !important;
+  font-family: var(--st-font-body) !important;
+  font-size: 13px !important;
+  color: var(--st-on-surface-variant) !important;
+  padding: 10px 16px !important;
+}
+
+/* ── 12. Section titles inside cards: 15px title-md ─────────────────────── */
+html body[data-role="teacher"] :is(.tw-sec-title, .exw-sec-title, .tp-card-title),
+html body[data-portal="teacher"] :is(.tw-sec-title, .exw-sec-title, .tp-card-title) {
+  font-family: var(--st-font-display) !important;
+  font-size: 15px !important;
+  line-height: 22px !important;
+  font-weight: 600 !important;
+  color: var(--st-on-surface) !important;
+}
+html body[data-role="teacher"] :is(.tw-sec-link, .exw-sec-link),
+html body[data-portal="teacher"] :is(.tw-sec-link, .exw-sec-link) {
+  font-family: var(--st-font-body) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: var(--st-primary) !important;
+  text-decoration: none !important;
+}
+
+/* Exam schedule cards: soft sage container */
+html body[data-role="teacher"] :is(.exam-card, .excal-exam-card),
+html body[data-portal="teacher"] :is(.exam-card, .excal-exam-card) {
+  background: var(--st-surface-low) !important;
+  border: 0 !important;
+  border-radius: var(--st-r-md) !important;
+  box-shadow: none !important;
+}
+
+/* ── 12b. Final alignment polish (specificity-boosted) ──────────────────── */
+/* Uniform filled filter-bar pills: search + ALL selects use #F1F5EE,
+   borderless, 8px radius, 36px height, 8px gaps (exact Stitch filter bar).
+   `:not(#__stitch_never__)` raises specificity above design-system.css's
+   `select:not(.nrg-select):not([multiple]):not([size]):not([hidden])`. */
+html body[data-role="teacher"] :is(.tp-filter-bar, .roster-filter-bar, .sub-filter-bar, .reports-filter-bar, .exw-filter-bar) :is(select, input[type="search"], input[type="text"], .roster-filter-select, .tp-select, .tp-input):not(#__stitch_never__),
+html body[data-portal="teacher"] :is(.tp-filter-bar, .roster-filter-bar, .sub-filter-bar, .reports-filter-bar, .exw-filter-bar) :is(select, input[type="search"], input[type="text"], .roster-filter-select, .tp-select, .tp-input):not(#__stitch_never__) {
+  background: var(--st-surface-low) !important;
+  background-color: var(--st-surface-low) !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: var(--st-r) !important;
+  min-height: 36px !important;
+  height: 36px !important;
+  font-family: var(--st-font-body) !important;
+  font-size: 13px !important;
+  line-height: 18px !important;
+  color: var(--st-on-surface) !important;
+  padding-left: var(--st-gutter-md) !important;
+  padding-right: 28px !important;
+  box-shadow: none !important;
+}
+html body[data-role="teacher"] :is(.tp-filter-bar, .roster-filter-bar) :is(.ngis-search, .roster-select-wrap, .ngis-dd-trigger, .ui-select-trigger):not(#__stitch_never__),
+html body[data-portal="teacher"] :is(.tp-filter-bar, .roster-filter-bar) :is(.ngis-search, .roster-select-wrap, .ngis-dd-trigger, .ui-select-trigger):not(#__stitch_never__) {
+  background: var(--st-surface-low) !important;
+  background-color: var(--st-surface-low) !important;
+  border: 0 !important;
+  border-radius: var(--st-r) !important;
+  min-height: 36px !important;
+  height: 36px !important;
+  padding: 0 var(--st-gutter-md) !important;
+  box-shadow: none !important;
+  color: var(--st-on-surface) !important;
+  font-family: var(--st-font-body) !important;
+  font-size: 13px !important;
+}
+html body[data-role="teacher"] :is(.tp-filter-bar, .roster-filter-bar) :is(.ngis-dd-trigger, .ui-select-trigger) :is(.ngis-dd-value, .ngis-dd-chevron):not(#__stitch_never__),
+html body[data-portal="teacher"] :is(.tp-filter-bar, .roster-filter-bar) :is(.ngis-dd-trigger, .ui-select-trigger) :is(.ngis-dd-value, .ngis-dd-chevron):not(#__stitch_never__) {
+  color: var(--st-on-surface) !important;
+  font-family: var(--st-font-body) !important;
+  font-size: 13px !important;
+}
+html body[data-role="teacher"] :is(.tp-filter-bar, .roster-filter-bar):not(#__stitch_never__),
+html body[data-portal="teacher"] :is(.tp-filter-bar, .roster-filter-bar):not(#__stitch_never__) {
+  gap: var(--st-gutter-sm) !important;
+  padding: var(--st-gutter-sm) !important;
+}
+/* Submissions filter bar uses 16px padding/gap (Stitch p-gutter-md / gap-gutter-md) */
+html body[data-role="teacher"][data-page="submissions"] .tp-filter-bar:not(#__stitch_never__),
+html body[data-portal="teacher"][data-page="submissions"] .tp-filter-bar:not(#__stitch_never__) {
+  gap: var(--st-gutter-md) !important;
+  padding: var(--st-gutter-md) !important;
+}
+/* Search flexes to fill remaining space; selects hug their label content
+   (exact Stitch roster proportions: search ~41%, 3 selects ~22/18/19%). */
+html body[data-role="teacher"] .roster-filter-bar > .ngis-search:not(#__stitch_never__),
+html body[data-portal="teacher"] .roster-filter-bar > .ngis-search:not(#__stitch_never__) {
+  flex: 1 1 260px !important;
+}
+html body[data-role="teacher"] .roster-filter-bar .roster-desktop-filters:not(#__stitch_never__),
+html body[data-portal="teacher"] .roster-filter-bar .roster-desktop-filters:not(#__stitch_never__) {
+  flex: 0 1 auto !important;
+}
+html body[data-role="teacher"] .roster-filter-bar .roster-select-wrap:not(#__stitch_never__),
+html body[data-portal="teacher"] .roster-filter-bar .roster-select-wrap:not(#__stitch_never__) {
+  flex: 0 0 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+  padding: 0 !important;
+}
+/* Search input stays transparent inside its #F1F5EE pill wrapper */
+html body[data-role="teacher"] .roster-filter-bar .ngis-search-input:not(#__stitch_never__),
+html body[data-portal="teacher"] .roster-filter-bar .ngis-search-input:not(#__stitch_never__) {
+  background: transparent !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+/* Reports & Incident Reports filter controls: same uniform #F1F5EE pills */
+html body[data-role="teacher"] :is(#reportsTableCard, .tp-table-card) :is(#searchReportInput, #cohort-select, #term-select, .ngis-dd-trigger, .ui-select-trigger):not(#__stitch_never__),
+html body[data-portal="teacher"] :is(#reportsTableCard, .tp-table-card) :is(#searchReportInput, #cohort-select, #term-select, .ngis-dd-trigger, .ui-select-trigger):not(#__stitch_never__),
+html body[data-role="teacher"] .inc-toolbar :is(.inc-search-wrap, .inc-search-input, .inc-filter-select, .ngis-dd-trigger, .ui-select-trigger):not(#__stitch_never__),
+html body[data-portal="teacher"] .inc-toolbar :is(.inc-search-wrap, .inc-search-input, .inc-filter-select, .ngis-dd-trigger, .ui-select-trigger):not(#__stitch_never__) {
+  background: var(--st-surface-low) !important;
+  background-color: var(--st-surface-low) !important;
+  border: 0 !important;
+  border-radius: var(--st-r) !important;
+  min-height: 36px !important;
+  height: 36px !important;
+  box-shadow: none !important;
+  color: var(--st-on-surface) !important;
+  font-family: var(--st-font-body) !important;
+  font-size: 13px !important;
+}
+/* Reports search wrapper: #F1F5EE pill, icon inside */
+html body[data-role="teacher"] #reportsTableCard .relative.flex-1:not(#__stitch_never__),
+html body[data-portal="teacher"] #reportsTableCard .relative.flex-1:not(#__stitch_never__) {
+  position: relative !important;
+  background: var(--st-surface-low) !important;
+  border: 0 !important;
+  border-radius: var(--st-r) !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  display: flex !important;
+  align-items: center !important;
+}
+html body[data-role="teacher"] #reportsTableCard .relative.flex-1 .ngis-search-icon:not(#__stitch_never__),
+html body[data-portal="teacher"] #reportsTableCard .relative.flex-1 .ngis-search-icon:not(#__stitch_never__) {
+  position: absolute !important;
+  left: 12px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  color: var(--st-on-surface-variant) !important;
+}
+html body[data-role="teacher"] .inc-toolbar .inc-search-input:not(#__stitch_never__),
+html body[data-portal="teacher"] .inc-toolbar .inc-search-input:not(#__stitch_never__),
+html body[data-role="teacher"] #reportsTableCard #searchReportInput:not(#__stitch_never__),
+html body[data-portal="teacher"] #reportsTableCard #searchReportInput:not(#__stitch_never__) {
+  background: transparent !important;
+  padding-left: 36px !important;
+  padding-right: 12px !important;
+}
+/* Reset buttons: plain transparent text + icon (exact Stitch Reset) */
+html body[data-role="teacher"] :is(.inc-reset-btn, .roster-reset-btn):not(#__stitch_never__),
+html body[data-portal="teacher"] :is(.inc-reset-btn, .roster-reset-btn):not(#__stitch_never__) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--st-on-surface-variant) !important;
+  font-family: var(--st-font-body) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  min-height: 36px !important;
+  height: 36px !important;
+  padding: 0 var(--st-gutter-sm) !important;
+  border-radius: var(--st-r) !important;
+}
+/* Table headers: #F1F5EE across every teacher table */
+html body[data-role="teacher"] .tp-table thead th:not(#__stitch_never__),
+html body[data-portal="teacher"] .tp-table thead th:not(#__stitch_never__) {
+  background: var(--st-surface-low) !important;
+  color: var(--st-on-surface-variant) !important;
+}
+/* KPI value + unit stay on one line (Stitch display-lg + body-md) */
+html body[data-role="teacher"] .tp-kpi-num-wrap:not(#__stitch_never__),
+html body[data-portal="teacher"] .tp-kpi-num-wrap:not(#__stitch_never__) {
+  flex-wrap: nowrap !important;
+}
+html body[data-role="teacher"] .tp-kpi-unit:not(#__stitch_never__),
+html body[data-portal="teacher"] .tp-kpi-unit:not(#__stitch_never__) {
+  white-space: nowrap !important;
+  font-size: 13px !important;
+}
+/* Exam schedule card: Stitch soft sage container (not legacy cream) */
+html body[data-role="teacher"] :is(.exam-card, .excal-exam-card):not(#__stitch_never__),
+html body[data-portal="teacher"] :is(.exam-card, .excal-exam-card):not(#__stitch_never__) {
+  background: var(--st-surface-low) !important;
+  background-color: var(--st-surface-low) !important;
+  border: 0 !important;
+  border-radius: var(--st-r-md) !important;
+  box-shadow: none !important;
+}
+/* Dashboard quick access: 8 columns desktop (Stitch grid-cols-4 lg:grid-cols-8) */
+html body[data-role="teacher"] .tw-quick:not(#__stitch_never__),
+html body[data-portal="teacher"] .tw-quick:not(#__stitch_never__) {
+  grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+  gap: var(--st-gutter-sm) !important;
+}
+html body[data-role="teacher"] .tw-quick-item:not(#__stitch_never__),
+html body[data-portal="teacher"] .tw-quick-item:not(#__stitch_never__) {
+  background: var(--st-surface) !important;
+  border: 1px solid var(--st-outline-variant) !important;
+  border-radius: var(--st-r-md) !important;
+  box-shadow: none !important;
+}
+html body[data-role="teacher"] .tw-quick-icon:not(#__stitch_never__),
+html body[data-portal="teacher"] .tw-quick-icon:not(#__stitch_never__) {
+  background: var(--st-secondary-container) !important;
+  color: var(--st-primary) !important;
+  border-radius: var(--st-r) !important;
+}
+html body[data-role="teacher"] .tw-quick-label:not(#__stitch_never__),
+html body[data-portal="teacher"] .tw-quick-label:not(#__stitch_never__) {
+  font-family: var(--st-font-body) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: var(--st-on-surface) !important;
+}
+/* Active pill tabs: Stitch primary #005230 */
+html body[data-role="teacher"] :is(.tp-tab.active, .sub-tab.active, .queue-tab.active, .ngis-tab-btn.active):not(#__stitch_never__),
+html body[data-portal="teacher"] :is(.tp-tab.active, .sub-tab.active, .queue-tab.active, .ngis-tab-btn.active):not(#__stitch_never__) {
+  background: var(--st-primary) !important;
+  color: var(--st-on-primary) !important;
+  border-radius: var(--st-r) !important;
+}
+/* Lessons / generic row action buttons: bare outlined glyph */
+html body[data-role="teacher"] :is(#materialsTable, #reportsTable, #submissionsTable) tbody button:not(#__stitch_never__),
+html body[data-portal="teacher"] :is(#materialsTable, #reportsTable, #submissionsTable) tbody button:not(#__stitch_never__) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--st-on-surface-variant) !important;
+  width: 32px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html body[data-role="teacher"] :is(#materialsTable, #reportsTable, #submissionsTable) tbody button:not(#__stitch_never__):hover,
+html body[data-portal="teacher"] :is(#materialsTable, #reportsTable, #submissionsTable) tbody button:not(#__stitch_never__):hover {
+  background: var(--st-surface-low) !important;
+  color: var(--st-primary) !important;
+}
+
+@media (max-width: 1023px) {
+  html body[data-role="teacher"] .tw-quick:not(#__stitch_never__),
+  html body[data-portal="teacher"] .tw-quick:not(#__stitch_never__) {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+
+/* ── 12c. Compact inline queue tabs (exact Stitch submissions / reports) ──
+   Design: compact inline-flex pills in a #F1F5EE container, active
+   #146C43 primary-container pill, content-sized (not equal full-width).
+   Overrides page-local `#submissionTabs { width:100% }` and `.ngis-segmented`. */
+html body[data-role="teacher"] :is(#submissionTabs, #reportTabs):not(#__stitch_never__),
+html body[data-portal="teacher"] :is(#submissionTabs, #reportTabs):not(#__stitch_never__) {
+  display: inline-flex !important;
+  width: auto !important;
+  flex: 0 0 auto !important;
+  background: var(--st-surface-low) !important;
+  background-color: var(--st-surface-low) !important;
+  border: 0 !important;
+  border-radius: var(--st-r) !important;
+  padding: 4px !important;
+  gap: 4px !important;
+  box-shadow: none !important;
+}
+html body[data-role="teacher"] :is(#submissionTabs, #reportTabs) > [role="tab"]:not(#__stitch_never__),
+html body[data-portal="teacher"] :is(#submissionTabs, #reportTabs) > [role="tab"]:not(#__stitch_never__) {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 var(--st-gutter-md) !important;
+  border: 0 !important;
+  border-radius: var(--st-r) !important;
+  background: transparent !important;
+  color: var(--st-on-surface-variant) !important;
+  font-family: var(--st-font-body) !important;
+  font-size: 12px !important;
+  line-height: 16px !important;
+  letter-spacing: 0.2px !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+}
+html body[data-role="teacher"] :is(#submissionTabs, #reportTabs) > [role="tab"]:not(#__stitch_never__):hover,
+html body[data-portal="teacher"] :is(#submissionTabs, #reportTabs) > [role="tab"]:not(#__stitch_never__):hover {
+  color: var(--st-on-surface) !important;
+}
+html body[data-role="teacher"] :is(#submissionTabs, #reportTabs) > [role="tab"]:is(.active, [aria-selected="true"]):not(#__stitch_never__),
+html body[data-portal="teacher"] :is(#submissionTabs, #reportTabs) > [role="tab"]:is(.active, [aria-selected="true"]):not(#__stitch_never__) {
+  color: var(--st-on-primary-container) !important;
+}
+html body[data-role="teacher"] :is(#submissionTabs, #reportTabs) .tab-count:not(#__stitch_never__),
+html body[data-portal="teacher"] :is(#submissionTabs, #reportTabs) .tab-count:not(#__stitch_never__) {
+  opacity: 0.85 !important;
+  font-size: 12px !important;
+}
+html body[data-role="teacher"] :is(#submissionTabs, #reportTabs) > .ngis-seg-slider:not(#__stitch_never__),
+html body[data-portal="teacher"] :is(#submissionTabs, #reportTabs) > .ngis-seg-slider:not(#__stitch_never__) {
+  background: var(--st-primary-container) !important;
+  border-radius: var(--st-r) !important;
+  box-shadow: none !important;
+}
+/* Submissions: hide the legacy "Selected: No selection" chip & filter-bar
+   refresh button (not present in Stitch design) */
+html body[data-role="teacher"] #submissionsTableCard span:has(> #selectedStudentPill):not(#__stitch_never__),
+html body[data-portal="teacher"] #submissionsTableCard span:has(> #selectedStudentPill):not(#__stitch_never__) {
+  display: none !important;
+}
+html body[data-role="teacher"][data-page="submissions"] .tp-filter-bar button[aria-label="Reset Filters"]:not(#__stitch_never__),
+html body[data-portal="teacher"][data-page="submissions"] .tp-filter-bar button[aria-label="Reset Filters"]:not(#__stitch_never__) {
+  display: none !important;
+}
+/* Submissions header search: #F1F5EE filled pill with left search icon
+   (Stitch "Search student..." control); wrapper stays borderless/transparent */
+html body[data-role="teacher"] #submissionsTableCard .relative.w-full:has(> #searchStudent):not(#__stitch_never__),
+html body[data-portal="teacher"] #submissionsTableCard .relative.w-full:has(> #searchStudent):not(#__stitch_never__) {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  width: 200px !important;
+  flex: 0 0 200px !important;
+}
+/* Keep tabs + Due + search on one row (Stitch header layout) */
+html body[data-role="teacher"] #submissionsTableCard #submissionTabs:not(#__stitch_never__),
+html body[data-portal="teacher"] #submissionsTableCard #submissionTabs:not(#__stitch_never__) {
+  width: auto !important;
+}
+@media (min-width: 768px) {
+  html body[data-role="teacher"] #submissionsTableCard #submissionTabs:not(#__stitch_never__) {
+    flex-wrap: nowrap !important;
+  }
+  html body[data-role="teacher"] #submissionsTableCard > div > .flex.flex-wrap.items-center.justify-between:not(#__stitch_never__) {
+    flex-wrap: nowrap !important;
+  }
+  html body[data-role="teacher"] #submissionsTableCard > div > .flex.flex-wrap.items-center.justify-between > .flex.items-center.gap-3:not(#__stitch_never__) {
+    flex-wrap: nowrap !important;
+  }
+}
+html body[data-role="teacher"] #searchStudent:not(#__stitch_never__),
+html body[data-portal="teacher"] #searchStudent:not(#__stitch_never__) {
+  background: var(--st-surface-low) !important;
+  background-color: var(--st-surface-low) !important;
+  border: 0 !important;
+  border-radius: var(--st-r) !important;
+  min-height: 36px !important;
+  height: 36px !important;
+  padding: 0 var(--st-gutter-sm) 0 34px !important;
+  font-family: var(--st-font-body) !important;
+  font-size: 13px !important;
+}
+html body[data-role="teacher"] #searchStudent ~ .ngis-search-icon:not(#__stitch_never__),
+html body[data-portal="teacher"] #searchStudent ~ .ngis-search-icon:not(#__stitch_never__) {
+  position: absolute !important;
+  left: 12px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  color: var(--st-on-surface-variant) !important;
+}
+html body[data-role="teacher"] #searchStudent:not(#__stitch_never__)::placeholder,
+html body[data-portal="teacher"] #searchStudent:not(#__stitch_never__)::placeholder {
+  color: var(--st-on-surface-variant) !important;
+}
+/* Submissions filter selects: equal 3 columns (Stitch grid-cols-3) */
+html body[data-role="teacher"][data-page="submissions"] .tp-filter-bar .grid:not(#__stitch_never__),
+html body[data-portal="teacher"][data-page="submissions"] .tp-filter-bar .grid:not(#__stitch_never__) {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+html body[data-role="teacher"][data-page="submissions"] .tp-filter-bar .grid > div:not(#__stitch_never__),
+html body[data-portal="teacher"][data-page="submissions"] .tp-filter-bar .grid > div:not(#__stitch_never__) {
+  grid-column: auto !important;
+}
+/* Due date text: Stitch body-sm #4F5951 */
+html body[data-role="teacher"] #submissionsTableCard .whitespace-nowrap:not(#__stitch_never__),
+html body[data-portal="teacher"] #submissionsTableCard .whitespace-nowrap:not(#__stitch_never__) {
+  font-family: var(--st-font-body) !important;
+  font-size: 12px !important;
+  color: var(--st-on-surface-variant) !important;
+}
+
+@media (max-width: 767px) {
+  html body[data-role="teacher"] :is(#submissionTabs, #reportTabs):not(#__stitch_never__),
+  html body[data-portal="teacher"] :is(#submissionTabs, #reportTabs):not(#__stitch_never__) {
+    width: auto !important;
+  }
+  html body[data-role="teacher"] :is(#submissionTabs, #reportTabs) > [role="tab"]:not(#__stitch_never__),
+  html body[data-portal="teacher"] :is(#submissionTabs, #reportTabs) > [role="tab"]:not(#__stitch_never__) {
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 12px !important;
+  }
+}
+
+/* ── 13. Responsive breakpoints ─────────────────────────────────────────── */
+@media (max-width: 1279px) {
+  html body[data-role="teacher"] .tp-kpi-grid--4,
+  html body[data-portal="teacher"] .tp-kpi-grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 1023px) {
+  html body[data-role="teacher"] :is(.tp-kpi-grid--3, .tp-kpi-grid--4, .tp-kpi-grid--2),
+  html body[data-portal="teacher"] :is(.tp-kpi-grid--3, .tp-kpi-grid--4, .tp-kpi-grid--2) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  html body[data-role="teacher"] :is(.tp-workspace, .tw-shell),
+  html body[data-portal="teacher"] :is(.tp-workspace, .tw-shell) {
+    padding: var(--st-gutter-md) !important;
+    gap: var(--st-gutter-md) !important;
+  }
+}
+
+@media (max-width: 767px) {
+  html body[data-role="teacher"] h1,
+  html body[data-portal="teacher"] h1,
+  html body[data-role="teacher"] .tp-page-title,
+  html body[data-portal="teacher"] .tp-page-title {
+    font-size: 20px !important;
+    line-height: 28px !important;
+    letter-spacing: -0.2px !important;
+  }
+  html body[data-role="teacher"] :is(.tp-workspace, .tw-shell),
+  html body[data-portal="teacher"] :is(.tp-workspace, .tw-shell) {
+    padding: var(--st-gutter-md) !important;
+    gap: var(--st-gutter-md) !important;
+  }
+  html body[data-role="teacher"] .tp-kpi-grid,
+  html body[data-portal="teacher"] .tp-kpi-grid {
+    gap: var(--st-gutter-sm) !important;
+  }
+  html body[data-role="teacher"] .tp-kpi-card,
+  html body[data-portal="teacher"] .tp-kpi-card {
+    padding: var(--st-gutter-md) !important;
+    gap: var(--st-gutter-sm) !important;
+  }
+  html body[data-role="teacher"] .tp-kpi-value,
+  html body[data-portal="teacher"] .tp-kpi-value {
+    font-size: 22px !important;
+    line-height: 28px !important;
+    letter-spacing: -0.25px !important;
+    white-space: nowrap !important;
+  }
+  /* Stitch mobile KPI cards omit the icon tile so value + unit breathe */
+  html body[data-role="teacher"] .tp-kpi-icon,
+  html body[data-portal="teacher"] .tp-kpi-icon {
+    display: none !important;
+  }
+  html body[data-role="teacher"] .tp-kpi-unit,
+  html body[data-portal="teacher"] .tp-kpi-unit {
+    font-size: 11px !important;
+    white-space: normal !important;
+  }
+  html body[data-role="teacher"] .tw-quick-item,
+  html body[data-portal="teacher"] .tw-quick-item {
+    padding: 10px 4px !important;
+  }
+  html body[data-role="teacher"] .tw-quick-label,
+  html body[data-portal="teacher"] .tw-quick-label {
+    font-size: 11px !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+  }
+  html body[data-role="teacher"] :is(.roster-desktop-filters, .roster-filter-bar > .ngis-search),
+  html body[data-portal="teacher"] :is(.roster-desktop-filters, .roster-filter-bar > .ngis-search) {
+    width: 100% !important;
+  }
+}

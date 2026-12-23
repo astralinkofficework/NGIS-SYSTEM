@@ -434,6 +434,77 @@
         _chipScript.defer = true;
         document.head.appendChild(_chipScript);
       }
+      /* Teacher Portal Stitch redesign — kept as the LAST stylesheet in head
+         so it wins the cascade over all runtime-injected shell sheets;
+         scoped strictly to the Teacher Portal. */
+      /* ── Tail-order coordinator (single observer, no ping-pong) ──
+         Keeps the cascade-winning sheets as the LAST links in document.head,
+         in fixed order: stitch-design.css (teacher only), flat-surfaces.css
+         (global), then teacher-spacing.css (teacher-only shell & spacing).
+         A single observer reacts only to FOREIGN link additions so the
+         managed links never trigger each other into an infinite mutation loop. */
+      const _tpStitch = (document.body.getAttribute("data-role") || "") === "teacher"
+        || (document.body.getAttribute("data-portal") || "") === "teacher"
+        || (window.location.pathname || "").indexOf("/pages/teacher/") !== -1
+        || (window.location.search || "").indexOf("portal=teacher") !== -1;
+      let _sdLink = null;
+      let _tsLink = null;
+      if (_tpStitch) {
+        _sdLink = document.querySelector('link[href*="stitch-design.css"]');
+        if (!_sdLink) {
+          _sdLink = document.createElement("link");
+          _sdLink.rel = "stylesheet";
+          _sdLink.setAttribute("data-ngis-shell", "");
+          _sdLink.href = _root + "assets/css/stitch-design.css?v=1.0";
+        }
+        _tsLink = document.querySelector('link[href*="teacher-spacing.css"]');
+        if (!_tsLink) {
+          _tsLink = document.createElement("link");
+          _tsLink.rel = "stylesheet";
+          _tsLink.setAttribute("data-ngis-shell", "");
+          _tsLink.href = _root + "assets/css/teacher-spacing.css?v=1.0";
+        }
+      }
+      let _flatLink = document.querySelector('link[href*="flat-surfaces.css"]');
+      if (!_flatLink) {
+        _flatLink = document.createElement("link");
+        _flatLink.rel = "stylesheet";
+        _flatLink.setAttribute("data-ngis-shell", "");
+        _flatLink.href = _root + "assets/css/flat-surfaces.css?v=1.0";
+      }
+      const _orderTail = function () {
+        if (_sdLink) { document.head.appendChild(_sdLink); }
+        document.head.appendChild(_flatLink);
+        if (_tsLink) { document.head.appendChild(_tsLink); }
+      };
+      const _isManaged = function (n) { return n === _sdLink || n === _flatLink || n === _tsLink; };
+      _orderTail();
+      if (!window.__NGIS_TAIL_ORDER__) {
+        window.__NGIS_TAIL_ORDER__ = true;
+        const _tailObserver = new MutationObserver(function (muts) {
+          for (let i = 0; i < muts.length; i++) {
+            const a = muts[i].addedNodes;
+            for (let j = 0; j < a.length; j++) {
+              if (a[j] && (a[j].tagName === "LINK" || a[j].tagName === "STYLE")
+                  && !_isManaged(a[j]) && a[j].id !== "ngis-app-css") {
+                _orderTail();
+                break;
+              }
+            }
+          }
+        });
+        window.__NGIS_TAIL_OBSERVER__ = _tailObserver;
+        _tailObserver.observe(document.head, { childList: true });
+        document.addEventListener("DOMContentLoaded", _orderTail, { once: true });
+      } else {
+        /* layout.js may run twice on some pages; hand the new links to the
+           existing observer and re-order once. */
+        if (window.__NGIS_TAIL_OBSERVER__) {
+          window.__NGIS_TAIL_OBSERVER__.disconnect();
+          window.__NGIS_TAIL_OBSERVER__.observe(document.head, { childList: true });
+        }
+        _orderTail();
+      }
     }
   } catch (e) { /* graceful fallback */ }
 
