@@ -412,12 +412,13 @@
       }
 
       var meta = [s.className, s.room].filter(Boolean).join(' · ');
+      var metaInline = '<span class="tw-row-time-inline">' + esc(s.start || '—') + ' · </span>' + esc(meta);
       return (
         '<a class="tw-row tw-row--schedule" href="teacher-calendar.html">' +
           '<span class="tw-row-time">' + esc(s.start || '—') + '</span>' +
           '<div class="tw-row-info">' +
             '<span class="tw-row-heading" title="' + esc(s.subject) + '">' + esc(s.subject) + '</span>' +
-            '<span class="tw-row-sub">' + esc(meta) + '</span>' +
+            '<span class="tw-row-sub">' + metaInline + '</span>' +
           '</div>' +
           '<div class="tw-row-trailing">' +
             badge +
@@ -603,12 +604,13 @@
         Array.isArray(e.classes) ? e.classes.join(', ') : '',
         e.room_name
       ].filter(Boolean).join(' · ');
+      var subInline = '<span class="tw-row-time-inline">' + esc(shortDate(e.exam_date)) + ' · </span>' + esc(sub);
       return (
         '<a class="tw-row tw-row--schedule" href="teacher-exams.html">' +
           '<span class="tw-row-time">' + esc(shortDate(e.exam_date)) + '</span>' +
           '<div class="tw-row-info">' +
             '<span class="tw-row-heading" title="' + esc(e.title) + '">' + esc(e.title) + '</span>' +
-            '<span class="tw-row-sub">' + esc(sub) + '</span>' +
+            '<span class="tw-row-sub">' + subInline + '</span>' +
           '</div>' +
           '<div class="tw-row-trailing">' +
             '<span class="tw-row-pill ' + st.cls + '">' + esc(st.text) + '</span>' +

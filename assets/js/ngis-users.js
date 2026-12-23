@@ -585,7 +585,7 @@
       return '<section class="smx-head">' +
         '<div>' +
           '<div class="smx-eyebrow">' + esc(cfg.eyebrow) + '</div>' +
-          '<div class="smx-title-row"><h1 class="smx-title">' + esc(cfg.title) + '</h1></div>' +
+          '<div class="smx-title-row"><div class="smx-title">' + esc(cfg.title) + '</div></div>' +
         '</div>' +
         '<div class="smx-head-actions">' + addBtn + secondaryDesktop + overflowBtn + '</div>' +
       '</section>';

@@ -460,6 +460,7 @@ try {
 <script src="../../assets/js/student-avatars.js"></script>
 <script src="../../assets/js/undo-toast.js" defer></script>
 <script src="../../assets/js/bulk-reports-wizard.js?v=2.0" defer></script>
+<link rel="stylesheet" href="../../assets/css/teacher-reference-design.css?v=1.0">
 </head>
 
 <body data-role="teacher" data-portal="teacher" data-page="reports" class="bg-canvas text-slate-800 antialiased min-h-screen flex flex-col selection:bg-brand-100 selection:text-brand-900">
@@ -498,6 +499,7 @@ try {
       <div class="tp-page-heading">
         <div class="tp-title-row">
           <h1 class="tp-page-title">Official Academic Reports</h1>
+          <p class="ngis-page-purpose">Upload student transcripts and academic reports for principal approval.</p>
         </div>
       </div>
 
@@ -556,22 +558,10 @@ try {
          panel slides in only on manual selection — AGENTS.md Teacher Portal Rule 9) -->
     <div class="flex flex-col xl:flex-row gap-3.5 items-start" id="reportsMainLayout">
     <div class="tp-table-card flex-1 min-w-0 w-full" id="reportsTableCard">
-      <!-- Report Status Tabs + In-Card Search (canonical .ngis-segmented, AGENTS.md Rule 8) -->
+      <!-- Filter Toolbar + Report Status Tabs (canonical .ngis-segmented, AGENTS.md Rule 8) -->
       <div class="px-4 pt-4 pb-3 border-b border-slate-100 no-print">
-        <div class="ngis-segmented" id="reportTabs" role="tablist" aria-label="Filter reports by status" data-ngis-sliding-tabs>
-          <button type="button" role="tab" id="tabAll" class="active" aria-selected="true" aria-controls="reports-table" onclick="onReportTabChange('all')">
-            <span>All</span><span class="tab-count" id="tabCountAll">(—)</span>
-          </button>
-          <button type="button" role="tab" id="tabToUpload" aria-selected="false" aria-controls="reports-table" onclick="onReportTabChange('upload')">
-            <span>To Upload</span><span class="tab-count" id="tabCountUpload">(—)</span>
-          </button>
-          <button type="button" role="tab" id="tabSubmitted" aria-selected="false" aria-controls="reports-table" onclick="onReportTabChange('submitted')">
-            <span>Submitted</span><span class="tab-count" id="tabCountSubmitted">(—)</span>
-          </button>
-        </div>
-
-        <!-- Compact Toolbar: search + class + term in one row -->
-        <div class="mt-3 flex flex-wrap items-center gap-2">
+        <!-- Filter Toolbar: search + class + term in one row -->
+        <div class="flex flex-wrap items-center gap-2">
           <div class="relative flex-1 min-w-[180px]">
             <input id="searchReportInput" data-ngis-search-skip="true" oninput="onSearchInput(this.value)" class="tp-input w-full text-xs pl-9 pr-2.5" placeholder="Search by student name..." type="search">
             <span data-ngis-icon="search" data-icon-size="15" class="text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></span>
@@ -587,6 +577,19 @@ try {
             <option>Semester 2</option>
             <option>Full Year 2025/26</option>
           </select>
+        </div>
+
+        <!-- Compact Segmented Tabs (status queues) -->
+        <div class="ngis-segmented mt-3" id="reportTabs" role="tablist" aria-label="Filter reports by status" data-ngis-sliding-tabs>
+          <button type="button" role="tab" id="tabAll" class="active" aria-selected="true" aria-controls="reports-table" onclick="onReportTabChange('all')">
+            <span>All</span><span class="tab-count" id="tabCountAll">(—)</span>
+          </button>
+          <button type="button" role="tab" id="tabToUpload" aria-selected="false" aria-controls="reports-table" onclick="onReportTabChange('upload')">
+            <span>To Upload</span><span class="tab-count" id="tabCountUpload">(—)</span>
+          </button>
+          <button type="button" role="tab" id="tabSubmitted" aria-selected="false" aria-controls="reports-table" onclick="onReportTabChange('submitted')">
+            <span>Submitted</span><span class="tab-count" id="tabCountSubmitted">(—)</span>
+          </button>
         </div>
       </div>
       <div class="tp-table-scroll">

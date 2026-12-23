@@ -342,7 +342,7 @@
   }
 
   // Admin & Teacher portal pages do not display the large hero-body greeting banner
-  if (C.showHeroBody === false || activeRole === 'teacher' || filename.indexOf('teacher') === 0 || (activeRole === 'admin' && C.showHeroBody !== true) || (filename === 'admin.html' && C.showHeroBody !== true)) {
+  if (C.showHeroBody === false || activeRole === 'teacher' || filename.indexOf('teacher') === 0 || (activeRole === 'admin' && C.showHeroBody !== true) || (filename === 'admin.html' && C.showHeroBody !== true) || (activeRole === 'principal' && C.showHeroBody !== true)) {
     isMainPage = false;
     heroClass = 'hero';
   }
@@ -419,6 +419,7 @@
         '</div>' +
         '<div class="ngis-compact-header-text">' +
           '<h1 class="ngis-compact-header-title">' + cTitle + '</h1>' +
+          (cfg.description ? '<p class="ngis-page-purpose">' + String(cfg.description) + '</p>' : '') +
         '</div>' +
       '</div>' +
     '</div>';
@@ -515,6 +516,7 @@
             '</div>' : '') +
           '<div class="hero-date">' + dateStr + '</div>' +
           '<h1 class="hero-title">' + (C.title || 'Welcome to your dashboard') + '</h1>' +
+          (C.description ? '<p class="ngis-page-purpose">' + String(C.description) + '</p>' : '') +
         '</div>' +
       '</div>' : (activeRole === 'student' ? '<div class="hero-strip" aria-hidden="true"></div>' : '')) +
 

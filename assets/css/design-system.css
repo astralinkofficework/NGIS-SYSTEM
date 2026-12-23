@@ -494,6 +494,516 @@ h3:not(:has(+ p)):not(:has(+ .card-desc)):not(:has(+ .subtitle)),
   margin-bottom: var(--space-2, 8px) !important;
 }
 
+/* ── Unified Global Page Header (Icon + Title + Actions + Divider) ─
+    All portals MUST use this component for page headers.
+    Replaces ad-hoc hero banners, custom page-title patterns, and per-portal headers. */
+.ngis-page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-bottom: var(--space-6, 24px);
+  border-bottom: 1px solid var(--color-border, #E1E9E3);
+  padding-bottom: var(--space-4, 16px);
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.ngis-page-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4, 16px);
+  flex-wrap: wrap;
+}
+
+.ngis-page-header-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3, 12px);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.ngis-page-header-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary, #176B45);
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.ngis-page-header-icon svg {
+  width: 24px !important;
+  height: 24px !important;
+  display: block;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 1.5 !important;
+}
+
+.ngis-page-header-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1, 4px);
+  min-width: 0;
+}
+
+.ngis-page-header-title {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-family: var(--font-heading, var(--font-primary)) !important;
+  font-size: 22px !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.02em;
+  color: var(--color-text, #29352E) !important;
+  overflow-wrap: break-word;
+}
+
+.ngis-page-header-sub {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 1.35 !important;
+  color: var(--color-text-secondary, #64746A) !important;
+  overflow-wrap: break-word;
+}
+
+/* ── Page Purpose Line (Global Page Clarity Rule) ──
+   One concise sentence beneath a page title explaining what the page is for.
+   Typography and whitespace only — never wrapped in a card or bordered box. */
+.ngis-page-purpose {
+  margin: 4px 0 16px !important;
+  padding: 0 !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  color: var(--color-text-secondary, #64746A) !important;
+  max-width: 78ch;
+  overflow-wrap: break-word;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.hero .ngis-page-purpose,
+.hero-body .ngis-page-purpose {
+  color: rgba(255, 255, 255, 0.86) !important;
+  margin: 6px 0 0 !important;
+  max-width: 70ch;
+}
+.ngis-page-purpose.is-on-dark { color: rgba(255, 255, 255, 0.86) !important; }
+.ngis-compact-header-text .ngis-page-purpose {
+  margin: 2px 0 0 !important;
+  font-size: 12.5px !important;
+  color: var(--color-text-secondary, #64746A) !important;
+}
+@media (max-width: 639px) {
+  .ngis-page-purpose { font-size: 12.5px !important; margin-bottom: 12px !important; }
+}
+
+/* ── Related Page Links (contextual navigation under a page purpose line) ──
+   Text links only — no cards, no borders, no shadows. */
+.ngis-page-purpose:has(+ .ngis-related-links) { margin-bottom: 8px !important; }
+.ngis-related-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0 0 16px;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.ngis-related-links-label {
+  color: var(--color-text-secondary, #64746A);
+  font-weight: 500;
+  margin-right: 2px;
+}
+.ngis-related-links a {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-primary, #176B45);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color .15s ease;
+}
+.ngis-related-links a:hover,
+.ngis-related-links a:focus-visible {
+  background: #E8F3ED;
+  text-decoration: none;
+}
+[data-theme="dark"] .ngis-related-links a { color: #8FD3B0; }
+[data-theme="dark"] .ngis-related-links a:hover,
+[data-theme="dark"] .ngis-related-links a:focus-visible { background: rgba(23, 107, 69, .28); }
+@media (max-width: 639px) {
+  .ngis-related-links { margin-bottom: 12px; }
+  .ngis-related-links a { padding: 4px 8px; }
+}
+
+.ngis-page-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2, 8px);
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 639px) {
+  .ngis-page-header {
+    margin-bottom: var(--space-4, 16px);
+    padding-bottom: var(--space-3, 12px);
+  }
+  .ngis-page-header-row {
+    gap: var(--space-3, 12px);
+  }
+  .ngis-page-header-icon {
+    width: 20px;
+    height: 20px;
+  }
+  .ngis-page-header-icon svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+  .ngis-page-header-title {
+    font-size: 20px !important;
+  }
+}
+
+html[data-theme="dark"] .ngis-page-header-title {
+  color: var(--color-text-inverse, #FFFFFF) !important;
+}
+html[data-theme="dark"] .ngis-page-header-sub {
+  color: var(--color-text-secondary, #C9D6CC) !important;
+}
+
+/* ── Shared Dashboard Components (replaces per-page .ov-* patterns) ── */
+.ngis-dash-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  min-height: 300px;
+  box-shadow: none;
+  transition: none;
+}
+.ngis-dash-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.ngis-dash-card-title {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--color-text);
+  margin: 0;
+}
+.ngis-dash-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+  min-width: 0;
+}
+.ngis-dash-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.ngis-dash-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+  min-width: 0;
+}
+.ngis-dash-row:last-child { border-bottom: none; }
+.ngis-dash-ico {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.ngis-dash-ico--soft {
+  background: var(--color-surface-hover);
+  color: var(--color-text-secondary);
+}
+.ngis-dash-row-main { flex: 1; min-width: 0; }
+.ngis-dash-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ngis-dash-sub {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ngis-dash-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: 9999px;
+  padding: 3px 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: default;
+  white-space: nowrap;
+}
+.ngis-dash-pill--green {
+  background: var(--color-success-soft);
+  border-color: var(--color-success-border);
+  color: var(--color-success-text);
+}
+.ngis-dash-pill--amber {
+  background: var(--color-warning-soft);
+  border-color: var(--color-warning-border);
+  color: var(--color-warning-text);
+}
+.ngis-dash-pill--outline {
+  border-color: var(--color-border);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.ngis-dash-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-success);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.ngis-dash-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 5px 12px;
+  background: var(--color-surface);
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  font-weight: 500;
+}
+.ngis-dash-btn--primary {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #FFFFFF;
+}
+
+.ngis-dash-dir-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  margin-bottom: 6px;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+}
+.ngis-dash-dir-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ngis-dash-dir-count {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  flex-shrink: 0;
+}
+
+.ngis-dash-act-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+.ngis-dash-act-row:last-child { border-bottom: none; }
+.ngis-dash-act-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+.ngis-dash-act-main { flex: 1; min-width: 0; }
+.ngis-dash-act-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text);
+}
+.ngis-dash-act-sub {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+.ngis-dash-act-time {
+  font-size: 10px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ngis-dash-shortcut-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+}
+.ngis-dash-shortcut {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+}
+.ngis-dash-shortcut-label {
+  font-size: 11.5px;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ngis-dash-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  min-height: 96px;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 8px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+.ngis-dash-kpi-label {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+.ngis-dash-kpi-value {
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  line-height: 1.1;
+}
+
+html[data-theme="dark"] .ngis-dash-card,
+html[data-theme="dark"] .ngis-dash-kpi,
+html[data-theme="dark"] .ngis-dash-dir-row,
+html[data-theme="dark"] .ngis-dash-shortcut {
+  background: #18231D;
+  border-color: #2D3A31;
+}
+html[data-theme="dark"] .ngis-dash-row,
+html[data-theme="dark"] .ngis-dash-act-row {
+  border-bottom-color: #2D3A31;
+}
+
+/* ── Backward-compatible aliases for .ov-* dashboard classes ──
+    Maps legacy page-local classes to shared .ngis-dash-* components.
+    Minimal: no borders, no backgrounds, no corner radii by default.
+    Separation comes from whitespace and subtle dividers only. */
+.ov-card, .ngis-dash-card { display: flex; flex-direction: column; background: transparent; border: none; border-radius: 0; padding: 0; min-height: auto; box-shadow: none; transition: none; }
+.ov-card-head, .ngis-dash-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.ov-card-title, .ov-title, .ngis-dash-card-title { font-size: 16px; font-weight: 500; color: var(--color-text); margin: 0; }
+.ov-card-body, .ov-body, .ngis-dash-card-body { flex: 1; display: flex; flex-direction: column; gap: 4px; margin-top: 6px; min-width: 0; }
+.ov-card-foot, .ov-foot, .ngis-dash-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 13px; color: var(--color-text-secondary); }
+.ov-row, .ngis-dash-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--color-border-subtle); min-width: 0; }
+.ov-row:last-child, .ngis-dash-row:last-child { border-bottom: none; }
+.ov-ico, .ngis-dash-ico { width: 32px; height: 32px; border-radius: 0; background: transparent; color: var(--color-primary); display: grid; place-items: center; flex-shrink: 0; }
+.ov-ico--soft, .ngis-dash-ico--soft { background: transparent; color: var(--color-text-secondary); }
+.ov-row-main, .ngis-dash-row-main { flex: 1; min-width: 0; }
+.ov-name, .ngis-dash-name { font-size: 13px; font-weight: 500; color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ov-sub, .ngis-dash-sub { font-size: 11px; color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ov-pill, .ngis-dash-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 500; border-radius: 9999px; padding: 3px 10px; border: 1px solid transparent; background: transparent; cursor: default; white-space: nowrap; }
+.ov-pill--green, .ngis-dash-pill--green { background: var(--color-success-soft); border-color: var(--color-success-border); color: var(--color-success-text); }
+.ov-pill--amber, .ngis-dash-pill--amber { background: var(--color-warning-soft); border-color: var(--color-warning-border); color: var(--color-warning-text); }
+.ov-pill--outline, .ngis-dash-pill--outline { border-color: var(--color-border); color: var(--color-text-secondary); cursor: pointer; }
+.ov-dot, .ngis-dash-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-success); display: inline-block; flex-shrink: 0; }
+.ov-btn, .ngis-dash-btn { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--color-text); border: 1px solid var(--color-border-subtle); border-radius: 6px; padding: 4px 10px; background: transparent; text-decoration: none; white-space: nowrap; flex-shrink: 0; cursor: pointer; font-weight: 500; }
+.ov-btn--primary, .ngis-dash-btn--primary { background: var(--color-primary); border-color: var(--color-primary); color: #FFFFFF; }
+.ov-dir-row, .ngis-dash-dir-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: none; border-radius: 0; background: transparent; margin-bottom: 6px; text-decoration: none; color: inherit; min-width: 0; }
+.ov-dir-label, .ngis-dash-dir-label { flex: 1; min-width: 0; font-size: 12px; font-weight: 500; color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ov-dir-count, .ngis-dash-dir-count { font-size: 12px; color: var(--color-text-secondary); flex-shrink: 0; }
+.ov-act-row, .ngis-dash-act-row { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--color-border-subtle); }
+.ov-act-row:last-child, .ngis-dash-act-row:last-child { border-bottom: none; }
+.ov-act-dot, .ngis-dash-act-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-primary); margin-top: 6px; flex-shrink: 0; }
+.ov-act-main, .ngis-dash-act-main { flex: 1; min-width: 0; }
+.ov-act-name, .ngis-dash-act-name { font-size: 13px; font-weight: 500; color: var(--color-text); }
+.ov-act-sub, .ngis-dash-act-sub { font-size: 11px; color: var(--color-text-secondary); }
+.ov-act-time, .ngis-dash-act-time { font-size: 10px; color: var(--color-text-muted); white-space: nowrap; flex-shrink: 0; }
+.ov-shortcut-grid, .ngis-dash-shortcut-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+.ov-shortcut, .ngis-dash-shortcut { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: none; border-radius: 0; background: transparent; text-decoration: none; color: inherit; min-width: 0; }
+.ov-shortcut-label, .ngis-dash-shortcut-label { font-size: 11.5px; color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ov-kpi, .ngis-dash-kpi { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; min-height: auto; text-decoration: none; color: inherit; border-radius: 0; background: transparent; border: none; }
+.ov-kpi-label, .ngis-dash-kpi-label { font-size: 12px; color: var(--color-text-secondary); font-weight: 500; }
+.ov-kpi-value, .ngis-dash-kpi-value { font-size: 24px; font-weight: 500; letter-spacing: -0.02em; color: var(--color-text); line-height: 1.1; }
+
+html[data-theme="dark"] .ov-row, html[data-theme="dark"] .ngis-dash-row,
+html[data-theme="dark"] .ov-act-row, html[data-theme="dark"] .ngis-dash-act-row {
+  border-bottom-color: #2D3A31;
+}
+
+@media (max-width: 640px) {
+  .ov-shortcut-grid, .ngis-dash-shortcut-grid { grid-template-columns: 1fr; }
+}
+
 /* Unrelated section separation (whitespace establishes clear visual grouping) */
 section + section,
 .section + .section,
@@ -1201,56 +1711,65 @@ html[data-theme="dark"] .htb-topbar-mobile.ngis-sticky-fixed {
   box-shadow: none !important;
 }
 
-/* ── 4. Premium Content Surfaces & Clean Cards ───────────────── */
-/* :not([style*="background"]) keeps intentional inline-background (dark KPI /
-   highlight) tiles from being force-painted white, which hid their white text. */
+/* ── 4. Minimal Content Surfaces ──
+   Cards, panels, widgets are white surfaces with NO decorative border,
+   NO corner radius, NO shadow by default. Separation comes from the light
+   page background and whitespace alone. A surface only exists when there is
+   a genuine functional reason (interaction target, accessibility boundary,
+   or data clarity). */
 html:not([data-theme="dark"]) :is(
-  .card:not([style*="background"]),
-  .module-card,
-  .dept-card,
-  .hub-card,
-  .stat-card,
-  .stat,
-  .lesson-card,
-  .ann-card,
-  .exam-card,
-  .rc-filecard,
-  .card-hover,
-  .card-hover-sm,
-  .candidate-card,
-  .club-card,
-  .cert-card,
-  .portal-card,
-  .role-card,
-  .news-card,
-  .subj-card,
-  .cal-card,
-  .att-card,
-  .ql-card,
-  .pf-card,
-  .ov-profile,
-  .ov-upcoming,
-  .ov-deadlines,
-  .sh-card,
-  .sh-stat-card,
-  .sh-request-item,
-  .task-card,
-  .quick,
-  .sk-stat-card,
-  .box,
-  .panel,
-  .widget,
-  .mgr-card,
-  .dash-card,
-  .telemetry-card
+  .card, .module-card, .dept-card, .hub-card, .stat-card, .stat,
+  .lesson-card, .ann-card, .exam-card, .rc-filecard, .card-hover,
+  .card-hover-sm, .candidate-card, .club-card, .cert-card, .portal-card,
+  .role-card, .news-card, .subj-card, .cal-card, .att-card, .ql-card,
+  .pf-card, .ov-profile, .ov-upcoming, .ov-deadlines, .sh-card,
+  .sh-stat-card, .sh-request-item, .task-card, .quick, .sk-stat-card,
+  .box, .panel, .widget, .mgr-card, .dash-card, .telemetry-card
 ) {
-  background: #FFFFFF !important;
-  background-color: #FFFFFF !important;
-  /* Flat surface standard: no decorative border; separation comes from
-     the light page background plus a single minimal shadow. */
-  border: 0 !important;
-  border-radius: 12px !important;
-  box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.04) !important;
+  background: var(--color-surface, #FFFFFF) !important;
+  background-color: var(--color-surface, #FFFFFF) !important;
+  border: none !important;
+  border-width: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Card inner sections: transparent, no borders, no backgrounds */
+.card-head, .card-header, .card-footer, .card-body, .card-content,
+.card-inner, .card-top, .card-bottom, .card-title, .card-desc,
+.card-text, .card-meta, .card-action, .card-chevron,
+.hub-card-top, .hub-card-body, .hub-card-footer, .hub-card-title,
+.hub-card-desc, .hub-card-action, .hub-card-chevron,
+.dept-card-top, .dept-card-body, .dept-card-footer, .dept-card-title,
+.dept-card-desc, .dept-card-meta,
+.module-card-body, .module-card-title, .module-card-desc,
+.module-card-arrow,
+.portal-card-body, .portal-card-title, .portal-card-desc,
+.portal-card-action,
+.ann-card-body, .ann-card-content, .ann-card-meta, .ann-card-desc,
+.ann-card-title, .ann-card-acts, .ann-card-cat,
+.exam-card-body, .lesson-card-meta,
+.role-card-header, .role-card-body,
+.news-card-body, .news-card-desc, .news-card-title,
+.ov-card-head, .ov-card-title,
+.page-card-head, .page-card-footer,
+.id-card-inner, .id-card-details-grid,
+.exw-roadmap-main, .exw-roadmap-meta,
+.exw-roadmap-row-top, .exw-roadmap-row-mid, .exw-roadmap-row-bot,
+[class*="card-body"], [class*="card-head"], [class*="card-header"],
+[class*="card-footer"], [class*="card-content"], [class*="card-title"],
+[class*="card-desc"], [class*="card-text"], [class*="card-meta"],
+[class*="card-inner"], [class*="-card-body"], [class*="-card-top"],
+[class*="-card-footer"], [class*="-card-title"], [class*="-card-desc"] {
+  border: none !important;
+  border-width: 0 !important;
+  border-color: transparent !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
 }
 
 /* ── 4b. Flat surfaces: strip decorative green outlines globally ──
@@ -1263,85 +1782,82 @@ html:not([data-theme="dark"]) :is(
   border-color: var(--color-border, #E1E9E3) !important;
 }
 
-/* Table rows styling */
+/* Table rows styling — minimal, borderless data tables.
+   Thin horizontal separators only; no surrounding card, no vertical borders,
+   no heavy header fills, no border-radius clipping. */
 table, .tbl, .sk-table, .class-table, .classes-table, .mgr-table {
-  background-color: #FFFFFF !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
   border-collapse: separate !important;
   border-spacing: 0 !important;
-  border: 1px solid var(--color-border, #E1E9E3) !important;
-  border-radius: 12px !important;
-  overflow: hidden !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
   width: 100% !important;
 }
 
 thead tr, thead th {
   height: 44px !important;
   padding: 8px 16px !important;
-  background-color: var(--color-mint, #E8F3ED) !important;
-  color: var(--color-text, #29352E) !important;
-  border-bottom: 1px solid var(--color-border, #E1E9E3) !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid var(--color-border-subtle, #EEF4F0) !important;
   border-right: none !important;
   border-left: none !important;
   font-weight: 500 !important;
   font-size: 12px !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.04em !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
   vertical-align: middle !important;
+  color: var(--color-text-secondary, #64746A) !important;
 }
 
 tbody tr td {
-  height: 48px !important;
-  padding: 12px 16px !important;
-  border-bottom: 1px solid var(--color-border, #E1E9E3) !important;
+  height: 52px !important;
+  padding: 8px 16px !important;
+  border: none !important;
+  border-bottom: 1px solid var(--color-border-subtle, #EEF4F0) !important;
   border-right: none !important;
   border-left: none !important;
   color: var(--color-text, #29352E) !important;
   vertical-align: middle !important;
+  background: transparent !important;
+  background-color: transparent !important;
 }
 
 tbody tr:last-child td {
   border-bottom: none !important;
 }
 
-/* ── 4c. Unified Card Padding & Equal Grid Heights ──────────── */
-.card,
-.module-card,
-.dept-card,
-.hub-card,
-.stat-card,
-.lesson-card,
-.ann-card,
-.exam-card,
-.portal-card,
-.task-card,
-.interactive-card,
-.panel,
-.widget,
-.mgr-card,
-.dash-card {
+/* ── 4c. Card Padding — Only on genuinely grouped cards ──
+   Padding is opt-in per component; not applied globally to every box. */
+.card-body, .module-card-body, .portal-card-body,
+.ann-card-body, .hub-card-body, .dept-card-body,
+[class*="-card-body"] {
   padding: var(--card-pad, 24px) !important;
 }
 
-/* Equal Height Cards in Grids & Bottom Action Alignment */
-.grid > :is(.card, .module-card, .dept-card, .hub-card, .portal-card, [class*="card"]),
-.card-grid > :is(.card, .module-card, .dept-card, .hub-card, .portal-card, [class*="card"]),
-.dashboard-grid > :is(.card, .module-card, .dept-card, .hub-card, .portal-card, [class*="card"]) {
+/* Equal Height Cards in Grids — only where cards are genuinely used */
+.grid > :is(.card, .module-card, .dept-card, .hub-card, .portal-card),
+.card-grid > :is(.card, .module-card, .dept-card, .hub-card, .portal-card),
+.dashboard-grid > :is(.card, .module-card, .dept-card, .hub-card, .portal-card) {
   display: flex !important;
   flex-direction: column !important;
   height: 100% !important;
 }
 
-.grid > :is(.card, .module-card, .dept-card, .hub-card, .portal-card, [class*="card"]) > :is(.card-body, .hub-card-body, .portal-card-body, [class*="-body"], .card-content),
-.card-grid > :is(.card, .module-card, .dept-card, .hub-card, .portal-card, [class*="card"]) > :is(.card-body, .hub-card-body, .portal-card-body, [class*="-body"], .card-content) {
+.grid > :is(.card, .module-card, .dept-card, .hub-card, .portal-card) > :is(.card-body, .hub-card-body, .portal-card-body, [class*="-body"], .card-content),
+.card-grid > :is(.card, .module-card, .dept-card, .hub-card, .portal-card) > :is(.card-body, .hub-card-body, .portal-card-body, [class*="-body"], .card-content) {
   flex: 1 1 auto !important;
 }
 
-.grid > :is(.card, .module-card, .dept-card, .hub-card, .portal-card, [class*="card"]) > :is(.card-footer, .hub-card-footer, .card-actions, [class*="-action"], [class*="-footer"]),
-.card-grid > :is(.card, .module-card, .dept-card, .hub-card, .portal-card, [class*="card"]) > :is(.card-footer, .hub-card-footer, .card-actions, [class*="-action"], [class*="-footer"]) {
+.grid > :is(.card, .module-card, .dept-card, .hub-card, .portal-card) > :is(.card-footer, .hub-card-footer, .card-actions, [class*="-action"], [class*="-footer"]),
+.card-grid > :is(.card, .module-card, .dept-card, .hub-card, .portal-card) > :is(.card-footer, .hub-card-footer, .card-actions, [class*="-action"], [class*="-footer"]) {
   margin-top: auto !important;
 }
 
-/* Suppress nested card borders & redundant padding (Use Space Instead of Excessive Lines) */
+/* Suppress nested card borders & redundant padding — use space instead of lines */
 .card :is(.card, .panel, .widget, .box),
 .hub-card :is(.card, .panel, .widget, .box),
 .dept-card :is(.card, .panel, .widget, .box),
@@ -1365,40 +1881,40 @@ tbody tr:last-child td {
   -webkit-overflow-scrolling: touch !important;
 }
 
-/* Standardized Modal Dialogs (Spacing & Boundaries) */
+/* Standardized Modal Dialogs — minimal, lightweight overlay */
 .modal,
 .modal-box,
 .ngis-modal-box {
   width: 100% !important;
   max-width: 520px !important;
-  border-radius: 16px !important;
+  border-radius: 8px !important;
   background: var(--color-surface, #FFFFFF) !important;
-  border: 1px solid var(--color-border, #E1E9E3) !important;
-  box-shadow: 0 20px 48px -8px rgba(15, 23, 42, 0.16) !important;
+  border: none !important;
+  box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.08) !important;
   overflow: hidden !important;
   padding: 0 !important;
 }
 .modal-header,
 .ngis-modal-header {
-  padding: 20px 24px !important;
-  border-bottom: 1px solid var(--color-border, #E1E9E3) !important;
+  padding: 16px 20px !important;
+  border-bottom: none !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
 }
 .modal-body,
 .ngis-modal-body {
-  padding: 24px !important;
-  max-height: calc(85vh - 140px) !important;
+  padding: 20px !important;
+  max-height: calc(85vh - 120px) !important;
   overflow-y: auto !important;
 }
 .modal-footer,
 .modal-actions,
 .ngis-modal-footer,
 .ngis-confirm-actions {
-  padding: 16px 24px !important;
-  border-top: 1px solid var(--color-border, #E1E9E3) !important;
-  background: var(--color-background, #F7F9F7) !important;
+  padding: 12px 20px !important;
+  border-top: none !important;
+  background: transparent !important;
   display: flex !important;
   align-items: center !important;
   justify-content: flex-end !important;
@@ -1406,7 +1922,7 @@ tbody tr:last-child td {
   margin: 0 !important;
 }
 
-/* Standardized Pagination Controls */
+/* Standardized Pagination Controls — minimal gray pills */
 .pagination,
 .tbl-pagination,
 .page-controls {
@@ -1416,32 +1932,33 @@ tbody tr:last-child td {
   gap: var(--space-3, 12px) !important;
   padding: var(--space-4, 16px) 0 0 !important;
   margin-top: var(--space-4, 16px) !important;
-  border-top: 1px solid var(--color-border, #E1E9E3) !important;
+  border-top: 1px solid var(--color-border-subtle, #EEF4F0) !important;
 }
 .pagination-btn,
 .page-btn {
-  height: 36px !important;
-  min-width: 36px !important;
+  height: 32px !important;
+  min-width: 32px !important;
   padding: 0 10px !important;
-  border-radius: 8px !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  border: none !important;
   font-size: 13px !important;
   font-weight: 500 !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   gap: 6px !important;
+  color: var(--color-text, #29352E) !important;
 }
 
-/* Form Inputs & Controls (ngx-inline-edit = quiet inline-editable text, exempted;
-   .nrg-input/.nrg-select = registration wizard fields, self-themed incl. dark mode;
-   search inputs are governed exclusively by their search containers) */
+/* Form Inputs & Controls — minimal, subtle border only when necessary */
 input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="search"]):not(.sb-search-input):not(.htb-search-input):not(.ngis-search-input):not(.dir-search-input):not(.ngx-inline-edit):not(.nrg-input):not(.exw-roadmap-search):not([readonly]):not(.pf2-input-readonly),
 select:not(.nrg-select),
 textarea {
   background-color: var(--color-surface, #FFFFFF) !important;
-  border: 1px solid var(--color-border, #E1E9E3) !important;
+  border: 1px solid var(--color-border-subtle, #EEF4F0) !important;
   color: var(--color-text, #29352E) !important;
-  border-radius: 8px !important;
+  border-radius: 6px !important;
 }
 
 input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="search"]):not(.sb-search-input):not(.htb-search-input):not(.ngis-search-input):not(.dir-search-input):not(.ngx-inline-edit):not(.nrg-input):not(.exw-roadmap-search):focus-visible,
@@ -1449,12 +1966,10 @@ select:not(.nrg-select):focus-visible,
 textarea:focus-visible {
   border-color: var(--color-primary, #176B45) !important;
   outline: none !important;
-  box-shadow: 0 0 0 2px rgba(23, 107, 69, 0.18) !important;
+  box-shadow: 0 0 0 2px rgba(23, 107, 69, 0.10) !important;
 }
 
-/* ── Global Select & Filter Standardization (44px Height, Master Chevron, Zero Duplicate Arrows) ──
-   Standardizes all native selects, filter controls, department selectors, class selectors, and sorting
-   controls across all portals to the unified 44px height, 8px radius, and clean Bootstrap SVG chevron. */
+/* Global Select & Filter Standardization — minimal, subtle border only */
 select:not(.nrg-select):not([multiple]):not([size]):not([hidden]),
 .filter-select,
 .toolbar-select,
@@ -1472,9 +1987,9 @@ select:not(.nrg-select):not([multiple]):not([size]):not([hidden]),
   height: var(--ngis-control-height, 44px) !important;
   min-height: var(--ngis-control-height, 44px) !important;
   box-sizing: border-box !important;
-  padding: 0 36px 0 14px !important;
-  border-radius: 8px !important;
-  border: 1px solid var(--color-border, #E1E9E3) !important;
+  padding: 0 36px 0 12px !important;
+  border-radius: 6px !important;
+  border: 1px solid var(--color-border-subtle, #EEF4F0) !important;
   background-color: #FFFFFF !important;
   color: var(--color-text, #29352E) !important;
   font-family: inherit !important;
@@ -1485,20 +2000,12 @@ select:not(.nrg-select):not([multiple]):not([size]):not([hidden]),
   cursor: pointer !important;
   appearance: none !important;
   -webkit-appearance: none !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364746A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364746A' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
   background-repeat: no-repeat !important;
   background-position: right 12px center !important;
   background-size: 14px 14px !important;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03) !important;
-  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease !important;
-}
-
-select:not(.nrg-select):not([multiple]):not([size]):not([hidden]):hover,
-.filter-select:hover,
-.toolbar-select:hover,
-.exam-filter-select:hover {
-  border-color: #B2C7BA !important;
-  background-color: #FBFDFB !important;
+  box-shadow: none !important;
+  transition: border-color 150ms ease !important;
 }
 
 select:not(.nrg-select):not([multiple]):not([size]):not([hidden]):focus-visible,
@@ -1507,8 +2014,8 @@ select:not(.nrg-select):not([multiple]):not([size]):not([hidden]):focus-visible,
 .exam-filter-select:focus-visible {
   outline: none !important;
   border-color: #176B45 !important;
-  box-shadow: 0 0 0 3px rgba(23, 107, 69, 0.16) !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23176B45' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
+  box-shadow: 0 0 0 2px rgba(23, 107, 69, 0.12) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23176B45' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
 }
 
 select:disabled {
@@ -1532,7 +2039,7 @@ select:disabled {
   pointer-events: none !important;
 }
 
-/* Universal Search Inputs in Toolbars & Tables (44px Height) */
+/* Universal Search Inputs in Toolbars & Tables — minimal, subtle surface */
 .search-box,
 .table-search-wrap,
 .filter-search-wrap,
@@ -1543,14 +2050,14 @@ select:disabled {
   position: relative !important;
   display: inline-flex !important;
   align-items: center !important;
-  height: 44px !important;
-  min-height: 44px !important;
+  height: 40px !important;
+  min-height: 40px !important;
   box-sizing: border-box !important;
-  border-radius: 8px !important;
-  border: 1px solid var(--color-border, #E1E9E3) !important;
+  border-radius: 6px !important;
+  border: 1px solid var(--color-border-subtle, #EEF4F0) !important;
   background-color: #FFFFFF !important;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03) !important;
-  transition: border-color 150ms ease, box-shadow 150ms ease !important;
+  box-shadow: none !important;
+  transition: border-color 150ms ease !important;
 }
 
 .search-box:focus-within,
@@ -1560,7 +2067,7 @@ select:disabled {
 .exam-search-box:focus-within,
 .oak-filter-search-wrap:focus-within {
   border-color: #176B45 !important;
-  box-shadow: 0 0 0 3px rgba(23, 107, 69, 0.16) !important;
+  box-shadow: 0 0 0 2px rgba(23, 107, 69, 0.10) !important;
 }
 
 .search-box input,
@@ -1611,7 +2118,7 @@ select:disabled {
   pointer-events: none !important;
 }
 
-/* Filter Buttons, Sort Controls & Pill Chips */
+/* Filter Buttons, Sort Controls & Pill Chips — minimal, subtle border only */
 .filter-btn,
 .btn-filter,
 .sort-btn,
@@ -1621,28 +2128,27 @@ select:disabled {
   align-items: center !important;
   justify-content: center !important;
   gap: 8px !important;
-  height: 44px !important;
-  min-height: 44px !important;
-  padding: 0 16px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 14px !important;
   box-sizing: border-box !important;
-  border-radius: 8px !important;
-  border: 1px solid var(--color-border, #E1E9E3) !important;
+  border-radius: 6px !important;
+  border: 1px solid var(--color-border-subtle, #EEF4F0) !important;
   background-color: #FFFFFF !important;
   color: var(--color-text, #29352E) !important;
   font-family: inherit !important;
-  font-size: 13.5px !important;
+  font-size: 13px !important;
   font-weight: 400 !important;
   cursor: pointer !important;
   user-select: none !important;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03) !important;
-  transition: all 150ms ease !important;
+  box-shadow: none !important;
+  transition: border-color 150ms ease !important;
 }
 
 .filter-btn:hover,
 .btn-filter:hover,
 .sort-btn:hover,
 .filter-pill-btn:hover {
-  background-color: #F0F6F2 !important;
   border-color: #B2C7BA !important;
   color: #176B45 !important;
 }
@@ -1651,8 +2157,8 @@ select:disabled {
 .btn-filter:active,
 .sort-btn:active,
 .filter-pill-btn:active {
-  transform: scale(0.985) !important;
-  background-color: #E2EDE6 !important;
+  transform: scale(0.98) !important;
+  background-color: #F0F6F2 !important;
 }
 
 .filter-btn.active,
@@ -1672,31 +2178,31 @@ select:disabled {
   outline-offset: 2px !important;
 }
 
-/* Date Pickers & Date Inputs */
+/* Date Pickers & Date Inputs — minimal, subtle border only */
 input[type="date"],
 .date-picker-input,
 .filter-date-input {
-  height: 44px !important;
-  min-height: 44px !important;
+  height: 40px !important;
+  min-height: 40px !important;
   box-sizing: border-box !important;
   padding: 0 14px !important;
-  border-radius: 8px !important;
-  border: 1px solid var(--color-border, #E1E9E3) !important;
+  border-radius: 6px !important;
+  border: 1px solid var(--color-border-subtle, #EEF4F0) !important;
   background-color: #FFFFFF !important;
   color: var(--color-text, #29352E) !important;
   font-family: inherit !important;
   font-size: 13.5px !important;
   font-weight: 400 !important;
   cursor: pointer !important;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03) !important;
-  transition: border-color 150ms ease, box-shadow 150ms ease !important;
+  box-shadow: none !important;
+  transition: border-color 150ms ease !important;
 }
 
 input[type="date"]:focus-visible,
 .date-picker-input:focus-visible {
   outline: none !important;
   border-color: #176B45 !important;
-  box-shadow: 0 0 0 3px rgba(23, 107, 69, 0.16) !important;
+  box-shadow: 0 0 0 2px rgba(23, 107, 69, 0.10) !important;
 }
 
 /* Standardized Filter Toolbars & Responsive Wrapping */
@@ -1754,19 +2260,19 @@ input[type="date"]:focus-visible,
   }
 }
 
-/* Standardized Dropdown Panels & Menus */
+/* Standardized Dropdown Panels & Menus — minimal, lightweight */
 .dropdown-menu,
 .action-dropdown-menu,
 .select-menu,
 .popover,
 [data-dropdown-menu] {
   background: #FFFFFF !important;
-  border: 1px solid #E1E9E3 !important;
-  border-radius: 10px !important;
-  box-shadow: 0 10px 25px -5px rgba(23, 107, 69, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.05) !important;
-  padding: 6px !important;
-  min-width: 180px !important;
-  max-height: 320px !important;
+  border: 1px solid var(--color-border-subtle, #EEF4F0) !important;
+  border-radius: 6px !important;
+  box-shadow: 0 6px 16px -4px rgba(15, 23, 42, 0.06) !important;
+  padding: 4px !important;
+  min-width: 160px !important;
+  max-height: 280px !important;
   overflow-y: auto !important;
   z-index: 1050 !important;
 }

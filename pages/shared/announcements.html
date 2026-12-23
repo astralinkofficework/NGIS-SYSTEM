@@ -60,6 +60,7 @@
 <link rel="stylesheet" href="../../assets/css/action-icons.css?v=1.13.2">
 <link rel="stylesheet" href="../../assets/css/ui-cleanup.css">
 <script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
+<link rel="stylesheet" href="../../assets/css/teacher-reference-design.css?v=1.0">
 </head>
 <body data-page="announcements">
 
@@ -109,7 +110,7 @@
           </button>
           <a class="ann-manage-btn" id="annManageBtn" href="../admin/admin-news.html" hidden>
             <span data-ngis-icon="edit"></span>
-            <span>Manage</span>
+            <span>Manage News</span>
           </a>
         </div>
       </div>
@@ -276,6 +277,7 @@
     role: role,
     showHeroBody: true,
     title: 'Announcements',
+    description: 'Read school news, announcements and important notices for students, parents and staff.',
     greeting: 'School news, notices, and campus updates.',
     breadcrumbs: [{ label: 'Announcements' }]
   };
@@ -603,7 +605,8 @@
     }
 
     var hero = list[0];
-    var secCount = Math.min(2, list.length - 1);
+    // Teacher portal reference layout: one featured story + three compact side stories.
+    var secCount = window.PAGE && window.PAGE.role === 'teacher' ? Math.min(3, list.length - 1) : Math.min(2, list.length - 1);
     var secondary = list.slice(1, 1 + secCount);
     var catLabel = (CATS[hero.category] && CATS[hero.category].label) || 'Announcement';
     var statusLabel = hero.importance === 'urgent'
@@ -611,8 +614,9 @@
       : (hero.isPinned ? '<span class="ann-priority-text ann-priority-text--pinned">Pinned</span>' : '');
 
     var soloClass = secondary.length === 0 ? ' ann-lead-grid--solo' : '';
+    var refClass = window.PAGE && window.PAGE.role === 'teacher' ? ' ann-lead-grid--teacher' : '';
 
-    var html = '<div class="ann-lead-grid' + soloClass + '">';
+    var html = '<div class="ann-lead-grid' + soloClass + refClass + '">';
     html += '<article class="ann-lead-primary" data-article-id="' + hero.id + '" tabindex="0" role="button">';
     html += '<div class="ann-lead-media"><img src="' + esc(hero.img) + '" alt="' + esc(hero.title) + '" onerror="this.onerror=null;this.src=\'' + FALLBACK_IMG + '\'"></div>';
     html += '<div class="ann-lead-body">';

@@ -142,34 +142,21 @@
       : '';
 
     if (student) {
-      var classHost = '<span class="ac-class-host" id="pf2Grade" data-ngis-student-classes="self" data-ngis-student-classes-strict="true" data-main-variant="profile">' +
+      var classHost = '<span class="ac-class-host" id="pf2Grade" data-ngis-student-classes="self" data-ngis-student-classes-strict="true" data-main-variant="summary">' +
         esc(readable(fieldValue('mainClass'))) + '</span>';
-      var meta = '<div class="ac-id-meta">' +
-          '<div class="ac-meta-item">' +
-            '<span class="ac-meta-ico"><span data-ngis-icon="building" aria-hidden="true"></span></span>' +
-            '<div class="ac-meta-text"><span class="ac-meta-label">Department</span>' +
-              '<span class="ac-meta-value">' + esc(readable(fieldValue('department'))) + '</span></div>' +
-          '</div>' +
-          '<div class="ac-meta-item">' +
-            '<span class="ac-meta-ico"><span data-ngis-icon="mapPin" aria-hidden="true"></span></span>' +
-            '<div class="ac-meta-text"><span class="ac-meta-label">Campus</span>' +
-              '<span class="ac-meta-value">' + esc(readable(fieldValue('campus'))) + '</span></div>' +
-          '</div>' +
-        '</div>';
+      var campus = readable(fieldValue('campus'));
+      var metaParts = [];
+      if (campus && campus !== 'Not provided') metaParts.push('<span class="ac-meta-value">' + esc(campus) + '</span>');
+      if (statusMarkup) metaParts.push(statusMarkup);
       return '<div class="ac-profile-header ac-profile-header--student">' +
-        '<section class="ac-id-card">' +
-          '<div class="ac-id-top">' +
-            avatarEl +
-            '<div class="ac-identity">' +
-              '<div class="ac-name-row">' +
-                '<h2 class="ac-name">' + esc(readable(name)) + '</h2>' +
-                '<span class="ac-pill pf2-pill">Student</span>' + statusMarkup +
-              '</div>' +
-              '<div class="ac-class-slot">' + classHost + '</div>' +
-            '</div>' +
-            (photoMarkup ? '<div class="ac-id-actions">' + photoMarkup + '</div>' : '') +
+        '<section class="ac-id-header">' +
+          avatarEl +
+          '<div class="ac-identity">' +
+            '<h2 class="ac-name">' + esc(readable(name)) + '</h2>' +
+            '<div class="ac-main-line">' + classHost + '</div>' +
+            (metaParts.length ? '<div class="ac-meta-line">' + metaParts.join(' <span class="ac-meta-sep">·</span> ') + '</div>' : '') +
           '</div>' +
-          meta +
+          (photoMarkup ? '<div class="ac-id-actions">' + photoMarkup + '</div>' : '') +
         '</section>' +
       '</div>';
     }
@@ -179,23 +166,19 @@
       var text = String(part == null ? '' : part).trim();
       return text && text !== 'Not provided';
     });
-    var chips = '<div class="ac-id-chips">' +
-        '<span class="ac-chip ac-chip--brand">Account · NGIS</span>' +
-        (campus ? '<span class="ac-chip">' + esc(readable(campus)) + '</span>' : '') +
-        (status ? '<span class="ac-chip ac-chip--status">' +
-          '<span class="ac-dot" aria-hidden="true"></span>' + esc(statusLabel) + '</span>' : '') +
-      '</div>';
     return '<div class="ac-profile-header ac-profile-header--teacher">' +
       '<section class="ac-id-card">' +
-        chips +
         '<div class="ac-id-top">' +
           avatarEl +
           '<div class="ac-identity">' +
             '<div class="ac-name-row">' +
               '<h2 class="ac-name">' + esc(readable(name)) + '</h2>' +
               '<span class="ac-pill">Teacher</span>' +
+              (status ? '<span class="ac-pill ac-pill--status">' +
+                '<span class="ac-dot" aria-hidden="true"></span>' + esc(statusLabel) + '</span>' : '') +
             '</div>' +
             (subtitleParts.length ? '<p class="ac-sub">' + esc(subtitleParts.join(' · ')) + '</p>' : '') +
+            (campus ? '<p class="ac-sub ac-sub--campus">NGIS · ' + esc(readable(campus)) + '</p>' : '') +
           '</div>' +
         '</div>' +
       '</section>' +
@@ -211,7 +194,7 @@
     var labels = IS_STUDENT_PROFILE
       ? { personal: 'Personal Information', activity: 'Activity Logs' }
       : { personal: 'Personal', security: 'Security', preferences: 'Preferences' };
-    return '<div class="ac-tabs-wrap"><div class="ngis-segmented ac-tabs" role="tablist" aria-label="' +
+    return '<div class="ac-tabs-wrap"><div class="ngis-segmented ac-tabs" role="tablist" data-ngis-sliding-tabs aria-label="' +
       (IS_STUDENT_PROFILE ? 'Profile sections' : 'Account settings sections') + '">' +
       SECTIONS.map(function (key) {
         var active = key === state.section;
@@ -245,16 +228,27 @@
     var editable = canEditProfile();
     var rows;
     if (IS_STUDENT_PROFILE) {
-      rows = '<div class="ac-info-groups">' +
-        infoGroupHtml('Personal details', [
+      rows = '<div class="ac-info-grid">' +
+        infoGroupHtml('Personal Details', [
           { label: 'Date of Birth', value: values.dob || fieldValue('dateOfBirth') },
           { label: 'Gender', value: values.gender }
         ], 'user') +
-        infoGroupHtml('Contact details', [
-          { label: 'Email', value: fieldValue('email') },
-          { label: 'Phone number', value: values.phone },
-          { label: 'Address', value: values.address }
+        infoGroupHtml('Contact Information', [
+          { label: 'School Email', value: fieldValue('email') },
+          { label: 'Phone Number', value: values.phone },
+          { label: 'Home Address', value: values.address }
         ], 'mail') +
+        infoGroupHtml('Academic Information', [
+          { label: 'Main Class', value: fieldValue('mainClass') },
+          { label: 'Campus', value: fieldValue('campus') },
+          { label: 'Enrollment Status', value: fieldValue('status') }
+        ], 'departments') +
+      '</div>' +
+      '<div class="ac-info-row ac-info-row--other-classes">' +
+        '<span class="ac-info-label">Other Classes</span>' +
+        '<span class="ac-info-value">' +
+          '<span class="ac-class-host" data-ngis-student-classes="self" data-ngis-student-classes-strict="true" data-main-variant="summary"></span>' +
+        '</span>' +
       '</div>';
     } else {
       rows = '<div class="ngis-grouped-list ac-rows">' + (data.fields || []).map(function (field) {
@@ -270,7 +264,7 @@
         '<p class="ac-panel-note"><span data-ngis-icon="lock" aria-hidden="true"></span>' + esc(note) + '</p></div>' +
         (editable
           ? '<button type="button" class="ac-text-btn" data-action="edit-profile">' +
-              '<span data-ngis-icon="edit" aria-hidden="true"></span><span>Edit Profile</span>' +
+              '<span data-ngis-icon="edit" aria-hidden="true"></span><span>Edit Information</span>' +
             '</button>'
           : '') +
       '</div>' + rows;
@@ -506,6 +500,10 @@
         : tabsHtml() + '<div class="ac-panel" id="acPanel" role="tabpanel" aria-labelledby="acTab-' + esc(state.section) + '">' + panelHtml(state.section, false) + '</div>');
     hydrate(root);
     bind(root);
+    if (window.NGIS_MOTION && typeof window.NGIS_MOTION.initSlidingTabs === 'function') {
+      var tabsEl = root.querySelector('[data-ngis-sliding-tabs]');
+      if (tabsEl) window.NGIS_MOTION.initSlidingTabs(tabsEl);
+    }
     // The photo input is re-created on every render, so its change listener
     // must be attached here; binding once at init never matched an element.
     var photoInput = root.querySelector('#acPhotoInput');

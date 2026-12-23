@@ -650,6 +650,63 @@ end of the file wins over any page/portal rule):
   student IDs or internal identifiers.
 - Read-only. No editing controls.
 
+## Student Profile — Permanent Design Rules (2026-12-22)
+
+`pages/student/student-profile.html` is a clean, modern, responsive account settings page
+shared design language with the Teacher Profile. It uses `assets/js/account-settings.js`
+and `assets/css/account-settings.css` as the single shared implementation.
+
+1. **Compact Horizontal Profile Header**: Replace the tall profile card with a compact
+   horizontal row containing: avatar (80px desktop, 64-72px mobile), student full name
+   (24px desktop, 20px mobile), Main Class · Department (13-14px), Campus + Enrollment
+   status (13px), and Change Photo action. No decorative gradients, no surrounding card
+   boxes, no heavy shadows.
+
+2. **Main Class & Other Classes**: Main Class is primary academic information rendered
+   via `NGISStudentClasses` with `data-ngis-student-classes-strict="true"` — never demo
+   fallback. Other Classes uses the compact bordered trigger with thin SVG chevron and
+   smooth rotation, shown as a dedicated row in the Academic Information section — never
+   permanently expanded.
+
+3. **Simplified Navigation**: Only two tabs — Personal Information and Activity Logs —
+   using `ngis-segmented.ac-tabs` with `data-ngis-sliding-tabs` and green active indicator.
+   Tabs never sit inside an oversized container; mobile tabs have equal widths and never
+   overflow.
+
+4. **Personal Information — View Mode**: Grouped info rows, not editable forms. Sections:
+   Personal Details (Date of Birth, Gender), Contact Information (School Email, Phone
+   Number, Home Address), Academic Information (Main Class, Campus, Enrollment Status).
+   Small Edit button for editable sections. Read-only info uses readable text, never
+   disabled input boxes. Full Name and Email appear once (header + details, not repeated).
+
+5. **Edit Information Experience**: Desktop opens compact centered modal (560-640px,
+   max-height 90dvh, fixed header/footer, scrollable body). Mobile opens full-screen view
+   with safe areas, Back/Close header, fixed Save Changes button, bottom navigation hidden,
+   background scroll locked. Only `phone`, `address`, `dob`, `gender` are editable —
+   official names, email, class, campus, enrollment status are read-only.
+
+6. **Activity Logs**: Compact chronological list grouped by date, thin SVG icons, activity
+   title, short description, date/time. No oversized cards or tables. Only authenticated
+   student's own audit events — API enforces self-scope, never URL-manipulatable.
+
+7. **Profile Photo**: Actual authenticated student's photo with initials fallback. Compact
+   Change Photo action, preview before saving, validate JPG/PNG/WebP ≤5MB, actual upload
+   progress, avatar updates only after backend success, synchronizes with top navigation.
+
+8. **Identity Verification**: All data from `/api/account/me` and `/api/auth/me` using the
+   authenticated Bearer token. Never `localStorage.ngis_user` as identity authority.
+   Session expiration clears profile data, closes editors, disables actions. Strict Main
+   Class host fails closed when API unavailable — never demo fallback.
+
+9. **Typography & Design System**: Plus Jakarta Sans, weights 400/500 only (no bold).
+   Page title 26-28px desktop / 22-24px mobile. Section titles 16-18px. Info values 14-15px.
+   Secondary labels 12-13px. Icons thin SVG 18-20px. NGIS green #176B45 accent.
+   No Inter, gradients, emojis, heavy shadows, or new color palettes.
+
+10. **Responsive**: Test at 320, 375, 390, 430, 768, 1024, 1280, 1440, 1920px. Single
+    column mobile with 16px padding, 44px touch targets, safe-area handling, no horizontal
+    overflow, no clipped text. Long names/addresses/emails wrap naturally.
+
 ## Global Responsive Audit Gate (2026-12-03)
 
 ```
@@ -1109,7 +1166,7 @@ and dashboard supporting paragraphs (including the old `twHeroSub` requirement).
 > **PERMANENT RULE**: Never render unstyled OS-native HTML `<select>` dropdown popups anywhere in NGIS-SYSTEM (across **Student**, **Teacher**, **Admin**, **Principal**, **Super Admin**, **Shared**, and standalone modal pages). Every single-select `<select>` MUST use the centralized custom dropdown engine [`assets/js/ngis-select.js`](assets/js/ngis-select.js) (`window.NGISSelect`) + [`assets/css/ngis-select.css`](assets/css/ngis-select.css), auto-loaded globally by `assets/js/layout.js`. Complete specification: [`docs/design-system/dropdowns-and-class-display.md`](docs/design-system/dropdowns-and-class-display.md).
 
 1. **Zero OS-Native Popups & Collision-Free DOM**: `NGISSelect` automatically upgrades all static and dynamically-injected single `<select>` elements (via `MutationObserver` + `ngis:page-enter`) using the collision-free `.ngis-dd*` namespace (never colliding with legacy `.ngis-select` styles). Opt out only for specialized multi-selects or explicitly marked `[data-ngis-select-skip="true"]`.
-2. **Visual & Brand Spec**: Rounded trigger (`10px`, `9999px` for pills) with subtle `#DCE5DF` border, rotating thin `16px` outlined SVG chevron (`stroke-width: 1.5`), and soft `#176B45` focus ring. Desktop (`>= 640px`) opens a body-mounted detached popover (`12px` radius, soft elevation shadow, smart bottom-edge flip, thin scrollbar, `max-height: 340px`). Option items use `#F2F7F4` sage hover and `#E8F3ED` emerald selected fill with `#176B45` medium text (`font-weight: 500` — strictly NO bold) + thin SVG checkmark — **zero OS-default blue highlight**.
+2. **Visual & Brand Spec**: Rounded trigger (`10px` radius) with subtle `1px solid #E1E9E3` border, `#FFFFFF` surface, rotating thin `16px` outlined SVG chevron (`stroke-width: 1.5`), soft `#176B45` focus ring, `min-height: 44px` desktop and mobile, `padding: 0 14px`, `font-size: 14px` weight `500`, `gap: 10px`. Desktop (`>= 640px`) opens a body-mounted detached popover (`12px` radius, `1px solid #E1E9E3` border, soft elevation shadow, smart bottom-edge flip, `min-width: 220px` / `max-width: 320px`, `max-height: 340px`, `8px` gap from trigger). Option items use `#F2F7F4` sage hover and `#E8F3ED` emerald selected fill with `#176B45` medium text (`font-weight: 500` — strictly NO bold) + thin SVG checkmark — **zero OS-default blue highlight**. Optional `.ngis-dd-count` count indicator separated from label (smaller, neutral `#64746A`, turns `#176B45` when active).
 3. **Automatic Built-in Search (`8+` Options)**: Any dropdown with `8` or more options automatically renders an inline search filter (`data-ngis-search-skip="true"`) inside the popover/sheet with instant filtering, clear trigger, and empty state.
 4. **Mobile Bottom Sheet (`< 640px`)**: Triggers maintain `>= 44px` touch targets; opening renders a smooth slide-up native bottom sheet (`22px` top corners, swipe-to-dismiss handle, header title, close button, `>= 48px` option rows, `env(safe-area-inset-bottom)` clearance, scroll lock, and `#ngisChipDock` hiding via `body.ngis-dd-sheet-open`).
 5. **Two-Way Sync, Accessibility & Single-Open Coordination**: Keeps native `<select>` synchronized for `FormData`, `change`/`input` events, form `reset`, programmatic `.value` / `.selectedIndex` updates, and dynamic `<option>` mutations; provides full ARIA combobox/listbox roles and keyboard navigation (`ArrowDown`/`ArrowUp`/`Home`/`End`/`Enter`/`Space`/`Escape`/type-to-select); coordinates single-open behavior with `NGIS_MENU`, `NGIS_SHEET`, and `NGISStudentClasses` and auto-closes on SPA navigation.
@@ -1148,9 +1205,10 @@ and dashboard supporting paragraphs (including the old `twHeroSub` requirement).
 > **PERMANENT RULE**: All dropdown triggers, filter select boxes, and dense toolbar selectors across every portal MUST use the centralized two-variant `NGISSelect` v2.0 system ([`assets/css/ngis-select.css`](assets/css/ngis-select.css) + [`assets/js/ngis-select.js`](assets/js/ngis-select.js)).
 
 1. **NEVER** create custom ad-hoc rounded pill boxes or unenhanced native `<select>` elements for filters or toolbars.
-2. **ALWAYS** use **Variant A (`.ui-select-trigger`)** for filter/page controls (`8px` radius, `#FFFFFF` surface, `1px solid #E5E7EB` border, subtle `0 1px 2px rgba(16,24,40,0.04)` elevation, `36px` desktop / `44px` mobile height, soft emerald active state `.is-active` `#ECFDF5` / `#A7F3D0` / `#065F46` whenever a filter is applied).
-3. **ALWAYS** use **Variant B (`.ui-select-trigger--ghost` / `data-select-variant="ghost"`)** for dense editor and ribbon toolbars (`Heading 1`, `100%`, font family, alignment, line spacing, mode) — borderless by default (`30px` height, `6px` radius, `#F3F4F6` hover, `#ECFDF5` open tint), separated by crisp `1px × 18px` `#E5E7EB` vertical dividers inside a single horizontal ribbon.
+2. **ALWAYS** use **Variant A (`.ui-select-trigger`)** for filter/page controls (`10px` radius, `#FFFFFF` surface, `1px solid #E1E9E3` border, subtle elevation, `44px` height desktop and mobile, `padding: 0 14px`, `font-size: 14px` weight `500`, thin `16×16` outlined SVG chevron rotating `180deg` (`200ms`), soft emerald active state `.is-active` `#ECFDF5` / `#A7F3D0` / `#065F46` whenever a filter is applied, optional separated `.ngis-dd-count` indicator).
+3. **ALWAYS** use **Variant B (`.ui-select-trigger--ghost` / `data-select-variant="ghost"`)** for dense editor and ribbon toolbars (`Heading 1`, `100%`, font family, alignment, line spacing, mode) — borderless by default (`44px` height, `10px` radius, `padding: 0 14px`, `font-size: 14px` weight `500`, `#F7F9F7` hover, `#ECFDF5` open tint with `#176B45` border), separated by crisp `1px × 18px` `#E1E9E3` vertical dividers inside a single horizontal ribbon.
 4. **NEVER** cap non-block filter triggers with narrow hardcoded `max-width` values or allow labels to awkwardly truncate mid-word (e.g., `Modified (Ne...`). Keep `width: auto; min-width: fit-content; white-space: nowrap;` and concise scannable labels (`Sort: Newest`).
+5. **Count indicator**: Use `.ngis-dd-count` span separated from the main label — smaller typography (`11.5px`), neutral `#64746A` text, turns `#176B45` when active/filter-applied, never in parentheses, never an oversized circular badge. Hide when count is `0` or irrelevant.
 
 ---
 
@@ -1276,6 +1334,31 @@ python tools/check_statusbar.py
 9. **Root-cause fixes, not cosmetic overrides.** The old defects came from transparent chrome/ghost controls in `ui-cleanup.css`, `app.css`, `hero.css`, `interactions.css`, `ngis-select.css` and page-local CSS, plus the global hover lift/scale in `interactions.css`. Ghost dropdown triggers (`.ui-select-trigger--ghost`, `.ngis-dd--ghost .ngis-dd-trigger`) must stay normalized. Content navigation that is NOT pagination (e.g. `.exam-month-switcher` calendar arrows) must never be retagged by `ngis-pagination.js` — `pagClassify()` excludes those containers, because injecting "Previous"/"Next Page" text into 36px icons overflows and overlaps the month/year label.
 10. **Regression protection**: `py -3.14 tests/probe_filled_buttons.py` (optionally `--shots`) must stay green across all 12 representative pages and the viewport matrix 320/360/375/390/430/768/1024/1280/1440/1920px; it asserts filled backgrounds, no circular/gradient surfaces, shade-only hover, keyboard focus, disabled/loading states, working chrome/primary actions and zero browser errors. Keep `tests/probe_pagination.py`, `tests/probe_lost_found_marketplace.py`, `tests/probe_status_badges.py`, `tests/test_teacher_exams_panel_regression.py` and `tests/check_ux_copy.py` green too. Browser suites run sequentially: `auth_ip_limit` is 30 `/api/auth/*` requests per minute per IP.
 
+## NGIS Global Anti-Box Rule (2026-12-22 — Permanent Lock)
+
+**Before creating any new card, panel, bordered container, or rounded box, evaluate whether the element genuinely needs independent visual grouping.**
+
+If the same information can be presented clearly through spacing, alignment, typography, or a simple divider, do not create another box.
+
+Do not automatically wrap every section, statistic, field, filter, table, or content element in a card.
+
+All future UI development must follow the approved minimal design system documented in [`docs/design-system/global-minimal-design.md`](docs/design-system/global-minimal-design.md).
+
+- Not every section needs a card.
+- Not every element needs a border.
+- Not every group needs a background.
+- Not every statistic needs a container.
+- Not every heading needs a separator.
+- Not every input needs a prominent outline.
+- Not every page needs multiple layers of rounded rectangles.
+- Not every content area needs a shadow.
+
+Use whitespace, alignment, typography, subtle background differences, and visual hierarchy to organize the interface.
+
+A section should only receive a card or container when there is a genuine functional reason (meaningful grouping, interaction target, accessibility boundary, or data clarity).
+
+The interface must feel open, spacious, and organized rather than divided into hundreds of little boxes.
+
 ## Change Log
 - **2026-12-20 — Global Filled-Button System**: Audited 293 buttons across every portal (150 unfilled, 13 circular, 93 hover deltas), traced the overlay/lift root cause, added `--button-*` tokens + `assets/css/ngis-buttons.css` normalization + late `layout.js` injection, normalized ghost select triggers and restored a real 30px hit area for "Mark all read"; `tests/probe_filled_buttons.py` 146/146 PASS (0 unfilled, 0 circular, 0 gradients, 0 hover shape changes/overlays, 0 page errors) with before/after evidence in `scratch/button-audit/`.
 - **2026-12-19 — Section 1 (Permanent Memory System)**: Added mandatory header, `Design System (Global)`, Rules 1–7 structure, and `Change Log` to `AGENTS.md`; created `UI_GUIDELINES.md`, `CLAUDE.md`, and `.cursorrules`.
@@ -1290,4 +1373,174 @@ python tools/check_statusbar.py
 - **2026-12-19 — Teacher Portal Production Hardening (verification pass)**: Fixed the shared exam calendar that never initialised (dead controls on Teacher and Student pages), closed spoofable exam-write identity (Bearer-only, anonymous 401, published 403), added teacher scope source + teacher-management role gate, made the teacher profile read-only at the API, repaired the toast merge/duplicate collapse, fixed the reports panel dropzone race, and replaced the announcements text loader with skeleton cards. Added live gates `test_teacher_api_authz_live.py` (15/15), `probe_teacher_exam_drag_live.py` (24/24), `probe_teacher_now_indicator.py` (11/11), `probe_teacher_reports_states.py` (10/10); `test_global_native_ui_regression.py` 175/175, `test_native_mobile_architecture.py` 99/99, `test_master_mvp_gates.py` 41/41. Full report: `docs/TEACHER-PORTAL-STABILIZATION-REPORT.md` §6.
 - **2026-12-20 — Student & Teacher Account Settings MVP (verification continuation)**: Made the shared account full-view use explicit launcher focus restoration, added isolated profile/preferences/avatar persistence and disposable password credential checks, plus `tests/probe_account_settings.py` for role permissions, strict class-data failure handling, mobile Back/Escape/dirty guards, photo failure recovery and responsive geometry. Verified account API tests (10/10), isolated avatar tool (1/1), account browser probe (84/84) and shared class component probe (152/152); physical-device keyboard/safe-area behavior remains unverified.
 - **2026-12-20 — Lost & Found Complete UI/UX Redesign (v2.0)**: Replaced the shared hero-heavy catalog with a compact photo-first marketplace across Student and Teacher portals. Removed duplicate report buttons, oversized controls, decorative photos, visual freshness chip and duplicate detail Close. Added one `Report Item` action using `NGIS_MENU`/`NGIS_SHEET`, compact category strip, All/Lost/Found segmented tabs, 1:1 cards, container-aware grid, category-icon placeholders, local cache of stored item photographs, compact desktop details and `NGIS_FULLVIEW` mobile details. Added `tests/probe_lost_found_marketplace.py` (296/296 PASS), `docs/design-system/lost-found.md` and the final implementation report; refreshed stale native-mobile gate expectations.
-- **2026-12-20 — Student Profile Session Expiration Hardening**: On identity failure or account API `401`, close the navbar account menu and any account editor/photo view, clear cached profile/activity data, replace visible identity with the unavailable state, and disable account actions until server identity is verified again. Extended `tests/probe_account_settings.py` to cover expiry, mobile/desktop action lockout and recovery.
+- **2026-12-22 — Global Anti-Box & Minimal UI Redesign**: Added AGENTS.md anti-box rule (Section: NGIS Global Anti-Box Rule); created `docs/design-system/global-minimal-design.md`, `docs/design-system/container-and-card-usage.md`, `docs/design-system/spacing-and-layout.md`, `docs/design-system/typography-and-colors.md`, and `docs/audit/global-anti-box-audit.md`; began shared CSS modifications to reduce cardification, borders, and nested containers across all portals; redesigned student/teacher/admin/principal dashboards toward an open, spacious, border-light layout.
+
+## Global UI Standard (2026-12-22 — Permanent Lock)
+
+> **PERMANENT RULE**: All future pages, components, redesigns, and new features MUST follow the approved NGIS global UI standard. Do not independently introduce outdated outlined controls, excessive nested borders, inconsistent spacing, or conflicting component styles. Reuse the established design system.
+
+### 1. Page Header Pattern
+All portals MUST use the shared .ngis-page-header component (ssets/css/design-system.css) for page headers:
+- .ngis-page-header-row: flex row, lign-items: center, justify-content: space-between, gap: 16px, lex-wrap: wrap
+- .ngis-page-header-main: flex, lign-items: center, gap: 12px
+- .ngis-page-header-icon: 24×24px thin outlined SVG (data-ngis-icon), ill="none", stroke="currentColor", stroke-width: 1.5, transparent surface
+- .ngis-page-header-title: margin 0, ont-weight: 500, 22px desktop / 20px mobile, line-height: 1.2
+- .ngis-page-header-sub: 13px, weight 400, #64746A
+- .ngis-page-header-actions: right-aligned actions, gap: 8px
+- Bottom border: 1px solid #E1E9E3, padding-bottom: 16px
+
+### 2. Prohibited Patterns (Remove When Found)
+- **Tailwind CDN** with custom color palettes — conflicts with design tokens; use design-tokens.css only
+- **Phosphor Icons** (@phosphor-icons/web) — replaced by NGIS data-ngis-icon SVG engine
+- **Bold font weights** (600/700/800) in Google Fonts links — load only 400 and 500 per "NO BOLD FONTS" rule
+- **Page-local inline <style> blocks** — consolidate into shared CSS files
+- **.ov-* dashboard classes** — replaced by shared .ngis-dash-* components (backward-compatible aliases provided)
+- **Nested bordered boxes** — cards inside cards without functional reason
+- **Unnecessary outer borders** — use whitespace for grouping where possible
+
+### 3. Shared Components (Single Source of Truth)
+| Component | File | Class/JS |
+|-----------|------|----------|
+| Page Header | design-system.css | .ngis-page-header, .ngis-dash-* |
+| Search | 
+gis-search.css | .ngis-search |
+| Select | 
+gis-select.css + 
+gis-select.js | NGISSelect, .ui-select-trigger |
+| Table | compact-tables.css | Compact table standard |
+| Status | status-badges.css + 
+gis-status.js | NGIS_STATUS.render() |
+| Buttons | 
+gis-buttons.css | .btn-primary, .btn-secondary, .btn-danger |
+| Modal | modal-foundation.css + modal-system.js | NGIS_MODAL.adopt() |
+| Icons | ction-icons.css + ction-icons.js | data-ngis-icon / NGIS.icon() |
+| Scroll Lock | layout.js | NGIS_SCROLL_LOCK.acquire() / 
+elease() |
+
+### 4. Regression Tests (must pass before any commit)
+`ash
+python tools/check_ui_rules.py
+python tests/test_master_mvp_gates.py
+python tests/test_ngis_select_regression.py
+python tests/test_student_notebook_regression.py
+python tests/test_native_mobile_architecture.py
+python tools/check_statusbar.py
+python tests/probe_filled_buttons.py
+`
+
+### 5. Portals Audited (5 + root)
+Student Portal (17 pages), Teacher Portal (20 pages), Admin Portal (50+ pages), Principal Portal (27 pages), Shared Portal (20 pages), Root (2 pages). Total: ~160+ pages.
+
+### 6. Pages Fixed (Global UI Redesign)
+- pages/admin/admin.html — Removed Tailwind CDN, Phosphor icons, inline CSS (<style> block with .ov-* patterns), bold font weights; added .ngis-page-header; replaced material-symbols-outlined icons with data-ngis-icon
+- pages/teacher/teacher-roster.html — Removed Tailwind CDN + config, Phosphor icons script, bold font weights from Google Fonts link
+
+### 7. Design System Documentation
+- docs/design-system/global-ui-standard.md — Core design principles
+- docs/design-system/search-filter-standard.md — Search & filter standard
+- docs/design-system/global-components.md — Component ownership
+- docs/design-system/responsive-standard.md — Responsive standard
+- docs/audit/global-ui-audit.md — Complete audit report
+- docs/audit/global-ui-completion-checklist.md — Completion checklist
+
+### 8. Shared CSS Changes
+- ssets/css/design-system.css — Added .ngis-page-header unified component; added .ngis-dash-* shared dashboard components (card, row, pill, btn, dir-row, act-row, shortcut-grid, kpi); added backward-compatible .ov-* aliases
+
+### 9. Global Table, Row, List & Pagination Standard + Page-Title Icon Removal (2026-12-22 — Permanent Lock)
+
+> **PERMANENT RULE**: One consistent NGIS-wide standard for record tables, lists, data rows, pagination, search/filtering and page titles. Decorative icons beside main page titles are removed application-wide.
+
+**1. Shared components (single source of truth)** — `assets/js/ngis-rows.js` (`window.NGIS_ROWS`), `assets/js/ngis-pagination.js` (`window.NGIS_PAGINATION`), `assets/css/compact-tables.css`, `assets/css/ngis-rows.css`, `assets/css/status-badges.css` + `assets/js/ngis-status.js`. All auto-loaded by `assets/js/layout.js`; `ngis-rows.css` injected last.
+
+**2. Opting in** — Add `data-ngis-row-limit="10"` (+ optional `data-ngis-row-pager`, `data-ngis-row-search`, `data-ngis-row-filters`, `data-ngis-row-sort`, `data-ngis-row-sizes`, `data-ngis-row-label`) to the `<table>` or list container. Only the current page's rows attach to the DOM.
+
+**3. Row limits** — Default 10 rows; size options 5 / 10 / 20 / 50. Never render unlimited records.
+
+**4. Order of operations** — dataset → search → filters → sorting → filtered count → pagination → render. Search/filter/sort run against the full captured dataset; changing them resets to page 1 and clamps a later page.
+
+**5. Pagination** — Canonical Previous | numbers | Next Page bar below the list with range summary (`Showing 1–10 of 48 records`). Previous disabled on first page, Next on last, current page highlighted, no full-page refresh.
+
+**6. Row design** — Leading indicator | title + secondary metadata | subject/class/department/date | status + action. Consistent alignment, padding, typography (header 12px, title 13–14px, secondary 12px, weight 500 max), truncation, subtle `1px #EEF2EF` separators, ≥44px touch targets.
+
+**7. Responsive** — Desktop full width; tablet reduced spacing; mobile horizontally-scrollable table or compact stacked rows; test 320/360/375/390/430/768/1024/1280/1440px.
+
+**8. Loading / empty** — Skeleton rows matching final layout during load; `.ngis-rows-empty` when no results; skeletons removed once records render.
+
+**9. Page-title icon removal** — Remove decorative icons beside the main page title across all portals (icons inside title wrappers, SVGs beside headings, icon components next to `<h1>`, title-icon classes, pseudo-element title icons). Keep functional icons (sidebar, action, search, calendar, file-type, status, buttons, dropdowns). Fix title alignment so no empty icon containers, blank spacing or misaligned headings remain. Fix the shared component (`.ngis-page-header` / `.ngis-page-banner`) rather than per-page overrides.
+
+**10. Docs** — `docs/design-system/tables-and-pagination.md`, `docs/design-system/page-headers.md`.
+
+**Regression gate** — `tests/probe_global_rows.py` (static + runtime title-icon scan, functional pagination, responsive matrix) plus the existing Global UI Standard gates.
+
+**Pages opted in** — `pages/principal/principal-classes.html`, `pages/admin/admin-campus.html`, `pages/principal/principal-services.html`, `pages/principal/principal-activity.html`, `pages/admin/admin-logs.html`. JS-rendered lists (`student-assignments.html`, `admin-subjects.html`) retain their own controllers.
+
+## Change Log — Table & Pagination Standard Completion (2026-12-23)
+
+- Removed leftover temp file `pages/teacher/_tmp_inspect.html` (false-positive h1-inline-icon from HTML comment `<h1>)` mis-parsed by static scan regex).
+- `tests/probe_global_rows.py`: **171/171 PASS, 0 failures** across 125 pages, 6 row-opted-in pages, 9 viewports (320–1440px).
+- All portals (Student, Teacher, Admin, Principal, Super Admin, Shared) verified free of decorative page-title icons and unhandled JS errors.
+- Functional sidebar/button icons preserved (>100 count).
+- Canonical pagination + page-size + search verified on all 6 opted-in row pages (previous/next, direct page selection, last page, empty state, search restore).
+
+## Global Page Clarity Standard (2026-12-23 — Permanent Lock)
+
+> **PERMANENT RULE**: Every page must have a meaningful, accurate, easy-to-understand name. Every main page must explain its purpose with a short description. Use professional terminology where it improves accuracy, simple language where it helps understanding, and plain-language explanations whenever a feature may be unfamiliar. Never shorten a page name so much that users cannot understand what the page does.
+
+### 1. Page Naming Principles
+- **Use professional terms when they are meaningful**: "Examination Management", "Attendance Tracking", "Academic Records" are precise and familiar to school staff.
+- **Use simple names for everyday functions**: "Home", "My Profile", "Messages", "My Classes", "My Results" are clear and direct.
+- **Use descriptive names when a short name is unclear**: "Student Results & Reports" is better than "Results"; "School Announcements" is better than "Announcements".
+
+### 2. Page Description Requirements
+Every main page must include a short description that explains:
+- What information users can find
+- What actions they can perform
+- Who should use this page
+
+**Example:**
+```
+Page Title: Class Management
+Description: Manage class structures, enroll students, and configure schedules for the current academic term.
+```
+
+### 3. Button Label Requirements
+All buttons must follow the "Verb + Object" pattern:
+- **Approved**: "Create Assignment", "Upload Report", "Approve Request", "Export Grades"
+- **Prohibited**: "Submit", "Process", "Action", "Manage" (without context)
+
+### 4. Status Badge Terminology
+Status badges must use consistent terminology based on workflow meaning:
+- **Green (#176B45)**: "Approved", "Graded", "Completed", "Published", "Active"
+- **Red (#C62828)**: "Rejected", "Failed", "Overdue", "Late", "Cancelled"
+- **Yellow (#967000)**: "Pending", "Awaiting Approval", "In Progress", "Draft"
+
+### 5. English-Khmer Consistency
+All interactive text must have approved Khmer translations using professional terminology:
+- Use Ministry of Education approved terms where available
+- Keep English terms accurate for international contexts
+- Never translate literally word-for-word
+
+### 6. Implementation Requirements
+- **Page headers**: Use `window.HERO_CONFIG` with meaningful title and description
+- **Sidebar labels**: Use approved terminology without vague words
+- **Form labels**: Use natural language with helpful context
+- **Table columns**: Use clear column headers without abbreviations
+- **Status cells**: Use centralized `NGIS_STATUS.render()` system
+
+### 7. Regression Gates
+Run these tests before any commit:
+```bash
+python tools/check_ux_copy.py
+python tests/test_page_title_descriptions.py
+python tests/test_global_page_clarity.py
+```
+
+### 8. Documentation
+- `docs/design-system/language-and-terminology.md` — Approved terminology guide
+- `docs/audit/global-page-language-audit.md` — Complete page language audit
+- `docs/audit/principal-portal-information-architecture.md` — Principal Portal IA audit
+
+---
+
+## Change Log
+- **2026-12-23 — Global Page Clarity & Principal Navigation Redesign**: Completed Principal Portal information architecture audit and redesign; added 5 new workflow-based navigation sections; renamed navigation items for clarity (e.g., "Examination Oversight" → "Exams & Results"); created terminology guide across all portals; documented global page clarity standard in AGENTS.md.

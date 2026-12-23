@@ -314,7 +314,8 @@
         ' aria-expanded="' + (isOpen ? 'true' : 'false') + '"' +
         ' aria-controls="' + esc(panelId) + '"' +
         ' aria-label="Other Classes (' + others.length + ')">' +
-          '<span class="ngis-oc-toggle-text">Other Classes <span class="ngis-oc-count-wrap">(<span class="ngis-oc-count">' + others.length + '</span>)</span></span>' +
+          '<span class="ngis-oc-toggle-text">Other Classes</span>' +
+          '<span class="ngis-oc-count-wrap"><span class="ngis-oc-count">' + others.length + '</span></span>' +
           CHEVRON_SVG +
         '</button>' +
         '<div class="ngis-oc-collapse" id="' + esc(panelId) + '" role="region" aria-label="Other Classes" aria-hidden="' + (isOpen ? 'false' : 'true') + '"' + (isOpen ? '' : ' inert') + '>' +

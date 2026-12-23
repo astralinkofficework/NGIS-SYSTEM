@@ -1569,14 +1569,14 @@ html.ngis-modal-open {
 .news-modal-container,
 .srv-modal-panel,
 .oak-modal-card {
-  /* calc() is required: a bare `100% - 32px`/min() mix is invalid and the whole
-     declaration is dropped (legacy card sizes apply instead of this clamp). */
-  width: min(calc(100% - 32px), 580px);
-  max-width: 100% !important;
+  /* Width/max-width are intentionally NOT clamped here — each page/modal owns
+     its own sizing contract (e.g. incident reports uses 720px desktop, full-sheet
+     mobile). max-width: 100% !important previously defeated every page-level
+     constraint, stretching modals to full viewport width. */
   max-height: min(88vh, calc(var(--ngis-overlay-height, 100dvh) - 32px)) !important;
   background: #FFFFFF !important;
   border: 1px solid var(--ngis-border, #E1E9E3) !important;
-  border-radius: 14px !important;
+  border-radius: 16px !important;
   box-shadow: 0 20px 48px -12px rgba(15, 23, 20, 0.18), 0 0 0 1px rgba(15, 23, 20, 0.04) !important;
   display: flex !important;
   flex-direction: column !important;

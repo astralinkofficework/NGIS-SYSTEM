@@ -185,6 +185,7 @@ try {
 <link rel="stylesheet" href="../../assets/css/undo-toast.css">
 <script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
 <script src="../../assets/js/undo-toast.js" defer></script>
+<link rel="stylesheet" href="../../assets/css/teacher-reference-design.css?v=1.0">
 </head>
 
 <body data-role="teacher" data-portal="teacher" data-page="submissions" class="bg-[#F7F9F7] text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-[#F7F9F7] selection:text-[#000000]">
@@ -232,6 +233,7 @@ try {
       <div class="tp-page-heading">
         <div class="tp-title-row">
           <h1 class="tp-page-title">Student Work Submissions</h1>
+          <p class="ngis-page-purpose">Review student submissions, grade them and return feedback.</p>
         </div>
       </div>
 
@@ -354,8 +356,9 @@ try {
       <!-- Left Column: Master Table (full width until a record is selected) -->
       <section class="tp-table-card flex flex-col justify-between" id="submissionsTableCard">
         <div>
-          <!-- Submission Queue Tabs + In-Card Search (canonical .ngis-segmented, AGENTS.md Rule 8) -->
-          <div class="px-4 pt-4 pb-3 border-b border-slate-100 no-print">
+          <!-- Submission Queue Tabs + Due + Search in one header row
+               (grouping mirrors the reference; canonical .ngis-segmented, AGENTS.md Rule 8) -->
+          <div class="px-4 py-3 border-b border-slate-100 no-print flex flex-wrap items-center justify-between gap-3">
             <div class="ngis-segmented" id="submissionTabs" role="tablist" aria-label="Filter submissions by status">
               <button type="button" role="tab" id="tabAll" class="active" aria-selected="true" aria-controls="submissionsTable" onclick="onTabChange('all')">
                 <span>All</span><span class="tab-count" id="tabCountAll">(—)</span>
@@ -368,23 +371,18 @@ try {
               </button>
             </div>
 
-            <!-- In-Card Student Search -->
-            <div class="relative mt-3">
-              <input id="searchStudent" data-ngis-search-skip="true" oninput="onSearchInput(this.value)" class="tp-input w-full text-xs pl-9 pr-2.5" placeholder="Search by student name..." type="search">
-              <span data-ngis-icon="search" data-icon-size="15" class="text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></span>
+            <!-- Right cluster: assignment context, due date, student search -->
+            <div class="flex items-center gap-3 flex-wrap">
+              <span id="assignmentHeaderLabel" class="hidden xl:inline text-[11px] text-slate-500">Assignment Records: Calculus Problem Set 3</span>
+              <span class="text-[11px] text-slate-500 whitespace-nowrap">Due: Oct 22, 2026 at 11:59 PM</span>
+              <div class="relative w-full md:w-56">
+                <input id="searchStudent" data-ngis-search-skip="true" oninput="onSearchInput(this.value)" class="tp-input w-full text-xs pl-9 pr-2.5" placeholder="Search by student name..." type="search">
+                <span data-ngis-icon="search" data-icon-size="15" class="text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></span>
+              </div>
+              <span class="hidden lg:inline-flex items-center text-[11px] text-slate-500 bg-slate-50 px-2 py-0.5 rounded-md border border-slate-200 whitespace-nowrap">
+                Selected: <span class="font-medium text-slate-800 ml-1" id="selectedStudentPill">Sophea Chan</span>
+              </span>
             </div>
-          </div>
-
-          <!-- Table Control Strip -->
-          <div class="px-4 py-3 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
-            <div class="flex items-center gap-2 text-xs font-medium text-slate-700">
-              <span id="assignmentHeaderLabel">Assignment Records: Calculus Problem Set 3</span>
-              <span class="text-slate-400">&bull;</span>
-              <span class="text-slate-500 font-normal">Due: Oct 22, 2026 at 11:59 PM</span>
-            </div>
-            <span class="text-[11px] text-slate-500 bg-slate-50 px-2 py-0.5 rounded-md border border-slate-200">
-              Selected: <span class="font-medium text-slate-800" id="selectedStudentPill">Sophea Chan</span>
-            </span>
           </div>
 
           <!-- Unified Teacher Table Container -->
@@ -465,7 +463,7 @@ try {
                 </div>
               </div>
               <button type="button" onclick="openAttachedDocument()" class="text-xs text-[#29352E] font-medium inline-flex items-center gap-1 flex-shrink-0 ml-2">
-                <span>Open</span>
+                <span>Open File</span>
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
               </button>
             </div>

@@ -268,7 +268,7 @@
       (document.querySelector('main h1') && document.querySelector('main h1').parentElement);
     if (!host) return;
     // Never mount inside fixed topbar or hero banner chrome
-    if (host.closest('#heroBanner, .topbar, .htb-bar, #ngisChipDock')) return;
+    if (host.closest('#heroBanner, .hero, .hero-main, .hero-body, .hero-text, .topbar, .htb-bar, #ngisChipDock')) return;
 
     var wrap = document.createElement('div');
     wrap.id = 'ngisPtrFreshness';

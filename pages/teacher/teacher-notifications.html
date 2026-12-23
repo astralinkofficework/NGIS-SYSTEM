@@ -23,6 +23,15 @@
 <link rel="stylesheet" href="../../assets/css/action-icons.css?v=1.13.2">
 <link rel="stylesheet" href="../../assets/css/ui-cleanup.css">
 <script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
+<style>
+  /* Page-scoped layout for the notifications feed items (NGIS tokens only). */
+  .ngis-notif-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0; }
+  @media (max-width: 640px) {
+    .ngis-notification-card { flex-wrap: wrap; }
+    .ngis-notif-side { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; }
+  }
+</style>
+<link rel="stylesheet" href="../../assets/css/teacher-reference-design.css?v=1.0">
 </head>
 <body>
 <main class="main">
@@ -33,6 +42,7 @@
     <div class="tp-page-heading">
       <div class="tp-title-row">
         <h1 class="tp-page-title">Notifications &amp; Communications</h1>
+        <p class="ngis-page-purpose">Read your notifications and school messages.</p>
       </div>
     </div>
   </div>
@@ -40,12 +50,10 @@
   
   <div class="card mt4 anim-up">
     <div class="card-head" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
-      <div>
-        <h3 style="font-weight:500;margin:0;font-size:16px;">All Notifications</h3>
-      </div>
+      <h2 style="font-weight:500;margin:0;font-size:16px;color:#1E2923;">All Notifications</h2>
       <div class="flex gap8" style="align-items:center;flex-wrap:wrap">
         <span class="badge amber" id="unreadBadge">5 unread</span>
-        <button type="button" id="markAllReadBtn" class="btn btn-sm btn-ghost" style="font-size:12px;font-weight:500;cursor:pointer;padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card-bg, #ffffff);">
+        <button type="button" id="markAllReadBtn" class="btn btn-sm btn-ghost" style="font-size:12px;font-weight:500;cursor:pointer;padding:6px 12px;border-radius:8px;border:1px solid var(--ngis-border, #E1E9E3);background:var(--card-bg, #ffffff);">
           Mark all as read
         </button>
         <select class="select" id="notifFilterSelect" style="width:auto;font-size:12px;font-weight:500;padding:6px 28px 6px 12px;border-radius:8px;">
@@ -61,105 +69,105 @@
 
       <!-- 1. Submission from Kosal Rith Mony -->
       <div class="ngis-notification-card is-unread" data-category="submission" data-id="ntf-tch-01">
-        <div class="ngis-notif-item-icon" style="width:40px;height:40px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#b45309;">
+        <div class="ngis-notif-item-icon" style="width:40px;height:40px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#b45309;border-radius:10px;background:var(--ngis-surface-subtle, #E8F3ED);">
           <span data-ngis-icon="documents"></span>
         </div>
-        <div style="flex:1;min-width:0;">
-          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <span style="font-size:13.5px;font-weight:500;color:var(--text, #1e293b);">Coursework Submission Received — Grade 11-A</span>
-            <span class="faint" style="font-size:11.5px;color:var(--muted, #64748b);">2 min ago</span>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="ngis-notification-card-dot ngis-unread-dot" style="margin-top:0;background:#176B45 !important;"></span>
+            <span style="font-size:13.5px;font-weight:500;color:#1E2923;">Coursework Submission Received — Grade 11-A</span>
           </div>
-          <p style="font-size:12.5px;color:var(--muted, #64748b);margin-top:4px;line-height:1.5;">Student Kosal Rith Mony turned in <strong style="font-weight:500;color:var(--text, #1e293b);">Integration Problems Set 3</strong>. Awaiting your rubric evaluation and score entry.</p>
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:8px;flex-wrap:wrap;">
-            <span style="font-size:11.5px;color:var(--muted, #64748b);">From: <strong style="font-weight:500;color:var(--text, #1e293b);">Kosal Rith Mony (Student · Grade 11B)</strong></span>
-            <a href="teacher-submissions.html" class="ngis-notification-card-action" data-action="link">
-              Open Submissions <span data-ngis-icon="chevronRight" style="font-size:12px;">›</span>
-            </a>
-          </div>
+          <p style="font-size:12.5px;color:#64746A;margin:0;line-height:1.5;">Student Kosal Rith Mony turned in <strong style="font-weight:500;color:#1E2923;">Integration Problems Set 3</strong>. Awaiting your rubric evaluation and score entry.</p>
+          <span style="font-size:11.5px;color:#64746A;">From: <strong style="font-weight:500;color:#1E2923;">Kosal Rith Mony (Student · Grade 11B)</strong></span>
         </div>
-        <div class="ngis-notification-card-dot"></div>
+        <div class="ngis-notif-side">
+          <span style="font-size:11.5px;color:#64746A;white-space:nowrap;">2 min ago</span>
+          <a href="teacher-submissions.html" class="ngis-notification-card-action" data-action="link">
+            Open Submissions <span data-ngis-icon="chevronRight" style="font-size:12px;">›</span>
+          </a>
+        </div>
       </div>
 
       <!-- 2. Submission from Leang Sokha -->
       <div class="ngis-notification-card is-unread" data-category="submission" data-id="ntf-tch-02">
-        <div class="ngis-notif-item-icon" style="width:40px;height:40px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#b45309;">
+        <div class="ngis-notif-item-icon" style="width:40px;height:40px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#b45309;border-radius:10px;background:var(--ngis-surface-subtle, #E8F3ED);">
           <span data-ngis-icon="documents"></span>
         </div>
-        <div style="flex:1;min-width:0;">
-          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <span style="font-size:13.5px;font-weight:500;color:var(--text, #1e293b);">Coursework Submission Received — Grade 11-A</span>
-            <span class="faint" style="font-size:11.5px;color:var(--muted, #64748b);">15 min ago</span>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="ngis-notification-card-dot ngis-unread-dot" style="margin-top:0;background:#176B45 !important;"></span>
+            <span style="font-size:13.5px;font-weight:500;color:#1E2923;">Coursework Submission Received — Grade 11-A</span>
           </div>
-          <p style="font-size:12.5px;color:var(--muted, #64748b);margin-top:4px;line-height:1.5;">Student Leang Sokha turned in <strong style="font-weight:500;color:var(--text, #1e293b);">Integration Problems Set 3</strong>. Awaiting your rubric evaluation.</p>
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:8px;flex-wrap:wrap;">
-            <span style="font-size:11.5px;color:var(--muted, #64748b);">From: <strong style="font-weight:500;color:var(--text, #1e293b);">Leang Sokha (Student · Grade 10A)</strong></span>
-            <a href="teacher-submissions.html" class="ngis-notification-card-action" data-action="link">
-              Open Submissions <span data-ngis-icon="chevronRight" style="font-size:12px;">›</span>
-            </a>
-          </div>
+          <p style="font-size:12.5px;color:#64746A;margin:0;line-height:1.5;">Student Leang Sokha turned in <strong style="font-weight:500;color:#1E2923;">Integration Problems Set 3</strong>. Awaiting your rubric evaluation.</p>
+          <span style="font-size:11.5px;color:#64746A;">From: <strong style="font-weight:500;color:#1E2923;">Leang Sokha (Student · Grade 10A)</strong></span>
         </div>
-        <div class="ngis-notification-card-dot"></div>
+        <div class="ngis-notif-side">
+          <span style="font-size:11.5px;color:#64746A;white-space:nowrap;">15 min ago</span>
+          <a href="teacher-submissions.html" class="ngis-notification-card-action" data-action="link">
+            Open Submissions <span data-ngis-icon="chevronRight" style="font-size:12px;">›</span>
+          </a>
+        </div>
       </div>
 
       <!-- 3. Parent Message -->
       <div class="ngis-notification-card is-unread" data-category="messages" data-id="ntf-tch-03">
-        <div class="ngis-notif-item-icon" style="width:40px;height:40px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#4338ca;">
+        <div class="ngis-notif-item-icon" style="width:40px;height:40px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#4338ca;border-radius:10px;background:var(--ngis-surface-subtle, #E8F3ED);">
           <span data-ngis-icon="mail"></span>
         </div>
-        <div style="flex:1;min-width:0;">
-          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <span style="font-size:13.5px;font-weight:500;color:var(--text, #1e293b);">Parent Inquiry — Exam Preparation Schedule</span>
-            <span class="faint" style="font-size:11.5px;color:var(--muted, #64748b);">1h ago</span>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="ngis-notification-card-dot ngis-unread-dot" style="margin-top:0;background:#176B45 !important;"></span>
+            <span style="font-size:13.5px;font-weight:500;color:#1E2923;">Parent Inquiry — Exam Preparation Schedule</span>
           </div>
-          <p style="font-size:12.5px;color:var(--muted, #64748b);margin-top:4px;line-height:1.5;">Guardian Dara Mony sent an inquiry requesting extra tutoring guidance and recommended revision topics for calculus.</p>
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:8px;flex-wrap:wrap;">
-            <span style="font-size:11.5px;color:var(--muted, #64748b);">From: <strong style="font-weight:500;color:var(--text, #1e293b);">Dara Mony (Parent of Kosal)</strong></span>
-            <span style="font-size:11.5px;color:var(--muted, #64748b);">Replies are unavailable</span>
-          </div>
+          <p style="font-size:12.5px;color:#64746A;margin:0;line-height:1.5;">Guardian Dara Mony sent an inquiry requesting extra tutoring guidance and recommended revision topics for calculus.</p>
+          <span style="font-size:11.5px;color:#64746A;">From: <strong style="font-weight:500;color:#1E2923;">Dara Mony (Parent of Kosal)</strong></span>
         </div>
-        <div class="ngis-notification-card-dot"></div>
+        <div class="ngis-notif-side">
+          <span style="font-size:11.5px;color:#64746A;white-space:nowrap;">1h ago</span>
+          <span style="font-size:11.5px;color:#64746A;white-space:nowrap;">Replies are unavailable</span>
+        </div>
       </div>
 
       <!-- 4. Administrative Notice -->
       <div class="ngis-notification-card is-unread" data-category="notices" data-id="ntf-tch-04">
-        <div class="ngis-notif-item-icon" style="width:40px;height:40px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#dc2626;">
+        <div class="ngis-notif-item-icon" style="width:40px;height:40px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#dc2626;border-radius:10px;background:var(--ngis-surface-subtle, #E8F3ED);">
           <span data-ngis-icon="warning"></span>
         </div>
-        <div style="flex:1;min-width:0;">
-          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <span style="font-size:13.5px;font-weight:500;color:var(--text, #1e293b);">Academic Term Notice — Final Grade Submission Deadline</span>
-            <span class="faint" style="font-size:11.5px;color:var(--muted, #64748b);">2h ago</span>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="ngis-notification-card-dot ngis-unread-dot" style="margin-top:0;background:#176B45 !important;"></span>
+            <span style="font-size:13.5px;font-weight:500;color:#1E2923;">Academic Term Notice — Final Grade Submission Deadline</span>
           </div>
-          <p style="font-size:12.5px;color:var(--muted, #64748b);margin-top:4px;line-height:1.5;">All secondary faculty must finalize and submit mid-term gradebooks by February 22 at 5:00 PM for executive review.</p>
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:8px;flex-wrap:wrap;">
-            <span style="font-size:11.5px;color:var(--muted, #64748b);">From: <strong style="font-weight:500;color:var(--text, #1e293b);">Office of the Principal</strong></span>
-            <a href="teacher-gradebook.html" class="ngis-notification-card-action" data-action="link">
-              Open Gradebook <span data-ngis-icon="chevronRight" style="font-size:12px;">›</span>
-            </a>
-          </div>
+          <p style="font-size:12.5px;color:#64746A;margin:0;line-height:1.5;">All secondary faculty must finalize and submit mid-term gradebooks by February 22 at 5:00 PM for executive review.</p>
+          <span style="font-size:11.5px;color:#64746A;">From: <strong style="font-weight:500;color:#1E2923;">Office of the Principal</strong></span>
         </div>
-        <div class="ngis-notification-card-dot"></div>
+        <div class="ngis-notif-side">
+          <span style="font-size:11.5px;color:#64746A;white-space:nowrap;">2h ago</span>
+          <a href="teacher-gradebook.html" class="ngis-notification-card-action" data-action="link">
+            Open Gradebook <span data-ngis-icon="chevronRight" style="font-size:12px;">›</span>
+          </a>
+        </div>
       </div>
 
       <!-- 5. Registrar Grade Review Approval -->
       <div class="ngis-notification-card is-unread" data-category="grades" data-id="ntf-tch-05">
-        <div class="ngis-notif-item-icon" style="width:40px;height:40px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#16a34a;">
+        <div class="ngis-notif-item-icon" style="width:40px;height:40px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#16a34a;border-radius:10px;background:var(--ngis-surface-subtle, #E8F3ED);">
           <span data-ngis-icon="checkCircle"></span>
         </div>
-        <div style="flex:1;min-width:0;">
-          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <span style="font-size:13.5px;font-weight:500;color:var(--text, #1e293b);">Grade Review Endorsed — Class 12-B Statistics</span>
-            <span class="faint" style="font-size:11.5px;color:var(--muted, #64748b);">Yesterday</span>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="ngis-notification-card-dot ngis-unread-dot" style="margin-top:0;background:#176B45 !important;"></span>
+            <span style="font-size:13.5px;font-weight:500;color:#1E2923;">Grade Review Endorsed — Class 12-B Statistics</span>
           </div>
-          <p style="font-size:12.5px;color:var(--muted, #64748b);margin-top:4px;line-height:1.5;">Your submitted grades for Class 12-B Quiz 2 have been approved by the Registrar and released to student portal cards.</p>
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:8px;flex-wrap:wrap;">
-            <span style="font-size:11.5px;color:var(--muted, #64748b);">From: <strong style="font-weight:500;color:var(--text, #1e293b);">Academic Registrar</strong></span>
-            <a href="teacher-gradebook.html" class="ngis-notification-card-action" data-action="link">
-              Open Gradebook <span data-ngis-icon="chevronRight" style="font-size:12px;">›</span>
-            </a>
-          </div>
+          <p style="font-size:12.5px;color:#64746A;margin:0;line-height:1.5;">Your submitted grades for Class 12-B Quiz 2 have been approved by the Registrar and released to student portal cards.</p>
+          <span style="font-size:11.5px;color:#64746A;">From: <strong style="font-weight:500;color:#1E2923;">Academic Registrar</strong></span>
         </div>
-        <div class="ngis-notification-card-dot"></div>
+        <div class="ngis-notif-side">
+          <span style="font-size:11.5px;color:#64746A;white-space:nowrap;">Yesterday</span>
+          <a href="teacher-gradebook.html" class="ngis-notification-card-action" data-action="link">
+            Open Gradebook <span data-ngis-icon="chevronRight" style="font-size:12px;">›</span>
+          </a>
+        </div>
       </div>
 
     </div>
@@ -244,11 +252,6 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 </script>
-    { icon: 'email', text: 'sarah.jenkins@ngis.edu.kh' },
-    { icon: 'calendar_today', text: 'Since: Aug 2019' },
-    { icon: 'star', text: 'Senior Teacher' }
-  ]
-};</script>
 <script src="../../assets/js/auth.js"></script>
 <script src="../../assets/js/protect.js"></script>
 <script src="../../assets/js/hero.js"></script>

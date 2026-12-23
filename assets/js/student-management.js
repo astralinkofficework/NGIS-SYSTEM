@@ -465,9 +465,6 @@
         '<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">' +
           '<div class="flex flex-col gap-1">' +
             '<div class="flex flex-wrap items-center gap-2.5">' +
-              '<h1 class="text-xl md:text-2xl font-medium text-slate-900 dark:text-slate-100 tracking-tight">' +
-                'Verify Student Profile Updates' +
-              '</h1>' +
               '<div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium">' +
                 '<span class="w-1.5 h-1.5 rounded-full bg-[#176B45] animate-pulse"></span>' +
                 '<span>' + pendingCount + ' Pending Action</span>' +

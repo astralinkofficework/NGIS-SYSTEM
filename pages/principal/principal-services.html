@@ -150,7 +150,14 @@ tailwind.config = {
     <!-- Context Breadcrumb & Top Bar -->
     <header class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 gap-3">
       <div>
-        <h1 class="text-2xl font-medium text-[#29352E] tracking-tight">Student Service Hub &amp; Requests</h1>
+        <h1 class="text-2xl font-medium text-[#29352E] tracking-tight">Student Service Requests</h1>
+        <p class="ngis-page-purpose">Review student service requests, request more information, and approve or reject each request.</p>
+          <nav class="ngis-related-links" aria-label="Related pages">
+            <span class="ngis-related-links-label">Related</span>
+            <a href="principal-student-profiles.html">Student Profiles</a>
+            <a href="principal-lost-found.html">Lost &amp; Found</a>
+            <a href="principal-incident-reports.html">Incident Reports</a>
+          </nav>
       </div>
 
       <!-- Top Action Toolbar -->
@@ -218,11 +225,11 @@ tailwind.config = {
         </div>
       </div>
 
-      <!-- Card 4: Needs Revision -->
+      <!-- Card 4: Needs Correction -->
       <div class="telemetry-card bg-white rounded-xl p-4 sm:p-5 border border-[#E1E9E3] flex flex-col justify-between">
         <div class="flex items-start justify-between">
           <div>
-            <span class="text-[11px] font-medium uppercase tracking-wider text-slate-500 block">Needs Revision</span>
+            <span class="text-[11px] font-medium uppercase tracking-wider text-slate-500 block">Needs Correction</span>
             <div class="flex items-baseline gap-2 mt-1">
               <span class="text-2xl sm:text-3xl font-medium tracking-tight text-[#29352E]" id="kpiCorrection">0</span>
             </div>
@@ -245,7 +252,7 @@ tailwind.config = {
               <span class="text-[11px] px-1.5 py-0.2 rounded bg-white/20 text-white font-medium" id="tabCountAll">8</span>
             </button>
             <button type="button" role="tab" aria-selected="false" class="status-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-[#F7F9F7] text-slate-600 transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 min-h-[36px]" onclick="filterStatus('waiting', this)">
-              <span>Waiting Decision</span>
+              <span>Waiting for Approval</span>
               <span class="text-[11px] px-1.5 py-0.2 rounded bg-slate-200 text-slate-700 font-medium" id="tabCountWaiting">0</span>
             </button>
             <button type="button" role="tab" aria-selected="false" class="status-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-[#F7F9F7] text-slate-600 transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 min-h-[36px]" onclick="filterStatus('approved', this)">
@@ -253,7 +260,7 @@ tailwind.config = {
               <span class="text-[11px] px-1.5 py-0.2 rounded bg-slate-200 text-slate-700 font-medium" id="tabCountApproved">8</span>
             </button>
             <button type="button" role="tab" aria-selected="false" class="status-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-[#F7F9F7] text-slate-600 transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 min-h-[36px]" onclick="filterStatus('revision', this)">
-              <span>Needs Revision</span>
+              <span>Needs Correction</span>
               <span class="text-[11px] px-1.5 py-0.2 rounded bg-slate-200 text-slate-700 font-medium" id="tabCountRevision">0</span>
             </button>
             <button type="button" role="tab" aria-selected="false" class="status-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-[#F7F9F7] text-slate-600 transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 min-h-[36px]" onclick="filterStatus('rejected', this)">
@@ -404,7 +411,7 @@ tailwind.config = {
       <div>
         <div class="flex items-center gap-2 mb-1">
           <span class="text-xs px-2.5 py-0.5 rounded-full font-medium bg-[#176B45]/10 text-[#176B45] border border-[#176B45]/20" id="modalRef">SR-1007</span>
-          <span class="text-xs px-2.5 py-0.5 rounded-full font-medium" id="modalStatusBadge">Waiting Decision</span>
+          <span class="text-xs px-2.5 py-0.5 rounded-full font-medium" id="modalStatusBadge">Waiting for Approval</span>
         </div>
         <h2 class="text-base font-medium text-[#29352E]" id="modalTitle">Request Review</h2>
         <div class="text-xs text-slate-500 mt-0.5" id="modalMeta">Category · Requester</div>
@@ -468,15 +475,16 @@ tailwind.config = {
 <script>
 window.PAGE = {
   role: "principal",
-  active: "services"
+  active: "service-requests"
 };
 
 window.HERO_CONFIG = {
-  title: "Student Service Hub",
-  subtitle: "Principal authority to review student service applications, grant approvals, and manage requests.",
+  title: "Student Service Requests",
+  description: "Review student service requests, request more information, and approve or reject each request.",
   tag: "Principal Central",
   badge: "Student Management",
   role: "principal",
+  showHeroBody: false,
   breadcrumb: [
     { label: "Dashboard", href: "principal.html" },
     { label: "Student Management", href: "#" },
@@ -760,11 +768,11 @@ function applyFilters() {
     if (isApproved) {
       statusBadgeHtml = `<span class="status-badge status-success">Cleared &amp; Released</span>`;
     } else if (isRevision) {
-      statusBadgeHtml = `<span class="status-badge status-pending">Needs Revision</span>`;
+      statusBadgeHtml = `<span class="status-badge status-pending">Needs Correction</span>`;
     } else if (isRejected) {
       statusBadgeHtml = `<span class="status-badge status-error">Rejected</span>`;
     } else {
-      statusBadgeHtml = `<span class="status-badge status-pending">Waiting Decision</span>`;
+      statusBadgeHtml = `<span class="status-badge status-pending">Waiting for Approval</span>`;
     }
 
     const catObj = normalizeCategory(r.category || r.type);
@@ -1037,13 +1045,13 @@ function openDetailsModal(id) {
     statusBadge.textContent = 'Cleared & Released';
   } else if (st.includes('correction') || st === 'needs_correction' || st === 'revision') {
     statusBadge.className = 'text-xs px-2.5 py-0.5 rounded-full font-medium bg-amber-50 text-amber-700 border border-amber-200';
-    statusBadge.textContent = 'Needs Revision';
+    statusBadge.textContent = 'Needs Correction';
   } else if (st === 'rejected' || st === 'declined') {
     statusBadge.className = 'text-xs px-2.5 py-0.5 rounded-full font-medium bg-rose-50 text-rose-700 border border-rose-200';
     statusBadge.textContent = 'Rejected';
   } else {
     statusBadge.className = 'text-xs px-2.5 py-0.5 rounded-full font-medium bg-amber-50 text-amber-800 border border-amber-200';
-    statusBadge.textContent = 'Waiting Decision';
+    statusBadge.textContent = 'Waiting for Approval';
   }
 
   const commentsList = document.getElementById('modalCommentsList');

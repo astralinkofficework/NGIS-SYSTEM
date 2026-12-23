@@ -1,0 +1,269 @@
+/* ============================================================================
+   Teacher Portal — Reference Design Alignment Layer (v1.0)
+   ----------------------------------------------------------------------------
+   Translates the approved Teacher Portal reference structure into the native
+   NGIS design system. Uses ONLY existing NGIS tokens (design-tokens.css):
+   Forest Green #176B45, white surfaces, #F7F9F7 canvas, #E1E9E3 borders,
+   Plus Jakarta Sans / Inter / Kantumruy Pro, weight 400/500 only.
+   Scoped strictly to body[data-role="teacher"] / body[data-portal="teacher"].
+   Never alters Student, Admin, Principal or Super Admin portals.
+   ============================================================================ */
+
+html body[data-role="teacher"],
+html body[data-portal="teacher"] {
+  --ref-canvas: var(--color-background, #F7F9F7);
+  --ref-surface: var(--color-surface, #FFFFFF);
+  --ref-border: var(--color-border, #E1E9E3);
+  --ref-border-subtle: var(--color-border-subtle, #EEF4F0);
+  --ref-primary: var(--color-primary, #176B45);
+  --ref-primary-hover: var(--color-primary-hover, #125638);
+  --ref-primary-soft: var(--color-primary-soft, #E8F3ED);
+  --ref-ink: var(--color-text, #29352E);
+  --ref-muted: var(--color-text-secondary, #64746A);
+  --ref-faint: var(--color-text-muted, #8FA095);
+  --ref-radius: 12px;
+  --ref-radius-sm: 8px;
+  --ref-gutter: 24px;
+  --ref-gutter-sm: 16px;
+  --ref-gap: 24px;
+  background: var(--ref-canvas) !important;
+}
+
+/* ── 1. Reference container geometry (max-w-6xl, 24px / 16px gutters) ───── */
+html body[data-role="teacher"] .tp-workspace,
+html body[data-portal="teacher"] .tp-workspace {
+  width: 100%;
+  max-width: 1152px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--ref-gutter);
+  padding-right: var(--ref-gutter);
+  padding-top: var(--ref-gutter);
+  padding-bottom: var(--ref-gutter);
+  gap: var(--ref-gap);
+  box-sizing: border-box;
+}
+
+@media (max-width: 767px) {
+  html body[data-role="teacher"] .tp-workspace,
+  html body[data-portal="teacher"] .tp-workspace {
+    padding-left: var(--ref-gutter-sm);
+    padding-right: var(--ref-gutter-sm);
+    padding-top: var(--ref-gutter-sm);
+    padding-bottom: var(--ref-gutter-sm);
+    gap: var(--ref-gutter-sm);
+  }
+}
+
+/* ── 2. Reference cards: clean white surface, 1px border, 12px radius ───── */
+html body[data-role="teacher"] .tp-table-card,
+html body[data-portal="teacher"] .tp-table-card,
+html body[data-role="teacher"] .tp-kpi-card,
+html body[data-portal="teacher"] .tp-kpi-card {
+  background: var(--ref-surface) !important;
+  border: 1px solid var(--ref-border) !important;
+  border-radius: var(--ref-radius) !important;
+  box-shadow: none !important;
+}
+
+/* ── 3. Reference KPI strip: compact stat, not a panel ──────────────────── */
+html body[data-role="teacher"] .tp-kpi-card,
+html body[data-portal="teacher"] .tp-kpi-card {
+  padding: 16px 20px !important;
+  min-height: 80px !important;
+}
+
+html body[data-role="teacher"] .tp-kpi-value,
+html body[data-portal="teacher"] .tp-kpi-value {
+  font-size: 26px !important;
+  line-height: 1.2 !important;
+  font-weight: 500 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+html body[data-role="teacher"] .tp-kpi-label,
+html body[data-portal="teacher"] .tp-kpi-label {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  color: var(--ref-muted) !important;
+}
+
+/* ── 4. Reference toolbar: one compact bordered row ────────────────────── */
+html body[data-role="teacher"] .tp-filter-bar,
+html body[data-portal="teacher"] .tp-filter-bar {
+  background: var(--ref-surface) !important;
+  border: 1px solid var(--ref-border) !important;
+  border-radius: var(--ref-radius) !important;
+  padding: 8px !important;
+  gap: 8px !important;
+  box-shadow: none !important;
+}
+
+html body[data-role="teacher"] .tp-filter-bar :is(.tp-input, .tp-select, .tp-search-box, select, input[type="search"], input[type="text"]),
+html body[data-portal="teacher"] .tp-filter-bar :is(.tp-input, .tp-select, .tp-search-box, select, input[type="search"], input[type="text"]) {
+  background: #F7F9F7 !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--ref-radius-sm) !important;
+  min-height: 36px !important;
+  height: 36px !important;
+  font-size: 13px !important;
+  color: var(--ref-ink) !important;
+}
+
+html body[data-role="teacher"] .tp-filter-bar .tp-select,
+html body[data-portal="teacher"] .tp-filter-bar .tp-select,
+html body[data-role="teacher"] .tp-filter-bar select,
+html body[data-portal="teacher"] .tp-filter-bar select {
+  width: auto !important;
+  min-width: 0 !important;
+  flex: 0 1 auto !important;
+  padding-right: 28px !important;
+}
+
+html body[data-role="teacher"] .tp-filter-bar .tp-search-box,
+html body[data-portal="teacher"] .tp-filter-bar .tp-search-box {
+  flex: 1 1 220px !important;
+  min-width: 0 !important;
+}
+
+/* ── 5. Reference section header inside cards ──────────────────────────── */
+html body[data-role="teacher"] .tw-sec-head,
+html body[data-portal="teacher"] .tw-sec-head {
+  padding: 16px 20px !important;
+}
+
+html body[data-role="teacher"] .tw-sec-title,
+html body[data-portal="teacher"] .tw-sec-title {
+  font-size: 15px !important;
+  font-weight: 500 !important;
+}
+
+html body[data-role="teacher"] .tw-sec-link,
+html body[data-portal="teacher"] .tw-sec-link {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: var(--ref-primary) !important;
+  text-decoration: none !important;
+}
+
+html body[data-role="teacher"] .tw-list > :not([hidden]) ~ :not([hidden]),
+html body[data-portal="teacher"] .tw-list > :not([hidden]) ~ :not([hidden]) {
+  border-top: 1px solid var(--ref-border-subtle);
+}
+
+/* ── 6. Reference Featured + Side Stories grid (Announcements) ─────────── */
+html body[data-portal="teacher"] .ann-portal-shell,
+html body[data-role="teacher"] .ann-portal-shell {
+  max-width: 1152px;
+  margin: 0 auto;
+}
+
+html body[data-portal="teacher"] .ann-lead-grid--teacher {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+html body[data-portal="teacher"] .ann-lead-grid--teacher .ann-lead-media {
+  aspect-ratio: auto;
+  height: 256px;
+}
+
+html body[data-portal="teacher"] .ann-lead-grid--teacher .ann-lead-title {
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+html body[data-portal="teacher"] .ann-lead-grid--teacher .ann-lead-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+html body[data-portal="teacher"] .ann-lead-grid--teacher .ann-lead-secondary-item {
+  background: var(--ref-surface);
+  border: 1px solid var(--ref-border);
+  border-radius: var(--ref-radius);
+  padding: 16px;
+  gap: 0;
+}
+
+html body[data-portal="teacher"] .ann-lead-grid--teacher .ann-lead-sec-thumb,
+html body[data-portal="teacher"] .ann-lead-grid--teacher .ann-card-acts {
+  display: none !important;
+}
+
+html body[data-portal="teacher"] .ann-lead-grid--teacher .ann-lead-sec-title {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+html body[data-portal="teacher"] .ann-lead-grid--teacher .ann-lead-sec-desc {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ref-muted);
+}
+
+html body[data-portal="teacher"] .ann-lead-grid--teacher .ann-lead-sec-meta {
+  font-size: 12px;
+  color: var(--ref-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1023px) {
+  html body[data-portal="teacher"] .ann-lead-grid--teacher {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  html body[data-portal="teacher"] .ann-lead-grid--teacher .ann-lead-media {
+    height: 176px;
+  }
+  html body[data-portal="teacher"] .ann-lead-grid--teacher .ann-lead-title {
+    font-size: 18px;
+  }
+}
+
+/* ── 7. Reference exam schedule card: mint tinted, no border ───────────── */
+html body[data-role="teacher"] .exam-card,
+html body[data-portal="teacher"] .exam-card,
+html body[data-role="teacher"] .excal-exam-card,
+html body[data-portal="teacher"] .excal-exam-card {
+  background: var(--ref-primary-soft) !important;
+  border: 0 !important;
+  border-radius: var(--ref-radius) !important;
+  box-shadow: none !important;
+}
+
+/* ── 8. Reference notification unread indicator ────────────────────────── */
+html body[data-role="teacher"] .ngis-unread-dot,
+html body[data-portal="teacher"] .ngis-unread-dot {
+  background: var(--ref-primary) !important;
+  border-color: var(--ref-primary) !important;
+}
+
+/* ── 9. Reference compact dropdown / select triggers ───────────────────── */
+html body[data-role="teacher"] .tp-page-header,
+html body[data-portal="teacher"] .tp-page-header {
+  border-bottom: 1px solid var(--ref-border) !important;
+  padding-bottom: 16px !important;
+}
+
+@media (max-width: 767px) {
+  html body[data-role="teacher"] .tw-shell,
+  html body[data-portal="teacher"] .tw-shell {
+    padding: 16px !important;
+    gap: 16px;
+  }
+  html body[data-role="teacher"] .tw-workspace-grid,
+  html body[data-portal="teacher"] .tw-workspace-grid {
+    gap: 16px;
+  }
+  html body[data-role="teacher"] .tw-col,
+  html body[data-portal="teacher"] .tw-col {
+    gap: 16px;
+  }
+}

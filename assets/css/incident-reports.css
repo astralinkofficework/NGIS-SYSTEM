@@ -989,13 +989,13 @@
 .inc-modal-card {
   position: relative;
   flex: 0 1 auto;      /* never shrink to the scrim's intrinsic width */
-  width: 100%;
-  /* Width/height contract lives in modal-foundation.css
-     (--ngis-modal-max-width · --ngis-overlay-height). */
-  max-width: var(--ngis-modal-max-width, 620px);
+  width: auto;
+  /* Desktop width/height contract lives in the @media (min-width: 641px) block below.
+     Mobile full-screen geometry lives in the @media (max-width: 640px) block. */
+  max-width: var(--ngis-modal-max-width, 92vw);
   background: #FFFFFF;
   border: 1px solid #E1E9E3;
-  border-radius: 14px;
+  border-radius: 16px;
   box-shadow: 0 24px 64px -24px rgba(15, 26, 20, 0.35);
   display: flex;
   flex-direction: column;
@@ -1008,6 +1008,29 @@
 .inc-modal-overlay.is-visible .inc-modal-card {
   opacity: 1;
   transform: none;
+}
+
+@media (min-width: 641px) {
+  .inc-modal-overlay {
+    padding: 24px;
+  }
+  .inc-modal-card {
+    width: min(720px, calc(100vw - 48px));
+    max-width: min(800px, calc(100vw - 48px));
+    max-height: min(90dvh, calc(var(--ngis-overlay-height, 100dvh) - 48px));
+    border-radius: 16px;
+    margin: 0 auto;
+  }
+  .inc-modal-head {
+    padding: 16px 24px;
+  }
+  .inc-modal-body {
+    padding: 20px 24px;
+  }
+  .inc-modal-foot {
+    padding: 16px 24px;
+    justify-content: flex-end;
+  }
 }
 
 .inc-modal-head {
@@ -1095,13 +1118,42 @@
   .inc-modal-overlay {
     padding: 0;
   }
-  /* The mobile full-screen geometry (100dvh sheet, no radius, no border) is
-     owned by modal-foundation.css so every overlay stays identical. Only the
-     entrance animation is declared here. */
   .inc-modal-card {
-    /* Mobile full-screen sheets slide in (250ms) instead of scaling */
-    transform: translateY(24px);
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    max-width: none;
+    border-radius: 0;
+    margin: 0;
+    transform: translateY(100vh);
     transition: opacity 200ms ease, transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .inc-modal-overlay.is-visible .inc-modal-card {
+    transform: none;
+  }
+  .inc-modal-head {
+    padding: 16px;
+  }
+  .inc-modal-body {
+    padding: 16px;
+  }
+  .inc-modal-foot {
+    padding: 16px;
+    flex-direction: column;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .inc-modal-foot > button {
+    flex: 1;
+    width: 100%;
+    justify-content: center;
+  }
+  /* Back button replaces Close on mobile sheet */
+  #incCreateBackBtn {
+    display: inline-flex !important;
+  }
+  #incCreateCloseBtn {
+    display: none !important;
   }
   .inc-info-grid {
     grid-template-columns: 1fr;

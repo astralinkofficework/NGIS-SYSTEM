@@ -45,11 +45,16 @@
   var rafPending = false;
 
   var MODULES = [
-    { id: 'wizard',   n: '1', label: 'Teacher Assignment',  sub: 'Workload & Allocation', file: ROLE + '-teacher-class-assignment.html' },
+    { id: 'wizard',   n: '1', label: 'Teacher Assignments', sub: 'Workload & Allocation', file: ROLE + '-teacher-class-assignment.html' },
     { id: 'builder',  n: '2', label: 'Timetable Builder',   sub: 'Schedule & Publish',    file: ROLE + '-timetable-builder.html' },
     { id: 'viewer',   n: '', label: 'Timetables Matrix',   sub: 'School Overview',       file: ROLE + '-timetables.html' },
     { id: 'subjects', n: '', label: 'Curriculum Subjects', sub: 'Catalog & Hours',      file: ROLE + '-subjects.html' }
-  ];
+  ].filter(function (m) {
+    // Only link modules that actually exist for the current role.
+    if (m.id === 'viewer' && ROLE === 'principal') return false;
+    if (m.id === 'builder' && ROLE === 'admin') return false;
+    return true;
+  });
 
   function esc(v) {
     return String(v == null ? '' : v)
@@ -136,7 +141,7 @@
      from live state and uses the NGIS master design tokens (khmer-suite.css).
      ------------------------------------------------------------------------- */
   var PAGE_META = {
-    wizard:   { eyebrow: 'MODULE 01 · TEACHER-CLASS ASSIGNMENT', title: 'Teacher Assignment',       kh: 'ទាត់ថ្នាក់' },
+    wizard:   { eyebrow: 'MODULE 01 · TEACHER ASSIGNMENTS',     title: 'Teacher Assignments',    kh: 'ទាត់ថ្នាក់' },
     builder:  { eyebrow: 'MODULE 02 · TIMETABLE MANAGEMENT',     title: 'Timetable Builder',      kh: 'ការវិភាគ' },
     viewer:   { eyebrow: 'MODULE 03 · SCHOOL-WIDE MATRIX',        title: 'Timetables Matrix',     kh: 'តារាងម៉ោង' },
     subjects: { eyebrow: 'MODULE 04 · CURRICULUM',                title: 'Curriculum Subjects',   kh: 'មុខវិជ្ជា' },
@@ -191,7 +196,7 @@
       '<div class="ks-exec-main">' +
         '<div class="ks-eyebrow">' + esc(meta.eyebrow) + '</div>' +
         '<div class="ks-title-row">' +
-          '<h1 class="ks-page-title" lang="en" title="' + esc(meta.kh) + '">' + esc(meta.title) + '</h1>' +
+          '<div class="ks-page-title" lang="en" title="' + esc(meta.kh) + '">' + esc(meta.title) + '</div>' +
           '<span class="ks-tag">' + esc(academicYearLabel(inst)) + '</span>' +
           '<span class="ks-badge ' + (ok ? 'ok' : 'bad') + '">' +
             '<i class="ks-dot"></i>' + (ok ? 'Zero conflicts' : conflicts + ' conflicts') +
@@ -620,9 +625,9 @@
                 'AY 2026–2027 · Academic Term 1' +
               '</span>' +
             '</div>' +
-            '<h1 class="font-headline-lg text-xl sm:text-2xl lg:text-3xl text-primary tracking-tight font-medium break-words">' +
+            '<div class="font-headline-lg text-xl sm:text-2xl lg:text-3xl text-primary tracking-tight font-medium break-words">' +
               'Data Entry &amp; Academic Records' +
-            '</h1>' +
+            '</div>' +
           '</div>' +
           '<div class="flex items-center gap-2 flex-wrap">' +
             '<a href="' + ROLE + '-teacher-class-assignment.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-forest-800  text-white font-label-md text-label-md shadow-xs transition-all font-medium">' +
@@ -918,38 +923,24 @@
     }).join('');
 
     return '<div class="relative w-full space-y-6 pb-20 sm:pb-12">' +
-      // Section 1: Standard NGIS Page Header & Primary Actions (Matching other pages)
-      '<section class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2 border-b border-slate-200/70">' +
-        '<div>' +
-          '<div class="flex items-center gap-2 text-xs text-slate-500 font-normal mb-1.5">' +
-            '<span>Academics</span>' +
-            '<span class="text-slate-300">/</span>' +
-            '<a href="' + ROLE + '-timetables.html" class=" transition-colors">Timetable Management</a>' +
-            '<span class="text-slate-300">/</span>' +
-            '<span class="text-slate-700 font-medium">Teacher Assignment</span>' +
-          '</div>' +
-          '<h1 class="text-2xl lg:text-[26px] font-medium text-slate-900 tracking-tight flex items-center gap-2.5" style="font-family:\'Inter\',sans-serif;">' +
-            '<span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center border border-emerald-200/60 shrink-0">' +
-              '<span class="material-symbols-outlined text-[20px]">swap_horiz</span>' +
-            '</span>' +
-            '<span>Teacher–Class Assignment</span>' +
-          '</h1>' +
-          '<div class="flex items-center gap-2 mt-2 flex-wrap text-xs text-slate-600">' +
-            '<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-medium">AY 2026–2027</span>' +
-            '<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 font-medium">Faculty Allocation &amp; Workload</span>' +
-            '<span class="text-slate-300">·</span>' +
-            '<span class="text-slate-500">' + classes.length + ' Class Cohorts · ' + teachers.length + ' Faculty Members</span>' +
-          '</div>' +
+      // Section 1: Workspace context strip & primary actions
+      // (the page title + purpose line are rendered once by the shared page header)
+      '<section class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-2 border-b border-slate-200/70">' +
+        '<div class="flex items-center gap-2 flex-wrap text-xs text-slate-600">' +
+          '<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-medium">AY 2026–2027</span>' +
+          '<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 font-medium">Faculty Allocation &amp; Workload</span>' +
+          '<span class="text-slate-300">·</span>' +
+          '<span class="text-slate-500">' + classes.length + ' Class Cohorts · ' + teachers.length + ' Faculty Members</span>' +
         '</div>' +
         '<div class="flex items-center flex-wrap gap-2.5 shrink-0">' +
-          '<a href="' + ROLE + '-timetables.html" class="inline-flex items-center gap-1.5 px-3 py-2 bg-white  text-slate-700 border border-slate-200 rounded-lg text-xs font-medium transition-colors shadow-xs">' +
+          (ROLE !== 'principal' ? '<a href="' + ROLE + '-timetables.html" class="inline-flex items-center gap-1.5 px-3 py-2 bg-white  text-slate-700 border border-slate-200 rounded-lg text-xs font-medium transition-colors shadow-xs">' +
             '<span class="material-symbols-outlined text-[16px] text-slate-500">calendar_view_week</span>' +
             '<span>Timetables Matrix</span>' +
-          '</a>' +
-          '<a href="' + ROLE + '-timetable-builder.html" class="inline-flex items-center gap-1.5 px-3 py-2 bg-white  text-slate-700 border border-slate-200 rounded-lg text-xs font-medium transition-colors shadow-xs">' +
+          '</a>' : '') +
+          (ROLE === 'principal' ? '<a href="principal-timetable-builder.html" class="inline-flex items-center gap-1.5 px-3 py-2 bg-white  text-slate-700 border border-slate-200 rounded-lg text-xs font-medium transition-colors shadow-xs">' +
             '<span class="material-symbols-outlined text-[16px] text-slate-500">grid_view</span>' +
             '<span>Timetable Builder</span>' +
-          '</a>' +
+          '</a>' : '') +
           '<button type="button" class="inline-flex items-center gap-1.5 px-3 py-2 bg-white  text-slate-700 border border-slate-200 rounded-lg text-xs font-medium transition-colors shadow-xs cursor-pointer" data-act="wizard-print">' +
             '<span class="material-symbols-outlined text-[16px] text-slate-500">print</span>' +
             '<span>Print Sheet</span>' +
@@ -2792,9 +2783,9 @@
         '<div class="p-4 sm:p-space-lg bg-surface-container-lowest shadow-sm rounded-2xl border border-slate-200/80">' +
           '<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-space-md">' +
             '<div class="flex flex-col gap-1 min-w-0">' +
-              '<h1 class="font-headline-lg text-xl sm:text-2xl lg:text-3xl text-primary tracking-tight font-medium break-words">' +
+              '<div class="font-headline-lg text-xl sm:text-2xl lg:text-3xl text-primary tracking-tight font-medium break-words">' +
                 'Curriculum &amp; Subject Directory' +
-              '</h1>' +
+              '</div>' +
               '<div class="flex items-center flex-wrap gap-1.5 sm:gap-2 font-body-sm text-xs sm:text-sm text-on-surface-variant">' +
                 '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary-container/30 text-on-secondary-container font-label-sm text-[11px] font-medium">' +
                   '<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>' +
@@ -4179,7 +4170,7 @@
       '<header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 sm:py-4 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 sticky top-0 z-30 shadow-xs">' +
         '<div>' +
           '<div class="flex flex-wrap items-center gap-2 sm:gap-3">' +
-            '<h1 class="text-base sm:text-lg md:text-xl font-medium font-display text-slate-900 tracking-tight break-words">Master Timetable & Teacher Distribution Matrix</h1>' +
+            '<div class="text-base sm:text-lg md:text-xl font-medium font-display text-slate-900 tracking-tight break-words">Master Timetable & Teacher Distribution Matrix</div>' +
             '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">AY 2026–2027</span>' +
             (!hasRealGrid ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200 shrink-0"><i class="fa-solid fa-sparkles text-[10px]"></i> Standard Matrix View</span>' : '') +
           '</div>' +

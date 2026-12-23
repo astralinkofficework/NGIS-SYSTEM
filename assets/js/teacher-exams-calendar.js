@@ -186,6 +186,7 @@
             '<div class="exam-card-time">' + h.esc(h.formatTimeRange(ex.start_time, ex.end_time)) + '</div>' +
           '</div>' +
           '<div class="exam-card-head-actions">' +
+            '<span class="exam-card-head-status">' + statusBadge(ex) + '</span>' +
             (draggable
               ? '<button type="button" class="exam-card-drag-handle" data-exam-drag-handle="' + h.esc(ex.id) + '" aria-label="Drag to reschedule: ' + h.esc(ex.subject || ex.title) + '" title="Drag to reschedule">' + DRAG_GRIP_SVG + '</button>'
               : '') +
@@ -202,11 +203,12 @@
           '</div>' +
         '</div>' +
         '<div class="exam-card-foot">' +
-          statusBadge(ex) +
-          '<span class="exam-card-foot-actions">' +
-            (editable ? '<button type="button" class="exam-card-action-btn" data-exam-edit="' + h.esc(ex.id) + '" aria-label="' + (scheduleOnly ? 'Edit schedule: ' : 'Edit examination: ') + h.esc(ex.title) + '">' + h.iconHtml('edit', 15) + '</button>' : '') +
-            (deletable ? '<button type="button" class="exam-card-action-btn is-danger" data-exam-delete="' + h.esc(ex.id) + '" aria-label="Archive examination: ' + h.esc(ex.title) + '">' + h.iconHtml('archive', 15) + '</button>' : '') +
-          '</span>' +
+          (editable || deletable
+            ? '<span class="exam-card-foot-actions">' +
+                (editable ? '<button type="button" class="exam-card-action-btn" data-exam-edit="' + h.esc(ex.id) + '" aria-label="' + (scheduleOnly ? 'Edit schedule: ' : 'Edit examination: ') + h.esc(ex.title) + '">' + h.iconHtml('edit', 15) + '</button>' : '') +
+                (deletable ? '<button type="button" class="exam-card-action-btn is-danger" data-exam-delete="' + h.esc(ex.id) + '" aria-label="Archive examination: ' + h.esc(ex.title) + '">' + h.iconHtml('archive', 15) + '</button>' : '') +
+              '</span>'
+            : '') +
         '</div>' +
       '</article>'
     );
@@ -1101,6 +1103,14 @@
       '<span>Duplicate</span>' +
     '</button>';
 
+    var cancellable = canCancelPublishedSchedule(exam) && !deletable;
+    if (cancellable) {
+      itemsHtml += '<div class="exam-card-popover-divider" role="separator"></div>';
+      itemsHtml += '<button type="button" class="exam-card-popover-item is-danger" role="menuitem" data-pop-action="cancel">' +
+        C.iconHtml('close', 16) +
+        '<span>Cancel Schedule</span>' +
+      '</button>';
+    }
     if (deletable) {
       itemsHtml += '<div class="exam-card-popover-divider" role="separator"></div>';
       itemsHtml += '<button type="button" class="exam-card-popover-item is-danger" role="menuitem" data-pop-action="delete">' +
@@ -1149,6 +1159,10 @@
         editingExam = exam;
         editorMode = 'edit';
         window.examSecondaryAction();
+      } else if (action === 'cancel') {
+        editingExam = exam;
+        editorMode = 'edit';
+        window.cancelExam();
       } else if (action === 'delete') {
         editingExam = exam;
         editorMode = 'edit';

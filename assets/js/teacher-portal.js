@@ -192,7 +192,7 @@
     wrap.querySelector(".tp-page-title").textContent = titleText;
     if (h1.id) wrap.querySelector('.tp-page-title').id = h1.id;
     // Keep real context nodes and their listeners; discard generic header filler.
-    var keepContext = subEl && (subEl.hasAttribute('data-ngis-header-context') || subEl.hasAttribute('data-ngis-student-classes') || /academic year\s*\d/i.test(subText));
+    var keepContext = subEl && (subEl.hasAttribute('data-ngis-header-context') || subEl.hasAttribute('data-ngis-student-classes') || subEl.classList.contains('ngis-page-purpose') || /academic year\s*\d/i.test(subText));
     if (keepContext) wrap.querySelector('.tp-page-heading').appendChild(subEl);
 
     if (subEl && !keepContext && subEl.parentNode) subEl.remove();

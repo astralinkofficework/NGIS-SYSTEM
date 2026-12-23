@@ -232,10 +232,20 @@ body[data-portal="teacher"] .tp-title-row {
   display: flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
+  flex-wrap: wrap !important;
   gap: var(--tp-space-3) !important;
   min-width: 0;
   margin: 0 !important;
   padding: 0 !important;
+}
+
+@media (max-width: 767px) {
+  body[data-role="teacher"] .tp-title-row,
+  body[data-portal="teacher"] .tp-title-row {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 6px !important;
+  }
 }
 
 body[data-role="teacher"] .tp-title-icon,
@@ -523,6 +533,158 @@ body[data-portal="teacher"] .exw .exw-count-num {
   font-weight: 500;
   color: var(--tp-ink);
   font-variant-numeric: tabular-nums;
+}
+
+/* ── 3b. Student Roster mobile card list (<= 1023px) ──────────────────────
+   Projected from the canonical table by NGIS_ROSTER_MOBILE. One card per
+   filtered student; no card-level shadow or decorative icon containers. */
+body[data-role="teacher"] :is(.roster-mobile-list, .roster-mobile-card),
+body[data-portal="teacher"] :is(.roster-mobile-list, .roster-mobile-card) {
+  display: block;
+  min-width: 0;
+}
+
+body[data-role="teacher"] .roster-mobile-list,
+body[data-portal="teacher"] .roster-mobile-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tp-space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+body[data-role="teacher"] .roster-mobile-list[hidden],
+body[data-portal="teacher"] .roster-mobile-list[hidden] { display: none !important; }
+
+body[data-role="teacher"] .roster-mobile-card,
+body[data-portal="teacher"] .roster-mobile-card {
+  background: var(--tp-surface);
+  border: 1px solid var(--tp-border);
+  border-radius: var(--tp-radius-card);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: none !important;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+body[data-role="teacher"] .roster-mobile-card:hover,
+body[data-portal="teacher"] .roster-mobile-card:hover {
+  background: var(--tp-surface-subtle);
+  border-color: #D7E0D9;
+}
+
+body[data-role="teacher"] .roster-mobile-card__top,
+body[data-portal="teacher"] .roster-mobile-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+body[data-role="teacher"] .roster-mobile-card__identity,
+body[data-portal="teacher"] .roster-mobile-card__identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+body[data-role="teacher"] .roster-mobile-card__who,
+body[data-portal="teacher"] .roster-mobile-card__who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+body[data-role="teacher"] .roster-mobile-card__name,
+body[data-portal="teacher"] .roster-mobile-card__name {
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 500 !important;
+  color: var(--tp-ink);
+  overflow-wrap: anywhere;
+}
+
+body[data-role="teacher"] .roster-mobile-card__email,
+body[data-portal="teacher"] .roster-mobile-card__email {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--tp-ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+body[data-role="teacher"] .roster-mobile-card__meta,
+body[data-portal="teacher"] .roster-mobile-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid var(--tp-border);
+  min-width: 0;
+}
+
+body[data-role="teacher"] .roster-mobile-card__classes,
+body[data-portal="teacher"] .roster-mobile-card__classes {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--tp-ink-muted);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+body[data-role="teacher"] .roster-mobile-card__gpa,
+body[data-portal="teacher"] .roster-mobile-card__gpa {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 13px;
+  color: var(--tp-ink-muted);
+  white-space: nowrap;
+}
+
+body[data-role="teacher"] .roster-mobile-card__gpa-value,
+body[data-portal="teacher"] .roster-mobile-card__gpa-value {
+  font-size: 14px;
+  font-weight: 500 !important;
+  color: var(--tp-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-role="teacher"] .roster-mobile-card__actions,
+body[data-portal="teacher"] .roster-mobile-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+body[data-role="teacher"] .roster-mobile-card__btn,
+body[data-portal="teacher"] .roster-mobile-card__btn {
+  min-height: 40px;
+}
+
+/* The mobile list sits under the card table on narrow screens; the desktop
+   table keeps full width. Both use one canonical filter/sort pipeline. */
+@media (max-width: 1023px) {
+  body[data-role="teacher"] .roster-mobile-list,
+  body[data-portal="teacher"] .roster-mobile-list { display: flex; }
+  body[data-role="teacher"] .tp-table-card .ngis-table-state[hidden],
+  body[data-portal="teacher"] .tp-table-card .ngis-table-state[hidden] { display: none !important; }
+}
+
+@media (min-width: 1024px) {
+  body[data-role="teacher"] .roster-mobile-list,
+  body[data-portal="teacher"] .roster-mobile-list { display: none !important; }
 }
 
 /* ── 4. Unified Data Table System (Screenshot 3) ───────────────────────────── */
@@ -813,7 +975,7 @@ body[data-portal="teacher"] .tp-textarea {
 body[data-role="teacher"] .tp-textarea:focus-visible,
 body[data-portal="teacher"] .tp-textarea:focus-visible { outline: 2px solid var(--tp-primary); outline-offset: 2px; }
 body[data-role="teacher"] .tp-page-title,
-body[data-portal="teacher"] .tp-page-title { overflow-wrap: anywhere; }
+body[data-portal="teacher"] .tp-page-title { overflow-wrap: break-word; word-break: normal; }
 body[data-role="teacher"] :is(.tp-btn-primary, .tp-btn-secondary):disabled,
 body[data-portal="teacher"] :is(.tp-btn-primary, .tp-btn-secondary):disabled { opacity: .5; cursor: not-allowed; transform: none; }
 @media (prefers-reduced-motion: reduce) {

@@ -220,12 +220,24 @@
   function renderShell() {
     var root = $id('profilesRoot');
     var pageTitle = IS_TEACHER ? 'Teacher Profiles' : 'Student Profiles';
+    var pageDesc = IS_TEACHER
+      ? 'Search teacher profiles, review assignments and contact details, and manage faculty records.'
+      : 'Search student profiles, review class placement and guardian contacts, and manage student records.';
+    var related = CFG.portal !== 'principal' ? [] : (IS_TEACHER
+      ? [['Teacher Assignments', 'principal-teacher-class-assignment.html'], ['Timetable Builder', 'principal-timetable-builder.html'], ['Academic Departments', 'principal-departments.html']]
+      : [['Student Results & Reports', 'principal-reports.html'], ['Student Service Requests', 'principal-services.html'], ['Registration Approvals', 'principal-registration-approve.html']]);
+    var relatedHtml = related.length
+      ? '      <nav class="ngis-related-links" aria-label="Related pages"><span class="ngis-related-links-label">Related</span>' +
+        related.map(function (r) { return '<a href="' + r[1] + '">' + r[0] + '</a>'; }).join('') + '</nav>'
+      : '';
     root.innerHTML = [
       '<div class="space-y-6 w-full">',
       // Section 1: Header Page Title & Top Actions
       '  <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">',
       '    <div class="min-w-0">',
       '      <h1 class="text-xl sm:text-2xl lg:text-[26px] font-medium text-slate-900 tracking-tight leading-tight">' + pageTitle + '</h1>',
+      '      <p class="ngis-page-purpose">' + pageDesc + '</p>',
+      relatedHtml,
       '    </div>',
       '    <div class="flex items-center flex-wrap gap-2.5 shrink-0 w-full sm:w-auto justify-between sm:justify-end">',
       '      <button type="button" id="btnRefresh" class="' + BTN_SECONDARY + '">',

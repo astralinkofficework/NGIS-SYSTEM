@@ -15,8 +15,9 @@
 <meta name="description" content="The school management portal for New Gateway International School. Sign in as an administrator, teacher, student, or principal."/>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Instrument+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@500&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/design-tokens.css">
 <link rel="stylesheet" href="assets/css/app.css">
 <link rel="stylesheet" href="assets/css/shared-components.css">
@@ -39,9 +40,9 @@ body { min-height:100vh; display:flex; flex-direction:column; background:var(--t
   html body #sidebar.sidebar.index-drawer-only.open { transform:translateX(0) !important; visibility:visible !important; pointer-events:auto !important; }
 }
 .lh { position:sticky; top:0; z-index:50; background:#ffffff; border-bottom:1px solid #E1E9E3; }
-.lh-inner { max-width:1080px; margin:0 auto; padding:14px 24px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.lh-inner { max-width:1200px; margin:0 auto; padding:0 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
 @media (max-width: 640px) {
-  .lh-inner { padding: 12px 16px; }
+  .lh-inner { padding: 0 16px; }
   .logo-text small { display: none; }
   .lh-actions .btn { padding: 6px 10px; font-size: 12px; min-height: 36px; }
 }
@@ -50,6 +51,7 @@ body { min-height:100vh; display:flex; flex-direction:column; background:var(--t
 .logo-text span { font-size:16px; font-weight:500; letter-spacing:-.02em; display:block; color:#111814; line-height:1.2; }
 .logo-text small { font-size:11px; color:#45544B; font-weight:400; }
 .lh-actions { display:flex; align-items:center; gap:10px; }
+.material-symbols-outlined { display:inline-block;width:1em;height:1em;line-height:1 !important;box-sizing:content-box;overflow:hidden;white-space:nowrap;direction:ltr;vertical-align:middle;font-size:18px; }
 
 .hero { background:transparent; border-bottom:none; }
 .hero-inner { max-width:920px; margin:0 auto; padding:56px 24px 36px; text-align:center; }
@@ -116,14 +118,14 @@ body { min-height:100vh; display:flex; flex-direction:column; background:var(--t
 <body>
 
 <header class="lh">
-  <div class="lh-inner">
+  <div class="lh-inner" style="max-width:1200px">
     <div style="display:flex;align-items:center;gap:12px">
       <button type="button"
               class="hamburger-btn mobile-hamburger-btn icon-btn"
               data-action="toggle-sidebar"
               aria-label="Open menu"
               aria-expanded="false"
-              style="display:inline-flex;min-width:38px;min-height:38px;align-items:center;justify-content:center;border:1px solid #E1E9E3;background:#ffffff;border-radius:8px;cursor:pointer">
+              style="display:inline-flex;min-width:38px;min-height:38px;align-items:center;justify-content:center;border:1px solid var(--token-outline-variant,#E0E4DE);background:var(--token-surface-container-lowest,#FFFFFF);border-radius:8px;cursor:pointer">
         <i class="ph ph-list text-xl"></i>
       </button>
       <div class="logo-block">
@@ -134,10 +136,35 @@ body { min-height:100vh; display:flex; flex-direction:column; background:var(--t
         </div>
       </div>
     </div>
-    <div class="lh-actions">
-      <a href="pages-directory.html" class="btn btn-ghost btn-sm" style="display:inline-flex;align-items:center;gap:6px">
-        <span class="material-symbols-outlined" style="font-size:18px">account_tree</span>All Pages Directory
-      </a>
+
+    <!-- Search Bar -->
+    <form role="search" class="search-bar" data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" style="position:relative;display:flex;align-items:center;width:100%;max-width:400px;background:var(--token-surface-container-low,#F1F5EE);border-radius:8px;padding:8px 16px 8px 12px;transition:background-color 120ms ease-out,border-color 120ms ease-out;focus-within:bg-light-surface-container focus-within:ring-1 focus-within:ring-light-outline-variant">
+      <span class="material-symbols-outlined" style="font-size:15px;color:var(--token-on-surface-variant,#4F5951);margin-right:8px;flex-shrink:0" aria-hidden="true">search</span>
+      <input type="search" aria-label="Search classes, students, or assignments" placeholder="Search classes, students, assignments..." style="width:100%;background:transparent;border:0;padding:0;font-size:14px;font-weight:400;color:var(--token-on-surface,#181D19);placeholder-style;color:var(--token-on-surface-variant,#4F5951);focus:ring-0" oninput="this.placeholder='Search classes, students, assignments...'">
+      <kbd style="display:inline-flex;align-items:center;padding:4px 8px;border-radius:4px;background:var(--token-surface,#FFFFFF);color:var(--token-on-surface-variant,#4F5951);font-family:'Spline Sans Mono',monospace;font-size:12px;font-weight:500;flex-shrink:0;margin-left:8px">⌘K</kbd>
+    </form>
+
+    <!-- Header Actions -->
+    <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+      <button type="button" aria-label="Academic calendar" style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:8px;color:var(--token-on-surface-variant,#4F5951);transition:background-color 120ms ease-out,color 120ms ease-out;cursor:pointer;background:transparent;border:1px solid transparent" onmouseover="this.style.backgroundColor='var(--token-surface-container-low,#F1F5EE)';this.style.color='var(--token-on-surface,#181D19)'" onmouseout="this.style.backgroundColor='transparent';this.style.color='var(--token-on-surface-variant,#4F5951)'">
+        <span class="material-symbols-outlined" style="font-size:18px" aria-hidden="true">calendar_today</span>
+      </button>
+      <button type="button" aria-label="Notifications (unread)" style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:8px;color:var(--token-on-surface-variant,#4F5951);transition:background-color 120ms ease-out,color 120ms ease-out;cursor:pointer;background:transparent;border:1px solid transparent" onmouseover="this.style.backgroundColor='var(--token-surface-container-low,#F1F5EE)';this.style.color='var(--token-on-surface,#181D19)'" onmouseout="this.style.backgroundColor='transparent';this.style.color='var(--token-on-surface-variant,#4F5951)'">
+        <span class="material-symbols-outlined" style="font-size:18px" aria-hidden="true">notifications</span>
+        <span style="position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--token-primary,#176B45)"></span>
+      </button>
+      <button type="button" aria-label="Portal modules" style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:8px;color:var(--token-on-surface-variant,#4F5951);transition:background-color 120ms ease-out,color 120ms ease-out;cursor:pointer;background:transparent;border:1px solid transparent" onmouseover="this.style.backgroundColor='var(--token-surface-container-low,#F1F5EE)';this.style.color='var(--token-on-surface,#181D19)'" onmouseout="this.style.backgroundColor='transparent';this.style.color='var(--token-on-surface-variant,#4F5951)'">
+        <span class="material-symbols-outlined" style="font-size:18px" aria-hidden="true">apps</span>
+      </button>
+      <div style="height:24px;width:1px;background:var(--token-outline-variant,#E0E4DE);margin:0 12px" aria-hidden="true"></div>
+      <button type="button" style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;transition:background-color 120ms ease-out;cursor:pointer;background:transparent;border:1px solid transparent" onmouseover="this.style.backgroundColor='var(--token-surface-container-low,#F1F5EE)'" onmouseout="this.style.backgroundColor='transparent'">
+        <img src="assets/images/ngis-seal.svg" alt="Dr. Sarah Jenkins" style="width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0">
+        <div style="display:flex;flex-direction:column;text-align:left">
+          <span style="font-family:var(--font-primary,'Plus Jakarta Sans',sans-serif);font-size:14px;font-weight:500;line-height:1.25;color:var(--token-on-surface,#181D19)">Dr. Sarah Jenkins</span>
+          <span style="font-family:var(--font-primary,'Plus Jakarta Sans',sans-serif);font-size:12px;font-weight:500;line-height:1.25;color:var(--token-primary,#176B45)">Teacher</span>
+        </div>
+        <span class="material-symbols-outlined" style="font-size:15px;color:var(--token-on-surface-variant,#4F5951)" aria-hidden="true">expand_more</span>
+      </button>
     </div>
   </div>
 </header>

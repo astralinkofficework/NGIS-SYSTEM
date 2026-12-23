@@ -222,6 +222,11 @@
         '<div class="exw-head">' +
           '<div class="tp-page-heading"><div class="tp-title-row">' +
           '<h1 class="exw-page-title">' + esc(config.title) + '</h1></div>' +
+          (config.description ? '<p class="ngis-page-purpose">' + esc(config.description) + '</p>' : '') +
+          (config.related && config.related.length
+            ? '<nav class="ngis-related-links" aria-label="Related pages"><span class="ngis-related-links-label">Related</span>' +
+              config.related.map(function (r) { return '<a href="' + r[1] + '">' + esc(r[0]) + '</a>'; }).join('') + '</nav>'
+            : '') +
           '</div>' +
           '<div class="exw-inline-actions tp-page-actions">' + (config.actions || '') + '</div>' +
         '</div>' +
@@ -353,8 +358,9 @@
         tabs: ''
       },
       principal: {
-        title: 'Examination Review & Approval',
+        title: 'Examination Oversight',
         subtitle: 'Review teacher schedules, approve or return them, then publish for students.',
+        related: [['Student Results & Reports', 'principal-reports.html'], ['Timetable Builder', 'principal-timetable-builder.html'], ['Academic Calendar', 'principal-calendar.html']],
         actions: '',
         tabs:
           '<div class="exw-tabs">' +
@@ -375,6 +381,8 @@
     shell({
       title: config.title,
       subtitle: config.subtitle,
+      description: config.subtitle,
+      related: config.related,
       actions: config.actions,
       body:
         '<section class="exw-card exw-section">' + config.tabs +

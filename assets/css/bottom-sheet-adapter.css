@@ -1,0 +1,122 @@
+/* ==========================================================================
+   NGIS Bottom Sheet Adapter — styling contract
+   -----------------------------------------------------------------------
+   Layered ON TOP of a page dialog (see bottom-sheet-adapter.js).
+
+   <= 640px
+     The overlay anchors to the bottom edge, the card becomes a sheet with
+     22px top corners, and only the card scrolls internally. The page keeps
+     its own header/footer markup; this file never restyles inputs/buttons.
+
+   > 640px
+     No sheet geometry is applied: the overlay remains centered and the card
+     keeps the shared form-panel width contract (620px cap).
+   ========================================================================== */
+
+/* Mobile bottom sheet (<= 640px) ------------------------------------ */
+@media (max-width: 640px) {
+  /* The page overlay becomes a full-bleed, bottom-anchored layer. It must not
+     be centered by ui-cleanup.css / page rules, so !important is used here
+     because those rules also use !important. */
+  html body [data-ngis-bs-overlay].ngis-bs-open,
+  html body [data-ngis-bs-overlay][role="dialog"].ngis-bs-open {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: var(--ngis-overlay-height, 100dvh) !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: flex-end !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    border-radius: 0 !important;
+    background: rgba(15, 23, 20, 0.45) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  html body [data-ngis-bs-overlay][data-ngis-bs-overlay] .ngis-bs-handle {
+    flex: 0 0 auto;
+    align-self: center;
+    width: 36px;
+    height: 4px;
+    margin: 10px auto 2px;
+    border-radius: 9999px;
+    background: #CFD8D2;
+  }
+
+  html body [data-ngis-bs-overlay][data-ngis-bs-overlay] [data-ngis-bs-card],
+  html body [data-ngis-bs-overlay][data-ngis-bs-overlay] > [data-ngis-bs-card] {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: calc(var(--ngis-overlay-height, 100dvh) - 16px) !important;
+    margin: 0 !important;
+    border-radius: 22px 22px 0 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.18) !important;
+    transform: translateY(100%);
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  html body [data-ngis-bs-overlay].ngis-bs-open [data-ngis-bs-card],
+  html body [data-ngis-bs-overlay].ngis-bs-open > [data-ngis-bs-card] {
+    transform: translateY(0);
+  }
+
+  /* Drag-handle affordance: only while a handle is present. */
+  html body [data-ngis-bs-overlay] .ngis-bs-handle {
+    display: block;
+  }
+
+  /* Long forms: the card scrolls internally, header/footer stay put. */
+  html body [data-ngis-bs-overlay][data-ngis-bs-overlay] [data-ngis-bs-card] {
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+
+  /* The card's scrolling region is the page's own scroll container when it
+     already declares one; otherwise the card itself scrolls. */
+  html body [data-ngis-bs-overlay][data-ngis-bs-overlay] [data-ngis-bs-card] > * {
+    min-height: 0;
+  }
+
+  /* Keep the mobile bottom dock out from under the sheet. */
+  html body.ngis-bs-sheet-open #ngisChipDock,
+  html body.ngis-bs-sheet-open .ngis-mobile-dock,
+  html body.ngis-bs-sheet-open .mobile-bottom-nav {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}
+
+/* Desktop / tablet (> 640px): centered modal with shared form width ----- */
+@media (min-width: 641px) {
+  html body [data-ngis-bs-overlay][data-ngis-bs-overlay] [data-ngis-bs-card],
+  html body [data-ngis-bs-overlay][data-ngis-bs-overlay] > [data-ngis-bs-card] {
+    width: 100% !important;
+    max-width: 620px !important;
+    max-height: min(85dvh, calc(var(--ngis-overlay-height, 100dvh) - 32px)) !important;
+    margin: auto !important;
+    border-radius: 16px !important;
+    transform: none !important;
+  }
+}
+
+/* Reduced motion: no slide. -------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html body [data-ngis-bs-overlay][data-ngis-bs-overlay] [data-ngis-bs-card],
+  html body [data-ngis-bs-overlay][data-ngis-bs-overlay] > [data-ngis-bs-card] {
+    transition: none !important;
+  }
+}
+
+/* Dark mode: sheet surface stays white per the global minimal standard;
+   only the handle and shadow adapt. ------------------------------------- */
+html[data-theme="dark"] html body [data-ngis-bs-overlay][data-ngis-bs-overlay] .ngis-bs-handle {
+  background: #3A4A41;
+}

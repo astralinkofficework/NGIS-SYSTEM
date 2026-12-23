@@ -1,37 +1,609 @@
-/* Materials-specific layout; table dimensions and modal structure stay shared. */
-.lesson-name { color: #29352E; overflow-wrap: anywhere; }
-.lesson-file-meta { color: #64746A; font-size: 12px; overflow-wrap: anywhere; }
-.lesson-actions { display: flex; align-items: center; justify-content: flex-end; gap: 2px; flex-shrink: 0; }
-.lesson-actions button { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 0; background: transparent; border: 0; color: #176B45; cursor: pointer; }
-.lesson-actions .danger { color: #C62828; }
-.lesson-actions svg { width: 18px; height: 18px; }
-#materialsTable th:last-child { width: 104px; }
-#materialsTable td:nth-child(4), #materialsTable td:nth-child(5) { white-space: nowrap; }
-.tp-filter-bar > .ngis-search { flex: 1 1 240px; min-width: 0; }
-.lesson-filter-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-body[data-role="teacher"] .lesson-filter-controls select { height: var(--ngis-search-height, 46px); width: auto; max-width: 100%; }
-.tp-btn-icon-reset { display: inline-grid; place-items: center; width: 40px; height: var(--ngis-search-height, 46px); border: 1px solid #E1E9E3; border-radius: 8px; background: white; color: #29352E; flex-shrink: 0; }
-.lesson-message { color: #64746A; font-size: 13px; }
-.lesson-message:empty { display: none; }
-.lesson-message.is-error, #lessonFormError { color: #C62828; }
-#lessonFormError:empty { display: none; }
+/* ==========================================================================
+   NGIS · Teacher — Course Materials & Lessons  (teacher-lessons.css v2.0)
+   Full layout + styling redesign matching the "Course Materials & Lessons"
+   reference, expressed with NGIS design tokens only.
+
+   Contract: Forest Green #176B45 + Soft Mint #E8F3ED · white 12px cards ·
+   1px #E1E9E3 borders · Regular (400) & Medium (500) ONLY · inline NGIS icons.
+   Scope: body[data-page="lessons"] (compound [data-role] raises specificity so
+   these page rules win over the shared tp-* / compact-table layers that are
+   injected after this file; #materialsTable wins the table internals).
+   ========================================================================== */
+
+/* ── 0. Page-scoped, theme-aware tokens ─────────────────────────────────── */
+body[data-page="lessons"][data-role="teacher"] {
+  --ls-card:        var(--color-surface, #FFFFFF);
+  --ls-canvas:      var(--color-background, #F7F9F7);
+  --ls-border:      var(--color-border, #E1E9E3);
+  --ls-ink:         var(--color-text, #29352E);
+  --ls-muted:       var(--color-text-secondary, #64746A);
+  --ls-faint:       var(--color-text-muted, #8FA095);
+  --ls-forest:      var(--color-primary, #176B45);
+  --ls-forest-hover:var(--color-primary-hover, #125638);
+  --ls-forest-soft: var(--color-primary-soft, #E8F3ED);
+  --ls-danger:      var(--color-danger, #DC3545);
+  --ls-danger-soft: var(--color-danger-soft, #FDECEC);
+  --ls-hover:       #F6F9F6;
+  --ls-head-bg:     #F6F9F6;
+  --ls-radius:      12px;
+  --ls-radius-sm:   8px;
+}
+
+[data-theme="dark"] body[data-page="lessons"][data-role="teacher"] {
+  --ls-hover:   #1F2E26;
+  --ls-head-bg: #1D2A23;
+}
+
+/* ── 1. Workspace shell (centered content column, 24px rhythm) ──────────── */
+body[data-page="lessons"][data-role="teacher"] .tp-workspace {
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+  gap: 24px !important;
+  padding: 24px 24px 48px !important;
+}
+
+@media (max-width: 1024px) {
+  body[data-page="lessons"][data-role="teacher"] .tp-workspace {
+    gap: 20px !important;
+    padding: 20px 20px 40px !important;
+  }
+}
+
+@media (max-width: 639px) {
+  body[data-page="lessons"][data-role="teacher"] .tp-workspace {
+    gap: 16px !important;
+    padding: 16px 16px calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* ── 2. Page header: title + purpose + actions (no divider underline) ───── */
+body[data-page="lessons"][data-role="teacher"] .tp-page-header {
+  border-bottom: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  gap: 12px 16px !important;
+  align-items: flex-end;
+}
+
+body[data-page="lessons"][data-role="teacher"] .tp-page-heading {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+body[data-page="lessons"][data-role="teacher"] .tp-title-row {
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 2px !important;
+}
+
+body[data-page="lessons"][data-role="teacher"] .ngis-page-purpose {
+  margin: 4px 0 0 !important;
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+  max-width: 62ch;
+}
+
+body[data-page="lessons"][data-role="teacher"] .tp-page-actions {
+  gap: 10px !important;
+  flex-shrink: 0;
+}
+
+body[data-page="lessons"][data-role="teacher"] .tp-page-actions .tp-btn-secondary,
+body[data-page="lessons"][data-role="teacher"] .tp-page-actions .tp-btn-primary {
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 16px !important;
+  border-radius: var(--ls-radius-sm) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+}
+
+body[data-page="lessons"][data-role="teacher"] .tp-page-actions .tp-btn-secondary {
+  background: var(--ls-card) !important;
+  border: 1px solid var(--ls-border) !important;
+  color: var(--ls-ink) !important;
+}
+
+body[data-page="lessons"][data-role="teacher"] .tp-page-actions .tp-btn-secondary:hover {
+  background: var(--ls-hover) !important;
+  border-color: var(--ls-border) !important;
+}
+
+/* ── 3. KPI summary row (value + circular mint icon badge) ──────────────── */
+body[data-page="lessons"][data-role="teacher"] .tp-kpi-grid {
+  gap: 16px !important;
+  margin-bottom: 0 !important;
+}
+
+body[data-page="lessons"][data-role="teacher"] .tp-kpi-card {
+  background: var(--ls-card) !important;
+  border: 1px solid var(--ls-border) !important;
+  border-radius: var(--ls-radius) !important;
+  padding: 18px 24px !important;
+  min-height: 92px;
+  gap: 10px;
+  justify-content: space-between;
+  box-shadow: none !important;
+}
+
+body[data-page="lessons"][data-role="teacher"] .tp-kpi-label {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+  color: var(--ls-muted) !important;
+}
+
+body[data-page="lessons"][data-role="teacher"] .tp-kpi-mid {
+  margin-top: 0 !important;
+  gap: 12px !important;
+  align-items: center !important;
+}
+
+body[data-page="lessons"][data-role="teacher"] .tp-kpi-value {
+  font-family: var(--font-data, 'Inter', system-ui, sans-serif) !important;
+  font-size: 32px !important;
+  line-height: 1.05 !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.02em;
+  color: var(--ls-ink) !important;
+}
+
+body[data-page="lessons"][data-role="teacher"] .tp-kpi-unit {
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  color: var(--ls-muted) !important;
+}
+
+body[data-page="lessons"][data-role="teacher"] .tp-kpi-icon {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 9999px !important;
+  background: var(--ls-forest-soft) !important;
+  color: var(--ls-forest) !important;
+  border: none !important;
+  flex-shrink: 0;
+}
+
+body[data-page="lessons"][data-role="teacher"] .tp-kpi-icon svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+/* ── 4. Filter bar (search + selects + reset in one white card) ─────────── */
+body[data-page="lessons"][data-role="teacher"] .tp-filter-bar {
+  --ngis-search-height: 42px;
+  --ngis-search-border: transparent;
+  --ngis-search-bg: var(--ls-canvas);
+  --ngis-search-radius: 8px;
+  --ngis-search-icon: var(--ls-muted);
+  --ngis-search-focus: var(--ls-forest);
+  background: var(--ls-card) !important;
+  border: 1px solid var(--ls-border) !important;
+  border-radius: var(--ls-radius) !important;
+  padding: 12px !important;
+  gap: 8px !important;
+  margin-bottom: 0 !important;
+  box-shadow: none !important;
+}
+
+body[data-page="lessons"][data-role="teacher"] .tp-filter-bar > .ngis-search {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+body[data-page="lessons"][data-role="teacher"] .lesson-filter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+body[data-page="lessons"][data-role="teacher"] .lesson-filter-controls .tp-select {
+  height: var(--ngis-search-height, 42px) !important;
+  min-height: var(--ngis-search-height, 42px) !important;
+  padding: 0 34px 0 12px !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+  background-color: var(--ls-canvas) !important;
+  color: var(--ls-ink) !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  cursor: pointer;
+}
+
+body[data-page="lessons"][data-role="teacher"] .lesson-filter-controls .tp-select:focus-visible {
+  outline: none !important;
+  border-color: var(--ls-forest) !important;
+  box-shadow: 0 0 0 3px rgba(23, 107, 69, 0.14) !important;
+}
+
+body[data-page="lessons"][data-role="teacher"] .tp-btn-icon-reset {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 42px !important;
+  height: var(--ngis-search-height, 42px) !important;
+  padding: 0 !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--ls-muted) !important;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+body[data-page="lessons"][data-role="teacher"] .tp-btn-icon-reset:hover {
+  background: var(--ls-hover) !important;
+  color: var(--ls-forest) !important;
+}
+
+body[data-page="lessons"][data-role="teacher"] .tp-btn-icon-reset svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+/* ── 4b. Inline status message + reload fallback ────────────────────────── */
+body[data-page="lessons"][data-role="teacher"] .lesson-message {
+  color: var(--ls-muted);
+  font-size: 13px;
+  margin: -8px 0 0;
+}
+
+body[data-page="lessons"][data-role="teacher"] .lesson-message:empty {
+  display: none;
+}
+
+body[data-page="lessons"][data-role="teacher"] .lesson-message.is-error,
+body[data-page="lessons"][data-role="teacher"] #lessonFormError {
+  color: var(--ls-danger);
+}
+
+body[data-page="lessons"][data-role="teacher"] #lessonFormError:empty {
+  display: none;
+}
+
+body[data-page="lessons"][data-role="teacher"] #reloadLessons {
+  align-self: flex-start;
+}
+
+/* ── 5. Lessons table card ──────────────────────────────────────────────── */
+body[data-page="lessons"][data-role="teacher"] .tp-table-card {
+  background: var(--ls-card) !important;
+  border: 1px solid var(--ls-border) !important;
+  border-radius: var(--ls-radius) !important;
+  overflow: hidden !important;
+  box-shadow: none !important;
+}
+
+body[data-page="lessons"][data-role="teacher"] .tp-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+body[data-page="lessons"][data-role="teacher"] #materialsTable {
+  width: 100%;
+  min-width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+body[data-page="lessons"][data-role="teacher"] #materialsTable td:first-child {
+  min-width: 200px;
+}
+
+body[data-page="lessons"][data-role="teacher"] #materialsTable thead th {
+  height: 44px !important;
+  padding: 10px 24px !important;
+  background: var(--ls-head-bg) !important;
+  color: var(--ls-muted) !important;
+  font-family: var(--font-primary, sans-serif) !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--ls-border) !important;
+  vertical-align: middle !important;
+  white-space: nowrap;
+}
+
+body[data-page="lessons"][data-role="teacher"] #materialsTable tbody td {
+  height: 64px !important;
+  padding: 12px 24px !important;
+  background: transparent !important;
+  color: var(--ls-ink) !important;
+  font-family: var(--font-primary, sans-serif) !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  line-height: 1.45 !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--ls-border) !important;
+  vertical-align: middle !important;
+}
+
+body[data-page="lessons"][data-role="teacher"] #materialsTable tbody tr:last-child td {
+  border-bottom: 0 !important;
+}
+
+body[data-page="lessons"][data-role="teacher"] #materialsTable.ngis-mobile-records tbody tr:hover td {
+  background: var(--ls-hover) !important;
+}
+
+body[data-page="lessons"][data-role="teacher"] #materialsTable .col-date,
+body[data-page="lessons"][data-role="teacher"] #materialsTable .col-views,
+body[data-page="lessons"][data-role="teacher"] #materialsTable .ngis-col-num {
+  white-space: nowrap;
+}
+
+body[data-page="lessons"][data-role="teacher"] #materialsTable .ngis-col-date {
+  color: var(--ls-muted) !important;
+}
+
+body[data-page="lessons"][data-role="teacher"] #materialsTable th:last-child,
+body[data-page="lessons"][data-role="teacher"] #materialsTable .ngis-col-actions {
+  width: 100px;
+  text-align: right !important;
+}
+
+/* Document cell (icon + title + meta) */
+body[data-page="lessons"][data-role="teacher"] .ngis-doc-cell {
+  gap: 12px;
+}
+
+body[data-page="lessons"][data-role="teacher"] .ngis-doc-icon {
+  color: var(--ls-forest) !important;
+  width: 20px;
+  height: 20px;
+}
+
+body[data-page="lessons"][data-role="teacher"] .ngis-doc-icon svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+body[data-page="lessons"][data-role="teacher"] .ngis-doc-name {
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  color: var(--ls-ink) !important;
+  max-width: none;
+}
+
+body[data-page="lessons"][data-role="teacher"] .ngis-doc-sub {
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  color: var(--ls-muted) !important;
+  max-width: none;
+}
+
+/* Row action buttons */
+body[data-page="lessons"][data-role="teacher"] .lesson-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+body[data-page="lessons"][data-role="teacher"] .lesson-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ls-muted);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+body[data-page="lessons"][data-role="teacher"] .lesson-actions button:hover {
+  background: var(--ls-hover);
+  color: var(--ls-forest);
+}
+
+body[data-page="lessons"][data-role="teacher"] .lesson-actions button.danger:hover {
+  background: var(--ls-danger-soft);
+  color: var(--ls-danger);
+}
+
+body[data-page="lessons"][data-role="teacher"] .lesson-actions svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Pagination sits inside the card */
+body[data-page="lessons"][data-role="teacher"] #lessonsPaginationContainer {
+  border-top: 1px solid var(--ls-border) !important;
+  background: var(--ls-card) !important;
+}
+
+/* ── 6. Responsive: tablet keeps the table, drops 2 low-priority columns ── */
+@media (min-width: 768px) and (max-width: 1023px) {
+  body[data-page="lessons"][data-role="teacher"] #materialsTable .col-subject,
+  body[data-page="lessons"][data-role="teacher"] #materialsTable .col-views {
+    display: none !important;
+  }
+}
+
+/* ── 6b. Mobile card list (<= 767px): one bordered card per lesson ──────── */
+@media (max-width: 767px) {
+  body[data-page="lessons"][data-role="teacher"] .tp-table-card {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+  }
+
+  body[data-page="lessons"][data-role="teacher"] .tp-table-scroll {
+    overflow: visible !important;
+  }
+
+  body[data-page="lessons"][data-role="teacher"] #materialsTable.ngis-mobile-records {
+    min-width: 0 !important;
+    width: 100% !important;
+    table-layout: auto !important;
+  }
+
+  body[data-page="lessons"][data-role="teacher"] #materialsTable.ngis-mobile-records tbody tr {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    column-gap: 8px !important;
+    row-gap: 4px !important;
+    position: relative;
+    padding: 14px 16px !important;
+    background: var(--ls-card) !important;
+    border: 1px solid var(--ls-border) !important;
+    border-radius: var(--ls-radius) !important;
+    margin-bottom: 12px !important;
+  }
+
+  body[data-page="lessons"][data-role="teacher"] #materialsTable.ngis-mobile-records tbody tr:last-child {
+    margin-bottom: 0 !important;
+  }
+
+  body[data-page="lessons"][data-role="teacher"] #materialsTable.ngis-mobile-records tbody tr td {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    text-align: left !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    line-height: 1.4 !important;
+    color: var(--ls-muted) !important;
+    white-space: normal !important;
+  }
+
+  /* Primary (document) cell owns the first line */
+  body[data-page="lessons"][data-role="teacher"] #materialsTable.ngis-mobile-records tbody tr td[data-mobile-role="primary"] {
+    flex: 1 1 100% !important;
+    order: 1;
+    padding-right: 84px !important;
+  }
+
+  /* Actions pinned to the top-right of the card */
+  body[data-page="lessons"][data-role="teacher"] #materialsTable.ngis-mobile-records tbody tr td[data-mobile-role="actions"] {
+    position: absolute !important;
+    top: 10px;
+    right: 10px;
+    order: 2;
+    width: auto !important;
+  }
+
+  body[data-page="lessons"][data-role="teacher"] #materialsTable.ngis-mobile-records tbody tr td[data-mobile-role="actions"] .lesson-actions button {
+    width: 36px;
+    height: 36px;
+  }
+
+  /* Metadata cells flow inline on wrapped lines; labels removed */
+  body[data-page="lessons"][data-role="teacher"] #materialsTable.ngis-mobile-records tbody tr td[data-label]:not([data-mobile-role="primary"]):not([data-mobile-role="actions"]) {
+    flex: 0 1 auto !important;
+    width: auto !important;
+    order: 3;
+    text-align: left !important;
+    white-space: nowrap !important;
+  }
+
+  body[data-page="lessons"][data-role="teacher"] #materialsTable.ngis-mobile-records tbody tr td[data-label]::before {
+    display: none !important;
+    content: none !important;
+  }
+
+  body[data-page="lessons"][data-role="teacher"] #materialsTable.ngis-mobile-records .ngis-doc-name {
+    font-size: 15px !important;
+    white-space: normal !important;
+  }
+
+  body[data-page="lessons"][data-role="teacher"] #materialsTable.ngis-mobile-records .ngis-doc-sub {
+    font-size: 12.5px !important;
+    white-space: normal !important;
+  }
+
+  body[data-page="lessons"][data-role="teacher"] #lessonsPaginationContainer {
+    border: 1px solid var(--ls-border) !important;
+    border-radius: var(--ls-radius) !important;
+    margin-top: 12px;
+  }
+
+  /* Header actions: keep Export as an icon-only control so nothing is lost */
+  body[data-page="lessons"][data-role="teacher"] .tp-page-actions .tp-btn-secondary > span:last-child:not([data-ngis-icon]) {
+    display: none;
+  }
+
+  body[data-page="lessons"][data-role="teacher"] .tp-page-actions .tp-btn-secondary {
+    padding: 0 12px !important;
+  }
+}
+
+/* ── 7. Upload / Edit modal (shared structure; page-level refinements) ──── */
 .lesson-form-stack { display: grid; gap: 14px; min-width: 0; }
 .lesson-form-stack > *, .lesson-form-stack input, .lesson-form-stack select { min-width: 0; max-width: 100%; }
 .lesson-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .lesson-upload-panel { --ngis-mfp-dur-open: 250ms; }
 .lesson-upload-panel .lesson-form-note { margin: 0; color: #64746A; font-size: 12px; }
 .lesson-upload-panel .fmt-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-.lesson-upload-panel label.fmt-option { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; min-height: 64px; margin: 0; border: 1px solid #E1E9E3; border-radius: 8px; background: white; color: #29352E; cursor: pointer; transition: background-color 150ms ease, color 150ms ease; position: relative; }
-.lesson-upload-panel label.fmt-option:has(input:checked) { background: #176B45; border-color: #176B45; color: white; }
+.lesson-upload-panel label.fmt-option {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 64px;
+  margin: 0;
+  border: 1px solid #E1E9E3;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #29352E;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  position: relative;
+}
+.lesson-upload-panel label.fmt-option:has(input:checked) { background: #176B45; border-color: #176B45; color: #FFFFFF; }
 .lesson-upload-panel label.fmt-option:has(input:focus-visible) { outline: 2px solid #176B45; outline-offset: 2px; }
 .fmt-option .fmt-icon { color: inherit; }
 .fmt-option .fmt-label { font-size: 12px; }
+
 .dropzone-wrap { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows 250ms ease, opacity 250ms ease; }
 .dropzone-wrap.is-collapsed { grid-template-rows: 0fr; opacity: 0; pointer-events: none; }
 .dropzone-inner { min-height: 0; overflow: hidden; }
-.lesson-dropzone { display: grid; justify-items: center; gap: 8px; padding: 20px 12px; border: 1px dashed #8FA095; border-radius: 10px; cursor: pointer; font-size: 13px; text-align: center; }
+.lesson-dropzone {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 20px 12px;
+  border: 1px dashed #8FA095;
+  border-radius: 10px;
+  background: #F7F9F7;
+  cursor: pointer;
+  font-size: 13px;
+  text-align: center;
+}
 .lesson-dropzone small { color: #64746A; }
-.file-card { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid #E1E9E3; animation: ngis-file-enter 200ms ease both; }
+
+.file-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid #E1E9E3;
+  animation: ngis-file-enter 200ms ease both;
+}
 .file-card-info { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .file-card-info > div { min-width: 0; }
 .file-card-name { overflow-wrap: anywhere; font-size: 13px; }
@@ -41,34 +613,23 @@ body[data-role="teacher"] .lesson-filter-controls select { height: var(--ngis-se
 #addFilesBtn { justify-self: start; }
 #uploadModal[hidden], #addFilesBtn[hidden], #lessonSearchClear[hidden], #reloadLessons[hidden] { display: none; }
 @keyframes ngis-file-enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-/* Records always render as real table rows (one database line per lesson).
-   Narrow screens keep the same table and drop the two lowest-priority
-   columns, then scroll horizontally — same pattern as Student Roster. */
-#materialsTable { min-width: 100%; }
-#materialsTable td:first-child { min-width: 180px; }
-/* The date lives in the Date column on wide screens and inline with the
-   file meta on phones, so the row never needs a horizontal swipe. */
-.lesson-meta-date { display: none; }
-@media (max-width: 1023px) {
-  #materialsTable .col-subject,
-  #materialsTable .col-views { display: none; }
-}
+
 @media (max-width: 767px) {
-  #materialsTable { min-width: 100%; table-layout: fixed; }
-  #materialsTable .col-type,
-  #materialsTable .col-date { display: none; }
-  #materialsTable td:first-child { min-width: 0; }
-  #materialsTable th:nth-child(2), #materialsTable td:nth-child(2) { width: 68px; }
-  #materialsTable th:last-child, #materialsTable td:last-child { width: 88px; }
-  #materialsTable th, #materialsTable td { padding-left: 10px; padding-right: 10px; }
-  .lesson-meta-date { display: inline; }
-  .lesson-file-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .lesson-actions { gap: 0; }
-  .lesson-actions button { width: 38px; height: 38px; }
   .lesson-fields { grid-template-columns: minmax(0, 1fr); }
   .lesson-upload-panel .fmt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lesson-filter-controls { width: 100%; }
-  .lesson-filter-controls select { flex: 1 1 110px; min-width: 0; }
 }
-@media (max-width: 380px) { .lesson-upload-panel .fmt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (prefers-reduced-motion: reduce) { .file-card { animation: none; } .dropzone-wrap, #attachedFilesList, .lesson-upload-panel label.fmt-option { transition: none; } }
+@media (max-width: 380px) {
+  .lesson-upload-panel .fmt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ── 8. Reduced motion ──────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .file-card { animation: none; }
+  .dropzone-wrap,
+  #attachedFilesList,
+  .lesson-upload-panel label.fmt-option,
+  body[data-page="lessons"][data-role="teacher"] .lesson-actions button,
+  body[data-page="lessons"][data-role="teacher"] .tp-btn-icon-reset {
+    transition: none !important;
+  }
+}

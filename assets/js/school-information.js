@@ -176,13 +176,6 @@
       '<div class="si-root">' +
         '<div class="space-y-4">' +
           
-          '<!-- Top Header Toolbar -->' +
-          '<div class="flex items-center justify-between pb-1">' +
-            '<div>' +
-              '<h1 class="si-title">School Information & Settings</h1>' +
-            '</div>' +
-          '</div>' +
-
           '<!-- Mobile Section Selector Bar -->' +
           '<div class="si-mobile-nav">' +
             mobileNavHtml +

@@ -640,9 +640,9 @@
           return;
         }
         var pad = 12;
-        var gap = 6;
-        var maxAllowedW = Math.max(200, Math.min(340, window.innerWidth - pad * 2));
-        var floorW = showSearch ? 240 : 190;
+        var gap = 8;
+        var maxAllowedW = Math.max(220, Math.min(360, window.innerWidth - pad * 2));
+        var floorW = showSearch ? 260 : 200;
         var desiredMinW = Math.min(maxAllowedW, Math.max(rect.width, floorW));
         popover.style.minWidth = Math.round(desiredMinW) + 'px';
         popover.style.maxWidth = Math.round(maxAllowedW) + 'px';
@@ -653,7 +653,7 @@
 
         popover.style.maxHeight = maxPanelH + 'px';
         var pRect = popover.getBoundingClientRect();
-        var naturalH = Math.min(maxPanelH, pRect.height || 240);
+        var naturalH = Math.min(maxPanelH, pRect.height || 260);
         var placeAbove = spaceBelow < Math.min(naturalH, 200) && spaceAbove > spaceBelow;
         var availH = Math.max(0, Math.min(maxPanelH, placeAbove ? spaceAbove : spaceBelow));
 
@@ -864,12 +864,17 @@
     var valueSpan = document.createElement('span');
     valueSpan.className = 'ngis-dd-value';
 
+    var countSpan = document.createElement('span');
+    countSpan.className = 'ngis-dd-count';
+    countSpan.style.display = 'none';
+
     var chevronSpan = document.createElement('span');
     chevronSpan.className = 'ngis-dd-chevron';
     chevronSpan.setAttribute('aria-hidden', 'true');
     chevronSpan.innerHTML = CHEVRON_SVG;
 
     trigger.appendChild(valueSpan);
+    trigger.appendChild(countSpan);
     trigger.appendChild(chevronSpan);
 
     select.parentNode.insertBefore(wrapper, select);
@@ -886,12 +891,21 @@
       wrapper: wrapper,
       trigger: trigger,
       valueSpan: valueSpan,
+      countSpan: countSpan,
       sync: function () {
         var selOpt = select.options && select.selectedIndex >= 0 ? select.options[select.selectedIndex] : null;
         if (!selOpt && select.options && select.options.length) selOpt = select.options[0];
         var label = selOpt ? (selOpt.textContent || selOpt.label || '').replace(/\s+/g, ' ').trim() : '';
         valueSpan.textContent = label || 'Select…';
         valueSpan.classList.toggle('is-placeholder', Boolean(selOpt && selOpt.value === '' && selOpt.disabled));
+
+        var countAttr = select.getAttribute('data-count') || '';
+        if (countAttr && countAttr !== '0') {
+          countSpan.textContent = countAttr;
+          countSpan.style.display = 'inline';
+        } else {
+          countSpan.style.display = 'none';
+        }
 
         var disabled = Boolean(select.disabled);
         trigger.disabled = disabled;
@@ -903,7 +917,7 @@
         trigger.classList.toggle('is-active', filterOn);
 
         var ariaLabel = resolveLabelText(select);
-        trigger.setAttribute('aria-label', ariaLabel + (label ? ': ' + label : ''));
+        trigger.setAttribute('aria-label', ariaLabel + (label ? ': ' + label : '') + (countAttr ? ', ' + countAttr + ' items' : ''));
       },
       destroy: function () {
         if (activeDropdown && activeDropdown.inst === inst) closeActive(false);

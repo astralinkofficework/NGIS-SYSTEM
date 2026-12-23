@@ -556,14 +556,14 @@ body.ngis-sheet-open .mobile-bottom-nav {
 
 .ngis-menu-item {
   width: 100%;
-  min-height: 40px;
-  padding: 8px 10px;
+  min-height: 44px;
+  padding: 10px 12px;
   border: none;
   border-radius: 8px;
   background: transparent;
   color: #29352E;
   font-family: inherit;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 400 !important;
   text-align: left;
   display: flex;
@@ -639,6 +639,7 @@ body.ngis-sheet-open .mobile-bottom-nav {
   .ngis-menu-item {
     min-height: 44px;
     font-size: 14px;
+    padding: 10px 12px;
   }
 }
 
@@ -994,4 +995,131 @@ html[data-theme="dark"] .ngis-grouped-icon {
 
 html[data-theme="dark"] .ngis-sheet-back {
   color: #4ADE80;
+}
+
+/* ── 7. Global Auto Bottom Sheet (mobile only) ───────────────────────────
+   The shared, centralized responsive contract for EVERY popup form across
+   all portals. bottom-sheet-adapter.js tags each visible full-viewport
+   form popup with `.ngis-auto-sheet` (+ `.ngis-auto-sheet-card` + a drag
+   handle); this layer renders it as a bottom sheet at <= 640px and leaves
+   the existing centered dialog untouched at > 640px.
+
+   • Never overrides `display`, so hidden popups stay hidden.
+   • Doubled class selectors win the cascade over ui-cleanup.css §10.5,
+     modal-foundation.css and page-level Tailwind `items-center`.
+   ──────────────────────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  /* Overlay becomes a full-bleed, bottom-anchored layer with dimming scrim. */
+  html body .ngis-auto-sheet.ngis-auto-sheet {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: var(--ngis-overlay-height, 100dvh) !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    align-items: flex-end !important;
+    align-content: flex-end !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    border-radius: 0 !important;
+    background: rgba(15, 23, 20, 0.45) !important;
+    overscroll-behavior: none !important;
+  }
+
+  /* The card becomes the sheet: pinned to the bottom, full width, 22px top corners.
+     Absolute positioning (against the fixed overlay) makes the sheet bottom-anchored
+     and full-width regardless of each page's own centering (flex/grid/transform). */
+  html body .ngis-auto-sheet.ngis-auto-sheet > .ngis-auto-sheet-card.ngis-auto-sheet-card {
+    position: absolute !important;
+    top: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: min(92dvh, calc(var(--ngis-overlay-height, 100dvh) - 24px)) !important;
+    margin: 0 !important;
+    transform: none !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    border-radius: 22px 22px 0 0 !important;
+    box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.18) !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch;
+    animation: ngisAutoSheetUp 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Reserve the device bottom gesture inset without clobbering the card's own
+     padding, so the last field / action button is never trapped under the
+     home indicator. Zero height on devices without a bottom inset. */
+  html body .ngis-auto-sheet.ngis-auto-sheet > .ngis-auto-sheet-card.ngis-auto-sheet-card::after {
+    content: "" !important;
+    display: block !important;
+    flex: 0 0 auto !important;
+    height: env(safe-area-inset-bottom, 0px) !important;
+  }
+
+  /* Centered drag handle affordance injected by the adapter. */
+  html body .ngis-auto-sheet.ngis-auto-sheet > .ngis-auto-sheet-card.ngis-auto-sheet-card > .ngis-auto-handle {
+    display: block !important;
+    flex: 0 0 auto !important;
+    width: 36px !important;
+    height: 4px !important;
+    margin: 10px auto 2px !important;
+    border-radius: 9999px !important;
+    background: #CFD8D2 !important;
+  }
+
+  /* Solo case: the overlay element is itself the sheet panel (no card child). */
+  html body .ngis-auto-sheet.ngis-auto-sheet--solo.ngis-auto-sheet--solo {
+    inset: auto 0 0 0 !important;
+    height: auto !important;
+    max-height: min(92dvh, calc(var(--ngis-overlay-height, 100dvh) - 24px)) !important;
+    border-radius: 22px 22px 0 0 !important;
+    background: #ffffff !important;
+    box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.18) !important;
+    overflow-y: auto !important;
+    transform: none !important;
+    -webkit-overflow-scrolling: touch;
+    animation: ngisAutoSheetUp 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  html body .ngis-auto-sheet.ngis-auto-sheet--solo.ngis-auto-sheet--solo > .ngis-auto-handle {
+    display: block !important;
+    flex: 0 0 auto !important;
+    width: 36px !important;
+    height: 4px !important;
+    margin: 10px auto 2px !important;
+    border-radius: 9999px !important;
+    background: #CFD8D2 !important;
+  }
+
+  /* Keep the mobile dock clear of the sheet. */
+  html body.ngis-auto-sheet-open #ngisChipDock,
+  html body.ngis-auto-sheet-open .ngis-mobile-dock,
+  html body.ngis-auto-sheet-open .mobile-bottom-nav {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}
+
+@keyframes ngisAutoSheetUp {
+  from { transform: translateY(40px); opacity: 0.6; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .ngis-auto-sheet.ngis-auto-sheet > .ngis-auto-sheet-card.ngis-auto-sheet-card {
+    animation: none !important;
+  }
+}
+
+html[data-theme="dark"] .ngis-auto-sheet .ngis-auto-handle {
+  background: #3A4A41 !important;
 }
