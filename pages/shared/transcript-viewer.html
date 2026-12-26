@@ -132,6 +132,8 @@
 <link rel="stylesheet" href="../../assets/css/interactions.css?v=3.0">
 <script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
 <script src="../../assets/js/motion.js?v=3.0" defer></script>
+  <link id="ngisGoogleFonts" href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600&family=Instrument+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;500&family=Inter:wght@400;500&family=Kantumruy+Pro:wght@400;500&family=Material+Symbols+Outlined:wght@100..700&display=swap" rel="stylesheet">
+  <link href="../../assets/css/global-typography.css?v=1.0" rel="stylesheet">
 </head>
 
 <body class="bg-slate-900 font-sans antialiased text-slate-800 h-screen w-screen overflow-hidden flex flex-col justify-center items-center relative selection:bg-brand-100 selection:text-brand-900">
@@ -560,7 +562,17 @@
     if (window.history.length > 1) {
       window.history.back();
     } else {
-      window.location.href = '../teacher/teacher-reports.html';
+      try {
+        var u = JSON.parse(localStorage.getItem('ngis_user') || '{}');
+        var role = String(u.role || '').toLowerCase();
+        if (role === 'principal' || role === 'admin' || role === 'superadmin') {
+          window.location.href = '../principal/principal-reports.html';
+        } else {
+          window.location.href = '../shared/access-denied.html?attempted=' + encodeURIComponent(window.location.href) + '&reason=access_denied';
+        }
+      } catch (e) {
+        window.location.href = '../shared/access-denied.html?attempted=' + encodeURIComponent(window.location.href) + '&reason=access_denied';
+      }
     }
   }
 

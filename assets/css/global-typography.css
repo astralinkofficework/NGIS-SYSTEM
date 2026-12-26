@@ -1,0 +1,380 @@
+/* ============================================================================
+   NGIS-SYSTEM — Global Font System, Typography & Responsive UI Standard (v1.0)
+   Single source of truth for every portal, page, component and dynamic view.
+   Loaded LAST by layout.js tail-order coordinator so legacy font chains cannot
+   override it. Preserves the existing color palette, icons, spacing, motion,
+   navigation, and all business logic.
+   ============================================================================ */
+
+/* ── 1. Centralized Typography & Spacing Tokens ──────────────────────────── */
+:root {
+  /* Font families — English first, Kantumruy Pro as per-glyph Khmer fallback */
+  --font-heading: "Red Hat Text", "Kantumruy Pro", sans-serif;
+  --font-body: "Instrument Sans", "Kantumruy Pro", sans-serif;
+  --font-mono: "Spline Sans Mono", "Kantumruy Pro", ui-monospace, monospace;
+  --font-khmer: "Kantumruy Pro", "Noto Sans Khmer", sans-serif;
+  --font-support: "Plus Jakarta Sans", "Inter", "Kantumruy Pro", sans-serif;
+
+  /* Pointing existing token names at the unified system (no page edits needed) */
+  --font-primary: var(--font-body);
+  --font-data: var(--font-body);
+  --font-institutional: "Cinzel", Georgia, "Times New Roman", serif;
+  --st-font-display: var(--font-heading);
+  --st-font-body: var(--font-body);
+  --st-font-mono: var(--font-mono);
+
+  /* Type scale — fluid within approved min/max bounds */
+  --text-page-title: clamp(22px, 0.9vw + 18px, 26px);
+  --text-section-title: clamp(17px, 0.4vw + 15px, 19px);
+  --text-card-title: 16px;
+  --text-body: 14px;
+  --text-label: 13px;
+  --text-helper: 12px;
+  --text-button: 14px;
+
+  /* Weights */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* Line heights */
+  --line-height-heading: 1.3;
+  --line-height-body: 1.5;
+  --line-height-compact: 1.4;
+  --line-height-khmer: 1.65;
+
+  /* Shared spacing & component dimensions */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --input-height: 42px;
+  --button-height: 40px;
+  --control-radius: 8px;
+
+  /* Align legacy design-system / Stitch scale tokens to the same hierarchy */
+  --font-size-h1: var(--text-page-title);
+  --font-size-h2: var(--text-section-title);
+  --font-size-h3: var(--text-card-title);
+  --font-size-h4: var(--text-body);
+  --font-size-body: var(--text-body);
+  --font-size-small: var(--text-label);
+  --font-size-label: var(--text-label);
+  --font-size-xs: var(--text-helper);
+  --button-font-size: var(--text-button);
+  --button-font-weight: var(--weight-medium);
+  --button-height-md: var(--button-height);
+  --token-font-family: var(--font-body);
+}
+
+/* ── 2. Base Document Typography ─────────────────────────────────────────── */
+html:not(#__typo_never__) {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--line-height-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+html body:not(#__typo_never__),
+body:not(#__typo_never__) {
+  font-family: var(--font-body) !important;
+  font-size: var(--text-body) !important;
+  font-weight: var(--weight-regular) !important;
+  line-height: var(--line-height-body) !important;
+}
+
+/* Every interface element inherits Instrument Sans unless explicitly assigned
+   a semantic role (heading / mono / khmer / icon). This neutralizes thousands
+   of scattered hardcoded Plus Jakarta Sans declarations at the root. */
+html body *:not(#__typo_never__):not(svg):not(path):not(circle):not(rect):not(line):not(polyline):not(polygon) {
+  font-family: inherit;
+}
+
+/* ── 3. Heading Hierarchy (Red Hat Text 600) ─────────────────────────────── */
+html body h1:not(#__typo_never__),
+html body .h1:not(#__typo_never__),
+html body .ngis-page-banner-title:not(#__typo_never__),
+html body .tp-page-title:not(#__typo_never__),
+html body .hero-title:not(#__typo_never__),
+html body .workspace-hero-title:not(#__typo_never__),
+html body .sa-page-title:not(#__typo_never__),
+html body .sr-page-title:not(#__typo_never__),
+html body .ngis-compact-header-title:not(#__typo_never__),
+html body .ngis-page-title:not(#__typo_never__) {
+  font-family: var(--font-heading) !important;
+  font-size: var(--text-page-title) !important;
+  font-weight: var(--weight-semibold) !important;
+  line-height: var(--line-height-heading) !important;
+  letter-spacing: -0.01em;
+}
+
+html body h2:not(#__typo_never__),
+html body .h2:not(#__typo_never__),
+html body .tp-section-title:not(#__typo_never__),
+html body .ngis-section-title:not(#__typo_never__),
+html body .section-title:not(#__typo_never__) {
+  font-family: var(--font-heading) !important;
+  font-size: var(--text-section-title) !important;
+  font-weight: var(--weight-semibold) !important;
+  line-height: var(--line-height-heading) !important;
+}
+
+html body h3:not(#__typo_never__),
+html body h4:not(#__typo_never__),
+html body h5:not(#__typo_never__),
+html body h6:not(#__typo_never__),
+html body .card-title:not(#__typo_never__),
+html body .tp-card-title:not(#__typo_never__),
+html body .ngis-card-title:not(#__typo_never__) {
+  font-family: var(--font-body) !important;
+  font-size: var(--text-card-title) !important;
+  font-weight: var(--weight-semibold) !important;
+  line-height: var(--line-height-compact) !important;
+}
+
+/* ── 4. Body, Labels, Helper & Emphasis ──────────────────────────────────── */
+html body p:not(#__typo_never__),
+html body span:not(#__typo_never__),
+html body td:not(#__typo_never__),
+html body li:not(#__typo_never__),
+html body .subtitle:not(#__typo_never__),
+html body .tp-page-subtitle:not(#__typo_never__),
+html body .ngis-page-purpose:not(#__typo_never__),
+html body .helper-text:not(#__typo_never__) {
+  font-family: var(--font-body);
+  line-height: var(--line-height-body);
+}
+
+html body label:not(#__typo_never__),
+html body .form-label:not(#__typo_never__),
+html body .field-label:not(#__typo_never__),
+html body .ngis-field-label:not(#__typo_never__) {
+  font-family: var(--font-body) !important;
+  font-size: var(--text-label) !important;
+  font-weight: var(--weight-medium) !important;
+  line-height: var(--line-height-compact) !important;
+}
+
+html body .helper-text:not(#__typo_never__),
+html body .field-hint:not(#__typo_never__),
+html body .form-hint:not(#__typo_never__),
+html body small:not(#__typo_never__) {
+  font-family: var(--font-body) !important;
+  font-size: var(--text-helper) !important;
+  font-weight: var(--weight-regular) !important;
+  line-height: var(--line-height-compact) !important;
+}
+
+/* ── 5. Monospace Identifiers, Codes & Timestamps ────────────────────────── */
+html body code:not(#__typo_never__),
+html body kbd:not(#__typo_never__),
+html body .mono:not(#__typo_never__),
+html body .font-mono:not(#__typo_never__),
+html body [data-mono]:not(#__typo_never__),
+html body .ngis-mono:not(#__typo_never__),
+html body .reference-code:not(#__typo_never__),
+html body .transaction-id:not(#__typo_never__) {
+  font-family: var(--font-mono) !important;
+  font-weight: var(--weight-medium) !important;
+}
+
+/* ── 6. Form Controls (unified height, padding, font, alignment) ─────────── */
+html body input:not(#__typo_never__):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]),
+html body select:not(#__typo_never__),
+html body textarea:not(#__typo_never__),
+html body .ngis-dd-trigger:not(#__typo_never__),
+html body .ui-select-trigger:not(#__typo_never__) {
+  font-family: var(--font-body) !important;
+  font-size: var(--text-body) !important;
+  font-weight: var(--weight-regular) !important;
+  line-height: var(--line-height-compact) !important;
+}
+
+/* Standard form fields share one height/radius; compact filter & table toolbars
+   keep their approved compact dimensions and are excluded explicitly. */
+html body input:not(#__typo_never__):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]),
+html body select:not(#__typo_never__),
+html body .ngis-dd-trigger:not(#__typo_never__),
+html body .ui-select-trigger:not(#__typo_never__) {
+  min-height: var(--input-height);
+  border-radius: var(--control-radius);
+}
+
+html body .ngis-filter-bar input:not(#__typo_never__),
+html body .tp-filter-bar input:not(#__typo_never__),
+html body .table-toolbar input:not(#__typo_never__),
+html body .ngis-dd-trigger.ui-select-trigger:not(#__typo_never__),
+html body [data-compact]:not(#__typo_never__) {
+  min-height: 36px;
+}
+
+html body textarea:not(#__typo_never__) {
+  border-radius: var(--control-radius);
+  line-height: var(--line-height-body) !important;
+}
+
+html body input::placeholder:not(#__typo_never__),
+html body textarea::placeholder:not(#__typo_never__) {
+  font-family: var(--font-body);
+  font-weight: var(--weight-regular);
+  opacity: 0.65;
+}
+
+/* ── 7. Buttons (unified typography & vertical alignment) ────────────────── */
+html body button:not(#__typo_never__),
+html body .btn:not(#__typo_never__),
+html body .ngis-btn:not(#__typo_never__),
+html body .tp-btn:not(#__typo_never__),
+html body [role="button"]:not(#__typo_never__) {
+  font-family: var(--font-body) !important;
+  font-size: var(--text-button) !important;
+  font-weight: var(--weight-medium) !important;
+  line-height: var(--line-height-compact) !important;
+}
+
+html body button:not(#__typo_never__),
+html body .btn:not(#__typo_never__),
+html body .ngis-btn:not(#__typo_never__) {
+  vertical-align: middle;
+}
+
+/* Icon-to-text alignment inside labels, buttons and nav items */
+html body button svg:not(#__typo_never__),
+html body .btn svg:not(#__typo_never__),
+html body a svg:not(#__typo_never__),
+html body .nav-item svg:not(#__typo_never__) {
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+/* ── 8. Tables (consistent heading / cell typography & vertical alignment) ── */
+html body thead th:not(#__typo_never__),
+html body .tp-table thead th:not(#__typo_never__),
+html body [role="columnheader"]:not(#__typo_never__) {
+  font-family: var(--font-body) !important;
+  font-size: var(--text-label) !important;
+  font-weight: var(--weight-semibold) !important;
+  line-height: var(--line-height-compact) !important;
+  vertical-align: middle !important;
+}
+
+html body tbody td:not(#__typo_never__),
+html body [role="cell"]:not(#__typo_never__) {
+  font-family: var(--font-body) !important;
+  font-size: var(--text-body) !important;
+  font-weight: var(--weight-regular) !important;
+  line-height: var(--line-height-body) !important;
+  vertical-align: middle !important;
+}
+
+/* ── 9. Navigation, Tabs & Status Pills ──────────────────────────────────── */
+html body nav a:not(#__typo_never__),
+html body .sidebar a:not(#__typo_never__),
+html body #sidebar a:not(#__typo_never__),
+html body .nav-item:not(#__typo_never__),
+html body .tp-nav-link:not(#__typo_never__) {
+  font-family: var(--font-body) !important;
+  font-size: var(--text-label) !important;
+  font-weight: var(--weight-medium) !important;
+  line-height: var(--line-height-compact) !important;
+}
+
+html body nav a.is-active:not(#__typo_never__),
+html body nav a.active:not(#__typo_never__),
+html body #sidebar a.active:not(#__typo_never__),
+html body .nav-item.active:not(#__typo_never__),
+html body [aria-current="page"]:not(#__typo_never__) {
+  font-weight: var(--weight-semibold) !important;
+}
+
+html body .tab:not(#__typo_never__),
+html body [role="tab"]:not(#__typo_never__),
+html body .ngis-seg-btn:not(#__typo_never__),
+html body .sa-tab:not(#__typo_never__) {
+  font-family: var(--font-body) !important;
+  font-size: var(--text-label) !important;
+  font-weight: var(--weight-medium) !important;
+}
+
+/* ── 10. Khmer & Mixed-Language Typography ───────────────────────────────── */
+/* Per-glyph fallback in --font-body handles mixed sentences; explicit language
+   selectors give pure Khmer blocks Kantumruy Pro first and extra line-height so
+   stacked subscripts never clip or overlap. */
+html body :lang(km):not(#__typo_never__),
+html body [lang="km"]:not(#__typo_never__),
+html body .khmer:not(#__typo_never__),
+html body [data-lang="km"]:not(#__typo_never__) {
+  font-family: var(--font-khmer) !important;
+  line-height: var(--line-height-khmer) !important;
+  word-spacing: normal;
+}
+
+html body :lang(km) h1:not(#__typo_never__),
+html body :lang(km) h2:not(#__typo_never__),
+html body [lang="km"] h1:not(#__typo_never__),
+html body .khmer-heading:not(#__typo_never__) {
+  font-family: var(--font-khmer) !important;
+  font-weight: var(--weight-medium) !important;
+  line-height: var(--line-height-khmer) !important;
+}
+
+/* ── 11. Modals, Popups & Bottom Sheets ──────────────────────────────────── */
+html body [role="dialog"]:not(#__typo_never__),
+html body .modal:not(#__typo_never__),
+html body .ngis-mobile-sheet-card:not(#__typo_never__),
+html body .sheet:not(#__typo_never__) {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--line-height-body);
+}
+
+html body [role="dialog"] h2:not(#__typo_never__),
+html body [role="dialog"] h3:not(#__typo_never__),
+html body .ngis-mobile-sheet-card h2:not(#__typo_never__),
+html body .sheet h2:not(#__typo_never__) {
+  font-family: var(--font-heading) !important;
+  font-weight: var(--weight-semibold) !important;
+  line-height: var(--line-height-heading) !important;
+}
+
+/* ── 12. Icon Fonts (protected) ──────────────────────────────────────────── */
+html body .material-symbols-outlined:not(#__typo_never__),
+html body .ph:not(#__typo_never__),
+html body .mi:not(#__typo_never__),
+html body [data-icon-preserve-fill]:not(#__typo_never__) {
+  font-family: "Material Symbols Outlined" !important;
+}
+
+/* ── 13. Responsive Typography Breakpoints ───────────────────────────────── */
+@media (max-width: 767px) {
+  :root {
+    --text-page-title: clamp(20px, 4.5vw, 23px);
+    --text-section-title: clamp(16px, 3vw, 18px);
+    --text-body: 14px;
+    --text-button: 14px;
+  }
+  html body input:not(#__typo_never__):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]),
+  html body select:not(#__typo_never__),
+  html body .ngis-dd-trigger:not(#__typo_never__),
+  html body .ui-select-trigger:not(#__typo_never__) {
+    min-height: 44px;
+  }
+}
+
+@media (min-width: 1440px) {
+  :root {
+    --text-page-title: 26px;
+    --text-section-title: 19px;
+  }
+}
+
+/* Prevent horizontal overflow from long unbroken identifiers or text */
+html body td:not(#__typo_never__),
+html body th:not(#__typo_never__),
+html body .ngis-ptr-new-pill:not(#__typo_never__) {
+  overflow-wrap: anywhere;
+}

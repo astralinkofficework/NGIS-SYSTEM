@@ -405,7 +405,7 @@
     // mistake the icon-only prev/next pair for a pagination bar and inject
     // "Previous" / "Next Page" text into 36px icon buttons, which then
     // overflows and overlaps the month/year label on every viewport.
-    if (btn.closest && btn.closest(".exam-month-switcher, .calendar-nav")) return null;
+    if (btn.closest && btn.closest(".exam-month-switcher, .calendar-nav, .cal-nav-btn, .cal-month-nav")) return null;
     var t = pagText(btn);
     if (!t) {
       // Textless control — decide by aria-label, then by icon glyph

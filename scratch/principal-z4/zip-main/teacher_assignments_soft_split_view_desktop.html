@@ -1,0 +1,414 @@
+<main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-6">
+      <!-- Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 class="font-headline font-bold text-2xl text-light-on-surface">Teacher Assignments</h1>
+          
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="window.location.href=&#39;../principal-timetable-builder/PrincipalTimetableBuilderDesktop.html&#39;" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-light-outline-variant/60 bg-light-surface text-sm font-medium text-light-on-surface hover:bg-light-surface-container-low transition-colors">
+            <span class="material-symbols-outlined text-lg text-light-primary">calendar_view_week</span>
+            <span>Open Timetable</span>
+          </button>
+          <button type="button" onclick="showToast(&#39;All teacher assignments saved.&#39;)" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-light-primary text-light-on-primary text-sm font-medium hover:bg-light-primary-container transition-colors">
+            <span class="material-symbols-outlined text-lg">check</span>
+            <span>Save Changes</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Segmented Class Switcher -->
+      <section class="bg-light-surface rounded-2xl border border-light-outline-variant/40 p-2 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5" id="classTabs">
+          <button type="button" onclick="selectClass(&#39;7A&#39;, this)" class="cls-tab px-3.5 py-2 rounded-xl text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface text-xs font-semibold transition-colors">Grade 7A</button>
+          <button type="button" onclick="selectClass(&#39;7B&#39;, this)" class="cls-tab px-3.5 py-2 rounded-xl text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface text-xs font-semibold transition-colors">Grade 7B</button>
+          <button type="button" onclick="selectClass(&#39;8A&#39;, this)" class="cls-tab px-3.5 py-2 rounded-xl bg-light-primary text-light-on-primary text-xs font-semibold transition-colors">Grade 8A</button>
+          <button type="button" onclick="selectClass(&#39;8B&#39;, this)" class="cls-tab px-3.5 py-2 rounded-xl text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface text-xs font-semibold transition-colors">Grade 8B</button>
+          <button type="button" onclick="selectClass(&#39;9A&#39;, this)" class="cls-tab px-3.5 py-2 rounded-xl text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface text-xs font-semibold transition-colors">Grade 9A</button>
+          <button type="button" onclick="selectClass(&#39;9B&#39;, this)" class="cls-tab px-3.5 py-2 rounded-xl text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface text-xs font-semibold transition-colors">Grade 9B</button>
+          <button type="button" onclick="selectClass(&#39;10A&#39;, this)" class="cls-tab px-3.5 py-2 rounded-xl text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface text-xs font-semibold transition-colors">Grade 10A</button>
+        </div>
+        <div class="px-3 flex items-center gap-3 text-xs text-light-on-surface-variant tabular-nums">
+          <span id="topMeta">Room 81 · Morning Shift · 6 days</span>
+          <span class="h-3.5 w-px bg-light-outline-variant/60"></span>
+          <span id="topHours" class="font-mono font-semibold text-light-primary">34 / 30 hrs</span>
+        </div>
+      </section>
+
+      <!-- Split Content: Subject Stack (Left) + Class Load Summary (Right) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left: Subject Assignment List -->
+        <section class="lg:col-span-8 space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <div>
+              <h2 id="listTitle" class="font-headline font-semibold text-base text-light-on-surface">Grade 8A Subjects</h2>
+            </div>
+            <button type="button" onclick="openAssignModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-light-secondary-container text-light-on-secondary-container text-xs font-semibold hover:bg-light-primary hover:text-light-on-primary transition-colors">
+              <span class="material-symbols-outlined text-base">add</span>
+              <span>Assign Subject</span>
+            </button>
+          </div>
+
+          <div id="subjectList" class="space-y-2.5">
+        <div class="bg-light-surface rounded-xl border border-light-outline-variant/40 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-light-primary/40 transition-colors">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-light-secondary-container text-light-primary font-mono font-bold text-xs flex items-center justify-center shrink-0">
+              K
+            </div>
+            <div class="min-w-0">
+              <div class="font-semibold text-sm text-light-on-surface">Khmer Literature <span class="font-normal text-xs text-light-on-surface-variant">(ខ្មែរ)</span></div>
+              <div class="text-xs text-light-on-surface-variant mt-0.5">Teacher K3 (ហេង វីរៈ)</div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
+            <span class="font-mono text-xs font-semibold text-light-on-surface tabular-nums whitespace-nowrap">6 hrs / wk</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-success-container text-on-success-container tabular-nums whitespace-nowrap">0/17h · Optimal</span>
+            <button type="button" onclick="openReassign(0)" class="px-3 py-1.5 rounded-lg border border-light-outline-variant/60 text-xs font-medium text-light-on-surface hover:bg-light-surface-container-low transition-colors whitespace-nowrap">
+              Reassign
+            </button>
+            <button type="button" onclick="removeSubject(0)" title="Remove subject" aria-label="Remove Khmer Literature" class="p-1.5 rounded-lg border border-light-outline-variant/50 text-light-on-surface-variant hover:text-light-error hover:border-light-error/40 hover:bg-light-error/5 transition-colors">
+              <span class="material-symbols-outlined text-base leading-none">delete_outline</span>
+            </button>
+          </div>
+        </div>
+      
+        <div class="bg-light-surface rounded-xl border border-light-outline-variant/40 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-light-primary/40 transition-colors">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-light-secondary-container text-light-primary font-mono font-bold text-xs flex items-center justify-center shrink-0">
+              M
+            </div>
+            <div class="min-w-0">
+              <div class="font-semibold text-sm text-light-on-surface">Mathematics <span class="font-normal text-xs text-light-on-surface-variant">(គណិតវិទ្យា)</span></div>
+              <div class="text-xs text-light-on-surface-variant mt-0.5">Teacher M3 (សុខា មាស)</div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
+            <span class="font-mono text-xs font-semibold text-light-on-surface tabular-nums whitespace-nowrap">6 hrs / wk</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-success-container text-on-success-container tabular-nums whitespace-nowrap">0/17h · Optimal</span>
+            <button type="button" onclick="openReassign(1)" class="px-3 py-1.5 rounded-lg border border-light-outline-variant/60 text-xs font-medium text-light-on-surface hover:bg-light-surface-container-low transition-colors whitespace-nowrap">
+              Reassign
+            </button>
+            <button type="button" onclick="removeSubject(1)" title="Remove subject" aria-label="Remove Mathematics" class="p-1.5 rounded-lg border border-light-outline-variant/50 text-light-on-surface-variant hover:text-light-error hover:border-light-error/40 hover:bg-light-error/5 transition-colors">
+              <span class="material-symbols-outlined text-base leading-none">delete_outline</span>
+            </button>
+          </div>
+        </div>
+      
+        <div class="bg-light-surface rounded-xl border border-light-outline-variant/40 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-light-primary/40 transition-colors">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-light-secondary-container text-light-primary font-mono font-bold text-xs flex items-center justify-center shrink-0">
+              EN
+            </div>
+            <div class="min-w-0">
+              <div class="font-semibold text-sm text-light-on-surface">English Language <span class="font-normal text-xs text-light-on-surface-variant">(អង់គ្លេស)</span></div>
+              <div class="text-xs text-light-on-surface-variant mt-0.5">Teacher EN3 (Dr. Sarah Jenkins)</div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
+            <span class="font-mono text-xs font-semibold text-light-on-surface tabular-nums whitespace-nowrap">4 hrs / wk</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-success-container text-on-success-container tabular-nums whitespace-nowrap">0/17h · Optimal</span>
+            <button type="button" onclick="openReassign(2)" class="px-3 py-1.5 rounded-lg border border-light-outline-variant/60 text-xs font-medium text-light-on-surface hover:bg-light-surface-container-low transition-colors whitespace-nowrap">
+              Reassign
+            </button>
+            <button type="button" onclick="removeSubject(2)" title="Remove subject" aria-label="Remove English Language" class="p-1.5 rounded-lg border border-light-outline-variant/50 text-light-on-surface-variant hover:text-light-error hover:border-light-error/40 hover:bg-light-error/5 transition-colors">
+              <span class="material-symbols-outlined text-base leading-none">delete_outline</span>
+            </button>
+          </div>
+        </div>
+      
+        <div class="bg-light-surface rounded-xl border border-light-outline-variant/40 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-light-primary/40 transition-colors">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-light-secondary-container text-light-primary font-mono font-bold text-xs flex items-center justify-center shrink-0">
+              P
+            </div>
+            <div class="min-w-0">
+              <div class="font-semibold text-sm text-light-on-surface">Physics <span class="font-normal text-xs text-light-on-surface-variant">(រូបវិទ្យា)</span></div>
+              <div class="text-xs text-light-on-surface-variant mt-0.5">Teacher P1 (វណ្ណៈ កែវ)</div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
+            <span class="font-mono text-xs font-semibold text-light-on-surface tabular-nums whitespace-nowrap">2 hrs / wk</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-success-container text-on-success-container tabular-nums whitespace-nowrap">0/17h · Optimal</span>
+            <button type="button" onclick="openReassign(3)" class="px-3 py-1.5 rounded-lg border border-light-outline-variant/60 text-xs font-medium text-light-on-surface hover:bg-light-surface-container-low transition-colors whitespace-nowrap">
+              Reassign
+            </button>
+            <button type="button" onclick="removeSubject(3)" title="Remove subject" aria-label="Remove Physics" class="p-1.5 rounded-lg border border-light-outline-variant/50 text-light-on-surface-variant hover:text-light-error hover:border-light-error/40 hover:bg-light-error/5 transition-colors">
+              <span class="material-symbols-outlined text-base leading-none">delete_outline</span>
+            </button>
+          </div>
+        </div>
+      
+        <div class="bg-light-surface rounded-xl border border-light-outline-variant/40 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-light-primary/40 transition-colors">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-light-secondary-container text-light-primary font-mono font-bold text-xs flex items-center justify-center shrink-0">
+              C
+            </div>
+            <div class="min-w-0">
+              <div class="font-semibold text-sm text-light-on-surface">Chemistry <span class="font-normal text-xs text-light-on-surface-variant">(គីមីវិទ្យា)</span></div>
+              <div class="text-xs text-light-on-surface-variant mt-0.5">Teacher C1 (ចន្ទ្រា ពេជ្រ)</div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
+            <span class="font-mono text-xs font-semibold text-light-on-surface tabular-nums whitespace-nowrap">2 hrs / wk</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-success-container text-on-success-container tabular-nums whitespace-nowrap">0/17h · Optimal</span>
+            <button type="button" onclick="openReassign(4)" class="px-3 py-1.5 rounded-lg border border-light-outline-variant/60 text-xs font-medium text-light-on-surface hover:bg-light-surface-container-low transition-colors whitespace-nowrap">
+              Reassign
+            </button>
+            <button type="button" onclick="removeSubject(4)" title="Remove subject" aria-label="Remove Chemistry" class="p-1.5 rounded-lg border border-light-outline-variant/50 text-light-on-surface-variant hover:text-light-error hover:border-light-error/40 hover:bg-light-error/5 transition-colors">
+              <span class="material-symbols-outlined text-base leading-none">delete_outline</span>
+            </button>
+          </div>
+        </div>
+      
+        <div class="bg-light-surface rounded-xl border border-light-outline-variant/40 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-light-primary/40 transition-colors">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-light-secondary-container text-light-primary font-mono font-bold text-xs flex items-center justify-center shrink-0">
+              B
+            </div>
+            <div class="min-w-0">
+              <div class="font-semibold text-sm text-light-on-surface">Biology <span class="font-normal text-xs text-light-on-surface-variant">(ជីវវិទ្យា)</span></div>
+              <div class="text-xs text-light-on-surface-variant mt-0.5">Teacher B1 (លីណា រិន)</div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
+            <span class="font-mono text-xs font-semibold text-light-on-surface tabular-nums whitespace-nowrap">2 hrs / wk</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-success-container text-on-success-container tabular-nums whitespace-nowrap">0/17h · Optimal</span>
+            <button type="button" onclick="openReassign(5)" class="px-3 py-1.5 rounded-lg border border-light-outline-variant/60 text-xs font-medium text-light-on-surface hover:bg-light-surface-container-low transition-colors whitespace-nowrap">
+              Reassign
+            </button>
+            <button type="button" onclick="removeSubject(5)" title="Remove subject" aria-label="Remove Biology" class="p-1.5 rounded-lg border border-light-outline-variant/50 text-light-on-surface-variant hover:text-light-error hover:border-light-error/40 hover:bg-light-error/5 transition-colors">
+              <span class="material-symbols-outlined text-base leading-none">delete_outline</span>
+            </button>
+          </div>
+        </div>
+      </div>
+          <div class="bg-light-surface rounded-xl border border-light-outline-variant/40 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-light-on-surface-variant">
+            <div class="flex items-center gap-2">
+              <span>Rows per page:</span>
+              <select id="rowsPerPage" onchange="changePageSize(this.value)" class="h-8 px-2 rounded-lg bg-light-surface border border-light-outline-variant/60 text-xs font-medium text-light-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <option value="5" selected>5</option>
+                <option value="10">10</option>
+                <option value="25">25</option>
+              </select>
+              <span id="pageRange" class="tabular-nums ml-2">Showing 1–5 of 6</span>
+            </div>
+            <div id="paginationControls" class="flex items-center gap-1.5"></div>
+          </div>
+        </section>
+
+        <!-- Right: Class Overview & Teacher Load Sidebar -->
+        <aside class="lg:col-span-4 space-y-4">
+          
+
+          <div class="bg-light-surface rounded-2xl border border-light-outline-variant/40 p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-headline font-semibold text-sm text-light-on-surface">Teacher Workload</h3>
+              <span id="educatorCount" class="text-[11px] text-light-on-surface-variant tabular-nums">12 teachers</span>
+            </div>
+            <div class="relative">
+              <span class="material-symbols-outlined text-base text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">search</span>
+              <input id="teacherSearch" type="text" oninput="renderTeacherLoad()" placeholder="Search teacher or code..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-light-outline-variant/60 bg-light-surface-container-low/60 text-xs text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:ring-2 focus:ring-light-primary/20">
+            </div>
+            <div id="teacherLoadList" class="space-y-3 max-h-64 overflow-y-auto pr-1">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-medium text-light-on-surface truncate">Teacher K1 (សុខ ដារ៉ា)</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-medium shrink-0 bg-success-container text-on-success-container">Available</span>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-light-on-surface-variant tabular-nums">
+                  <span>Assigned: 3h · Remaining: 15h</span>
+                  <span class="font-mono">3/18h</span>
+                </div>
+                <div class="h-1.5 w-full rounded-full bg-light-surface-container overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary" style="width: 17%"></div>
+                </div>
+              </div>
+            
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-medium text-light-on-surface truncate">Teacher K2 (តាន់ ធីតា)</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-medium shrink-0 bg-success-container text-on-success-container">Available</span>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-light-on-surface-variant tabular-nums">
+                  <span>Assigned: 0h · Remaining: 17h</span>
+                  <span class="font-mono">0/17h</span>
+                </div>
+                <div class="h-1.5 w-full rounded-full bg-light-surface-container overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary" style="width: 0%"></div>
+                </div>
+              </div>
+            
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-medium text-light-on-surface truncate">Teacher K3 (ហេង វីរៈ)</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-medium shrink-0 bg-success-container text-on-success-container">Available</span>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-light-on-surface-variant tabular-nums">
+                  <span>Assigned: 0h · Remaining: 17h</span>
+                  <span class="font-mono">0/17h</span>
+                </div>
+                <div class="h-1.5 w-full rounded-full bg-light-surface-container overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary" style="width: 0%"></div>
+                </div>
+              </div>
+            
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-medium text-light-on-surface truncate">Teacher K4 (ផើន ម៉ារី)</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-medium shrink-0 bg-success-container text-on-success-container">Available</span>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-light-on-surface-variant tabular-nums">
+                  <span>Assigned: 0h · Remaining: 17h</span>
+                  <span class="font-mono">0/17h</span>
+                </div>
+                <div class="h-1.5 w-full rounded-full bg-light-surface-container overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary" style="width: 0%"></div>
+                </div>
+              </div>
+            
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-medium text-light-on-surface truncate">Teacher K5 (ណុង សុជា)</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-medium shrink-0 bg-success-container text-on-success-container">Available</span>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-light-on-surface-variant tabular-nums">
+                  <span>Assigned: 0h · Remaining: 17h</span>
+                  <span class="font-mono">0/17h</span>
+                </div>
+                <div class="h-1.5 w-full rounded-full bg-light-surface-container overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary" style="width: 0%"></div>
+                </div>
+              </div>
+            
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-medium text-light-on-surface truncate">Teacher K6 (យ៉ុក ស៊ីន)</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-medium shrink-0 bg-success-container text-on-success-container">Available</span>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-light-on-surface-variant tabular-nums">
+                  <span>Assigned: 0h · Remaining: 17h</span>
+                  <span class="font-mono">0/17h</span>
+                </div>
+                <div class="h-1.5 w-full rounded-full bg-light-surface-container overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary" style="width: 0%"></div>
+                </div>
+              </div>
+            
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-medium text-light-on-surface truncate">Teacher M3 (សុខា មាស)</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-medium shrink-0 bg-success-container text-on-success-container">Available</span>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-light-on-surface-variant tabular-nums">
+                  <span>Assigned: 0h · Remaining: 17h</span>
+                  <span class="font-mono">0/17h</span>
+                </div>
+                <div class="h-1.5 w-full rounded-full bg-light-surface-container overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary" style="width: 0%"></div>
+                </div>
+              </div>
+            
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-medium text-light-on-surface truncate">Teacher EN3 (Dr. Sarah Jenkins)</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-medium shrink-0 bg-success-container text-on-success-container">Available</span>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-light-on-surface-variant tabular-nums">
+                  <span>Assigned: 0h · Remaining: 17h</span>
+                  <span class="font-mono">0/17h</span>
+                </div>
+                <div class="h-1.5 w-full rounded-full bg-light-surface-container overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary" style="width: 0%"></div>
+                </div>
+              </div>
+            
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-medium text-light-on-surface truncate">Teacher P1 (វណ្ណៈ កែវ)</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-medium shrink-0 bg-success-container text-on-success-container">Available</span>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-light-on-surface-variant tabular-nums">
+                  <span>Assigned: 0h · Remaining: 17h</span>
+                  <span class="font-mono">0/17h</span>
+                </div>
+                <div class="h-1.5 w-full rounded-full bg-light-surface-container overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary" style="width: 0%"></div>
+                </div>
+              </div>
+            
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-medium text-light-on-surface truncate">Teacher C1 (ចន្ទ្រា ពេជ្រ)</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-medium shrink-0 bg-success-container text-on-success-container">Available</span>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-light-on-surface-variant tabular-nums">
+                  <span>Assigned: 0h · Remaining: 17h</span>
+                  <span class="font-mono">0/17h</span>
+                </div>
+                <div class="h-1.5 w-full rounded-full bg-light-surface-container overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary" style="width: 0%"></div>
+                </div>
+              </div>
+            
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-medium text-light-on-surface truncate">Teacher B1 (លីណា រិន)</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-medium shrink-0 bg-success-container text-on-success-container">Available</span>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-light-on-surface-variant tabular-nums">
+                  <span>Assigned: 0h · Remaining: 17h</span>
+                  <span class="font-mono">0/17h</span>
+                </div>
+                <div class="h-1.5 w-full rounded-full bg-light-surface-container overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary" style="width: 0%"></div>
+                </div>
+              </div>
+            
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-medium text-light-on-surface truncate">Teacher H1 (សុខ វិបុល)</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-medium shrink-0 bg-warning-container text-on-warning-container">Full</span>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-light-on-surface-variant tabular-nums">
+                  <span>Assigned: 16h · Remaining: 0h</span>
+                  <span class="font-mono">16/16h</span>
+                </div>
+                <div class="h-1.5 w-full rounded-full bg-light-surface-container overflow-hidden">
+                  <div class="h-full rounded-full bg-warning" style="width: 100%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-light-surface rounded-2xl border border-light-outline-variant/40 p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-headline font-semibold text-sm text-light-on-surface">Available Subjects</h3>
+              <span id="availCountBadge" class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-light-secondary-container text-light-primary tabular-nums">4 available</span>
+            </div>
+            <div id="unassignedList" class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="openAssignModal(&#39;S&#39;)" class="px-2.5 py-1 rounded-lg bg-light-surface-container-low hover:bg-light-secondary-container text-xs font-medium text-light-on-surface hover:text-light-primary transition-colors">
+              + General Science
+            </button>
+          
+            <button type="button" onclick="openAssignModal(&#39;CN&#39;)" class="px-2.5 py-1 rounded-lg bg-light-surface-container-low hover:bg-light-secondary-container text-xs font-medium text-light-on-surface hover:text-light-primary transition-colors">
+              + Chinese Language
+            </button>
+          
+            <button type="button" onclick="openAssignModal(&#39;H&#39;)" class="px-2.5 py-1 rounded-lg bg-light-surface-container-low hover:bg-light-secondary-container text-xs font-medium text-light-on-surface hover:text-light-primary transition-colors">
+              + History &amp; Geography
+            </button>
+          
+            <button type="button" onclick="openAssignModal(&#39;A&#39;)" class="px-2.5 py-1 rounded-lg bg-light-surface-container-low hover:bg-light-secondary-container text-xs font-medium text-light-on-surface hover:text-light-primary transition-colors">
+              + Art &amp; Physical Ed
+            </button>
+          </div>
+          </div>
+        </aside>
+      </div>
+    </main>

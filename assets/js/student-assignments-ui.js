@@ -65,6 +65,11 @@
     return '<span class="sa-subj-icon" aria-hidden="true"><img src="' + ICON_BASE + esc(file || 'documents.png') + '" width="30" height="30" class="ngis-3d-icon" alt="' + esc(alt || '') + '" loading="lazy"></span>';
   }
 
+  function iconHtml(name, size) {
+    if (window.NGIS && typeof window.NGIS.icon === 'function') return window.NGIS.icon(name, size || 18);
+    return '<span data-ngis-icon="' + esc(name) + '" data-icon-size="' + (size || 18) + '"></span>';
+  }
+
   function statusPill(st) {
     var extra = st && st.key ? ' sa-pill-' + esc(st.key) : '';
     return '<span class="status-badge ' + esc(st.badge) + extra + '" data-ngis-status-keep="true">' + esc(st.label) + '</span>';
@@ -182,10 +187,18 @@
       );
     }
 
-    if (tabKey === 'all')       return renderAllDesktop(items, Store) + renderAllMobile(items, Store);
-    if (tabKey === 'todo')      return '<div class="sa-todo-grid" id="saTodoGrid">' + items.map(function (it) { return renderTodoCard(it, Store); }).join('') + '</div>';
-    if (tabKey === 'submitted') return renderSubmittedDesktop(items, Store) + renderSubmittedMobile(items, Store);
-    return renderGradedDesktop(items, Store) + renderGradedMobile(items, Store);
+    /* Stitch design: unified task-card list at every width (template structure),
+       preserving all data-action / data-id / data-ngis-row-* hooks. */
+    var listId = tabKey === 'all' ? 'saAllList'
+      : (tabKey === 'todo' ? 'saTodoGrid'
+        : (tabKey === 'submitted' ? 'saSubmittedList' : 'saGradedList'));
+    var sectionLabel = tabKey === 'all'
+      ? '<h2 class="sa-section-caption">Active &amp; Pending Tasks</h2>'
+      : '';
+    return sectionLabel + '<div class="sa-task-list" id="' + listId + '" data-ngis-row-limit="10"'
+      + ' data-ngis-row-search="#saSearchInput" data-ngis-row-label="assignments">'
+      + items.map(function (it) { return renderStitchTaskCard(it, Store); }).join('')
+      + '</div>';
   }
 
   function renderMain(opts) {
@@ -235,6 +248,59 @@
       }
     }
     paint(0);
+  }
+
+  /* Stitch task card — exact template structure at every breakpoint.
+     Presentation only: preserves every data-action / data-id hook. */
+  function renderStitchTaskCard(item, Store) {
+    var st = Store.resolveStatus(item);
+    var g = item.grade && item.grade.published ? item.grade : null;
+    var overdue = st.key === 'overdue';
+    var todo = st.tab === 'todo';
+    var hint = String(item.timingHint || '');
+    var duePillClass = overdue ? ' is-danger'
+      : (/tomorrow|due soon|1 day|hrs remaining/i.test(hint) ? ' is-warning' : '');
+    var duePillText = overdue ? 'PAST DUE'
+      : (/tomorrow/i.test(hint) ? 'DUE TOMORROW'
+        : (/hrs remaining/i.test(hint) ? hint.toUpperCase()
+          : (/days remaining/i.test(hint) ? hint.toUpperCase() : (todo ? 'UPCOMING' : ''))));
+    var badgeHtml = duePillText
+      ? '<span class="st-due-pill' + duePillClass + '">' + esc(duePillText) + '</span>'
+      : '';
+    var subjectHtml = '<span class="st-subject-pill">' + esc(item.subject || '') + '</span>';
+    var metaParts = [];
+    if (item.dueLabel) metaParts.push('Due ' + esc(item.dueLabel));
+    if (item.description) metaParts.push(esc(item.description));
+    if (item.weight) metaParts.push('Weight: ' + esc(item.weight));
+    if (g) metaParts.push(esc(g.score) + '/' + esc(g.maxScore || 100) + (g.letter ? ' (Grade ' + esc(g.letter) + ')' : ''));
+    var rightBadge = todo
+      ? (item.weight ? '<span class="st-weight-meta">Weight: ' + esc(item.weight) + '</span>' : '')
+      : statusPill(st);
+    var resources = '<div class="sa-task-resources">'
+      + '<button type="button" class="st-secondary-btn sa-resource-btn" data-action="open-assignment" data-id="' + esc(item.id) + '"><span data-ngis-icon="view" data-icon-size="16" aria-hidden="true"></span>View Instructions</button>'
+      + '<button type="button" class="st-secondary-btn sa-resource-btn" data-action="open-assignment" data-id="' + esc(item.id) + '"><span data-ngis-icon="download" data-icon-size="16" aria-hidden="true"></span>Problem Set (PDF)</button>'
+      + '</div>';
+    var primaryBtn = overdue
+      ? ''
+      : (todo
+        ? '<button type="button" class="st-primary-btn" data-action="open-submit" data-id="' + esc(item.id) + '" data-ngis-label-keep="true"><span data-ngis-icon="upload" data-icon-size="16" aria-hidden="true"></span>Upload Submission</button>'
+        : '<button type="button" class="st-primary-btn" data-action="open-assignment" data-id="' + esc(item.id) + '"><span data-ngis-icon="view" data-icon-size="16" aria-hidden="true"></span>'
+          + (g ? 'View Feedback' : 'View Submission') + '</button>');
+    var alertHtml = overdue
+      ? '<div class="sa-task-alert"><span data-ngis-icon="warning" data-icon-size="16" aria-hidden="true"></span>'
+        + '<span>Portal remains open for late uploads with faculty approval</span>'
+        + '<button type="button" class="st-danger-btn" data-action="open-submit" data-id="' + esc(item.id) + '" data-ngis-label-keep="true">Late Submission</button></div>'
+      : '';
+    return '<article class="sa-task-card' + (overdue ? ' is-overdue' : '') + '" tabindex="0" role="button"'
+      + ' data-action="open-assignment" data-id="' + esc(item.id) + '"'
+      + ' aria-label="View details for ' + esc(item.title) + '">'
+      + '<div class="sa-task-top"><span class="sa-subj-icon" aria-hidden="true">' + iconHtml('book', 20) + '</span>'
+      + '<div class="sa-task-head"><div class="sa-task-badges">' + badgeHtml + subjectHtml + '</div>'
+      + '<h2 class="sa-task-title">' + esc(item.title) + '</h2>'
+      + '<div class="sa-task-meta"><span data-ngis-icon="clock" data-icon-size="14" aria-hidden="true"></span>' + metaParts.join(' · ') + '</div></div>'
+      + rightBadge + '</div>'
+      + '<div class="sa-task-foot">' + resources + primaryBtn + '</div>'
+      + alertHtml + '</article>';
   }
 
   /* Tab 1: All (Unified Desktop Table + Mobile Grouped List) */

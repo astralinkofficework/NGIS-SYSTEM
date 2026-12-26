@@ -136,7 +136,7 @@
   }
 
   /* ── Build HTML ── */
-  var shouldShowHeroBody = C.showHeroBody !== false;
+  var shouldShowHeroBody = false;
   var html =
     '<div id="heroBanner" class="hero hero-main' + (shouldShowHeroBody ? '' : ' hero-subpage-strip') + (dashboardHeader ? ' student-dashboard-hero' : '') + '">' +
 

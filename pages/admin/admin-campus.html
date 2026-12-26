@@ -1204,7 +1204,7 @@ window.PAGE = {"role":"admin","active":"campuses"};
         const keys = new Set([data.id, data.name].map(campusKey));
         renderStudents((result.data || []).filter(student => keys.has(campusKey(student.campus))));
       })
-      .catch(error => { const tbody = document.getElementById('studentsTbody'); if (tbody) tbody.innerHTML = '<tr><td colspan="7">' + NGISStudentClasses.escape(error.message) + '</td></tr>'; });
+      .catch(error => { console.error('Failed loading campus students', error); const tbody = document.getElementById('studentsTbody'); if (tbody) tbody.innerHTML = (window.NGIS_EMPTY && NGIS_EMPTY.buildTableRow(7, { variant: 'error' })) || '<tr><td colspan="7" class="py-8 text-center">We couldn\'t load this information. Please try again.</td></tr>'; });
     renderTeachers(data.teachersList || []);
     renderParents(data.parentsList || []);
     renderAdmins(data.adminsList || []);

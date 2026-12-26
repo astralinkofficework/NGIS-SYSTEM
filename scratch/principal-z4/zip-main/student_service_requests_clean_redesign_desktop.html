@@ -1,0 +1,584 @@
+<main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-6">
+      <!-- Page Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 class="font-headline font-bold text-2xl text-light-on-surface">Student Service Requests</h1>
+            
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <button type="button" onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-light-outline-variant/60 bg-light-surface text-light-on-surface text-xs font-medium hover:bg-light-surface-container-low transition-colors">
+            <span class="material-symbols-outlined text-base text-light-on-surface-variant">download</span>
+            <span>Export CSV</span>
+          </button>
+          <button type="button" onclick="reloadRequests()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-light-outline-variant/60 bg-light-surface text-light-on-surface text-xs font-medium hover:bg-light-surface-container-low transition-colors">
+            <span class="material-symbols-outlined text-base text-light-primary">refresh</span>
+            <span>Reload</span>
+          </button>
+          <button type="button" onclick="batchAuthorize()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-light-primary text-light-on-primary text-xs font-semibold hover:bg-light-primary-container transition-colors">
+            <span class="material-symbols-outlined text-base">check_circle</span>
+            <span id="batchBtnLabel">Batch Authorize (3)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Executive Summary Bento -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <!-- Focal Action Card: Waiting for Decision -->
+        <button type="button" onclick="setActiveTab('Waiting for Approval', document.querySelector('.req-tab[data-tab=\'Waiting for Approval\']'))" class="lg:col-span-5 bg-light-surface rounded-2xl border border-light-outline-variant/40 p-5 text-left hover:bg-light-surface-container-low/60 transition-colors flex flex-col justify-between gap-4">
+          <div class="flex items-start justify-between gap-3 w-full">
+            <div class="space-y-1">
+              <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-on-warning-container bg-warning-container px-2.5 py-1 rounded-full">
+                <span class="w-1.5 h-1.5 rounded-full bg-warning"></span>
+                Waiting for Decision
+              </span>
+              <p class="text-xs text-light-on-surface-variant pt-1">Requests awaiting principal sign-off</p>
+            </div>
+            <span class="w-10 h-10 rounded-xl bg-warning-container/70 text-on-warning-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-xl">schedule</span>
+            </span>
+          </div>
+          <div class="flex items-end justify-between gap-3 w-full pt-2 border-t border-light-outline-variant/30">
+            <div class="flex items-baseline gap-2">
+              <span id="kpiWaiting" class="font-headline font-bold text-3xl text-warning tabular-nums">3</span>
+              <span class="text-xs text-light-on-surface-variant">awaiting sign-off</span>
+            </div>
+            <span class="inline-flex items-center gap-1 text-xs font-semibold text-light-primary">
+              <span>Review queue</span>
+              <span class="material-symbols-outlined text-base">arrow_forward</span>
+            </span>
+          </div>
+        </button>
+
+        <!-- Secondary Asymmetric Cluster -->
+        <div class="lg:col-span-7 flex flex-col gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
+            <button type="button" onclick="setActiveTab('Cleared &amp; Released', document.querySelector('.req-tab[data-tab=\'Cleared &amp; Released\']'))" class="bg-light-surface rounded-2xl border border-light-outline-variant/40 p-4 text-left hover:bg-light-surface-container-low/60 transition-colors flex flex-col justify-between gap-3">
+              <div class="flex items-center justify-between w-full">
+                <span class="text-xs font-medium text-light-on-surface-variant">Cleared &amp; Approved</span>
+                <span class="w-8 h-8 rounded-lg bg-success-container text-on-success-container flex items-center justify-center">
+                  <span class="material-symbols-outlined text-lg">verified</span>
+                </span>
+              </div>
+              <div class="space-y-2 w-full">
+                <div class="flex items-baseline justify-between gap-2">
+                  <span id="kpiApproved" class="font-headline font-bold text-2xl text-light-primary tabular-nums">10</span>
+                  <span class="text-[11px] text-light-on-surface-variant">Released to requester</span>
+                </div>
+                <div class="h-1.5 w-full rounded-full bg-light-surface-container-low overflow-hidden">
+                  <div class="h-full w-3/4 rounded-full bg-light-primary"></div>
+                </div>
+              </div>
+            </button>
+
+            <button type="button" onclick="setActiveTab('all', document.querySelector('.req-tab[data-tab=\'all\']'))" class="bg-light-surface rounded-2xl border border-light-outline-variant/40 p-4 text-left hover:bg-light-surface-container-low/60 transition-colors flex flex-col justify-between gap-3">
+              <div class="flex items-center justify-between w-full">
+                <span class="text-xs font-medium text-light-on-surface-variant">Total Requests</span>
+                <span class="w-8 h-8 rounded-lg bg-light-secondary-container text-light-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined text-lg">folder_open</span>
+                </span>
+              </div>
+              <div class="flex items-baseline justify-between gap-2 w-full">
+                <span id="kpiTotal" class="font-headline font-bold text-2xl text-light-on-surface tabular-nums">13</span>
+                <span class="text-[11px] text-light-on-surface-variant">All submissions</span>
+              </div>
+            </button>
+          </div>
+
+          <!-- Horizontal Needs Correction Strip -->
+          <button type="button" onclick="setActiveTab('Needs Correction', document.querySelector('.req-tab[data-tab=\'Needs Correction\']'))" class="bg-light-surface rounded-xl border border-light-outline-variant/40 px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-light-surface-container-low/60 transition-colors text-left">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-7 h-7 rounded-lg bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-base">edit_note</span>
+              </span>
+              <span class="text-xs font-medium text-light-on-surface">Needs Correction</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="kpiCorrection" class="font-headline font-bold text-sm text-light-on-surface tabular-nums">0</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-light-surface-container-low text-light-on-surface-variant">Returned for edits</span>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Main Table Card -->
+      <section class="bg-light-surface rounded-xl border border-light-outline-variant/40 overflow-hidden">
+        <!-- Status Tabs -->
+        <div class="px-5 pt-3 border-b border-light-outline-variant/40 flex items-center gap-1 overflow-x-auto">
+          <button type="button" data-tab="all" onclick="setActiveTab('all', this)" class="req-tab px-3.5 py-2.5 text-xs border-b-2 whitespace-nowrap border-light-primary text-light-primary font-semibold">
+            All Requests <span id="tabAll" class="ml-1 px-1.5 py-0.5 rounded-full bg-light-secondary-container text-light-primary text-[10px] font-mono tabular-nums">13</span>
+          </button>
+          <button type="button" data-tab="Waiting for Approval" onclick="setActiveTab('Waiting for Approval', this)" class="req-tab px-3.5 py-2.5 text-xs border-b-2 hover:text-light-on-surface whitespace-nowrap border-transparent text-light-on-surface-variant font-medium">
+            Waiting for Approval <span id="tabWaiting" class="ml-1 px-1.5 py-0.5 rounded-full bg-warning-container text-on-warning-container text-[10px] font-mono tabular-nums">3</span>
+          </button>
+          <button type="button" data-tab="Cleared &amp; Released" onclick="setActiveTab('Cleared &amp; Released', this)" class="req-tab px-3.5 py-2.5 text-xs border-b-2 hover:text-light-on-surface whitespace-nowrap border-transparent text-light-on-surface-variant font-medium">
+            Approved &amp; Released <span id="tabApproved" class="ml-1 px-1.5 py-0.5 rounded-full bg-success-container text-on-success-container text-[10px] font-mono tabular-nums">10</span>
+          </button>
+          <button type="button" data-tab="Needs Correction" onclick="setActiveTab('Needs Correction', this)" class="req-tab px-3.5 py-2.5 text-xs border-b-2 hover:text-light-on-surface whitespace-nowrap border-transparent text-light-on-surface-variant font-medium">
+            Needs Correction <span id="tabCorrection" class="ml-1 px-1.5 py-0.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant text-[10px] font-mono tabular-nums">0</span>
+          </button>
+          <button type="button" data-tab="Rejected" onclick="setActiveTab('Rejected', this)" class="req-tab px-3.5 py-2.5 text-xs border-b-2 hover:text-light-on-surface whitespace-nowrap border-transparent text-light-on-surface-variant font-medium">
+            Rejected <span id="tabRejected" class="ml-1 px-1.5 py-0.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant text-[10px] font-mono tabular-nums">0</span>
+          </button>
+        </div>
+
+        <!-- Clean Single-Row Search & Filters -->
+        <div class="p-4 border-b border-light-outline-variant/40 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="relative w-full lg:w-80">
+            <span class="material-symbols-outlined text-lg text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">search</span>
+            <input id="reqSearch" type="text" oninput="applyFilters()" placeholder="Filter by ID, requester, or keywords..." class="w-full h-9 pl-9 pr-12 rounded-lg bg-light-surface-container-low border border-light-outline-variant/50 text-xs text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="font-mono text-[10px] text-light-on-surface-variant bg-light-surface border border-light-outline-variant/50 rounded px-1.5 py-0.5 absolute right-2.5 top-1/2 -translate-y-1/2">⌘K</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="categoryFilter" onchange="applyFilters()" class="h-9 px-3 rounded-lg bg-light-surface-container-low border border-light-outline-variant/50 text-xs font-medium text-light-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <option value="all">All Categories</option>
+              <option value="Document">Document</option>
+              <option value="Technical">Technical</option>
+              <option value="Academic Supplies">Academic Supplies</option>
+              <option value="IT Support &amp; Facilities">IT Support &amp; Facilities</option>
+              <option value="Administration">Administration</option>
+            </select>
+            <select id="campusFilter" onchange="applyFilters()" class="h-9 px-3 rounded-lg bg-light-surface-container-low border border-light-outline-variant/50 text-xs font-medium text-light-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <option value="all">All Campuses</option>
+              <option value="Sensok">Sensok</option>
+              <option value="Tuol Kork">Tuol Kork</option>
+              <option value="Depo">Depo</option>
+            </select>
+            <select id="priorityFilter" onchange="applyFilters()" class="h-9 px-3 rounded-lg bg-light-surface-container-low border border-light-outline-variant/50 text-xs font-medium text-light-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <option value="all">All Priorities</option>
+              <option value="High">High Priority</option>
+              <option value="Normal">Standard</option>
+            </select>
+            <button type="button" onclick="resetFilters()" class="h-9 px-3 rounded-lg border border-light-outline-variant/50 bg-light-surface text-xs font-medium text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center gap-1 transition-colors">
+              <span class="material-symbols-outlined text-sm">restart_alt</span>
+              <span>Reset</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-light-outline-variant/40 text-[11px] font-semibold uppercase tracking-wider text-light-on-surface-variant bg-light-surface-container-low/60">
+                <th class="py-3 pl-5 pr-2 w-10">
+                  <input id="selectAllBox" type="checkbox" onchange="toggleSelectAll(this.checked)" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary" aria-label="Select all visible requests">
+                </th>
+                <th class="py-3 px-4">Request Details &amp; Summary</th>
+                <th class="py-3 px-4">Category</th>
+                <th class="py-3 px-4">Requester &amp; Campus</th>
+                <th class="py-3 px-4">Submission</th>
+                <th class="py-3 px-4">Decision Status</th>
+                <th class="py-3 px-5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="reqTableBody" class="divide-y divide-light-outline-variant/30 text-sm">
+          <tr class="hover:bg-light-surface-container-low/50 transition-colors cursor-pointer" onclick="openRequestModal('SR-1009')">
+            <td class="py-3.5 pl-5 pr-2" onclick="event.stopPropagation()">
+              <input type="checkbox" onchange="toggleRowSelect('SR-1009', this.checked)" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary" aria-label="Select SR-1009">
+            </td>
+            <td class="py-3.5 px-4 max-w-sm">
+              <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-light-secondary-container text-light-primary tabular-nums">SR-1009</span>
+                
+              </div>
+              <div class="font-semibold text-light-on-surface line-clamp-1">UI Verification Ticket (delete after test)</div>
+              <div class="text-xs text-light-on-surface-variant line-clamp-1">Temporary verification record.</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="inline-flex items-center gap-1.5 text-xs text-light-on-surface">
+                <span class="material-symbols-outlined text-base text-light-primary">description</span>
+                <span>Document</span>
+              </div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="text-xs font-medium text-light-on-surface">Nrinphouneta Hok</div>
+              <div class="text-[11px] text-light-on-surface-variant font-mono tabular-nums">2026-STD-0142 · Sensok</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="text-xs font-medium text-light-on-surface tabular-nums">2026-11-14</div>
+              <div class="font-mono text-[11px] text-light-on-surface-variant tabular-nums">10:00 AM</div>
+            </td>
+            <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-warning-container text-on-warning-container whitespace-nowrap">Waiting for Approval</span></td>
+            <td class="py-3.5 px-5 text-right" onclick="event.stopPropagation()">
+              <div class="inline-flex items-center justify-end gap-1">
+                <button type="button" onclick="openRequestModal('SR-1009')" class="p-1.5 rounded-lg text-light-on-surface-variant hover:text-light-primary hover:bg-light-surface-container-low" title="View Request Details" aria-label="View SR-1009">
+                  <span class="material-symbols-outlined text-lg">visibility</span>
+                </button>
+                <button type="button" onclick="openRowMenu(event, 'SR-1009')" class="p-1.5 rounded-lg text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low" title="Request Actions" aria-label="More actions for SR-1009">
+                  <span class="material-symbols-outlined text-lg">more_vert</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        
+          <tr class="hover:bg-light-surface-container-low/50 transition-colors cursor-pointer" onclick="openRequestModal('SR-DMO-001')">
+            <td class="py-3.5 pl-5 pr-2" onclick="event.stopPropagation()">
+              <input type="checkbox" onchange="toggleRowSelect('SR-DMO-001', this.checked)" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary" aria-label="Select SR-DMO-001">
+            </td>
+            <td class="py-3.5 px-4 max-w-sm">
+              <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-light-secondary-container text-light-primary tabular-nums">SR-DMO-001</span>
+                
+              </div>
+              <div class="font-semibold text-light-on-surface line-clamp-1">Certificate of Enrollment request</div>
+              <div class="text-xs text-light-on-surface-variant line-clamp-1">Official enrollment confirmation for scholarship renewal.</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="inline-flex items-center gap-1.5 text-xs text-light-on-surface">
+                <span class="material-symbols-outlined text-base text-light-primary">description</span>
+                <span>Document</span>
+              </div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="text-xs font-medium text-light-on-surface">Phalla Lay</div>
+              <div class="text-[11px] text-light-on-surface-variant font-mono tabular-nums">DMO-STD-0087 · Sensok</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="text-xs font-medium text-light-on-surface tabular-nums">2026-11-13</div>
+              <div class="font-mono text-[11px] text-light-on-surface-variant tabular-nums">10:00 AM</div>
+            </td>
+            <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-warning-container text-on-warning-container whitespace-nowrap">Waiting for Approval</span></td>
+            <td class="py-3.5 px-5 text-right" onclick="event.stopPropagation()">
+              <div class="inline-flex items-center justify-end gap-1">
+                <button type="button" onclick="openRequestModal('SR-DMO-001')" class="p-1.5 rounded-lg text-light-on-surface-variant hover:text-light-primary hover:bg-light-surface-container-low" title="View Request Details" aria-label="View SR-DMO-001">
+                  <span class="material-symbols-outlined text-lg">visibility</span>
+                </button>
+                <button type="button" onclick="openRowMenu(event, 'SR-DMO-001')" class="p-1.5 rounded-lg text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low" title="Request Actions" aria-label="More actions for SR-DMO-001">
+                  <span class="material-symbols-outlined text-lg">more_vert</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        
+          <tr class="hover:bg-light-surface-container-low/50 transition-colors cursor-pointer" onclick="openRequestModal('SR-DMO-002')">
+            <td class="py-3.5 pl-5 pr-2" onclick="event.stopPropagation()">
+              <input type="checkbox" onchange="toggleRowSelect('SR-DMO-002', this.checked)" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary" aria-label="Select SR-DMO-002">
+            </td>
+            <td class="py-3.5 px-4 max-w-sm">
+              <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-light-secondary-container text-light-primary tabular-nums">SR-DMO-002</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-light-error-container text-light-on-error-container whitespace-nowrap">High Priority</span>
+              </div>
+              <div class="font-semibold text-light-on-surface line-clamp-1">Official transcript copy request</div>
+              <div class="text-xs text-light-on-surface-variant line-clamp-1">Sealed academic transcript for university early-action packet.</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="inline-flex items-center gap-1.5 text-xs text-light-on-surface">
+                <span class="material-symbols-outlined text-base text-light-primary">description</span>
+                <span>Document</span>
+              </div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="text-xs font-medium text-light-on-surface">Veasna Chou</div>
+              <div class="text-[11px] text-light-on-surface-variant font-mono tabular-nums">DMO-STD-0085 · Tuol Kork</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="text-xs font-medium text-light-on-surface tabular-nums">2026-11-12</div>
+              <div class="font-mono text-[11px] text-light-on-surface-variant tabular-nums">10:00 AM</div>
+            </td>
+            <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-success-container text-on-success-container whitespace-nowrap">Cleared &amp; Released</span></td>
+            <td class="py-3.5 px-5 text-right" onclick="event.stopPropagation()">
+              <div class="inline-flex items-center justify-end gap-1">
+                <button type="button" onclick="openRequestModal('SR-DMO-002')" class="p-1.5 rounded-lg text-light-on-surface-variant hover:text-light-primary hover:bg-light-surface-container-low" title="View Request Details" aria-label="View SR-DMO-002">
+                  <span class="material-symbols-outlined text-lg">visibility</span>
+                </button>
+                <button type="button" onclick="openRowMenu(event, 'SR-DMO-002')" class="p-1.5 rounded-lg text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low" title="Request Actions" aria-label="More actions for SR-DMO-002">
+                  <span class="material-symbols-outlined text-lg">more_vert</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        
+          <tr class="hover:bg-light-surface-container-low/50 transition-colors cursor-pointer" onclick="openRequestModal('SR-DMO-003')">
+            <td class="py-3.5 pl-5 pr-2" onclick="event.stopPropagation()">
+              <input type="checkbox" onchange="toggleRowSelect('SR-DMO-003', this.checked)" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary" aria-label="Select SR-DMO-003">
+            </td>
+            <td class="py-3.5 px-4 max-w-sm">
+              <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-light-secondary-container text-light-primary tabular-nums">SR-DMO-003</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-light-error-container text-light-on-error-container whitespace-nowrap">High Priority</span>
+              </div>
+              <div class="font-semibold text-light-on-surface line-clamp-1">Parent portal access reset</div>
+              <div class="text-xs text-light-on-surface-variant line-clamp-1">Guardian account locked after 5 failed OTP attempts.</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="inline-flex items-center gap-1.5 text-xs text-light-on-surface">
+                <span class="material-symbols-outlined text-base text-light-primary">devices</span>
+                <span>Technical</span>
+              </div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="text-xs font-medium text-light-on-surface">Vibol Yean</div>
+              <div class="text-[11px] text-light-on-surface-variant font-mono tabular-nums">DMO-STD-0058 · Depo</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="text-xs font-medium text-light-on-surface tabular-nums">2026-11-11</div>
+              <div class="font-mono text-[11px] text-light-on-surface-variant tabular-nums">10:00 AM</div>
+            </td>
+            <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-warning-container text-on-warning-container whitespace-nowrap">Waiting for Approval</span></td>
+            <td class="py-3.5 px-5 text-right" onclick="event.stopPropagation()">
+              <div class="inline-flex items-center justify-end gap-1">
+                <button type="button" onclick="openRequestModal('SR-DMO-003')" class="p-1.5 rounded-lg text-light-on-surface-variant hover:text-light-primary hover:bg-light-surface-container-low" title="View Request Details" aria-label="View SR-DMO-003">
+                  <span class="material-symbols-outlined text-lg">visibility</span>
+                </button>
+                <button type="button" onclick="openRowMenu(event, 'SR-DMO-003')" class="p-1.5 rounded-lg text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low" title="Request Actions" aria-label="More actions for SR-DMO-003">
+                  <span class="material-symbols-outlined text-lg">more_vert</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        
+          <tr class="hover:bg-light-surface-container-low/50 transition-colors cursor-pointer" onclick="openRequestModal('SR-DMO-004')">
+            <td class="py-3.5 pl-5 pr-2" onclick="event.stopPropagation()">
+              <input type="checkbox" onchange="toggleRowSelect('SR-DMO-004', this.checked)" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary" aria-label="Select SR-DMO-004">
+            </td>
+            <td class="py-3.5 px-4 max-w-sm">
+              <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-light-secondary-container text-light-primary tabular-nums">SR-DMO-004</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-light-error-container text-light-on-error-container whitespace-nowrap">High Priority</span>
+              </div>
+              <div class="font-semibold text-light-on-surface line-clamp-1">Grade record correction request</div>
+              <div class="text-xs text-light-on-surface-variant line-clamp-1">Midterm lab score entry adjustment verified by department head.</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="inline-flex items-center gap-1.5 text-xs text-light-on-surface">
+                <span class="material-symbols-outlined text-base text-light-primary">inventory_2</span>
+                <span>Academic Supplies</span>
+              </div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="text-xs font-medium text-light-on-surface">Chhorvy Sar</div>
+              <div class="text-[11px] text-light-on-surface-variant font-mono tabular-nums">DMO-STD-0170 · Sensok</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="text-xs font-medium text-light-on-surface tabular-nums">2026-11-10</div>
+              <div class="font-mono text-[11px] text-light-on-surface-variant tabular-nums">10:00 AM</div>
+            </td>
+            <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-success-container text-on-success-container whitespace-nowrap">Cleared &amp; Released</span></td>
+            <td class="py-3.5 px-5 text-right" onclick="event.stopPropagation()">
+              <div class="inline-flex items-center justify-end gap-1">
+                <button type="button" onclick="openRequestModal('SR-DMO-004')" class="p-1.5 rounded-lg text-light-on-surface-variant hover:text-light-primary hover:bg-light-surface-container-low" title="View Request Details" aria-label="View SR-DMO-004">
+                  <span class="material-symbols-outlined text-lg">visibility</span>
+                </button>
+                <button type="button" onclick="openRowMenu(event, 'SR-DMO-004')" class="p-1.5 rounded-lg text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low" title="Request Actions" aria-label="More actions for SR-DMO-004">
+                  <span class="material-symbols-outlined text-lg">more_vert</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        
+          <tr class="hover:bg-light-surface-container-low/50 transition-colors cursor-pointer" onclick="openRequestModal('SR-1007')">
+            <td class="py-3.5 pl-5 pr-2" onclick="event.stopPropagation()">
+              <input type="checkbox" onchange="toggleRowSelect('SR-1007', this.checked)" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary" aria-label="Select SR-1007">
+            </td>
+            <td class="py-3.5 px-4 max-w-sm">
+              <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-light-secondary-container text-light-primary tabular-nums">SR-1007</span>
+                
+              </div>
+              <div class="font-semibold text-light-on-surface line-clamp-1">Batch 250 Midterm Exam Booklets &amp; Scantron Sheets</div>
+              <div class="text-xs text-light-on-surface-variant line-clamp-1">Requisition for standard Grade 11 &amp; 12 Advanced Mathematics booklets.</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="inline-flex items-center gap-1.5 text-xs text-light-on-surface">
+                <span class="material-symbols-outlined text-base text-light-primary">inventory_2</span>
+                <span>Academic Supplies</span>
+              </div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="text-xs font-medium text-light-on-surface">Dr. Sarah Jenkins</div>
+              <div class="text-[11px] text-light-on-surface-variant font-mono tabular-nums">TCH-2024-042 · Sensok</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="text-xs font-medium text-light-on-surface tabular-nums">2026-11-01</div>
+              <div class="font-mono text-[11px] text-light-on-surface-variant tabular-nums">10:00 AM</div>
+            </td>
+            <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-success-container text-on-success-container whitespace-nowrap">Cleared &amp; Released</span></td>
+            <td class="py-3.5 px-5 text-right" onclick="event.stopPropagation()">
+              <div class="inline-flex items-center justify-end gap-1">
+                <button type="button" onclick="openRequestModal('SR-1007')" class="p-1.5 rounded-lg text-light-on-surface-variant hover:text-light-primary hover:bg-light-surface-container-low" title="View Request Details" aria-label="View SR-1007">
+                  <span class="material-symbols-outlined text-lg">visibility</span>
+                </button>
+                <button type="button" onclick="openRowMenu(event, 'SR-1007')" class="p-1.5 rounded-lg text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low" title="Request Actions" aria-label="More actions for SR-1007">
+                  <span class="material-symbols-outlined text-lg">more_vert</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        
+          <tr class="hover:bg-light-surface-container-low/50 transition-colors cursor-pointer" onclick="openRequestModal('SR-1006')">
+            <td class="py-3.5 pl-5 pr-2" onclick="event.stopPropagation()">
+              <input type="checkbox" onchange="toggleRowSelect('SR-1006', this.checked)" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary" aria-label="Select SR-1006">
+            </td>
+            <td class="py-3.5 px-4 max-w-sm">
+              <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-light-secondary-container text-light-primary tabular-nums">SR-1006</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-light-error-container text-light-on-error-container whitespace-nowrap">High Priority</span>
+              </div>
+              <div class="font-semibold text-light-on-surface line-clamp-1">Room 302 Ceiling Projector Calibration &amp; HDMI Port</div>
+              <div class="text-xs text-light-on-surface-variant line-clamp-1">Interactive laser projector in Academic Wing B requires focus alignment.</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="inline-flex items-center gap-1.5 text-xs text-light-on-surface">
+                <span class="material-symbols-outlined text-base text-light-primary">build</span>
+                <span>IT Support &amp; Facilities</span>
+              </div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="text-xs font-medium text-light-on-surface">Dr. Sarah Jenkins</div>
+              <div class="text-[11px] text-light-on-surface-variant font-mono tabular-nums">TCH-2024-042 · Sensok</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="text-xs font-medium text-light-on-surface tabular-nums">2026-10-28</div>
+              <div class="font-mono text-[11px] text-light-on-surface-variant tabular-nums">10:00 AM</div>
+            </td>
+            <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-success-container text-on-success-container whitespace-nowrap">Cleared &amp; Released</span></td>
+            <td class="py-3.5 px-5 text-right" onclick="event.stopPropagation()">
+              <div class="inline-flex items-center justify-end gap-1">
+                <button type="button" onclick="openRequestModal('SR-1006')" class="p-1.5 rounded-lg text-light-on-surface-variant hover:text-light-primary hover:bg-light-surface-container-low" title="View Request Details" aria-label="View SR-1006">
+                  <span class="material-symbols-outlined text-lg">visibility</span>
+                </button>
+                <button type="button" onclick="openRowMenu(event, 'SR-1006')" class="p-1.5 rounded-lg text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low" title="Request Actions" aria-label="More actions for SR-1006">
+                  <span class="material-symbols-outlined text-lg">more_vert</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        
+          <tr class="hover:bg-light-surface-container-low/50 transition-colors cursor-pointer" onclick="openRequestModal('SR-1008')">
+            <td class="py-3.5 pl-5 pr-2" onclick="event.stopPropagation()">
+              <input type="checkbox" onchange="toggleRowSelect('SR-1008', this.checked)" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary" aria-label="Select SR-1008">
+            </td>
+            <td class="py-3.5 px-4 max-w-sm">
+              <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-light-secondary-container text-light-primary tabular-nums">SR-1008</span>
+                
+              </div>
+              <div class="font-semibold text-light-on-surface line-clamp-1">Science Lab B Booking — Inter-School Math &amp; Science</div>
+              <div class="text-xs text-light-on-surface-variant line-clamp-1">Room reservation for after-school preparation and Olympiad coaching.</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="inline-flex items-center gap-1.5 text-xs text-light-on-surface">
+                <span class="material-symbols-outlined text-base text-light-primary">build</span>
+                <span>IT Support &amp; Facilities</span>
+              </div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="text-xs font-medium text-light-on-surface">Dr. Sarah Jenkins</div>
+              <div class="text-[11px] text-light-on-surface-variant font-mono tabular-nums">TCH-2024-042 · Sensok</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="text-xs font-medium text-light-on-surface tabular-nums">2026-10-20</div>
+              <div class="font-mono text-[11px] text-light-on-surface-variant tabular-nums">10:00 AM</div>
+            </td>
+            <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-success-container text-on-success-container whitespace-nowrap">Cleared &amp; Released</span></td>
+            <td class="py-3.5 px-5 text-right" onclick="event.stopPropagation()">
+              <div class="inline-flex items-center justify-end gap-1">
+                <button type="button" onclick="openRequestModal('SR-1008')" class="p-1.5 rounded-lg text-light-on-surface-variant hover:text-light-primary hover:bg-light-surface-container-low" title="View Request Details" aria-label="View SR-1008">
+                  <span class="material-symbols-outlined text-lg">visibility</span>
+                </button>
+                <button type="button" onclick="openRowMenu(event, 'SR-1008')" class="p-1.5 rounded-lg text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low" title="Request Actions" aria-label="More actions for SR-1008">
+                  <span class="material-symbols-outlined text-lg">more_vert</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        
+          <tr class="hover:bg-light-surface-container-low/50 transition-colors cursor-pointer" onclick="openRequestModal('SR-1005')">
+            <td class="py-3.5 pl-5 pr-2" onclick="event.stopPropagation()">
+              <input type="checkbox" onchange="toggleRowSelect('SR-1005', this.checked)" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary" aria-label="Select SR-1005">
+            </td>
+            <td class="py-3.5 px-4 max-w-sm">
+              <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-light-secondary-container text-light-primary tabular-nums">SR-1005</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-light-error-container text-light-on-error-container whitespace-nowrap">High Priority</span>
+              </div>
+              <div class="font-semibold text-light-on-surface line-clamp-1">Official Transcript</div>
+              <div class="text-xs text-light-on-surface-variant line-clamp-1">Need transcript for university application.</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="inline-flex items-center gap-1.5 text-xs text-light-on-surface">
+                <span class="material-symbols-outlined text-base text-light-primary">description</span>
+                <span>Document</span>
+              </div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="text-xs font-medium text-light-on-surface">Nrinphouneta Hok</div>
+              <div class="text-[11px] text-light-on-surface-variant font-mono tabular-nums">2026-STD-0142 · Sensok</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="text-xs font-medium text-light-on-surface tabular-nums">2026-07-07</div>
+              <div class="font-mono text-[11px] text-light-on-surface-variant tabular-nums">10:00 AM</div>
+            </td>
+            <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-success-container text-on-success-container whitespace-nowrap">Cleared &amp; Released</span></td>
+            <td class="py-3.5 px-5 text-right" onclick="event.stopPropagation()">
+              <div class="inline-flex items-center justify-end gap-1">
+                <button type="button" onclick="openRequestModal('SR-1005')" class="p-1.5 rounded-lg text-light-on-surface-variant hover:text-light-primary hover:bg-light-surface-container-low" title="View Request Details" aria-label="View SR-1005">
+                  <span class="material-symbols-outlined text-lg">visibility</span>
+                </button>
+                <button type="button" onclick="openRowMenu(event, 'SR-1005')" class="p-1.5 rounded-lg text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low" title="Request Actions" aria-label="More actions for SR-1005">
+                  <span class="material-symbols-outlined text-lg">more_vert</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        
+          <tr class="hover:bg-light-surface-container-low/50 transition-colors cursor-pointer" onclick="openRequestModal('SR-1003')">
+            <td class="py-3.5 pl-5 pr-2" onclick="event.stopPropagation()">
+              <input type="checkbox" onchange="toggleRowSelect('SR-1003', this.checked)" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary" aria-label="Select SR-1003">
+            </td>
+            <td class="py-3.5 px-4 max-w-sm">
+              <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-light-secondary-container text-light-primary tabular-nums">SR-1003</span>
+                
+              </div>
+              <div class="font-semibold text-light-on-surface line-clamp-1">Address Update</div>
+              <div class="text-xs text-light-on-surface-variant line-clamp-1">Change of residential address in student registry.</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="inline-flex items-center gap-1.5 text-xs text-light-on-surface">
+                <span class="material-symbols-outlined text-base text-light-primary">admin_panel_settings</span>
+                <span>Administration</span>
+              </div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="text-xs font-medium text-light-on-surface">Kosal Rith Mony</div>
+              <div class="text-[11px] text-light-on-surface-variant font-mono tabular-nums">2026-STD-0143 · Sensok</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="text-xs font-medium text-light-on-surface tabular-nums">2026-07-06</div>
+              <div class="font-mono text-[11px] text-light-on-surface-variant tabular-nums">10:00 AM</div>
+            </td>
+            <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-success-container text-on-success-container whitespace-nowrap">Cleared &amp; Released</span></td>
+            <td class="py-3.5 px-5 text-right" onclick="event.stopPropagation()">
+              <div class="inline-flex items-center justify-end gap-1">
+                <button type="button" onclick="openRequestModal('SR-1003')" class="p-1.5 rounded-lg text-light-on-surface-variant hover:text-light-primary hover:bg-light-surface-container-low" title="View Request Details" aria-label="View SR-1003">
+                  <span class="material-symbols-outlined text-lg">visibility</span>
+                </button>
+                <button type="button" onclick="openRowMenu(event, 'SR-1003')" class="p-1.5 rounded-lg text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low" title="Request Actions" aria-label="More actions for SR-1003">
+                  <span class="material-symbols-outlined text-lg">more_vert</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Footer -->
+        <div class="px-5 py-3 border-t border-light-outline-variant/40 bg-light-surface-container-low/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-light-on-surface-variant">
+          <div class="flex items-center gap-2">
+            <span>Rows per page:</span>
+            <select id="rowsPerPage" onchange="changePageSize(this.value)" class="h-8 px-2 rounded-lg bg-light-surface border border-light-outline-variant/60 text-xs font-medium text-light-on-surface">
+              <option value="5">5</option>
+              <option value="10" selected="">10</option>
+              <option value="20">20</option>
+            </select>
+            <span id="pageRange" class="tabular-nums ml-2">Showing 1–10 of 13</span>
+          </div>
+          <div id="paginationControls" class="flex items-center gap-1"><button type="button" onclick="goPage(0)" disabled="" class="px-2.5 py-1 rounded-lg border border-light-outline-variant/60 text-xs font-medium disabled:opacity-40 hover:bg-light-surface">Prev</button><button type="button" onclick="goPage(1)" class="w-7 h-7 rounded-lg text-xs font-medium tabular-nums bg-light-primary text-light-on-primary">1</button><button type="button" onclick="goPage(2)" class="w-7 h-7 rounded-lg text-xs font-medium tabular-nums border border-light-outline-variant/60 hover:bg-light-surface text-light-on-surface">2</button><button type="button" onclick="goPage(2)" class="px-2.5 py-1 rounded-lg border border-light-outline-variant/60 text-xs font-medium disabled:opacity-40 hover:bg-light-surface">Next</button></div>
+        </div>
+      </section>
+    </main>

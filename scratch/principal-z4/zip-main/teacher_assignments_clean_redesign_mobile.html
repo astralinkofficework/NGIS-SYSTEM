@@ -1,0 +1,91 @@
+<main class="p-4 space-y-4">
+      <!-- Class Picker Strip -->
+      <section class="flex items-center gap-1.5 overflow-x-auto pb-1" id="classTabs">
+        <button type="button" onclick="selectClass(&#39;7A&#39;, this)" class="cls-tab px-3.5 py-1.5 rounded-xl bg-light-surface border border-light-outline-variant/40 text-light-on-surface-variant text-xs font-semibold shrink-0">7A</button>
+        <button type="button" onclick="selectClass(&#39;7B&#39;, this)" class="cls-tab px-3.5 py-1.5 rounded-xl bg-light-surface border border-light-outline-variant/40 text-light-on-surface-variant text-xs font-semibold shrink-0">7B</button>
+        <button type="button" onclick="selectClass(&#39;8A&#39;, this)" class="cls-tab px-3.5 py-1.5 rounded-xl bg-light-primary text-light-on-primary text-xs font-semibold shrink-0">8A</button>
+        <button type="button" onclick="selectClass(&#39;8B&#39;, this)" class="cls-tab px-3.5 py-1.5 rounded-xl bg-light-surface border border-light-outline-variant/40 text-light-on-surface-variant text-xs font-semibold shrink-0">8B</button>
+        <button type="button" onclick="selectClass(&#39;9A&#39;, this)" class="cls-tab px-3.5 py-1.5 rounded-xl bg-light-surface border border-light-outline-variant/40 text-light-on-surface-variant text-xs font-semibold shrink-0">9A</button>
+        <button type="button" onclick="selectClass(&#39;9B&#39;, this)" class="cls-tab px-3.5 py-1.5 rounded-xl bg-light-surface border border-light-outline-variant/40 text-light-on-surface-variant text-xs font-semibold shrink-0">9B</button>
+        <button type="button" onclick="selectClass(&#39;10A&#39;, this)" class="cls-tab px-3.5 py-1.5 rounded-xl bg-light-surface border border-light-outline-variant/40 text-light-on-surface-variant text-xs font-semibold shrink-0">10A</button>
+      </section>
+
+      <!-- Class Summary Card -->
+      <section class="bg-light-surface rounded-2xl border border-light-outline-variant/40 p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div id="sideTitle" class="font-headline font-semibold text-sm text-light-on-surface">Grade 8A · Room 81</div>
+            <div id="sideMeta" class="text-[11px] text-light-on-surface-variant mt-0.5">Morning Shift · 6 days · 5 periods/day</div>
+          </div>
+          <span id="sideBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-warning-container text-on-warning-container tabular-nums">+4 hrs</span>
+        </div>
+        <div class="h-1.5 w-full rounded-full bg-light-surface-container overflow-hidden">
+          <div id="sideBar" class="h-full rounded-full bg-light-primary transition-all" style="width: 100%"></div>
+        </div>
+        <div class="flex items-center justify-between text-xs tabular-nums">
+          <span id="sideCounts" class="text-light-on-surface-variant">6 subjects · 6 teachers</span>
+          <span id="sideHours" class="font-mono font-semibold text-light-primary">34 / 30 hrs</span>
+        </div>
+      </section>
+
+      <!-- View Switcher: Class Subjects | Teacher Workload -->
+      <section class="bg-light-surface rounded-xl border border-light-outline-variant/40 p-1 grid grid-cols-2 gap-1">
+        <button type="button" id="tabSubjects" onclick="switchMobileTab(&#39;subjects&#39;)" class="py-2 rounded-lg bg-light-secondary-container text-light-primary text-xs font-semibold transition-colors">Class Subjects</button>
+        <button type="button" id="tabWorkload" onclick="switchMobileTab(&#39;workload&#39;)" class="py-2 rounded-lg text-light-on-surface-variant text-xs font-semibold transition-colors">Teacher Workload</button>
+      </section>
+
+      <!-- Pane 1: Class Subjects + Available Subjects -->
+      <div id="paneSubjects" class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 id="listTitle" class="font-headline font-semibold text-sm text-light-on-surface">Grade 8A Subjects</h2>
+          <button type="button" onclick="openAssignModal()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-light-secondary-container text-light-on-secondary-container text-xs font-semibold hover:bg-light-primary hover:text-light-on-primary transition-colors">
+            <span class="material-symbols-outlined text-sm">add</span>
+            <span>Assign Subject</span>
+          </button>
+        </div>
+
+        <div id="subjectList" class="space-y-2.5">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="bg-light-surface rounded-xl border border-light-outline-variant/40 p-3 flex items-center justify-between gap-2 text-xs text-light-on-surface-variant">
+          <div class="flex items-center gap-1.5">
+            <span>Rows:</span>
+            <select id="rowsPerPage" onchange="changePageSize(this.value)" class="h-7 px-1.5 rounded-lg bg-light-surface-container-low border border-light-outline-variant/60 text-xs font-medium text-light-on-surface">
+              <option value="5" selected>5</option>
+              <option value="10">10</option>
+            </select>
+            <span id="pageRange" class="tabular-nums ml-1">1–5 of 6</span>
+          </div>
+          <div id="paginationControls" class="flex items-center gap-1"></div>
+        </div>
+
+        <!-- Available Subjects -->
+        <div class="bg-light-surface rounded-2xl border border-light-outline-variant/40 p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-headline font-semibold text-xs text-light-on-surface">Available Subjects</h3>
+            <span id="availCountBadge" class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-light-secondary-container text-light-primary tabular-nums">4 available</span>
+          </div>
+          <div id="unassignedList" class="flex flex-wrap gap-1.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Pane 2: Searchable Teacher Workload -->
+      <div id="paneWorkload" class="hidden space-y-3">
+        <div class="bg-light-surface rounded-2xl border border-light-outline-variant/40 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-headline font-semibold text-sm text-light-on-surface">Teacher Workload</h3>
+            <span id="educatorCount" class="text-[11px] text-light-on-surface-variant tabular-nums">12 teachers</span>
+          </div>
+          <div class="relative">
+            <span class="material-symbols-outlined text-base text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">search</span>
+            <input id="teacherSearch" type="text" oninput="renderTeacherLoad()" placeholder="Search teacher or code..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-light-outline-variant/60 bg-light-surface-container-low/60 text-xs text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:ring-2 focus:ring-light-primary/20">
+          </div>
+          <div id="teacherLoadList" class="space-y-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </main>

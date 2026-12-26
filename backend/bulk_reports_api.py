@@ -765,8 +765,8 @@ def bulk_context():
     user = srv._resolve_transcript_user()
     if not user:
         return jsonify({"error": {"code": "UNAUTHORIZED", "message": "Authentication required"}}), 401
-    if user.get("role") not in ("teacher", "admin", "principal", "superadmin"):
-        return jsonify({"error": {"code": "FORBIDDEN", "message": "Only teachers and administrators may upload reports"}}), 403
+    if user.get("role") not in ("admin", "principal", "superadmin"):
+        return jsonify({"error": {"code": "FORBIDDEN", "message": "Only administrators and principals may upload reports"}}), 403
 
     class_grade = (request.args.get("classGrade") or "10A").strip()
     if user.get("role") == "teacher" and not srv._teacher_can_class(user, class_grade):
@@ -827,13 +827,10 @@ def bulk_upload_start():
     user = srv._resolve_transcript_user()
     if not user:
         return jsonify({"error": {"code": "UNAUTHORIZED", "message": "Authentication required to upload academic reports"}}), 401
-    if user.get("role") not in ("teacher", "admin", "principal", "superadmin"):
-        return jsonify({"error": {"code": "FORBIDDEN", "message": "Only teachers and administrators may upload bulk academic reports"}}), 403
+    if user.get("role") not in ("admin", "principal", "superadmin"):
+        return jsonify({"error": {"code": "FORBIDDEN", "message": "Only administrators and principals may upload bulk academic reports"}}), 403
 
     class_grade = (request.form.get("classGrade") or "Grade 10A").strip()
-    if user.get("role") == "teacher" and not srv._teacher_can_class(user, class_grade):
-        return jsonify({"error": {"code": "FORBIDDEN", "message": f"You are not authorized to upload reports for {class_grade}."}}), 403
-
     dept_key = srv._normalize_department(request.form.get("department") or "english")
     if dept_key == "all":
         dept_key = "english"
@@ -973,11 +970,13 @@ def _serialize_batch_status(b: dict) -> dict:
 
 
 def _authorize_batch_owner(batch_id: str, user: dict) -> tuple[dict | None, tuple | None]:
+    role = (user.get("role") or "").lower()
+    if role == "teacher":
+        return None, (jsonify({"error": {"code": "FORBIDDEN", "message": "Only administrators and principals may manage reports"}}), 403)
     with _BATCH_LOCK:
         b = BULK_BATCHES.get(batch_id)
     if not b:
-        return None, (jsonify({"error": {"code": "NOT_FOUND", "message": "Bulk upload batch was not found or has expired."}}), 404)
-    role = (user.get("role") or "").lower()
+        return None, (jsonify({"error": {"code": "NOT_FOUND", "message": "Bulk upload batch was not found or has expired"}}), 404)
     if role == "teacher" and b.get("ownerId") != user.get("id"):
         return None, (jsonify({"error": {"code": "FORBIDDEN", "message": "You may only access your own bulk upload batch."}}), 403)
     return b, None
@@ -1382,8 +1381,8 @@ def bulk_submit(batch_id: str):
     user = srv._resolve_transcript_user()
     if not user:
         return jsonify({"error": {"code": "UNAUTHORIZED", "message": "Authentication required"}}), 401
-    if user.get("role") not in ("teacher", "admin", "principal", "superadmin"):
-        return jsonify({"error": {"code": "FORBIDDEN", "message": "Only teachers and administrators may submit reports"}}), 403
+    if user.get("role") not in ("admin", "principal", "superadmin"):
+        return jsonify({"error": {"code": "FORBIDDEN", "message": "Only administrators and principals may submit reports"}}), 403
 
     b, err = _authorize_batch_owner(batch_id, user)
     if err:
@@ -1470,6 +1469,8 @@ def bulk_submit_status(submission_id: str):
     user = srv._resolve_transcript_user()
     if not user:
         return jsonify({"error": {"code": "UNAUTHORIZED", "message": "Authentication required"}}), 401
+    if (user.get("role") or "").lower() == "teacher":
+        return jsonify({"error": {"code": "FORBIDDEN", "message": "Only administrators and principals may manage reports"}}), 403
     with _BATCH_LOCK:
         sub = BULK_SUBMISSIONS.get(submission_id)
         if not sub:
@@ -1486,7 +1487,7 @@ def bulk_undo_submit(undo_id: str):
     user = srv._resolve_transcript_user()
     if not user:
         return jsonify({"error": {"code": "UNAUTHORIZED", "message": "Authentication required"}}), 401
-    if user.get("role") not in ("teacher", "admin", "principal", "superadmin"):
+    if user.get("role") not in ("admin", "principal", "superadmin"):
         return jsonify({"error": {"code": "FORBIDDEN", "message": "Permission denied"}}), 403
 
     with _BATCH_LOCK:

@@ -5,6 +5,20 @@
    ══════════════════════════════════════ */
 
 (function () {
+  /* ── Idempotent body-panel mount ──────────────────────────────────
+     hero.js is re-executed on every SPA navigation. Without this guard,
+     its detached dropdown/notification/search panels accumulate in
+     document.body with duplicate IDs and duplicate event listeners. */
+  function mountBodyPanel(id, node) {
+    if (!node) return node;
+    var stale = document.querySelectorAll('#' + id);
+    for (var i = 0; i < stale.length; i++) {
+      if (stale[i].parentNode) stale[i].parentNode.removeChild(stale[i]);
+    }
+    document.body.appendChild(node);
+    return node;
+  }
+
   /* ── Shared Bootstrap-icon engine loader (idempotent) ──────────
      The shared top navigation renders icons as data-ngis-icon slots
      with their Material ligature text kept as a no-engine fallback.
@@ -504,7 +518,8 @@
 
       '<div class="htb-dd-backdrop" id="htbBackdrop"></div>' +
 
-      ((activeRole !== 'teacher' && filename.indexOf('teacher') !== 0 && (C.showHeroBody === true || isMainPage || (C.title && C.showHeroBody !== false && activeRole !== 'admin' && C.mode !== 'compact'))) ?
+      ((activeRole !== 'teacher' && activeRole !== 'student' && activeRole !== 'admin' &&
+        filename.indexOf('teacher') !== 0 && (C.showHeroBody === true || isMainPage || (C.title && C.showHeroBody !== false && C.mode !== 'compact'))) ?
       '<div class="hero-body">' +
         '<div class="hero-text">' +
           (!isMainFilename && C.isDashboard !== true && C.showBack !== false ?
@@ -518,7 +533,7 @@
           '<h1 class="hero-title">' + (C.title || 'Welcome to your dashboard') + '</h1>' +
           (C.description ? '<p class="ngis-page-purpose">' + String(C.description) + '</p>' : '') +
         '</div>' +
-      '</div>' : (activeRole === 'student' ? '<div class="hero-strip" aria-hidden="true"></div>' : '')) +
+      '</div>' : '') +
 
     '</header>';
 
@@ -625,7 +640,7 @@
   var ddEl = document.createElement('div');
   ddEl.innerHTML = ddHtml;
   var dropdown = ddEl.firstChild;
-  document.body.appendChild(dropdown);
+  mountBodyPanel('htbDropdown', dropdown);
   if (window.NGIS && typeof window.NGIS.hydrate === 'function' && dropdown) {
     window.NGIS.hydrate(dropdown);
   }
@@ -895,7 +910,7 @@
       '</div>' +
     '</div>';
   var notifPanel = notifPanelEl.firstChild;
-  document.body.appendChild(notifPanel);
+  mountBodyPanel('htbNotifPanel', notifPanel);
 
   /* Wire Mark all read */
   var markAllBtn = notifPanel.querySelector('#htbMarkAllRead');
@@ -973,7 +988,7 @@
         '<div id="htbSearchResults"></div>' +
       '</div>';
     searchPanel = searchPanelEl.firstChild;
-    document.body.appendChild(searchPanel);
+    mountBodyPanel('htbSearchPanel', searchPanel);
 
     var searchResultsEl = document.getElementById('htbSearchResults');
     var searchInputEl   = searchPanel.querySelector('.hpd-search-input');

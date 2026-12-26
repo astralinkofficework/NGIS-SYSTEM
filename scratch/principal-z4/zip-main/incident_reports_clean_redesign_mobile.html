@@ -1,0 +1,123 @@
+<main class="p-4 space-y-4">
+      <!-- Executive Summary Bento -->
+      <section class="space-y-2.5">
+        <!-- Focal Card: Awaiting Review -->
+        <button type="button" onclick="setActiveTab(&#39;Submitted&#39;, document.querySelector(&#39;.report-tab[data-tab=\&#39;Submitted\&#39;]&#39;))" class="w-full bg-light-surface rounded-2xl border border-light-outline-variant/40 p-4 text-left hover:bg-light-surface-container-low/60 transition-colors space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-on-warning-container bg-warning-container px-2.5 py-0.5 rounded-full">
+                <span class="w-1.5 h-1.5 rounded-full bg-warning"></span>
+                Awaiting Review
+              </span>
+              <p class="text-[11px] text-light-on-surface-variant">Newly submitted faculty incident reports</p>
+            </div>
+            <span class="w-9 h-9 rounded-xl bg-warning-container/70 text-on-warning-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-lg">pending_actions</span>
+            </span>
+          </div>
+          <div class="flex items-end justify-between gap-2 pt-2 border-t border-light-outline-variant/30">
+            <div class="flex items-baseline gap-1.5">
+              <span id="kpiSubmitted" class="font-headline font-bold text-2xl text-warning tabular-nums">2</span>
+              <span class="text-[11px] text-light-on-surface-variant">awaiting review</span>
+            </div>
+            <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-light-primary">
+              <span>Open queue</span>
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </span>
+          </div>
+        </button>
+
+        <!-- Secondary 2-Up Row -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="setActiveTab(&#39;Under Review&#39;, document.querySelector(&#39;.report-tab[data-tab=\&#39;Under Review\&#39;]&#39;))" class="bg-light-surface rounded-2xl border border-light-outline-variant/40 p-3.5 text-left hover:bg-light-surface-container-low/60 transition-colors flex flex-col justify-between gap-2.5">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-[11px] font-medium text-light-on-surface-variant">Under Review</span>
+              <span class="w-7 h-7 rounded-lg bg-light-secondary-container text-light-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-base">rate_review</span>
+              </span>
+            </div>
+            <div class="space-y-1.5 w-full">
+              <div class="flex items-baseline justify-between gap-1">
+                <span id="kpiReview" class="font-headline font-bold text-xl text-light-primary tabular-nums">2</span>
+                <span class="text-[10px] text-light-on-surface-variant">Active</span>
+              </div>
+              <div class="h-1.5 w-full rounded-full bg-light-surface-container-low overflow-hidden">
+                <div class="h-full w-1/3 rounded-full bg-light-primary"></div>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" onclick="setActiveTab(&#39;all&#39;, document.querySelector(&#39;.report-tab[data-tab=\&#39;all\&#39;]&#39;))" class="bg-light-surface rounded-2xl border border-light-outline-variant/40 p-3.5 text-left hover:bg-light-surface-container-low/60 transition-colors flex flex-col justify-between gap-2.5">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-[11px] font-medium text-light-on-surface-variant">All Reports</span>
+              <span class="w-7 h-7 rounded-lg bg-light-secondary-container text-light-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-base">shield</span>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-1 w-full">
+              <span id="kpiAll" class="font-headline font-bold text-xl text-light-on-surface tabular-nums">6</span>
+              <span class="text-[10px] text-light-on-surface-variant">Total</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Horizontal Urgent & High Strip -->
+        <button type="button" onclick="filterUrgent()" class="w-full bg-light-surface rounded-xl border border-light-outline-variant/40 px-3.5 py-2.5 flex items-center justify-between gap-2 hover:bg-light-surface-container-low/60 transition-colors text-left">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="material-symbols-outlined text-base text-light-error shrink-0">priority_high</span>
+            <span class="text-xs font-medium text-light-on-surface-variant truncate">Urgent &amp; High Priority</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="kpiUrgent" class="font-headline font-bold text-xs text-light-error tabular-nums">3</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-light-error-container text-light-on-error-container">Priority</span>
+          </div>
+        </button>
+      </section>
+
+      <!-- Tabs (All first) -->
+      <section class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <button type="button" data-tab="all" onclick="setActiveTab(&#39;all&#39;, this)" class="report-tab px-3 py-1.5 rounded-lg bg-light-primary text-light-on-primary text-xs font-medium whitespace-nowrap">All</button>
+        <button type="button" data-tab="Submitted" onclick="setActiveTab(&#39;Submitted&#39;, this)" class="report-tab px-3 py-1.5 rounded-lg bg-light-surface border border-light-outline-variant/40 text-light-on-surface-variant text-xs font-medium whitespace-nowrap">Submitted (2)</button>
+        <button type="button" data-tab="Under Review" onclick="setActiveTab(&#39;Under Review&#39;, this)" class="report-tab px-3 py-1.5 rounded-lg bg-light-surface border border-light-outline-variant/40 text-light-on-surface-variant text-xs font-medium whitespace-nowrap">Under Review (2)</button>
+        <button type="button" data-tab="Resolved" onclick="setActiveTab(&#39;Resolved&#39;, this)" class="report-tab px-3 py-1.5 rounded-lg bg-light-surface border border-light-outline-variant/40 text-light-on-surface-variant text-xs font-medium whitespace-nowrap">Resolved (2)</button>
+      </section>
+
+      <!-- Search & Filters -->
+      <section class="space-y-2">
+        <div class="relative">
+          <span class="material-symbols-outlined text-lg text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">search</span>
+          <input id="reportSearch" type="text" oninput="applyFilters()" placeholder="Search title, teacher, class, or ID..." class="w-full h-9 pl-9 pr-3 rounded-xl bg-light-surface border border-light-outline-variant/40 text-xs text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <select id="categoryFilter" onchange="applyFilters()" class="h-9 px-2.5 rounded-xl bg-light-surface border border-light-outline-variant/40 text-xs text-light-on-surface">
+            <option value="all">All categories</option>
+            <option value="Classroom Incidents">Classroom Incidents</option>
+            <option value="Student Welfare">Student Welfare</option>
+            <option value="Facilities &amp; Safety">Facilities &amp; Safety</option>
+            <option value="Academic Integrity">Academic Integrity</option>
+          </select>
+          <select id="priorityFilter" onchange="applyFilters()" class="h-9 px-2.5 rounded-xl bg-light-surface border border-light-outline-variant/40 text-xs text-light-on-surface">
+            <option value="all">All priorities</option>
+            <option value="Urgent">Urgent</option>
+            <option value="High">High</option>
+            <option value="Normal">Normal</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Report Cards -->
+      <section id="reportCards" class="space-y-3"></section>
+
+      <!-- Pagination & Row Limit -->
+      <div class="bg-light-surface rounded-xl border border-light-outline-variant/40 p-3 flex items-center justify-between gap-2 text-xs text-light-on-surface-variant">
+        <div class="flex items-center gap-1.5">
+          <span>Rows:</span>
+          <select id="rowsPerPage" onchange="changePageSize(this.value)" class="h-7 px-1.5 rounded-lg bg-light-surface-container-low border border-light-outline-variant/60 text-xs font-medium text-light-on-surface">
+            <option value="5" selected>5</option>
+            <option value="10">10</option>
+          </select>
+          <span id="pageRange" class="tabular-nums ml-1">1–5 of 6</span>
+        </div>
+        <div id="paginationControls" class="flex items-center gap-1"></div>
+      </div>
+    </main>

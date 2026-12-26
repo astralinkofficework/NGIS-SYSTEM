@@ -96,8 +96,16 @@
 
   function isCacheable(path, opts) {
     var method = String((opts && opts.method) || 'GET').toUpperCase();
-    return method === 'GET' && opts && opts.cache !== false && opts.force !== true &&
-      String(path).indexOf('/api/') === 0;
+    if (method !== 'GET') return false;
+    if (!opts) return false;
+    // Respect explicit cache opt-outs so callers that pass cache: 'no-store',
+    // cache: 'reload' or cache: false are never served stale in-memory responses.
+    if (opts.cache === false) return false;
+    var cacheMode = String(opts.cache || 'default').toLowerCase();
+    if (cacheMode === 'no-store' || cacheMode === 'reload') return false;
+    if (opts.force === true) return false;
+    if (String(path).indexOf('/api/') !== 0) return false;
+    return true;
   }
 
   /**
@@ -279,27 +287,14 @@
     if (!api || typeof api.register !== 'function') return;
     state.refreshBound = true;
 
-    var previous = typeof api.getRegistered === 'function' ? api.getRegistered() : null;
+    // Persistent shell-level provider: never override the per-page A/B/C
+    // classification. The controller composes our onRefresh with any active
+    // page-specific registration automatically.
     api.register({
+      persistent: true,
       scope: 'teacher-data',
-      category: previous && previous.category ? previous.category : 'A',
-      canRefresh: function () {
-        return !previous || typeof previous.canRefresh !== 'function' || previous.canRefresh() !== false;
-      },
-      onRefresh: function (ctx) {
-        var own = refreshAll('manual');
-        if (previous && typeof previous.onRefresh === 'function') {
-          return Promise.all([own, Promise.resolve().then(function () { return previous.onRefresh(ctx); })])
-            .then(function (results) {
-              var a = results[0] || {}, b = results[1] || {};
-              return {
-                added: (Number(a.added) || 0) + (Number(b.added) || 0),
-                updated: (Number(a.updated) || 0) + (Number(b.updated) || 0),
-                removed: (Number(a.removed) || 0) + (Number(b.removed) || 0)
-              };
-            });
-        }
-        return own.then(function (a) {
+      onRefresh: function () {
+        return refreshAll('manual').then(function (a) {
           var outcomes = (a && a.outcomes) || [];
           var totals = { added: 0, updated: 0, removed: 0 };
           outcomes.forEach(function (o) {

@@ -27,7 +27,7 @@
     stats: {},
     options: null,
     months: [],
-    tab: ROLE === 'student' ? 'upcoming' : 'pending',
+    tab: ROLE === 'student' ? 'upcoming' : (ROLE === 'principal' ? 'all' : 'pending'),
     type: 'all',
     month: 'all',
     q: '',
@@ -655,8 +655,372 @@
     }
   }
 
+  /* ==========================================================================
+     PRINCIPAL EXECUTIVE (ZIP 4) — Examination Oversight clean redesign
+     Structure follows examination_oversight_clean_redesign_desktop/mobile;
+     typography & palette use the NGIS design tokens.
+     ========================================================================== */
+
+  function principalExamStatusTone(exam) {
+    var s = String(exam.status || '');
+    if (exam.conflict) return 'danger';
+    if (s === 'submitted') return 'warn';
+    if (s === 'approved') return 'ok';
+    if (s === 'published' || s === 'results_processing' || s === 'results_published') return 'ok';
+    if (s === 'needs_correction' || s === 'rejected') return 'danger';
+    if (s === 'cancelled') return 'muted';
+    return 'muted';
+  }
+
+  function principalExamStatusLabel(exam) {
+    var s = String(exam.status || '');
+    if (exam.conflict) return 'Conflict';
+    if (s === 'submitted') return 'Pending review';
+    if (s === 'approved') return 'Approved';
+    if (s === 'published' || s === 'results_processing' || s === 'results_published') return 'Published';
+    if (s === 'needs_correction') return 'Changes requested';
+    if (s === 'rejected') return 'Declined';
+    if (s === 'cancelled') return 'Cancelled';
+    if (s === 'draft') return 'Draft';
+    return exam.status_label || 'Scheduled';
+  }
+
+  function principalExamTeacher(exam) {
+    if (exam.teacher) return exam.teacher;
+    if (exam.teacher_name) return exam.teacher_name;
+    return '';
+  }
+
+  function principalShell() {
+    root.innerHTML =
+      '<div class="pe-ex">' +
+        '<div class="pe-page-head">' +
+          '<div class="pe-page-title"><h1 class="pe-h1">Examination Oversight</h1></div>' +
+          '<div class="pe-page-actions">' +
+            '<button type="button" class="pe-btn pe-btn--secondary" data-action="publish-approved"><span data-ngis-icon="publish" aria-hidden="true"></span><span class="pe-lbl-long">Publish Approved</span><span class="pe-lbl-short">Publish</span></button>' +
+            '<button type="button" class="pe-btn" data-action="new"><span data-ngis-icon="add" aria-hidden="true"></span><span class="pe-lbl-long">Schedule Exam</span><span class="pe-lbl-short">Schedule</span></button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="pe-stack">' +
+          '<section class="pe-ex-kpis" id="exwCounts" aria-label="Examination summary"></section>' +
+          '<section class="pe-panel pe-ex-panel">' +
+            '<div class="pe-ex-tabs" id="exwTabs" role="tablist" aria-label="Filter examinations by status"></div>' +
+            '<div class="pe-ex-toolbar">' +
+              '<div class="pe-search pe-ex-search">' +
+                '<span class="pe-search-ico" aria-hidden="true" data-ngis-icon="search"></span>' +
+                '<input id="exwQ" type="search" autocomplete="off" placeholder="Subject, class, or department..." aria-label="Search subject, class, or department" value="' + esc(state.q) + '">' +
+                '<span class="pe-ex-kbd" aria-hidden="true">⌘K</span>' +
+              '</div>' +
+              '<div class="pe-ex-filters">' +
+                '<span class="pe-sel-wrap"><select id="exwType" class="pe-select pe-sel" aria-label="Filter by examination type"></select><span data-ngis-icon="chevronDown"></span></span>' +
+                '<span class="pe-sel-wrap"><select id="exwMonth" class="pe-select pe-sel" aria-label="Filter by month"></select><span data-ngis-icon="chevronDown"></span></span>' +
+                '<span class="pe-sel-wrap"><select id="exwStatus" class="pe-select pe-sel" aria-label="Filter by status"></select><span data-ngis-icon="chevronDown"></span></span>' +
+                '<span class="pe-sel-wrap"><select id="exwCampus" class="pe-select pe-sel" aria-label="Filter by campus"></select><span data-ngis-icon="chevronDown"></span></span>' +
+                '<span class="pe-sel-wrap"><select id="exwDept" class="pe-select pe-sel" aria-label="Filter by department"></select><span data-ngis-icon="chevronDown"></span></span>' +
+                '<span class="pe-sel-wrap"><select id="exwClass" class="pe-select pe-sel" aria-label="Filter by class"></select><span data-ngis-icon="chevronDown"></span></span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="pe-tbl-wrap"><table class="pe-table pe-ex-table">' +
+              '<thead><tr>' +
+                '<th scope="col">Subject</th><th scope="col">Class</th><th scope="col">Type</th>' +
+                '<th scope="col">Date &amp; Time</th><th scope="col">Department &amp; Teacher</th>' +
+                '<th scope="col">Status</th><th scope="col" class="pe-th-right">Actions</th>' +
+              '</tr></thead><tbody id="exwTableBody"></tbody>' +
+            '</table></div>' +
+            '<div class="pe-rec-list pe-ex-rec-list" id="exwCards"></div>' +
+            '<div class="pe-pager-bar" data-ngis-pag-skip>' +
+              '<div class="pe-pager-left">' +
+                '<label class="pe-pager-ctl" for="exwRowsPerPage"><span class="pe-lbl-long">Rows per page:</span><span class="pe-lbl-short">Rows:</span>' +
+                '<select id="exwRowsPerPage" class="pe-select"><option value="5">5</option><option value="10" selected>10</option><option value="20">20</option></select></label>' +
+                '<span id="exwPageRange" class="pe-pager-info"></span>' +
+              '</div>' +
+              '<div class="pe-pager-ctrls" id="exwPagerControls"></div>' +
+            '</div>' +
+          '</section>' +
+        '</div>' +
+      '</div>';
+    fillPrincipalExamSelects();
+    if (window.NGIS && typeof window.NGIS.hydrate === 'function') window.NGIS.hydrate(root);
+  }
+
+  function fillPrincipalExamSelects() {
+    var typeTypes = (state.options && state.options.exam_types) || [
+      { id: 'monthly', label: 'Monthly Examination' }, { id: 'midterm', label: 'Midterm Examination' },
+      { id: 'semester', label: 'Semester Examination' }, { id: 'final', label: 'Final Examination' },
+      { id: 'class_test', label: 'Class Test' }
+    ];
+    var months = (state.months || []).map(function (m) { return { id: m, label: monthLabel(m) }; });
+    var statuses = [
+      { id: 'draft', label: 'Draft' }, { id: 'submitted', label: 'Pending review' },
+      { id: 'needs_correction', label: 'Changes requested' }, { id: 'approved', label: 'Approved' },
+      { id: 'published', label: 'Published' }, { id: 'rejected', label: 'Rejected' },
+      { id: 'cancelled', label: 'Cancelled' }
+    ];
+    var campuses = ((state.options && state.options.campuses) || []).map(function (c) { return { id: c.id, label: c.name }; });
+    var depts = ((state.options && state.options.departments) || []).map(function (d) { return { id: d.id, label: d.name }; });
+    var classes = ((state.options && state.options.classes) || []).map(function (c) { return { id: c.id, label: c.name }; });
+    function fill(id, items, selected, placeholder) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = optionsHtml(items, selected, placeholder);
+    }
+    fill('exwType', typeTypes, state.type, 'All types');
+    fill('exwMonth', months, state.month, 'All months');
+    fill('exwStatus', statuses, state.status, 'All statuses');
+    fill('exwCampus', campuses, state.campus, 'All campuses');
+    fill('exwDept', depts, state.dept, 'All departments');
+    fill('exwClass', classes, state.classId, 'All classes');
+  }
+
+  var PRINCIPAL_EX_TABS = [
+    { id: 'all', label: 'All' },
+    { id: 'pending', label: 'Pending approval' },
+    { id: 'upcoming', label: 'Upcoming' },
+    { id: 'approved', label: 'Approved' },
+    { id: 'returned', label: 'Declined' },
+    { id: 'published', label: 'Published' }
+  ];
+
+  function principalExamTabCount(items, tab) {
+    if (tab === 'pending') return items.filter(function (e) { return e.status === 'submitted'; }).length;
+    if (tab === 'approved') return items.filter(function (e) { return e.status === 'approved'; }).length;
+    if (tab === 'published') return items.filter(function (e) { return e.status === 'published' || e.status === 'results_processing' || e.status === 'results_published'; }).length;
+    if (tab === 'returned') return items.filter(function (e) { return e.status === 'needs_correction' || e.status === 'rejected'; }).length;
+    if (tab === 'upcoming') return items.filter(isUpcoming).length;
+    return items.length;
+  }
+
+  function renderPrincipalCounts() {
+    var box = document.getElementById('exwCounts');
+    if (!box) return;
+    var items = state.exams || [];
+    var pending = items.filter(function (e) { return e.status === 'submitted'; }).length;
+    var published = items.filter(function (e) { return e.status === 'published' || e.status === 'results_processing' || e.status === 'results_published'; }).length;
+    var conflicts = items.filter(function (e) { return e.conflict; }).length;
+    var pubPct = items.length ? Math.round((published / items.length) * 100) : 0;
+
+    box.innerHTML =
+      '<button type="button" class="pe-ex-kpi-warn" data-action="tab" data-tab="pending">' +
+        '<div class="pe-ex-kpi-warn-top"><div>' +
+          '<span class="pe-tag pe-tag-warn"><span class="pe-tag-dot"></span>Pending Review</span>' +
+          '<p class="pe-ex-sub">Schedules awaiting your sign-off</p>' +
+        '</div><span class="pe-ex-kpi-ic" data-ngis-icon="warning" aria-hidden="true"></span></div>' +
+        '<div class="pe-ex-kpi-warn-foot"><div class="pe-ex-kpi-baseline">' +
+          '<span class="pe-ex-kpi-warn-num">' + pending + '</span>' +
+          '<span class="pe-ex-sub">to approve or decline</span></div>' +
+          '<span class="pe-ex-kpi-link">Review queue<span data-ngis-icon="arrowRight" aria-hidden="true"></span></span></div>' +
+      '</button>' +
+      '<div class="pe-ex-kpi-cluster">' +
+        '<div class="pe-ex-kpi-pair">' +
+          '<button type="button" class="pe-ex-kpi-mini" data-action="tab" data-tab="published">' +
+            '<div class="pe-ex-kpi-mini-top"><span>Published Live</span>' +
+            '<span class="pe-ex-kpi-ic" data-ngis-icon="checkCircle" aria-hidden="true"></span></div>' +
+            '<div class="pe-ex-kpi-mini-body"><div class="pe-ex-kpi-baseline">' +
+              '<span class="pe-ex-kpi-mini-num">' + published + '</span>' +
+              '<span class="pe-ex-sub">Visible to students</span></div>' +
+              '<div class="pe-bar"><div class="pe-bar-fill" style="width:' + pubPct + '%;"></div></div></div>' +
+          '</button>' +
+          '<button type="button" class="pe-ex-kpi-mini" data-action="tab" data-tab="all">' +
+            '<div class="pe-ex-kpi-mini-top"><span>All Schedules</span>' +
+            '<span class="pe-ex-kpi-ic" data-ngis-icon="notebook" aria-hidden="true"></span></div>' +
+            '<div class="pe-ex-kpi-mini-body"><div class="pe-ex-kpi-baseline">' +
+              '<span class="pe-ex-kpi-mini-num">' + items.length + '</span>' +
+              '<span class="pe-ex-sub">Active term total</span></div></div>' +
+          '</button>' +
+        '</div>' +
+        '<div class="pe-ex-conflict-strip">' +
+          '<div class="pe-ex-conflict-left"><span class="pe-ex-kpi-ic-sm" data-ngis-icon="shield" aria-hidden="true"></span>' +
+          '<span>Room &amp; Proctor Conflict Check</span></div>' +
+          '<div class="pe-ex-conflict-right"><span class="pe-ex-conflict-num">' + conflicts + '</span>' +
+          '<span class="pe-xs-pill ' + (conflicts ? 'pe-xs-pill--danger' : 'pe-xs-pill--ok') + '">' +
+          (conflicts ? conflicts + ' overlap' + (conflicts === 1 ? '' : 's') : 'No overlaps') + '</span></div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderPrincipalTabs() {
+    var box = document.getElementById('exwTabs');
+    if (!box) return;
+    var items = state.exams || [];
+    box.innerHTML = PRINCIPAL_EX_TABS.map(function (t) {
+      var active = state.tab === t.id;
+      var count = principalExamTabCount(items, t.id);
+      var cls = 'pe-ex-tab' + (active ? ' is-active' : '');
+      var badge = active ? 'pe-ex-tabnum' : (t.id === 'pending' ? 'pe-ex-tabnum pe-ex-tabnum--warn' : 'pe-ex-tabnum');
+      return '<button type="button" class="' + cls + '" data-action="tab" data-tab="' + t.id + '" role="tab" aria-selected="' + (active ? 'true' : 'false') + '">' +
+        esc(t.label) + '<span class="' + badge + '">' + count + '</span></button>';
+    }).join('');
+  }
+
+  function principalExamRow(e) {
+    var teacher = principalExamTeacher(e);
+    var tone = principalExamStatusTone(e);
+    var label = principalExamStatusLabel(e);
+    return '<tr class="pe-ex-row">' +
+      '<td data-label="Subject"><span class="pe-ex-subject">' + esc(e.subject) + '</span>' +
+        '<span class="pe-ex-sub">' + esc(e.exam_type_label) + '</span></td>' +
+      '<td data-label="Class"><span class="pe-ex-strong">' + esc((e.classes || []).join(', ')) + '</span></td>' +
+      '<td data-label="Type"><span class="pe-ex-sub">' + esc(e.exam_type_label) + '</span></td>' +
+      '<td data-label="Date & Time"><span class="pe-ex-strong pe-ex-tabular">' + esc(longDate(e.exam_date)) + '</span>' +
+        '<span class="pe-ex-mono">' + esc(e.start_time) + ' – ' + esc(e.end_time) + '</span>' +
+        (e.room ? '<span class="pe-ex-sub">' + esc(e.room) + '</span>' : '') + '</td>' +
+      '<td data-label="Department & Teacher"><span class="pe-ex-strong">' + esc(e.department) + '</span>' +
+        (teacher ? '<span class="pe-ex-sub">by ' + esc(teacher) + '</span>' : '') + '</td>' +
+      '<td data-label="Status"><span class="pe-ex-status pe-ex-status--' + tone + '">' + esc(label) + '</span>' +
+        (e.conflict && e.conflict_message ? '<span class="pe-ex-sub">' + esc(e.conflict_message) + '</span>' : '') + '</td>' +
+      '<td data-label="Actions" class="pe-th-right"><div class="pe-ex-actions">' +
+        '<button type="button" class="pe-act-btn" data-action="view" data-id="' + esc(e.id) + '" title="Review schedule" aria-label="Review ' + esc(e.subject) + '"><span data-ngis-icon="view" aria-hidden="true"></span></button>' +
+        principalExamMenuButton(e) +
+      '</div></td>' +
+    '</tr>';
+  }
+
+  function principalExamMenuButton(e) {
+    var items = [];
+    if (e.status === 'submitted') {
+      items.push({ value: 'review', label: 'Review & approve', icon: 'checkCircle', onClick: function () { openReview(findExam(e.id)); } });
+    }
+    if (e.status === 'approved') {
+      items.push({ value: 'publish', label: 'Publish to students', icon: 'publish', onClick: function () { simpleAction('publish', e.id); } });
+    }
+    if (e.status !== 'cancelled' && e.status !== 'published') {
+      items.push({ value: 'edit', label: 'Edit schedule', icon: 'edit', onClick: function () { openForm(findExam(e.id)); } });
+    }
+    if (e.status === 'published') {
+      items.push({ value: 'unpublish', label: 'Withdraw from students', icon: 'close', onClick: function () { simpleAction('unpublish', e.id); } });
+    }
+    if (e.status !== 'cancelled') {
+      items.push({ value: 'cancel', label: 'Cancel schedule', icon: 'close', danger: true, onClick: function () { simpleAction('cancel', e.id); } });
+    }
+    if (!items.length) return '';
+    return '<button type="button" class="pe-act-btn" data-pe-exam-menu="' + esc(e.id) + '" title="Schedule actions" aria-label="More actions for ' + esc(e.subject) + '"><span data-ngis-icon="more" aria-hidden="true"></span></button>';
+  }
+
+  function openPrincipalExamMenu(trigger, examId) {
+    if (!window.NGIS_MENU || typeof window.NGIS_MENU.open !== 'function') return;
+    var e = findExam(examId);
+    if (!e) return;
+    var items = [];
+    if (e.status === 'submitted') {
+      items.push({ value: 'review', label: 'Review & approve', icon: 'checkCircle', onClick: function () { openReview(findExam(e.id)); } });
+    }
+    if (e.status === 'approved') {
+      items.push({ value: 'publish', label: 'Publish to students', icon: 'publish', onClick: function () { simpleAction('publish', e.id); } });
+    }
+    if (e.status !== 'cancelled' && e.status !== 'published') {
+      items.push({ value: 'edit', label: 'Edit schedule', icon: 'edit', onClick: function () { openForm(findExam(e.id)); } });
+    }
+    if (e.status === 'published') {
+      items.push({ value: 'unpublish', label: 'Withdraw from students', icon: 'close', onClick: function () { simpleAction('unpublish', e.id); } });
+    }
+    if (e.status !== 'cancelled') {
+      items.push({ value: 'cancel', label: 'Cancel schedule', icon: 'close', danger: true, onClick: function () { simpleAction('cancel', e.id); } });
+    }
+    if (!items.length) return;
+    window.NGIS_MENU.open({ trigger: trigger, title: 'Schedule Actions', items: items });
+  }
+
+  function principalExamCard(e) {
+    var tone = principalExamStatusTone(e);
+    var teacher = principalExamTeacher(e);
+    return '<article class="pe-ex-rec">' +
+      '<div class="pe-ex-rec-top"><div class="min-w-0">' +
+        '<div class="pe-ex-subject">' + esc(e.subject) + '</div>' +
+        '<div class="pe-ex-sub">' + esc(e.exam_type_label) + '</div>' +
+      '</div><span class="pe-ex-status pe-ex-status--' + tone + '">' + esc(principalExamStatusLabel(e)) + '</span></div>' +
+      '<div class="pe-ex-rec-meta">' +
+        '<div class="pe-ex-kv"><span class="pe-ex-kv-k">Classes</span><span>' + esc((e.classes || []).join(', ')) + '</span></div>' +
+        '<div class="pe-ex-kv"><span class="pe-ex-kv-k">Date</span><span class="pe-ex-tabular">' + esc(longDate(e.exam_date)) + '</span></div>' +
+        '<div class="pe-ex-kv"><span class="pe-ex-kv-k">Time</span><span class="pe-ex-mono">' + esc(e.start_time) + ' – ' + esc(e.end_time) + '</span></div>' +
+        '<div class="pe-ex-kv"><span class="pe-ex-kv-k">Department</span><span>' + esc(e.department) + (teacher ? ' · ' + esc(teacher) : '') + '</span></div>' +
+        (e.room ? '<div class="pe-ex-kv"><span class="pe-ex-kv-k">Room</span><span>' + esc(e.room) + '</span></div>' : '') +
+      '</div>' +
+      '<div class="pe-ex-rec-foot">' +
+        '<button type="button" class="pe-xs-btn" data-action="view" data-id="' + esc(e.id) + '">View details</button>' +
+        (e.status === 'submitted' ? '<button type="button" class="pe-xs-btn--primary" data-action="review" data-id="' + esc(e.id) + '">Review</button>' : '') +
+        (e.status === 'approved' ? '<button type="button" class="pe-xs-btn--primary" data-action="publish" data-id="' + esc(e.id) + '">Publish</button>' : '') +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderPrincipalView() {
+    var items = filteredExams();
+    renderPrincipalCounts();
+    renderPrincipalTabs();
+    syncPublishApprovedButton();
+
+    var bodyBox = document.getElementById('exwTableBody');
+    var cardBox = document.getElementById('exwCards');
+    var rangeBox = document.getElementById('exwPageRange');
+    var ctlBox = document.getElementById('exwPagerControls');
+    if (!bodyBox) return;
+
+    var totalPages = Math.max(1, Math.ceil(items.length / state.pageSize));
+    if (state.page > totalPages) state.page = totalPages;
+    if (state.page < 1) state.page = 1;
+    var start = (state.page - 1) * state.pageSize;
+    var pageItems = items.slice(start, start + state.pageSize);
+
+    bodyBox.innerHTML = pageItems.map(principalExamRow).join('');
+    if (cardBox) cardBox.innerHTML = pageItems.map(principalExamCard).join('');
+
+    if (rangeBox) {
+      rangeBox.innerHTML = items.length
+        ? 'Showing ' + (start + 1) + '–' + Math.min(start + state.pageSize, items.length) + ' of ' + items.length
+        : 'Showing 0 of 0';
+    }
+    if (ctlBox) {
+      var buttons = '';
+      for (var p = 1; p <= totalPages; p++) {
+        buttons += '<button type="button" class="pe-pg-btn' + (p === state.page ? ' is-active' : '') + '" data-action="page" data-page="' + p + '" aria-label="Page ' + p + '">' + p + '</button>';
+      }
+      ctlBox.innerHTML =
+        '<button type="button" class="pe-pg-btn" data-action="page" data-page="' + Math.max(1, state.page - 1) + '"' + (state.page === 1 ? ' disabled' : '') + ' aria-label="Previous page">‹</button>' +
+        buttons +
+        '<button type="button" class="pe-pg-btn" data-action="page" data-page="' + Math.min(totalPages, state.page + 1) + '"' + (state.page === totalPages ? ' disabled' : '') + ' aria-label="Next page">›</button>';
+    }
+    if (window.NGIS && typeof window.NGIS.hydrate === 'function') window.NGIS.hydrate(root);
+  }
+
+  function approvedExamCount() {
+    return (state.exams || []).filter(function (e) { return e.status === 'approved'; }).length;
+  }
+
+  /* Keep the "Publish Approved" affordance honest: it reflects how many
+     schedules are actually waiting, and is disabled when there are none. */
+  function syncPublishApprovedButton() {
+    var btn = root.querySelector('[data-action="publish-approved"]');
+    if (!btn) return;
+    var n = approvedExamCount();
+    btn.disabled = n === 0;
+    btn.setAttribute('aria-disabled', n === 0 ? 'true' : 'false');
+    btn.title = n === 0
+      ? 'No approved schedules are waiting to be published'
+      : 'Publish ' + n + ' approved schedule' + (n === 1 ? '' : 's') + ' to students';
+    var lblLong = btn.querySelector('.pe-lbl-long');
+    var lblShort = btn.querySelector('.pe-lbl-short');
+    if (lblLong) lblLong.textContent = n > 0 ? 'Publish Approved (' + n + ')' : 'Publish Approved';
+    if (lblShort) lblShort.textContent = n > 0 ? 'Publish (' + n + ')' : 'Publish';
+  }
+
+  async function publishApprovedExams() {
+    var candidates = (state.exams || []).filter(function (e) { return e.status === 'approved'; });
+    if (!candidates.length) {
+      toast('No approved schedules are waiting to be published.', true);
+      return;
+    }
+    try {
+      for (var i = 0; i < candidates.length; i++) {
+        await api('/api/exams/simple/' + encodeURIComponent(candidates[i].id) + '/publish', { method: 'POST', body: {} });
+      }
+      toast(candidates.length + ' schedule' + (candidates.length === 1 ? '' : 's') + ' published to students.', false);
+      await reload();
+    } catch (error) { toast(error.message, true); }
+  }
+
   function render() {
     if (ROLE === 'student') renderStudent();
+    else if (ROLE === 'principal') renderPrincipalView();
     else renderTable();
   }
 
@@ -1051,11 +1415,20 @@
   }
 
   root.addEventListener('click', function (event) {
+    var menuTrigger = event.target.closest('[data-pe-exam-menu]');
+    if (menuTrigger && root.contains(menuTrigger)) {
+      event.preventDefault();
+      event.stopPropagation();
+      openPrincipalExamMenu(menuTrigger, menuTrigger.getAttribute('data-pe-exam-menu'));
+      return;
+    }
     var target = event.target.closest('[data-action]');
     if (!target || !root.contains(target)) return;
     var action = target.getAttribute('data-action');
     var id = target.getAttribute('data-id');
-    if (action === 'tab') { state.tab = target.getAttribute('data-tab'); render(); return; }
+    if (action === 'tab') { state.tab = target.getAttribute('data-tab'); state.page = 1; render(); return; }
+    if (action === 'page') { state.page = parseInt(target.getAttribute('data-page'), 10) || 1; render(); return; }
+    if (action === 'publish-approved') { publishApprovedExams(); return; }
     if (action === 'new') { openForm(null); return; }
     if (action === 'edit') { openForm(findExam(id)); return; }
     if (action === 'review') { openReview(findExam(id)); return; }
@@ -1081,12 +1454,13 @@
 
   root.addEventListener('change', function (event) {
     var id = event.target.id;
-    if (id === 'exwType') { state.type = event.target.value; render(); }
-    else if (id === 'exwMonth') { state.month = event.target.value; render(); }
-    else if (id === 'exwStatus') { state.status = event.target.value; render(); }
-    else if (id === 'exwCampus') { state.campus = event.target.value; render(); }
-    else if (id === 'exwDept' && event.target.closest('.exw-toolbar')) { state.dept = event.target.value; render(); }
-    else if (id === 'exwClass') { state.classId = event.target.value; render(); }
+    if (id === 'exwType') { state.type = event.target.value; state.page = 1; render(); }
+    else if (id === 'exwMonth') { state.month = event.target.value; state.page = 1; render(); }
+    else if (id === 'exwStatus') { state.status = event.target.value; state.page = 1; render(); }
+    else if (id === 'exwCampus') { state.campus = event.target.value; state.page = 1; render(); }
+    else if (id === 'exwDept' && event.target.closest('.exw-toolbar')) { state.dept = event.target.value; state.page = 1; render(); }
+    else if (id === 'exwClass') { state.classId = event.target.value; state.page = 1; render(); }
+    else if (id === 'exwRowsPerPage') { state.pageSize = parseInt(event.target.value, 10) || 10; state.page = 1; render(); }
     else if (id === 'exwDepartment') { renderClassChecks([]); }
     else if (id === 'exwSubject') { renderClassChecks([]); }
   });
@@ -1096,7 +1470,7 @@
     if (event.target.id !== 'exwQ' && event.target.id !== 'roadmapFilter') return;
     clearTimeout(searchTimer);
     var value = event.target.value;
-    searchTimer = setTimeout(function () { state.q = value; render(); }, 180);
+    searchTimer = setTimeout(function () { state.q = value; state.page = 1; render(); }, 180);
   });
 
   document.addEventListener('keydown', function (event) {
@@ -1108,6 +1482,7 @@
 
   async function init() {
     if (ROLE === 'student') studentShell();
+    else if (ROLE === 'principal') principalShell();
     else staffShell();
     try { await loadOptions(); } catch (error) { /* filters still work without the catalogue */ }
     await reload();

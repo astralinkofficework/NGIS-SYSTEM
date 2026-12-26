@@ -1,0 +1,105 @@
+<main class="p-4 space-y-4">
+      <!-- Executive Summary Bento -->
+      <section class="space-y-2.5">
+        <button type="button" onclick="setActiveTab(&#39;pending&#39;, document.querySelector(&#39;.exam-tab[data-tab=\&#39;pending\&#39;]&#39;))" class="w-full bg-light-surface rounded-2xl border border-light-outline-variant/40 p-3.5 text-left hover:bg-light-surface-container-low/60 transition-colors flex items-center justify-between gap-3">
+          <div class="space-y-1">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-on-warning-container bg-warning-container px-2 py-0.5 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full bg-warning"></span>
+              Pending Review
+            </span>
+            <div class="flex items-baseline gap-2 pt-0.5">
+              <span id="kpiPending" class="font-headline font-bold text-2xl text-warning tabular-nums">2</span>
+              <span class="text-xs text-light-on-surface-variant">Awaiting sign-off</span>
+            </div>
+          </div>
+          <span class="w-9 h-9 rounded-xl bg-warning-container/70 text-on-warning-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-lg">pending_actions</span>
+          </span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="setActiveTab(&#39;published&#39;, document.querySelector(&#39;.exam-tab[data-tab=\&#39;published\&#39;]&#39;))" class="bg-light-surface rounded-xl border border-light-outline-variant/40 p-3 text-left flex flex-col gap-1.5">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-[11px] font-medium text-light-on-surface-variant">Published</span>
+              <span class="material-symbols-outlined text-base text-light-primary">verified</span>
+            </div>
+            <div class="flex items-baseline gap-1.5">
+              <span id="kpiPublished" class="font-headline font-bold text-xl text-light-primary tabular-nums">5</span>
+              <span class="text-[10px] text-light-on-surface-variant">Live</span>
+            </div>
+          </button>
+
+          <button type="button" onclick="setActiveTab(&#39;all&#39;, document.querySelector(&#39;.exam-tab[data-tab=\&#39;all\&#39;]&#39;))" class="bg-light-surface rounded-xl border border-light-outline-variant/40 p-3 text-left flex flex-col gap-1.5">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-[11px] font-medium text-light-on-surface-variant">All Schedules</span>
+              <span class="material-symbols-outlined text-base text-light-on-surface-variant">event_note</span>
+            </div>
+            <div class="flex items-baseline gap-1.5">
+              <span id="kpiAll" class="font-headline font-bold text-xl text-light-on-surface tabular-nums">10</span>
+              <span class="text-[10px] text-light-on-surface-variant">Total</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="bg-light-surface rounded-xl border border-light-outline-variant/40 px-3.5 py-2 flex items-center justify-between text-xs">
+          <span class="text-light-on-surface-variant flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-sm">rule</span>
+            Room &amp; Proctor Conflicts
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span id="kpiConflicts" class="font-headline font-bold text-light-on-surface tabular-nums">0</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-success-container text-on-success-container">Clear</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- Tabs -->
+      <section class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <button type="button" data-tab="all" onclick="setActiveTab(&#39;all&#39;, this)" class="exam-tab px-3 py-1.5 rounded-lg bg-light-primary text-light-on-primary text-xs font-medium whitespace-nowrap">All</button>
+        <button type="button" data-tab="pending" onclick="setActiveTab(&#39;pending&#39;, this)" class="exam-tab px-3 py-1.5 rounded-lg bg-light-surface border border-light-outline-variant/40 text-light-on-surface-variant text-xs font-medium whitespace-nowrap">Pending (2)</button>
+        <button type="button" data-tab="upcoming" onclick="setActiveTab(&#39;upcoming&#39;, this)" class="exam-tab px-3 py-1.5 rounded-lg bg-light-surface border border-light-outline-variant/40 text-light-on-surface-variant text-xs font-medium whitespace-nowrap">Upcoming</button>
+        <button type="button" data-tab="approved" onclick="setActiveTab(&#39;approved&#39;, this)" class="exam-tab px-3 py-1.5 rounded-lg bg-light-surface border border-light-outline-variant/40 text-light-on-surface-variant text-xs font-medium whitespace-nowrap">Approved</button>
+        <button type="button" data-tab="declined" onclick="setActiveTab(&#39;declined&#39;, this)" class="exam-tab px-3 py-1.5 rounded-lg bg-light-surface border border-light-outline-variant/40 text-light-on-surface-variant text-xs font-medium whitespace-nowrap">Declined</button>
+        <button type="button" data-tab="published" onclick="setActiveTab(&#39;published&#39;, this)" class="exam-tab px-3 py-1.5 rounded-lg bg-light-surface border border-light-outline-variant/40 text-light-on-surface-variant text-xs font-medium whitespace-nowrap">Published</button>
+      </section>
+
+      <!-- Search & Filters -->
+      <section class="space-y-2">
+        <div class="relative">
+          <span class="material-symbols-outlined text-lg text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">search</span>
+          <input id="examSearch" type="text" oninput="applyFilters()" placeholder="Search subject, class, or department..." class="w-full h-9 pl-9 pr-3 rounded-xl bg-light-surface border border-light-outline-variant/40 text-xs text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <select id="typeFilter" onchange="applyFilters()" class="h-9 px-2.5 rounded-xl bg-light-surface border border-light-outline-variant/40 text-xs text-light-on-surface">
+            <option value="all">All types</option>
+            <option value="Final Examination">Final Examination</option>
+            <option value="Midterm Examination">Midterm Examination</option>
+            <option value="Unit Quiz">Unit Quiz</option>
+          </select>
+          <select id="deptFilter" onchange="applyFilters()" class="h-9 px-2.5 rounded-xl bg-light-surface border border-light-outline-variant/40 text-xs text-light-on-surface">
+            <option value="all">All departments</option>
+            <option value="Khmer Department">Khmer Department</option>
+            <option value="English Department">English Department</option>
+            <option value="Mathematics">Mathematics</option>
+            <option value="Sciences">Sciences</option>
+            <option value="Social Studies">Social Studies</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Schedule Cards -->
+      <section id="examCards" class="space-y-3"></section>
+
+      <!-- Pagination & Row Limit -->
+      <div class="bg-light-surface rounded-xl border border-light-outline-variant/40 p-3 flex items-center justify-between gap-2 text-xs text-light-on-surface-variant">
+        <div class="flex items-center gap-1.5">
+          <span>Rows:</span>
+          <select id="rowsPerPage" onchange="changePageSize(this.value)" class="h-7 px-1.5 rounded-lg bg-light-surface-container-low border border-light-outline-variant/60 text-xs font-medium text-light-on-surface">
+            <option value="5" selected>5</option>
+            <option value="10">10</option>
+          </select>
+          <span id="pageRange" class="tabular-nums ml-1">1–2 of 2</span>
+        </div>
+        <div id="paginationControls" class="flex items-center gap-1"></div>
+      </div>
+    </main>

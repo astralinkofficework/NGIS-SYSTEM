@@ -1,0 +1,137 @@
+<main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-6">
+      <!-- Contextual Back & Action Header -->
+      <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="space-y-1.5">
+          <a href="../principal-announcements/PrincipalAnnouncementsDesktop.html" class="inline-flex items-center gap-1.5 text-xs font-medium text-light-on-surface-variant hover:text-light-primary transition-colors">
+            <span class="material-symbols-outlined text-base">arrow_back</span>
+            <span>Back to Announcements</span>
+          </a>
+          <h1 class="font-headline font-bold text-2xl sm:text-3xl tracking-tight text-light-on-surface">Publish News &amp; Announcement</h1>
+          
+        </div>
+
+        <div class="flex items-center gap-2.5 self-start sm:self-end">
+          <button type="button" onclick="showToast('Draft saved to Principal workspace')" class="px-4 py-2.5 rounded-lg border border-light-outline-variant/60 bg-light-surface text-xs font-medium text-light-on-surface hover:bg-light-surface-container-low transition-colors">
+            Save Draft
+          </button>
+          <button type="button" onclick="submitAnnouncement()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-light-primary text-light-on-primary text-xs font-semibold hover:bg-light-primary-container transition-colors">
+            <span class="material-symbols-outlined text-base">campaign</span>
+            <span>Publish to All</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 12-Column Form Layout -->
+      <form id="uploadForm" onsubmit="event.preventDefault(); submitAnnouncement();" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left 8 Columns: Content & Media Upload -->
+        <div class="lg:col-span-8 space-y-5">
+          <section class="bg-light-surface rounded-2xl border border-light-outline-variant/40 p-6 space-y-5">
+            <h2 class="font-headline font-semibold text-base text-light-on-surface">Announcement Content</h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="sm:col-span-2 space-y-1.5">
+                <label for="newsTitle" class="block text-xs font-medium text-light-on-surface-variant">Headline</label>
+                <input id="newsTitle" type="text" required="" placeholder="e.g., Term 1 Examination Schedule Released" class="w-full px-3.5 py-2.5 rounded-xl border border-light-outline-variant/60 bg-light-surface-container-low/40 text-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              </div>
+
+              <div class="space-y-1.5">
+                <label for="newsCategory" class="block text-xs font-medium text-light-on-surface-variant">Category</label>
+                <select id="newsCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-light-outline-variant/60 bg-light-surface-container-low/40 text-sm font-medium text-light-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                  <option value="School News">School News</option>
+                  <option value="Academics">Academics</option>
+                  <option value="Events">Events</option>
+                  <option value="Holidays">Holidays</option>
+                  <option value="Exams">Exams</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="newsBody" class="block text-xs font-medium text-light-on-surface-variant">Message Body</label>
+              <textarea id="newsBody" rows="6" required="" placeholder="Write the full announcement details, dates, campus locations, and any required actions for students, parents, or staff..." class="w-full px-3.5 py-3 rounded-xl border border-light-outline-variant/60 bg-light-surface-container-low/40 text-sm text-light-on-surface placeholder:text-light-on-surface-variant leading-relaxed focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"></textarea>
+            </div>
+          </section>
+
+          <!-- Cover Photo & Document Upload -->
+          <section class="bg-light-surface rounded-2xl border border-light-outline-variant/40 p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-headline font-semibold text-base text-light-on-surface">Cover Image &amp; Attachments</h2>
+              <span class="text-xs text-light-on-surface-variant">Optional</span>
+            </div>
+
+            <label class="flex flex-col items-center justify-center gap-2.5 p-6 rounded-2xl border border-dashed border-light-outline-variant bg-light-surface-container-low/40 hover:bg-light-surface-container-low cursor-pointer transition-colors text-center">
+              <span class="w-11 h-11 rounded-xl bg-light-secondary-container text-light-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-2xl">cloud_upload</span>
+              </span>
+              <div>
+                <div id="coverLabel" class="text-sm font-medium text-light-on-surface">Click to upload cover photo or PDF notice</div>
+                <div class="text-xs text-light-on-surface-variant mt-0.5">Recommended 16:9 JPG or PNG, or PDF up to 10 MB</div>
+              </div>
+              <input type="file" accept="image/*,.pdf" class="hidden" onchange="previewCover(this)">
+            </label>
+
+            <!-- Live Cover Preview -->
+            <div id="coverPreviewBox" class="hidden rounded-xl border border-light-outline-variant/40 p-3 bg-light-background/60 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <img src="images/image_1.png" alt="Cover preview" class="w-16 h-11 rounded-lg object-cover shrink-0">
+                <div class="min-w-0">
+                  <div id="coverFileName" class="text-xs font-medium text-light-on-surface truncate">campus_notice_banner.jpg</div>
+                  <div class="text-[11px] text-light-on-surface-variant font-mono tabular-nums">Ready to publish</div>
+                </div>
+              </div>
+              <button type="button" onclick="clearCover()" class="p-1.5 rounded-lg text-light-on-surface-variant hover:text-light-error" aria-label="Remove cover">
+                <span class="material-symbols-outlined text-lg">close</span>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right 4 Columns: Audience & Publishing Options -->
+        <aside class="lg:col-span-4 space-y-5">
+          <section class="bg-light-surface rounded-2xl border border-light-outline-variant/40 p-6 space-y-5">
+            <h2 class="font-headline font-semibold text-base text-light-on-surface">Audience &amp; Delivery</h2>
+
+            <div class="space-y-2" id="audienceGroup">
+              <label class="block text-xs font-medium text-light-on-surface-variant">Who should see this?</label>
+              <button type="button" data-aud="All Portals" onclick="selectAudience(this)" class="w-full px-3.5 py-2.5 rounded-xl bg-light-primary text-light-on-primary text-xs font-medium flex items-center justify-between">
+                <span>All (Students, Parents &amp; Staff)</span>
+                <span class="material-symbols-outlined text-base">check_circle</span>
+              </button>
+              <button type="button" data-aud="Students &amp; Parents" onclick="selectAudience(this)" class="w-full px-3.5 py-2.5 rounded-xl border border-light-outline-variant/60 text-light-on-surface text-xs font-medium flex items-center justify-between hover:bg-light-surface-container-low">
+                <span>Students &amp; Parents</span>
+              </button>
+              <button type="button" data-aud="Teachers &amp; Staff" onclick="selectAudience(this)" class="w-full px-3.5 py-2.5 rounded-xl border border-light-outline-variant/60 text-light-on-surface text-xs font-medium flex items-center justify-between hover:bg-light-surface-container-low">
+                <span>Teachers &amp; Staff</span>
+              </button>
+            </div>
+
+            <div class="pt-4 border-t border-light-outline-variant/40 space-y-3">
+              <label class="block text-xs font-medium text-light-on-surface-variant">Publish Schedule</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="schedNowBtn" onclick="setSchedule(false)" class="py-2 rounded-lg bg-light-secondary-container text-light-primary text-xs font-semibold">Publish Now</button>
+                <button type="button" id="schedLaterBtn" onclick="setSchedule(true)" class="py-2 rounded-lg border border-light-outline-variant/60 text-light-on-surface-variant text-xs font-medium hover:bg-light-surface-container-low">Schedule</button>
+              </div>
+              <input id="schedDateInput" type="datetime-local" class="hidden w-full px-3 py-2 rounded-lg border border-light-outline-variant/60 bg-light-surface-container-low/40 text-xs font-mono text-light-on-surface tabular-nums">
+            </div>
+
+            <div class="pt-4 border-t border-light-outline-variant/40 space-y-3">
+              <label class="flex items-center justify-between gap-3 cursor-pointer">
+                <div>
+                  <div class="text-xs font-medium text-light-on-surface">Pin as Important Notice</div>
+                  <div class="text-[11px] text-light-on-surface-variant">Keep at the top of all portals</div>
+                </div>
+                <input id="pinToggle" type="checkbox" class="w-4 h-4 accent-light-primary rounded">
+              </label>
+
+              <label class="flex items-center justify-between gap-3 cursor-pointer">
+                <div>
+                  <div class="text-xs font-medium text-light-on-surface">Send Push Notification</div>
+                  <div class="text-[11px] text-light-on-surface-variant">Alert mobile &amp; portal users</div>
+                </div>
+                <input type="checkbox" checked="" class="w-4 h-4 accent-light-primary rounded">
+              </label>
+            </div>
+          </section>
+        </aside>
+      </form>
+    </main>

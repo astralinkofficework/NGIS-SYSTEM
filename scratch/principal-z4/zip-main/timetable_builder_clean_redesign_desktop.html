@@ -1,0 +1,413 @@
+<main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-5">
+      <!-- Single-Row Mode & Context Controls -->
+      <section class="bg-light-surface rounded-xl border border-light-outline-variant/40 p-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="switchMode(&#39;class&#39;, this)" class="mode-tab px-3.5 py-1.5 rounded-lg bg-light-primary text-light-on-primary text-xs font-semibold transition-colors">Class View</button>
+          <button type="button" onclick="switchMode(&#39;teacher&#39;, this)" class="mode-tab px-3.5 py-1.5 rounded-lg bg-light-surface-container-low text-light-on-surface-variant hover:text-light-on-surface text-xs font-semibold transition-colors">Teacher View</button>
+          <button type="button" onclick="switchMode(&#39;overview&#39;, this)" class="mode-tab px-3.5 py-1.5 rounded-lg bg-light-surface-container-low text-light-on-surface-variant hover:text-light-on-surface text-xs font-semibold transition-colors">Overview</button>
+
+          <div class="h-5 w-px bg-light-outline-variant/40 mx-1"></div>
+
+          <!-- Class Selector (Class View & Overview) -->
+          <div id="classSelectorWrap" class="flex items-center gap-2">
+            <span class="text-xs font-medium text-light-on-surface-variant">Class:</span>
+            <select id="classSelect" onchange="changeClass(this.value)" aria-label="Select Class" class="h-8 px-2.5 rounded-lg bg-light-surface-container-low border border-light-outline-variant/40 text-xs font-semibold text-light-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <option value="8A">Class 8A</option>
+              <option value="7A">Class 7A</option>
+              <option value="10A">Class 10A</option>
+            </select>
+          </div>
+
+          <!-- Faculty Selector (Teacher View) -->
+          <div id="teacherSelectorWrap" class="flex items-center gap-2" hidden>
+            <span class="text-xs font-medium text-light-on-surface-variant">Faculty:</span>
+            <select id="teacherSelect" onchange="changeTeacher(this.value)" aria-label="Select Faculty" class="h-8 px-2.5 rounded-lg bg-light-surface-container-low border border-light-outline-variant/40 text-xs font-semibold text-light-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <option value="K1">K1 — Teacher K1</option>
+              <option value="SJ">SJ — Dr. Sarah Jenkins</option>
+              <option value="M3">M3 — Sokha Meas</option>
+            </select>
+          </div>
+        </div>
+
+        
+      </section>
+
+      <!-- VIEW 1: CLASS VIEW -->
+      <div id="view-class" class="space-y-5">
+        <!-- Draggable Remaining Lessons -->
+        <section class="bg-light-surface rounded-xl border border-light-outline-variant/40 p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-semibold uppercase tracking-wider text-light-on-surface-variant">
+              Remaining Lessons (<span id="classRemainingTotal">0</span>) <span class="normal-case font-normal"> </span></div>
+            <span id="classSelectedHint" class="text-xs font-medium text-light-primary hidden"></span>
+          </div>
+          <div id="classRemainingChips" class="flex flex-wrap gap-2"><span class="text-xs text-success font-medium">All lessons scheduled!</span></div>
+        </section>
+
+        <!-- Class Weekly Grid -->
+        <section class="bg-light-surface rounded-xl border border-light-outline-variant/40 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[780px]">
+              <thead>
+                <tr class="border-b border-light-outline-variant/40 text-[11px] font-semibold uppercase tracking-wider text-light-on-surface-variant bg-light-surface-container-low/60">
+                  <th class="py-3 px-4 w-32">Time</th>
+                  <th class="py-3 px-3">Monday</th>
+                  <th class="py-3 px-3">Tuesday</th>
+                  <th class="py-3 px-3">Wednesday</th>
+                  <th class="py-3 px-3">Thursday</th>
+                  <th class="py-3 px-3">Friday</th>
+                </tr>
+              </thead>
+              <tbody id="classGridBody" class="divide-y divide-light-outline-variant/30 text-xs"><tr>
+          <td class="py-3 px-4 font-mono text-light-on-surface-variant tabular-nums">
+            <div class="font-semibold text-light-on-surface">Morning 1</div>
+            <div>07:00–07:50</div>
+          </td>
+          <td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P1-Monday&#39;)">
+              <div draggable="true" ondragstart="onDragStartCell(event, &#39;P1-Monday&#39;)" class="group relative p-2.5 rounded-lg cursor-grab active:cursor-grabbing bg-warning-container/70 text-on-warning-container">
+                <button type="button" onclick="removeCell(&#39;P1-Monday&#39;)" title="Unassign" class="opacity-0 group-hover:opacity-100 absolute top-1 right-1 w-5 h-5 rounded bg-light-surface/80 text-light-on-surface text-[11px] flex items-center justify-center transition-opacity">×</button>
+                <div class="font-semibold">Khmer</div>
+                <div class="opacity-80">8A · K3</div>
+              </div>
+            </td><td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P1-Tuesday&#39;)">
+              <div draggable="true" ondragstart="onDragStartCell(event, &#39;P1-Tuesday&#39;)" class="group relative p-2.5 rounded-lg cursor-grab active:cursor-grabbing bg-light-secondary-container text-light-on-secondary-container">
+                <button type="button" onclick="removeCell(&#39;P1-Tuesday&#39;)" title="Unassign" class="opacity-0 group-hover:opacity-100 absolute top-1 right-1 w-5 h-5 rounded bg-light-surface/80 text-light-on-surface text-[11px] flex items-center justify-center transition-opacity">×</button>
+                <div class="font-semibold">Mathematics</div>
+                <div class="opacity-80">8A · M3</div>
+              </div>
+            </td><td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P1-Wednesday&#39;)">
+              <div draggable="true" ondragstart="onDragStartCell(event, &#39;P1-Wednesday&#39;)" class="group relative p-2.5 rounded-lg cursor-grab active:cursor-grabbing bg-warning-container/70 text-on-warning-container">
+                <button type="button" onclick="removeCell(&#39;P1-Wednesday&#39;)" title="Unassign" class="opacity-0 group-hover:opacity-100 absolute top-1 right-1 w-5 h-5 rounded bg-light-surface/80 text-light-on-surface text-[11px] flex items-center justify-center transition-opacity">×</button>
+                <div class="font-semibold">Khmer</div>
+                <div class="opacity-80">8A · K3</div>
+              </div>
+            </td><td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P1-Thursday&#39;)">
+              <div draggable="true" ondragstart="onDragStartCell(event, &#39;P1-Thursday&#39;)" class="group relative p-2.5 rounded-lg cursor-grab active:cursor-grabbing bg-warning-container/70 text-on-warning-container">
+                <button type="button" onclick="removeCell(&#39;P1-Thursday&#39;)" title="Unassign" class="opacity-0 group-hover:opacity-100 absolute top-1 right-1 w-5 h-5 rounded bg-light-surface/80 text-light-on-surface text-[11px] flex items-center justify-center transition-opacity">×</button>
+                <div class="font-semibold">Khmer</div>
+                <div class="opacity-80">8A · K3</div>
+              </div>
+            </td><td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P1-Friday&#39;)">
+              <div draggable="true" ondragstart="onDragStartCell(event, &#39;P1-Friday&#39;)" class="group relative p-2.5 rounded-lg cursor-grab active:cursor-grabbing bg-light-secondary-container text-light-on-secondary-container">
+                <button type="button" onclick="removeCell(&#39;P1-Friday&#39;)" title="Unassign" class="opacity-0 group-hover:opacity-100 absolute top-1 right-1 w-5 h-5 rounded bg-light-surface/80 text-light-on-surface text-[11px] flex items-center justify-center transition-opacity">×</button>
+                <div class="font-semibold">Mathematics</div>
+                <div class="opacity-80">8A · M3</div>
+              </div>
+            </td>
+        </tr><tr>
+          <td class="py-3 px-4 font-mono text-light-on-surface-variant tabular-nums">
+            <div class="font-semibold text-light-on-surface">Morning 2</div>
+            <div>07:50–08:40</div>
+          </td>
+          <td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P2-Monday&#39;)">
+              <div draggable="true" ondragstart="onDragStartCell(event, &#39;P2-Monday&#39;)" class="group relative p-2.5 rounded-lg cursor-grab active:cursor-grabbing bg-light-surface-container text-light-on-surface">
+                <button type="button" onclick="removeCell(&#39;P2-Monday&#39;)" title="Unassign" class="opacity-0 group-hover:opacity-100 absolute top-1 right-1 w-5 h-5 rounded bg-light-surface/80 text-light-on-surface text-[11px] flex items-center justify-center transition-opacity">×</button>
+                <div class="font-semibold">English</div>
+                <div class="opacity-80">8A · EN3</div>
+              </div>
+            </td><td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P2-Tuesday&#39;)">
+              <div draggable="true" ondragstart="onDragStartCell(event, &#39;P2-Tuesday&#39;)" class="group relative p-2.5 rounded-lg cursor-grab active:cursor-grabbing bg-warning-container/70 text-on-warning-container">
+                <button type="button" onclick="removeCell(&#39;P2-Tuesday&#39;)" title="Unassign" class="opacity-0 group-hover:opacity-100 absolute top-1 right-1 w-5 h-5 rounded bg-light-surface/80 text-light-on-surface text-[11px] flex items-center justify-center transition-opacity">×</button>
+                <div class="font-semibold">Khmer</div>
+                <div class="opacity-80">8A · K3</div>
+              </div>
+            </td><td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P2-Wednesday&#39;)">
+              <div draggable="true" ondragstart="onDragStartCell(event, &#39;P2-Wednesday&#39;)" class="group relative p-2.5 rounded-lg cursor-grab active:cursor-grabbing bg-light-secondary-container text-light-on-secondary-container">
+                <button type="button" onclick="removeCell(&#39;P2-Wednesday&#39;)" title="Unassign" class="opacity-0 group-hover:opacity-100 absolute top-1 right-1 w-5 h-5 rounded bg-light-surface/80 text-light-on-surface text-[11px] flex items-center justify-center transition-opacity">×</button>
+                <div class="font-semibold">Biology</div>
+                <div class="opacity-80">8A · B1</div>
+              </div>
+            </td><td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P2-Thursday&#39;)">
+              <div draggable="true" ondragstart="onDragStartCell(event, &#39;P2-Thursday&#39;)" class="group relative p-2.5 rounded-lg cursor-grab active:cursor-grabbing bg-light-surface-container text-light-on-surface">
+                <button type="button" onclick="removeCell(&#39;P2-Thursday&#39;)" title="Unassign" class="opacity-0 group-hover:opacity-100 absolute top-1 right-1 w-5 h-5 rounded bg-light-surface/80 text-light-on-surface text-[11px] flex items-center justify-center transition-opacity">×</button>
+                <div class="font-semibold">English</div>
+                <div class="opacity-80">8A · EN3</div>
+              </div>
+            </td><td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P2-Friday&#39;)">
+              <div draggable="true" ondragstart="onDragStartCell(event, &#39;P2-Friday&#39;)" class="group relative p-2.5 rounded-lg cursor-grab active:cursor-grabbing bg-warning-container/70 text-on-warning-container">
+                <button type="button" onclick="removeCell(&#39;P2-Friday&#39;)" title="Unassign" class="opacity-0 group-hover:opacity-100 absolute top-1 right-1 w-5 h-5 rounded bg-light-surface/80 text-light-on-surface text-[11px] flex items-center justify-center transition-opacity">×</button>
+                <div class="font-semibold">Khmer</div>
+                <div class="opacity-80">8A · K3</div>
+              </div>
+            </td>
+        </tr><tr>
+          <td class="py-3 px-4 font-mono text-light-on-surface-variant tabular-nums">
+            <div class="font-semibold text-light-on-surface">Morning 3</div>
+            <div>08:40–09:30</div>
+          </td>
+          <td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P3-Monday&#39;)">
+              <div draggable="true" ondragstart="onDragStartCell(event, &#39;P3-Monday&#39;)" class="group relative p-2.5 rounded-lg cursor-grab active:cursor-grabbing bg-warning-container/70 text-on-warning-container">
+                <button type="button" onclick="removeCell(&#39;P3-Monday&#39;)" title="Unassign" class="opacity-0 group-hover:opacity-100 absolute top-1 right-1 w-5 h-5 rounded bg-light-surface/80 text-light-on-surface text-[11px] flex items-center justify-center transition-opacity">×</button>
+                <div class="font-semibold">Khmer</div>
+                <div class="opacity-80">8A · K3</div>
+              </div>
+            </td><td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P3-Tuesday&#39;)">
+              <div draggable="true" ondragstart="onDragStartCell(event, &#39;P3-Tuesday&#39;)" class="group relative p-2.5 rounded-lg cursor-grab active:cursor-grabbing bg-light-secondary-container text-light-on-secondary-container">
+                <button type="button" onclick="removeCell(&#39;P3-Tuesday&#39;)" title="Unassign" class="opacity-0 group-hover:opacity-100 absolute top-1 right-1 w-5 h-5 rounded bg-light-surface/80 text-light-on-surface text-[11px] flex items-center justify-center transition-opacity">×</button>
+                <div class="font-semibold">Mathematics</div>
+                <div class="opacity-80">8A · M3</div>
+              </div>
+            </td><td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P3-Wednesday&#39;)">
+              <div draggable="true" ondragstart="onDragStartCell(event, &#39;P3-Wednesday&#39;)" class="group relative p-2.5 rounded-lg cursor-grab active:cursor-grabbing bg-light-secondary-container text-light-on-secondary-container">
+                <button type="button" onclick="removeCell(&#39;P3-Wednesday&#39;)" title="Unassign" class="opacity-0 group-hover:opacity-100 absolute top-1 right-1 w-5 h-5 rounded bg-light-surface/80 text-light-on-surface text-[11px] flex items-center justify-center transition-opacity">×</button>
+                <div class="font-semibold">Mathematics</div>
+                <div class="opacity-80">8A · M3</div>
+              </div>
+            </td><td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P3-Thursday&#39;)">
+              <div draggable="true" ondragstart="onDragStartCell(event, &#39;P3-Thursday&#39;)" class="group relative p-2.5 rounded-lg cursor-grab active:cursor-grabbing bg-light-secondary-container text-light-on-secondary-container">
+                <button type="button" onclick="removeCell(&#39;P3-Thursday&#39;)" title="Unassign" class="opacity-0 group-hover:opacity-100 absolute top-1 right-1 w-5 h-5 rounded bg-light-surface/80 text-light-on-surface text-[11px] flex items-center justify-center transition-opacity">×</button>
+                <div class="font-semibold">Mathematics</div>
+                <div class="opacity-80">8A · M3</div>
+              </div>
+            </td><td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P3-Friday&#39;)">
+              <div draggable="true" ondragstart="onDragStartCell(event, &#39;P3-Friday&#39;)" class="group relative p-2.5 rounded-lg cursor-grab active:cursor-grabbing bg-light-secondary-container text-light-on-secondary-container">
+                <button type="button" onclick="removeCell(&#39;P3-Friday&#39;)" title="Unassign" class="opacity-0 group-hover:opacity-100 absolute top-1 right-1 w-5 h-5 rounded bg-light-surface/80 text-light-on-surface text-[11px] flex items-center justify-center transition-opacity">×</button>
+                <div class="font-semibold">Mathematics</div>
+                <div class="opacity-80">8A · M3</div>
+              </div>
+            </td>
+        </tr><tr>
+          <td class="py-3 px-4 font-mono text-light-on-surface-variant tabular-nums">
+            <div class="font-semibold text-light-on-surface">Morning 4</div>
+            <div>09:30–10:20</div>
+          </td>
+          <td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P4-Monday&#39;)">
+              <div draggable="true" ondragstart="onDragStartCell(event, &#39;P4-Monday&#39;)" class="group relative p-2.5 rounded-lg cursor-grab active:cursor-grabbing bg-light-surface-container text-light-on-surface">
+                <button type="button" onclick="removeCell(&#39;P4-Monday&#39;)" title="Unassign" class="opacity-0 group-hover:opacity-100 absolute top-1 right-1 w-5 h-5 rounded bg-light-surface/80 text-light-on-surface text-[11px] flex items-center justify-center transition-opacity">×</button>
+                <div class="font-semibold">English</div>
+                <div class="opacity-80">8A · EN3</div>
+              </div>
+            </td><td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P4-Tuesday&#39;)">
+              <div draggable="true" ondragstart="onDragStartCell(event, &#39;P4-Tuesday&#39;)" class="group relative p-2.5 rounded-lg cursor-grab active:cursor-grabbing bg-light-surface-container text-light-on-surface">
+                <button type="button" onclick="removeCell(&#39;P4-Tuesday&#39;)" title="Unassign" class="opacity-0 group-hover:opacity-100 absolute top-1 right-1 w-5 h-5 rounded bg-light-surface/80 text-light-on-surface text-[11px] flex items-center justify-center transition-opacity">×</button>
+                <div class="font-semibold">English</div>
+                <div class="opacity-80">8A · EN3</div>
+              </div>
+            </td><td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P4-Wednesday&#39;)">
+              <div draggable="true" ondragstart="onDragStartCell(event, &#39;P4-Wednesday&#39;)" class="group relative p-2.5 rounded-lg cursor-grab active:cursor-grabbing bg-light-secondary-container text-light-on-secondary-container">
+                <button type="button" onclick="removeCell(&#39;P4-Wednesday&#39;)" title="Unassign" class="opacity-0 group-hover:opacity-100 absolute top-1 right-1 w-5 h-5 rounded bg-light-surface/80 text-light-on-surface text-[11px] flex items-center justify-center transition-opacity">×</button>
+                <div class="font-semibold">Biology</div>
+                <div class="opacity-80">8A · B1</div>
+              </div>
+            </td><td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P4-Thursday&#39;)">
+              <div draggable="true" ondragstart="onDragStartCell(event, &#39;P4-Thursday&#39;)" class="group relative p-2.5 rounded-lg cursor-grab active:cursor-grabbing bg-light-secondary-container text-light-on-secondary-container">
+                <button type="button" onclick="removeCell(&#39;P4-Thursday&#39;)" title="Unassign" class="opacity-0 group-hover:opacity-100 absolute top-1 right-1 w-5 h-5 rounded bg-light-surface/80 text-light-on-surface text-[11px] flex items-center justify-center transition-opacity">×</button>
+                <div class="font-semibold">Biology</div>
+                <div class="opacity-80">8A · B1</div>
+              </div>
+            </td><td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P4-Friday&#39;)">
+              <div draggable="true" ondragstart="onDragStartCell(event, &#39;P4-Friday&#39;)" class="group relative p-2.5 rounded-lg cursor-grab active:cursor-grabbing bg-light-surface-container text-light-on-surface">
+                <button type="button" onclick="removeCell(&#39;P4-Friday&#39;)" title="Unassign" class="opacity-0 group-hover:opacity-100 absolute top-1 right-1 w-5 h-5 rounded bg-light-surface/80 text-light-on-surface text-[11px] flex items-center justify-center transition-opacity">×</button>
+                <div class="font-semibold">Physics</div>
+                <div class="opacity-80">8A · P1</div>
+              </div>
+            </td>
+        </tr><tr>
+          <td class="py-3 px-4 font-mono text-light-on-surface-variant tabular-nums">
+            <div class="font-semibold text-light-on-surface">Morning 5</div>
+            <div>10:20–11:10</div>
+          </td>
+          <td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P5-Monday&#39;)">
+              <div draggable="true" ondragstart="onDragStartCell(event, &#39;P5-Monday&#39;)" class="group relative p-2.5 rounded-lg cursor-grab active:cursor-grabbing bg-light-surface-container text-light-on-surface">
+                <button type="button" onclick="removeCell(&#39;P5-Monday&#39;)" title="Unassign" class="opacity-0 group-hover:opacity-100 absolute top-1 right-1 w-5 h-5 rounded bg-light-surface/80 text-light-on-surface text-[11px] flex items-center justify-center transition-opacity">×</button>
+                <div class="font-semibold">Physics</div>
+                <div class="opacity-80">8A · P1</div>
+              </div>
+            </td><td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P5-Tuesday&#39;)">
+            <button type="button" onclick="assignSelectedToCell(&#39;P5-Tuesday&#39;)" class="w-full p-2.5 rounded-lg border border-dashed border-light-outline-variant/70 text-light-on-surface-variant hover:border-light-primary/60 text-center py-4 transition-colors">+ Assign</button>
+          </td><td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P5-Wednesday&#39;)">
+            <button type="button" onclick="assignSelectedToCell(&#39;P5-Wednesday&#39;)" class="w-full p-2.5 rounded-lg border border-dashed border-light-outline-variant/70 text-light-on-surface-variant hover:border-light-primary/60 text-center py-4 transition-colors">+ Assign</button>
+          </td><td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P5-Thursday&#39;)">
+            <button type="button" onclick="assignSelectedToCell(&#39;P5-Thursday&#39;)" class="w-full p-2.5 rounded-lg border border-dashed border-light-outline-variant/70 text-light-on-surface-variant hover:border-light-primary/60 text-center py-4 transition-colors">+ Assign</button>
+          </td><td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P5-Friday&#39;)">
+            <button type="button" onclick="assignSelectedToCell(&#39;P5-Friday&#39;)" class="w-full p-2.5 rounded-lg border border-dashed border-light-outline-variant/70 text-light-on-surface-variant hover:border-light-primary/60 text-center py-4 transition-colors">+ Assign</button>
+          </td>
+        </tr><tr><td colspan="6" class="py-2.5 px-4 text-center text-xs font-medium text-light-on-surface-variant bg-light-surface-container-low/60 tabular-nums">11:10–13:00 · Lunch &amp; Midday Break</td></tr><tr>
+          <td class="py-3 px-4 font-mono text-light-on-surface-variant tabular-nums">
+            <div class="font-semibold text-light-on-surface">Afternoon 1</div>
+            <div>13:00–13:50</div>
+          </td>
+          <td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P6-Monday&#39;)">
+              <div draggable="true" ondragstart="onDragStartCell(event, &#39;P6-Monday&#39;)" class="group relative p-2.5 rounded-lg cursor-grab active:cursor-grabbing bg-light-surface-container text-light-on-surface">
+                <button type="button" onclick="removeCell(&#39;P6-Monday&#39;)" title="Unassign" class="opacity-0 group-hover:opacity-100 absolute top-1 right-1 w-5 h-5 rounded bg-light-surface/80 text-light-on-surface text-[11px] flex items-center justify-center transition-opacity">×</button>
+                <div class="font-semibold">Physics</div>
+                <div class="opacity-80">8A · P1</div>
+              </div>
+            </td><td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P6-Tuesday&#39;)">
+              <div draggable="true" ondragstart="onDragStartCell(event, &#39;P6-Tuesday&#39;)" class="group relative p-2.5 rounded-lg cursor-grab active:cursor-grabbing bg-light-surface-container text-light-on-surface">
+                <button type="button" onclick="removeCell(&#39;P6-Tuesday&#39;)" title="Unassign" class="opacity-0 group-hover:opacity-100 absolute top-1 right-1 w-5 h-5 rounded bg-light-surface/80 text-light-on-surface text-[11px] flex items-center justify-center transition-opacity">×</button>
+                <div class="font-semibold">History</div>
+                <div class="opacity-80">8A · H1</div>
+              </div>
+            </td><td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P6-Wednesday&#39;)">
+            <button type="button" onclick="assignSelectedToCell(&#39;P6-Wednesday&#39;)" class="w-full p-2.5 rounded-lg border border-dashed border-light-outline-variant/70 text-light-on-surface-variant hover:border-light-primary/60 text-center py-4 transition-colors">+ Assign</button>
+          </td><td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P6-Thursday&#39;)">
+              <div draggable="true" ondragstart="onDragStartCell(event, &#39;P6-Thursday&#39;)" class="group relative p-2.5 rounded-lg cursor-grab active:cursor-grabbing bg-light-surface-container text-light-on-surface">
+                <button type="button" onclick="removeCell(&#39;P6-Thursday&#39;)" title="Unassign" class="opacity-0 group-hover:opacity-100 absolute top-1 right-1 w-5 h-5 rounded bg-light-surface/80 text-light-on-surface text-[11px] flex items-center justify-center transition-opacity">×</button>
+                <div class="font-semibold">Chemistry</div>
+                <div class="opacity-80">8A · C1</div>
+              </div>
+            </td><td class="p-2" ondragover="event.preventDefault(); this.classList.add(&#39;drop-active&#39;)" ondragleave="this.classList.remove(&#39;drop-active&#39;)" ondrop="onDropCell(event, &#39;P6-Friday&#39;)">
+            <button type="button" onclick="assignSelectedToCell(&#39;P6-Friday&#39;)" class="w-full p-2.5 rounded-lg border border-dashed border-light-outline-variant/70 text-light-on-surface-variant hover:border-light-primary/60 text-center py-4 transition-colors">+ Assign</button>
+          </td>
+        </tr></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- VIEW 2: TEACHER VIEW -->
+      <div id="view-teacher" class="space-y-5" hidden>
+        <!-- Remaining Lessons for Teacher -->
+        <section class="bg-light-surface rounded-xl border border-light-outline-variant/40 p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-semibold uppercase tracking-wider text-light-on-surface-variant">
+              Remaining Lessons (<span id="teacherRemainingTotal">9</span>) — <span class="normal-case font-normal">Drag onto any open slot</span>
+            </div>
+            <span id="teacherSelectedHint" class="text-xs font-medium text-light-primary hidden"></span>
+          </div>
+          <div id="teacherRemainingChips" class="flex flex-wrap gap-2"></div>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Left 9 Cols: Teacher Summary + Weekly Grid -->
+          <div class="lg:col-span-9 space-y-4">
+            <div class="bg-light-surface rounded-xl border border-light-outline-variant/40 p-4 flex flex-wrap items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div id="teacherAvatarCode" class="w-10 h-10 rounded-xl bg-light-primary text-light-on-primary font-headline font-bold text-sm flex items-center justify-center shrink-0">K1</div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span id="teacherHeaderName" class="font-headline font-bold text-sm text-light-on-surface">K1 — Teacher K1</span>
+                    <span id="teacherTargetBadge" class="px-2 py-0.5 rounded-md bg-light-surface-container-low text-[11px] font-mono text-light-on-surface-variant">Target: 18 hrs/wk</span>
+                  </div>
+                  <div id="teacherHeaderMeta" class="text-xs text-light-on-surface-variant mt-0.5">
+                    Department: General · Scheduled: 3 / 18 hrs · <span class="text-success font-medium">Within Target</span>
+                  </div>
+                </div>
+              </div>
+              <button type="button" onclick="autoScheduleCurrent()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-light-outline-variant/60 bg-light-surface text-xs font-medium text-light-on-surface hover:bg-light-surface-container-low">
+                <span class="material-symbols-outlined text-base text-light-primary">auto_awesome</span>
+                <span>Auto-Schedule Faculty</span>
+              </button>
+            </div>
+
+            <section class="bg-light-surface rounded-xl border border-light-outline-variant/40 overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[760px]">
+                  <thead>
+                    <tr class="border-b border-light-outline-variant/40 text-[11px] font-semibold uppercase tracking-wider text-light-on-surface-variant bg-light-surface-container-low/60">
+                      <th class="py-3 px-4 w-32">Time</th>
+                      <th class="py-3 px-3">Monday</th>
+                      <th class="py-3 px-3">Tuesday</th>
+                      <th class="py-3 px-3">Wednesday</th>
+                      <th class="py-3 px-3">Thursday</th>
+                      <th class="py-3 px-3">Friday</th>
+                      <th class="py-3 px-3">Saturday</th>
+                    </tr>
+                  </thead>
+                  <tbody id="teacherGridBody" class="divide-y divide-light-outline-variant/30 text-xs"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <!-- Right 3 Cols: Workload, Assigned Cohorts, Conflict Audit -->
+          <aside class="lg:col-span-3 space-y-4">
+            <div class="bg-light-surface rounded-xl border border-light-outline-variant/40 p-4 space-y-2.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-light-on-surface">Faculty Workload</span>
+                <span id="workloadHours" class="font-mono font-semibold text-light-on-surface tabular-nums">3 / 18 hrs</span>
+              </div>
+              <div class="h-2 rounded-full bg-light-surface-container overflow-hidden">
+                <div id="workloadBar" class="h-full bg-light-primary rounded-full transition-all" style="width: 17%"></div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-light-on-surface-variant tabular-nums">
+                <span id="workloadPct">17% Scheduled</span>
+                <span id="workloadRem">15 hrs Remaining</span>
+              </div>
+            </div>
+
+            <div class="bg-light-surface rounded-xl border border-light-outline-variant/40 p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-light-on-surface">Assigned Cohorts</span>
+                <span id="cohortsCount" class="px-2 py-0.5 rounded-full bg-light-surface-container-low text-[11px] font-mono text-light-on-surface-variant tabular-nums">2</span>
+              </div>
+              <div id="assignedCohortsList" class="space-y-2.5"></div>
+            </div>
+
+            <div class="bg-light-surface rounded-xl border border-light-outline-variant/40 p-4 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-light-on-surface">Conflict Audit</span>
+                <span class="text-light-primary font-medium">View All</span>
+              </div>
+              <div class="p-2.5 rounded-lg bg-success-container/60 text-on-success-container text-xs font-medium flex items-center gap-2">
+                <span class="material-symbols-outlined text-base">check_circle</span>
+                <span>Zero conflicts · Timetable is valid</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- VIEW 3: OVERVIEW (SCHOOL MASTER PREVIEW MATRIX) -->
+      <div id="view-overview" class="space-y-4" hidden>
+        <section class="bg-light-surface rounded-xl border border-light-outline-variant/40 overflow-hidden">
+          <div class="p-4 border-b border-light-outline-variant/40 flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-lg text-light-primary">grid_view</span>
+                <h2 class="font-headline font-bold text-sm text-light-on-surface">School Master Preview Matrix</h2>
+              </div>
+              <button type="button" onclick="publishTimetable()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-light-primary text-light-on-primary text-xs font-semibold hover:bg-light-primary-container transition-colors">
+                <span class="material-symbols-outlined text-base">send</span>
+                <span>Publish to Teacher &amp; Student</span>
+              </button>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+              <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter classes by schedule status">
+                <button type="button" onclick="setOverviewFilter(&#39;all&#39;, this)" class="overview-filter-tab px-3 py-1.5 rounded-lg bg-light-primary text-light-on-primary text-xs font-semibold transition-colors">All</button>
+                <button type="button" onclick="setOverviewFilter(&#39;scheduled&#39;, this)" class="overview-filter-tab px-3 py-1.5 rounded-lg bg-light-surface-container-low text-light-on-surface-variant hover:text-light-on-surface text-xs font-semibold transition-colors">Scheduled</button>
+                <button type="button" onclick="setOverviewFilter(&#39;partial&#39;, this)" class="overview-filter-tab px-3 py-1.5 rounded-lg bg-light-surface-container-low text-light-on-surface-variant hover:text-light-on-surface text-xs font-semibold transition-colors">In Progress</button>
+                <button type="button" onclick="setOverviewFilter(&#39;unscheduled&#39;, this)" class="overview-filter-tab px-3 py-1.5 rounded-lg bg-light-surface-container-low text-light-on-surface-variant hover:text-light-on-surface text-xs font-semibold transition-colors">Unscheduled</button>
+              </div>
+              <div class="relative w-full sm:w-64">
+                <span class="material-symbols-outlined text-base text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+                <input id="overviewSearch" type="search" oninput="overviewPage=1; renderOverview()" placeholder="Search class or teacher code..." class="w-full h-9 pl-9 pr-3 rounded-lg bg-light-surface-container-low/70 border border-light-outline-variant/50 text-xs text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:ring-2 focus:ring-light-primary/25 focus:border-light-primary">
+              </div>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[980px]">
+              <thead>
+                <tr class="border-b border-light-outline-variant/40 text-[11px] font-semibold uppercase tracking-wider text-light-on-surface-variant bg-light-surface-container-low/60">
+                  <th rowspan="2" class="py-2.5 px-4 w-28">Class</th>
+                  <th colspan="5" class="py-2 px-2 text-center border-l border-light-outline-variant/30">Monday</th>
+                  <th colspan="5" class="py-2 px-2 text-center border-l border-light-outline-variant/30">Tuesday</th>
+                  <th colspan="5" class="py-2 px-2 text-center border-l border-light-outline-variant/30">Wednesday</th>
+                  <th colspan="5" class="py-2 px-2 text-center border-l border-light-outline-variant/30">Thursday</th>
+                </tr>
+                <tr class="border-b border-light-outline-variant/40 text-[10px] font-mono text-light-on-surface-variant bg-light-surface-container-low/40 text-center">
+                  <th class="py-1.5 px-1 border-l border-light-outline-variant/30">P1</th><th class="py-1.5 px-1">P2</th><th class="py-1.5 px-1">P3</th><th class="py-1.5 px-1">P4</th><th class="py-1.5 px-1">P5</th>
+                  <th class="py-1.5 px-1 border-l border-light-outline-variant/30">P1</th><th class="py-1.5 px-1">P2</th><th class="py-1.5 px-1">P3</th><th class="py-1.5 px-1">P4</th><th class="py-1.5 px-1">P5</th>
+                  <th class="py-1.5 px-1 border-l border-light-outline-variant/30">P1</th><th class="py-1.5 px-1">P2</th><th class="py-1.5 px-1">P3</th><th class="py-1.5 px-1">P4</th><th class="py-1.5 px-1">P5</th>
+                  <th class="py-1.5 px-1 border-l border-light-outline-variant/30">P1</th><th class="py-1.5 px-1">P2</th><th class="py-1.5 px-1">P3</th><th class="py-1.5 px-1">P4</th><th class="py-1.5 px-1">P5</th>
+                </tr>
+              </thead>
+              <tbody id="overviewMatrixBody" class="divide-y divide-light-outline-variant/30 text-xs"></tbody>
+            </table>
+          </div>
+          <div class="px-5 py-3.5 border-t border-light-outline-variant/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-light-on-surface-variant bg-light-surface-container-low/30">
+            <div class="flex items-center gap-2">
+              <span>Rows per page:</span>
+              <select id="overviewRowsPerPage" onchange="changeOverviewPageSize(this.value)" class="h-8 px-2 rounded-lg bg-light-surface border border-light-outline-variant/60 text-xs font-medium text-light-on-surface">
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="25">25</option>
+              </select>
+              <span id="overviewPageRange" class="tabular-nums ml-2">Showing 1–10 of 12</span>
+            </div>
+            <div id="overviewPaginationControls" class="flex items-center gap-1.5"></div>
+          </div>
+        </section>
+      </div>
+    </main>

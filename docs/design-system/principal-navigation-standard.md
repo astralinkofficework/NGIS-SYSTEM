@@ -90,7 +90,6 @@ Account (1 item)
 | academic-workspace | Academic Workspace | dashboard | principal-academic-workspace.html | 1 |
 | adjustment-requests | Adjustment Requests | documents | principal-requests.html | 2 |
 | departments | Academic Departments | departments | principal-departments.html | 3 |
-| curriculum-subjects | Curriculum Subjects | book | principal-subjects.html | 4 |
 | academic-calendar | Academic Calendar | calendar | principal-calendar.html | 5 |
 | exams | Exams & Results | exams | principal-exams.html | 6 |
 | reports | Report Approval | report | principal-reports.html | 7 |
@@ -158,7 +157,6 @@ principal: {
       { id: "academic-workspace", label: "Academic Workspace", icon: "dashboard", href: "pages/principal/principal-academic-workspace.html" },
       { id: "adjustment-requests", label: "Adjustment Requests", icon: "documents", href: "pages/principal/principal-requests.html" },
       { id: "departments", label: "Academic Departments", icon: "departments", href: "pages/principal/principal-departments.html" },
-      { id: "curriculum-subjects", label: "Curriculum Subjects", icon: "book", href: "pages/principal/principal-subjects.html" },
       { id: "academic-calendar", label: "Academic Calendar", icon: "calendar", href: "pages/principal/principal-calendar.html" },
       { id: "exams", label: "Exams & Results", icon: "exams", href: "pages/principal/principal-exams.html" },
       { id: "reports", label: "Report Approval", icon: "report", href: "pages/principal/principal-reports.html" },

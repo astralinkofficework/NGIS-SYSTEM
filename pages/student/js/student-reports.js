@@ -117,7 +117,7 @@
     if (enr.academicYear && enr.academicYear !== 'Not recorded') {
       parts.push('<span>' + esc(enr.academicYear) + '</span>');
     }
-    els.contextLine.innerHTML = parts.join('<span class="sr-context-sep" aria-hidden="true">·</span>');
+    els.contextLine.innerHTML = parts.join('<span class="sr-context-sep" aria-hidden="true"> · </span>');
     if (window.NGISStudentClasses && typeof window.NGISStudentClasses.refresh === 'function') {
       window.NGISStudentClasses.refresh();
     }
@@ -157,10 +157,10 @@
   }
 
   function renderCountsAndTabs() {
-    if (els.countAll) els.countAll.textContent = state.counts.all;
-    if (els.countMonthly) els.countMonthly.textContent = state.counts.monthly;
-    if (els.countSemester) els.countSemester.textContent = state.counts.semester;
-    if (els.countAnnual) els.countAnnual.textContent = state.counts.annual;
+    if (els.countAll) els.countAll.textContent = '(' + state.counts.all + ')';
+    if (els.countMonthly) els.countMonthly.textContent = '(' + state.counts.monthly + ')';
+    if (els.countSemester) els.countSemester.textContent = '(' + state.counts.semester + ')';
+    if (els.countAnnual) els.countAnnual.textContent = '(' + state.counts.annual + ')';
     if (els.countLabel) {
       els.countLabel.textContent = 'Showing ' + state.records.length + ' of ' +
         state.allRecords.length + ' records';
@@ -278,46 +278,37 @@
       return;
     }
 
-    var groups = groupByYear(state.records);
-    var latestYear = groups.length ? groups[0].year : null;
-    var html = '';
-    groups.forEach(function (g) {
-      var archived = latestYear && g.year !== latestYear && g.year !== 'Academic year not recorded';
-      var items = g.items.map(function (r) {
-        var ext = fileExtLabel(r);
-        var isPdf = ext === 'PDF';
-        return '<li>' +
-          '<button type="button" class="sr-doc-row' + (state.selectedId === r.id ? ' is-open' : '') + '"' +
-          ' data-record-id="' + esc(r.id) + '" aria-label="Open ' + esc(r.title) + '">' +
-            '<span class="sr-doc-icon' + (isPdf ? '' : ' is-image') + '" aria-hidden="true">' +
-              iconHtml(isPdf ? 'documents' : 'view', 20) + '</span>' +
-            '<span class="sr-doc-body">' +
-              '<span class="sr-doc-title">' + esc(r.title) + '</span>' +
-              '<span class="sr-doc-meta">' +
-                '<span class="sr-ext">' + esc(ext) + '</span>' +
-                '<span class="sr-dot" aria-hidden="true">·</span>' +
-                '<span>Published ' + esc(fmtDate(r.publishedAt || r.uploadedAt)) + '</span>' +
-                (r.reportingPeriod && r.category !== 'annual'
-                  ? '<span class="sr-dot" aria-hidden="true">·</span><span>' + esc(r.reportingPeriod) + '</span>' : '') +
-              '</span>' +
-            '</span>' +
-            '<span class="sr-cta" aria-hidden="true">' + iconHtml('view', 16) + '<span>Open Report</span></span>' +
-          '</button>' +
-        '</li>';
-      }).join('');
+    var html = '<div class="st-sr-rows">';
+    state.records.forEach(function (r) {
+      var isPdf = fileExtLabel(r) === 'PDF';
+      var statusText = r.verified ? 'Verified & Uploaded' : (r.status || 'Published');
+      var periodTitle = r.reportingPeriod || r.title;
+      var periodSub = r.reportingPeriod && r.reportingPeriod !== r.title ? r.title : (r.term || r.academicYear || '');
+      var note = r.notes || (r.uploadedBy ? 'Uploaded by ' + r.uploadedBy : 'Official school record');
       html +=
-        '<div class="sr-year-card">' +
-          '<div class="sr-group-heading">' +
-            '<div class="sr-group-heading-main">' +
-              '<span class="sr-group-title">' + esc(g.year) + '</span>' +
-              (archived ? '<span class="sr-archive-badge">Archived</span>' : '') +
+        '<div class="sr-doc-row st-sr-row' + (state.selectedId === r.id ? ' is-open' : '') + '"' +
+          ' data-record-id="' + esc(r.id) + '" role="button" tabindex="0"' +
+          ' aria-label="Open ' + esc(r.title) + '">' +
+          '<div class="st-sr-cell st-sr-cell-period">' +
+            '<span class="st-sr-doc-icon" aria-hidden="true">' + iconHtml(isPdf ? 'documents' : 'view', 20) + '</span>' +
+            '<div class="st-sr-period-text">' +
+              '<span class="st-sr-period-title">' + esc(periodTitle) + '</span>' +
+              '<span class="st-sr-period-sub">' + esc(periodSub) + '</span>' +
             '</div>' +
-            '<span class="sr-group-count">' + g.items.length + ' report' +
-              (g.items.length === 1 ? '' : 's') + '</span>' +
           '</div>' +
-          '<ul class="sr-list">' + items + '</ul>' +
+          '<div class="st-sr-cell st-sr-cell-status">' +
+            '<span class="st-sr-status-pill"><i class="st-sr-status-dot" aria-hidden="true"></i>' + esc(statusText) + '</span>' +
+            '<span class="st-sr-status-date">' + esc(fmtDate(r.publishedAt || r.uploadedAt)) + '</span>' +
+          '</div>' +
+          '<div class="st-sr-cell st-sr-cell-note">' + esc(note) + '</div>' +
+          '<div class="st-sr-cell st-sr-cell-action">' +
+            '<button type="button" class="st-sr-view-btn" data-record-id="' + esc(r.id) + '">' +
+              iconHtml('view', 16) + '<span>View Card</span>' +
+            '</button>' +
+          '</div>' +
         '</div>';
     });
+    html += '</div>';
     els.recordsList.innerHTML = html;
     hydrateIcons(els.recordsList);
   }
@@ -672,6 +663,13 @@
         if (!row) return;
         var rec = state.records.find(function (r) { return r.id === row.getAttribute('data-record-id'); });
         if (rec) loadDocument(rec);
+      });
+      els.recordsList.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        var row = e.target.closest('.st-sr-row');
+        if (!row) return;
+        e.preventDefault();
+        row.click();
       });
     }
 

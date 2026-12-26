@@ -1,0 +1,86 @@
+<main class="p-4 space-y-4">
+      <!-- Mode Switcher -->
+      <div class="grid grid-cols-3 gap-1.5 bg-light-surface p-1 rounded-xl border border-light-outline-variant/40">
+        <button type="button" onclick="mSwitchMode(&#39;class&#39;, this)" class="m-mode-tab py-1.5 rounded-lg bg-light-primary text-light-on-primary text-xs font-semibold">Class View</button>
+        <button type="button" onclick="mSwitchMode(&#39;teacher&#39;, this)" class="m-mode-tab py-1.5 rounded-lg text-light-on-surface-variant text-xs font-semibold">Teacher View</button>
+        <button type="button" onclick="mSwitchMode(&#39;overview&#39;, this)" class="m-mode-tab py-1.5 rounded-lg text-light-on-surface-variant text-xs font-semibold">Overview</button>
+      </div>
+
+      <!-- CLASS VIEW -->
+      <div id="m-view-class" class="space-y-3.5">
+        <div class="grid grid-cols-5 gap-1.5">
+          <button type="button" onclick="mSelectDay(&#39;Mon&#39;, this)" class="m-day-tab py-2 rounded-lg bg-light-primary text-light-on-primary text-xs font-semibold">Mon</button>
+          <button type="button" onclick="mSelectDay(&#39;Tue&#39;, this)" class="m-day-tab py-2 rounded-lg bg-light-surface border border-light-outline-variant/40 text-light-on-surface-variant text-xs font-semibold">Tue</button>
+          <button type="button" onclick="mSelectDay(&#39;Wed&#39;, this)" class="m-day-tab py-2 rounded-lg bg-light-surface border border-light-outline-variant/40 text-light-on-surface-variant text-xs font-semibold">Wed</button>
+          <button type="button" onclick="mSelectDay(&#39;Thu&#39;, this)" class="m-day-tab py-2 rounded-lg bg-light-surface border border-light-outline-variant/40 text-light-on-surface-variant text-xs font-semibold">Thu</button>
+          <button type="button" onclick="mSelectDay(&#39;Fri&#39;, this)" class="m-day-tab py-2 rounded-lg bg-light-surface border border-light-outline-variant/40 text-light-on-surface-variant text-xs font-semibold">Fri</button>
+        </div>
+
+        <div class="bg-light-surface rounded-xl border border-light-outline-variant/40 p-3 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-light-on-surface">Remaining Lessons (Tap to Assign)</span>
+            <span class="text-success font-medium">Zero conflicts</span>
+          </div>
+          <div id="mClassChips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="relative">
+            <span class="material-symbols-outlined text-base text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+            <input id="mClassSearch" type="search" oninput="mRender()" placeholder="Search subject or teacher..." class="w-full h-9 pl-9 pr-3 rounded-xl bg-light-surface border border-light-outline-variant/50 text-xs text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:ring-2 focus:ring-light-primary/25">
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5" role="tablist" aria-label="Filter slots">
+            <button type="button" onclick="mSetSlotFilter(&#39;all&#39;, this)" class="m-slot-tab px-3 py-1 rounded-full bg-light-primary text-light-on-primary text-[11px] font-semibold shrink-0">All Slots</button>
+            <button type="button" onclick="mSetSlotFilter(&#39;assigned&#39;, this)" class="m-slot-tab px-3 py-1 rounded-full bg-light-surface border border-light-outline-variant/40 text-light-on-surface-variant text-[11px] font-semibold shrink-0">Assigned</button>
+            <button type="button" onclick="mSetSlotFilter(&#39;open&#39;, this)" class="m-slot-tab px-3 py-1 rounded-full bg-light-surface border border-light-outline-variant/40 text-light-on-surface-variant text-[11px] font-semibold shrink-0">Open</button>
+          </div>
+        </div>
+
+        <section id="mClassCards" class="space-y-2.5"></section>
+      </div>
+
+      <!-- TEACHER VIEW -->
+      <div id="m-view-teacher" class="space-y-3.5" hidden>
+        <div class="bg-light-surface rounded-xl border border-light-outline-variant/40 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="font-headline font-bold text-sm text-light-on-surface">K1 — Teacher K1</div>
+              <div class="text-xs text-light-on-surface-variant">Department: General · Target 18 hrs/wk</div>
+            </div>
+            <span id="mWorkloadHours" class="font-mono text-xs font-semibold text-light-primary tabular-nums">3 / 18 hrs</span>
+          </div>
+          <div class="h-2 rounded-full bg-light-surface-container overflow-hidden">
+            <div id="mWorkloadBar" class="h-full bg-light-primary rounded-full" style="width: 17%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-light-on-surface-variant">
+            <span>Assigned: 7A (6 left), 10A (3 left)</span>
+            <span class="text-success font-medium">Within Target</span>
+          </div>
+        </div>
+
+        <section id="mTeacherCards" class="space-y-2.5"></section>
+      </div>
+
+      <!-- OVERVIEW -->
+      <div id="m-view-overview" class="space-y-3" hidden>
+        <div class="bg-light-surface rounded-xl border border-light-outline-variant/40 p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="font-headline font-bold text-sm text-light-on-surface">Master Matrix</div>
+            <div class="text-xs text-light-on-surface-variant">12 classes · Zero conflicts</div>
+          </div>
+          <button type="button" onclick="mPublish()" class="px-3 py-1.5 rounded-lg bg-light-primary text-light-on-primary text-xs font-semibold">Publish All</button>
+        </div>
+        <div class="space-y-2">
+          <div class="relative">
+            <span class="material-symbols-outlined text-base text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+            <input id="mOverviewSearch" type="search" oninput="mRender()" placeholder="Search class or teacher code..." class="w-full h-9 pl-9 pr-3 rounded-xl bg-light-surface border border-light-outline-variant/50 text-xs text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:ring-2 focus:ring-light-primary/25">
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5" role="tablist" aria-label="Filter classes">
+            <button type="button" onclick="mSetOverviewFilter(&#39;all&#39;, this)" class="m-overview-tab px-3 py-1 rounded-full bg-light-primary text-light-on-primary text-[11px] font-semibold shrink-0">All</button>
+            <button type="button" onclick="mSetOverviewFilter(&#39;scheduled&#39;, this)" class="m-overview-tab px-3 py-1 rounded-full bg-light-surface border border-light-outline-variant/40 text-light-on-surface-variant text-[11px] font-semibold shrink-0">Scheduled</button>
+            <button type="button" onclick="mSetOverviewFilter(&#39;partial&#39;, this)" class="m-overview-tab px-3 py-1 rounded-full bg-light-surface border border-light-outline-variant/40 text-light-on-surface-variant text-[11px] font-semibold shrink-0">In Progress</button>
+          </div>
+        </div>
+        <div id="mOverviewList" class="space-y-2"></div>
+      </div>
+    </main>

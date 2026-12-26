@@ -36,7 +36,7 @@ from flask import Blueprint, current_app, has_app_context, jsonify, request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(ROOT, 'data')
-STORE_PATH = os.path.join(DATA_DIR, 'user_accounts.json')
+STORE_PATH = os.environ.get('NGIS_USER_ACCOUNTS_STORE', os.path.join(DATA_DIR, 'user_accounts.json'))
 STORE_SCHEMA_VERSION = 1
 
 ROLES_BY_TYPE = {

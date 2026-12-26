@@ -1,0 +1,275 @@
+/* ============================================================================
+   NGIS-SYSTEM — Global Filter Bar Design Standard (v1.0)
+   Reference: Stitch "Learning Materials" search/filter toolbar.
+     White rounded container (#FFFFFF, 1px #E0E4DE, 8px radius) on #F7FAF4
+     with borderless #F1F5EE filled control pills (8px radius, 36px tall),
+     #4F5951 icons/placeholders, #181D19 values, right-aligned refresh button.
+   Loaded LAST by layout.js tail-order coordinator so legacy flat/boxed filter
+   rules are superseded globally across every portal.
+   ============================================================================ */
+
+:root {
+  --fb-container-bg: #FFFFFF;
+  --fb-container-border: #E0E4DE;
+  --fb-container-radius: 8px;
+  --fb-pill-bg: #F1F5EE;
+  --fb-pill-radius: 8px;
+  --fb-pill-height: 36px;
+  --fb-gap: 10px;
+  --fb-pad-x: 8px;
+  --fb-pad-y: 6px;
+  --fb-text: #181D19;
+  --fb-muted: #4F5951;
+}
+
+/* ── 1. Canonical filter-bar container families ───────────────────────────
+   Applies to the search + dropdown + refresh toolbar pattern on every portal.
+   Three ID :not() guards out-specify legacy 2-ID flat/Stitch/box rules. */
+html body :is(
+  .tp-filter-bar, .roster-filter-bar, .sub-filter-bar,
+  .reports-filter-bar, .exw-filter-bar, .filter-toolbar,
+  .ngis-filter-bar, .sa-toolbar, .inc-toolbar, .nb-toolbar,
+  .ld-toolbar, .news-search-bar, .sr-toolbar, .wktt-toolbar
+):not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__) {
+  display: flex;
+  align-items: center;
+  gap: var(--fb-gap);
+  background: var(--fb-container-bg) !important;
+  background-color: var(--fb-container-bg) !important;
+  border: 1px solid var(--fb-container-border) !important;
+  border-radius: var(--fb-container-radius) !important;
+  box-shadow: none !important;
+  padding: var(--fb-pad-y) var(--fb-pad-x) !important;
+  min-height: 48px;
+  box-sizing: border-box;
+}
+
+/* ── 2. Borderless #F1F5EE control pills inside the bar ─────────────────── */
+html body :is(
+  .tp-filter-bar, .roster-filter-bar, .sub-filter-bar,
+  .reports-filter-bar, .exw-filter-bar, .filter-toolbar,
+  .ngis-filter-bar, .sa-toolbar, .inc-toolbar, .nb-toolbar,
+  .ld-toolbar, .news-search-bar, .sr-toolbar, .wktt-toolbar
+) :is(
+  .ngis-search, .roster-select-wrap, .search-wrap, .sa-search-wrap,
+  .ngis-search-input, .tp-input, .tp-select, .tp-search-box,
+  select, input[type="search"], input[type="text"],
+  .ngis-dd-trigger, .ui-select-trigger
+):not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__) {
+  background: var(--fb-pill-bg) !important;
+  background-color: var(--fb-pill-bg) !important;
+  border: 0 !important;
+  border-bottom: 0 !important;
+  border-radius: var(--fb-pill-radius) !important;
+  min-height: var(--fb-pill-height) !important;
+  box-shadow: none !important;
+  color: var(--fb-text) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+}
+
+/* Search wrapper owns the pill fill; inner input is transparent so there is
+   no white halo or double border around the search field. */
+html body :is(
+  .tp-filter-bar, .roster-filter-bar, .sub-filter-bar,
+  .reports-filter-bar, .exw-filter-bar, .filter-toolbar,
+  .ngis-filter-bar, .sa-toolbar, .inc-toolbar, .nb-toolbar,
+  .ld-toolbar, .news-search-bar, .sr-toolbar, .wktt-toolbar
+) :is(.ngis-search, .roster-select-wrap, .search-wrap, .sa-search-wrap)
+  :is(input[type="search"], input[type="text"], .ngis-search-input)
+  :not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__) {
+  background: transparent !important;
+  background-color: transparent !important;
+  padding-left: 0 !important;
+  font-weight: 400 !important;
+}
+
+html body :is(
+  .tp-filter-bar, .roster-filter-bar, .sub-filter-bar,
+  .reports-filter-bar, .exw-filter-bar, .filter-toolbar,
+  .ngis-filter-bar, .sa-toolbar, .inc-toolbar, .nb-toolbar,
+  .ld-toolbar, .news-search-bar, .sr-toolbar, .wktt-toolbar
+) :is(input[type="search"], .ngis-search-input, .tp-input, select, .ngis-dd-trigger, .ui-select-trigger)
+  :not(#__filter_never__)::placeholder {
+  color: var(--fb-muted) !important;
+  opacity: 1 !important;
+}
+
+/* Icons & chevrons in the bar */
+html body :is(
+  .tp-filter-bar, .roster-filter-bar, .sub-filter-bar,
+  .reports-filter-bar, .exw-filter-bar, .filter-toolbar,
+  .ngis-filter-bar, .sa-toolbar, .inc-toolbar, .nb-toolbar,
+  .ld-toolbar, .news-search-bar, .sr-toolbar, .wktt-toolbar
+) :is(.ngis-search-icon, .ngis-dd-chevron, .ui-select-chevron, svg)
+  :not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__) {
+  color: var(--fb-muted) !important;
+  stroke: currentColor;
+}
+
+/* ── 3. Refresh / reset icon button (transparent, muted, right-aligned) ── */
+html body :is(
+  .tp-filter-bar, .roster-filter-bar, .sub-filter-bar,
+  .reports-filter-bar, .exw-filter-bar, .filter-toolbar,
+  .ngis-filter-bar, .sa-toolbar, .inc-toolbar, .nb-toolbar,
+  .ld-toolbar, .news-search-bar, .sr-toolbar, .wktt-toolbar
+) :is(button, .tp-btn-icon-reset, .roster-reset-btn, .inc-reset-btn)
+  :not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: var(--fb-pill-radius) !important;
+  box-shadow: none !important;
+  color: var(--fb-muted) !important;
+  min-width: 36px;
+  min-height: var(--fb-pill-height) !important;
+  padding: 0 8px !important;
+  margin-left: auto;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+html body :is(.tp-filter-bar, .roster-filter-bar) :is(button, .tp-btn-icon-reset, .roster-reset-btn):hover
+  :not(#__filter_never__) {
+  background: var(--fb-pill-bg) !important;
+  color: var(--fb-text) !important;
+}
+
+/* ── 4. Flex proportions: search grows, dropdowns + refresh stay compact ── */
+html body :is(
+  .tp-filter-bar, .roster-filter-bar, .sub-filter-bar,
+  .reports-filter-bar, .exw-filter-bar, .filter-toolbar,
+  .ngis-filter-bar, .sa-toolbar, .inc-toolbar, .nb-toolbar,
+  .ld-toolbar, .news-search-bar, .sr-toolbar, .wktt-toolbar
+) > :is(.ngis-search, .roster-select-wrap, .search-wrap, .sa-search-wrap, .relative.flex-1)
+  :not(#__filter_never__) {
+  flex: 1 1 auto !important;
+  min-width: 0;
+}
+
+/* ── 5. Responsive: stack cleanly on small screens without overflow ─────── */
+@media (max-width: 767px) {
+  html body :is(
+    .tp-filter-bar, .roster-filter-bar, .sub-filter-bar,
+    .reports-filter-bar, .exw-filter-bar, .filter-toolbar,
+    .ngis-filter-bar, .sa-toolbar, .inc-toolbar, .nb-toolbar,
+    .ld-toolbar, .news-search-bar, .sr-toolbar, .wktt-toolbar
+  ):not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__) {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px !important;
+  }
+  html body :is(
+    .tp-filter-bar, .roster-filter-bar, .sub-filter-bar,
+    .reports-filter-bar, .exw-filter-bar, .filter-toolbar,
+    .ngis-filter-bar, .sa-toolbar, .inc-toolbar, .nb-toolbar,
+    .ld-toolbar, .news-search-bar, .sr-toolbar, .wktt-toolbar
+  ) > :is(.ngis-search, .roster-select-wrap, .search-wrap, .sa-search-wrap, .relative.flex-1)
+    :not(#__filter_never__) {
+    flex: 1 1 100% !important;
+  }
+  html body :is(
+    .tp-filter-bar, .roster-filter-bar, .sub-filter-bar,
+    .reports-filter-bar, .exw-filter-bar, .filter-toolbar,
+    .ngis-filter-bar, .sa-toolbar, .inc-toolbar, .nb-toolbar,
+    .ld-toolbar, .news-search-bar, .sr-toolbar, .wktt-toolbar
+  ) :is(select, .ngis-dd-trigger, .ui-select-trigger)
+    :not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__) {
+    flex: 1 1 calc(50% - 4px);
+    min-height: 44px !important;
+  }
+  /* Nested control wrappers (e.g. .lesson-filter-controls) own their own
+     flex row: let each select fill the full row so labels never clip on
+     narrow screens, and keep the refresh button right-aligned. */
+  html body :is(
+    .tp-filter-bar, .roster-filter-bar, .sub-filter-bar,
+    .reports-filter-bar, .filter-toolbar, .ngis-filter-bar,
+    .sa-toolbar, .inc-toolbar, .nb-toolbar, .ld-toolbar,
+    .news-search-bar, .sr-toolbar, .wktt-toolbar
+  ) :is(.lesson-filter-controls, .roster-desktop-filters, .nb-desktop-filters)
+    :not(#__filter_never__) {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+  }
+  html body :is(
+    .tp-filter-bar, .roster-filter-bar, .sub-filter-bar,
+    .reports-filter-bar, .filter-toolbar, .ngis-filter-bar,
+    .sa-toolbar, .inc-toolbar, .nb-toolbar, .ld-toolbar,
+    .news-search-bar, .sr-toolbar, .wktt-toolbar
+  ) :is(.lesson-filter-controls, .roster-desktop-filters, .nb-desktop-filters)
+    > select:not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__) {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    padding-right: 28px !important;
+    font-size: 13px !important;
+  }
+  html body :is(
+    .tp-filter-bar, .roster-filter-bar, .sub-filter-bar,
+    .reports-filter-bar, .filter-toolbar, .ngis-filter-bar,
+    .sa-toolbar, .inc-toolbar, .nb-toolbar, .ld-toolbar,
+    .news-search-bar, .sr-toolbar, .wktt-toolbar
+  ) :is(.lesson-filter-controls, .roster-desktop-filters, .nb-desktop-filters)
+    > :is(button, .tp-btn-icon-reset, .roster-reset-btn)
+    :not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__) {
+    flex: 0 0 36px !important;
+    width: 36px !important;
+    margin-left: auto !important;
+  }
+  /* Grid-based filter bars (e.g. submissions 3-col Tailwind grid forced by
+     stitch-design.css) must collapse to one column on narrow screens so
+     option labels never clip. */
+  html body :is(.tp-filter-bar, .roster-filter-bar, .sub-filter-bar,
+    .reports-filter-bar, .filter-toolbar, .ngis-filter-bar)
+    .grid:not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__) {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+  html body :is(.tp-filter-bar, .roster-filter-bar, .sub-filter-bar,
+    .reports-filter-bar, .filter-toolbar, .ngis-filter-bar)
+    .grid > div:not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__) {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+/* ── 6. Accessibility: focus-visible outline preserved ──────────────────── */
+html body :is(
+  .tp-filter-bar, .roster-filter-bar, .sub-filter-bar,
+  .reports-filter-bar, .exw-filter-bar, .filter-toolbar,
+  .ngis-filter-bar, .sa-toolbar, .inc-toolbar, .nb-toolbar,
+  .ld-toolbar, .news-search-bar, .sr-toolbar, .wktt-toolbar
+) :is(input, select, button, .ngis-dd-trigger, .ui-select-trigger):focus-visible
+  :not(#__filter_never__) {
+  outline: 2px solid #176B45 !important;
+  outline-offset: 1px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body :is(.tp-filter-bar, .roster-filter-bar) * { transition: none !important; }
+}
+
+html[data-theme="dark"] :is(
+  .tp-filter-bar, .roster-filter-bar, .sub-filter-bar,
+  .reports-filter-bar, .exw-filter-bar, .filter-toolbar, .ngis-filter-bar
+) {
+  --fb-container-bg: #18231D;
+  --fb-container-border: #2D3A31;
+  --fb-pill-bg: #223028;
+  --fb-text: #E8F3ED;
+  --fb-muted: #9FB0A6;
+}
+
+/* ── 7. Active sliding-pill tab contrast ──────────────────────────────────
+   Sliding-pill tabs preserve the approved green .ngis-seg-indicator surface
+   (AGENTS.md "Global Filled-Button Design System" documented exception).
+   Their active button AND label/count spans MUST stay white so green text
+   never disappears on the green slider (overrides --flat-active-color and
+   this sheet's --fb-muted button rule). */
+html body [data-ngis-sliding-tabs]:has(> .ngis-seg-indicator)
+  > :is(button, a, [role="tab"]):is(.active, .is-active, [aria-selected="true"]):not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__):not(#__fb_active_never__),
+html body [data-ngis-sliding-tabs]:has(> .ngis-seg-indicator)
+  > :is(button, a, [role="tab"]):is(.active, .is-active, [aria-selected="true"])
+  :is(span, .sa-tab-label, .sa-tab-count):not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__):not(#__fb_active_never__) {
+  color: #FFFFFF !important;
+}

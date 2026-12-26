@@ -296,7 +296,21 @@
     ngisProgress: true,
     ngisQuickDeptModal: true,
     ngisUniversalDialogBackdrop: true,
-    ngisLogoutModalBackdrop: true
+    ngisLogoutModalBackdrop: true,
+    /* Shell-owned runtime panels injected by hero.js / navbar.js / mobile-ux.
+       These must never be treated as page-owned "detached" nodes or removed by
+       teardownCurrentPage — hero.js already remounts them idempotently. */
+    htbDropdown: true,
+    htbNotifPanel: true,
+    htbSearchPanel: true,
+    htbBackdrop: true,
+    smartPopoverBackdrop: true,
+    ngisOfflineBanner: true,
+    ngisPtrIndicator: true,
+    ngisPtrLive: true,
+    ngisToast: true,
+    ngisNavigationError: true,
+    ngisRouteSkeleton: true
   };
 
   var initialArtifactsMarked = false;
@@ -553,10 +567,24 @@
     }
   }
 
+  /* Bounded session cache for static page-script text (keyed by full URL
+     including ?v= version). Avoids re-downloading the same shared JS on every
+     navigation while never serving stale data across version bumps. */
+  var scriptTextCache = new Map();
+  var SCRIPT_CACHE_MAX = 64;
   function fetchScriptText(url, signal) {
+    var cached = scriptTextCache.get(url);
+    if (typeof cached === "string") return Promise.resolve(cached);
     return origFetch(url, { credentials: "same-origin", signal: signal }).then(function (response) {
       if (!response.ok) throw new Error("Failed loading script: " + url + " (" + response.status + ")");
       return response.text();
+    }).then(function (text) {
+      if (scriptTextCache.size >= SCRIPT_CACHE_MAX) {
+        var first = scriptTextCache.keys().next().value;
+        scriptTextCache.delete(first);
+      }
+      scriptTextCache.set(url, text);
+      return text;
     });
   }
 
@@ -1245,17 +1273,95 @@
     }
   }
 
+  /* ── 6b. IMMEDIATE PAGE-TYPE-MATCHED ROUTE SKELETON ──────────────────────
+     Shown synchronously at navigation start (before any network request) so
+     the user never sees a half-rendered destination or a stale page. The global
+     shell (brand, sidebar, topbar, search, profile) stays mounted throughout. */
+
+  function classifySkeletonType(url) {
+    var path = "";
+    try { path = new URL(url, window.location.href).pathname.toLowerCase(); } catch (_) {}
+    var file = path.split("/").pop() || "";
+    var stem = file.replace(/\.html?$/, "");
+    if (/^(?:teacher|student|admin|principal)\.html$/.test(stem) || /(?:dashboard|overview|home)/.test(stem)) return "dashboard";
+    if (/(?:calendar|timetable|schedule)/.test(stem)) return "calendar";
+    if (/(?:profile|account|student-detail|teacher-detail|profiles)/.test(stem)) return "profile";
+    if (/(?:report|transcript|gradebook|grades|analytics|exam-results)/.test(stem)) return "report";
+    if (/(?:form|settings|create|new|edit|register|apply|compose|upload|incident|message)/.test(stem)) return "form";
+    return "table";
+  }
+
+  function fallbackSkeletonHtml(type) {
+    var bar = function (w, h) {
+      return '<span class="ngis-sk-text ngis-sk-shimmer" style="display:block;width:' + w + '%;height:' + h + 'px;"></span>';
+    };
+    var head = '<div class="ngis-sk-head">' + bar(34, 24) + bar(24, 36) + '</div>';
+    var card = '<div class="ngis-sk-card" style="min-height:120px;">' + bar(45, 14) + bar(75, 12) + bar(60, 12) + '</div>';
+    var rows = "";
+    for (var i = 0; i < 5; i++) {
+      rows += '<div class="ngis-sk-row"><span class="ngis-sk-avatar ngis-sk-shimmer"></span>' + bar(45 + (i % 3) * 12, 13) + bar(22, 11) + '</div>';
+    }
+    return '<div class="ngis-sk-wrap">' + head + card + '<div class="ngis-sk-table-container">' + rows + '</div></div>';
+  }
+
+  function buildRouteSkeletonMarkup(type) {
+    var api = window.NGIS_SKELETON;
+    var builder = api && typeof api[type] === "function" ? api[type] : (api && typeof api.table === "function" ? api.table : null);
+    var inner;
+    try {
+      inner = builder ? builder({}) : fallbackSkeletonHtml(type);
+    } catch (_) {
+      inner = fallbackSkeletonHtml(type);
+    }
+    return '<div id="ngisRouteSkeleton" data-ngis-page-node="1" data-skeleton-type="' + type + '" ' +
+      'aria-busy="true" aria-label="Loading page" style="width:100%;max-width:100%;box-sizing:border-box;padding:var(--page-py,24px) var(--page-px,28px);">' +
+      inner + '</div>';
+  }
+
+  function showRouteSkeleton(url, navId) {
+    var liveMain = document.querySelector(".shell > .main, .shell > main") || document.querySelector(".main, main#main, main");
+    if (!liveMain) return;
+    var type = classifySkeletonType(url);
+    // Replace the previous page's content with the destination skeleton so the
+    // user never sees a stale or half-rendered page beneath the loader, while
+    // the global shell (brand, sidebar, topbar, profile) stays mounted.
+    liveMain.innerHTML = buildRouteSkeletonMarkup(type);
+    liveMain.setAttribute("aria-busy", "true");
+    document.dispatchEvent(new CustomEvent("ngis:skeleton", { detail: { url: url, type: type, navId: navId } }));
+  }
+
+  function clearRouteSkeleton() {
+    var skeleton = document.getElementById("ngisRouteSkeleton");
+    if (skeleton && skeleton.parentNode) skeleton.parentNode.removeChild(skeleton);
+    var liveMain = document.querySelector(".shell > .main, .shell > main") || document.querySelector(".main, main#main, main");
+    if (liveMain) liveMain.removeAttribute("aria-busy");
+  }
+
   function showNavigationError(url) {
+    clearRouteSkeleton();
     var status = document.getElementById("ngisNavigationError");
     if (status) status.remove();
-    status = document.createElement("p");
+    status = document.createElement("div");
     status.id = "ngisNavigationError";
     status.setAttribute("data-ngis-page-node", "1");
     status.setAttribute("role", "alert");
-    status.textContent = "Could not load this page. ";
-    var retry = document.createElement("a");
-    retry.href = url;
+    status.className = "ngis-nav-error";
+    status.style.cssText = "margin:24px 28px;padding:28px;background:var(--color-surface,#FFF);border:1px solid var(--color-border,#E1E9E3);border-radius:12px;max-width:560px;";
+    var title = document.createElement("h3");
+    title.textContent = "Could not load this page";
+    title.style.cssText = "font-size:16px;margin:0 0 8px;";
+    var desc = document.createElement("p");
+    desc.textContent = "Something went wrong while opening this page. Your data is safe.";
+    desc.style.cssText = "font-size:13px;opacity:.75;margin:0 0 16px;";
+    var retry = document.createElement("button");
+    retry.type = "button";
     retry.textContent = "Retry";
+    retry.className = "btn btn-primary";
+    retry.addEventListener("click", function () {
+      navigate(url);
+    });
+    status.appendChild(title);
+    status.appendChild(desc);
     status.appendChild(retry);
     var content = document.querySelector(".shell > .main, .shell > main, main, .main");
     if (content) content.prepend(status);
@@ -1316,9 +1422,14 @@
     document.dispatchEvent(new CustomEvent("ngis:before-navigate", { detail: { url: resolvedUrl } }));
     var committed = false;
 
-    var progressDelay = origSetTimeout(function () {
-      if (navId === navCounter) progressStart(navId);
-    }, 160);
+    // Capture the outgoing page's scroll / tab / filter state BEFORE the
+    // skeleton replaces its DOM, so Back/Forward can restore it accurately.
+    if (!options.isPopState) saveCurrentScroll();
+
+    // Immediately show a page-type-matched skeleton and start the progress bar
+    // synchronously on navigation start (no delay, no spinner over a broken page).
+    progressStart(navId);
+    showRouteSkeleton(resolvedUrl, navId);
 
     // Close mobile sidebar drawer & open panels right on navigation start
     try {
@@ -1392,10 +1503,8 @@
             return !SHELL_ROOT_IDS[child.id];
           }).map(importPageContent);
 
-          // Save current scroll position into previous history entry
-          if (!options.isPopState) {
-            saveCurrentScroll();
-          }
+          // Scroll/view state was already captured at navigation start, before
+          // the skeleton replaced the previous page's DOM.
 
           // Tear down previous page listeners, timers, detached modals, and unneeded page styles
           document.dispatchEvent(new CustomEvent("ngis:page-destroy", { detail: { nextUrl: finalUrl } }));
@@ -1444,8 +1553,11 @@
           if (hasDestTailwind && typeof window.tailwind !== "undefined") {
             importedMain.style.visibility = "hidden";
           }
+          // Skeleton lived inside liveMain, so replaceWith removes it atomically
+          // with the completed destination content (no flash of empty space).
           liveMain.replaceWith(importedMain);
           liveMain = importedMain;
+          if (document.getElementById("ngisRouteSkeleton")) clearRouteSkeleton();
 
           // Mount destination detached modals/drawers placed outside </main>
           detached.forEach(function (child) {
@@ -1560,7 +1672,6 @@
         return false;
       })
       .finally(function () {
-        origClearTimeout(progressDelay);
         if (requestTimeout) origClearTimeout(requestTimeout);
         if (stagedStyles && !committed) stagedStyles.discard();
         if (activeAbort === controller) {

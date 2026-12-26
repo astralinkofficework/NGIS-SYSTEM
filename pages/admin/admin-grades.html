@@ -233,7 +233,8 @@ window.HERO_CONFIG = {
       allGrades = res.data || [];
       renderGrades();
     } catch(e) {
-      tbody.innerHTML = '<tr><td colspan="9" class="py-6 text-center text-[#F77442]">Failed loading grades: ' + esc(e.message) + '</td></tr>';
+      console.error('Failed loading grades', e);
+      tbody.innerHTML = (window.NGIS_EMPTY && NGIS_EMPTY.buildTableRow(9, { variant: 'error', onAction: function(){ loadGrades(); } })) || '<tr><td colspan="9" class="py-8 text-center">We couldn\'t load this information. Please try again.</td></tr>';
     }
   }
 

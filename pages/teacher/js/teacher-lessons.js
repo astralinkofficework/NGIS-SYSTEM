@@ -136,28 +136,36 @@
   async function open(record = null) {
     if (!loaded || busy || opening || closing || NGIS_MODAL.current() === el('uploadModal')) return;
     opening = true;
-    editing = record;
-    el('uploadLessonForm').reset();
-    el('lessonFormError').textContent = '';
-    el('uploadModalTitle').textContent = record ? 'Edit Lesson' : 'Upload Lesson';
-    el('uploadSubmitLabel').textContent = record ? 'Save Changes' : 'Upload Lesson';
-    el('cancelLessonBtn').textContent = record ? 'Cancel Changes' : 'Cancel Upload';
-    el('inputLessonTitle').value = record?.title || '';
-    el('selectClassId').value = record?.classId || '';
-    syncSubjects(record?.subjectId || '');
-    if (record && !el('selectSubjectId').value) el('selectSubjectId').value = record.subject_name || '';
-    const format = record?.fileType || 'pdf';
-    document.querySelectorAll('[name=resource_format]').forEach(r => {r.checked = r.value === format;});
-    files = (record?.files || []).map(f => ({...f}));
-    // Legacy URL-only records cannot silently become fake uploaded files.
-    if (record && !files.length) el('lessonFormError').textContent = 'This older lesson has no stored attachments. Attach files to save changes.';
-    await renderFiles();
-    NGIS_MODAL.open(el('uploadModal'), {persist:true, autoFocus:false, canClose:() => !busy});
-    opening = false;
+    try {
+      editing = record;
+      el('uploadLessonForm').reset();
+      el('lessonFormError').textContent = '';
+      el('uploadModalTitle').textContent = record ? 'Edit Lesson' : 'Upload Lesson';
+      el('uploadSubmitLabel').textContent = record ? 'Save Changes' : 'Upload Lesson';
+      el('cancelLessonBtn').textContent = record ? 'Cancel Changes' : 'Cancel Upload';
+      el('inputLessonTitle').value = record?.title || '';
+      el('selectClassId').value = record?.classId || '';
+      syncSubjects(record?.subjectId || '');
+      if (record && !el('selectSubjectId').value) el('selectSubjectId').value = record.subject_name || '';
+      const format = record?.fileType || 'pdf';
+      document.querySelectorAll('[name=resource_format]').forEach(r => {r.checked = r.value === format;});
+      files = (record?.files || []).map(f => ({...f}));
+      // Legacy URL-only records cannot silently become fake uploaded files.
+      if (record && !files.length) el('lessonFormError').textContent = 'This older lesson has no stored attachments. Attach files to save changes.';
+      await renderFiles();
+      NGIS_MODAL.open(el('uploadModal'), {persist:true, autoFocus:false, canClose:() => !busy});
+    } finally {
+      // Always release the opening guard so a transient failure (e.g. during
+      // renderFiles or the modal enter animation) cannot permanently block
+      // the Upload Lesson popup from opening again.
+      opening = false;
+    }
   }
   function close() {
     if (busy || closing || el('uploadModal').hidden) return;
     closing = true;
+    files = [];
+    editing = null;
     NGIS_MODAL.close(el('uploadModal'), true);
     setTimeout(() => {closing = false;}, reduced() ? 0 : 220);
   }

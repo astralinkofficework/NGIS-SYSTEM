@@ -363,7 +363,10 @@
     header.innerHTML =
       // ── DESKTOP & TABLET ROW (Height 72px) ──────────────────────────────────
       '<div class="ngis-nav-row ngis-nav-desktop-row">' +
-        // Left: Crest + NGIS School Name (desktop clean, tablet has drawer toggle)
+        // Left: Single sidebar toggle + the topbar brand shown ONLY when the
+        // sidebar is off-canvas (drawer / collapsed). When the sidebar is docked,
+        // the sidebar's .side-brand-info is the single brand — the two are
+        // mutually exclusive by shell state, never duplicated.
         '<div class="ngis-nav-left">' +
           '<button type="button" class="ngis-nav-btn ngis-nav-collapse-btn hamburger-btn" id="navSidebarCollapseBtn" data-action="toggle-sidebar" aria-label="Toggle navigation" title="Toggle navigation">' +
             iconSvg("menu") +
@@ -375,7 +378,6 @@
               '<span class="ngis-nav-brand-sub">New Gateway International School</span>' +
             '</div>' +
           '</a>' +
-          '<div class="ngis-nav-brand-divider" aria-hidden="true"></div>' +
         '</div>' +
 
         // Center: Global Search Bar with Ctrl K

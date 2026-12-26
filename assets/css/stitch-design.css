@@ -480,6 +480,14 @@ html body[data-portal="teacher"] :is(.status-badge, .ngis-status-badge, .st-pill
   stroke: currentColor !important;
   fill: none !important;
 }
+/* Inner text label MUST inherit the dark on-container semantic color above;
+   status-badges.css forces all descendants to #FFFFFF for its SOLID pills,
+   which would render white-on-pastel (illegible) on these light containers.
+   Specificity beats `html body :is(...):not(...) *` in status-badges.css. */
+html body[data-role="teacher"] :is(.status-badge.status-success, .status-badge.status-pending, .status-badge.status-error, .status-badge, .ngis-status-badge, .st-pill, .roster-status-pill, .ann-cat-pill, .badge, .status-success, .status-pending, .status-error, .status-warning):not(button):not(a):not(input):not(select) *,
+html body[data-portal="teacher"] :is(.status-badge.status-success, .status-badge.status-pending, .status-badge.status-error, .status-badge, .ngis-status-badge, .st-pill, .roster-status-pill, .ann-cat-pill, .badge, .status-success, .status-pending, .status-error, .status-warning):not(button):not(a):not(input):not(select) * {
+  color: inherit !important;
+}
 
 /* ── 8. Buttons: filled primary / outlined secondary, 8px radius ────────── */
 html body[data-role="teacher"] :is(.tp-btn-primary, .ngis-btn-primary),

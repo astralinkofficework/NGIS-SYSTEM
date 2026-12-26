@@ -1,0 +1,77 @@
+/* ============================================================================
+   NGIS-SYSTEM — Table Row Action Hover Labels (v1.0)
+   Single floating label for icon-only action buttons in table rows.
+   Reads aria-label (native title is stripped globally by ux-system.js) so
+   every row action shows a clean, legible hover/focus text label.
+   Scoped strictly to table-row action buttons — global tooltips stay off.
+   ============================================================================ */
+
+#ngisActionHoverTip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483000;
+  display: none;
+  max-width: min(260px, calc(100vw - 16px));
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #29352E;
+  color: #FFFFFF;
+  font-family: var(--font-body, "Instrument Sans", "Kantumruy Pro", sans-serif);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(2px);
+  transition: opacity 120ms ease, transform 120ms ease;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#ngisActionHoverTip.is-visible {
+  display: block;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Small directional caret — matches the label surface */
+#ngisActionHoverTip::after {
+  content: "";
+  position: absolute;
+  left: var(--tip-arrow-x, 50%);
+  width: 8px;
+  height: 8px;
+  background: #29352E;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+#ngisActionHoverTip.tip-above::after { bottom: -3px; }
+#ngisActionHoverTip.tip-below::after { top: -3px; }
+
+html[data-theme="dark"] #ngisActionHoverTip,
+[data-theme="dark"] #ngisActionHoverTip {
+  background: #E8F3ED;
+  color: #18231D;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+html[data-theme="dark"] #ngisActionHoverTip::after,
+[data-theme="dark"] #ngisActionHoverTip::after {
+  background: #E8F3ED;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ngisActionHoverTip { transition: none !important; }
+}
+
+/* Touch devices never show hover labels (tap acts directly) */
+@media (hover: none) {
+  #ngisActionHoverTip { display: none !important; }
+}

@@ -13,7 +13,6 @@
     teacher: [
       { label: "Student Roster", href: "../teacher/teacher-roster.html" },
       { label: "Assignments & Submissions", href: "../teacher/teacher-submissions.html" },
-      { label: "Academic Reports", href: "../teacher/teacher-reports.html" },
       { label: "Learning Materials", href: "../teacher/teacher-lessons.html" },
       { label: "My Profile", href: "../teacher/teacher-profile.html" }
     ],

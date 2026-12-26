@@ -1,0 +1,260 @@
+/* ============================================================================
+   NGIS-SYSTEM — Global Empty State Design Standard (v1.0)
+   Canonical surface for every empty / search / filter / error / restricted /
+   not-yet / widget state across all portals.
+   Last managed stylesheet in layout.js tail order so legacy oversized
+   illustrations and hover-lift buttons are superseded globally.
+
+   Reference: docs/design-system/empty-states.md
+   ============================================================================ */
+
+:root {
+  --es-icon: #8FA095;
+  --es-title: #29352E;
+  --es-desc: #64746A;
+  --es-surface: transparent;
+  --es-pad-regular: 32px 20px;
+  --es-pad-compact: 16px 14px;
+  --es-gap-regular: 8px;
+  --es-gap-compact: 5px;
+  --es-title-size: 14px;
+  --es-desc-size: 12.5px;
+  --es-btn-height: 36px;
+  --es-radius: 8px;
+  --es-primary-bg: #176B45;
+  --es-primary-hover: #135838;
+  --es-primary-active: #0F492E;
+  --es-secondary-bg: #F1F5EE;
+  --es-secondary-hover: #E8F3ED;
+  --es-on-primary: #FFFFFF;
+  --es-on-secondary: #29352E;
+}
+
+html[data-theme="dark"], [data-theme="dark"] {
+  --es-icon: #8FA095;
+  --es-title: #E8F3ED;
+  --es-desc: #A8B8AE;
+  --es-primary-bg: #176B45;
+  --es-primary-hover: #1E7D51;
+  --es-primary-active: #125638;
+  --es-secondary-bg: #223028;
+  --es-secondary-hover: #2C3D33;
+  --es-on-secondary: #E8F3ED;
+}
+
+/* ── 1. Container (overrides legacy 240px min-height / 44px padding) ────── */
+html body .ngis-empty-state-wrap {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  padding: var(--es-pad-regular) !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  background: var(--es-surface) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  gap: var(--es-gap-regular) !important;
+}
+
+html body .ngis-empty-state-wrap.ngis-empty--compact {
+  padding: var(--es-pad-compact) !important;
+  gap: var(--es-gap-compact) !important;
+}
+
+/* ── 2. Small outlined SVG icon (never 120px illustration) ─────────────── */
+html body .ngis-empty-icon-wrap {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 36px !important;
+  height: 36px !important;
+  margin: 0 0 2px !important;
+  border-radius: 50% !important;
+  background: var(--es-secondary-bg) !important;
+  color: var(--es-icon) !important;
+  flex-shrink: 0 !important;
+}
+
+html body .ngis-empty--compact .ngis-empty-icon-wrap {
+  width: 30px !important;
+  height: 30px !important;
+  margin-bottom: 0 !important;
+}
+
+html body .ngis-empty-icon {
+  width: 20px !important;
+  height: 20px !important;
+  max-width: 20px !important;
+  max-height: 20px !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 1.5 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+  display: block !important;
+}
+
+html body .ngis-empty--compact .ngis-empty-icon {
+  width: 17px !important;
+  height: 17px !important;
+}
+
+/* Hide any legacy large illustration SVGs if injected by old callers */
+html body .ngis-empty-state-wrap .ngis-empty-illustration { display: none !important; }
+
+/* ── 3. Copy hierarchy ──────────────────────────────────────────────────── */
+html body .ngis-empty-copy {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 3px !important;
+  min-width: 0 !important;
+}
+
+html body .ngis-empty-heading {
+  font-family: var(--font-heading, "Red Hat Text", "Kantumruy Pro", sans-serif) !important;
+  font-size: var(--es-title-size) !important;
+  font-weight: 600 !important;
+  color: var(--es-title) !important;
+  margin: 0 !important;
+  line-height: 1.35 !important;
+  letter-spacing: 0 !important;
+}
+
+html body .ngis-empty--compact .ngis-empty-heading { font-size: 13px !important; }
+
+html body .ngis-empty-desc {
+  font-family: var(--font-body, "Instrument Sans", "Kantumruy Pro", sans-serif) !important;
+  font-size: var(--es-desc-size) !important;
+  font-weight: 400 !important;
+  color: var(--es-desc) !important;
+  max-width: 420px !important;
+  margin: 0 !important;
+  line-height: 1.45 !important;
+}
+
+html body .ngis-empty--compact .ngis-empty-desc { font-size: 12px !important; }
+
+/* ── 4. Actions: filled buttons, shade-only states (no hover lift/scale) ── */
+html body .ngis-empty-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+  margin-top: 6px !important;
+}
+
+html body .ngis-empty--compact .ngis-empty-actions { margin-top: 4px !important; }
+
+html body .ngis-empty-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  height: var(--es-btn-height) !important;
+  min-height: var(--es-btn-height) !important;
+  padding: 0 14px !important;
+  font-family: var(--font-body, "Instrument Sans", "Kantumruy Pro", sans-serif) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  border-radius: var(--es-radius) !important;
+  border: 0 !important;
+  cursor: pointer !important;
+  text-decoration: none !important;
+  transform: none !important;
+  box-shadow: none !important;
+  transition: background-color 0.15s ease, color 0.15s ease !important;
+  box-sizing: border-box !important;
+  white-space: nowrap !important;
+}
+
+html body .ngis-empty--compact .ngis-empty-btn { height: 32px !important; min-height: 32px !important; font-size: 12px !important; padding: 0 12px !important; }
+
+html body .ngis-empty-btn svg {
+  width: 16px !important;
+  height: 16px !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 1.5 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+  flex-shrink: 0 !important;
+}
+
+html body .ngis-empty-btn-primary,
+html body .ngis-empty-btn.ngis-empty-btn-primary {
+  background: var(--es-primary-bg) !important;
+  background-color: var(--es-primary-bg) !important;
+  color: var(--es-on-primary) !important;
+}
+html body .ngis-empty-btn-primary:hover { background: var(--es-primary-hover) !important; background-color: var(--es-primary-hover) !important; transform: none !important; }
+html body .ngis-empty-btn-primary:active { background: var(--es-primary-active) !important; background-color: var(--es-primary-active) !important; transform: none !important; }
+
+html body .ngis-empty-btn-secondary,
+html body .ngis-empty-btn.ngis-empty-btn-secondary {
+  background: var(--es-secondary-bg) !important;
+  background-color: var(--es-secondary-bg) !important;
+  color: var(--es-on-secondary) !important;
+}
+html body .ngis-empty-btn-secondary:hover { background: var(--es-secondary-hover) !important; background-color: var(--es-secondary-hover) !important; transform: none !important; }
+
+html body .ngis-empty-btn:focus-visible {
+  outline: 2px solid #176B45 !important;
+  outline-offset: 2px !important;
+}
+
+/* ── 5. Table empty row: full-width, centered, consistent dimensions ────── */
+html body tr.ngis-empty-row td.ngis-empty-cell {
+  padding: 0 !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+  background: #FFFFFF !important;
+}
+
+html[data-theme="dark"] tr.ngis-empty-row td.ngis-empty-cell,
+[data-theme="dark"] tr.ngis-empty-row td.ngis-empty-cell {
+  background: #18231D !important;
+}
+
+/* ── 6. Normalize legacy plain-text empty rows to the shared language ───── */
+/* Only targets rows with a single colspan cell containing plain text
+   (no .ngis-empty-state-wrap, no interactive children). */
+html body tbody tr:not(.ngis-empty-row):not(.ngis-skeleton-row):not(.shift-divider)
+  > td[colspan]:not(.ngis-empty-cell):only-child {
+  text-align: center !important;
+  font-family: var(--font-body, "Instrument Sans", "Kantumruy Pro", sans-serif) !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  color: var(--es-desc) !important;
+  padding: 28px 16px !important;
+  line-height: 1.45 !important;
+}
+
+/* ── 7. Hide pagination when a table shows an empty state ───────────────── */
+html body :is(.tp-table-card, .table-card, .ngis-table-wrap, .table-responsive, .card, section, div)
+  :has(> :is(.tp-table-scroll, .table-responsive, .table-scroll, table) table tbody tr.ngis-empty-row)
+  :is(.ngis-pag, .ngis-pagination, .ngis-pag-bar, .pagination),
+html body :is(.tp-table-card, .table-card, .ngis-table-wrap)
+  :has(tbody tr.ngis-empty-row) .ngis-pag,
+html body :is(.tp-table-card, .table-card, .ngis-table-wrap)
+  :has(tbody tr.ngis-empty-row) .ngis-pagination {
+  display: none !important;
+}
+
+/* ── 8. Responsive ──────────────────────────────────────────────────────── */
+@media (max-width: 767px) {
+  html body .ngis-empty-state-wrap { padding: 24px 14px !important; }
+  html body .ngis-empty-state-wrap.ngis-empty--compact { padding: 14px 10px !important; }
+  html body .ngis-empty-desc { font-size: 12px !important; }
+  html body .ngis-empty-actions { gap: 8px !important; }
+  html body .ngis-empty-btn { padding: 0 12px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .ngis-empty-btn { transition: none !important; }
+}

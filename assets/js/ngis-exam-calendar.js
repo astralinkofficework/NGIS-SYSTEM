@@ -246,8 +246,13 @@
           var active = idx === state.selectedMonthIndex;
           btn.classList.toggle('active', active);
           btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-          if (active && typeof btn.scrollIntoView === 'function') {
-            btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+          if (active && els.monthScroll.scrollWidth > els.monthScroll.clientWidth) {
+            var target = btn.offsetLeft - (els.monthScroll.clientWidth - btn.offsetWidth) / 2;
+            if (typeof els.monthScroll.scrollTo === 'function') {
+              els.monthScroll.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+            } else {
+              els.monthScroll.scrollLeft = Math.max(0, target);
+            }
           }
         });
       }

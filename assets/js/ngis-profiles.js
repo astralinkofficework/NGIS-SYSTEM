@@ -9,6 +9,7 @@
 
   var CFG = Object.assign({ kind: 'teacher', portal: 'principal' }, window.NGIS_PROFILES || {});
   var IS_TEACHER = CFG.kind === 'teacher';
+  var IS_PRINCIPAL = CFG.portal === 'principal';
   var API_BASE = '/api/principal/roster/' + (IS_TEACHER ? 'teachers' : 'students');
   var DOCS_API = '/api/principal/profile-docs';
   var PER_PAGE = 10;
@@ -16,7 +17,7 @@
   var PLURAL_LABEL = IS_TEACHER ? 'Teachers' : 'Students';
 
   var state = {
-    all: [], filtered: [], page: 1,
+    all: [], filtered: [], page: 1, perPage: 10,
     search: '', dept: 'ALL', status: 'ALL', sort: 'name-asc',
     loading: true, error: '',
     profile: null, profileId: null, tab: 0, profileLoading: false,
@@ -70,6 +71,84 @@
   function num(v, dp) {
     var n = Number(v);
     return isNaN(n) ? '—' : n.toFixed(dp == null ? 2 : dp);
+  }
+  function perPageVal() { return state.perPage || PER_PAGE; }
+
+  /* ---------- Principal Executive (ZIP 4) helpers ---------- */
+  function peIco(name, cls) {
+    return '<span class="pe-ico' + (cls ? ' ' + cls : '') + '" aria-hidden="true" data-ngis-icon="' + name + '"></span>';
+  }
+  function hydratePe(scope) {
+    if (window.NGIS && typeof window.NGIS.hydrate === 'function') {
+      try { window.NGIS.hydrate(scope || document); } catch (e) {}
+    }
+  }
+  function peDeptNorm(d) {
+    var s = String(d || '').replace(/\s+Department\s*$/i, '').trim();
+    return s || 'General Faculty';
+  }
+  function peClassCode(r) {
+    return String((r && r.class) || '').trim();
+  }
+  function peClassLabel(r) {
+    var mc = r && r.mainClass && r.mainClass.className;
+    if (mc) return String(mc);
+    var c = peClassCode(r);
+    if (c) return /^grade\s/i.test(c) ? c : ('Grade ' + c);
+    return String((r && r.grade) || '') || 'Unassigned';
+  }
+  function peSortClassCodes(a, b) {
+    var ma = /^(\d+)\s*([A-Za-z]*)$/.exec(a), mb = /^(\d+)\s*([A-Za-z]*)$/.exec(b);
+    if (ma && mb) return Number(ma[1]) - Number(mb[1]) || ma[2].localeCompare(mb[2]);
+    return a.localeCompare(b);
+  }
+  function peDeptOptions() {
+    var seen = {}, out = [];
+    state.all.forEach(function (r) {
+      var d = peDeptNorm(r.department);
+      if (!seen[d]) { seen[d] = 1; out.push(d); }
+    });
+    return out.sort(function (a, b) { return a.localeCompare(b); });
+  }
+  function peClassOptions() {
+    var seen = {}, out = [];
+    state.all.forEach(function (r) {
+      var c = peClassCode(r);
+      if (c && !seen[c]) { seen[c] = 1; out.push(c); }
+    });
+    return out.sort(peSortClassCodes);
+  }
+  function pePillValue(r) {
+    return IS_TEACHER ? peDeptNorm(r.department) : peClassCode(r);
+  }
+  function peGpaOf(r) {
+    var live = Number(r && r.gpaLive);
+    if (live > 0) return live;
+    var g = Number(r && r.gpa);
+    return g > 0 ? g : null;
+  }
+  function peCap(s) {
+    s = String(s || '').trim();
+    return s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : '';
+  }
+  function peStatusLabel(s) {
+    var l = String(s || 'active').toLowerCase().trim();
+    if (l === 'active' || l === 'enrolled') return 'Active';
+    if (l === 'on-leave' || l === 'on_leave' || l === 'leave') return 'On Leave';
+    if (l === 'pending') return 'Pending';
+    if (l === 'inactive') return 'Inactive';
+    return peCap(l) || 'Active';
+  }
+  function peStatusTone(s) {
+    var l = String(s || '').toLowerCase().trim();
+    if (l === 'active' || l === 'enrolled') return 'success';
+    if (l === 'suspended' || l === 'inactive' || l === 'rejected') return 'danger';
+    return 'warning';
+  }
+  function peStatusPill(s, labelOverride, toneOverride) {
+    var tone = toneOverride || peStatusTone(s);
+    var label = labelOverride || peStatusLabel(s);
+    return '<span class="pe-status pe-status--' + tone + '">' + esc(label) + '</span>';
   }
   function api(path, opts) { return NGISAuth.api(path, opts || {}); }
   function apiError(err, fallback) {
@@ -157,13 +236,24 @@
   function applyFilters() {
     var q = state.search.toLowerCase().trim();
     var rows = state.all.filter(function (r) {
-      var hay = IS_TEACHER
-        ? [r.name, r.id, r.email, r.subject, r.department, r.role, r.code, r.employee_id, r.specialization, r.notes]
-        : [r.name];
+      var hay;
+      if (IS_PRINCIPAL) {
+        hay = IS_TEACHER
+          ? [r.name, r.email, r.subject, r.department, peDeptNorm(r.department), r.position, r.role, (r.subjects || []).join(' '), (r.classes || []).join(' ')]
+          : [r.name, r.class, peClassLabel(r), r.grade, r.advisor, r.campus, (r.mainClass && r.mainClass.department) || ''];
+      } else {
+        hay = IS_TEACHER
+          ? [r.name, r.id, r.email, r.subject, r.department, r.role, r.code, r.employee_id, r.specialization, r.notes]
+          : [r.name];
+      }
       if (q && !hay.some(function (v) { return String(v || '').toLowerCase().indexOf(q) !== -1; })) return false;
       if (state.dept !== 'ALL') {
-        var field = IS_TEACHER ? r.department : r.mainClass && r.mainClass.grade;
-        if (String(field || '').indexOf(state.dept) === -1) return false;
+        if (IS_PRINCIPAL) {
+          if (pePillValue(r) !== state.dept) return false;
+        } else {
+          var field = IS_TEACHER ? r.department : r.mainClass && r.mainClass.grade;
+          if (String(field || '').indexOf(state.dept) === -1) return false;
+        }
       }
       if (state.status !== 'ALL' && String(r.status || '').toLowerCase() !== state.status.toLowerCase()) return false;
       return true;
@@ -177,12 +267,20 @@
         var bt = Number(b.target || (b.classesAssigned ? b.classesAssigned * 3 : 17));
         return (bt - at) * (desc ? -1 : 1);
       }
+      if (key === 'classesCount') {
+        var ac = (a.classes || []).length, bc = (b.classes || []).length;
+        return (bc - ac) * (desc ? -1 : 1);
+      }
+      if (key === 'gpa' && IS_PRINCIPAL) {
+        return ((peGpaOf(a) || 0) - (peGpaOf(b) || 0)) * (desc ? -1 : 1);
+      }
       var av = Number(a[key] || 0), bv = Number(b[key] || 0);
       return (bv - av) * (desc ? -1 : 1);
     });
     state.filtered = rows;
-    var maxPage = Math.max(1, Math.ceil(rows.length / PER_PAGE));
+    var maxPage = Math.max(1, Math.ceil(rows.length / perPageVal()));
     if (state.page > maxPage) state.page = maxPage;
+    if (IS_PRINCIPAL) { renderPrincipalPills(); renderPrincipalStatusFilter(); }
     renderKpis(); renderChips(); renderTable();
     var mb = $id('mobileBadge');
     if (mb) {
@@ -217,7 +315,382 @@
   var BTN_PRIMARY = 'inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#176B45] text-white text-xs font-medium  transition-all shadow-xs active:scale-[0.98] cursor-pointer min-h-[40px]';
   var SELECT_CLS = 'w-full text-xs py-2.5 pl-3 pr-8 rounded-lg border border-[#E1E9E3] bg-white text-slate-700 font-medium focus:ring-1 focus:ring-[#176B45] focus:border-[#176B45] cursor-pointer min-h-[40px] appearance-none transition-colors !bg-none';
 
+  /* ---------- Principal Executive shell (ZIP 4 profile screens) ---------- */
+  function renderPrincipalShell() {
+    var root = $id('profilesRoot');
+    if (!root) return;
+    var ph = IS_TEACHER ? 'Search teacher, email, or department...' : 'Search student, class, or teacher...';
+    var sortOpts = IS_TEACHER
+      ? '<option value="name-asc">Sort: Name (A–Z)</option><option value="name-desc">Sort: Name (Z–A)</option><option value="classesCount-desc">Sort: Most Classes</option><option value="yearsAtSchool-desc">Sort: Most Senior</option>'
+      : '<option value="name-asc">Sort: Name (A–Z)</option><option value="name-desc">Sort: Name (Z–A)</option><option value="gpa-desc">Sort: GPA (High to Low)</option><option value="gpa-asc">Sort: GPA (Low to High)</option>';
+    root.innerHTML = [
+      '<section class="pe-kpi-zone" aria-label="Summary" data-purpose="metrics-telemetry" id="kpiGrid"></section>',
+      '<section class="pe-panel pe-dir-panel" data-purpose="roster-table" aria-label="' + PLURAL_LABEL + ' directory">',
+      '  <div class="pe-toolbar">',
+      '    <div class="pe-pills" id="deptPills" role="group" aria-label="Filter ' + PLURAL_LABEL.toLowerCase() + '"></div>',
+      '    <div class="pe-search">',
+      '      <span class="pe-search-ico" aria-hidden="true" data-ngis-icon="search"></span>',
+      '      <input id="dirSearch" type="search" autocomplete="off" placeholder="' + ph + '" aria-label="' + esc(ph) + '">',
+      '      <button type="button" class="pe-search-clear hidden" id="clearSearch" aria-label="Clear search"><span data-ngis-icon="close" aria-hidden="true"></span></button>',
+      '    </div>',
+      '  </div>',
+      '  <div class="pe-tbl-wrap">',
+      '    <table class="pe-table">',
+      '      <thead><tr id="dirHead"></tr></thead>',
+      '      <tbody id="dirBody"></tbody>',
+      '    </table>',
+      '  </div>',
+      '  <div class="pe-rec-list" id="dirCards"></div>',
+      '  <div class="pe-pager-bar" data-ngis-pag-skip>',
+      '    <div class="pe-pager-left">',
+      '      <label class="pe-pager-ctl" for="rowsPerPage"><span class="pe-lbl-long">Rows per page:</span><span class="pe-lbl-short">Rows:</span>',
+      '        <select id="rowsPerPage" class="pe-select"><option value="5">5</option><option value="10" selected>10</option><option value="25">25</option></select></label>',
+      '      <label class="pe-pager-ctl" for="sortSelect"><select id="sortSelect" class="pe-select" aria-label="Sort directory">' + sortOpts + '</select></label>',
+      (IS_TEACHER ? '' : '      <label class="pe-pager-ctl" for="statusFilter"><select id="statusFilter" class="pe-select" aria-label="Filter by status"></select></label>'),
+      '      <span id="pagerInfo" class="pe-pager-info"></span>',
+      '    </div>',
+      '    <div class="pe-pager-ctrls" id="pagerControls"></div>',
+      '  </div>',
+      '</section>'
+    ].join('\n');
+    $id('dirHead').innerHTML = IS_TEACHER
+      ? '<th scope="col">Teacher</th><th scope="col">Department</th><th scope="col">Assigned Classes</th><th scope="col">Status</th><th scope="col">Actions</th>'
+      : '<th scope="col">Student</th><th scope="col">Main Class</th><th scope="col">Homeroom Teacher</th><th scope="col">GPA</th><th scope="col">Status</th><th scope="col">Actions</th>';
+    hydratePe(root);
+    wireShell();
+    renderPrincipalPills(true);
+    renderPrincipalStatusFilter(true);
+  }
+
+  function renderPrincipalPills(force) {
+    var box = $id('deptPills');
+    if (!box) return;
+    var vals = IS_TEACHER ? peDeptOptions() : peClassOptions();
+    var sig = vals.join('|');
+    if (force || box.getAttribute('data-sig') !== sig) {
+      box.setAttribute('data-sig', sig);
+      var html = '<button type="button" class="pe-pill-btn" data-pill="ALL" aria-pressed="true">' +
+        '<span class="pe-lbl-long">' + (IS_TEACHER ? 'All (' + state.all.length + ')' : 'All Classes') + '</span>' +
+        '<span class="pe-lbl-short">All</span></button>';
+      vals.forEach(function (v) {
+        html += '<button type="button" class="pe-pill-btn" data-pill="' + esc(v) + '" aria-pressed="false">' + esc(IS_TEACHER ? v : ('Grade ' + v)) + '</button>';
+      });
+      box.innerHTML = html;
+    }
+    var allLbl = box.querySelector('[data-pill="ALL"] .pe-lbl-long');
+    if (allLbl) allLbl.textContent = IS_TEACHER ? ('All (' + state.all.length + ')') : 'All Classes';
+    Array.prototype.forEach.call(box.querySelectorAll('[data-pill]'), function (b) {
+      var on = b.getAttribute('data-pill') === state.dept;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function renderPrincipalStatusFilter(force) {
+    var sel = $id('statusFilter');
+    if (!sel) return;
+    var statuses = uniq('status');
+    var sig = statuses.join('|');
+    if (force || sel.getAttribute('data-sig') !== sig) {
+      sel.setAttribute('data-sig', sig);
+      var cur = state.status;
+      sel.innerHTML = '<option value="ALL">Status: All</option>' +
+        statuses.map(function (v) { return '<option value="' + esc(v) + '">' + esc(peStatusLabel(v)) + '</option>'; }).join('');
+      sel.value = cur;
+      if (sel.value !== cur) sel.value = 'ALL';
+    }
+  }
+
+  function renderPrincipalKpis() {
+    var grid = $id('kpiGrid');
+    if (!grid) return;
+    var total = state.all.length;
+    var active = state.all.filter(function (r) { return String(r.status || '').toLowerCase() === 'active'; }).length;
+    var activePct = total > 0 ? Math.round(active / total * 100) : 0;
+    var html = '';
+    if (IS_TEACHER) {
+      var depts = peDeptOptions().length;
+      var pend = state.all.reduce(function (n, t) { return n + (t.pendingGradeRecords || 0); }, 0);
+      html =
+        '<div class="pe-bento">' +
+          '<a class="pe-bento-req" href="principal-teacher-class-assignment.html">' +
+            '<div class="pe-bento-req-top"><div class="pe-bento-req-copy">' +
+              '<span class="pe-tag-warn"><span class="pe-tag-dot"></span>Pending Requests</span>' +
+              '<p class="pe-bento-sub">Grade records &amp; leave review queue</p>' +
+            '</div><span class="pe-bento-ic" aria-hidden="true" data-ngis-icon="clock"></span></div>' +
+            '<div class="pe-bento-req-foot"><div class="pe-bento-num-wrap"><span class="pe-bento-num pe-bento-num--warn">' + pend + '</span><span class="pe-bento-foot-note">awaiting review</span></div>' +
+            '<span class="pe-bento-link">Assignments<span data-ngis-icon="arrowRight" aria-hidden="true"></span></span></div>' +
+          '</a>' +
+          '<div class="pe-bento-stats">' +
+            '<div class="pe-bento-stat"><div class="pe-bento-top"><span class="pe-bento-label">Total Teachers</span><span class="pe-bento-ic pe-bento-ic--green pe-bento-ic--sm" data-ngis-icon="award" aria-hidden="true"></span></div>' +
+              '<div class="pe-bento-body"><div class="pe-bento-baseline"><span class="pe-bento-num">' + total + '</span><span class="pe-bento-hint">Across ' + depts + ' departments</span></div>' +
+              '<div class="pe-bar"><div class="pe-bar-fill" style="width:' + (total ? Math.max(4, Math.round(total / Math.max(total, 65) * 100)) : 0) + '%"></div></div></div></div>' +
+            '<div class="pe-bento-stat"><div class="pe-bento-top"><span class="pe-bento-label">Verified Teachers</span><span class="pe-bento-ic pe-bento-ic--green pe-bento-ic--sm" data-ngis-icon="shield" aria-hidden="true"></span></div>' +
+              '<div class="pe-bento-body"><div class="pe-bento-baseline"><span class="pe-bento-num pe-bento-num--green">' + (total ? activePct : 0) + '%</span><span class="pe-bento-note">Credentials active</span></div>' +
+              '<div class="pe-bar"><div class="pe-bar-fill" style="width:' + activePct + '%"></div></div></div></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="pe-mob-summary">' +
+          '<div class="pe-mob-enroll"><div class="pe-mob-enroll-top"><div><div class="pe-mob-eyebrow">Faculty Roster</div><div class="pe-mob-num-row">' +
+            '<span class="pe-mob-num">' + total + '</span><span class="pe-mob-note">teachers · ' + (total ? activePct : 0) + '% verified</span></div></div>' +
+            '<span class="pe-bento-ic pe-bento-ic--green" aria-hidden="true" data-ngis-icon="award"></span></div>' +
+            '<div class="pe-bar"><div class="pe-bar-fill" style="width:' + activePct + '%"></div></div></div>' +
+          '<a class="pe-mob-req" href="principal-teacher-class-assignment.html"><div class="pe-mob-req-left">' +
+            '<span class="pe-bento-ic pe-bento-ic--sm" data-ngis-icon="clock" aria-hidden="true"></span>' +
+            '<div><div class="pe-mob-req-title">Pending Requests</div><div class="pe-mob-req-sub">Grade records &amp; review</div></div></div>' +
+            '<span class="pe-mob-req-num">' + pend + '</span></a>' +
+        '</div>';
+    } else {
+      var gpaVals = [];
+      state.all.forEach(function (s) { var g = peGpaOf(s); if (g) gpaVals.push(g); });
+      var gpaAvg = gpaVals.length ? (gpaVals.reduce(function (a, b) { return a + b; }, 0) / gpaVals.length) : 0;
+      var gpaStr = gpaVals.length ? num(gpaAvg) : '—';
+      var gpaPct = Math.min(100, Math.max(0, Math.round(gpaAvg / 4 * 100)));
+      var open = state.all.reduce(function (n, s) { return n + (s.openRequests || 0); }, 0);
+      var grades = [];
+      state.all.forEach(function (s) {
+        var m = /(\d+)/.exec(String(s.grade || ''));
+        if (m && grades.indexOf(Number(m[1])) === -1) grades.push(Number(m[1]));
+      });
+      grades.sort(function (a, b) { return a - b; });
+      var rangeHint = grades.length ? (grades.length === 1 ? 'Grade ' + grades[0] : 'Grades ' + grades[0] + '–' + grades[grades.length - 1]) : 'All grades';
+      var standingLabel = gpaAvg >= 3.5 ? 'Excellent standing' : (gpaAvg >= 3.0 ? 'Good standing' : 'Satisfactory');
+      var standingWarn = gpaAvg < 3.0 ? ' pe-bento-note--warn' : '';
+      html =
+        '<div class="pe-bento">' +
+          '<a class="pe-bento-req" href="principal-services.html">' +
+            '<div class="pe-bento-req-top"><div class="pe-bento-req-copy">' +
+              '<span class="pe-tag-warn"><span class="pe-tag-dot"></span>Student Requests</span>' +
+              '<p class="pe-bento-sub">Transcripts &amp; official document queue</p>' +
+            '</div><span class="pe-bento-ic" aria-hidden="true" data-ngis-icon="user"></span></div>' +
+            '<div class="pe-bento-req-foot"><div class="pe-bento-num-wrap"><span class="pe-bento-num pe-bento-num--warn">' + open + '</span><span class="pe-bento-foot-note">awaiting sign-off</span></div>' +
+            '<span class="pe-bento-link">Open queue<span data-ngis-icon="arrowRight" aria-hidden="true"></span></span></div>' +
+          '</a>' +
+          '<div class="pe-bento-stats">' +
+            '<div class="pe-bento-stat"><div class="pe-bento-top"><span class="pe-bento-label">Total Students</span><span class="pe-bento-ic pe-bento-ic--green pe-bento-ic--sm" data-ngis-icon="users" aria-hidden="true"></span></div>' +
+              '<div class="pe-bento-body"><div class="pe-bento-baseline"><span class="pe-bento-num">' + total + '</span><span class="pe-bento-hint">' + esc(rangeHint) + '</span></div>' +
+              '<div class="pe-bar"><div class="pe-bar-fill" style="width:' + activePct + '%"></div></div></div></div>' +
+            '<div class="pe-bento-stat"><div class="pe-bento-top"><span class="pe-bento-label">Average GPA</span><span class="pe-bento-ic pe-bento-ic--green pe-bento-ic--sm" data-ngis-icon="activity" aria-hidden="true"></span></div>' +
+              '<div class="pe-bento-body"><div class="pe-bento-baseline"><span class="pe-bento-num pe-bento-num--green">' + gpaStr + ' <span class="pe-bento-unit">/ 4.00</span></span><span class="pe-bento-note' + standingWarn + '">' + standingLabel + '</span></div>' +
+              '<div class="pe-bar"><div class="pe-bar-fill" style="width:' + gpaPct + '%"></div></div></div></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="pe-mob-summary">' +
+          '<div class="pe-mob-enroll"><div class="pe-mob-enroll-top"><div><div class="pe-mob-eyebrow">Student Enrollment</div><div class="pe-mob-num-row">' +
+            '<span class="pe-mob-num">' + total + '</span><span class="pe-mob-note">Avg GPA ' + (gpaVals.length ? num(gpaAvg) : '—') + ' / 4.00</span></div></div>' +
+            '<span class="pe-bento-ic pe-bento-ic--green" aria-hidden="true" data-ngis-icon="users"></span></div>' +
+            '<div class="pe-bar"><div class="pe-bar-fill" style="width:' + gpaPct + '%"></div></div></div>' +
+          '<a class="pe-mob-req" href="principal-services.html"><div class="pe-mob-req-left">' +
+            '<span class="pe-bento-ic pe-bento-ic--sm" data-ngis-icon="user" aria-hidden="true"></span>' +
+            '<div><div class="pe-mob-req-title">Student Requests</div><div class="pe-mob-req-sub">Transcripts &amp; documents</div></div></div>' +
+            '<span class="pe-mob-req-num">' + open + '</span></a>' +
+        '</div>';
+    }
+    grid.innerHTML = html;
+    hydratePe(grid);
+  }
+
+  function peTeacherClassesText(r) {
+    var codes = [];
+    (r.classes || []).forEach(function (c) {
+      var s = String(c || '').trim();
+      if (s && codes.indexOf(s) === -1) codes.push(s);
+    });
+    if (!codes.length && r.assignments && r.assignments.length) {
+      r.assignments.forEach(function (a) {
+        var s = String(a.class || '').replace(/^Grade\s+/i, '').trim();
+        if (s && codes.indexOf(s) === -1) codes.push(s);
+      });
+    }
+    codes.sort(function (a, b) {
+      var na = parseInt(a, 10), nb = parseInt(b, 10);
+      return (isNaN(na) ? 999 : na) - (isNaN(nb) ? 999 : nb) || a.localeCompare(b);
+    });
+    if (!codes.length) return r.classesAssigned ? (r.classesAssigned + ' classes') : '—';
+    var txt = 'Grade ' + codes.join(', ');
+    return txt;
+  }
+
+  function peRowActionsHtml(r) {
+    var isActive = String(r.status || '').toLowerCase() === 'active';
+    return '<div class="pe-actions">' +
+      '<button type="button" class="pe-act-btn" data-act="view" data-id="' + esc(r.id) + '" title="Quick View" aria-label="View ' + esc(r.name) + '">' + peIco('view') + '</button>' +
+      '<button type="button" class="pe-act-btn" data-act="menu" data-id="' + esc(r.id) + '" data-active="' + (isActive ? '1' : '0') + '" data-name="' + esc(r.name) + '" title="' + KIND_LABEL + ' Actions" aria-label="More actions for ' + esc(r.name) + '" aria-haspopup="menu" aria-expanded="false">' + peIco('more') + '</button>' +
+      '</div>';
+  }
+
+  function renderPrincipalTable() {
+    var body = $id('dirBody');
+    var cards = $id('dirCards');
+    if (!body) return;
+    var colspan = IS_TEACHER ? 5 : 6;
+    if (state.loading) {
+      var sk = '';
+      for (var k = 0; k < 5; k++) {
+        sk += '<tr><td colspan="' + colspan + '"><div style="display:flex;align-items:center;gap:12px"><span class="pe-skel-line" style="width:140px;height:12px"></span><span class="pe-skel-line" style="width:110px"></span><span class="pe-skel-line" style="width:80px"></span></div></td></tr>';
+      }
+      body.innerHTML = sk;
+      if (cards) {
+        cards.innerHTML = Array(5).join('1').split('').map(function () {
+          return '<div class="pe-rec"><div><div class="pe-skel-line" style="width:130px;height:12px"></div><div class="pe-skel-line" style="width:180px;margin-top:8px"></div></div><div class="pe-skel-line" style="width:90%"></div></div>';
+        }).join('');
+      }
+      renderPager(); return;
+    }
+    if (state.error) {
+      var errH = '<div class="pe-empty"><span class="pe-ico pe-ico--lg" data-ngis-icon="warning" aria-hidden="true"></span><div>' + esc(state.error) + '</div><button type="button" class="pe-btn pe-btn--sm" id="btnRetryLoad">Retry</button></div>';
+      body.innerHTML = '<tr><td colspan="' + colspan + '">' + errH + '</td></tr>';
+      if (cards) cards.innerHTML = '<div class="pe-rec">' + errH + '</div>';
+      hydratePe(body); if (cards) hydratePe(cards);
+      var rb = $id('btnRetryLoad'); if (rb) rb.addEventListener('click', loadDirectory);
+      renderPager(); return;
+    }
+    if (!state.filtered.length) {
+      var empH = '<div class="pe-empty"><div>No ' + PLURAL_LABEL.toLowerCase() + ' match your current filter.</div><button type="button" class="pe-btn pe-btn--secondary pe-btn--sm" id="emptyReset">Reset Filters</button></div>';
+      body.innerHTML = '<tr><td colspan="' + colspan + '">' + empH + '</td></tr>';
+      if (cards) cards.innerHTML = '<div class="pe-rec">' + empH + '</div>';
+      var er = $id('emptyReset'); if (er) er.addEventListener('click', resetAllFilters);
+      renderPager(); return;
+    }
+    var start = (state.page - 1) * perPageVal();
+    var pageRows = state.filtered.slice(start, start + perPageVal());
+    var rowsHtml = '', cardsHtml = '';
+    pageRows.forEach(function (r) {
+      var actions = peRowActionsHtml(r);
+      if (IS_TEACHER) {
+        var dept = peDeptNorm(r.department);
+        var clsText = peTeacherClassesText(r);
+        var pill = peStatusPill(r.status);
+        rowsHtml += '<tr data-id="' + esc(r.id) + '">' +
+          '<td><button type="button" class="pe-name-btn" data-act="view" data-id="' + esc(r.id) + '">' + esc(r.name) + '</button><span class="pe-cell-sub">' + esc(r.email || '') + '</span></td>' +
+          '<td>' + esc(dept) + '</td>' +
+          '<td class="pe-td-muted pe-tabular">' + esc(clsText) + '</td>' +
+          '<td>' + pill + '</td>' +
+          '<td class="pe-td-actions">' + actions + '</td></tr>';
+        cardsHtml += '<div class="pe-rec" data-id="' + esc(r.id) + '">' +
+          '<div class="pe-rec-top"><div class="pe-rec-copy"><button type="button" class="pe-name-btn" data-act="view" data-id="' + esc(r.id) + '">' + esc(r.name) + '</button><div class="pe-cell-sub">' + esc(dept) + '</div></div>' + pill + '</div>' +
+          '<div class="pe-rec-foot"><span class="pe-rec-meta pe-rec-meta--plain">' + esc(clsText) + '</span>' + actions + '</div></div>';
+      } else {
+        var reqN = Number(r.openRequests || 0);
+        var stPill = peStatusPill(r.status);
+        var reqPill = reqN > 0 ? peStatusPill('open', reqN + ' Request' + (reqN > 1 ? 's' : ''), 'warning') : '';
+        var stOrReq = reqPill || stPill;
+
+        var g = peGpaOf(r);
+        var gpaStr = g == null ? '—' : num(g);
+        var subName = r.email || r.campus || 'Main Campus';
+        var mcDept = (r.mainClass && r.mainClass.department) ? peDeptNorm(r.mainClass.department) : '';
+        var othersN = (r.additionalClasses || []).length;
+        var mobSub = peClassLabel(r) + (mcDept ? ' · ' + mcDept : '') + (othersN ? ' (+' + othersN + ')' : '');
+        rowsHtml += '<tr data-id="' + esc(r.id) + '">' +
+          '<td><button type="button" class="pe-name-btn" data-act="view" data-id="' + esc(r.id) + '">' + esc(r.name) + '</button><span class="pe-cell-sub">' + esc(subName) + '</span></td>' +
+          '<td>' + (window.NGISStudentClasses ? NGISStudentClasses.html(r, { variant: 'table' }) : esc(peClassLabel(r))) + '</td>' +
+          '<td>' + dash(r.advisor) + '</td>' +
+          '<td><span class="pe-gpa-val">' + esc(gpaStr) + '</span></td>' +
+          '<td><div class="pe-status-wrap">' + stOrReq + '</div></td>' +
+          '<td class="pe-td-actions">' + actions + '</td></tr>';
+        cardsHtml += '<div class="pe-rec" data-id="' + esc(r.id) + '">' +
+          '<div class="pe-rec-top"><div class="pe-rec-copy"><button type="button" class="pe-name-btn" data-act="view" data-id="' + esc(r.id) + '">' + esc(r.name) + '</button><div class="pe-cell-sub">' + esc(mobSub) + '</div></div><div class="pe-status-wrap">' + stOrReq + '</div></div>' +
+          '<div class="pe-rec-foot"><span class="pe-rec-meta">' + esc('GPA ' + gpaStr + ' · ' + (r.advisor || '—')) + '</span>' + actions + '</div></div>';
+      }
+    });
+    body.innerHTML = rowsHtml;
+    if (cards) cards.innerHTML = cardsHtml;
+    hydratePe(body);
+    if (cards) hydratePe(cards);
+    renderPager();
+  }
+
+  function renderPrincipalPager() {
+    var info = $id('pagerInfo'), ctr = $id('pagerControls');
+    if (!info || !ctr) return;
+    var pp = perPageVal();
+    var total = state.filtered.length, pages = Math.max(1, Math.ceil(total / pp));
+    if (state.page > pages) state.page = pages;
+    var start = total ? (state.page - 1) * pp + 1 : 0;
+    var end = total ? Math.min(state.page * pp, total) : 0;
+    var rng = total ? (start + '–' + end + ' of ' + total) : '0 of 0';
+    info.innerHTML = '<span class="pe-info-long">Showing ' + rng + '</span><span class="pe-info-short">' + rng + '</span>';
+    var nums = [];
+    for (var p = 1; p <= pages; p++) {
+      if (p === 1 || p === pages || Math.abs(p - state.page) <= 1) nums.push(p);
+      else if (nums[nums.length - 1] !== '…') nums.push('…');
+    }
+    var html = '<button type="button" class="pe-pg-btn" data-ngis-label-keep data-page="' + (state.page - 1) + '"' + (state.page <= 1 ? ' disabled' : '') + '>Prev</button>';
+    nums.forEach(function (n) {
+      if (n === '…') { html += '<span class="pe-pg-ell" aria-hidden="true">…</span>'; return; }
+      var on = n === state.page;
+      html += '<button type="button" class="pe-pg-btn' + (on ? ' is-active' : '') + '" data-ngis-label-keep data-page="' + n + '"' + (on ? ' aria-current="page"' : '') + '>' + n + '</button>';
+    });
+    html += '<button type="button" class="pe-pg-btn" data-ngis-label-keep data-page="' + (state.page + 1) + '"' + (state.page >= pages ? ' disabled' : '') + '>Next</button>';
+    ctr.innerHTML = html;
+  }
+
+  /* Row action popover (ZIP Shared Row Action Popover, real actions) */
+  var menuState = { openBtn: null, id: null, active: true };
+  function closePeMenu() {
+    var m = $id('peRowMenu');
+    if (m) m.classList.remove('is-open');
+    if (menuState.openBtn) menuState.openBtn.setAttribute('aria-expanded', 'false');
+    menuState.openBtn = null;
+    document.removeEventListener('click', onDocMenuClick, true);
+    document.removeEventListener('keydown', onMenuKey, true);
+    window.removeEventListener('resize', closePeMenu);
+  }
+  function onDocMenuClick(e) {
+    var m = $id('peRowMenu');
+    if (m && m.contains(e.target)) return;
+    closePeMenu();
+  }
+  function onMenuKey(e) { if (e.key === 'Escape') closePeMenu(); }
+  function openPeMenu(anchor, id) {
+    var m = $id('peRowMenu');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'peRowMenu';
+      m.className = 'pe-menu';
+      m.setAttribute('role', 'menu');
+      m.innerHTML =
+        '<button type="button" class="pe-menu-btn" role="menuitem" data-mact="view"><span data-ngis-icon="view" aria-hidden="true"></span><span>View Profile</span></button>' +
+        '<button type="button" class="pe-menu-btn" role="menuitem" data-mact="edit"><span data-ngis-icon="edit" aria-hidden="true"></span><span>Edit ' + KIND_LABEL + '</span></button>' +
+        '<div class="pe-menu-sep" aria-hidden="true"></div>' +
+        '<button type="button" class="pe-menu-btn" role="menuitem" data-mact="toggle"><span data-ngis-icon="block" aria-hidden="true"></span><span data-mtoggle-label>Deactivate</span></button>';
+      document.body.appendChild(m);
+      m.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-mact]');
+        if (!b) return;
+        var act = b.getAttribute('data-mact');
+        var mid = menuState.id;
+        closePeMenu();
+        if (act === 'view') openProfile(mid);
+        else if (act === 'edit') openForm(mid);
+        else if (act === 'toggle') toggleStatus(mid);
+      });
+      hydratePe(m);
+    }
+    var isActive = anchor.getAttribute('data-active') === '1';
+    menuState.id = id;
+    menuState.openBtn = anchor;
+    anchor.setAttribute('aria-expanded', 'true');
+    var lbl = m.querySelector('[data-mtoggle-label]');
+    if (lbl) lbl.textContent = isActive ? 'Deactivate ' + KIND_LABEL : 'Activate ' + KIND_LABEL;
+    var togBtn = m.querySelector('[data-mact="toggle"]');
+    if (togBtn) togBtn.classList.toggle('pe-menu-btn--danger', isActive);
+    m.classList.add('is-open');
+    var rect = anchor.getBoundingClientRect();
+    var mw = m.offsetWidth || 184, mh = m.offsetHeight || 120;
+    var top = rect.bottom + 4;
+    if (top + mh > window.innerHeight - 8) top = Math.max(8, rect.top - mh - 4);
+    var left = Math.min(window.innerWidth - mw - 8, Math.max(8, rect.right - mw));
+    m.style.top = Math.round(top) + 'px';
+    m.style.left = Math.round(left) + 'px';
+    document.addEventListener('click', onDocMenuClick, true);
+    document.addEventListener('keydown', onMenuKey, true);
+    window.addEventListener('resize', closePeMenu);
+  }
+
   function renderShell() {
+    if (IS_PRINCIPAL) { renderPrincipalShell(); return; }
     var root = $id('profilesRoot');
     var pageTitle = IS_TEACHER ? 'Teacher Profiles' : 'Student Profiles';
     var pageDesc = IS_TEACHER
@@ -362,12 +835,47 @@
         applyFilters();
       });
     }
-    $id('deptFilter').addEventListener('change', function (e) { state.dept = e.target.value; state.page = 1; applyFilters(); });
-    $id('statusFilter').addEventListener('change', function (e) { state.status = e.target.value; state.page = 1; applyFilters(); });
-    $id('sortSelect').addEventListener('change', function (e) { state.sort = e.target.value; state.page = 1; applyFilters(); });
-    $id('btnExport').addEventListener('click', exportCSV);
-    $id('btnRefresh').addEventListener('click', function () { loadDirectory(); toast('Directory refreshed from live data.'); });
-    $id('btnResetFilters').addEventListener('click', resetAllFilters);
+    var deptSel = $id('deptFilter');
+    if (deptSel) deptSel.addEventListener('change', function (e) { state.dept = e.target.value; state.page = 1; applyFilters(); });
+    var stSelW = $id('statusFilter');
+    if (stSelW) stSelW.addEventListener('change', function (e) { state.status = e.target.value; state.page = 1; applyFilters(); });
+    var sortSelW = $id('sortSelect');
+    if (sortSelW) sortSelW.addEventListener('change', function (e) { state.sort = e.target.value; state.page = 1; applyFilters(); });
+    var expB = $id('btnExport');
+    if (expB) expB.addEventListener('click', exportCSV);
+    var refB = $id('btnRefresh');
+    if (refB) refB.addEventListener('click', function () { loadDirectory(); toast('Directory refreshed from live data.'); });
+    var rstB = $id('btnResetFilters');
+    if (rstB) rstB.addEventListener('click', resetAllFilters);
+
+    if (IS_PRINCIPAL) {
+      var pillsBox = $id('deptPills');
+      if (pillsBox) pillsBox.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-pill]');
+        if (!b) return;
+        state.dept = b.getAttribute('data-pill') || 'ALL';
+        state.page = 1;
+        applyFilters();
+      });
+      var rpp = $id('rowsPerPage');
+      if (rpp) rpp.addEventListener('change', function (e) {
+        state.perPage = parseInt(e.target.value, 10) || 10;
+        state.page = 1;
+        applyFilters();
+      });
+      var addRec = $id('btnAddRecord');
+      if (addRec) addRec.addEventListener('click', function () { openForm(null); });
+      var cardsEl = $id('dirCards');
+      if (cardsEl) cardsEl.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-act]');
+        if (!btn) return;
+        var id = btn.getAttribute('data-id'), act = btn.getAttribute('data-act');
+        if (act === 'view') openProfile(id);
+        else if (act === 'edit') openForm(id);
+        else if (act === 'toggle') toggleStatus(id);
+        else if (act === 'menu') { e.stopPropagation(); openPeMenu(btn, id); }
+      });
+    }
 
     var addBtn = $id('btnAddTeacher');
     if (addBtn) addBtn.addEventListener('click', toggleNewTeacherRow);
@@ -411,6 +919,7 @@
         if (act === 'view') openProfile(id);
         else if (act === 'edit') openForm(id);
         else if (act === 'toggle') toggleStatus(id);
+        else if (act === 'menu') { e.stopPropagation(); openPeMenu(btn, id); }
       });
     }
 
@@ -423,7 +932,9 @@
       if (c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
-    $id('filterChips').addEventListener('click', function (e) {
+    var chipsEl = $id('filterChips');
+    if (!chipsEl) return;
+    chipsEl.addEventListener('click', function (e) {
       var b = e.target.closest('[data-chip-reset]');
       if (!b) return;
       var which = b.getAttribute('data-chip-reset');
@@ -435,6 +946,7 @@
     });
   }
   function renderFilterOptions() {
+    if (IS_PRINCIPAL) { renderPrincipalPills(true); renderPrincipalStatusFilter(true); return; }
     var deptSel = $id('deptFilter');
     var values = uniq(IS_TEACHER ? 'department' : 'grade');
     deptSel.innerHTML = '<option value="ALL">' + (IS_TEACHER ? 'Dept: All Faculty' : 'Grade: All Cohorts') + '</option>' +
@@ -464,6 +976,7 @@
   }
 
   function renderKpis() {
+    if (IS_PRINCIPAL) { renderPrincipalKpis(); return; }
     var grid = $id('kpiGrid');
     if (!grid) return;
     var total = state.all.length;
@@ -634,6 +1147,7 @@
       '<button class=" leading-none cursor-pointer" type="button" data-chip-reset="' + resetKey + '"><span class="material-symbols-outlined text-[11px]">close</span></button></span>';
   }
   function renderChips() {
+    if (IS_PRINCIPAL) { renderPrincipalPills(false); return; }
     var box = $id('filterChips');
     if (!box) return;
     var html = '<span class="w-2 h-2 rounded-full bg-[#94a3b8] inline-block"></span>' +
@@ -991,6 +1505,7 @@
   window.__ngisCloseExcelModal = closeExcelImportModal;
 
   function renderTable() {
+    if (IS_PRINCIPAL) { renderPrincipalTable(); return; }
     var body = $id('dirBody');
     if (!body) return;
     var colSpanCount = IS_TEACHER ? 7 : 8;
@@ -1060,6 +1575,7 @@
     renderPager();
   }
   function renderPager() {
+    if (IS_PRINCIPAL) { renderPrincipalPager(); return; }
     var info = $id('pagerInfo'), ctr = $id('pagerControls');
     if (!info || !ctr) return;
     var total = state.filtered.length, pages = Math.max(1, Math.ceil(total / PER_PAGE));
@@ -1724,6 +2240,17 @@
         fieldRow('Years at school', 'fxYears', rec && rec.yearsAtSchool, 'number'),
         fieldRow('Status', 'fxStatus', (rec && rec.status) || 'Active', null, statuses)
       ].join('');
+    } else if (!id && IS_PRINCIPAL) {
+      fields = [
+        fieldRow('Full name', 'fxName', rec && rec.name),
+        fieldRow('Gender', 'fxGender', (rec && rec.gender) || 'M', null, ['M', 'F']),
+        fieldRow('Main class (e.g. 10A)', 'fxClass', rec && rec.class),
+        fieldRow('GPA', 'fxGpa', '3.50', 'number'),
+        fieldRow('Homeroom teacher / advisor', 'fxAdvisor', rec && rec.advisor),
+        fieldRow('Guardian name', 'fxParent', rec && rec.parentName),
+        fieldRow('Guardian email', 'fxParentEmail', rec && rec.parentEmail, 'email'),
+        fieldRow('Status', 'fxStatus', 'active', null, ['active', 'pending', 'on-leave', 'inactive'])
+      ].join('');
     } else {
       fields = [
         fieldRow('Full name', 'fxName', rec && rec.name),
@@ -1766,6 +2293,15 @@
         });
         url = API_BASE + '/' + encodeURIComponent(formEditId); method = 'PUT';
       }
+    } else if (!formEditId) {
+      body = {
+        name: fv('fxName'), gender: fv('fxGender'), class: fv('fxClass'),
+        gpa: fv('fxGpa') || 0, advisor: fv('fxAdvisor'),
+        parentName: fv('fxParent'), parentEmail: fv('fxParentEmail'),
+        status: fv('fxStatus') || 'active'
+      };
+      if (!body.name) { $('#formError').textContent = 'Full name is required.'; return; }
+      url = API_BASE; method = 'POST';
     } else {
       var currentRec = state.all.filter(function (r) { return String(r.id) === String(formEditId); })[0] || {};
       var enrs = currentRec.enrollments ? JSON.parse(JSON.stringify(currentRec.enrollments)) : [];

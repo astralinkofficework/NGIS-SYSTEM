@@ -272,7 +272,9 @@ def install(app, store, db, user, teacher_can_class, parent_can_view):
     def enrich_student_information(response):
         # Shared read model: enrich actual student identities only. Never rewrite
         # class/class_id, grade, enrollment arrays or other academic relationships.
-        if not response.is_json or response.status_code >= 300 or not request.path.startswith('/api/'):
+        if (not response.is_json or response.status_code >= 300
+                or not request.path.startswith('/api/')
+                or request.path.startswith('/api/sis/')):
             return response
         actor = user()
         if not actor:

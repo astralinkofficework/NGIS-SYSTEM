@@ -54,33 +54,24 @@
 
   function renderStudentCard(ex, h) {
     var color = resolveSubjectColor(ex);
-    var iconName = resolveSubjectIconName(ex);
-    var classText = (ex.classes && ex.classes.length) ? ex.classes[0] : (ex.grade || 'Assigned');
-    var deptText = h.shortDeptLabel(ex.department);
-    var statusText = ex.completed ? 'Completed' : 'Scheduled';
+    var room = h.shortRoomTitle(ex.room_name) || (ex.room_badge ? 'Rm ' + ex.room_badge : 'Room');
+    if (ex.room_badge && room.indexOf(ex.room_badge) === -1) room = 'Rm ' + ex.room_badge;
+    var teacher = ex.teacher || ex.teacher_name || ((ex.classes && ex.classes.length) ? ex.classes[0] : (ex.grade || ''));
+    var time = h.formatTimeRange(ex.start_time, ex.end_time);
+    var statusText = ex.completed ? 'Completed' : 'Upcoming';
+    var statusCls = ex.completed ? ' is-completed' : ' is-upcoming';
+    var title = ex.title && ex.title.length > (ex.subject || '').length + 2 ? ex.title : (ex.subject || ex.title);
 
     return (
-      '<article class="exam-card" data-exam-id="' + h.esc(ex.id) + '" data-subject-color="' + h.esc(color) + '">' +
-        '<div class="exam-card-head">' +
-          '<span class="exam-card-room-square">' + h.esc(ex.room_badge || 'Room') + '</span>' +
-          '<div class="exam-card-head-meta">' +
-            '<div class="exam-card-room-name">' + h.esc(h.shortRoomTitle(ex.room_name)) + '</div>' +
-            '<div class="exam-card-time">' + h.esc(h.formatTimeRange(ex.start_time, ex.end_time)) + '</div>' +
+      '<article class="exam-card st-ex-card" data-exam-id="' + h.esc(ex.id) + '" data-subject-color="' + h.esc(color) + '">' +
+        '<div class="st-ex-card-left">' +
+          '<span class="st-ex-room-chip' + statusCls + '">' + h.esc(room) + '</span>' +
+          '<div class="st-ex-card-info">' +
+            '<h3 class="st-ex-card-title">' + h.esc(title) + '</h3>' +
+            '<span class="st-ex-card-meta">' + h.esc(time) + (teacher ? ' \u00B7 ' + h.esc(teacher) : '') + '</span>' +
           '</div>' +
         '</div>' +
-        '<div class="exam-card-inner-white">' +
-          '<span class="exam-card-subject-icon" aria-hidden="true">' + h.iconHtml(iconName, 18) + '</span>' +
-          '<div class="exam-card-subject-text">' +
-            '<h3 class="exam-card-subject-title">' + h.esc(ex.subject || ex.title) + '</h3>' +
-            '<div class="exam-card-subject-sub">' + h.esc(classText + ' \u00B7 ' + deptText) + '</div>' +
-          '</div>' +
-        '</div>' +
-        '<div class="exam-card-foot">' +
-          '<span class="exam-card-status">' +
-            h.iconHtml('checkCircle', 13) +
-            '<span>' + h.esc(statusText) + '</span>' +
-          '</span>' +
-        '</div>' +
+        '<span class="st-ex-status-pill' + statusCls + '">' + h.esc(statusText) + '</span>' +
       '</article>'
     );
   }
@@ -134,6 +125,7 @@
         return value === 'upcoming' ? !ex.completed : Boolean(ex.completed);
       },
       allDeptLabel: 'All departments',
+      autoScrollToday: false,
       emptyText: 'No examinations scheduled',
       weekendText: 'Weekend',
       filteredEmptyHint: 'No published examinations match your current search or filter criteria.',

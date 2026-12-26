@@ -1544,3 +1544,485 @@ python tests/test_global_page_clarity.py
 
 ## Change Log
 - **2026-12-23 — Global Page Clarity & Principal Navigation Redesign**: Completed Principal Portal information architecture audit and redesign; added 5 new workflow-based navigation sections; renamed navigation items for clarity (e.g., "Examination Oversight" → "Exams & Results"); created terminology guide across all portals; documented global page clarity standard in AGENTS.md.
+
+---
+
+## GLOBAL SPA NAVIGATION, SKELETON LOADING & SINGLE SHELL (PERMANENT — MASTER MVP)
+
+> **CRITICAL RULE**: NGIS-SYSTEM uses client-side internal navigation via `assets/js/ngis-router.js`.
+> These rules are permanent, approved by the owner, and apply to **every portal** (Student, Teacher,
+> Admin, Principal, Super Admin) and **every future page**. Never weaken or bypass them.
+
+### 1. Client-Side Internal Navigation
+- All internal navigation must stay client-side (`history.pushState` / `replaceState` + `popstate`).
+- Never use `window.location.href`, `window.location.assign()` or `window.location.reload()` for
+  ordinary internal navigation — only for excluded/permission-gated routes, external links, and
+  intentional downloads.
+- Do not introduce React, TypeScript, JSX, or an unnecessary routing dependency.
+
+### 2. One Canonical, Stable Application Shell
+- The global shell is rendered **exactly once** and stays mounted across navigation:
+  `#sidebar` (single brand + nav), `#ngisGlobalNavbar` (hamburger + global search + calendar/
+  notifications/grid + profile chip), `#ngisChipDock`, mobile nav, `#toasts`.
+- **Single brand invariant**: the school crest + "NGIS / New Gateway International School" appears
+  **exactly once** in the intended shell at every width. The sidebar and topbar brands are mutually
+  exclusive by shell state (docked sidebar → sidebar brand; drawer/collapsed → topbar brand).
+  Never reintroduce a duplicate desktop brand, a sidebar "Find a page…" block, or a "K" collapse
+  chevron. Do not fix duplication with CSS hiding — fix it at the DOM source.
+- Never create a second header, sidebar, logo, or profile inside a destination page.
+- Runtime shell panels injected by `hero.js` (`#htbDropdown`, `#htbNotifPanel`, `#htbSearchPanel`)
+  must mount idempotently (remove existing by ID before append) and are protected in
+  `SHELL_ROOT_IDS` so navigation never accumulates duplicates.
+
+### 3. Immediate, Page-Type-Matched Skeleton Loading
+- Every internal navigation shows an immediate skeleton synchronously at navigation start, before
+  any fetch, inside the live `.main` container — never a spinner over a stale/broken page.
+- `ngis-router.js classifySkeletonType()` maps the destination to `dashboard`, `table`, `form`,
+  `profile`, `report`, or `calendar`; `assets/js/skeleton-system.js` provides the builders and
+  `assets/css/skeleton-system.css` (loaded once as a shell stylesheet) styles them with flat neutral
+  tokens, no gradients, and a restrained pulse.
+- The skeleton is replaced atomically with completed content; `aria-busy` is cleared on completion.
+
+### 4. Controlled Page Initialization & Cleanup
+- Page-specific scripts execute once per active navigation inside the scoped runner; previous page
+  listeners, timers, intervals, `AbortController`s, and disposers are torn down in
+  `teardownCurrentPage()`.
+- `routeGeneration` + `navId` + `AbortController` guarantee only the latest active navigation renders;
+  stale requests can never overwrite newer destinations.
+- `fetchScriptText()` caches static page-script text (bounded, keyed by full URL incl. `?v=`) to
+  avoid repeated downloads; never cache permission-dependent data.
+
+### 5. Navigation Error Handling & Back/Forward
+- Failed navigations show a clean error state (`#ngisNavigationError`) with a Retry action inside
+  the content area, keeping the shell functional and never leaking internal server errors.
+- Browser Back/Forward, direct URL entry, deep links, and rapid navigation must all preserve the
+  single shell and correct destination.
+
+### 6. Regression Gate (Mandatory)
+Run before any commit touching navigation, shell, or shared layouts:
+```bash
+py -3.14 tests/test_navigation_lifecycle.py
+```
+Every new page must follow this global navigation lifecycle and pass this gate.
+
+### 7. Documentation
+- `docs/architecture/navigation-lifecycle.md` — Full routing, lifecycle, skeleton, shell, cleanup,
+  request-cancellation, caching, error-handling, and performance specification.
+- `scratch/NAV-ROOT-CAUSE.md` — Root-cause analysis of the duplicated-branding reproduction.
+
+## Student Information Management System (SIS) — Permanent (2026-12-24)
+
+### Scope and Contract
+- Backend: `backend/sis_service.py` + `backend/sis_store.py` + `backend/student_information_api.py` (`/api/sis` blueprint registered in `server.py`).
+- Canonical store: `data/academic.sqlite3` (SIS tables created idempotently by `sis_store.py`).
+- API: `GET /api/sis/context`, `GET|POST /api/sis/students`, `GET|PATCH|DELETE /api/sis/students/<id>`, plus guardian/emergency/transportation/medical/document/activity/change-request sub-resources.
+- Authorization: Bearer-token actor; `mock-jwt-token-admin` = superadmin; scope enforced per student (teachers/principals/students see only in-scope records, else `403 STUDENT_OUT_OF_SCOPE`); unauthenticated = `401`.
+- No school-facing student IDs are generated or displayed; internal opaque keys stay invisible; student full names are the primary visible identifier.
+
+### UI Pages & Assets
+- `pages/admin/admin-students.html` — unified Admin Student Management page (directory + profile), replaces `pages/admin/admin-student-profiles.html`.
+- `assets/js/ngis-sis.js` — shared controller: directory, search/filter/sort/pagination/column visibility/bulk archive/restore/export, 4-step Add Student wizard; loads `/api/sis/context` before rendering.
+- `assets/js/ngis-sis-profile.js` — shared `window.NGIS_SIS_PROFILE.load(id,{root})` module with capability-based tabs (profile/enrollments/guardians/emergency/transportation/medical/documents/activities/account/audit/change-requests), profile PATCH modal, enrollment CRUD, document upload/replace/download/delete.
+- `assets/css/ngis-sis.css` — directory/table/pagination/wizard/modal/document/profile styles; toast stack; `sis-badge-neutral`.
+- Sidebar/link repointed in `assets/js/layout.js` (`student-profiles` → `pages/admin/admin-students.html`) and `pages/admin/admin.html` KPI link.
+
+### Rules
+- Real DB-backed data only; no fake/hardcoded records or placeholder statistics.
+- Backend-enforced field permissions; capability-driven UI visibility.
+- Never re-introduce retired modules (Attendance, school-facing Student ID).
+- Do not break existing portals; verify regression tests stay green.
+
+### Regression Tests
+- `tests/test_sis_api.py` — context, directory, teacher out-of-scope, student self-masking, patch-no-changes, unauthenticated rejection.
+
+## Staff Information Management System — Permanent (2026-12-24)
+
+### Scope and Contract
+- Backend: `backend/staff_store.py` + `backend/staff_service.py` + `backend/staff_information_api.py` (`/api/staff` blueprint registered in `server.py`).
+- Canonical store: `data/academic.sqlite3` (staff tables created idempotently by `staff_store.py`: staff_profiles, staff_employment_history, staff_academic_qualifications, staff_teaching_assignments, staff_administrative_responsibilities, staff_documents, staff_audit_log).
+- API: `GET /api/staff/context`, `GET|POST /api/staff/staff`, `GET|PATCH|DELETE /api/staff/staff/<id>`, `/staff/<id>/archive`, `/staff/<id>/restore`, `/staff/<id>/audit`, plus sub-resources for employment-history, academic-qualifications, teaching-assignments, administrative-responsibilities, documents, plus `/self`, `/change-requests`, `/grants`.
+- Authorization: Bearer-token actor; `mock-jwt-token-admin` = superadmin; scope enforced per staff member; Admin manages, Principal scoped view, Teacher own record; unauthenticated = `401`.
+- No school-facing staff IDs are generated or displayed; internal opaque keys stay invisible; staff full names are the primary visible identifier.
+
+### UI Pages & Assets
+- `pages/admin/admin-staff.html` — unified Admin Staff Management page (directory + on-demand profile modal), hero titled "Staff Information Management".
+- `assets/js/ngis-staff.js` — shared controller `window.NGIS_STAFF`: directory with search/filter/pagination, create/edit modals, archive/restore, profile modal with tabs, document upload/download/delete.
+- `assets/js/ngis-staff-profile.js` — shared `window.NGIS_STAFF_PROFILE.load(id,{root})` standalone full-page profile renderer.
+- `assets/css/ngis-staff.css` — staff-scoped design tokens, table, modal, tabs, toast styles.
+
+### Rules
+- Real DB-backed data only; no fake/hardcoded records or placeholder statistics.
+- Backend-enforced field permissions; capability-driven UI visibility.
+- Empty PATCH bodies rejected with `400 NO_CHANGES` (no-op updates not permitted).
+- Never re-introduce retired modules (Attendance, school-facing Student ID).
+- Do not break existing portals; verify regression tests stay green.
+
+### Regression Tests
+- `tests/test_staff_api.py` — context, directory, auth, create, duplicate email, profile, update, archive/restore, audit, export, role-based access.
+
+### 8. Change Log
+- **2026-12-24 — Master MVP SPA Navigation & Single Shell**: Fixed root cause of duplicated
+  branding/header/profile across all portals at the DOM source (`navbar.js`, `layout.js`,
+  `hero.js`, `navbar.css`); removed CSS-hiding band-aids; wired immediate page-type-matched
+  skeletons into `ngis-router.js`; added script-text caching and expanded `SHELL_ROOT_IDS`;
+  added `tests/test_navigation_lifecycle.py` (74 checks) and `docs/architecture/navigation-lifecycle.md`.
+- **2026-12-24 — Student Information Management System (SIS)**: Built admin-controlled Student
+  Information Management System with one canonical student record synchronized across Principal,
+  Teacher, and Student portals. Implemented `/api/sis` blueprint (`sis_service.py`, `sis_store.py`,
+  `student_information_api.py`) with Bearer-token scope enforcement, `403 STUDENT_OUT_OF_SCOPE`,
+  and student self-masking of restricted data. Created `pages/admin/admin-students.html` (directory +
+  on-demand profile), `assets/js/ngis-sis.js` (shared controller: directory, search/filter/sort/
+  pagination/column visibility/bulk archive/restore/export, 4-step Add Student wizard), `assets/js/ngis-sis-profile.js`
+  (capability-based profile tabs: profile/enrollments/guardians/emergency/transportation/medical/
+  documents/activities/account/audit/change-requests), and `assets/css/ngis-sis.css`. Repointed
+  `assets/js/layout.js` and `pages/admin/admin.html` links from `admin-student-profiles.html` to
+  `admin-students.html`. Added `tests/test_sis_api.py` (6/6 PASS: context, directory, out-of-scope,
+  self-masking, patch-no-changes, unauthenticated rejection). Verified page returns HTTP 200 and
+  profile endpoint returns all 15 data tabs for `DMO-STD-0107`.
+- **2026-12-24 — Staff Information Management System**: Built admin-controlled Staff Information
+  Management System managing Teachers, Principals, Assistant Principals, Academic Coordinators,
+  Department Heads, and other staff. Implemented `/api/staff` blueprint (`staff_store.py`,
+  `staff_service.py`, `staff_information_api.py`) with Bearer-token scope enforcement, role-based
+  access (Admin manage / Principal scoped view / Teacher own record), `400 NO_CHANGES` on empty
+  PATCH bodies, employment history preservation, field-level access control, audit logs, and
+  document upload/download/delete/replace. Created `pages/admin/admin-staff.html` (directory +
+  on-demand profile modal), `assets/js/ngis-staff.js` (shared controller), `assets/js/ngis-staff-profile.js`
+  (standalone profile renderer), and `assets/css/ngis-staff.css`. Registered blueprint in `server.py`.
+  Added `tests/test_staff_api.py` (15/15 PASS: context, directory, auth, create, duplicate email,
+  profile, update, archive/restore, audit, export, role-based access). Verified page returns HTTP 200
+  and `/api/staff/context` returns admin scope.
+
+## Global Font System, Typography & Responsive UI Standard (2026-12-24 — Permanent Lock)
+> **PERMANENT AUTHORITY**: This section supersedes all earlier Plus Jakarta Sans / Inter-only
+> font assignments and the `font-weight <= 500` typography cap. All other design rules
+> (colors, icons, spacing, motion, navigation, single shell, mobile refresh) remain intact.
+
+- **Single canonical font link**: injected once by `assets/js/layout.js` (`#ngisGoogleFonts`) and
+  added to every standalone page that does not load `layout.js`:
+  `Red Hat Text:600`, `Instrument Sans:400;500;600`, `Spline Sans Mono:500`,
+  `Plus Jakarta Sans:400;500`, `Inter:400;500`, `Kantumruy Pro:400;500`,
+  `Material Symbols Outlined:wght@100..700`. `layout.js` removes duplicate/conflicting
+  per-page Google Fonts links (preserving a Cinzel-only link for the institutional crest).
+- **Single centralized typography layer**: `assets/css/global-typography.css` (loaded LAST by
+  `layout.js` `_orderTail()`), with tokens in `assets/css/design-tokens.css` and
+  `assets/css/design-system.css`. Full spec: `docs/design-system/typography.md`.
+- **Font assignments**: `Red Hat Text 600` for main page/section titles (h1/h2);
+  `Instrument Sans 400` body/paragraphs/inputs/table content/helper text; `500` buttons/labels/
+  nav/tabs/table headings/selected nav; `600` card titles/strong emphasis; `Spline Sans Mono 500`
+  identifiers/codes/timestamps; `Kantumruy Pro 400/500` ALL Khmer text. `Plus Jakarta Sans` and
+  `Inter` remain optional supporting/fallback families only.
+- **Language-aware rendering**: `--font-body` / `--font-heading` / `--font-mono` include
+  `"Kantumruy Pro"` as a per-glyph fallback so mixed Khmer+English sentences render correctly;
+  `:lang(km)` / `[lang="km"]` / `.khmer` give pure Khmer blocks Kantumruy Pro first with
+  `--line-height-khmer: 1.65` to prevent clipping/overlap.
+- **Shared tokens**: `--text-page-title` (clamp 22→26px), `--text-section-title` (17→19px),
+  `--text-card-title` (16px), `--text-body` (14px), `--text-label` (13px), `--text-helper` (12px),
+  `--text-button` (14px); `--weight-regular/medium/semibold`; `--line-height-heading/body/compact`;
+  `--space-1..8`, `--input-height: 42px`, `--button-height: 40px`, `--control-radius: 8px`.
+- **Component normalization**: forms, labels, inputs, buttons, tables, nav, tabs, modals and
+  bottom sheets inherit the global system; compact filter/table toolbars keep their approved
+  compact heights via explicit exclusion. Never add page-local `font-family` or hardcoded
+  font weights that break the hierarchy.
+- **Regression gate**: `py -3.14 tests/test_typography_system.py` must stay green (fonts,
+  hierarchy, Khmer, alignment, responsive overflow across all portals and viewports).
+
+## Global Filter Bar Design Standard (2026-12-24 — Permanent Lock)
+> **PERMANENT AUTHORITY**: All search/filter toolbars across every portal use the white
+> container + borderless filled-pill pattern shown in the Stitch "Learning Materials" toolbar.
+> Do not introduce boxed/bordered inner pills, tinted outer containers, or per-page filter-bar
+> variants that break this standard.
+
+- **Single centralized layer**: `assets/css/global-filter-bar.css` is the LAST managed stylesheet
+  in `layout.js` `_orderTail()` (after `global-typography.css`), so the pattern wins the cascade
+  globally. It uses `:not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__)` guards
+  to out-specify legacy flat/boxed/Stitch rules without editing page-level declarations.
+- **Canonical tokens**: `--fb-container-bg: #FFFFFF`, `--fb-container-border: #E0E4DE`
+  (1px), `--fb-container-radius: 8px`, `--fb-pill-bg: #F1F5EE` (borderless, 8px radius,
+  36px tall), `--fb-text: #181D19`, `--fb-muted: #4F5951`, `--fb-gap: 10px`,
+  `--fb-pad-x: 8px`, `--fb-pad-y: 6px`. Outer container sits on `#F7FAF4` canvas.
+- **Target families**: `.tp-filter-bar`, `.roster-filter-bar`, `.sub-filter-bar`,
+  `.reports-filter-bar`, `.exw-filter-bar`, `.filter-toolbar`, `.ngis-filter-bar`,
+  `.sa-toolbar`, `.inc-toolbar`, `.nb-toolbar`, `.ld-toolbar`, `.news-search-bar`,
+  `.sr-toolbar`, `.wktt-toolbar`. Search grows (`flex: 1 1 auto`); dropdowns and the
+  transparent right-aligned refresh/reset button stay compact.
+- **Responsive**: `<= 767px` wraps cleanly; nested control wrappers (`.lesson-filter-controls`,
+  `.roster-desktop-filters`, `.nb-desktop-filters`) and grid-based filter bars collapse to a
+  single column so option labels never clip; no horizontal overflow at 320–1440px.
+- **Accessibility**: `:focus-visible` 2px `#176B45` outline preserved; `prefers-reduced-motion`
+  honored; dark-theme tokens defined. Never alter handlers, ARIA roles, or data fetching.
+- **Regression gate**: `py -3.14 tests/test_global_filter_bar.py` must stay green (last-sheet
+  order, container/pill tokens across all 5 portals, responsive overflow + no clipped selects).
+
+## Table Row Action Hover Labels (2026-12-25 — Permanent Lock)
+> **PERMANENT AUTHORITY**: Icon-only action buttons inside table rows show a concise hover/focus
+> text label. This is a scoped exception to the global "zero hover popups" rule — it applies ONLY
+> to table-row action controls, never to nav, topbar, filter bars, or general UI.
+
+- **Centralized engine**: `assets/js/action-hover-label.js` + `assets/css/action-hover-label.css`,
+  auto-loaded by `layout.js` (CSS appended last in `_orderTail()`). Never build a per-page tooltip.
+- **Text source**: `aria-label` (native `title` / `data-tooltip` are stripped globally by
+  `ux-system.js`); strips the ` — <student name>` suffix on report rows so the label stays concise.
+  Every `.action-icon-btn` MUST carry a meaningful `aria-label` — this is the single source of
+  truth for both screen readers and the hover label.
+- **Target selector**: icon-only buttons inside `td` / `.action-group` / `.table-actions` /
+  `.tp-table tbody`. Delegated `pointerover`/`pointerout` + `focusin`/`focusout` events (no
+  per-button listeners), so dynamic rows and SPA navigation work automatically.
+- **Presentation**: one `#ngisActionHoverTip` fixed-position body-level element (escapes
+  `overflow-x:auto` table scrollers), `#29352E` surface / `#FFFFFF` 12px/500 text, 6px radius,
+  arrow caret, viewport-clamped with above/below flip, `pointer-events:none`, `aria-hidden="true"`.
+  Dark theme inverts. `Escape`, click, scroll-away, and SPA navigation dismiss it.
+- **Touch / reduced motion**: never shown on touch (`pointerType === 'touch'` and `@media
+  (hover: none)`); transitions disabled under `prefers-reduced-motion`.
+- **Regression gate**: `py -3.14 tests/test_action_hover_label.py` must stay green.
+
+## Global Empty State System (2026-12-25 — Permanent Lock)
+> **PERMANENT AUTHORITY**: No page may leave a blank table body, unexplained whitespace, a bare
+> dash, or an API error presented as an empty dataset. Every empty situation must explain what is
+> missing, why, and what the user can do next (if permitted). Applies to every portal and page.
+
+- **Single centralized component**: `assets/js/ngis-empty-state.js` (v3.0, `window.NGIS_EMPTY`),
+  auto-loaded by `layout.js`, with `assets/css/global-empty-states.css` as the LAST managed
+  stylesheet in `_orderTail()` and `assets/js/ngis-empty-normalizer.js` auto-loaded. Never build a
+  per-page empty-state design or reuse the retired 120px filing-cabinet illustration.
+- **Visual standard**: small 20px thin outlined SVG icon (17px compact), 14px Red Hat Text 600
+  heading, 12.5px Instrument Sans 400 description, filled 36px buttons (shade-only states, no
+  hover lift/scale), no card wrapper, no gradients, no emojis, no oversized illustrations. Compact
+  variant for dashboard widgets and profile sections; regular for tables/pages. Dark theme +
+  `prefers-reduced-motion` supported.
+- **Variants (distinct wording)**: `no-data` ("No <entity> yet" + permission-gated Create),
+  `search` ("No <entity> found" + Clear Search), `filter` ("No records match these filters" +
+  Clear Filters), `error` ("We couldn't load this information" + Try Again), `restricted`
+  ("Access restricted", no action), `not-yet` ("Not available yet", no action), `widget`/`section`
+  (compact). Preserve user's search/filter text until they choose to clear it.
+- **Tables**: use `NGIS_EMPTY.buildTableRow(colspan, opts)` with `colspan` from the actual `thead`
+  count; keep the header, center across full width, never insert a fake data row, hide pagination
+  when empty (`.ngis-pag*` via `:has()`), and never confuse loading (skeleton/`aria-busy`) or API
+  errors with empty datasets. Never print raw `error.message` to users — log to console and render
+  the canonical `error` variant. Preserve numeric `0` via `cellValue()`.
+- **Permissions & data**: all actions gated by `NGIS_EMPTY.userHasPermission()`; students never see
+  administrative Add/Create/Upload controls. Use real API/database results only — no placeholder
+  records or invented statistics.
+- **Auto-normalizer**: `ngis-empty-normalizer.js` upgrades legacy plain-text empty rows into the
+  canonical component (SPA-aware, debounced MutationObserver), inferring context from
+  `data-page`/`data-id`/filename and classifying search/filter/error/restricted/not-yet/no-data.
+  Never touches loading/skeleton rows, `aria-busy` containers, or rows with interactive elements.
+- **Regression gate**: `py -3.14 tests/test_global_empty_states.py` must stay green (7 variants,
+  small icon, colspan, permissions, secondary actions, cellValue(0), live search-empty, legacy-row
+  normalization, raw-error suppression, pagination hiding, 320–1440px across all 5 portals).
+
+## Mobile Sidebar Drawer Layout (2026-12-25 — Permanent Lock)
+> **PERMANENT AUTHORITY**: The mobile navigation drawer (`<=1024px`) is a three-zone flex column,
+> never a bottom-sheet form popup. Applies to every portal and every phone/tablet width.
+
+- **Root cause locked out**: `assets/js/bottom-sheet-adapter.js` auto-adoption MUST exclude
+  `#sidebar` / `.sidebar` / `[data-purpose="primary-sidebar"]` via `isPrimarySidebar()` (in
+  `looksLikeOverlay`, `adopt`, and `scan` release). `layout.js` sets `role="dialog"` on the open
+  drawer for focus trapping, which previously caused the adapter to tag `#sidebar` with
+  `.ngis-auto-sheet` and `.side-nav` with `.ngis-auto-sheet-card` — `native-ui.css` then ripped
+  `.side-nav` out of flow (`position:absolute; bottom:0`) and centered the header/footer mid-screen.
+  Never remove this exclusion.
+- **Canonical layout** (`assets/css/mobile-shell.css` §9, ID-anchored selectors that outrank
+  class-only auto-sheet rules at any load order): `#sidebar` = exact `100dvh` border-box with
+  `padding: var(--ngis-sa-top) 0 var(--ngis-sa-bottom)`, `flex-direction:column`,
+  `justify-content:flex-start`, `align-items:stretch`; `.side-brand` = fixed top header with a
+  `38–42px` close button; `.side-nav` = the ONLY vertical scroller (`flex:1 1 auto; min-height:0;
+  overflow-y:auto; padding-bottom:24px; scroll-padding-bottom:24px`); `.side-foot` = pinned bottom
+  actions (`Help & Support`, `Log out`, `flex:0 0 auto`). Never add `overflow-x:hidden` or
+  `flex-shrink` to nested `.nav-group` / `.nav-subgroup` containers — that turns them into
+  shrinkable flex items and squashes collapsible subgroup labels.
+- **Scrim & overflow**: `#scrim.scrim.show` dims the main page (`rgba(20,35,27,.36)`, `z-index:990`,
+  sidebar `1000`); floating bottom dock hidden while drawer open; no horizontal scrolling.
+- **Responsive tokens**: `--ngis-sb-drawer-w`, `--ngis-sb-header-h`, `--ngis-sb-row-h`,
+  `--ngis-sb-foot-row-h`, `--ngis-sb-tap`, `--ngis-sb-font`, `--ngis-sb-group-font` scale at
+  `<=359px`, `360–430px`, `431–1024px`, and short landscape (`max-height:560px`). Preserve existing
+  NGIS fonts, colors, outlined icons, and per-portal active-row styling.
+- **Regression gate**: `py -3.14 tests/test_mobile_sidebar_responsive.py` must stay green
+  (631 checks across 320/360/375/390/430/768/1024px + short landscape, all portals).
+
+## Student Portal Stitch Redesign (2026-12-25 — Permanent Lock)
+> **PERMANENT AUTHORITY**: The Student Portal uses the centralized Stitch layout/geometry layer
+> `assets/css/student-stitch.css` (scoped strictly to `body[data-role="student"]` /
+> `body[data-portal="student"]`) mapped onto the app's own fonts and color tokens — never the
+> template palette. Applies to Student pages and student-accessed shared department pages.
+
+- **Injection order**: `layout.js` manages `student-stitch.css` in `_orderTail()` /
+  `_isManaged()` immediately before `global-typography.css`, so the app's unified font system
+  remains the final typography layer. Never remove it from managed tail order.
+- **Canvas & geometry**: centered `max-width:1168px` canvas, `24px` gutters, `24px` vertical
+  rhythm, flat transparent page headers, white `12px`-radius `1px #E1E9E3` cards with no shadow,
+  `#F1F5EE` filled controls, rounded-full status pills. Green hero strips and page-banner cards on
+  student subpages are retired. Profile identity block (`.ac-profile-header`) is a white card;
+  at `<=640px` the avatar sits beside the name with `.ac-change-photo` on its own full-width row.
+- **Sliding-pill active tab contrast (locked fix)**: `[data-ngis-sliding-tabs]` with a green
+  `.ngis-seg-indicator` (AGENTS.md global filled-button documented exception) MUST keep white
+  (`#FFFFFF`) active labels — on the active button AND its label/count spans. `flat-surfaces.css`
+  `--flat-active-color` and `global-filter-bar.css` `--fb-muted` previously overrode active text
+  to green/grey, causing invisible green-on-green labels on Assignments / Profile / Grades.
+  The canonical override lives in `global-filter-bar.css` §7 (loaded after both conflicting
+  sheets, high specificity via `:not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__):not(#__fb_active_never__)`).
+  Never revert active sliding-pill labels to `--flat-active-color` or `--fb-muted`.
+- **Calendar month nav**: `ngis-pagination.js pagClassify()` exempts `.cal-nav-btn, .cal-month-nav`
+  (alongside `.exam-month-switcher, .calendar-nav`) so structural discovery never injects
+  "Previous Page" / "Next Page" text into calendar month arrows.
+- **Regression gate**: `py -3.14 tests/test_student_stitch_responsive.py` must stay green
+  (501 checks: full viewport sweep 320–1440px + active-tab white-label contrast + calendar
+  month-nav label injection checks).
+
+## Global Layout, Alignment & Border System (2026-12-25 — Permanent Lock)
+> **PERMANENT AUTHORITY**: All portals, pages, components and footers share one centered
+> content canvas, one alignment primitive set, tabular numerals, truncation, and a canonical
+> radius scale. Refactor shared tokens/classes first; do not patch pages one-by-one.
+
+- **Tokens** (`assets/css/design-tokens.css` §9): `--ngis-layout-max: 1168px`,
+  `--ngis-gutter-x: 24px` (16px <=1023px, 12px <=359px), `--ngis-header-gap: 12px`,
+  `--ngis-action-col: 132px`, `--ngis-radius-card: 12px`,
+  `--ngis-radius-card-compact: 10px`, `--ngis-radius-control: 8px`,
+  `--ngis-radius-control-sm: 6px`, `--ngis-radius-pill: 9999px`, `--ngis-line`,
+  `--ngis-tint-subtle`. No new colors introduced.
+- **Managed layer**: `assets/css/global-layout-system.css` (`?v=1.6`), injected by
+  `layout.js` `_orderTail()` / `_isManaged()` after `global-filter-bar.css` and before
+  `action-hover-label.css` / `global-empty-states.css` (preserves the documented
+  tail-sheet invariants). Wraps page headers, main content roots and page-level footers
+  in the same centered container; aligns `.hero-body` inner content to the same column.
+  Never touches the locked mobile sidebar drawer (`#sidebar`/`.side-*`), button fills,
+  active sliding-pill white labels, or font families.
+- **Alignment**: `.ngis-align-row`, `.ngis-align-grid`, `.ngis-meta-row`, `.ngis-actions`
+  primitives; baseline alignment for icons, badges, chevrons and action columns;
+  `font-variant-numeric: tabular-nums lining-nums` on times, dates, scores, prices,
+  counters and numeric table cells; `.ngis-truncate`, `.ngis-clamp-1/2/3` and clamped
+  card/row titles, meta text, and consistent action column widths.
+- **Border/radius cleanup**: cards 10–12px, controls 6–8px, pills 9999px; remove
+  redundant borders on nested cards and full-bleed bars (toolbars, filter bars,
+  search bars, card headers/footers, list rows) in favor of a single structural
+  divider, spacing, or subtle tint. Never reintroduce ad-hoc 4/5/7/9/14/16/999px
+  radii on cards, controls, rows or bars.
+- **Regression gate**: `py -3.14 tests/test_global_layout_system.py` must stay green
+  (484 checks across all 5 portals + shared at 320/768/1024/1440px). Updated companion
+  gates: `test_global_filter_bar.py` (single-divider container border),
+  `test_typography_system.py` (managed tail allowlist).
+
+### Student Stitch v2.0 — Full Template Replacement (2026-12-25)
+> **PERMANENT AUTHORITY**: `assets/css/student-stitch.css` (`?v=2.3`) is now the complete
+> Student Portal design layer reproducing all 24 Stitch template screens (12 desktop +
+> 12 mobile), not just a geometry overlay. Replace page-specific boxy/legacy presentation
+> through this single scoped layer first; never reintroduce the old green hero strips,
+> white-on-white hero titles, or table-based assignment lists on the Student Portal.
+
+- **Critical fix**: `hero.css` forces `.hero-title` white for green heroes; because Stitch
+  flattens `.hero:has(.hero-body)`, `student-stitch.css` §2 restores `--st-on-surface` ink
+  on all flattened student hero titles (fixes invisible white titles on departments,
+  department hub, announcements, services and student-accessed shared pages).
+- **Canvas**: `max-w-6xl` (1152px) centered, 24px gutters, 24px vertical rhythm, flat
+  eyebrow + headline-lg header (app 26px/34px desktop; 20px/28px mobile), white 12px
+  cards with 1px `#E1E9E3` border and no shadow, `#F1F5EE` filled controls, 8px control
+  radius, rounded-full semantic status pills, green filled active tabs with white labels.
+- **Template-faithful components**: 3-column department / module / material card grids;
+  Academic Calendar 8/4 grid with Schedule Details; Lesson Details 8/4 viewer + details;
+  Notebook / Notebook Editor 3/9 sidebar + main; Assignments Stitch task cards with due
+  pills, subject chips, resource buttons, green Upload Submission and overdue alert bar;
+  Profile green initials avatar + 2-column info cards; Exams month pills + grouped day rows;
+  Reports rows with ViewCard actions.
+- **Assignments renderer**: `assets/js/student-assignments-ui.js` (`?v=4.1`) renders
+  `.sa-task-list` → `.sa-task-card` at every width; preserves all `data-action`, `data-id`,
+  and `data-ngis-row-*` hooks (presentation-only change, no business logic/copy changes).
+- **Mobile**: single-column grids `<=1023px`, full-width task card head `<=767px`,
+  `12px` gutters `<=359px`; hamburger + mobile back-nav and bottom dock unchanged.
+- **Gates**: `test_student_stitch_responsive.py` (501), `test_global_layout_system.py` (484),
+  `test_typography_system.py` (212, app h1 26px preserved), `test_mobile_refresh_regression.py` (91).
+- **v3.3 conflict resolution (2026-12-25)**: `student-stitch.css` (?v=3.3, injected by `layout.js`)
+  removed `.ngis-page-banner` from the §3 white-card list so §2 flat headers actually win;
+  §7 stacks `.ac-info-grid` on `<=767px` with `:not(#__stitch_never__)` so the desktop
+  two-column rule cannot override it; §14 adds four `:not(#...)` guards on `.sa-tabs` and
+  `.sa-tab-btn` to out-specify `global-filter-bar.css` §3 (icon-reset padding/min-width/
+  margin-left/flex-shrink), `shared-components.css` `[role="tab"]` 16px padding, and
+  `global-typography.css` button font-size so mobile tabs never clip; §21 aligns student-scoped
+  Learning Materials `.oak-card` to the Stitch compact resource card; §22 flattens the
+  Notifications `.card` wrapper so item cards are direct white Stitch cards. The duplicate
+  "Student Services" title block inside the inner hub card was removed (hero.js owns h1);
+  §18 dashboard `.workspace-hero-title` was aligned to canonical app h1 26px/34px desktop
+  and 20px/28px mobile (fixes `test_typography_system.py`), and §23 fits the profile
+  tab bar at `<=359px`; §24 keeps only low-opacity outer card borders on `student.html`
+  (`--st-hairline: rgba(23, 107, 69, 0.09)`) and removes all nested divider lines
+  (nav cards, row separators, calendar cells, avatars, toolbars).
+
+### Student Stitch v5.1 — Exact Three-Zip Template Replacement (2026-12-26)
+> **PERMANENT AUTHORITY**: `assets/css/student-stitch.css` (?v=5.4, injected by `layout.js`)
+> plus `assets/js/student-stitch-ref.js`, `pages/student/js/dashboard-stitch.js` and the
+> presentation renderers below reproduce the exact layouts of all 28 provided Stitch screens
+> (zip 1: 12 student screens desktop+mobile; zip 2: Upload Lesson modal; zip 3: Student
+> Dashboard desktop + easy-UX mobile), using NGIS fonts (Red Hat Text / Instrument Sans /
+> Spline Sans Mono) and NGIS colors (#176B45 green, #F7F9F7 canvas, #F1F5EE controls).
+- **No hero-body on Student/Admin**: `assets/js/hero.js` never renders `.hero-body` for
+  `activeRole === 'student' | 'admin'`; `pages/student/js/hero.js` sets `shouldShowHeroBody=false`.
+  Each Student/Admin page owns its own flat `<h1>` inside `<main>` (one h1 per page);
+  `NGISBackNav` mounts the floating mobile Back button automatically.
+- **Rebuilt presentation renderers (data/API/hooks/permissions untouched)**:
+  - `student-timetable.html`: weekly 5-day matrix on desktop + 6-day session cards on mobile,
+    All Days/Mon–Sat tabs, legend, Print Schedule; falls back to published `10A` preview when
+    anonymous (public `/api/timetable/published/class/*` endpoint).
+  - `student-exams.html` + `js/student-exams.js`: single search/filter card, 12-month grid +
+    Today, flat date-row cards with room chip + status pill; opens at top (`autoScrollToday:false`);
+    `assets/js/ngis-exam-calendar.js` scrolls month pills horizontally only (never page).
+  - `student-grades.html` + `js/student-reports.js`: single report table with 4 columns
+    (Grading Period & Term / Status / Note or Feedback from Teacher / Actions ViewCard).
+  - `student-notebook.html` + `js/notebook-drive.js`: 3 subject notebook cards, unified
+    toolbar card, file rows with right star/kebab; outlined NGIS icons.
+  - `student-assignments.html` + `assets/js/student-assignments-ui.js`: "Active & Pending
+    Tasks" caption, outlined subject icon, warning hint pill, clock meta, overdue alert icon.
+  - `student.html` + `js/dashboard-stitch.js`: desktop stacked today classes + icon
+    announcements; mobile easy-UX Now card + 3-link row + Due Soon + Announcements (reads
+    live `workspace.js` data, reuses `NGISWorkspace` handlers).
+  - `pages/shared/departments.html`, `department.html`, `announcements.html`, and
+    `pages/student/student-services.html`: flat `.st-ref-head` headers; student-scoped
+    outlined icons, Refresh button and department hub eyebrow via `student-stitch-ref.js`.
+  - §35 styles `.sa-modal-panel` to the zip-2 Upload Lesson modal (centered dialog on
+    desktop, bottom sheet with drag handle on mobile).
+- **Important CSS specificity note**: legacy `ui-cleanup.css` has a `[class*="card"]` rule
+  with 22 attribute guards (`border:none !important`); all Stitch reference card borders
+  use two `:not(#id)` guards (§28+), and `global-filter-bar.css` selects are beaten with
+  four `:not(#id)` guards. Do not remove these guards.
+- **Gates**: `scratch/verify_student_all.py` (938 across 20 student-accessible pages ×
+  320/390/768/1024/1440px) plus all existing `tests/*.py` gates.
+
+### Student Stitch v5.4 — ZIP 4 Student Profile Replacement (2026-12-26 — Permanent Lock)
+> **PERMANENT AUTHORITY**: `assets/css/student-stitch.css` (?v=5.4) §36 "STUDENT PROFILE v3 —
+> ZIP 4" + `assets/js/account-settings.js` (?v=1.1.0) student branch + clean `.stp-page`
+> shell in `pages/student/student-profile.html` reproduce `student_profile_desktop` and
+> `student_profile_mobile` from `stitch_modern_responsive_ui_redesign (4).zip` using NGIS
+> fonts (Red Hat Text / Instrument Sans / Spline Sans Mono) and NGIS colors.
+- **Markup**: `student-profile.html` body = `#profileContent.stp-page` with flat
+  `<h1 class="stp-title">My Profile</h1>` + `#accountSettingsRoot.stp-root` (no hero-body,
+  no `.ac-tabs-wrap`). `account-settings.js` renders `stpIdentityCardHtml()` +
+  `stpTabsHtml()` + `.stp-panel-wrap` (Personal Information / Activity Logs).
+  Teacher path is untouched (`IS_STUDENT_PROFILE` branch only).
+- **Layout invariants**:
+  - `.subpage-container` is a flex child of `.main`; `#profileContent.stp-page` needs
+    `flex: 0 0 auto !important; height: auto !important`, `.stp-root` `flex: 0 0 auto`, and
+    `.stp-card` `flex-shrink: 0` — otherwise `overflow:hidden` cards collapse to one line.
+  - `.stp-info-card` is `height:auto`; only `.stp-grid-2 > .stp-info-card` is `height:100%`
+    (the wide Academic Information card must not inherit grid stretch).
+  - `.stp-tab` requires `margin: 0 !important` (legacy `.ngis-segmented > button` adds 32px
+    top margin and breaks the sliding indicator alignment).
+  - Sliding indicator is the filled active tab: desktop underline `border-radius: 6px 6px 0 0`,
+    mobile 2-col segmented card `border-radius: 6px`; active label stays white.
+  - Class host `#pf2Grade` (strict student-classes) is styled inline as
+    `Grade 10A · Khmer Studies Department` via `.ngis-sc-dept::before`; `.ngis-other-classes`
+    is hidden (Other Classes disclosure shows the full list).
+  - Mobile: long/short label pairs (`.stp-tab-long`/`.stp-tab-short`, `.stp-oc-long`/`.stp-oc-short`,
+    `.stp-note-long`/`.stp-note-short`, `.stp-act-long`/`.stp-act-short`); "Personal Information"
+    heading hidden; Main Class row stacks left-aligned (`.stp-row.stp-row--stack`).
+  - Busy buttons: `shared-components.css` hides all children of `button[aria-busy="true"]`;
+    §36.4 restores `visibility: visible` for `.stp-btn[aria-busy="true"] > *` so the spinner +
+    "Refreshing…" label stay visible.
+- **Guard pattern**: `:not(#__stp_a):not(#__stp_b):not(#__stp_c)` (chained, no whitespace).
+- **Functionality preserved**: tab switching + `?section=` URL, keyboard tab roving,
+  Other Classes disclosure, Edit Information sheet (`[data-action="edit-profile"]` →
+  `.ngis-sheet-panel--account`), Change Photo picker + preview sheet
+  (`#acPhotoInput` → `.ngis-sheet-panel--account-photo`), Activity Logs refresh /
+  retry / load-more / empty / error / skeleton states, avatar error fallback, strict
+  student-classes host, `NGISStudentClasses.refresh()`.
+- **Gates**: `tests/test_student_stitch_responsive.py` 501, `test_global_layout_system.py`
+  476, `test_typography_system.py` 211, `test_global_filter_bar.py` 70,
+  `test_navigation_lifecycle.py` 74, `scratch/verify_student_all.py` 938,
+  `scratch/profile-z4/probe_interactions.py` 15 (edit/photo/refresh flows),
+  `scratch/profile-z4/verify.py` (ZIP 4 geometry at 1440/768/390/320).

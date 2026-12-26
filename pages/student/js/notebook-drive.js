@@ -35,7 +35,7 @@
     thumbUrls: []          // created objectURLs for image thumbnails (revoked on re-render)
   };
 
-  var HOME_NOTEBOOKS_LIMIT = 4;
+  var HOME_NOTEBOOKS_LIMIT = 3;
   var HOME_FILES_INITIAL = 8;
   var transitionToken = 0;
 
@@ -500,13 +500,12 @@
     return (
       '<article class="nb-notebook-card" data-folder-id="' + esc(nb.id) + '" data-kind="' + esc(nb.kind) + '" tabindex="0" role="button" aria-label="Open ' + esc(nb.name) + ' notebook">' +
         '<div class="nb-nb-head">' +
-          '<span class="nb-nb-icon" aria-hidden="true">' + icon3dHtml(nb.icon_key || "books", 30, nb.name) + "</span>" +
-          '<button type="button" class="nb-kebab-btn nb-nb-kebab" data-ctx-folder="' + esc(nb.id) + '" aria-label="More options for ' + esc(nb.name) + '">' + iconHtml("more", 17) + "</button>" +
-        "</div>" +
-        '<div class="nb-nb-info">' +
-          '<h3 class="nb-nb-title" title="' + esc(nb.name) + '">' + esc(nb.name) + "</h3>" +
-          '<div class="nb-nb-dept" title="' + esc(nb.department || "Personal Workspace") + '">' + esc(nb.department || "Personal Workspace") + "</div>" +
-          '<div class="nb-nb-count">' + count + (count === 1 ? " item" : " items") + "</div>" +
+          '<span class="nb-nb-icon" aria-hidden="true">' + iconHtml("book", 22) + "</span>" +
+          '<div class="nb-nb-info">' +
+            '<h3 class="nb-nb-title" title="' + esc(nb.name) + '">' + esc(nb.name) + "</h3>" +
+            '<div class="nb-nb-count">' + count + (count === 1 ? " file" : " files") + ' · ' + esc(nb.department || "Personal Workspace") + "</div>" +
+          "</div>" +
+          '<button type="button" class="nb-nb-chevron" data-ctx-folder="' + esc(nb.id) + '" aria-label="More options for ' + esc(nb.name) + '">' + iconHtml("chevronRight", 18) + "</button>" +
         "</div>" +
       "</article>"
     );
@@ -534,19 +533,7 @@
     var isImg = it.item_type === "file" && ["png", "jpg", "jpeg", "webp", "gif"].indexOf(ext) !== -1;
 
     if (it.item_type === "document") {
-      var excerpt = (it.excerpt || "").trim();
-      if (excerpt) {
-        thumbInner =
-          '<div class="nb-doc-paper">' +
-            '<div class="nb-doc-paper-head">' + esc(it.title) + "</div>" +
-            '<div class="nb-doc-paper-lines">' + esc(excerpt) + "</div>" +
-          "</div>";
-      } else {
-        thumbInner =
-          '<div class="nb-doc-paper">' +
-            '<div class="nb-doc-blank" aria-hidden="true">' + iconHtml("documents", 26) + "</div>" +
-          "</div>";
-      }
+      thumbInner = '<span class="nb-file-doc-icon">' + iconHtml("documents", 20) + "</span>";
     } else if (isImg) {
       thumbInner =
         '<div class="nb-file-stage" data-nb-img-thumb="' + esc(it.id) + '">' +
@@ -562,8 +549,8 @@
     }
 
     var starMark = it.is_starred
-      ? '<span class="nb-star-inline" title="Starred" aria-label="Starred">' + iconHtml("star", 13) + "</span>"
-      : "";
+      ? '<span class="nb-star-inline is-starred" title="Starred" aria-label="Starred">' + iconHtml("star", 16) + "</span>"
+      : '<span class="nb-star-inline" title="Not starred" aria-hidden="true">' + iconHtml("star", 16) + "</span>";
 
     return (
       '<article class="nb-file-card' + (state.selectedId === it.id ? " selected" : "") + '" data-item-id="' + esc(it.id) + '" tabindex="0" role="button" aria-label="Open ' + esc(it.title) + '">' +
@@ -571,12 +558,13 @@
         '<div class="nb-file-body">' +
           '<div class="nb-file-meta-col">' +
             '<div class="nb-item-title-row">' +
-              starMark +
               '<span class="nb-item-title" title="' + esc(it.title) + '">' + esc(it.title) + "</span>" +
             "</div>" +
             '<div class="nb-item-sub">' + esc(fileTypeLabel(it)) + " · " + fmtDate(it.updated_at) + "</div>" +
           "</div>" +
-          '<button type="button" class="nb-kebab-btn" data-ctx-item="' + esc(it.id) + '" aria-label="More options for ' + esc(it.title) + '">' + iconHtml("more", 17) + "</button>" +
+          '<div class="nb-file-row-actions">' + starMark +
+            '<button type="button" class="nb-kebab-btn" data-ctx-item="' + esc(it.id) + '" aria-label="More options for ' + esc(it.title) + '">' + iconHtml("more", 17) + "</button>" +
+          "</div>" +
         "</div>" +
       "</article>"
     );
@@ -758,7 +746,7 @@
       var titleLbl = isHome ? "Recent & Saved Files" : (state.view === "trash" ? "Deleted Items" : "Files");
       var visibleItems = isHome && !state.expanded.files ? items.slice(0, HOME_FILES_INITIAL) : items;
       var headerRight = isHome
-        ? '<button type="button" class="nb-sec-action" data-nb-jump="recent">View All</button>'
+        ? '<span class="nb-sec-meta">' + items.length + " documents</span>"
         : '<span class="nb-sec-meta">' + ((state.pagination && state.pagination.total) || items.length) + "</span>";
 
       var showMoreBar = "";

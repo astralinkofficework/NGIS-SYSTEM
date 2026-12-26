@@ -12,6 +12,8 @@
     section: 'personal',
     loading: true,
     error: '',
+    classes: null,
+    otherClassesOpen: false,
     activity: { items: [], total: 0, loading: false, error: '', loaded: false, limit: 10 }
   };
   var activeMobileAccountView = null;
@@ -182,6 +184,276 @@
           '</div>' +
         '</div>' +
       '</section>' +
+    '</div>';
+  }
+
+  /* ── Student Profile — Stitch ZIP 4 (desktop + mobile) ───────────────────
+     Student-only renderer. Every state hook, API call and interaction below
+     is the same one the legacy markup used; only the DOM/CSS is replaced. */
+  function stpStatusLabel(status) {
+    var text = status ? String(status).trim() : '';
+    return text ? text.replace(/[_-]+/g, ' ').replace(/\b\w/g, function (l) { return l.toUpperCase(); }) : '';
+  }
+
+  function stpPillHtml(label) {
+    if (!label) return '';
+    return '<span class="stp-pill" data-status="' + esc(String(label).toLowerCase()) + '">' +
+      '<span class="stp-pill-dot" aria-hidden="true"></span>' + esc(label) + '</span>';
+  }
+
+  function stpClassSummary(value) {
+    var text = String(value == null ? '' : value).trim();
+    if (!text) return 'Not provided';
+    var parts = text.split(/\s+[—–-]\s+/);
+    if (parts.length === 2 && /^grade\b/i.test(parts[1])) return parts[1] + ' · ' + parts[0];
+    return text;
+  }
+
+  function stpIdentityCardHtml() {
+    var data = state.data || {};
+    var name = fieldValue('fullName');
+    var avatar = data.avatarUrl
+      ? '<img src="' + esc(data.avatarUrl) + '" alt="" loading="lazy">'
+      : esc(initials(name));
+    var statusLabel = stpStatusLabel(data.status || fieldValue('status'));
+    var campus = String(fieldValue('campus') || '').trim();
+    var campusText = campus && campus !== 'Not provided' ? campus : '';
+    var photoMarkup = data.canChangePhoto
+      ? '<button type="button" class="stp-btn stp-btn--secondary stp-change-photo" data-action="change-photo">' +
+          '<span class="stp-btn-ico" data-ngis-icon="camera" aria-hidden="true"></span><span>Change Photo</span>' +
+        '</button>' +
+        '<input class="stp-file-input" id="acPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose profile photo">'
+      : '';
+    return '<section class="stp-card stp-id-card" aria-label="Student profile summary">' +
+      '<div class="stp-id-main">' +
+        '<div class="stp-avatar" id="acAvatar" data-initials="' + esc(initials(name)) + '">' + avatar + '</div>' +
+        '<div class="stp-id-text">' +
+          '<h2 class="stp-name">' + esc(readable(name)) + '</h2>' +
+          '<div class="stp-sub"><span class="stp-class-host" id="pf2Grade" data-ngis-student-classes="self" data-ngis-student-classes-strict="true" data-main-variant="summary">' +
+            esc(stpClassSummary(fieldValue('mainClass'))) +
+          '</span></div>' +
+          '<div class="stp-meta">' +
+            (campusText ? '<span class="stp-campus">' + esc(campusText) + '</span><span class="stp-sep" aria-hidden="true">·</span>' : '') +
+            stpPillHtml(statusLabel) +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      (photoMarkup ? '<div class="stp-id-actions">' + photoMarkup + '</div>' : '') +
+    '</section>';
+  }
+
+  function stpTabsHtml() {
+    if (SECTIONS.length < 2) return '';
+    var labels = {
+      personal: { long: 'Personal Information', short: 'Personal Info' },
+      activity: { long: 'Activity Logs', short: 'Activity Logs' }
+    };
+    return '<div class="stp-tabs-wrap"><div class="stp-tabs" role="tablist" data-ngis-sliding-tabs aria-label="Profile sections">' +
+      SECTIONS.map(function (key) {
+        var active = key === state.section;
+        return '<button type="button" id="acTab-' + key + '" role="tab" data-section="' + key + '" aria-selected="' + active + '"' +
+          ' aria-controls="acPanel" tabindex="' + (active ? '0' : '-1') + '" class="stp-tab' + (active ? ' active' : '') + '">' +
+          '<span class="stp-tab-long">' + labels[key].long + '</span>' +
+          '<span class="stp-tab-short">' + labels[key].short + '</span>' +
+        '</button>';
+      }).join('') +
+    '</div></div>';
+  }
+
+  function stpRowHtml(row) {
+    var missing = row.value === '' || row.value === undefined || row.value === null;
+    var valueHtml = row.html
+      ? row.html
+      : '<span class="' + (missing ? 'is-missing' : '') + '">' + esc(readable(row.value)) + '</span>';
+    return '<div class="stp-row' + (row.stack ? ' stp-row--stack' : '') + '">' +
+      '<dt>' + esc(row.label) + '</dt>' +
+      '<dd' + (row.email ? ' class="stp-email"' : '') + '>' + valueHtml + '</dd>' +
+    '</div>';
+  }
+
+  function stpInfoCardHtml(title, icon, rows, opts) {
+    opts = opts || {};
+    return '<section class="stp-card stp-info-card' + (opts.wide ? ' stp-info-card--wide' : '') + '" aria-label="' + esc(opts.aria || title) + '">' +
+      '<div class="stp-card-head">' +
+        '<span class="stp-card-ico" data-ngis-icon="' + icon + '" aria-hidden="true"></span>' +
+        '<h3 class="stp-card-title">' + esc(title) + '</h3>' +
+      '</div>' +
+      '<dl class="stp-dl' + (opts.cols ? ' stp-dl--' + opts.cols : '') + '">' +
+        rows.map(stpRowHtml).join('') +
+      '</dl>' +
+    '</section>';
+  }
+
+  function stpOtherClassesHtml() {
+    var others = (state.classes && Array.isArray(state.classes.additionalClasses)) ? state.classes.additionalClasses : [];
+    var count = others.length || Number(fieldValue('otherClasses') || 0);
+    if (!count) return '';
+    var campus = String(fieldValue('campus') || '').trim();
+    var campusLabel = campus && campus !== 'Not provided' ? campus + ' Campus' : '';
+    var open = Boolean(state.otherClassesOpen);
+    var rows = others.map(function (item) {
+      var label = item.label || [item.department, item.className].filter(Boolean).join(' — ');
+      return '<li class="stp-oc-row">' +
+        '<span class="stp-oc-name">' + esc(label) + '</span>' +
+        (campusLabel ? '<span class="stp-oc-campus">' + esc(campusLabel) + '</span>' : '') +
+      '</li>';
+    }).join('');
+    if (!rows) rows = '<li class="stp-oc-row"><span class="stp-oc-name">Class details unavailable</span></li>';
+    return '<section class="stp-card stp-oc" aria-label="Other enrolled classes">' +
+      '<button type="button" class="stp-oc-toggle" id="stpOtherClassesBtn" data-action="toggle-other-classes"' +
+        ' aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="stpOtherClassesList">' +
+        '<span class="stp-oc-title">Other Classes</span>' +
+        '<span class="stp-oc-meta">' +
+          '<span class="stp-oc-count stp-oc-long">Other Classes · ' + esc(String(count)) + '</span>' +
+          '<span class="stp-oc-count stp-oc-short">' + esc(String(count)) + '</span>' +
+          '<span class="stp-oc-chevron' + (open ? ' is-open' : '') + '" data-ngis-icon="chevronDown" aria-hidden="true"></span>' +
+        '</span>' +
+      '</button>' +
+      '<ul class="stp-oc-list" id="stpOtherClassesList"' + (open ? '' : ' hidden') + '>' + rows + '</ul>' +
+    '</section>';
+  }
+
+  function stpPersonalPanelHtml() {
+    var data = state.data || {};
+    var values = data.values || {};
+    var editable = canEditProfile();
+    var statusLabel = stpStatusLabel(data.status || fieldValue('status'));
+    var note = editable
+      ? 'School-managed details are read-only.'
+      : (data.readOnlyNotice || 'School-managed details are read-only.');
+    return '<div class="stp-panel stp-panel--personal">' +
+      '<div class="stp-panel-head">' +
+        '<div class="stp-panel-heading">' +
+          '<h2 class="stp-panel-title stp-panel-title--personal">Personal Information</h2>' +
+          '<p class="stp-panel-note">' +
+            '<span class="stp-note-ico" data-ngis-icon="lock" aria-hidden="true"></span>' +
+            '<span class="stp-note-long">' + esc(note) + '</span>' +
+            '<span class="stp-note-short">School details are read-only.</span>' +
+          '</p>' +
+        '</div>' +
+        (editable
+          ? '<button type="button" class="stp-btn stp-btn--secondary stp-edit-btn" data-action="edit-profile">' +
+              '<span class="stp-btn-ico" data-ngis-icon="edit" aria-hidden="true"></span><span>Edit Information</span>' +
+            '</button>'
+          : '') +
+      '</div>' +
+      '<div class="stp-grid-2">' +
+        stpInfoCardHtml('Personal Details', 'user', [
+          { label: 'Date of Birth', value: values.dob || fieldValue('dateOfBirth') },
+          { label: 'Gender', value: values.gender }
+        ], { aria: 'Personal details' }) +
+        stpInfoCardHtml('Contact Information', 'mail', [
+          { label: 'School Email', value: fieldValue('email'), email: true },
+          { label: 'Phone Number', value: values.phone },
+          { label: 'Home Address', value: values.address }
+        ], { aria: 'Contact information' }) +
+      '</div>' +
+      stpInfoCardHtml('Academic Information', 'departments', [
+        { label: 'Main Class', value: fieldValue('mainClass'), stack: true },
+        { label: 'Campus', value: fieldValue('campus') },
+        { label: 'Enrollment Status', html: stpPillHtml(statusLabel) || '<span class="is-missing">Not provided</span>' }
+      ], { wide: true, cols: 3, aria: 'Academic information' }) +
+      stpOtherClassesHtml() +
+    '</div>';
+  }
+
+  function stpActivityMarkup() {
+    var activity = state.activity;
+    var items = (activity.items || []).slice().sort(function (a, b) {
+      return String(b.timestamp || '').localeCompare(String(a.timestamp || ''));
+    });
+    if (!items.length && activity.loading) {
+      return '<div class="stp-card stp-activity-state" aria-label="Loading activity history">' +
+        '<div class="stp-skel stp-skel-row"></div><div class="stp-skel stp-skel-row"></div><div class="stp-skel stp-skel-row"></div></div>';
+    }
+    if (!items.length && activity.error) {
+      return '<div class="stp-card stp-activity-state" role="alert"><p>Activity history could not be loaded.</p>' +
+        '<button type="button" class="stp-btn stp-btn--secondary" data-action="retry-activity">Try Again</button></div>';
+    }
+    if (!items.length) {
+      return '<div class="stp-card stp-activity-state"><p>No activity yet.</p></div>';
+    }
+
+    var groups = [];
+    items.forEach(function (item) {
+      var date = String(item.date || String(item.timestamp || '').slice(0, 10));
+      var group = groups.filter(function (candidate) { return candidate.date === date; })[0];
+      if (!group) {
+        group = { date: date, items: [] };
+        groups.push(group);
+      }
+      group.items.push(item);
+    });
+    var html = '';
+    if (activity.error) {
+      html += '<div class="stp-activity-error" role="alert">Activity history could not be refreshed. ' +
+        '<button type="button" class="stp-inline-action" data-action="retry-activity">Try Again</button></div>';
+    }
+    html += '<div class="stp-activity-groups">' + groups.map(function (group) {
+      return '<section class="stp-activity-day"><h3 class="stp-activity-date">' + esc(activityDateLabel(group.date)) + '</h3>' +
+        '<ol class="stp-activity-list">' + group.items.map(function (item) {
+          var icon = ACTIVITY_ICONS.indexOf(item.icon) !== -1 ? item.icon : 'info';
+          var timestamp = String(item.timestamp || '');
+          var timeText = String(item.time || '');
+          return '<li class="stp-activity-item">' +
+            '<div class="stp-activity-main">' +
+              '<span class="stp-activity-ico" aria-hidden="true" data-ngis-icon="' + icon + '"></span>' +
+              '<div class="stp-activity-copy">' +
+                '<span class="stp-activity-title">' + esc(item.title || 'Activity recorded') + '</span>' +
+                '<span class="stp-activity-sub">' + esc(item.details || '') + '</span>' +
+              '</div>' +
+            '</div>' +
+            (timeText ? '<time class="stp-activity-time" datetime="' + esc(timestamp) + '">' + esc(timeText) + '</time>' : '') +
+          '</li>';
+        }).join('') + '</ol></section>';
+    }).join('') + '</div>';
+    if (items.length < Number(activity.total || 0)) {
+      html += '<div class="stp-activity-more"><button type="button" class="stp-btn stp-btn--secondary" data-action="load-more-activity"' +
+        (activity.loading ? ' disabled aria-busy="true"' : '') + '>' +
+        (activity.loading ? '<span class="stp-spinner" aria-hidden="true"></span><span>Loading…</span>' : 'Load Older Activity') +
+      '</button></div>';
+    }
+    return html;
+  }
+
+  function stpActivityPanelHtml() {
+    var activity = state.activity;
+    return '<div class="stp-panel stp-panel--activity">' +
+      '<div class="stp-panel-head stp-activity-head">' +
+        '<h2 class="stp-panel-title stp-activity-title-h">' +
+          '<span class="stp-act-long">Activity Logs</span><span class="stp-act-short">Recent Activity</span>' +
+        '</h2>' +
+        '<button type="button" class="stp-btn stp-btn--secondary stp-act-refresh" data-action="refresh-activity"' +
+          (activity.loading ? ' disabled aria-busy="true"' : '') + '>' +
+          (activity.loading ? '<span class="stp-spinner" aria-hidden="true"></span><span>Refreshing…</span>' :
+            '<span class="stp-btn-ico" data-ngis-icon="refresh" aria-hidden="true"></span><span>Refresh</span>') +
+        '</button>' +
+      '</div>' + stpActivityMarkup() +
+    '</div>';
+  }
+
+  function stpSkeletonHtml() {
+    return '<div class="stp-card stp-id-card stp-skel-card">' +
+      '<div class="stp-id-main">' +
+        '<div class="stp-skel stp-skel-avatar"></div>' +
+        '<div class="stp-skel-copy">' +
+          '<div class="stp-skel stp-skel-line" style="width:180px;height:18px"></div>' +
+          '<div class="stp-skel stp-skel-line" style="width:240px"></div>' +
+          '<div class="stp-skel stp-skel-line" style="width:120px"></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="stp-skel stp-skel-btn"></div>' +
+    '</div>' +
+    '<div class="stp-skel stp-skel-tabs"></div>' +
+    '<div class="stp-skel-grid">' +
+      '<div class="stp-card stp-skel-panel">' +
+        '<div class="stp-skel stp-skel-line" style="width:140px;height:18px"></div>' +
+        '<div class="stp-skel stp-skel-line"></div><div class="stp-skel stp-skel-line"></div>' +
+      '</div>' +
+      '<div class="stp-card stp-skel-panel">' +
+        '<div class="stp-skel stp-skel-line" style="width:160px;height:18px"></div>' +
+        '<div class="stp-skel stp-skel-line"></div><div class="stp-skel stp-skel-line"></div>' +
+      '</div>' +
     '</div>';
   }
 
@@ -477,10 +749,17 @@
   function renderError() {
     var root = document.getElementById('accountSettingsRoot');
     if (!root) return;
-    root.innerHTML = '<div class="sr-state-box" data-account-error="true">' +
-      '<p class="sr-state-title">Unable to load your profile</p>' +
-      '<p class="sr-state-sub">' + esc(state.error || 'Please try again.') + '</p>' +
-      '<button type="button" class="ac-text-btn" data-action="retry">Retry</button></div>';
+    if (IS_STUDENT_PROFILE) {
+      root.innerHTML = '<div class="stp-card stp-error" data-account-error="true">' +
+        '<p class="stp-error-title">Unable to load your profile</p>' +
+        '<p class="stp-error-sub">' + esc(state.error || 'Please try again.') + '</p>' +
+        '<button type="button" class="stp-btn stp-btn--secondary" data-action="retry">Retry</button></div>';
+    } else {
+      root.innerHTML = '<div class="sr-state-box" data-account-error="true">' +
+        '<p class="sr-state-title">Unable to load your profile</p>' +
+        '<p class="sr-state-sub">' + esc(state.error || 'Please try again.') + '</p>' +
+        '<button type="button" class="ac-text-btn" data-action="retry">Retry</button></div>';
+    }
     var retry = root.querySelector('[data-action="retry"]');
     if (retry) retry.addEventListener('click', function () {
       if (identityUnavailable && window.NGIS_NAVBAR && typeof window.NGIS_NAVBAR.syncRoute === 'function') {
@@ -494,10 +773,17 @@
   function render() {
     var root = document.getElementById('accountSettingsRoot');
     if (!root || !state.data) return;
-    root.innerHTML = profileHeaderHtml() +
-      (isMobile() && !IS_STUDENT_PROFILE && SECTIONS.length > 1
-        ? mobileListHtml()
-        : tabsHtml() + '<div class="ac-panel" id="acPanel" role="tabpanel" aria-labelledby="acTab-' + esc(state.section) + '">' + panelHtml(state.section, false) + '</div>');
+    if (IS_STUDENT_PROFILE) {
+      root.innerHTML = stpIdentityCardHtml() + stpTabsHtml() +
+        '<div class="stp-panel-wrap" id="acPanel" role="tabpanel" aria-labelledby="acTab-' + esc(state.section) + '">' +
+          (state.section === 'activity' ? stpActivityPanelHtml() : stpPersonalPanelHtml()) +
+        '</div>';
+    } else {
+      root.innerHTML = profileHeaderHtml() +
+        (isMobile() && !IS_STUDENT_PROFILE && SECTIONS.length > 1
+          ? mobileListHtml()
+          : tabsHtml() + '<div class="ac-panel" id="acPanel" role="tabpanel" aria-labelledby="acTab-' + esc(state.section) + '">' + panelHtml(state.section, false) + '</div>');
+    }
     hydrate(root);
     bind(root);
     if (window.NGIS_MOTION && typeof window.NGIS_MOTION.initSlidingTabs === 'function') {
@@ -508,7 +794,7 @@
     // must be attached here; binding once at init never matched an element.
     var photoInput = root.querySelector('#acPhotoInput');
     if (photoInput) photoInput.addEventListener('change', handlePhotoChange);
-    var avatarImg = root.querySelector('.ac-avatar img');
+    var avatarImg = root.querySelector('.stp-avatar img, .ac-avatar img');
     if (avatarImg) {
       avatarImg.addEventListener('error', function () {
         var holder = avatarImg.parentNode;
@@ -555,6 +841,18 @@
     if (photoBtn) photoBtn.addEventListener('click', function () { openPhotoPicker(photoBtn); });
     var editBtn = scope.querySelector('[data-action="edit-profile"]');
     if (editBtn) editBtn.addEventListener('click', function () { openEditProfile(editBtn); });
+    var otherClassesBtn = scope.querySelector('[data-action="toggle-other-classes"]');
+    if (otherClassesBtn) otherClassesBtn.addEventListener('click', function () {
+      state.otherClassesOpen = !state.otherClassesOpen;
+      otherClassesBtn.setAttribute('aria-expanded', state.otherClassesOpen ? 'true' : 'false');
+      var list = scope.querySelector('#stpOtherClassesList');
+      if (list) {
+        if (state.otherClassesOpen) list.removeAttribute('hidden');
+        else list.setAttribute('hidden', '');
+      }
+      var chevron = otherClassesBtn.querySelector('.stp-oc-chevron');
+      if (chevron) chevron.classList.toggle('is-open', state.otherClassesOpen);
+    });
     Array.prototype.forEach.call(scope.querySelectorAll('[data-action="change-password"]'), function (row) {
       row.addEventListener('click', openChangePassword);
     });
@@ -1045,6 +1343,16 @@
     load(false);
   }
 
+  async function loadStudentClasses() {
+    if (!IS_STUDENT_PROFILE) return;
+    try {
+      var result = await api('/api/student-classes?ids=self', { cache: 'no-store' });
+      state.classes = (result && result.data && result.data.self) ? result.data.self : null;
+    } catch (err) {
+      state.classes = null;
+    }
+  }
+
   async function load(keepSection) {
     if (identityUnavailable) {
       state.loading = false;
@@ -1059,6 +1367,8 @@
       var result = await api('/api/account/me', { cache: 'no-store' });
       if (requestId !== profileLoadRequestId || identityUnavailable) return;
       state.data = result.data;
+      if (IS_STUDENT_PROFILE) await loadStudentClasses();
+      if (requestId !== profileLoadRequestId || identityUnavailable) return;
       state.section = keepSection ? state.section : currentSection();
       state.loading = false;
       render();
@@ -1074,7 +1384,7 @@
   function init() {
     var root = document.getElementById('accountSettingsRoot');
     if (!root) return;
-    root.innerHTML = skeletonHtml();
+    root.innerHTML = IS_STUDENT_PROFILE ? stpSkeletonHtml() : skeletonHtml();
     state.section = currentSection();
     window.addEventListener('ngis:session-expired', clearAccountForUnavailableIdentity);
     window.addEventListener('ngis:navbar-identity-unavailable', clearAccountForUnavailableIdentity);

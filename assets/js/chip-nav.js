@@ -92,7 +92,6 @@
       { id: "home", labelKey: "home", icon: "home", href: "pages/teacher/teacher.html" },
       { id: "roster", labelKey: "classes", icon: "classes", href: "pages/teacher/teacher-roster.html" },
       { id: "work", labelKey: "work", icon: "documents", href: "pages/teacher/teacher-submissions.html" },
-      { id: "reports", labelKey: "reports", icon: "reports", href: "pages/teacher/teacher-reports.html" },
       { id: "profile", labelKey: "profile", icon: "person", href: "pages/teacher/teacher-profile.html" }
     ],
     principal: [

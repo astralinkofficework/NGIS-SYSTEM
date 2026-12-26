@@ -37,70 +37,73 @@
 
   <div class="sr-page" id="srPage">
 
-    <!-- Page identity + enrollment context + page actions -->
-    <header class="sr-page-head">
+    <!-- Stitch Template: My Results & Reports -->
+    <header class="sr-page-head st-sr-head">
       <div class="sr-page-head-main">
         <div class="sr-page-head-text">
-          <div class="sr-eyebrow">
-            <span class="sr-eyebrow-pill" id="srDeptPill">All enrolled programs</span>
-            <span class="sr-eyebrow-year" id="srYearPill" hidden>—</span>
-            <span class="sr-eyebrow-status">
-              <span class="sr-live-dot" id="srSyncDot" aria-hidden="true"></span>
-              <span id="srSyncStatus">Loading records…</span>
-            </span>
-          </div>
+          <div class="st-sr-eyebrow"><span id="srDeptPill">All enrolled programs</span></div>
           <h1 class="sr-page-title">My Results &amp; Reports</h1>
-          <p class="ngis-page-purpose">View your grades, report cards and official academic records.</p>
           <p class="sr-page-context" id="srContextLine" data-ngis-header-context>Loading enrollment information…</p>
         </div>
       </div>
-      <div class="sr-page-actions">
-        <button type="button" class="sr-btn sr-btn-primary" id="srSyncBtn">
-          <span data-ngis-icon="refresh"></span><span>Sync Records</span>
-        </button>
-        <button type="button" class="sr-btn sr-btn-secondary" id="srDownloadAllBtn">
-          <span data-ngis-icon="download"></span><span>Download All</span>
-        </button>
-      </div>
+      <span id="srYearPill" hidden></span>
+      <span id="srSyncDot" hidden></span>
+      <span id="srSyncStatus" hidden></span>
     </header>
 
-    <!-- Search + academic year filter -->
-    <div class="sr-toolbar">
-      <div class="sr-search-box">
-        <span class="sr-search-icon" aria-hidden="true"><span data-ngis-icon="search"></span></span>
-        <input type="text" id="srSearchInput" data-ngis-search-skip="true" autocomplete="off"
-               class="sr-search-input" placeholder="Search reports or periods…"
-               aria-label="Search published reports">
-        <button type="button" class="sr-search-clear" id="srSearchClear" aria-label="Clear search" hidden>
-          <span data-ngis-icon="close"></span>
-        </button>
+    <section class="st-sr-main-card" aria-label="Academic reports">
+      <div class="st-sr-top-tools">
+        <div class="sr-toolbar">
+          <div class="sr-search-box">
+            <span class="sr-search-icon" aria-hidden="true"><span data-ngis-icon="search"></span></span>
+            <input type="text" id="srSearchInput" data-ngis-search-skip="true" autocomplete="off"
+                   class="sr-search-input" placeholder="Search reports or periods..."
+                   aria-label="Search published reports">
+            <button type="button" class="sr-search-clear" id="srSearchClear" aria-label="Clear search" hidden>
+              <span data-ngis-icon="close"></span>
+            </button>
+          </div>
+          <select id="srYearSelect" class="sr-year-select" aria-label="Filter by academic year">
+            <option value="all">All Years</option>
+          </select>
+        </div>
+        <div class="st-sr-icon-tools">
+          <button type="button" class="st-btn-secondary st-sr-icon-btn" id="srSyncBtn" title="Sync Records" aria-label="Sync Records">
+            <span data-ngis-icon="refresh"></span>
+          </button>
+          <button type="button" class="st-btn-secondary st-sr-icon-btn" id="srDownloadAllBtn" title="Download All" aria-label="Download All">
+            <span data-ngis-icon="download"></span>
+          </button>
+        </div>
       </div>
-      <select id="srYearSelect" class="sr-year-select" aria-label="Filter by academic year">
-        <option value="all">All Years</option>
-      </select>
-    </div>
 
-    <!-- Category segmented control + result counter -->
-    <div class="sr-tabs-row">
-      <div class="ngis-segmented sr-tabs" id="srTabs" role="tablist" aria-label="Report categories" data-ngis-sliding-tabs>
-        <button type="button" role="tab" id="srTabAll" data-category="all" class="active" aria-selected="true">
-          <span>All</span><span class="sr-tab-count" id="countAll">0</span>
-        </button>
-        <button type="button" role="tab" id="srTabMonthly" data-category="monthly" aria-selected="false">
-          <span>Monthly</span><span class="sr-tab-count" id="countMonthly">0</span>
-        </button>
-        <button type="button" role="tab" id="srTabSemester" data-category="semester" aria-selected="false">
-          <span>Semester</span><span class="sr-tab-count" id="countSemester">0</span>
-        </button>
-        <button type="button" role="tab" id="srTabAnnual" data-category="annual" aria-selected="false">
-          <span>Annual</span><span class="sr-tab-count" id="countAnnual">0</span>
-        </button>
+      <div class="sr-tabs-row st-sr-tabs-row">
+        <div class="ngis-segmented sr-tabs" id="srTabs" role="tablist" aria-label="Report categories" data-ngis-sliding-tabs>
+          <button type="button" role="tab" id="srTabAll" data-category="all" class="active" aria-selected="true">
+            <span>All</span><span class="sr-tab-count" id="countAll">(0)</span>
+          </button>
+          <button type="button" role="tab" id="srTabMonthly" data-category="monthly" aria-selected="false">
+            <span>Monthly</span><span class="sr-tab-count" id="countMonthly">(0)</span>
+          </button>
+          <button type="button" role="tab" id="srTabSemester" data-category="semester" aria-selected="false">
+            <span>Semester</span><span class="sr-tab-count" id="countSemester">(0)</span>
+          </button>
+          <button type="button" role="tab" id="srTabAnnual" data-category="annual" aria-selected="false">
+            <span>Annual</span><span class="sr-tab-count" id="countAnnual">(0)</span>
+          </button>
+        </div>
+        <span class="sr-count" id="srCountLabel">Showing 0 of 0 records</span>
       </div>
-      <span class="sr-count" id="srCountLabel">Showing 0 of 0 records</span>
-    </div>
 
-    <!-- Academic document list -->
-    <div class="sr-records" id="srRecordsList" aria-live="polite"></div>
+      <div class="st-sr-col-head" aria-hidden="true">
+        <span>Grading Period &amp; Term</span>
+        <span>Status</span>
+        <span>Note or Feedback from Teacher</span>
+        <span>Actions</span>
+      </div>
+
+      <div class="sr-records st-sr-records" id="srRecordsList" aria-live="polite"></div>
+    </section>
   </div>
 
 </main>
@@ -179,6 +182,6 @@ window.HERO_CONFIG = {
 </script>
 <script src="js/hero.js"></script>
 <script src="../../assets/js/layout.js"></script>
-<script src="js/student-reports.js?v=3.1"></script>
+<script src="js/student-reports.js?v=4.0"></script>
 </body>
 </html>

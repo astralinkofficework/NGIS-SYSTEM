@@ -1,0 +1,126 @@
+<main class="p-4 space-y-4">
+      <!-- Executive Summary Bento -->
+      <section class="space-y-2.5">
+        <!-- Focal Action Card: Waiting for Decision -->
+        <button type="button" onclick="setActiveTab(&#39;Waiting for Approval&#39;, document.querySelector(&#39;.req-tab[data-tab=\&#39;Waiting for Approval\&#39;]&#39;))" class="w-full bg-light-surface rounded-2xl border border-light-outline-variant/40 p-4 text-left hover:bg-light-surface-container-low/60 transition-colors space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-on-warning-container bg-warning-container px-2.5 py-0.5 rounded-full">
+                <span class="w-1.5 h-1.5 rounded-full bg-warning"></span>
+                Waiting for Decision
+              </span>
+              <p class="text-[11px] text-light-on-surface-variant">Requests awaiting principal sign-off</p>
+            </div>
+            <span class="w-9 h-9 rounded-xl bg-warning-container/70 text-on-warning-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-lg">schedule</span>
+            </span>
+          </div>
+          <div class="flex items-end justify-between gap-2 pt-2 border-t border-light-outline-variant/30">
+            <div class="flex items-baseline gap-1.5">
+              <span id="kpiWaiting" class="font-headline font-bold text-2xl text-warning tabular-nums">3</span>
+              <span class="text-[11px] text-light-on-surface-variant">awaiting sign-off</span>
+            </div>
+            <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-light-primary">
+              <span>Review queue</span>
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </span>
+          </div>
+        </button>
+
+        <!-- Secondary 2-Up Row -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="setActiveTab(&#39;Cleared &amp; Released&#39;, document.querySelector(&#39;.req-tab[data-tab=\&#39;Cleared &amp; Released\&#39;]&#39;))" class="bg-light-surface rounded-2xl border border-light-outline-variant/40 p-3.5 text-left hover:bg-light-surface-container-low/60 transition-colors flex flex-col justify-between gap-2.5">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-[11px] font-medium text-light-on-surface-variant">Approved</span>
+              <span class="w-7 h-7 rounded-lg bg-success-container text-on-success-container flex items-center justify-center">
+                <span class="material-symbols-outlined text-base">verified</span>
+              </span>
+            </div>
+            <div class="space-y-1.5 w-full">
+              <div class="flex items-baseline justify-between gap-1">
+                <span id="kpiApproved" class="font-headline font-bold text-xl text-light-primary tabular-nums">10</span>
+                <span class="text-[10px] text-light-on-surface-variant">Released</span>
+              </div>
+              <div class="h-1.5 w-full rounded-full bg-light-surface-container-low overflow-hidden">
+                <div class="h-full w-3/4 rounded-full bg-light-primary"></div>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" onclick="setActiveTab(&#39;all&#39;, document.querySelector(&#39;.req-tab[data-tab=\&#39;all\&#39;]&#39;))" class="bg-light-surface rounded-2xl border border-light-outline-variant/40 p-3.5 text-left hover:bg-light-surface-container-low/60 transition-colors flex flex-col justify-between gap-2.5">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-[11px] font-medium text-light-on-surface-variant">Total</span>
+              <span class="w-7 h-7 rounded-lg bg-light-secondary-container text-light-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-base">folder_open</span>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-1 w-full">
+              <span id="kpiTotal" class="font-headline font-bold text-xl text-light-on-surface tabular-nums">13</span>
+              <span class="text-[10px] text-light-on-surface-variant">Submissions</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Horizontal Needs Correction Strip -->
+        <button type="button" onclick="setActiveTab(&#39;Needs Correction&#39;, document.querySelector(&#39;.req-tab[data-tab=\&#39;Needs Correction\&#39;]&#39;))" class="w-full bg-light-surface rounded-xl border border-light-outline-variant/40 px-3.5 py-2.5 flex items-center justify-between gap-2 hover:bg-light-surface-container-low/60 transition-colors text-left">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-6 h-6 rounded-lg bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-sm">edit_note</span>
+            </span>
+            <span class="text-xs font-medium text-light-on-surface">Needs Correction</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="kpiCorrection" class="font-headline font-bold text-sm text-light-on-surface tabular-nums">0</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-light-surface-container-low text-light-on-surface-variant">Returned</span>
+          </div>
+        </button>
+      </section>
+
+      <!-- Tabs (All first) -->
+      <section class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <button type="button" data-tab="all" onclick="setActiveTab(&#39;all&#39;, this)" class="req-tab px-3 py-1.5 rounded-lg bg-light-primary text-light-on-primary text-xs font-medium whitespace-nowrap">All</button>
+        <button type="button" data-tab="Waiting for Approval" onclick="setActiveTab(&#39;Waiting for Approval&#39;, this)" class="req-tab px-3 py-1.5 rounded-lg bg-light-surface border border-light-outline-variant/40 text-light-on-surface-variant text-xs font-medium whitespace-nowrap">Waiting (3)</button>
+        <button type="button" data-tab="Cleared &amp; Released" onclick="setActiveTab(&#39;Cleared &amp; Released&#39;, this)" class="req-tab px-3 py-1.5 rounded-lg bg-light-surface border border-light-outline-variant/40 text-light-on-surface-variant text-xs font-medium whitespace-nowrap">Approved (10)</button>
+        <button type="button" data-tab="Needs Correction" onclick="setActiveTab(&#39;Needs Correction&#39;, this)" class="req-tab px-3 py-1.5 rounded-lg bg-light-surface border border-light-outline-variant/40 text-light-on-surface-variant text-xs font-medium whitespace-nowrap">Correction</button>
+      </section>
+
+      <!-- Search & Filters -->
+      <section class="space-y-2">
+        <div class="relative">
+          <span class="material-symbols-outlined text-lg text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">search</span>
+          <input id="reqSearch" type="text" oninput="applyFilters()" placeholder="Filter by ID, requester, or keywords..." class="w-full h-9 pl-9 pr-3 rounded-xl bg-light-surface border border-light-outline-variant/40 text-xs text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <select id="categoryFilter" onchange="applyFilters()" class="h-9 px-2.5 rounded-xl bg-light-surface border border-light-outline-variant/40 text-xs text-light-on-surface">
+            <option value="all">All Categories</option>
+            <option value="Document">Document</option>
+            <option value="Technical">Technical</option>
+            <option value="Academic Supplies">Academic Supplies</option>
+            <option value="IT Support &amp; Facilities">IT &amp; Facilities</option>
+            <option value="Administration">Administration</option>
+          </select>
+          <select id="campusFilter" onchange="applyFilters()" class="h-9 px-2.5 rounded-xl bg-light-surface border border-light-outline-variant/40 text-xs text-light-on-surface">
+            <option value="all">All Campuses</option>
+            <option value="Sensok">Sensok</option>
+            <option value="Tuol Kork">Tuol Kork</option>
+            <option value="Depo">Depo</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Request Cards -->
+      <section id="reqCards" class="space-y-3"></section>
+
+      <!-- Pagination & Row Limit -->
+      <div class="bg-light-surface rounded-xl border border-light-outline-variant/40 p-3 flex items-center justify-between gap-2 text-xs text-light-on-surface-variant">
+        <div class="flex items-center gap-1.5">
+          <span>Rows:</span>
+          <select id="rowsPerPage" onchange="changePageSize(this.value)" class="h-7 px-1.5 rounded-lg bg-light-surface-container-low border border-light-outline-variant/60 text-xs font-medium text-light-on-surface">
+            <option value="5" selected>5</option>
+            <option value="10">10</option>
+          </select>
+          <span id="pageRange" class="tabular-nums ml-1">1–5 of 13</span>
+        </div>
+        <div id="paginationControls" class="flex items-center gap-1"></div>
+      </div>
+    </main>

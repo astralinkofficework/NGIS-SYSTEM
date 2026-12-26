@@ -68,7 +68,6 @@ principal: {
 | `principal-requests.html` | Adjustment request queue | Academic Management | Academic adjustment workflow |
 | `principal-classes.html` | Manage class structures, enrollments | Academic Management | Class structure → enrollment → timetable flow |
 | `principal-departments.html` | Manage department structure | Academic Management | Department → subject → class flow |
-| `principal-subjects.html` | Browse subjects by department | Academic Management | Department → subject → class flow |
 | `principal-teacher-class-assignment.html` | Assign teachers to classes | Academic Management | Teacher assignment → timetable flow |
 | `principal-timetable-builder.html` | Edit class schedules | Academic Management | Final schedule output |
 | `principal-calendar.html` | School-wide calendar events | Academic Management | Academic calendar |

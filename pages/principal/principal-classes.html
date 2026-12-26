@@ -3,373 +3,74 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
-
 <meta name="theme-color" content="#FFFFFF">
-
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="NGIS">
-<title>NGIS — Classes &amp; Grades | Principal Central</title>
-
-<!-- Google Fonts: Plus Jakarta Sans & Inter -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <!-- NGIS Stylesheets -->
-<link rel="stylesheet" href="../../assets/css/app.css?v=3.0">
+<title>NGIS — Classes & Cohorts | Principal</title>
+<link rel="stylesheet" href="../../assets/css/app.css">
 <link rel="stylesheet" href="../../assets/css/hero.css">
-<link rel="stylesheet" href="../../assets/css/design-tokens.css">
 <link rel="stylesheet" href="../../assets/css/interactions.css">
 <link rel="stylesheet" href="../../assets/css/design-system.css">
 <link rel="stylesheet" href="../../assets/css/ui-states.css">
-
-<!-- Phosphor Icons & Tailwind CSS -->
-<script src="https://unpkg.com/@phosphor-icons/web"></script>
+<link rel="stylesheet" href="../../assets/css/action-icons.css?v=1.13.2">
+<link rel="stylesheet" href="../../assets/css/ui-cleanup.css">
+<link rel="stylesheet" href="../../assets/css/principal-exec.css?v=1.8">
+<!-- Tailwind runtime retained for the page's existing modal markup (page layout uses principal-exec.css). -->
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<script id="tailwind-config">
-tailwind.config = {
-  darkMode: ["class", '[data-theme="dark"]'],
-  theme: {
-    extend: {
-      fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-        body: ['Plus Jakarta Sans', 'sans-serif'],
-      },
-      colors: {
-        primary: {
-          DEFAULT: '#176B45',
-          dark: '#29352E',
-          light: '#E8F3ED',
-        },
-        navy: {
-          DEFAULT: '#29352E',
-          dark: '#29352E',
-          light: '#F7F9F7',
-        },
-        burgundy: {
-          DEFAULT: '#176B45',
-          hover: '#29352E',
-        },
-        brand: {
-          50: '#f0f7f3',
-          100: '#F7F9F7',
-          200: '#E8F3ED',
-          500: '#176B45',
-          700: '#176B45',
-          800: '#176B45',
-          900: '#29352E',
-        },
-        surface: {
-          base: '#F7F9F7',
-          subtle: '#F7F9F7',
-        }
-      }
-    }
-  }
-};
-</script>
-
-<style data-purpose="custom-scroll-and-visuals">
-  /* CRITICAL RULE: NO BOLD FONTS (AGENTS.md) */
-  *, h1, h2, h3, h4, h5, h6, b, strong, th, td { font-weight: 400 !important; }
-  .font-medium, .badge, th, button, .btn { font-weight: 500 !important; }
-
-  :root {
-    --navy: #29352E;
-    --burgundy: #176B45;
-    --white: #FFFFFF;
-    --black: #000000;
-    --soft-gray: #F7F9F7;
-    --border-subtle: #E1E9E3;
-  }
-
-  body {
-    font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-    -webkit-font-smoothing: antialiased;
-    background-color: #F7F9F7;
-    color: #1e293b;
-  }
-
-  /* Table row neutral stationary rule */
-  .classes-table tr {
-    background-color: transparent !important;
-  }
-
-  .custom-select-icon {
-    pointer-events: none;
-    position: absolute;
-    right: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #94a3b8;
-  }
-
-  ::-webkit-scrollbar {
-    width: 5px;
-    height: 5px;
-  }
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: #e2e8f0;
-    border-radius: 9999px;
-  }
-
-  #toast {
-    position: fixed;
-    bottom: 24px;
-    right: 24px;
-    background: var(--navy);
-    color: #ffffff;
-    padding: 12px 20px;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 500;
-    display: none;
-    z-index: 1200;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.18);
-  }
-</style>
-
-<script>try{document.documentElement.setAttribute('data-theme','light');localStorage.setItem('ngis-theme','light');}catch(e){}</script>
+<script>try{localStorage.setItem('ngis-theme','light');document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 <script src="../../assets/js/auth.js"></script>
 <script src="../../assets/js/protect.js"></script>
 <script src="_auth-bootstrap.js"></script>
-
-<!-- NGIS global action-icon engine -->
-<link rel="stylesheet" href="../../assets/css/action-icons.css?v=1.13.2">
-<link rel="stylesheet" href="../../assets/css/ui-cleanup.css">
 <script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
 </head>
-
-<body data-role="principal" data-portal="principal" class="bg-[#F7F9F7] text-slate-800 antialiased min-h-screen flex flex-col font-sans selection:bg-[#E8F3ED] selection:text-[#29352E]">
-<main class="main flex-1 flex flex-col min-w-0 bg-[#F7F9F7]">
+<body data-role="principal" data-portal="principal" data-page="classes">
+<main class="main pe-main">
   <header id="heroBanner" role="banner"></header>
-
-  <!-- Mandatory Mobile Navigation Bar (AGENTS.md rule) -->
-  <header class="lg:hidden sticky top-0 z-30 bg-transparent border-none] px-4 py-2.5 flex items-center justify-between shadow-xs">
-    <div class="flex items-center gap-3">
-      <button type="button" class="mobile-hamburger-btn hamburger-btn p-2 rounded-xl text-slate-700 active:scale-95 transition-all" data-action="toggle-sidebar" aria-label="Open menu" aria-expanded="false">
-        <i class="ph ph-list text-xl"></i>
-      </button>
-      <div class="flex flex-col">
-        <span class="text-xs text-slate-400 uppercase tracking-wide font-normal">Class Management</span>
-        <span class="text-sm font-medium text-[#29352E] leading-tight">Classes &amp; Grades</span>
-      </div>
-    </div>
-    <div class="flex items-center gap-2">
-      <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-medium border border-emerald-200" id="mobileActiveBadge">
-        5 Active Classes
-      </span>
-    </div>
-  </header>
-
-  <!-- Scrollable Workspace -->
-  <div class="flex-1 px-4 sm:px-6 lg:px-8 py-6 lg:py-8 space-y-6 max-w-[1600px] w-full mx-auto" data-purpose="workspace-content">
-    
-    <!-- Header Page Title & Top Actions -->
-    <section class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2">
-      <div>
-        <h1 class="text-2xl lg:text-[26px] font-medium text-slate-900 tracking-tight">
-          Classes &amp; Cohorts
-        </h1>
-        <p class="ngis-page-purpose">View, add and edit classes, assign homeroom teachers and rooms, and review class rosters.</p>
-          <nav class="ngis-related-links" aria-label="Related pages">
-            <span class="ngis-related-links-label">Related</span>
-            <a href="principal-teacher-class-assignment.html">Teacher Assignments</a>
-            <a href="principal-timetable-builder.html">Timetable Builder</a>
-            <a href="principal-student-profiles.html">Student Profiles</a>
-          </nav>
-      </div>
-
-      <div class="flex items-center gap-2.5 shrink-0">
-        <!-- Sync / Reload -->
-        <button id="btnSyncClasses" onclick="loadClasses()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-slate-200/90 bg-white text-slate-700 text-xs font-medium transition-all shadow-xs cursor-pointer min-h-[40px]" type="button">
-          <span id="syncIcon" data-ngis-icon="refresh" class="w-3.5 h-3.5 text-slate-400"></span>
-          <span id="syncLabel">Sync Registry</span>
-        </button>
-
-        <!-- Add Class Section Button -->
-        <button onclick="openAddClassModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#176B45] text-white text-xs font-medium transition-all shadow-xs active:scale-[0.98] cursor-pointer min-h-[40px]" type="button">
-          <span data-ngis-icon="add" class="w-4 h-4"></span>
-          <span>+ Add Class</span>
-        </button>
+  <div class="pe-canvas">
+    <section class="pe-page-head" aria-labelledby="peClassesTitle">
+      <div class="pe-page-title"><h1 class="pe-h1" id="peClassesTitle">Classes &amp; Cohorts</h1></div>
+      <div class="pe-page-actions">
+        <button type="button" class="pe-btn pe-btn--secondary pe-btn--icon" id="btnSyncClasses" onclick="loadClasses()" title="Sync Registry" aria-label="Sync Registry"><span data-ngis-icon="refresh" aria-hidden="true"></span></button>
+        <button type="button" class="pe-btn" onclick="openAddClassModal()"><span data-ngis-icon="add" aria-hidden="true"></span><span class="pe-lbl-long">Add Class</span><span class="pe-lbl-short">Add</span></button>
       </div>
     </section>
 
-    <!-- BEGIN: Executive Telemetry Cards (Golden Reference Image Design) -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" data-purpose="metrics-telemetry">
-      <!-- Card 1: Credentialed Faculty & Classes -->
-      <div class="telemetry-card bg-white rounded-xl p-5 border border-[#E1E9E3] flex flex-col justify-between">
-        <div class="flex items-start justify-between">
-          <div>
-            <span class="text-[11px] font-medium uppercase tracking-wider text-slate-500 block">Active Classes</span>
-            <div class="flex items-baseline gap-2 mt-1">
-              <span class="text-3xl font-medium tracking-tight text-[#29352E]" id="kpiTotalClasses">5</span>
-            </div>
+    <div class="pe-stack">
+      <section class="pe-kpi-zone" aria-label="Cohort summary"><div id="kpiGrid"></div></section>
+      <section class="pe-panel pe-dir-panel" aria-label="Classes directory">
+        <div class="pe-toolbar pe-toolbar--split">
+          <div class="pe-search">
+            <span class="pe-search-ico" aria-hidden="true" data-ngis-icon="search"></span>
+            <input id="classSearchInput" type="search" autocomplete="off" placeholder="Search class, teacher, or room..." aria-label="Search class, teacher, or room">
           </div>
-          <div class="ngis-icon-slot w-10 h-10 flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-[22px]">badge</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card 2: Clearance & Enrollment with Two-Tone Bar -->
-      <div class="telemetry-card bg-white rounded-xl p-5 border border-[#E1E9E3] flex flex-col justify-between">
-        <div class="flex items-start justify-between">
-          <div>
-            <span class="text-[11px] font-medium uppercase tracking-wider text-slate-500 block">Clearance Rate</span>
-            <div class="flex items-baseline gap-2 mt-1">
-              <span class="text-3xl font-medium tracking-tight text-[#29352E]" id="kpiClearanceRate">99.3%</span>
-            </div>
-          </div>
-          <div class="w-10 h-10 text-[#176B45] flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-[22px]">verified</span>
+          <div class="pe-toolbar-right">
+            <span class="pe-sel-wrap"><select id="gradeFilter" class="pe-select pe-sel" aria-label="Filter by grade"><option value="all">All Grades</option></select><span data-ngis-icon="chevronDown"></span></span>
+            <span class="pe-sel-wrap"><select id="campusFilter" class="pe-select pe-sel" aria-label="Filter by campus"><option value="all">All Campuses</option></select><span data-ngis-icon="chevronDown"></span></span>
+            <div class="pe-pills pe-pills--chips" id="statusPillsDesktop" role="group" aria-label="Filter by status"></div>
+            <select id="statusFilter" class="hidden" aria-hidden="true" tabindex="-1"><option value="all" selected>All</option><option value="active">Active</option><option value="inactive">Pending</option></select>
           </div>
         </div>
-      </div>
-
-      <!-- Card 3: Pending Clearances with Corner Tint Accent -->
-      <div class="telemetry-card bg-white rounded-xl p-5 border border-[#E1E9E3] flex flex-col justify-between relative overflow-hidden">
-        <div class="absolute right-0 top-0 w-24 h-24 bg-rose-500/10 rounded-bl-full pointer-events-none"></div>
-        <div class="flex items-start justify-between">
-          <div>
-            <span class="text-[11px] font-medium uppercase tracking-wider text-[#991b1b] block">Pending Clearances</span>
-            <div class="flex items-baseline gap-2 mt-1">
-              <span class="text-3xl font-medium tracking-tight text-[#991b1b]" id="kpiPendingFaculty">2</span>
-            </div>
-          </div>
-          <div class="w-10 h-10 text-[#991b1b] flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-[22px]">pending_actions</span>
-          </div>
+        <div class="pe-mob-only" style="margin-top:10px;">
+          <div class="pe-pills" id="statusPillsMobile" role="group" aria-label="Filter classes by status" style="flex-wrap:nowrap;"></div>
         </div>
-      </div>
-
-      <!-- Card 4: Registry Turnaround -->
-      <div class="telemetry-card bg-white rounded-xl p-5 border border-[#E1E9E3] flex flex-col justify-between">
-        <div class="flex items-start justify-between">
-          <div>
-            <span class="text-[11px] font-medium uppercase tracking-wider text-slate-500 block">Registry Turnaround</span>
-            <div class="flex items-baseline gap-2 mt-1">
-              <span class="text-3xl font-medium tracking-tight text-[#29352E]">2.4<span class="text-lg font-normal text-slate-400"> hrs</span></span>
-            </div>
-          </div>
-          <div class="ngis-icon-slot w-10 h-10 flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-[22px]">speed</span>
-          </div>
+        <div class="pe-tbl-wrap">
+          <table class="pe-table">
+            <thead><tr><th scope="col">Class</th><th scope="col">Homeroom Teacher</th><th scope="col">Location</th><th scope="col">Enrollment</th><th scope="col">Status</th><th scope="col" class="pe-th-right">Actions</th></tr></thead>
+            <tbody id="classesTableBody"></tbody>
+          </table>
         </div>
-      </div>
-    </section>
-    <!-- END: Executive Telemetry Cards -->
-
-    <!-- BEGIN: Search & Filter Bar (Fully Responsive & Modern) -->
-    <section class="bg-white rounded-xl border border-[#E1E9E3] p-3 sm:p-4 shadow-2xs" data-purpose="filtering-controls">
-      <div class="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
-        <!-- Search Input -->
-        <div class="ngis-search flex-1 min-w-0 w-full xl:max-w-md">
-          <span class="ngis-search-icon" data-ngis-icon="search" aria-hidden="true"></span>
-          <input id="classSearchInput" class="ngis-search-input" placeholder="Search class, teacher, subject..." type="search" aria-label="Search class, teacher, subject">
-          <button type="button" class="ngis-search-clear" aria-label="Clear search" title="Clear search">
-            <span data-ngis-icon="close"></span>
-          </button>
-        </div>
-
-        <!-- Filter Dropdowns & Status Badge: Clean horizontal row, wraps fluidly on mobile (never awkward vertical tower) -->
-        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full xl:w-auto xl:shrink-0">
-          <div class="relative flex-1 sm:flex-initial min-w-[120px] sm:min-w-[130px]">
-            <select id="gradeFilter" class="w-full text-xs py-2.5 pl-3 pr-8 rounded-lg border border-[#E1E9E3] bg-white text-slate-700 font-medium focus:ring-1 focus:ring-[#176B45] focus:border-[#176B45] cursor-pointer min-h-[40px] appearance-none transition-colors">
-              <option value="all">All Grades</option>
-              <option value="10">Grade 10</option>
-              <option value="11">Grade 11</option>
-              <option value="12">Grade 12</option>
-            </select>
-            <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-            </span>
+        <div class="pe-rec-list" id="clsCards"></div>
+        <div class="pe-pager-bar" data-ngis-pag-skip>
+          <div class="pe-pager-left">
+            <label class="pe-pager-ctl" for="rowsPerPage"><span class="pe-lbl-long">Rows per page:</span><span class="pe-lbl-short">Rows:</span>
+              <select id="rowsPerPage" class="pe-select"><option value="5" selected>5</option><option value="10">10</option><option value="25">25</option></select></label>
+            <span id="pagerInfo" class="pe-pager-info"></span>
           </div>
-
-          <div class="relative flex-1 sm:flex-initial min-w-[130px] sm:min-w-[140px]">
-            <select id="campusFilter" class="w-full text-xs py-2.5 pl-3 pr-8 rounded-lg border border-[#E1E9E3] bg-white text-slate-700 font-medium focus:ring-1 focus:ring-[#176B45] focus:border-[#176B45] cursor-pointer min-h-[40px] appearance-none transition-colors">
-              <option value="all">All Campuses</option>
-              <option value="Sensok">Sensok Campus</option>
-              <option value="TK">TK Campus</option>
-            </select>
-            <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-            </span>
-          </div>
-
-          <div class="relative flex-1 sm:flex-initial min-w-[120px] sm:min-w-[130px]">
-            <select id="statusFilter" class="w-full text-xs py-2.5 pl-3 pr-8 rounded-lg border border-[#E1E9E3] bg-white text-slate-700 font-medium focus:ring-1 focus:ring-[#176B45] focus:border-[#176B45] cursor-pointer min-h-[40px] appearance-none transition-colors">
-              <option value="all">Status: All</option>
-              <option value="active" selected="">Active Only</option>
-              <option value="inactive">Inactive</option>
-            </select>
-            <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-            </span>
-          </div>
-
-          <div class="flex items-center gap-1.5 pl-0 sm:pl-2 shrink-0 ml-auto sm:ml-0">
-            <span class="text-xs text-slate-300 hidden sm:inline">|</span>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200/80 text-xs font-medium text-slate-600 whitespace-nowrap" id="filterStatusCount">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#176B45]"></span>
-              5 active classes
-            </span>
-          </div>
+          <div class="pe-pager-ctrls" id="clsPagerControls"></div>
         </div>
-      </div>
-    </section>
-    <!-- END: Search & Filter Bar -->
-
-    <!-- BEGIN: Sleek Ultra-Clean Modern Data Table (Strictly No Cards/Boxes) -->
-    <div class="bg-white rounded-xl border border-slate-200/80 overflow-hidden shadow-xs" data-purpose="class-roster-table">
-      <div class="overflow-x-auto w-full">
-        <table class="w-full text-left classes-table ngis-mobile-records has-row-check"
-               data-ngis-row-limit="10"
-               data-ngis-row-pager="[data-purpose='table-pagination']"
-               data-ngis-row-search="#classSearchInput"
-               data-ngis-row-filters="#gradeFilter,#campusFilter,#statusFilter"
-               data-ngis-row-label="classes">
-          <thead>
-            <tr>
-              <th class="ngis-col-check" scope="col">
-                <input id="selectAllCheckbox" class="rounded border-slate-300 text-[#176B45] focus:ring-[#176B45]/20 focus:ring-offset-0 cursor-pointer accent-[#176B45]" type="checkbox" aria-label="Select all classes">
-              </th>
-              <th scope="col">Class</th>
-              <th scope="col">Homeroom Teacher</th>
-              <th scope="col">Location</th>
-              <th class="ngis-col-num" scope="col">Enrollment</th>
-              <th class="ngis-col-status" scope="col">Status</th>
-              <th class="ngis-col-actions" scope="col">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="classesTableBody" class="divide-y divide-slate-100 font-normal text-slate-700 bg-white">
-            <!-- Dynamically populated via loadClasses() -->
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Clean Pagination & Table Footer -->
-      <div class="py-3 px-4 border-t border-slate-200/80 bg-white flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500" data-purpose="table-pagination">
-        <div class="flex items-center gap-2">
-          <span id="tablePaginationInfo">Showing <span class="font-medium text-slate-800">1</span> to <span class="font-medium text-slate-800">5</span> of <span class="font-medium text-slate-800">5</span> active classes</span>
-        </div>
-        <div class="flex items-center gap-1">
-          <button class="px-2.5 py-1 rounded border border-slate-200 text-slate-400 cursor-not-allowed text-xs font-medium" disabled="" type="button">Previous</button>
-          <button class="px-2.5 py-1 rounded bg-[#176B45] text-white text-xs font-medium" type="button">1</button>
-          <button class="px-2.5 py-1 rounded border border-slate-200 text-slate-400 cursor-not-allowed text-xs font-medium" disabled="" type="button">Next Page</button>
-        </div>
-      </div>
+      </section>
     </div>
-    <!-- END: Sleek Ultra-Clean Modern Data Table -->
-
   </div>
-</main>
-
-<!-- Edit / Add Class Modal (Modern Clean Responsive Dialog) -->
 <div id="editClassModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-8 bg-slate-900/40 backdrop-blur-sm transition-opacity" role="dialog" aria-modal="true" aria-labelledby="editClassModalTitle">
   <div class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden max-h-[90vh] flex flex-col relative animate-fade-in">
     <!-- Header -->
@@ -494,8 +195,6 @@ tailwind.config = {
     </div>
   </div>
 </div>
-
-<!-- View Class Students Drawer / Modal (Modern Clean Responsive Dialog) -->
 <div id="classStudentsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-8 bg-slate-900/40 backdrop-blur-sm transition-opacity" role="dialog" aria-modal="true" aria-labelledby="classStudentsTitle">
   <div class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden max-h-[88vh] flex flex-col relative animate-fade-in">
     <!-- Header -->
@@ -583,227 +282,217 @@ tailwind.config = {
     </div>
   </div>
 </div>
-
-<div id="toast"></div>
-
-<!-- NGIS Page Configuration -->
+</main>
 <script>
-window.PAGE = {"role":"principal","active":"classes"};
-window.HERO_CONFIG = {
-  role: 'principal',
-  showHeroBody: false, active: 'classes', isDashboard: false,
-  name: 'Dr. Ly Bunheng', id: 'PRN-2024-002', grade: 'Principal',
-  avatar: 'https://images.pexels.com/photos/3184339/pexels-photo-3184339.jpeg?auto=compress&cs=tinysrgb&w=160',
-  homeLink: '../../index.html', signOutLink: '../../index.html',
-  profileLink: 'principal-profile.html', notifLink: 'principal.html', notifCount: 0,
-  title: 'Classes &amp; Cohorts',
-  greeting: 'Manage class sections, homeroom teachers, student enrollments, and room assignments.',
-  ddRows: []
-};
+window.PAGE = { role: 'principal', active: 'classes' };
+window.HERO_CONFIG = { role: 'principal', active: 'classes', showHeroBody: false, isDashboard: false, title: 'Classes & Cohorts', homeLink: 'principal.html', profileLink: 'principal-profile.html' };
 </script>
-
 <script src="../../assets/components/skeleton.js"></script>
 <script src="../../assets/components/error-state.js"></script>
 <script src="../../assets/components/empty-state.js"></script>
 <script src="../../assets/components/primary-button.js"></script>
 <script src="../../assets/js/hero.js"></script>
 <script src="../../assets/js/layout.js"></script>
-
 <script>
 let allClasses = [];
+let clsFiltered = [];
+let clsPage = 1;
+let clsPerPage = 5;
 
 function toast(msg, kind) {
-  /* Shared NGIS operation-feedback engine (ui-states.js) — no page-local
-     toast UI; this delegate keeps the page's toast(msg, kind) calls. */
-  if (!(window.NGISUI && window.NGISUI.toast)) {
-    if (window.console) console.warn('toast unavailable:', msg);
-    return null;
-  }
-  var t;
+  if (!(window.NGISUI && window.NGISUI.toast)) { if (window.console) console.warn('toast:', msg); return null; }
+  var t = 'success';
   if (kind === true || kind === 'error' || kind === 'danger' || kind === 'bad' || kind === 'fail') t = 'error';
   else if (kind === 'warning' || kind === 'warn') t = 'warning';
   else if (kind === 'info') t = 'info';
   else if (kind === 'loading') t = 'loading';
-  else t = 'success';
   return window.NGISUI.toast.show(t, String(msg));
 }
+function escHtml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+function clsIco(n) { return '<span class="pe-ico" data-ngis-icon="' + n + '" aria-hidden="true"></span>'; }
+function hydrateCls(el) { if (window.NGIS && window.NGIS.hydrate) window.NGIS.hydrate(el || document); }
 
 function getTeacherInitials(teacherName) {
   if (!teacherName) return 'TE';
   const clean = teacherName.replace(/^(Dr\.|Mr\.|Ms\.|Mrs\.)\s*/i, '').trim();
   const parts = clean.split(/\s+/);
-  if (parts.length >= 2) {
-    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-  }
-  return clean.slice(0, 2).toUpperCase();
+  return parts.length >= 2 ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase() : clean.slice(0, 2).toUpperCase();
 }
-
-function getAvatarColorClass(initials) {
-  const colors = [
-    'bg-emerald-100 text-[#176B45]',
-    'bg-blue-100 text-blue-900',
-    'bg-purple-100 text-purple-900',
-    'bg-amber-100 text-amber-900',
-    'bg-teal-100 text-teal-900'
-  ];
-  let hash = 0;
-  for (let i = 0; i < initials.length; i++) {
-    hash = initials.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return colors[Math.abs(hash) % colors.length];
-}
+function isClsActive(c) { return String(c.status || 'active').toLowerCase() === 'active'; }
+function clsCampusLabel(c) { const v = (c.campus || 'Sensok'); return v.toLowerCase() === 'tk' ? 'TK Campus' : v + (v.toLowerCase().includes('campus') ? '' : ' Campus'); }
 
 async function loadClasses() {
-  const tbody = document.getElementById("classesTableBody");
-  const syncIcon = document.getElementById("syncIcon");
-  const syncLabel = document.getElementById("syncLabel");
-
-  if (syncIcon) syncIcon.classList.add("animate-spin");
-  if (syncLabel) syncLabel.textContent = "Syncing...";
-
-  tbody.innerHTML = `
-    <tr>
-      <td colspan="9" class="p-6 text-center">
-        <ngis-skeleton type="table" rows="5"></ngis-skeleton>
-      </td>
-    </tr>
-  `;
-
+  const syncBtn = document.getElementById('btnSyncClasses');
+  if (syncBtn) syncBtn.classList.add('is-loading');
   try {
-    const res = await fetch("/api/classes");
+    const res = await fetch('/api/classes');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
     const json = await res.json();
     allClasses = json.data || [];
-    renderClasses(allClasses);
+    populateClassFilters();
     updateKpis();
+    filterList();
   } catch (err) {
-    tbody.innerHTML = `
-      <tr>
-        <td colspan="9" class="p-6 text-center text-rose-600 text-xs font-medium">
-          Unable to retrieve class records. Please check connection.
-        </td>
-      </tr>
-    `;
+    const tbody = document.getElementById('classesTableBody');
+    if (tbody) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#DC2626;">Unable to load classes. <button type="button" class="pe-link-arrow" onclick="loadClasses()">Retry</button></td></tr>';
+    toast('Unable to load class registry', 'error');
   } finally {
-    if (syncIcon) syncIcon.classList.remove("animate-spin");
-    if (syncLabel) syncLabel.textContent = "Sync Registry";
+    if (syncBtn) syncBtn.classList.remove('is-loading');
+  }
+}
+
+function populateClassFilters() {
+  const gSel = document.getElementById('gradeFilter');
+  const cSel = document.getElementById('campusFilter');
+  if (gSel) {
+    const cur = gSel.value || 'all';
+    const grades = Array.from(new Set(allClasses.map(c => String(c.grade || '').replace(/\D/g, '')).filter(Boolean))).sort((a, b) => Number(a) - Number(b));
+    gSel.innerHTML = '<option value="all">All Grades</option>' + grades.map(g => '<option value="' + escHtml(g) + '">Grade ' + escHtml(g) + '</option>').join('');
+    if (grades.includes(cur)) gSel.value = cur;
+  }
+  if (cSel) {
+    const cur = cSel.value || 'all';
+    const camps = Array.from(new Set(allClasses.map(c => c.campus).filter(Boolean)));
+    cSel.innerHTML = '<option value="all">All Campuses</option>' + camps.map(v => '<option value="' + escHtml(v) + '">' + escHtml(clsCampusLabel({ campus: v })) + '</option>').join('');
+    if (camps.includes(cur)) cSel.value = cur;
   }
 }
 
 function updateKpis() {
-  const totalClasses = allClasses.length;
-  if (document.getElementById("kpiTotalClasses")) document.getElementById("kpiTotalClasses").textContent = totalClasses;
-  if (document.getElementById("metricActiveCohortsSub")) document.getElementById("metricActiveCohortsSub").textContent = `Assigned across ${totalClasses} classes`;
-  if (document.getElementById("filterStatusCount")) document.getElementById("filterStatusCount").textContent = `${totalClasses} active classes`;
-  if (document.getElementById("mobileActiveBadge")) document.getElementById("mobileActiveBadge").textContent = `${totalClasses} Active Classes`;
+  const zone = document.getElementById('kpiGrid');
+  if (!zone) return;
+  const activeList = allClasses.filter(isClsActive);
+  const activeN = activeList.length;
+  const enrolled = allClasses.reduce((s, c) => s + Number(c.studentCount || 0), 0);
+  const cap = allClasses.reduce((s, c) => s + Number(c.capacity || 35), 0) || 1;
+  const seatPct = Math.min(100, Math.round((enrolled / cap) * 100));
+  const pendingN = allClasses.filter(c => !isClsActive(c)).length;
+  zone.innerHTML =
+    '<div class="pe-bento pe-bento--2">' +
+      '<article class="pe-bento-req pe-bento-req--green pe-bento-req--flat-foot">' +
+        '<div class="pe-bento-req-top"><div class="pe-bento-req-copy"><span class="pe-tag-ok"><span class="pe-tag-dot"></span>Active Cohorts</span><p class="pe-bento-sub">Confirmed homerooms across Sensok &amp; TK campuses</p></div><span class="pe-bento-ic pe-bento-ic--green" aria-hidden="true" data-ngis-icon="notebook"></span></div>' +
+        '<div class="pe-bento-body"><div class="pe-bento-req-foot"><div class="pe-bento-num-wrap"><span class="pe-bento-num pe-bento-num--green">' + activeN + '</span><span class="pe-bento-foot-note">active classes · ' + seatPct + '% seat capacity</span></div><a class="pe-bento-link" href="#active" onclick="setClsStatus(\'active\');return false;">Filter active <span data-ngis-icon="arrowRight" aria-hidden="true"></span></a></div><div class="pe-bar"><div class="pe-bar-fill" style="width:' + seatPct + '%"></div></div></div>' +
+      '</article>' +
+      '<article class="pe-bento-req pe-bento-req--flat-foot">' +
+        '<div class="pe-bento-req-top"><div class="pe-bento-req-copy"><span class="pe-tag-warn"><span class="pe-tag-dot"></span>Pending Updates</span><p class="pe-bento-sub">Awaiting homeroom or room confirmation</p></div><span class="pe-bento-ic" aria-hidden="true" data-ngis-icon="clock"></span></div>' +
+        '<div class="pe-bento-body"><div class="pe-bento-req-foot"><div class="pe-bento-num-wrap"><span class="pe-bento-num pe-bento-num--warn">' + pendingN + '</span><span class="pe-bento-foot-note">need review</span></div><a class="pe-bento-link" href="#pending" onclick="setClsStatus(\'pending\');return false;">Review pending <span data-ngis-icon="arrowRight" aria-hidden="true"></span></a></div></div>' +
+      '</article>' +
+    '</div>' +
+    '<div class="pe-mob-summary">' +
+      '<div class="pe-mob-enroll"><div class="pe-mob-enroll-top"><div><div class="pe-mob-eyebrow">Active Cohorts</div><div class="pe-mob-num-row"><span class="pe-mob-num">' + activeN + '</span><span class="pe-mob-note">' + seatPct + '% seat capacity</span></div></div><span class="pe-bento-ic pe-bento-ic--green" aria-hidden="true" data-ngis-icon="notebook"></span></div><div class="pe-bar"><div class="pe-bar-fill" style="width:' + seatPct + '%"></div></div></div>' +
+      '<a class="pe-mob-req" href="#pending" onclick="setClsStatus(\'pending\');return false;"><div class="pe-mob-req-left"><span class="pe-bento-ic pe-bento-ic--sm" aria-hidden="true" data-ngis-icon="clock"></span><div><div class="pe-mob-req-title">Pending Updates</div><div class="pe-mob-req-sub">Awaiting confirmation</div></div></div><span class="pe-mob-req-num">' + pendingN + '</span></a>' +
+    '</div>';
+  hydrateCls(zone);
+}
 
-  const totalStudents = allClasses.reduce((sum, c) => sum + (c.studentCount || 0), 0);
-  const targetSeats = totalClasses * 30; // 150
-  const rate = targetSeats > 0 ? ((totalStudents / targetSeats) * 100).toFixed(1) : "100";
-  if (document.getElementById("kpiClearanceRate")) document.getElementById("kpiClearanceRate").textContent = `${rate}%`;
-  if (document.getElementById("kpiClearedCount")) document.getElementById("kpiClearedCount").textContent = `${totalStudents} enrolled`;
-  const openSeats = Math.max(0, targetSeats - totalStudents);
-  if (document.getElementById("kpiPendingCount")) document.getElementById("kpiPendingCount").textContent = `${openSeats} open seat${openSeats === 1 ? '' : 's'}`;
-  if (document.getElementById("clearanceProgressBar")) document.getElementById("clearanceProgressBar").style.width = `${rate}%`;
-  if (document.getElementById("pendingProgressBar")) document.getElementById("pendingProgressBar").style.width = `${(100 - parseFloat(rate)).toFixed(1)}%`;
+function renderStatusPills() {
+  const st = document.getElementById('statusFilter').value;
+  const defs = [['all', 'All'], ['active', 'Active'], ['pending', 'Pending']];
+  ['statusPillsDesktop', 'statusPillsMobile'].forEach(id => {
+    const box = document.getElementById(id);
+    if (!box) return;
+    box.innerHTML = defs.map(d => '<button type="button" class="pe-pill-btn' + (st === d[0] ? ' is-active' : '') + '" data-st="' + d[0] + '" aria-pressed="' + (st === d[0]) + '" onclick="setClsStatus(\'' + d[0] + '\')">' + d[1] + '</button>').join('');
+  });
+}
 
-  if (document.getElementById("kpiPendingFaculty")) document.getElementById("kpiPendingFaculty").textContent = "2";
+function setClsStatus(st) {
+  const sel = document.getElementById('statusFilter');
+  sel.value = (st === 'all') ? 'all' : (st === 'active' ? 'active' : 'inactive');
+  clsPage = 1;
+  filterList();
+}
+
+function filterList() {
+  const q = (document.getElementById('classSearchInput').value || '').toLowerCase().trim();
+  const grade = document.getElementById('gradeFilter').value;
+  const campus = document.getElementById('campusFilter').value;
+  const st = document.getElementById('statusFilter').value;
+  clsFiltered = allClasses.filter(c => {
+    const text = `${c.name || ''} ${c.homeroomTeacher || ''} ${c.room || ''} ${c.campus || ''} ${c.department || ''}`.toLowerCase();
+    const matchQ = !q || text.includes(q);
+    const matchGrade = grade === 'all' || String(c.grade) === grade;
+    const matchCampus = campus === 'all' || (c.campus || '').toLowerCase() === campus.toLowerCase();
+    const active = isClsActive(c);
+    const matchSt = st === 'all' || (st === 'active' && active) || (st !== 'all' && st !== 'active' && !active);
+    return matchQ && matchGrade && matchCampus && matchSt;
+  });
+  renderStatusPills();
+  renderClasses(clsFiltered);
+}
+
+function clsStatusPill(c) {
+  return isClsActive(c)
+    ? '<span class="pe-status pe-status--success">Active</span>'
+    : '<span class="pe-status pe-status--warning">Pending</span>';
+}
+function clsActions(c) {
+  return '<div class="pe-actions">' +
+    '<button type="button" class="pe-act-btn" onclick="viewClassStudents(\'' + escHtml(c.id) + '\', \'' + escHtml(c.name).replace(/'/g, "\\'") + '\')" aria-label="View students in ' + escHtml(c.name) + '" title="View Students">' + clsIco('view') + '</button>' +
+    '<button type="button" class="pe-act-btn" onclick="event.stopPropagation(); openClassRowMenu(\'' + escHtml(c.id) + '\', this)" aria-label="More options for ' + escHtml(c.name) + '" title="More actions">' + clsIco('more') + '</button>' +
+  '</div>';
 }
 
 function renderClasses(list) {
-  const tbody = document.getElementById("classesTableBody");
-  const paginationInfo = document.getElementById("tablePaginationInfo");
+  const tbody = document.getElementById('classesTableBody');
+  const cards = document.getElementById('clsCards');
+  if (!list) list = clsFiltered;
+  const pages = Math.max(1, Math.ceil(list.length / clsPerPage));
+  if (clsPage > pages) clsPage = pages;
+  const start = (clsPage - 1) * clsPerPage;
+  const slice = list.slice(start, start + clsPerPage);
 
-  if (!list.length) {
-    tbody.innerHTML = `
-      <tr>
-        <td colspan="9" class="p-8 text-center text-slate-400 text-xs">
-          No classes match your current search or filter criteria.
-        </td>
-      </tr>
-    `;
-    if (paginationInfo) paginationInfo.innerHTML = `Showing <span class="font-medium text-slate-800">0</span> active classes`;
-    return;
+  if (!slice.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--pe-variant);">No classes match your current filter.</td></tr>';
+    cards.innerHTML = '<div class="pe-rec" style="text-align:center;color:var(--pe-variant);">No classes match your current filter.</div>';
+  } else {
+    tbody.innerHTML = slice.map(c => {
+      const initials = getTeacherInitials(c.homeroomTeacher);
+      const cap = c.capacity || 35;
+      const enrolled = Number(c.studentCount != null ? c.studentCount : 30);
+      const pct = Math.min(100, Math.round((enrolled / cap) * 100));
+      const teacherEmail = c.homeroomTeacher ? (c.homeroomTeacher.toLowerCase().replace(/^(dr\.|mr\.|ms\.|mrs\.)\s*/, '').replace(/\s+/g, '.') + '@ngis.edu.kh') : 'unassigned@ngis.edu.kh';
+      const codeSub = `G${c.grade || ''}-Sec${c.section || ''} · ${c.campus || 'Sensok'}`;
+      return '<tr data-id="' + escHtml(c.id) + '">' +
+        '<td><button type="button" class="pe-name-btn" onclick="viewClassStudents(\'' + escHtml(c.id) + '\', \'' + escHtml(c.name).replace(/'/g, "\\'") + '\')">' + escHtml(c.name) + '</button><span class="pe-cell-sub">' + escHtml(codeSub) + '</span></td>' +
+        '<td><div class="pe-id-cell"><span class="pe-av">' + escHtml(initials) + '</span><div><span style="display:block;font-weight:500;">' + escHtml(c.homeroomTeacher || 'Unassigned') + '</span><span class="pe-cell-sub" style="display:block;margin-top:1px;">' + escHtml(teacherEmail) + '</span></div></div></td>' +
+        '<td><span style="display:block;font-weight:500;">' + escHtml(c.room || 'TBD') + '</span><span class="pe-cell-sub" style="display:block;margin-top:2px;">' + escHtml(clsCampusLabel(c)) + '</span></td>' +
+        '<td><div class="pe-enr"><span>' + enrolled + '/' + cap + '</span><div class="pe-bar"><span style="width:' + pct + '%"></span></div></div></td>' +
+        '<td>' + clsStatusPill(c) + '</td>' +
+        '<td class="pe-td-actions">' + clsActions(c) + '</td></tr>';
+    }).join('');
+    cards.innerHTML = slice.map(c => {
+      const cap = c.capacity || 35;
+      const enrolled = Number(c.studentCount != null ? c.studentCount : 30);
+      return '<div class="pe-rec" data-id="' + escHtml(c.id) + '">' +
+        '<div class="pe-rec-top"><div class="pe-rec-copy"><button type="button" class="pe-name-btn" onclick="viewClassStudents(\'' + escHtml(c.id) + '\', \'' + escHtml(c.name).replace(/'/g, "\\'") + '\')">' + escHtml(c.name + (c.room ? ' · ' + c.room : '')) + '</button><div class="pe-cell-sub">Homeroom: ' + escHtml(c.homeroomTeacher || 'Unassigned') + '</div></div>' + clsStatusPill(c) + '</div>' +
+        '<div class="pe-rec-foot"><span class="pe-rec-meta pe-rec-meta--plain">' + enrolled + ' / ' + cap + ' students</span>' + clsActions(c) + '</div></div>';
+    }).join('');
   }
+  hydrateCls(tbody); hydrateCls(cards);
 
-  if (paginationInfo) {
-    paginationInfo.innerHTML = `Showing <span class="font-medium text-slate-800">1</span> to <span class="font-medium text-slate-800">${list.length}</span> of <span class="font-medium text-slate-800">${allClasses.length}</span> active classes`;
+  const info = document.getElementById('pagerInfo');
+  const sTxt = list.length ? (start + 1) : 0;
+  const eTxt = list.length ? (start + slice.length) : 0;
+  info.innerHTML = '<span class="pe-info-long">Showing ' + sTxt + '–' + eTxt + ' of ' + list.length + '</span><span class="pe-info-short">' + sTxt + '–' + eTxt + ' of ' + list.length + '</span>';
+  let nums = '';
+  for (let p = 1; p <= pages; p++) {
+    if (pages > 7 && p > 2 && p < pages - 1 && Math.abs(p - clsPage) > 1) {
+      if (!nums.endsWith('…</span>')) nums += '<span class="pe-pg-ell">…</span>';
+      continue;
+    }
+    nums += '<button type="button" class="pe-pg-btn' + (p === clsPage ? ' is-active' : '') + '" data-ngis-label-keep ' + (p === clsPage ? 'aria-current="page"' : 'onclick="clsGoPage(' + p + ')"') + '>' + p + '</button>';
   }
-
-  tbody.innerHTML = list.map(c => {
-    const sectionCode = `G${c.grade || '10'}-Sec${c.section || 'A'}`;
-    const initials = getTeacherInitials(c.homeroomTeacher);
-    const avatarColor = getAvatarColorClass(initials);
-    const capacity = 35;
-    const enrolled = c.studentCount || 30;
-    const percent = Math.min(100, Math.round((enrolled / capacity) * 100));
-    const teacherEmail = c.homeroomTeacher ? (c.homeroomTeacher.toLowerCase().replace(/^(dr\.|mr\.|ms\.|mrs\.)\s*/, '').replace(/\s+/g, '.') + '@ngis.edu.kh') : 'unassigned@ngis.edu.kh';
-    const buildingInfo = c.room && c.room.includes('2') ? 'Building B · Fl 2' : (c.room && c.room.includes('4') ? 'Building A · Fl 4' : 'Building A · Fl 3');
-    const campusName = c.campus ? (c.campus.toLowerCase() === 'tk' ? 'TK Campus' : 'Sensok Campus') : 'Sensok Campus';
-
-    const isActive = (c.status || 'active').toLowerCase() === 'active';
-    const statusPill = window.NGIS_STATUS
-      ? window.NGIS_STATUS.render(isActive ? 'Active' : 'Inactive')
-      : `<span class="status-badge ${isActive ? 'status-success' : 'status-neutral'}">${isActive ? 'Active' : 'Inactive'}</span>`;
-
-    return `
-      <tr class="transition-colors group" data-id="${c.id}">
-        <td class="ngis-col-check" data-mobile-role="check" data-label="Select">
-          <input class="row-checkbox rounded border-slate-300 text-[#176B45] focus:ring-[#176B45]/20 focus:ring-offset-0 cursor-pointer accent-[#176B45]" type="checkbox" data-id="${c.id}" aria-label="Select ${c.name}">
-        </td>
-        <td data-mobile-role="primary" data-label="Class">
-          <div class="ngis-id-meta">
-            <span class="ngis-id-name">${c.name}</span>
-            <span class="ngis-id-sub">${sectionCode} · Morning</span>
-          </div>
-        </td>
-        <td data-label="Homeroom Teacher">
-          <div class="ngis-id-cell">
-            <div class="ngis-id-avatar" style="width:32px;height:32px;font-size:12px;">${initials}</div>
-            <div class="ngis-id-meta">
-              <span class="ngis-id-name">${c.homeroomTeacher || 'Unassigned'}</span>
-              <span class="ngis-id-sub">${teacherEmail}</span>
-            </div>
-          </div>
-        </td>
-        <td data-label="Location">
-          <div class="ngis-id-meta">
-            <span class="ngis-id-name">${c.room || 'TBD'}</span>
-            <span class="ngis-id-sub">${campusName} · ${buildingInfo}</span>
-          </div>
-        </td>
-        <td class="ngis-col-num" data-label="Enrollment">
-          <div class="ngis-num-inline">
-            <span class="font-medium text-slate-900">${enrolled}<span class="text-slate-400 font-normal">/${capacity}</span></span>
-            <div class="w-14 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-              <div class="h-full bg-[#176B45] rounded-full" style="width: ${percent}%"></div>
-            </div>
-          </div>
-        </td>
-        <td class="ngis-col-status" data-label="Status">
-          ${statusPill}
-        </td>
-        <td class="ngis-col-actions table-actions" data-mobile-role="actions" data-label="Actions">
-          <div class="action-group" style="justify-content:flex-end;">
-            <button onclick="viewClassStudents('${c.id}', '${c.name.replace(/'/g, "\\'")}')" class="action-icon-btn" aria-label="View Class Students" title="View Students" type="button">
-              <span data-ngis-icon="view"></span>
-            </button>
-            <button onclick="event.stopPropagation(); openClassRowMenu('${c.id}', this)" class="ngis-row-more-btn" type="button" aria-label="More options for ${c.name}" title="More actions">
-              <span data-ngis-icon="more"></span>
-            </button>
-          </div>
-        </td>
-      </tr>
-    `;
-  }).join("");
-
-  if (window.NGIS && typeof window.NGIS.hydrate === 'function') window.NGIS.hydrate(tbody);
-  bindSelectAll();
+  document.getElementById('clsPagerControls').innerHTML =
+    '<button type="button" class="pe-pg-btn" data-ngis-label-keep ' + (clsPage <= 1 ? 'disabled' : 'onclick="clsGoPage(' + (clsPage - 1) + ')"') + '>Prev</button>' + nums +
+    '<button type="button" class="pe-pg-btn" data-ngis-label-keep ' + (clsPage >= pages ? 'disabled' : 'onclick="clsGoPage(' + (clsPage + 1) + ')"') + '>Next</button>';
 }
+function clsGoPage(p) { clsPage = p; renderClasses(clsFiltered); }
+function bindSelectAll() {}
 
 function openClassRowMenu(classId, triggerBtn) {
   const c = allClasses.find(x => String(x.id) === String(classId));
   if (!c || !window.NGIS_MENU) return;
-  const isActive = (c.status || 'active').toLowerCase() === 'active';
+  const isActive = isClsActive(c);
   window.NGIS_MENU.open({
     trigger: triggerBtn,
     title: c.name + ' Actions',
@@ -816,206 +505,125 @@ function openClassRowMenu(classId, triggerBtn) {
   });
 }
 
-function bindSelectAll() {
-  const selectAll = document.getElementById("selectAllCheckbox");
-  const checkboxes = document.querySelectorAll(".row-checkbox");
-  if (!selectAll) return;
-
-  selectAll.checked = false;
-  selectAll.onchange = () => {
-    checkboxes.forEach(cb => { cb.checked = selectAll.checked; });
-  };
-}
-
-function filterList() {
-  const q = document.getElementById("classSearchInput").value.toLowerCase().trim();
-  const grade = document.getElementById("gradeFilter").value;
-  const campus = document.getElementById("campusFilter").value;
-
-  const filtered = allClasses.filter(c => {
-    const text = `${c.name} ${c.homeroomTeacher || ''} ${c.room || ''} ${c.campus || ''}`.toLowerCase();
-    const matchQ = !q || text.includes(q);
-    const matchGrade = grade === "all" || String(c.grade) === grade;
-    const matchCampus = campus === "all" || (c.campus || '').toLowerCase() === campus.toLowerCase();
-    return matchQ && matchGrade && matchCampus;
-  });
-
-  renderClasses(filtered);
-}
-
-document.getElementById("classSearchInput").addEventListener("input", filterList);
-document.getElementById("gradeFilter").addEventListener("change", filterList);
-document.getElementById("campusFilter").addEventListener("change", filterList);
-document.getElementById("statusFilter").addEventListener("change", filterList);
-
 function openEditModal(classId) {
-  const c = allClasses.find(item => item.id === classId);
+  const c = allClasses.find(item => String(item.id) === String(classId));
   if (!c) return;
-  document.getElementById("editClassModalTitle").textContent = "Edit Class Information";
-  document.getElementById("editClassId").value = c.id;
-  document.getElementById("editClassName").value = c.name;
-  document.getElementById("editClassGrade").value = c.grade || "";
-  document.getElementById("editClassSection").value = c.section || "";
-  document.getElementById("editClassTeacher").value = c.homeroomTeacher || "";
-  document.getElementById("editClassRoom").value = c.room || "";
-  document.getElementById("editClassCount").value = c.studentCount || 30;
-  document.getElementById("editClassModal").classList.remove("hidden");
+  document.getElementById('editClassModalTitle').textContent = 'Edit Class Information';
+  document.getElementById('editClassId').value = c.id;
+  document.getElementById('editClassModal').setAttribute('data-mode', 'edit');
+  document.getElementById('editClassName').value = c.name || '';
+  document.getElementById('editClassGrade').value = c.grade || '';
+  document.getElementById('editClassSection').value = c.section || '';
+  document.getElementById('editClassTeacher').value = c.homeroomTeacher || '';
+  document.getElementById('editClassRoom').value = c.room || '';
+  document.getElementById('editClassCount').value = c.studentCount != null ? c.studentCount : 30;
+  document.getElementById('editClassModal').classList.remove('hidden');
 }
-
-function closeEditModal() {
-  document.getElementById("editClassModal").classList.add("hidden");
-}
+function closeEditModal() { document.getElementById('editClassModal').classList.add('hidden'); }
 
 async function saveClassChanges(e) {
-  e.preventDefault();
-  const id = document.getElementById("editClassId").value;
+  if (e) e.preventDefault();
+  const mode = document.getElementById('editClassModal').getAttribute('data-mode') || 'edit';
+  const id = document.getElementById('editClassId').value;
+  const nameVal = document.getElementById('editClassName').value.trim();
+  if (!nameVal) { toast('Class name is required', 'warning'); return; }
   const payload = {
-    name: document.getElementById("editClassName").value.trim(),
-    grade: document.getElementById("editClassGrade").value.trim(),
-    section: document.getElementById("editClassSection").value.trim(),
-    homeroomTeacher: document.getElementById("editClassTeacher").value,
-    room: document.getElementById("editClassRoom").value.trim(),
-    studentCount: parseInt(document.getElementById("editClassCount").value, 10)
+    name: nameVal,
+    grade: document.getElementById('editClassGrade').value.trim(),
+    section: document.getElementById('editClassSection').value.trim(),
+    homeroomTeacher: document.getElementById('editClassTeacher').value,
+    room: document.getElementById('editClassRoom').value.trim(),
+    studentCount: parseInt(document.getElementById('editClassCount').value, 10) || 0
   };
-
-  const btn = document.getElementById("saveClassBtn");
-  if (window.NGISButton) {
-    await window.NGISButton.execute(btn, async () => {
-      const res = await fetch(`/api/classes/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) throw new Error("Could not update class");
-      closeEditModal();
-      toast("Class information updated");
-      loadClasses();
-    }, { loadingText: "Saving..." });
+  const url = mode === 'create' ? '/api/classes' : ('/api/classes/' + encodeURIComponent(id));
+  const method = mode === 'create' ? 'POST' : 'PUT';
+  const btn = document.getElementById('saveClassBtn');
+  const doFetch = async () => {
+    const res = await fetch(url, { method: method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    if (!res.ok) { const j = await res.json().catch(() => ({})); throw new Error((j.error && j.error.message) || 'Could not save class'); }
+    closeEditModal();
+    toast(mode === 'create' ? 'Class created' : 'Class information updated');
+    await loadClasses();
+  };
+  if (window.NGISButton && btn) {
+    try { await window.NGISButton.execute(btn, doFetch, { loadingText: 'Saving...' }); } catch (err) { toast(err.message || 'Could not save class', 'error'); }
   } else {
-    try {
-      await fetch(`/api/classes/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      closeEditModal();
-      toast("Class information updated");
-      loadClasses();
-    } catch (err) {
-      alert("Could not update class");
-    }
+    try { await doFetch(); } catch (err) { toast(err.message || 'Could not save class', 'error'); }
   }
 }
 
 async function viewClassStudents(classId, className) {
-  document.getElementById("classStudentsTitle").textContent = `${className} — Enrolled Students`;
-  document.getElementById("classStudentsModal").classList.remove("hidden");
-  const listEl = document.getElementById("classStudentsList");
-  listEl.innerHTML = window.NGIS_SKELETON
-    ? window.NGIS_SKELETON.table({ rows: 4 })
-    : '<div class="space-y-3 p-4"></div>';
-
+  document.getElementById('classStudentsTitle').textContent = `${className} — Enrolled Students`;
+  document.getElementById('classStudentsModal').classList.remove('hidden');
+  const listEl = document.getElementById('classStudentsList');
+  listEl.innerHTML = window.NGIS_SKELETON ? window.NGIS_SKELETON.table({ rows: 4 }) : '<div class="space-y-3 p-4"></div>';
   try {
-    const res = await fetch(`/api/classes/${classId}`);
+    const res = await fetch(`/api/classes/${encodeURIComponent(classId)}`);
     const json = await res.json();
     const c = json.data || {};
     const students = json.students || [];
-
-    document.getElementById("infoClassName").textContent = c.name || className;
-    document.getElementById("infoTeacher").textContent = c.homeroomTeacher || '—';
-    document.getElementById("infoRoom").textContent = c.room || '—';
-    document.getElementById("infoCampus").textContent = c.campus || '—';
-    document.getElementById("infoGradeSection").textContent = (c.grade ? 'Grade ' + c.grade : '—') + ' · ' + (c.section || '—');
-    document.getElementById("infoEnrollment").textContent = (c.studentCount || students.length) + ' students';
-
-    if (!students.length) {
-      listEl.innerHTML = '<div class="text-xs text-slate-500 py-6 text-center">No students currently enrolled in this section.</div>';
-      return;
-    }
-
+    document.getElementById('infoClassName').textContent = c.name || className;
+    document.getElementById('infoTeacher').textContent = c.homeroomTeacher || '—';
+    document.getElementById('infoRoom').textContent = c.room || '—';
+    document.getElementById('infoCampus').textContent = c.campus || '—';
+    document.getElementById('infoGradeSection').textContent = (c.grade ? 'Grade ' + c.grade : '—') + ' · ' + (c.section || '—');
+    document.getElementById('infoEnrollment').textContent = (c.studentCount != null ? c.studentCount : students.length) + ' students';
+    if (!students.length) { listEl.innerHTML = '<div class="text-xs text-slate-500 py-6 text-center">No students currently enrolled in this section.</div>'; return; }
     listEl.innerHTML = students.map((s) => `
       <div class="flex items-center justify-between p-3 rounded-xl border border-[#E1E9E3] bg-white transition-colors">
         <div class="flex items-center gap-3">
-          <div class="w-8 h-8 rounded-full bg-[#F7F9F7] text-[#29352E] flex items-center justify-center text-xs font-medium border border-[#E1E9E3]">
-            ${s.name.split(" ").map(p => p[0]).slice(0, 2).join("")}
-          </div>
-          <div>
-            <div class="text-xs font-medium text-[#000000]">${s.name}</div>
-            <div class="text-[11px] text-[#64746A]">ID: ${s.id} · Gender: ${s.gender || 'N/A'}</div>
-          </div>
+          <div class="w-8 h-8 rounded-full bg-[#F7F9F7] text-[#29352E] flex items-center justify-center text-xs font-medium border border-[#E1E9E3]">${escHtml(s.name.split(' ').map(p => p[0]).slice(0, 2).join(''))}</div>
+          <div><div class="text-xs font-medium text-[#000000]">${escHtml(s.name)}</div><div class="text-[11px] text-[#64746A]">Gender: ${escHtml(s.gender || 'N/A')}</div></div>
         </div>
-        <div class="text-right">
-          <div class="text-xs font-medium text-[#29352E]">GPA: ${s.gpa || '3.75'}</div>
-          <div class="text-[11px] text-[#64746A]">${s.status ? s.status : 'Enrolled'}</div>
-        </div>
-      </div>
-    `).join("");
+        <div class="text-right"><div class="text-xs font-medium text-[#29352E]">GPA: ${escHtml(s.gpa || '—')}</div><div class="text-[11px] text-[#64746A]">${escHtml(s.status || 'Enrolled')}</div></div>
+      </div>`).join('');
   } catch (err) {
     listEl.innerHTML = '<div class="text-xs text-rose-600 py-4 text-center">Unable to load students for this class.</div>';
   }
 }
-
-function closeStudentsModal() {
-  document.getElementById("classStudentsModal").classList.add("hidden");
-}
-
-function toggleMoreOptions(classId, btn) {
-  const dropdown = document.getElementById("more-options-" + classId);
-  const isOpen = !dropdown.classList.contains("hidden");
-  document.querySelectorAll('[id^="more-options-"]').forEach(d => d.classList.add("hidden"));
-  if (!isOpen) dropdown.classList.remove("hidden");
-}
+function closeStudentsModal() { document.getElementById('classStudentsModal').classList.add('hidden'); }
 
 function toggleClassStatus(classId) {
-  const c = allClasses.find(item => item.id === classId);
+  const c = allClasses.find(item => String(item.id) === String(classId));
   if (!c) return;
-  const next = (c.status || 'active') === 'active' ? 'inactive' : 'active';
-  const btn = document.querySelector('button[onclick*="toggleClassStatus(\'' + classId + '\'")]');
-  const origText = btn ? btn.textContent : '';
-  if (btn) {
-    btn.textContent = 'Saving...';
-    btn.disabled = true;
-  }
-  fetch(`/api/classes/${classId}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ status: next })
-  })
+  const next = isClsActive(c) ? 'inactive' : 'active';
+  fetch(`/api/classes/${encodeURIComponent(classId)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: next }) })
     .then(async res => {
       if (!res.ok) throw new Error('Could not update class status');
       const json = await res.json();
       c.status = json.data && json.data.status ? json.data.status : next;
-      loadClasses();
-      toast('Class ' + c.name + ' ' + (c.status === 'active' ? 'activated' : 'deactivated') + '.');
+      await loadClasses();
+      toast('Class ' + c.name + ' ' + (isClsActive(c) ? 'activated' : 'deactivated') + '.');
     })
-    .catch(err => {
-      toast('Failed to update class status.', true);
-      if (btn) { btn.textContent = origText; btn.disabled = false; }
-    })
-    .finally(() => {
-      document.querySelectorAll('[id^="more-options-"]').forEach(d => d.classList.add("hidden"));
-    });
+    .catch(() => toast('Failed to update class status.', 'error'));
 }
-
-document.addEventListener('click', function (e) {
-  if (!e.target.closest('[id^="more-options-"]') && !e.target.closest('[aria-label="More options"]')) {
-    document.querySelectorAll('[id^="more-options-"]').forEach(d => d.classList.add("hidden"));
-  }
-});
 
 function openAddClassModal() {
-  document.getElementById("editClassModalTitle").textContent = "+ Add Class Section";
-  document.getElementById("editClassId").value = "cls-10a";
-  document.getElementById("editClassName").value = "Grade 12A";
-  document.getElementById("editClassGrade").value = "12";
-  document.getElementById("editClassSection").value = "A";
-  document.getElementById("editClassTeacher").value = "Dr. Alan Vance";
-  document.getElementById("editClassRoom").value = "Room 301";
-  document.getElementById("editClassCount").value = "30";
-  document.getElementById("editClassModal").classList.remove("hidden");
+  document.getElementById('editClassModalTitle').textContent = 'Add Class Section';
+  document.getElementById('editClassModal').setAttribute('data-mode', 'create');
+  document.getElementById('editClassId').value = '';
+  document.getElementById('editClassName').value = '';
+  document.getElementById('editClassGrade').value = '';
+  document.getElementById('editClassSection').value = '';
+  document.getElementById('editClassTeacher').selectedIndex = 0;
+  document.getElementById('editClassRoom').value = 'Room 301';
+  document.getElementById('editClassCount').value = '30';
+  document.getElementById('editClassModal').classList.remove('hidden');
 }
 
-document.addEventListener("DOMContentLoaded", loadClasses);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeEditModal(); closeStudentsModal(); }
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+  document.getElementById('classSearchInput').addEventListener('input', () => { clsPage = 1; filterList(); });
+  document.getElementById('gradeFilter').addEventListener('change', () => { clsPage = 1; filterList(); });
+  document.getElementById('campusFilter').addEventListener('change', () => { clsPage = 1; filterList(); });
+  document.getElementById('statusFilter').addEventListener('change', () => { clsPage = 1; filterList(); });
+  document.getElementById('rowsPerPage').addEventListener('change', e => { clsPerPage = parseInt(e.target.value, 10) || 5; clsPage = 1; renderClasses(clsFiltered); });
+  loadClasses();
+});
+
 </script>
 </body>
 </html>

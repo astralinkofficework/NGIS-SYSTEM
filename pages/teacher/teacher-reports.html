@@ -451,6 +451,18 @@ try {
 <script src="../../assets/js/auth.js"></script>
 <script src="../../assets/js/protect.js"></script>
 <script src="_auth-bootstrap.js"></script>
+<script>
+// Block teachers from accessing the Reports management page directly.
+// Reports management is now Principal-only (AGENTS.md permission rule).
+(function() {
+  try {
+    var u = JSON.parse(localStorage.getItem('ngis_user') || '{}');
+    if (u.role && String(u.role).toLowerCase() === 'teacher') {
+      window.location.replace('../shared/access-denied.html?attempted=' + encodeURIComponent(window.location.href) + '&reason=access_denied');
+    }
+  } catch (e) {}
+})();
+</script>
 
 <!-- NGIS global action-icon engine -->
 <link rel="stylesheet" href="../../assets/css/action-icons.css?v=1.13.2">

@@ -1,327 +1,78 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
-
 <meta name="theme-color" content="#FFFFFF">
-
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="NGIS">
-<title>NGIS — Academic Departments Management | Principal Central</title>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <!-- NGIS Stylesheets -->
-<link rel="stylesheet" href="../../assets/css/app.css?v=3.2">
+<title>NGIS — Academic Departments | Principal</title>
+<link rel="stylesheet" href="../../assets/css/app.css">
 <link rel="stylesheet" href="../../assets/css/hero.css">
 <link rel="stylesheet" href="../../assets/css/interactions.css">
 <link rel="stylesheet" href="../../assets/css/design-system.css">
-
-<!-- Phosphor Icons for Mobile Hamburger Navigation (AGENTS.md Critical Rule) -->
-<script src="https://unpkg.com/@phosphor-icons/web"></script>
-
-<!-- Tailwind CSS CDN with forms & container queries -->
+<link rel="stylesheet" href="../../assets/css/ui-states.css">
+<link rel="stylesheet" href="../../assets/css/action-icons.css?v=1.13.2">
+<link rel="stylesheet" href="../../assets/css/ui-cleanup.css">
+<link rel="stylesheet" href="../../assets/css/principal-exec.css?v=1.8">
+<!-- Tailwind runtime retained for the page's existing modal markup (page layout uses principal-exec.css). -->
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<script id="tailwind-config">
-tailwind.config = {
-  darkMode: ["class", '[data-theme="dark"]'],
-  theme: {
-    extend: {
-      colors: {
-        brand: { 50: '#f0f7f3', 100: '#E8F3ED', 500: '#176B45', 600: '#176B45', 700: '#125638', 800: '#125638', 900: '#29352E' },
-        primary: { DEFAULT: '#176B45', dark: '#29352E', light: '#E8F3ED' },
-        surface: '#F7F9F7',
-        card: '#ffffff'
-      },
-      fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
-        body: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
-      }
-    }
-  }
-};
-</script>
-
-<style data-purpose="base-typography">
-  /* CRITICAL RULE: NO BOLD FONTS (AGENTS.md) */
-  *, h1, h2, h3, h4, h5, h6, b, strong, th, td { font-weight: 400 !important; }
-  .font-medium, .badge, th, button, .btn { font-weight: 500 !important; }
-
-  :root {
-    --navy: #29352E;
-    --burgundy: #176B45;
-    --white: #FFFFFF;
-    --soft-gray: #F7F9F7;
-    --border-subtle: #E1E9E3;
-  }
-
-  body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-    -webkit-font-smoothing: antialiased;
-    background-color: #F7F9F7;
-    color: #1e293b;
-  }
-
-  /* Table row stationary rule matching classes page */
-  .classes-table tr {
-    background-color: transparent !important;
-  }
-
-  /* Fix search bar input icon clearance */
-  #deptSearchInput {
-    padding-left: 44px !important;
-  }
-
-  /* KPI card neutrality — calm ERP feel, no lift */
-  .telemetry-card {
-    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-    transform: none !important;
-    transition: box-shadow .18s ease;
-  }
-
-  ::-webkit-scrollbar { width: 5px; height: 5px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 9999px; }
-
-  #ngisToast {
-    position: fixed;
-    bottom: 24px;
-    right: 24px;
-    background: var(--navy);
-    color: #ffffff;
-    padding: 12px 20px;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 500;
-    display: none;
-    z-index: 1200;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.18);
-  }
-</style>
-
-<script>try{document.documentElement.setAttribute('data-theme','light');localStorage.setItem('ngis-theme','light');}catch(e){}</script>
+<script>try{localStorage.setItem('ngis-theme','light');document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 <script src="../../assets/js/auth.js"></script>
 <script src="../../assets/js/protect.js"></script>
 <script src="_auth-bootstrap.js"></script>
-
-<!-- NGIS global action-icon engine -->
-<link rel="stylesheet" href="../../assets/css/action-icons.css?v=1.13.2">
-<link rel="stylesheet" href="../../assets/css/ui-cleanup.css">
 <script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
+<style>
+
+</style>
 </head>
-
-<body data-role="principal" data-portal="principal" class="bg-[#F7F9F7] text-slate-800 antialiased min-h-screen flex flex-col font-sans selection:bg-[#E8F3ED] selection:text-[#29352E]">
-<main class="main flex-1 flex flex-col min-w-0 bg-[#F7F9F7]">
+<body data-role="principal" data-portal="principal" data-page="departments">
+<main class="main pe-main">
   <header id="heroBanner" role="banner"></header>
-
-  <!-- Mandatory Mobile Navigation Bar (AGENTS.md Critical Rule) -->
-  <header class="lg:hidden sticky top-0 z-30 bg-transparent border-none] px-4 py-2.5 flex items-center justify-between shadow-xs">
-    <div class="flex items-center gap-3">
-      <button type="button" class="mobile-hamburger-btn hamburger-btn p-2 rounded-xl text-slate-700 active:scale-95 transition-all" data-action="toggle-sidebar" aria-label="Open menu" aria-expanded="false">
-        <i class="ph ph-list text-xl"></i>
-      </button>
-      <div class="flex flex-col">
-        <span class="text-xs text-slate-400 uppercase tracking-wide font-normal">Academic Departments</span>
-        <span class="text-sm font-medium text-[#29352E] leading-tight">Department Management</span>
-      </div>
-    </div>
-    <div class="flex items-center gap-2">
-      <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-medium border border-emerald-200" id="mobileDeptBadge">
-        7 Departments
-      </span>
-    </div>
-  </header>
-
-  <!-- Workspace Container -->
-  <div class="flex-1 px-4 sm:px-6 lg:px-8 py-6 lg:py-8 space-y-6 max-w-[1600px] w-full mx-auto" data-purpose="workspace-content">
-
-    <!-- Section 1: Header Page Title & Top Actions -->
-    <section class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2">
-      <div>
-        <h1 class="text-2xl lg:text-[26px] font-medium text-slate-900 tracking-tight" style="font-family: 'Manrope', sans-serif;">
-          Academic Departments
-        </h1>
-        <p class="ngis-page-purpose">View departments, their faculty, courses and curriculum completion, and update department details.</p>
-          <nav class="ngis-related-links" aria-label="Related pages">
-            <span class="ngis-related-links-label">Related</span>
-            <a href="principal-teacher-profiles.html">Teacher Profiles</a>
-            <a href="principal-subjects.html">Curriculum Subjects</a>
-            <a href="principal-teacher-class-assignment.html">Teacher Assignments</a>
-          </nav>
-      </div>
-      <div class="flex items-center flex-wrap gap-2.5 shrink-0">
-        <!-- Sync / Reload -->
-        <button onclick="loadDepartments()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-slate-200/90 bg-white text-slate-700 text-xs font-medium transition-all shadow-xs cursor-pointer min-h-[40px]" type="button" aria-label="Refresh departments">
-          <span data-ngis-icon="refresh" class="w-3.5 h-3.5 text-slate-400"></span>
-          <span>Refresh</span>
-        </button>
-
-        <!-- Export CSV -->
-        <button onclick="exportDepartmentsCSV()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-slate-200/90 bg-white text-slate-700 text-xs font-medium transition-all shadow-xs cursor-pointer min-h-[40px]" type="button" aria-label="Export as CSV">
-          <span data-ngis-icon="download" class="w-3.5 h-3.5 text-slate-400"></span>
-          <span>Export (CSV)</span>
-        </button>
+  <div class="pe-canvas">
+    <section class="pe-page-head" aria-labelledby="peDeptsTitle">
+      <div class="pe-page-title"><h1 class="pe-h1" id="peDeptsTitle">Departments</h1></div>
+      <div class="pe-page-actions">
+        <button type="button" class="pe-btn pe-btn--secondary pe-btn--icon" id="btnRefresh" title="Refresh departments" aria-label="Refresh departments"><span data-ngis-icon="refresh" aria-hidden="true"></span></button>
+        <button type="button" class="pe-btn pe-btn--secondary pe-btn--icon" id="btnExport" title="Export CSV" aria-label="Export departments as CSV"><span data-ngis-icon="download" aria-hidden="true"></span></button>
+        <button type="button" class="pe-btn" onclick="openAddDepartmentModal()"><span data-ngis-icon="add" aria-hidden="true"></span><span class="pe-lbl-long">Add Department</span><span class="pe-lbl-short">Add</span></button>
       </div>
     </section>
 
-    <!-- Section 2: Summary KPI Cards -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" data-purpose="metrics-summary">
-      <!-- Card 1: Total Departments -->
-      <div class="telemetry-card bg-white rounded-xl p-5 border border-[#E1E9E3] flex flex-col justify-between">
-        <div class="flex items-start justify-between">
-          <div>
-            <span class="text-[11px] font-medium uppercase tracking-wider text-slate-500 block">Departments</span>
-            <div class="flex items-baseline gap-2 mt-1">
-              <span class="text-3xl font-medium tracking-tight text-[#29352E]" id="kpiTotalDepts">7</span>
-            </div>
+    <div class="pe-stack">
+      <section class="pe-kpi-zone" aria-label="Department summary"><div id="kpiGrid"></div></section>
+      <section class="pe-panel pe-dir-panel" aria-label="Departments directory">
+        <div class="pe-toolbar">
+          <div class="pe-pills" id="deptGroupPills" role="group" aria-label="Filter by division"></div>
+          <div class="pe-search">
+            <span class="pe-search-ico" aria-hidden="true" data-ngis-icon="search"></span>
+            <input id="deptSearchInput" type="search" autocomplete="off" placeholder="Search department, code, head, or location..." aria-label="Search department, code, head, or location">
+            <button type="button" class="pe-search-clear hidden" id="clearDeptSearch" aria-label="Clear search"><span data-ngis-icon="close" aria-hidden="true"></span></button>
           </div>
-          <div class="ngis-icon-slot w-10 h-10 flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-[22px]">account_balance</span>
-          </div>
+          <div class="pe-toolbar-right"><span class="pe-toolbar-count" id="deptFilterCount">7 departments</span></div>
         </div>
-      </div>
-
-      <!-- Card 2: Assigned Faculty -->
-      <div class="telemetry-card bg-white rounded-xl p-5 border border-[#E1E9E3] flex flex-col justify-between">
-        <div class="flex items-start justify-between">
-          <div>
-            <span class="text-[11px] font-medium uppercase tracking-wider text-slate-500 block">Teachers</span>
-            <div class="flex items-baseline gap-2 mt-1">
-              <span class="text-3xl font-medium tracking-tight text-[#29352E]" id="kpiTotalFaculty">158</span>
-            </div>
-          </div>
-          <div class="ngis-icon-slot w-10 h-10 flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-[22px]">groups</span>
-          </div>
+        <div class="pe-tbl-wrap">
+          <table class="pe-table">
+            <thead><tr><th scope="col">Department</th><th scope="col">Head of Department</th><th scope="col">Location</th><th scope="col">Teachers &amp; Students</th><th scope="col" class="pe-th-right">Actions</th></tr></thead>
+            <tbody id="departmentsTableBody"></tbody>
+          </table>
         </div>
-      </div>
-
-      <!-- Card 3: Syllabus Compliance with Two-Tone Bar -->
-      <div class="telemetry-card bg-white rounded-xl p-5 border border-[#E1E9E3] flex flex-col justify-between">
-        <div class="flex items-start justify-between">
-          <div>
-            <span class="text-[11px] font-medium uppercase tracking-wider text-slate-500 block">Curriculum Completed</span>
-            <div class="flex items-baseline gap-2 mt-1">
-              <span class="text-3xl font-medium tracking-tight text-[#29352E]" id="kpiCompliance">98.7%</span>
-            </div>
+        <div class="pe-rec-list" id="deptCards"></div>
+        <div id="departmentsTableWrap" class="hidden" aria-hidden="true"></div>
+        <div id="departmentsGrid" class="hidden" aria-hidden="true"></div>
+        <select id="statusFilter" class="hidden" aria-hidden="true" tabindex="-1"><option value="all" selected>All Statuses</option><option value="active">Active</option><option value="review">Under Review</option></select>
+        <div class="pe-pager-bar" data-ngis-pag-skip>
+          <div class="pe-pager-left">
+            <label class="pe-pager-ctl" for="rowsPerPage"><span class="pe-lbl-long">Rows per page:</span><span class="pe-lbl-short">Rows:</span>
+              <select id="rowsPerPage" class="pe-select"><option value="5" selected>5</option><option value="10">10</option><option value="25">25</option></select></label>
+            <label class="pe-pager-ctl pe-hide-mob" for="complianceFilter"><select id="complianceFilter" class="pe-select" aria-label="Filter by curriculum completion"><option value="all">Completion: All</option><option value="100">100%</option><option value="95">≥95%</option><option value="90">&lt;95%</option></select></label>
+            <span id="pagerInfo" class="pe-pager-info"></span>
           </div>
-          <div class="w-10 h-10 text-[#176B45] flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-[22px]">verified</span>
-          </div>
+          <div class="pe-pager-ctrls" id="deptPagerControls"></div>
         </div>
-      </div>
-
-      <!-- Card 4: Active Subjects -->
-      <div class="telemetry-card bg-white rounded-xl p-5 border border-[#E1E9E3] flex flex-col justify-between">
-        <div class="flex items-start justify-between">
-          <div>
-            <span class="text-[11px] font-medium uppercase tracking-wider text-slate-500 block">Active Courses</span>
-            <div class="flex items-baseline gap-2 mt-1">
-              <span class="text-3xl font-medium tracking-tight text-[#29352E]" id="kpiTotalSubjects">28<span class="text-lg font-normal text-slate-400"> courses</span></span>
-            </div>
-          </div>
-          <div class="ngis-icon-slot w-10 h-10 flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-[22px]">menu_book</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 3: Search & Filter Bar (Fully Responsive & Modern) -->
-    <section class="bg-white rounded-xl border border-[#E1E9E3] p-3 sm:p-4 shadow-2xs" data-purpose="filtering-controls">
-      <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
-        <!-- Search Input -->
-        <div class="ngis-search flex-1 min-w-0 w-full max-w-xl">
-          <span class="ngis-search-icon" data-ngis-icon="search" aria-hidden="true"></span>
-          <input id="deptSearchInput" class="ngis-search-input" placeholder="Search department name, head of department, or subjects..." type="search" aria-label="Search department name, head of department, or subjects">
-          <button class="ngis-search-clear" id="clearDeptSearch" type="button" aria-label="Clear search" title="Clear search">
-            <span data-ngis-icon="close"></span>
-          </button>
-        </div>
-
-        <!-- Filter Dropdowns, View Switcher & Reset: Clean horizontal row, wraps fluidly on mobile -->
-        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full lg:w-auto lg:shrink-0">
-          <!-- Status Filter -->
-          <div class="relative flex-1 sm:flex-initial min-w-[130px]">
-            <select id="statusFilter" class="w-full text-xs py-2.5 pl-3 pr-8 rounded-lg border border-[#E1E9E3] bg-white text-slate-700 font-medium focus:ring-1 focus:ring-[#176B45] focus:border-[#176B45] cursor-pointer min-h-[40px] appearance-none transition-colors">
-              <option value="all">All Statuses</option>
-              <option value="active" selected>Active Only</option>
-              <option value="review">Under Review</option>
-            </select>
-            <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-            </span>
-          </div>
-
-          <!-- Compliance Filter -->
-          <div class="relative flex-1 sm:flex-initial min-w-[140px] sm:min-w-[150px]">
-            <select id="complianceFilter" class="w-full text-xs py-2.5 pl-3 pr-8 rounded-lg border border-[#E1E9E3] bg-white text-slate-700 font-medium focus:ring-1 focus:ring-[#176B45] focus:border-[#176B45] cursor-pointer min-h-[40px] appearance-none transition-colors">
-              <option value="all">All Compliance Rates</option>
-              <option value="100">100% Fully Compliant</option>
-              <option value="95">Above 95% Target</option>
-              <option value="90">Below 95%</option>
-            </select>
-            <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-            </span>
-          </div>
-
-          <!-- Reset Button -->
-          <button type="button" onclick="resetFilters()" class="px-3.5 py-2 rounded-lg border border-[#E1E9E3] bg-white text-slate-700 text-xs font-medium transition-all shadow-xs cursor-pointer min-h-[40px] flex items-center justify-center gap-1.5 shrink-0">
-            <span data-ngis-icon="refresh" class="w-3.5 h-3.5 text-slate-400"></span>
-            <span>Reset</span>
-          </button>
-
-          <!-- Status Count Badge -->
-          <div class="flex items-center gap-1.5 pl-0 sm:pl-2 shrink-0 ml-auto sm:ml-0">
-            <span class="text-xs text-slate-300 hidden sm:inline">|</span>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200/80 text-xs font-medium text-slate-600 whitespace-nowrap" id="deptFilterBadge">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#176B45]"></span>
-              <span id="deptFilterCount">7 departments</span>
-            </span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 4: Modern Straight-Line Data Table (Strictly No Cards/Boxes) -->
-    <div id="departmentsTableWrap" class="bg-white rounded-xl border border-slate-200/80 overflow-hidden shadow-xs" data-purpose="department-roster-table">
-      <div class="overflow-x-auto w-full">
-        <table class="w-full text-left text-xs whitespace-nowrap min-w-[960px] classes-table">
-          <thead>
-            <tr class="border-b border-slate-200/80 bg-slate-50/60 text-slate-500 font-medium tracking-wider text-[11px] uppercase">
-              <th class="py-3.5 px-4 font-medium" scope="col">Department &amp; Code</th>
-              <th class="py-3.5 px-4 font-medium" scope="col">Head of Department</th>
-              <th class="py-3.5 px-4 font-medium" scope="col">Location / Wing</th>
-              <th class="py-3.5 px-4 ngis-col-num font-medium" scope="col">Teachers</th>
-              <th class="py-3.5 px-4 ngis-col-num font-medium" scope="col">Students</th>
-              <th class="py-3.5 px-4 min-w-[140px] font-medium" scope="col">Curriculum Completed</th>
-              <th class="py-3.5 px-4 font-medium" scope="col">Core Subjects</th>
-              <th class="py-3.5 pr-4 pl-4 text-right font-medium whitespace-nowrap" scope="col">Actions</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100 font-normal text-slate-700 bg-white" id="departmentsTableBody"></tbody>
-        </table>
-      </div>
-      <!-- Pagination -->
-      <div class="py-3 px-4 border-t border-slate-200/80 bg-white flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-        <div class="flex items-center gap-2">
-          <span id="deptPagerInfo">Showing <span class="font-medium text-slate-800">1</span> to <span class="font-medium text-slate-800">7</span> of <span class="font-medium text-slate-800">7</span> departments</span>
-        </div>
-        <div class="flex items-center gap-1" id="deptPagerControls"></div>
-      </div>
+      </section>
     </div>
-
-    <!-- Section 5: Departments Grid Container -->
-    <div id="departmentsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 hidden"></div>
   </div>
-</main>
-
-<!-- Modern View Department Faculty & Syllabi Modal Dialog -->
 <div id="facultyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-8 bg-slate-900/40 backdrop-blur-sm transition-opacity" role="dialog" aria-modal="true" aria-labelledby="facultyModalTitle">
   <div class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden max-h-[88vh] flex flex-col relative animate-fade-in">
     <!-- Header -->
@@ -385,8 +136,6 @@ tailwind.config = {
     </div>
   </div>
 </div>
-
-<!-- EDIT / ADD DEPARTMENT MODAL (Modern Clean Responsive Dialog) -->
 <div id="editDeptModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-8 bg-slate-900/40 backdrop-blur-sm transition-opacity" role="dialog" aria-modal="true" aria-labelledby="editDeptModalTitle">
   <div class="w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden max-h-[90vh] flex flex-col relative animate-fade-in">
     <!-- Header -->
@@ -452,28 +201,19 @@ tailwind.config = {
     </form>
   </div>
 </div>
-
-<div id="ngisToast"></div>
-
+</main>
+<script src="../../assets/js/hero.js"></script>
+<script src="../../assets/js/layout.js"></script>
 <script>
-window.PAGE = { role: "principal", active: "departments" };
-window.HERO_CONFIG = {
-  title: "Academic Departments",
-  subtitle: "Manage academic departments, teacher assignments, and course curriculum.",
-  role: "principal",
-  showHeroBody: false,
-  isDashboard: false,
-  breadcrumb: [
-    { label: "Dashboard", href: "principal.html" },
-    { label: "Departments", href: "#", current: true }
-  ]
-};
+window.PAGE = { role: 'principal', active: 'departments' };
+window.HERO_CONFIG = { title: 'Academic Departments', role: 'principal', active: 'departments', showHeroBody: false, isDashboard: false, homeLink: 'principal.html', profileLink: 'principal-profile.html' };
 
 let allDepartments = [];
 let filteredList = [];
 let viewMode = 'table';
 let currentPage = 1;
-const PAGE_SIZE = 8;
+let PAGE_SIZE = 5;
+let deptGroup = 'all';
 
 const sampleDepartments = [
   { id: "dept-mat", name: "Mathematics Department", code: "MATH", head: "Dr. Sarah Jenkins", room: "Room 301, Admin Bldg A", teachersCount: 26, studentsCount: 890, syllabusCompliance: 100, subjects: ["Advanced Math", "Calculus I", "Algebra II", "Statistics"], status: "active", email: "math.dept@ngis.edu.kh" },
@@ -485,402 +225,284 @@ const sampleDepartments = [
   { id: "dept-art", name: "Arts & Physical Education", code: "ART", head: "Coach Samreth Bora", room: "Campus Gymnasium Complex", teachersCount: 14, studentsCount: 900, syllabusCompliance: 100, subjects: ["Visual Arts & Design", "Music & Performance", "Physical Education", "Athletics & Swimming"], status: "active", email: "pe.arts.dept@ngis.edu.kh" }
 ];
 
+function escD(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function deptIco(n) { return '<span class="pe-ico" data-ngis-icon="' + n + '" aria-hidden="true"></span>'; }
+function hydrateD(el) { if (window.NGIS && window.NGIS.hydrate) window.NGIS.hydrate(el || document); }
+
+function deptCategory(d) {
+  const code = String(d.code || '').toUpperCase();
+  if (['MATH', 'SCI'].includes(code)) return 'stem';
+  if (['ENG', 'CHN'].includes(code)) return 'languages';
+  return 'humanities';
+}
+function deptDetailUrl(d) { return 'principal-department-detail.html?id=' + encodeURIComponent(d.id); }
+
 async function loadDepartments() {
   try {
     const res = await fetch('/api/departments');
-    if (res.ok) {
-      const json = await res.json();
-      allDepartments = (json && json.data && json.data.length) ? json.data : [...sampleDepartments];
-    } else {
-      allDepartments = [...sampleDepartments];
-    }
-  } catch(e) {
-    allDepartments = [...sampleDepartments];
-  }
+    if (res.ok) { const json = await res.json(); allDepartments = (json && json.data && json.data.length) ? json.data : [...sampleDepartments]; }
+    else allDepartments = [...sampleDepartments];
+  } catch (e) { allDepartments = [...sampleDepartments]; }
   currentPage = 1;
-  filterDepartments();
   updateKpis();
+  filterDepartments();
 }
 
 function updateKpis() {
+  const zone = document.getElementById('kpiGrid');
+  if (!zone) return;
   const total = allDepartments.length;
-  document.getElementById("kpiTotalDepts").textContent = total;
-  const faculty = allDepartments.reduce((acc, d) => acc + (d.teachersCount || 0), 0);
-  document.getElementById("kpiTotalFaculty").textContent = faculty;
-  const avgCompliance = total ? (allDepartments.reduce((acc, d) => acc + (d.syllabusCompliance || 0), 0) / total).toFixed(1) : "98.7";
-  document.getElementById("kpiCompliance").textContent = `${avgCompliance}%`;
-  const compBar = document.getElementById("complianceBar");
-  if (compBar) compBar.style.width = `${avgCompliance}%`;
-  const subjectsCount = allDepartments.reduce((acc, d) => acc + (d.subjects ? d.subjects.length : 0), 0);
-  document.getElementById("kpiTotalSubjects").innerHTML = `${subjectsCount}<span class="text-lg font-normal text-slate-400"> courses</span>`;
-  const mb = document.getElementById("mobileDeptBadge");
-  if (mb) mb.textContent = total + " Departments";
+  const faculty = allDepartments.reduce((acc, d) => acc + Number(d.teachersCount || 0), 0);
+  const students = allDepartments.reduce((acc, d) => acc + Number(d.studentsCount || 0), 0);
+  const avgCompliance = total ? Math.round(allDepartments.reduce((acc, d) => acc + Number(d.syllabusCompliance || 0), 0) / total) : 100;
+  const featured = allDepartments[0];
+  const featuredHref = featured ? deptDetailUrl(featured) : 'principal-departments.html';
+  zone.innerHTML =
+    '<div class="pe-bento pe-bento--3">' +
+      '<article class="pe-bento-req pe-bento-req--green pe-bento-req--flat-foot">' +
+        '<div class="pe-bento-req-top"><div class="pe-bento-req-copy"><span class="pe-tag-ok"><span class="pe-tag-dot"></span>Academic Units</span><p class="pe-bento-sub">Active subject departments across both campuses</p></div><span class="pe-bento-ic pe-bento-ic--green" aria-hidden="true" data-ngis-icon="departments"></span></div>' +
+        '<div class="pe-bento-req-foot"><div class="pe-bento-num-wrap"><span class="pe-bento-num pe-bento-num--green">' + total + '</span><span class="pe-bento-foot-note">departments</span></div><a class="pe-bento-link" href="' + escD(featuredHref) + '">Featured detail <span data-ngis-icon="arrowRight" aria-hidden="true"></span></a></div>' +
+      '</article>' +
+      '<article class="pe-bento-stat"><div class="pe-bento-top"><span class="pe-bento-label">Teachers</span><span class="pe-bento-ic pe-bento-ic--green pe-bento-ic--sm" aria-hidden="true" data-ngis-icon="users"></span></div><div class="pe-bento-body"><div class="pe-bento-baseline"><span class="pe-bento-num">' + faculty.toLocaleString() + '</span><span class="pe-bento-hint">Faculty assigned</span></div><div class="pe-bar"><div class="pe-bar-fill" style="width:' + avgCompliance + '%"></div></div></div></article>' +
+      '<article class="pe-bento-stat"><div class="pe-bento-top"><span class="pe-bento-label">Students</span><span class="pe-bento-ic pe-bento-ic--green pe-bento-ic--sm" aria-hidden="true" data-ngis-icon="teachers"></span></div><div class="pe-bento-body"><div class="pe-bento-baseline"><span class="pe-bento-num">' + students.toLocaleString() + '</span><span class="pe-bento-hint">Course enrollments</span></div><div class="pe-bar"><div class="pe-bar-fill" style="width:' + avgCompliance + '%"></div></div></div></article>' +
+    '</div>' +
+    '<div class="pe-mob-summary">' +
+      '<div class="pe-mob-enroll"><div class="pe-mob-enroll-top"><div><div class="pe-mob-eyebrow">Academic Units</div><div class="pe-mob-num-row"><span class="pe-mob-num">' + total + '</span><span class="pe-mob-note">active departments</span></div></div><span class="pe-bento-ic pe-bento-ic--green" aria-hidden="true" data-ngis-icon="departments"></span></div><div style="display:flex;justify-content:space-between;gap:12px;padding-top:10px;margin-top:2px;border-top:1px solid var(--pe-border-soft);font-size:13px;color:var(--pe-ink-variant);"><span><b style="color:var(--pe-ink);font-variant-numeric:tabular-nums;">' + faculty.toLocaleString() + '</b> teachers</span><span><b style="color:var(--pe-ink);font-variant-numeric:tabular-nums;">' + students.toLocaleString() + '</b> enrollments</span></div></div>' +
+    '</div>';
+  // override span-4 rules under 1024 via inline media safety in CSS below
+  hydrateD(zone);
+}
+
+const DEPT_GROUPS = [['all', 'All'], ['stem', 'STEM'], ['languages', 'Languages'], ['humanities', 'Humanities & Arts']];
+function renderDeptGroupPills() {
+  const box = document.getElementById('deptGroupPills');
+  if (!box) return;
+  box.innerHTML = DEPT_GROUPS.map(g => '<button type="button" class="pe-pill-btn' + (deptGroup === g[0] ? ' is-active' : '') + '" data-g="' + g[0] + '" aria-pressed="' + (deptGroup === g[0]) + '">' + g[1] + '</button>').join('');
+}
+
+function filterDepartments() {
+  const query = (document.getElementById('deptSearchInput').value || '').trim().toLowerCase();
+  const status = document.getElementById('statusFilter').value;
+  const complianceMin = document.getElementById('complianceFilter').value;
+  document.getElementById('clearDeptSearch').classList.toggle('hidden', !query);
+  filteredList = allDepartments.filter(d => {
+    const matchesQuery = !query || (d.name && d.name.toLowerCase().includes(query)) || (d.head && d.head.toLowerCase().includes(query)) || (d.code && d.code.toLowerCase().includes(query)) || (d.room && d.room.toLowerCase().includes(query)) || (d.subjects && d.subjects.some(s => s.toLowerCase().includes(query)));
+    const matchesStatus = status === 'all' || d.status === status;
+    let matchesCompliance = true;
+    if (complianceMin === '100') matchesCompliance = (d.syllabusCompliance || 0) >= 100;
+    else if (complianceMin === '95') matchesCompliance = (d.syllabusCompliance || 0) >= 95;
+    else if (complianceMin === '90') matchesCompliance = (d.syllabusCompliance || 0) < 95;
+    const matchesGroup = deptGroup === 'all' || deptCategory(d) === deptGroup;
+    return matchesQuery && matchesStatus && matchesCompliance && matchesGroup;
+  });
+  currentPage = 1;
+  renderDepartments(filteredList);
+}
+
+function resetFilters() {
+  document.getElementById('deptSearchInput').value = '';
+  document.getElementById('statusFilter').value = 'all';
+  document.getElementById('complianceFilter').value = 'all';
+  deptGroup = 'all';
+  document.getElementById('clearDeptSearch').classList.add('hidden');
+  filterDepartments();
 }
 
 function renderDepartments(list) {
-  filteredList = list;
-  const wrap = document.getElementById("departmentsTableWrap");
-  const grid = document.getElementById("departmentsGrid");
-  const badgeText = document.getElementById("deptFilterCount");
-  if (badgeText) badgeText.textContent = `${list.length} departments`;
+  filteredList = list || [];
+  const badgeText = document.getElementById('deptFilterCount');
+  if (badgeText) badgeText.textContent = filteredList.length + ' departments';
+  renderDeptGroupPills();
+  renderTable(filteredList);
+}
+function renderGrid(list) { renderTable(list); }
+function setViewMode() { viewMode = 'table'; renderDepartments(filteredList); }
+function gotoPage(p) { currentPage = p; renderTable(filteredList); }
 
-  if (viewMode === "table") {
-    wrap.classList.remove("hidden");
-    grid.classList.add("hidden");
-    renderTable(list);
-  } else {
-    wrap.classList.add("hidden");
-    grid.classList.remove("hidden");
-    renderGrid(list);
-  }
+function deptActions(d) {
+  return '<div class="pe-actions">' +
+    '<a class="pe-act-btn" href="' + escD(deptDetailUrl(d)) + '" aria-label="View ' + escD(d.name) + ' workspace" title="Open Department">' + deptIco('view') + '</a>' +
+    '<button type="button" class="pe-act-btn" onclick="event.stopPropagation(); openDeptRowMenu(\'' + escD(d.id) + '\', this)" aria-label="More options for ' + escD(d.name) + '" title="More actions">' + deptIco('more') + '</button>' +
+  '</div>';
 }
 
-function renderGrid(list) {
-  const container = document.getElementById("departmentsGrid");
-  if (!list.length) {
-    container.innerHTML = `<div class="col-span-full"><div class="p-12 text-center text-slate-500 font-medium">No departments match your current search or filter criteria.</div></div>`;
-    return;
-  }
-  container.innerHTML = list.map(d => {
-    const compliance = d.syllabusCompliance || 95;
-    const subjects = d.subjects || [];
-    const met = compliance >= 95;
-    return `
-      <div class="bg-white border border-[#E1E9E3] rounded-xl p-5 shadow-xs flex flex-col justify-between h-full">
-        <div>
-          <div class="flex items-start justify-between gap-3 mb-3">
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-medium text-slate-500 tracking-wide">${d.code || 'DEPT'}</span>
-              <span class="text-xs px-2.5 py-0.5 rounded-full font-medium ${d.status === 'active' ? 'bg-[#E8F3ED] text-[#204F3A] border border-[#c4dece]' : 'bg-rose-50 text-rose-700 border border-rose-200'}">${d.status === 'active' ? 'Active' : 'Under Review'}</span>
-            </div>
-            <div class="text-right">
-              <span class="text-[10px] text-slate-400 uppercase font-medium block">Room</span>
-              <span class="text-xs font-medium text-slate-800">${d.room || 'Admin Bldg'}</span>
-            </div>
-          </div>
-          <h2 class="text-base font-medium text-slate-900 mb-1" style="font-family: 'Manrope', sans-serif;">${d.name}</h2>
-          <div class="text-xs text-slate-500 mb-4">Head: <span class="text-slate-800 font-medium">${d.head || 'Assigned Lead'}</span></div>
-          
-          <div class="grid grid-cols-3 gap-2 p-3 rounded-xl bg-slate-50 border border-slate-100 mb-4 text-center">
-            <div><div class="text-[10px] text-slate-400 uppercase font-medium">Teachers</div><div class="text-sm font-medium text-slate-900 mt-0.5">${d.teachersCount || 0}</div></div>
-            <div><div class="text-[10px] text-slate-400 uppercase font-medium">Students</div><div class="text-sm font-medium text-slate-900 mt-0.5">${d.studentsCount || 0}</div></div>
-            <div><div class="text-[10px] text-slate-400 uppercase font-medium">Progress</div><div class="text-sm font-medium ${met ? 'text-emerald-700' : 'text-rose-700'} mt-0.5">${compliance}%</div></div>
-          </div>
-
-          <div class="mb-4">
-            <div class="flex justify-between text-xs text-slate-500 mb-1.5">
-              <span class="font-normal">Curriculum Completed</span>
-              <span class="font-medium text-slate-800">${compliance}%</span>
-            </div>
-            <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-              <div class="h-full ${met ? 'bg-[#176B45]' : 'bg-rose-500'} rounded-full transition-all duration-500" style="width: ${compliance}%"></div>
-            </div>
-          </div>
-
-          <div class="mb-4">
-            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-medium mb-1.5">Core Courses</div>
-            <div class="flex flex-wrap gap-1.5">
-              ${subjects.slice(0, 3).map(s => `<span class="text-[11px] px-2 py-0.5 bg-slate-50 border border-slate-200/80 rounded text-slate-700">${s}</span>`).join("")}
-              ${subjects.length > 3 ? `<span class="text-[11px] px-2 py-0.5 bg-slate-100 rounded text-slate-500">+${subjects.length - 3} more</span>` : ''}
-            </div>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2 pt-4 border-t border-slate-100 mt-2">
-          <button type="button" class="flex-1 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 border border-slate-200/70 rounded-lg transition-colors cursor-pointer min-h-[32px] flex items-center justify-center gap-1.5" onclick="viewDepartmentFaculty('${d.id}')">
-            <span data-ngis-icon="book" class="text-[16px]"></span><span>View Courses</span>
-          </button>
-          <button type="button" class="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 border border-slate-200/70 rounded-lg transition-colors cursor-pointer min-h-[32px] flex items-center justify-center gap-1.5" onclick="openEditDepartmentModal('${d.id}')">
-            <span data-ngis-icon="edit" class="text-[16px]"></span><span>Edit Department</span>
-          </button>
-        </div>
-      </div>
-    `;
-  }).join("");
+function openDeptRowMenu(id, triggerBtn) {
+  const d = allDepartments.find(x => String(x.id) === String(id));
+  if (!d || !window.NGIS_MENU) { if (d) openEditDepartmentModal(id); return; }
+  window.NGIS_MENU.open({
+    trigger: triggerBtn,
+    title: d.name + ' Actions',
+    items: [
+      { value: 'workspace', label: 'Open Department Workspace', icon: 'view', onClick: () => { window.location.href = deptDetailUrl(d); } },
+      { value: 'courses', label: 'Courses & Faculty', icon: 'book', onClick: () => viewDepartmentFaculty(d.id) },
+      { value: 'edit', label: 'Edit Department', icon: 'edit', onClick: () => openEditDepartmentModal(d.id) }
+    ]
+  });
 }
 
 function renderTable(list) {
-  const tbody = document.getElementById("departmentsTableBody");
+  const tbody = document.getElementById('departmentsTableBody');
+  const cards = document.getElementById('deptCards');
   const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
   if (currentPage > pages) currentPage = pages;
   const start = (currentPage - 1) * PAGE_SIZE;
   const pageRows = list.slice(start, start + PAGE_SIZE);
 
   if (!pageRows.length) {
-    tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400 text-xs">No departments match your current search or filter criteria.<button type="button" onclick="resetFilters()" class="text-[#176B45] cursor-pointer ml-2 font-medium">Reset Filters</button></td></tr>`;
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--pe-variant);">No departments match your current search or filter. <button type="button" class="pe-link-arrow" onclick="resetFilters()">Reset filters</button></td></tr>';
+    cards.innerHTML = '<div class="pe-rec" style="text-align:center;color:var(--pe-variant);">No departments match your current search or filter.</div>';
   } else {
     tbody.innerHTML = pageRows.map(d => {
-      const compliance = d.syllabusCompliance || 95;
-      const subjects = d.subjects || [];
-      const met = compliance >= 95;
-      return `
-      <tr class="transition-colors group" id="dept-row-${d.id}">
-        <td class="py-3.5 px-4 align-middle">
-          <div class="flex items-center gap-2.5">
-            <div class="ngis-icon-slot w-8 h-8 flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-[18px]">account_balance</span>
-            </div>
-            <div>
-              <div class="font-medium text-sm text-slate-900 leading-tight">${d.name}</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${d.code || 'DEPT'} · ${d.status === 'active' ? 'Active' : 'Under Review'}</div>
-            </div>
-          </div>
-        </td>
-        <td class="py-3.5 px-4 align-middle">
-          <div class="font-medium text-slate-900 leading-tight">${d.head || 'Assigned Lead'}</div>
-          <div class="text-[11px] text-slate-400">${d.email || 'lead@ngis.edu.kh'}</div>
-        </td>
-        <td class="py-3.5 px-4 align-middle">
-          <span class="font-medium text-slate-800">${d.room || 'Admin Bldg'}</span>
-          <span class="text-slate-400 text-[11px] block">Main Campus</span>
-        </td>
-        <td class="py-3.5 px-4 text-center align-middle">
-          <span class="font-medium text-slate-900">${d.teachersCount || 0}</span>
-          <span class="text-[11px] text-slate-400 block">teachers</span>
-        </td>
-        <td class="py-3.5 px-4 text-center align-middle">
-          <span class="font-medium text-slate-900">${(d.studentsCount || 0).toLocaleString()}</span>
-          <span class="text-[11px] text-slate-400 block">enrolled</span>
-        </td>
-        <td class="py-3.5 px-4 align-middle">
-          <div class="flex items-center justify-between text-xs mb-1">
-            <span class="font-medium ${met ? 'text-emerald-700' : 'text-rose-700'}">${compliance}%</span>
-            <span class="text-[11px] text-slate-400">${met ? 'Target Met' : 'Below 95%'}</span>
-          </div>
-          <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-            <div class="h-full ${met ? 'bg-[#176B45]' : 'bg-rose-500'} rounded-full transition-all duration-500" style="width: ${compliance}%"></div>
-          </div>
-        </td>
-        <td class="py-3.5 px-4 max-w-[200px] text-slate-600 text-xs align-middle truncate">
-          <span>${subjects.slice(0, 3).join(', ')}${subjects.length > 3 ? ' +' + (subjects.length - 3) + ' more' : ''}</span>
-        </td>
-        <td class="py-3.5 pr-4 pl-4 text-right align-middle table-actions">
-          <div class="action-group">
-            <button type="button" onclick="viewDepartmentFaculty('${d.id}')" class="action-icon-btn" aria-label="View Courses &amp; Teachers">
-              <span data-ngis-icon="book"></span>
-            </button>
-            <button type="button" onclick="openEditDepartmentModal('${d.id}')" class="action-icon-btn primary" aria-label="Edit Department">
-              <span data-ngis-icon="edit"></span>
-            </button>
-          </div>
-        </td>
-      </tr>
-    `;
-    }).join("");
+      const isAct = String(d.status || 'active').toLowerCase() === 'active';
+      return '<tr id="dept-row-' + escD(d.id) + '">' +
+        '<td><a class="pe-name-btn" style="text-decoration:none;" href="' + escD(deptDetailUrl(d)) + '">' + escD(d.name) + '</a><span class="pe-cell-sub">' + escD(d.code || 'DEPT') + ' · ' + (isAct ? 'Active' : 'Under Review') + '</span></td>' +
+        '<td><span style="display:block;">' + escD(d.head || 'Assigned Lead') + '</span><span class="pe-cell-sub" style="display:block;margin-top:2px;">' + escD(d.email || '') + '</span></td>' +
+        '<td><span style="font-weight:400;">' + escD(d.room || 'Admin Bldg') + '</span></td>' +
+        '<td><span style="font-variant-numeric:tabular-nums;font-size:13.5px;">' + Number(d.teachersCount || 0) + ' teachers · ' + Number(d.studentsCount || 0).toLocaleString() + ' students</span></td>' +
+        '<td class="pe-td-actions">' + deptActions(d) + '</td></tr>';
+    }).join('');
+    cards.innerHTML = pageRows.map(d => {
+      return '<div class="pe-rec" data-id="' + escD(d.id) + '">' +
+        '<div class="pe-rec-top"><div class="pe-rec-copy"><a class="pe-name-btn" style="text-decoration:none;" href="' + escD(deptDetailUrl(d)) + '">' + escD(d.name + (d.code ? ' (' + d.code + ')' : '')) + '</a><div class="pe-cell-sub">Head: ' + escD(d.head || 'Assigned Lead') + ' · ' + escD(d.room || '') + '</div></div></div>' +
+        '<div class="pe-rec-foot"><span class="pe-rec-meta pe-rec-meta--plain">' + Number(d.teachersCount || 0) + ' teachers · ' + Number(d.studentsCount || 0).toLocaleString() + ' students</span>' + deptActions(d) + '</div></div>';
+    }).join('');
   }
-  if (window.NGIS && window.NGIS.hydrate) window.NGIS.hydrate(tbody);
+  hydrateD(tbody); hydrateD(cards);
   renderPager(list.length, pages, start, pageRows.length);
 }
 
 function renderPager(total, pages, start, shown) {
-  const info = document.getElementById("deptPagerInfo");
-  info.innerHTML = total
-    ? `Showing <span class="font-medium text-slate-800">${start + 1}</span> to <span class="font-medium text-slate-800">${start + shown}</span> of <span class="font-medium text-slate-800">${total}</span> active departments`
-    : "No departments to display";
-  const ctrl = document.getElementById("deptPagerControls");
-  const prevDis = currentPage <= 1;
-  const nextDis = currentPage >= pages;
-  const navCls = (dis) => dis
-    ? "px-3 py-1.5 rounded-lg border border-slate-200 text-slate-400 text-xs font-medium cursor-not-allowed disabled:opacity-40"
-    : "px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-medium   transition-all cursor-pointer";
-  
-  let nums = "";
+  const info = document.getElementById('pagerInfo');
+  const sTxt = total ? start + 1 : 0, eTxt = total ? start + shown : 0;
+  info.innerHTML = '<span class="pe-info-long">Showing ' + sTxt + '–' + eTxt + ' of ' + total + '</span><span class="pe-info-short">' + sTxt + '–' + eTxt + ' of ' + total + '</span>';
+  let nums = '';
   for (let p = 1; p <= pages; p++) {
-    nums += p === currentPage
-      ? `<button type="button" aria-current="page" class="w-8 h-8 rounded-lg font-medium text-sm flex items-center justify-center transition-all cursor-pointer bg-[#176B45] text-white">${p}</button>`
-      : `<button type="button" onclick="gotoPage(${p})" class="w-8 h-8 rounded-lg font-medium text-sm flex items-center justify-center transition-all cursor-pointer bg-white border border-[#E1E9E3] text-slate-700">${p}</button>`;
+    nums += '<button type="button" class="pe-pg-btn' + (p === currentPage ? ' is-active' : '') + '" data-ngis-label-keep ' + (p === currentPage ? 'aria-current="page"' : 'onclick="gotoPage(' + p + ')"') + '>' + p + '</button>';
   }
-  ctrl.innerHTML = `<button type="button" class="${navCls(prevDis)}" ${prevDis ? 'disabled' : `onclick="gotoPage(${currentPage - 1})"`}><span data-ngis-icon="chevronLeft" class="text-[16px] text-slate-400"></span><span class="hidden sm:inline">Previous</span></button>${nums}<button type="button" class="${navCls(nextDis)}" ${nextDis ? 'disabled' : `onclick="gotoPage(${currentPage + 1})"`}><span class="hidden sm:inline">Next Page</span><span data-ngis-icon="chevronRight" class="text-[16px] text-slate-400"></span></button>`;
-}
-
-function gotoPage(p) { currentPage = p; renderDepartments(filteredList); }
-
-function setViewMode(mode) {
-  viewMode = mode;
-  currentPage = 1;
-  const bg = document.getElementById("btnViewGrid");
-  const bt = document.getElementById("btnViewTable");
-  const base = "px-2.5 py-1.5 text-xs font-medium rounded-md flex items-center gap-1 transition-all cursor-pointer min-h-[34px] ";
-  const active = "text-[#176B45] bg-white shadow-2xs";
-  const idle = "text-slate-600 ";
-  if (bg && bt) {
-    bg.className = base + (mode === "grid" ? active : idle);
-    bt.className = base + (mode === "table" ? active : idle);
-    bg.setAttribute("aria-pressed", String(mode === "grid"));
-    bt.setAttribute("aria-pressed", String(mode === "table"));
-  }
-  renderDepartments(filteredList);
+  document.getElementById('deptPagerControls').innerHTML =
+    '<button type="button" class="pe-pg-btn" data-ngis-label-keep ' + (currentPage <= 1 ? 'disabled' : 'onclick="gotoPage(' + (currentPage - 1) + ')"') + '>Prev</button>' + nums +
+    '<button type="button" class="pe-pg-btn" data-ngis-label-keep ' + (currentPage >= pages ? 'disabled' : 'onclick="gotoPage(' + (currentPage + 1) + ')"') + '>Next</button>';
 }
 
 function exportDepartmentsCSV() {
-  const headers = ["Department", "Code", "Head of Department", "Location", "Teachers", "Students", "Syllabus Compliance %", "Status", "Subjects"];
-  const esc = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
-  const rows = filteredList.map(d => [d.name, d.code, d.head, d.room, d.teachersCount, d.studentsCount, d.syllabusCompliance, d.status, (d.subjects || []).join("; ")].map(esc).join(","));
-  const csv = [headers.map(esc).join(","), ...rows].join("\r\n");
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "ngis-academic-departments.csv";
+  const headers = ['Department', 'Code', 'Head of Department', 'Location', 'Teachers', 'Students', 'Syllabus Compliance %', 'Status', 'Subjects'];
+  const esc = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const rows = filteredList.map(d => [d.name, d.code, d.head, d.room, d.teachersCount, d.studentsCount, d.syllabusCompliance, d.status, (d.subjects || []).join('; ')].map(esc).join(','));
+  const csv = [headers.map(esc).join(','), ...rows].join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'ngis-academic-departments.csv';
   document.body.appendChild(a); a.click(); a.remove();
-  toast("Department list exported to CSV");
+  toast('Department list exported to CSV');
 }
 
 function toast(msg, kind) {
-  /* Shared NGIS operation-feedback engine (ui-states.js) — no page-local
-     toast UI; this delegate keeps the page's toast(msg, kind) calls. */
-  if (!(window.NGISUI && window.NGISUI.toast)) {
-    if (window.console) console.warn('toast unavailable:', msg);
-    return null;
-  }
-  var t;
-  if (kind === true || kind === 'error' || kind === 'danger' || kind === 'bad' || kind === 'fail') t = 'error';
+  if (!(window.NGISUI && window.NGISUI.toast)) { if (window.console) console.warn('toast:', msg); return null; }
+  let t = 'success';
+  if (kind === true || kind === 'error' || kind === 'danger') t = 'error';
   else if (kind === 'warning' || kind === 'warn') t = 'warning';
-  else if (kind === 'info') t = 'info';
-  else if (kind === 'loading') t = 'loading';
-  else t = 'success';
   return window.NGISUI.toast.show(t, String(msg));
-}
-
-document.getElementById("deptSearchInput").addEventListener("input", filterDepartments);
-document.getElementById("statusFilter").addEventListener("change", filterDepartments);
-document.getElementById("complianceFilter").addEventListener("change", filterDepartments);
-document.getElementById("clearDeptSearch").addEventListener("click", function () {
-  document.getElementById("deptSearchInput").value = "";
-  document.getElementById("clearDeptSearch").classList.add("hidden");
-  filterDepartments();
-});
-
-function filterDepartments() {
-  const query = document.getElementById("deptSearchInput").value.trim().toLowerCase();
-  const status = document.getElementById("statusFilter").value;
-  const complianceMin = document.getElementById("complianceFilter").value;
-  document.getElementById("clearDeptSearch").classList.toggle("hidden", !query);
-  const filtered = allDepartments.filter(d => {
-    const matchesQuery = !query ||
-      (d.name && d.name.toLowerCase().includes(query)) ||
-      (d.head && d.head.toLowerCase().includes(query)) ||
-      (d.code && d.code.toLowerCase().includes(query)) ||
-      (d.subjects && d.subjects.some(s => s.toLowerCase().includes(query)));
-    const matchesStatus = status === 'all' || d.status === status;
-    let matchesCompliance = true;
-    if (complianceMin === '100') matchesCompliance = (d.syllabusCompliance || 0) >= 100;
-    else if (complianceMin === '95') matchesCompliance = (d.syllabusCompliance || 0) >= 95;
-    else if (complianceMin === '90') matchesCompliance = (d.syllabusCompliance || 0) < 95;
-    return matchesQuery && matchesStatus && matchesCompliance;
-  });
-  currentPage = 1;
-  renderDepartments(filtered);
-}
-
-function resetFilters() {
-  document.getElementById("deptSearchInput").value = "";
-  document.getElementById("statusFilter").value = "all";
-  document.getElementById("complianceFilter").value = "all";
-  document.getElementById("clearDeptSearch").classList.add("hidden");
-  currentPage = 1;
-  renderDepartments(allDepartments);
 }
 
 function viewDepartmentFaculty(id) {
   const dept = allDepartments.find(d => d.id === id);
   if (!dept) return;
-  document.getElementById("facultyModalTitle").textContent = dept.name;
-  document.getElementById("fmDeptCode").textContent = dept.code || "DEPT";
-  document.getElementById("fmDeptHead").textContent = dept.head || "Assigned Lead";
-  document.getElementById("fmDeptRoom").textContent = dept.room || "Admin Bldg";
-  document.getElementById("fmDeptCompliance").textContent = `${dept.syllabusCompliance || 95}% Verified`;
-  
-  const subjectsList = document.getElementById("fmSubjectsList");
-  const subjects = dept.subjects || [];
-  subjectsList.innerHTML = subjects.map(s => `
-    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-[#176B45] border border-emerald-200/80 text-xs font-medium">
-      <span class="material-symbols-outlined text-[14px]">menu_book</span>
-      <span>${s}</span>
-    </span>
-  `).join("");
-
-  document.getElementById("fmCurriculumText").textContent = dept.curriculum || "Standardized under Cambridge Assessment International Education and Cambodia MoEYS frameworks.";
-  document.getElementById("fmStatsSummary").textContent = `${dept.teachersCount || 0} Teachers · ${(dept.studentsCount || 0).toLocaleString()} Enrolled Students`;
-  document.getElementById("facultyModal").classList.remove("hidden");
+  document.getElementById('facultyModalTitle').textContent = dept.name;
+  document.getElementById('fmDeptCode').textContent = dept.code || 'DEPT';
+  document.getElementById('fmDeptHead').textContent = dept.head || 'Assigned Lead';
+  document.getElementById('fmDeptRoom').textContent = dept.room || 'Admin Bldg';
+  document.getElementById('fmDeptCompliance').textContent = `${dept.syllabusCompliance || 95}% Verified`;
+  const subjectsList = document.getElementById('fmSubjectsList');
+  subjectsList.innerHTML = (dept.subjects || []).map(s => `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-[#176B45] border border-emerald-200/80 text-xs font-medium">${escD(s)}</span>`).join('');
+  document.getElementById('fmCurriculumText').textContent = dept.curriculum || 'Standardized under Cambridge Assessment International Education and Cambodia MoEYS frameworks.';
+  document.getElementById('fmStatsSummary').textContent = `${dept.teachersCount || 0} Teachers · ${Number(dept.studentsCount || 0).toLocaleString()} Enrolled Students`;
+  document.getElementById('facultyModal').classList.remove('hidden');
 }
-
-function closeFacultyModal() {
-  document.getElementById("facultyModal").classList.add("hidden");
-}
+function closeFacultyModal() { document.getElementById('facultyModal').classList.add('hidden'); }
 
 function openEditDepartmentModal(id) {
   const dept = allDepartments.find(d => d.id === id);
   if (!dept) return;
-  document.getElementById("editDeptModalTitle").textContent = `Edit ${dept.name}`;
-  document.getElementById("editDeptId").value = dept.id;
-  document.getElementById("editDeptName").value = dept.name;
-  document.getElementById("editDeptCode").value = dept.code || "";
-  document.getElementById("editDeptStatus").value = dept.status || "active";
-  document.getElementById("editDeptHead").value = dept.head || "";
-  document.getElementById("editDeptRoom").value = dept.room || "";
-  document.getElementById("editDeptCompliance").value = dept.syllabusCompliance || 95;
-  document.getElementById("editDeptEmail").value = dept.email || "dept@ngis.edu.kh";
-  document.getElementById("editDeptSubjects").value = (dept.subjects || []).join(", ");
-  document.getElementById("editDeptModal").classList.remove("hidden");
+  document.getElementById('editDeptModalTitle').textContent = `Edit ${dept.name}`;
+  document.getElementById('editDeptId').value = dept.id;
+  document.getElementById('editDeptName').value = dept.name || '';
+  document.getElementById('editDeptCode').value = dept.code || '';
+  document.getElementById('editDeptStatus').value = dept.status || 'active';
+  document.getElementById('editDeptHead').value = dept.head || '';
+  document.getElementById('editDeptRoom').value = dept.room || '';
+  document.getElementById('editDeptCompliance').value = dept.syllabusCompliance != null ? dept.syllabusCompliance : 95;
+  document.getElementById('editDeptEmail').value = dept.email || 'dept@ngis.edu.kh';
+  document.getElementById('editDeptSubjects').value = (dept.subjects || []).join(', ');
+  document.getElementById('editDeptModal').classList.remove('hidden');
 }
-
 function openAddDepartmentModal() {
-  document.getElementById("editDeptModalTitle").textContent = "Add New Department";
-  document.getElementById("editDeptId").value = `dept-new-${Date.now()}`;
-  document.getElementById("editDeptName").value = "";
-  document.getElementById("editDeptCode").value = "";
-  document.getElementById("editDeptStatus").value = "active";
-  document.getElementById("editDeptHead").value = "";
-  document.getElementById("editDeptRoom").value = "Admin Bldg";
-  document.getElementById("editDeptCompliance").value = 100;
-  document.getElementById("editDeptEmail").value = "dept@ngis.edu.kh";
-  document.getElementById("editDeptSubjects").value = "";
-  document.getElementById("editDeptModal").classList.remove("hidden");
+  document.getElementById('editDeptModalTitle').textContent = 'Add New Department';
+  document.getElementById('editDeptId').value = `dept-new-${Date.now()}`;
+  document.getElementById('editDeptName').value = '';
+  document.getElementById('editDeptCode').value = '';
+  document.getElementById('editDeptStatus').value = 'active';
+  document.getElementById('editDeptHead').value = '';
+  document.getElementById('editDeptRoom').value = 'Admin Bldg';
+  document.getElementById('editDeptCompliance').value = 100;
+  document.getElementById('editDeptEmail').value = 'dept@ngis.edu.kh';
+  document.getElementById('editDeptSubjects').value = '';
+  document.getElementById('editDeptModal').classList.remove('hidden');
 }
-
-function closeEditModal() { document.getElementById("editDeptModal").classList.add("hidden"); }
+function closeEditModal() { document.getElementById('editDeptModal').classList.add('hidden'); }
 
 async function saveDepartmentChanges() {
-  const id = document.getElementById("editDeptId").value;
-  const subjectsRaw = document.getElementById("editDeptSubjects").value;
-  const subjects = subjectsRaw.split(",").map(s => s.trim()).filter(Boolean);
+  const id = document.getElementById('editDeptId').value;
+  const name = document.getElementById('editDeptName').value.trim();
+  if (!name) { toast('Department name is required', 'warning'); return; }
+  const subjects = document.getElementById('editDeptSubjects').value.split(',').map(s => s.trim()).filter(Boolean);
   const payload = {
-    name: document.getElementById("editDeptName").value.trim(),
-    code: document.getElementById("editDeptCode").value.trim().toUpperCase(),
-    status: document.getElementById("editDeptStatus").value,
-    head: document.getElementById("editDeptHead").value.trim(),
-    room: document.getElementById("editDeptRoom").value.trim(),
-    syllabusCompliance: parseInt(document.getElementById("editDeptCompliance").value) || 0,
-    email: document.getElementById("editDeptEmail").value.trim(),
+    name: name,
+    code: document.getElementById('editDeptCode').value.trim().toUpperCase(),
+    status: document.getElementById('editDeptStatus').value,
+    head: document.getElementById('editDeptHead').value.trim(),
+    room: document.getElementById('editDeptRoom').value.trim(),
+    syllabusCompliance: parseInt(document.getElementById('editDeptCompliance').value, 10) || 0,
+    email: document.getElementById('editDeptEmail').value.trim(),
     subjects: subjects
   };
   try {
-    const isNew = id.startsWith("dept-new-");
-    const res = await fetch(`/api/departments${isNew ? '' : '/' + id}`, {
+    const isNew = id.startsWith('dept-new-');
+    const res = await fetch(`/api/departments${isNew ? '' : '/' + encodeURIComponent(id)}`, {
       method: isNew ? 'POST' : 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
-    if (!res.ok) throw new Error("Could not save department");
+    if (!res.ok) throw new Error('Could not save department');
     closeEditModal();
     toast(isNew ? 'Department created' : 'Department details updated');
     loadDepartments();
-  } catch (err) {
-    alert("Could not save department");
-  }
+  } catch (err) { toast('Could not save department', 'error'); }
 }
 
-// Escape key to close modals
-document.addEventListener("keydown", function(e) {
-  if (e.key === "Escape") {
-    closeEditModal();
-    closeFacultyModal();
-  }
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') { closeEditModal(); closeFacultyModal(); }
 });
 
-document.addEventListener("DOMContentLoaded", loadDepartments);
+document.addEventListener('DOMContentLoaded', function () {
+  document.getElementById('deptSearchInput').addEventListener('input', filterDepartments);
+  document.getElementById('statusFilter').addEventListener('change', filterDepartments);
+  document.getElementById('complianceFilter').addEventListener('change', filterDepartments);
+  document.getElementById('clearDeptSearch').addEventListener('click', function () {
+    document.getElementById('deptSearchInput').value = '';
+    document.getElementById('clearDeptSearch').classList.add('hidden');
+    filterDepartments();
+  });
+  document.getElementById('deptGroupPills').addEventListener('click', function (e) {
+    const b = e.target.closest('[data-g]');
+    if (!b) return;
+    deptGroup = b.getAttribute('data-g');
+    filterDepartments();
+  });
+  document.getElementById('rowsPerPage').addEventListener('change', e => { PAGE_SIZE = parseInt(e.target.value, 10) || 5; currentPage = 1; renderDepartments(filteredList); });
+  document.getElementById('btnRefresh').addEventListener('click', loadDepartments);
+  document.getElementById('btnExport').addEventListener('click', exportDepartmentsCSV);
+  loadDepartments();
+});
 </script>
-<script src="../../assets/js/hero.js"></script>
-<script src="../../assets/js/layout.js"></script>
 </body>
 </html>

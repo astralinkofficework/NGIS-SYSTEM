@@ -276,6 +276,108 @@
       );
     },
 
+    /* ── 5b. Report Skeleton (heading + toolbar + student info + table/preview) ── */
+    report: function (opts) {
+      var o = opts || {};
+      var rows = Math.max(3, Number(o.rows || 5));
+      var bodyRows = '';
+      for (var i = 0; i < rows; i++) {
+        bodyRows +=
+          '<div class="ngis-sk-row">' +
+            '<div class="flex items-center gap-3 flex-1 min-w-[180px]">' +
+              '<span class="ngis-sk-avatar ngis-sk-shimmer"></span>' +
+              '<div class="flex flex-col gap-1.5 flex-1">' +
+                '<span class="ngis-sk-text ngis-sk-shimmer" style="width:' + (48 + (i % 3) * 14) + '%;height:13px;"></span>' +
+                '<span class="ngis-sk-text ngis-sk-shimmer" style="width:28%;height:10px;"></span>' +
+              '</div>' +
+            '</div>' +
+            '<span class="ngis-sk-text ngis-sk-shimmer hidden sm:block w-32" style="height:12px;"></span>' +
+            '<span class="ngis-sk-badge ngis-sk-shimmer w-20"></span>' +
+            '<span class="ngis-sk-shimmer rounded-lg w-7 h-7"></span>' +
+          '</div>';
+      }
+      return (
+        '<div class="ngis-sk-wrap" role="status" aria-busy="true" aria-label="Loading report">' +
+          '<div class="ngis-sk-head">' +
+            '<div class="flex flex-col gap-2 flex-1">' +
+              '<span class="ngis-sk-text ngis-sk-shimmer" style="width:34%;height:24px;"></span>' +
+              '<span class="ngis-sk-text ngis-sk-shimmer" style="width:52%;height:12px;"></span>' +
+            '</div>' +
+            '<div class="flex items-center gap-2">' +
+              '<span class="ngis-sk-btn ngis-sk-shimmer" style="width:110px;"></span>' +
+              '<span class="ngis-sk-btn ngis-sk-shimmer" style="width:150px;"></span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="ngis-sk-card" style="min-height:72px;display:flex;align-items:center;gap:16px;">' +
+            '<span class="ngis-sk-avatar ngis-sk-shimmer"></span>' +
+            '<div class="flex flex-col gap-2 flex-1">' +
+              '<span class="ngis-sk-text ngis-sk-shimmer" style="width:30%;height:14px;"></span>' +
+              '<span class="ngis-sk-text ngis-sk-shimmer" style="width:44%;height:11px;"></span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="ngis-sk-table-container">' +
+            '<div class="ngis-sk-toolbar">' +
+              '<div class="ngis-sk-toolbar-left">' +
+                '<span class="ngis-sk-shimmer rounded-xl" style="height:38px;width:240px;"></span>' +
+                '<span class="ngis-sk-shimmer rounded-xl hidden sm:block" style="height:38px;width:130px;"></span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="ngis-sk-table-head">' +
+              '<span class="ngis-sk-text ngis-sk-shimmer flex-1" style="max-width:220px;height:12px;"></span>' +
+              '<span class="ngis-sk-text ngis-sk-shimmer hidden sm:block w-32" style="height:12px;"></span>' +
+              '<span class="ngis-sk-text ngis-sk-shimmer w-20" style="height:12px;"></span>' +
+              '<span class="ngis-sk-text ngis-sk-shimmer w-10 text-right" style="height:12px;"></span>' +
+            '</div>' +
+            bodyRows +
+            '<div class="ngis-sk-pagination">' +
+              '<span class="ngis-sk-text ngis-sk-shimmer" style="width:140px;height:12px;"></span>' +
+              '<span class="ngis-sk-shimmer rounded-xl w-24 h-8"></span>' +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    },
+
+    /* ── 5c. Calendar Skeleton (heading + nav + grid + events) ─── */
+    calendar: function (opts) {
+      var cells = '';
+      for (var i = 0; i < 35; i++) {
+        cells +=
+          '<div class="ngis-sk-cal-cell">' +
+            '<span class="ngis-sk-text ngis-sk-shimmer" style="width:18px;height:10px;"></span>' +
+            (i % 4 === 0 ? '<span class="ngis-sk-shimmer rounded-md" style="height:14px;width:78%;"></span>' : '') +
+            (i % 7 === 2 ? '<span class="ngis-sk-shimmer rounded-md" style="height:14px;width:60%;"></span>' : '') +
+          '</div>';
+      }
+      return (
+        '<div class="ngis-sk-wrap" role="status" aria-busy="true" aria-label="Loading calendar">' +
+          '<div class="ngis-sk-head">' +
+            '<div class="flex flex-col gap-2 flex-1">' +
+              '<span class="ngis-sk-text ngis-sk-shimmer" style="width:30%;height:24px;"></span>' +
+              '<span class="ngis-sk-text ngis-sk-shimmer" style="width:45%;height:12px;"></span>' +
+            '</div>' +
+            '<div class="flex items-center gap-2">' +
+              '<span class="ngis-sk-shimmer rounded-xl" style="height:36px;width:36px;"></span>' +
+              '<span class="ngis-sk-shimmer rounded-xl" style="height:36px;width:150px;"></span>' +
+              '<span class="ngis-sk-shimmer rounded-xl" style="height:36px;width:36px;"></span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="ngis-sk-card" style="padding:0;overflow:hidden;">' +
+            '<div class="ngis-sk-cal-head">' +
+              '<span class="ngis-sk-text ngis-sk-shimmer" style="height:12px;"></span>' +
+              '<span class="ngis-sk-text ngis-sk-shimmer" style="height:12px;"></span>' +
+              '<span class="ngis-sk-text ngis-sk-shimmer" style="height:12px;"></span>' +
+              '<span class="ngis-sk-text ngis-sk-shimmer" style="height:12px;"></span>' +
+              '<span class="ngis-sk-text ngis-sk-shimmer" style="height:12px;"></span>' +
+              '<span class="ngis-sk-text ngis-sk-shimmer" style="height:12px;"></span>' +
+              '<span class="ngis-sk-text ngis-sk-shimmer" style="height:12px;"></span>' +
+            '</div>' +
+            '<div class="ngis-sk-cal-grid">' + cells + '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    },
+
     /* ── 6. Smart Rendering & Wrapping API ───────────────────── */
     render: function (container, type, opts) {
       var el = typeof container === "string" ? doc.querySelector(container) : container;

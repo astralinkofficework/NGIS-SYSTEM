@@ -346,6 +346,88 @@
   }
 }
 
+/* ── 8b. Route-level skeleton (immediate SPA navigation state) ──
+   Uses the same neutral tokens and shared spacing rhythm as the destination
+   page to minimize layout shift. No gradients, no heavy animation. */
+#ngisRouteSkeleton {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* Flat neutral fill with a restrained pulse — no gradients, no heavy motion. */
+#ngisRouteSkeleton .ngis-sk-shimmer,
+#ngisRouteSkeleton [data-skeleton] {
+  background-image: none !important;
+  animation: ngisSkeletonPulse 1.6s ease-in-out infinite !important;
+}
+
+@keyframes ngisSkeletonPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.62; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ngisRouteSkeleton .ngis-sk-shimmer,
+  #ngisRouteSkeleton [data-skeleton] {
+    animation: none !important;
+  }
+}
+
+.ngis-sk-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.ngis-sk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--sk-border);
+  width: 100%;
+}
+
+.ngis-sk-cal-head {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--sk-border);
+  background: var(--sk-base);
+}
+
+.ngis-sk-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--sk-border);
+}
+
+.ngis-sk-cal-cell {
+  background: var(--sk-card-bg);
+  min-height: 84px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .ngis-sk-wrap { gap: 16px; }
+  .ngis-sk-cal-cell { min-height: 56px; padding: 5px; }
+  .ngis-sk-cal-cell .ngis-sk-shimmer { display: none; }
+}
+
 /* ── 9. Replacement of legacy jarring spinners and loading text ── */
 .cms-loading,
 .system-loading-spinner,

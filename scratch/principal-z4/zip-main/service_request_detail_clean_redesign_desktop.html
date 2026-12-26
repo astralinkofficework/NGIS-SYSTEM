@@ -1,0 +1,174 @@
+<main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-6">
+      <!-- Contextual Back & Action Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="space-y-2">
+          <a href="../principal-service-requests/PrincipalServiceRequestsDesktop.html" class="inline-flex items-center gap-1.5 text-xs font-medium text-light-on-surface-variant hover:text-light-primary transition-colors">
+            <span class="material-symbols-outlined text-base">arrow_back</span>
+            <span>Back to Service Requests</span>
+          </a>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="reqIdChip" class="font-mono text-xs font-semibold px-2.5 py-1 rounded-lg bg-light-secondary-container text-light-primary tabular-nums">SR-DMO-001</span>
+            <span id="reqPriorityBadge"></span>
+            <span id="reqStatusBadge"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-warning-container text-on-warning-container">Waiting for Approval</span></span>
+          </div>
+          <h1 id="reqTitle" class="font-headline font-bold text-2xl text-light-on-surface">Certificate of Enrollment request</h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 self-start sm:self-end">
+          <button type="button" onclick="showToast(&#39;Request summary copied to clipboard&#39;)" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-light-outline-variant/60 bg-light-surface text-light-on-surface text-xs font-medium hover:bg-light-surface-container-low transition-colors">
+            <span class="material-symbols-outlined text-base text-light-on-surface-variant">content_copy</span>
+            <span>Copy Link</span>
+          </button>
+          <button type="button" onclick="setDecision(&#39;Cleared &amp; Released&#39;)" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-light-primary text-light-on-primary text-xs font-semibold hover:bg-light-primary-container transition-colors">
+            <span class="material-symbols-outlined text-base">check_circle</span>
+            <span>Approve &amp; Release</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main 12-Column Detail Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left 8 Columns: Overview, Attachments, Timeline, Decision -->
+        <div class="lg:col-span-8 space-y-5">
+          <!-- Request Overview & Justification -->
+          <section class="bg-light-surface rounded-2xl border border-light-outline-variant/40 p-5 sm:p-6 space-y-5">
+            <div class="flex items-center justify-between gap-3">
+              <h2 class="font-headline font-semibold text-base text-light-on-surface">Request Overview</h2>
+              <span id="reqSubmittedMeta" class="text-xs text-light-on-surface-variant font-mono tabular-nums">Submitted 2026-11-13 · 10:00 AM</span>
+            </div>
+
+            <div class="rounded-xl bg-light-surface-container-low/70 p-4 space-y-2">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-light-on-surface-variant">Requester Summary &amp; Justification</div>
+              <p id="reqSummary" class="text-sm text-light-on-surface leading-relaxed">Official enrollment confirmation for scholarship renewal. The student requires a signed and stamped certificate confirming full-time enrollment for the 2026–2027 academic year, including current grade standing and expected graduation term.</p>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+              <div class="rounded-xl bg-light-surface-container-low/50 p-3">
+                <div class="text-[10px] uppercase tracking-wider text-light-on-surface-variant">Category</div>
+                <div id="metaCategory" class="font-semibold text-light-on-surface mt-1">Document</div>
+              </div>
+              <div class="rounded-xl bg-light-surface-container-low/50 p-3">
+                <div class="text-[10px] uppercase tracking-wider text-light-on-surface-variant">Campus</div>
+                <div id="metaCampus" class="font-semibold text-light-on-surface mt-1">Sensok Campus</div>
+              </div>
+              <div class="rounded-xl bg-light-surface-container-low/50 p-3 col-span-2 sm:col-span-1">
+                <div class="text-[10px] uppercase tracking-wider text-light-on-surface-variant">Target Turnaround</div>
+                <div class="font-mono font-semibold text-light-on-surface mt-1 tabular-nums">24 Hours</div>
+              </div>
+            </div>
+
+            <!-- Supporting Attachments -->
+            <div class="space-y-2.5 pt-2 border-t border-light-outline-variant/40">
+              <div class="text-xs font-semibold text-light-on-surface">Supporting Documents</div>
+              <div id="attachmentsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-light-outline-variant/50 bg-light-background/60">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-8 h-8 rounded-lg bg-light-secondary-container text-light-primary flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-lg">description</span>
+                    </span>
+                    <div class="min-w-0">
+                      <div class="text-xs font-medium text-light-on-surface truncate">Enrollment_Verification_Form.pdf</div>
+                      <div class="text-[11px] text-light-on-surface-variant font-mono tabular-nums">248 KB · PDF</div>
+                    </div>
+                  </div>
+                  <button type="button" onclick="showToast(&#39;Previewing Enrollment_Verification_Form.pdf&#39;)" class="p-1.5 rounded-lg text-light-on-surface-variant hover:text-light-primary hover:bg-light-surface transition-colors" aria-label="Preview document">
+                    <span class="material-symbols-outlined text-lg">visibility</span>
+                  </button>
+                </div>
+                <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-light-outline-variant/50 bg-light-background/60">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-8 h-8 rounded-lg bg-light-secondary-container text-light-primary flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-lg">badge</span>
+                    </span>
+                    <div class="min-w-0">
+                      <div class="text-xs font-medium text-light-on-surface truncate">Scholarship_Renewal_Notice.pdf</div>
+                      <div class="text-[11px] text-light-on-surface-variant font-mono tabular-nums">184 KB · PDF</div>
+                    </div>
+                  </div>
+                  <button type="button" onclick="showToast(&#39;Previewing Scholarship_Renewal_Notice.pdf&#39;)" class="p-1.5 rounded-lg text-light-on-surface-variant hover:text-light-primary hover:bg-light-surface transition-colors" aria-label="Preview document">
+                    <span class="material-symbols-outlined text-lg">visibility</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Approval & Processing Timeline -->
+          <section class="bg-light-surface rounded-2xl border border-light-outline-variant/40 p-5 sm:p-6 space-y-4">
+            <h2 class="font-headline font-semibold text-base text-light-on-surface">Processing &amp; Sign-Off Timeline</h2>
+            <div id="timelineList" class="space-y-4"></div>
+          </section>
+
+          <!-- Principal Decision & Remarks -->
+          <section class="bg-light-surface rounded-2xl border border-light-outline-variant/40 p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-headline font-semibold text-base text-light-on-surface">Principal Decision &amp; Remarks</h2>
+              <span class="text-[11px] text-light-on-surface-variant">Logged under Dr. Ly Bunheng</span>
+            </div>
+            <textarea id="decisionNote" rows="3" placeholder="Add approval remarks, collection instructions, or correction feedback for the registrar and requester..." class="w-full rounded-xl border border-light-outline-variant/60 bg-light-surface-container-low/40 p-3 text-xs text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <button type="button" onclick="setDecision(&#39;Needs Correction&#39;)" class="px-3.5 py-2 rounded-lg border border-light-outline-variant/60 bg-light-surface text-xs font-medium text-light-on-surface hover:bg-light-surface-container-low transition-colors">Request Correction</button>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="setDecision(&#39;Rejected&#39;)" class="px-3.5 py-2 rounded-lg border border-light-error/40 text-light-error text-xs font-medium hover:bg-light-error-container/30 transition-colors">Reject</button>
+                <button type="button" onclick="setDecision(&#39;Cleared &amp; Released&#39;)" class="px-4 py-2 rounded-lg bg-light-primary text-light-on-primary text-xs font-semibold hover:bg-light-primary-container transition-colors">Approve &amp; Release</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right 4 Columns: Requester Profile, Office Metadata, Related Requests -->
+        <aside class="lg:col-span-4 space-y-5">
+          <!-- Requester Profile Card -->
+          <section class="bg-light-surface rounded-2xl border border-light-outline-variant/40 p-5 space-y-4">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-light-on-surface-variant">Requester Profile</div>
+            <div class="flex items-center gap-3">
+              <div id="reqAvatar" class="w-11 h-11 rounded-full bg-light-primary text-light-on-primary font-headline font-bold text-sm flex items-center justify-center shrink-0">PL</div>
+              <div class="min-w-0">
+                <div id="reqName" class="font-headline font-bold text-base text-light-on-surface truncate">Phalla Lay</div>
+                <div id="reqCode" class="text-xs text-light-on-surface-variant font-mono tabular-nums">DMO-STD-0087 · Sensok</div>
+              </div>
+            </div>
+            <div class="space-y-2.5 pt-3 border-t border-light-outline-variant/40 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-light-on-surface-variant">Affiliation</span>
+                <span id="reqAffiliation" class="font-medium text-light-on-surface">Student · Grade 11B</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-light-on-surface-variant">Advisor</span>
+                <span class="font-medium text-light-on-surface">Dr. Sarah Jenkins</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-light-on-surface-variant">Standing</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-success-container text-on-success-container">Good Standing</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Routing & SLA Metadata -->
+          <section class="bg-light-surface rounded-2xl border border-light-outline-variant/40 p-5 space-y-3 text-xs">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-light-on-surface-variant">Handling Office</div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-light-on-surface-variant">Assigned Desk</span>
+              <span class="font-medium text-light-on-surface">Registrar &amp; Principal Office</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-light-on-surface-variant">Verification</span>
+              <span class="font-medium text-light-primary">Verified by Front Desk</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-light-on-surface-variant">Delivery Method</span>
+              <span class="font-medium text-light-on-surface">Digital + Sealed Copy</span>
+            </div>
+          </section>
+
+          <!-- Other Requests in Queue -->
+          <section class="bg-light-surface rounded-2xl border border-light-outline-variant/40 p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-light-on-surface-variant">Other Queue Items</div>
+              <a href="../principal-service-requests/PrincipalServiceRequestsDesktop.html" class="text-[11px] font-semibold text-light-primary hover:underline">View all</a>
+            </div>
+            <div id="relatedList" class="space-y-2"></div>
+          </section>
+        </aside>
+      </div>
+    </main>

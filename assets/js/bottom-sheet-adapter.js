@@ -278,6 +278,16 @@
     timer: 0
   };
 
+  /* The primary navigation drawer is a fixed-header / scrollable-nav /
+     fixed-footer shell, NOT a bottom-sheet form popup. layout.js gives it
+     role="dialog" while open for focus trapping, which would otherwise make
+     it look like a dialog overlay to auto-adoption. Excluding it at the DOM
+     source keeps the drawer's flex layout intact at every phone width. */
+  function isPrimarySidebar(el) {
+    return !!(el && el.closest &&
+      el.closest('#sidebar, .sidebar, [data-purpose="primary-sidebar"]'));
+  }
+
   function isShownEl(el) {
     if (!el || el.nodeType !== 1) return false;
     if (el.hasAttribute("hidden") || el.classList.contains("hidden")) return false;
@@ -306,6 +316,7 @@
      Non-form informational popups are intentionally out of scope. */
   function looksLikeOverlay(el) {
     if (!isShownEl(el)) return false;
+    if (isPrimarySidebar(el)) return false;
     if (el.classList.contains(AUTO.overlay)) return false;
     if (el.hasAttribute("data-ngis-bs-overlay")) return false;
     if (el.classList.contains("ngis-workspace-panel")) return false;
@@ -357,6 +368,7 @@
   }
 
   function adopt(overlay) {
+    if (isPrimarySidebar(overlay)) return;
     if (AUTO.tagged.indexOf(overlay) !== -1) return;
     overlay.classList.add(AUTO.overlay);
     var card = pickCard(overlay);
@@ -397,7 +409,7 @@
       return;
     }
     AUTO.tagged.slice().forEach(function (el) {
-      if (!el.isConnected || !isShownEl(el)) release(el);
+      if (!el.isConnected || !isShownEl(el) || isPrimarySidebar(el)) release(el);
     });
     if (!document.body) return;
     var roots = document.body.querySelectorAll(

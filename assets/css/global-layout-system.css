@@ -1,0 +1,417 @@
+/* ============================================================================
+   NGIS — Global Layout, Alignment & Border System (v1.0, 2026-12-25)
+   ----------------------------------------------------------------------------
+   Single centralized layer that propagates to ALL portals, pages, components
+   and footers. Refactors shared geometry first so page-specific CSS does not
+   have to be patched one-by-one.
+
+   Authority & scope:
+     * Tokens live in design-tokens.css §9 (--ngis-layout-max, --ngis-gutter-x,
+       --ngis-action-col, --ngis-radius-*, --ngis-line, --ngis-tint-subtle).
+     * Injected LAST by layout.js managed tail (after global-empty-states.css).
+     * Never changes business logic, routes, copy, colors or font families.
+     * Never touches the locked mobile sidebar drawer (#sidebar/.side-*), the
+       global filled-button fills, the active sliding-pill white-label rule, or
+       the managed typography layer.
+
+   Sections:
+     1. Shared centered container (headers, main content roots, footers)
+     2. Grid / Flex alignment primitives & baseline consistency
+     3. Tabular numerals for times, dates, scores, prices and counters
+     4. Truncation / line-clamping & consistent action columns
+     5. Canonical radius scale & redundant-border cleanup
+     6. Responsive hierarchy (mobile / tablet / desktop)
+   ============================================================================ */
+
+/* ── 1. Shared centered container ─────────────────────────────────────────
+   Every portal's page header, main content root and page-level footer align
+   to the same centered canvas with the same horizontal gutter. Full-bleed
+   chrome (hero background, topbar, sidebar, scrim, dock) is intentionally
+   excluded — only its inner content is constrained. */
+html body {
+  --page-pad-x: var(--ngis-gutter-x) !important;
+}
+html body[data-role="teacher"],
+html body[data-portal="teacher"] {
+  --page-px: var(--ngis-gutter-x) !important;
+}
+
+html body .ngis-container,
+html body .main > :is(
+  .subpage-container, .page, .workspace-shell, .tp-workspace,
+  .principal-desktop-view, .admin-dashboard-shell, .smx-users-root,
+  .cal-workspace, .sa-page, .sr-page, .ac-root, .wktt-body,
+  .timetable-workspace, .nb-drive-shell, .student-exams-workspace
+):not(#__layout_never__) {
+  width: 100% !important;
+  max-width: var(--ngis-layout-max) !important;
+  margin-inline: auto !important;
+  box-sizing: border-box !important;
+  padding-inline: var(--ngis-gutter-x) !important;
+}
+
+/* Topbar / hero inner content aligns to the exact same column as the page. */
+html body .hero:has(.hero-body) > .hero-body,
+html body .hero.hero-main > .hero-body {
+  width: 100% !important;
+  max-width: var(--ngis-layout-max) !important;
+  margin-inline: auto !important;
+  padding-left: max(var(--ngis-gutter-x), env(safe-area-inset-left, 0px)) !important;
+  padding-right: max(var(--ngis-gutter-x), env(safe-area-inset-right, 0px)) !important;
+  box-sizing: border-box !important;
+}
+/* Nested heroes inside an already padded page container avoid double gutters. */
+html body :is(.principal-desktop-view, .principal-mobile-view) .hero-body:not(#__layout_never__) {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* Page headers & footers share the same centered column. */
+html body .main :is(
+  .ngis-page-footer, .page-footer, .workspace-footer,
+  .smx-footer, .tp-footer, .admin-footer, .principal-footer
+):not(.side-foot):not(#__layout_never__) {
+  width: 100% !important;
+  max-width: var(--ngis-layout-max) !important;
+  margin-inline: auto !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: var(--ngis-header-gap) !important;
+  padding: 16px var(--ngis-gutter-x) !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-bottom: 0 !important;
+  border-top: 1px solid var(--ngis-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* ── 2. Grid / Flex alignment primitives ──────────────────────────────────
+   Reusable classes plus global baseline alignment for shared components. */
+html body .ngis-align-row,
+html body .ngis-header-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: var(--ngis-header-gap) !important;
+  min-width: 0 !important;
+}
+html body .ngis-align-grid {
+  display: grid !important;
+  align-items: center !important;
+  gap: var(--ngis-header-gap) !important;
+  min-width: 0 !important;
+}
+html body .ngis-meta-row {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: var(--ngis-meta-gap) !important;
+  min-width: 0 !important;
+  font-variant-numeric: tabular-nums lining-nums !important;
+}
+html body .ngis-actions {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  flex: 0 0 auto !important;
+  gap: var(--ngis-action-gap) !important;
+  min-width: var(--ngis-action-col) !important;
+  white-space: nowrap !important;
+}
+html body .ngis-actions--compact { min-width: var(--ngis-action-col-compact) !important; }
+
+/* Header / toolbar / filter-bar ROWS: consistent baseline & wrapping.
+   Explicit row containers only — never title/text/heading wrappers, which
+   must keep their stacked reading order. */
+html body .main :is(
+  .sa-head, .ngis-page-banner,
+  [class*="head-row"], [class*="top-row"],
+  [class*="toolbar"], [class*="filter-bar"]
+):not([class*="-text"]):not([class*="-heading"]):not([class*="-title"]):not([class*="-group"]):not([class*="-body"]):not([class*="-actions"]):not(#__layout_never__) {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: var(--ngis-header-gap) !important;
+  min-width: 0 !important;
+}
+html body .main :is(
+  .sa-head, .ngis-page-banner,
+  [class*="toolbar"], [class*="filter-bar"]
+):not([class*="-text"]):not([class*="-heading"]):not([class*="-title"]):not([class*="-group"]):not([class*="-body"]):not([class*="-actions"]):not(#__layout_never__) > :not([class*="grid"]):not([class*="table"]) {
+  min-width: 0 !important;
+}
+
+/* Inline icons, badges and chevrons keep a shared optical baseline. */
+/* Flex/text containers must be allowed to shrink so titles wrap/clamp
+   instead of pushing past the mobile viewport. */
+html body .main :is(
+  .exam-cal-heading-group, .exam-cal-top-row, .exam-cal-header,
+  .sr-page-head-text, .sr-page-head-main, .workspace-hero-text
+):not(#__layout_never__) {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+html body .main :is(
+  [data-ngis-icon], svg, [class*="badge"], [class*="status"],
+  [class*="chevron"], [class*="pill"], [class*="count"]
+):not(.ngis-3d-icon):not([data-icon-preserve-fill="true"]):not(#__layout_never__) {
+  flex-shrink: 0 !important;
+  vertical-align: middle !important;
+}
+html body .main :is(
+  [class*="row"], [class*="item"], tr
+):not(#__layout_never__) > :is(
+  [data-ngis-icon], svg, [class*="avatar"], [class*="indicator"],
+  [class*="leading-icon"], [class*="chevron"], [class*="actions"], [class*="action-col"]
+) {
+  align-self: center !important;
+}
+
+/* ── 3. Tabular numerals ──────────────────────────────────────────────────
+   Times, dates, scores, prices, counters and numeric table cells line up on
+   consistent digit columns across every portal. */
+html body .main :is(
+  time, [datetime],
+  [class*="time"], [class*="date"], [class*="score"], [class*="price"],
+  [class*="amount"], [class*="count"], [class*="counter"], [class*="num"],
+  [class*="stat-val"], [class*="kpi-val"], [class*="metric-val"],
+  [class*="total"], [class*="percent"], [class*="grade-val"],
+  .ngis-pag-btn, .ngis-pag-info, .status-badge, .badge
+):not(#__layout_never__),
+html body .main table :is(td, th):not([class*="action"]) {
+  font-variant-numeric: tabular-nums lining-nums !important;
+}
+
+/* ── 4. Truncation, line-clamping & action columns ────────────────────────
+   Long titles/meta clamp instead of clipping or pushing action buttons off
+   the right edge. */
+html body .ngis-truncate {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  min-width: 0 !important;
+}
+html body .ngis-clamp-1,
+html body .ngis-clamp-2,
+html body .ngis-clamp-3 {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  min-width: 0 !important;
+}
+html body .ngis-clamp-1 { -webkit-line-clamp: 1 !important; line-clamp: 1 !important; }
+html body .ngis-clamp-2 { -webkit-line-clamp: 2 !important; line-clamp: 2 !important; }
+html body .ngis-clamp-3 { -webkit-line-clamp: 3 !important; line-clamp: 3 !important; }
+
+html body .main :is(
+  [class*="card-title"], [class*="row-title"], [class*="doc-title"],
+  [class*="file-name"], [class*="item-title"], [class*="list-title"]
+):not(#__layout_never__) {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  min-width: 0 !important;
+}
+html body .main :is(
+  [class*="card-desc"], [class*="row-meta"], [class*="item-meta"],
+  [class*="subtitle"], [class*="description"]
+):not(#__layout_never__) {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+  line-clamp: 2 !important;
+  overflow: hidden !important;
+  min-width: 0 !important;
+}
+html body .main :is(
+  [class*="row-actions"], [class*="action-col"], [class*="actions-cell"],
+  td:last-child:has(> [class*="action"]), th:last-child:has(> [class*="action"])
+):not(#__layout_never__) {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: var(--ngis-action-gap) !important;
+  min-width: var(--ngis-action-col-compact) !important;
+  white-space: nowrap !important;
+}
+
+/* ── 5. Canonical radius scale & redundant-border cleanup ─────────────────
+   Cards = 10–12px, controls = 6–8px, pills = 9999px. Nested items and
+   full-bleed bars drop perimeter borders in favor of spacing, subtle tints
+   and a single structural divider. */
+html body .main :is(
+  .card, .ngis-card, .tw-card, .ov-card, .mp-card, .hub-card,
+  .dept-card, .dna-card, .demo-card, .telemetry-card, .profile-card,
+  .workspace-card, .tp-table-card, .tp-kpi-card, .ngis-sk-card,
+  .ngis-notification-card, .filter-stat-card, .ops-kpi-card, .ld-info-card,
+  .student-gov-card, [class$="-card"], [class^="card "]
+):not([class*="-dot"]):not([class*="-head"]):not([class*="-title"]):not([class*="-body"]):not([class*="-foot"]):not([class*="-action"]):not([class*="-link"]):not([class*="-desc"]):not([class*="-icon"]):not([class*="-badge"]):not([class*="-count"]):not(#__layout_never__) {
+  border-radius: var(--ngis-radius-card) !important;
+}
+html body .main :is(
+  .card, .ngis-card, .tw-card, .mp-card, .hub-card,
+  .dept-card, .dna-card, .demo-card, .profile-card,
+  .workspace-card, .ngis-notification-card, [class$="-card"]
+):not([class*="-dot"]):not([class*="-head"]):not([class*="-title"]):not([class*="-body"]):not([class*="-foot"]):not([class*="-action"]):not([class*="-link"]):not([class*="-desc"]):not([class*="-icon"]):not([class*="-badge"]):not([class*="-count"])
+ > :is(.card, .ngis-card, [class$="-card"]) {
+  border: 0 !important;
+  box-shadow: none !important;
+  background-color: var(--ngis-tint-subtle) !important;
+  border-radius: var(--ngis-radius-card-compact) !important;
+}
+
+/* Full-bleed bars (inside cards or as page-level strips): single structural
+   divider, no redundant side borders. */
+html body .main :is(
+  [class*="toolbar"], [class*="filter-bar"], [class*="search-bar"],
+  [class*="table-header"], [class*="card-head"], [class*="card-header"]
+):not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__):not(#__layout_never__) {
+  border-left: 0 !important;
+  border-right: 0 !important;
+  box-shadow: none !important;
+}
+html body .main :is(
+  .card, .ngis-card, [class$="-card"], [class*="table-wrap"], [class*="table-card"]
+):not(#__layout_never__) > :is(
+  [class*="toolbar"], [class*="filter-bar"], [class*="table-header"],
+  [class*="card-head"], [class*="card-header"]
+) {
+  border-top: 0 !important;
+  border-bottom: 1px solid var(--ngis-line) !important;
+  border-radius: 0 !important;
+}
+html body .main :is(
+  .card, .ngis-card, [class$="-card"], [class*="table-wrap"], [class*="table-card"]
+):not(#__layout_never__) > :is(
+  [class*="footer"], [class*="-foot"], .ngis-rows-footer
+):not(.side-foot) {
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-bottom: 0 !important;
+  border-top: 1px solid var(--ngis-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* List rows / task items: no individual card borders, one divider each. */
+html body .main :is(
+  .ngis-record-row, [class*="list-row"], [class*="doc-row"],
+  [class*="task-row"], [class*="file-row"], [class*="item-row"],
+  .sr-doc-row, .sa-row, .workspace-task-row
+):not(#__layout_never__) {
+  display: flex !important;
+  align-items: center !important;
+  gap: var(--ngis-header-gap) !important;
+  min-width: 0 !important;
+  border-top: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-bottom: 1px solid var(--ngis-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html body .main :is(
+  .ngis-record-row, [class*="list-row"], [class*="doc-row"],
+  [class*="task-row"], [class*="file-row"], [class*="item-row"]
+):not(#__layout_never__):last-child {
+  border-bottom: 0 !important;
+}
+
+/* Form controls & compact widgets snap to the canonical 6–8px scale. */
+html body .main :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+  select, textarea
+):not([class*="pill"]):not([class*="search-pill"]):not(#__layout_never__) {
+  border-radius: var(--ngis-radius-control) !important;
+}
+html body .main :is(
+  .smx-checkbox, [class*="checkbox"], [class*="checkbox-custom"]
+):not(#__layout_never__) {
+  border-radius: var(--ngis-radius-control-sm) !important;
+}
+
+/* Ad-hoc radii on portals/components normalize to the canonical scale. */
+html body .main :is(
+  .smx-page-btn, .cal-day-cell, .cal-event-chip, .cal-filter-pill,
+  .cal-btn-action, .sr-doc-icon, .sr-status, .ov-btn-ic,
+  .exam-status, .sa-status, .nb-status
+):not(#__layout_never__) {
+  border-radius: var(--ngis-radius-control) !important;
+}
+html body .main .dash-quick-btn:not(#__layout_never__) {
+  border-radius: var(--ngis-radius-card-compact) !important;
+}
+html body .main :is(
+  .cal-day-quick-add, .cal-details-cat-tag, .workspace-event-block,
+  [class*="checkbox"], input.rounded,
+  .workspace-agenda-day-item > div, .workspace-agenda-day-title > span
+):not(#__layout_never__) {
+  border-radius: var(--ngis-radius-control-sm) !important;
+}
+html body .main :is(
+  .cal-main-col, .cal-details-panel, .sr-eyebrow-pill, .sr-eyebrow-status
+):not(#__layout_never__) {
+  border-radius: var(--ngis-radius-card) !important;
+}
+html body .main .sr-eyebrow-pill,
+html body .main .sr-eyebrow-status {
+  border-radius: var(--ngis-radius-pill) !important;
+}
+/* Shared Stitch department cards: 10.5px / 14px -> 12px card token. */
+html body .main :is(
+  .bg-\[\#F7F9F7\].dark\:bg-slate-900\/60,
+  .bg-white.dark\:bg-black
+):not(#__layout_never__) {
+  border-radius: var(--ngis-radius-card) !important;
+}
+html body .main :is(
+  .principal-desktop-view *, .principal-mobile-view *,
+  .subpage-container.page [class*="dept-card"],
+  .subpage-container.page [class*="module-card"]
+):not([class*="avatar"]):not([class*="badge"]):not([class*="pill"]):not([class*="button"]):not([class*="btn"]):not([class*="icon"]):not([class*="circle"]):not([class*="dot"]):not([class*="chip"]):not([class*="progress"]):not([class*="tab"]):not([class*="seg"]):not(#__layout_never__) {
+  border-radius: var(--ngis-radius-card) !important;
+}
+
+/* Status badges / pills: rounded-full, tinted instead of double-bordered. */
+html body .main :is(
+  .status-badge, .badge, [class*="status-pill"], [class*="state-pill"]
+):not(#__layout_never__) {
+  border-radius: var(--ngis-radius-pill) !important;
+  font-variant-numeric: tabular-nums lining-nums !important;
+}
+
+/* ── 6. Responsive hierarchy ───────────────────────────────────────────── */
+@media (max-width: 1023px) {
+  html body .main :is(
+    .sa-head, [class*="toolbar"], [class*="filter-bar"]
+  ):not(#__layout_never__) {
+    align-items: flex-start !important;
+  }
+  html body .main .ngis-actions {
+    min-width: 0 !important;
+  }
+}
+@media (max-width: 1023px) {
+  /* Utility-class fallback: admin dashboard relies on Tailwind flex-col which
+     is unavailable offline; enforce a single-column stack on small screens. */
+  html body .main .admin-dashboard-shell:not(#__layout_never__) {
+    flex-direction: column !important;
+  }
+}
+@media (max-width: 767px) {
+  html body .main :is(
+    [class*="row-actions"], [class*="action-col"], [class*="actions-cell"]
+  ):not(#__layout_never__) {
+    min-width: 0 !important;
+  }
+  html body .main :is(
+    [class*="card-desc"], [class*="row-meta"], [class*="item-meta"]
+  ):not(#__layout_never__) {
+    -webkit-line-clamp: 1 !important;
+    line-clamp: 1 !important;
+  }
+}

@@ -38,19 +38,25 @@
         _p2.crossOrigin = "anonymous";
         document.head.appendChild(_p2);
       }
-      if (!document.querySelector('link[href*="family=Plus+Jakarta+Sans"]')) {
+      /* Canonical global Google Fonts link (single source of truth across all
+         portals). Remove duplicate/conflicting per-page Google Fonts links;
+         preserve a Cinzel-only link for the institutional school crest. */
+      const _canonicalFonts = "https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600&family=Instrument+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;500&family=Inter:wght@400;500&family=Kantumruy+Pro:wght@400;500&family=Material+Symbols+Outlined:wght@100..700&display=swap";
+      Array.prototype.forEach.call(
+        document.querySelectorAll('link[rel="stylesheet"][href*="fonts.googleapis.com/css2"]'),
+        function (l) {
+          if (l.id === "ngisGoogleFonts") return;
+          if (/Cinzel/.test(l.href) && !/Plus\+Jakarta|Inter|Red\+Hat|Instrument|Spline|Manrope|Merriweather/.test(l.href)) return;
+          if (l.parentNode) l.parentNode.removeChild(l);
+        }
+      );
+      if (!document.getElementById("ngisGoogleFonts")) {
         const _fLink = document.createElement("link");
+        _fLink.id = "ngisGoogleFonts";
         _fLink.rel = "stylesheet";
         _fLink.setAttribute("data-ngis-shell", "");
-        _fLink.href = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap";
+        _fLink.href = _canonicalFonts;
         document.head.appendChild(_fLink);
-      }
-      if (!document.querySelector('link[href*="family=Material+Symbols+Outlined"]')) {
-        const _mLink = document.createElement("link");
-        _mLink.rel = "stylesheet";
-        _mLink.setAttribute("data-ngis-shell", "");
-        _mLink.href = "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0";
-        document.head.appendChild(_mLink);
       }
     }
   } catch (e) { /* fonts fall back gracefully */ }
@@ -337,6 +343,18 @@
         _stScript.defer = true;
         document.head.appendChild(_stScript);
       }
+      if (!window.__NGIS_ACTION_HOVER_LABEL__ && !document.querySelector('script[src*="action-hover-label.js"]')) {
+        const _ahlScript = document.createElement("script");
+        _ahlScript.src = _root + "assets/js/action-hover-label.js?v=1.0";
+        _ahlScript.defer = true;
+        document.head.appendChild(_ahlScript);
+      }
+      if (!window.__NGIS_EMPTY_NORMALIZER__ && !document.querySelector('script[src*="ngis-empty-normalizer.js"]')) {
+        const _enScript = document.createElement("script");
+        _enScript.src = _root + "assets/js/ngis-empty-normalizer.js?v=1.3";
+        _enScript.defer = true;
+        document.head.appendChild(_enScript);
+      }
       if (!window.NGIS_PAGINATION && !document.querySelector('script[src*="ngis-pagination.js"]')) {
         const _pgScript = document.createElement("script");
         _pgScript.src = _root + "assets/js/ngis-pagination.js?v=1.0";
@@ -354,7 +372,7 @@
       }
       if (!window.NGIS_EMPTY && !document.querySelector('script[src*="ngis-empty-state.js"]')) {
         const _esScript = document.createElement("script");
-        _esScript.src = _root + "assets/js/ngis-empty-state.js?v=2.0";
+        _esScript.src = _root + "assets/js/ngis-empty-state.js?v=3.2";
         _esScript.defer = true;
         document.head.appendChild(_esScript);
       }
@@ -415,6 +433,16 @@
         _navbarLink.href = _root + "assets/css/navbar.css?v=2.1";
         document.head.appendChild(_navbarLink);
       }
+      /* Global skeleton-system.css — loaded once as a shell stylesheet so the
+         immediate route skeleton is styled on EVERY portal and every page,
+         including cross-portal SPA transitions. */
+      if (!document.querySelector('link[href*="skeleton-system.css"]')) {
+        const _skLink = document.createElement("link");
+        _skLink.rel = "stylesheet";
+        _skLink.setAttribute("data-ngis-shell", "");
+        _skLink.href = _root + "assets/css/skeleton-system.css?v=1.0";
+        document.head.appendChild(_skLink);
+      }
       if (!window.__NGIS_NAVBAR_INITIALIZED__ && !document.querySelector('script[src*="navbar.js"]')) {
         const _navbarScript = document.createElement("script");
         _navbarScript.src = _root + "assets/js/navbar.js?v=2.2";
@@ -470,14 +498,88 @@
         _flatLink = document.createElement("link");
         _flatLink.rel = "stylesheet";
         _flatLink.setAttribute("data-ngis-shell", "");
-        _flatLink.href = _root + "assets/css/flat-surfaces.css?v=1.0";
+        _flatLink.href = _root + "assets/css/flat-surfaces.css?v=1.1";
+      }
+      /* Student Portal Stitch redesign — exact Stitch layout/geometry mapped
+         to the app's own font & color tokens. Loaded before global-typography
+         so the app's unified font system remains the final typography layer. */
+      let _ssLink = document.querySelector('link[href*="student-stitch.css"]');
+      if (!_ssLink) {
+        _ssLink = document.createElement("link");
+        _ssLink.rel = "stylesheet";
+        _ssLink.setAttribute("data-ngis-shell", "");
+        _ssLink.href = _root + "assets/css/student-stitch.css?v=5.4";
+      }
+      /* Student exact-reference DOM refinements (icon/header polish only). */
+      if (!document.querySelector('script[src*="student-stitch-ref.js"]')) {
+        const _refScript = document.createElement("script");
+        _refScript.src = _root + "assets/js/student-stitch-ref.js?v=1.3";
+        _refScript.setAttribute("data-ngis-shell", "");
+        document.head.appendChild(_refScript);
+      }
+      /* Global typography is the final managed stylesheet so legacy font
+         chains cannot override the unified font system. */
+      let _gtLink = document.querySelector('link[href*="global-typography.css"]');
+      if (!_gtLink) {
+        _gtLink = document.createElement("link");
+        _gtLink.rel = "stylesheet";
+        _gtLink.setAttribute("data-ngis-shell", "");
+        _gtLink.href = _root + "assets/css/global-typography.css?v=1.0";
+      }
+      /* Global filter-bar design standard is the LAST managed stylesheet so
+         the white container + borderless #F1F5EE pill pattern wins globally. */
+      let _fbLink = document.querySelector('link[href*="global-filter-bar.css"]');
+      if (!_fbLink) {
+        _fbLink = document.createElement("link");
+        _fbLink.rel = "stylesheet";
+        _fbLink.setAttribute("data-ngis-shell", "");
+        _fbLink.href = _root + "assets/css/global-filter-bar.css?v=1.4";
+      }
+      /* Table row action hover labels (single floating tip, scoped to row actions). */
+      let _ahlLink = document.querySelector('link[href*="action-hover-label.css"]');
+      if (!_ahlLink) {
+        _ahlLink = document.createElement("link");
+        _ahlLink.rel = "stylesheet";
+        _ahlLink.setAttribute("data-ngis-shell", "");
+        _ahlLink.href = _root + "assets/css/action-hover-label.css?v=1.0";
+      }
+      /* Global empty-state design standard — LAST managed stylesheet so legacy
+         oversized illustrations and hover-lift buttons are superseded. */
+      let _esLink = document.querySelector('link[href*="global-empty-states.css"]');
+      if (!_esLink) {
+        _esLink = document.createElement("link");
+        _esLink.rel = "stylesheet";
+        _esLink.setAttribute("data-ngis-shell", "");
+        _esLink.href = _root + "assets/css/global-empty-states.css?v=1.0";
+      }
+      /* Global layout / alignment / border system — managed tail after
+         global-filter-bar.css (before action-hover-label & empty-state tail
+         sheets) so the shared centered container, baseline alignment, tabular
+         numerals, truncation and canonical radius scale win over filter-bar
+         borders while preserving the documented tail-sheet invariants. */
+      let _glLink = document.querySelector('link[href*="global-layout-system.css"]');
+      if (!_glLink) {
+        _glLink = document.createElement("link");
+        _glLink.rel = "stylesheet";
+        _glLink.setAttribute("data-ngis-shell", "");
+        _glLink.href = _root + "assets/css/global-layout-system.css?v=1.6";
       }
       const _orderTail = function () {
         if (_sdLink) { document.head.appendChild(_sdLink); }
         document.head.appendChild(_flatLink);
         if (_tsLink) { document.head.appendChild(_tsLink); }
+        if (_ssLink) { document.head.appendChild(_ssLink); }
+        document.head.appendChild(_gtLink);
+        document.head.appendChild(_ahlLink);
+        document.head.appendChild(_fbLink);
+        document.head.appendChild(_glLink);
+        document.head.appendChild(_esLink);
       };
-      const _isManaged = function (n) { return n === _sdLink || n === _flatLink || n === _tsLink; };
+      const _isManaged = function (n) {
+        return n === _sdLink || n === _flatLink || n === _tsLink || n === _ssLink
+          || n === _gtLink || n === _fbLink || n === _ahlLink || n === _esLink
+          || n === _glLink;
+      };
       _orderTail();
       if (!window.__NGIS_TAIL_ORDER__) {
         window.__NGIS_TAIL_ORDER__ = true;
@@ -537,7 +639,7 @@
         var _shellLink = document.createElement("link");
         _shellLink.rel = "stylesheet";
         _shellLink.setAttribute("data-ngis-shell", "");
-        _shellLink.href = _mRoot + "assets/css/mobile-shell.css?v=1.3";
+        _shellLink.href = _mRoot + "assets/css/mobile-shell.css?v=1.4";
         document.head.appendChild(_shellLink);
       }
 
@@ -551,7 +653,7 @@
       }
       if (!window.NGIS_BOTTOM_SHEET && !document.querySelector('script[src*="bottom-sheet-adapter.js"]')) {
         var _bsScript = document.createElement("script");
-        _bsScript.src = _mRoot + "assets/js/bottom-sheet-adapter.js?v=1.2";
+        _bsScript.src = _mRoot + "assets/js/bottom-sheet-adapter.js?v=1.3";
         document.head.appendChild(_bsScript);
       }
 
@@ -738,7 +840,7 @@
             icon: "school",
             collapsible: true,
             children: [
-              { id: "student-profiles", label: "Student Profiles", icon: "school", href: "pages/admin/admin-student-profiles.html" },
+              { id: "student-profiles", label: "Student Information Management", icon: "school", href: "pages/admin/admin-students.html" },
               { id: "verify-student", label: "Student Profile Updates", icon: "checkCircle", href: "pages/admin/admin-student-verify.html" },
               { id: "student-assign", label: "Class Assignment", icon: "group_add", href: "pages/admin/admin-student-assign.html" },
             ]
@@ -840,7 +942,6 @@
 
           { id:"submissions", label:"Assignments & Submissions", icon:"documents",      href:"pages/teacher/teacher-submissions.html" },
 
-          { id:"reports",     label:"Academic Reports",          icon:"grades",         href:"pages/teacher/teacher-reports.html" },
 
           { id:"lessons",    label:"Learning Materials",         icon:"book",           href:"pages/teacher/teacher-lessons.html" },
 
@@ -958,7 +1059,6 @@
           { id: "academic-workspace", label: "Academic Workspace", icon: "dashboard", href: "pages/principal/principal-academic-workspace.html" },
           { id: "adjustment-requests", label: "Adjustment Requests", icon: "documents", href: "pages/principal/principal-requests.html" },
           { id: "departments", label: "Academic Departments", icon: "departments", href: "pages/principal/principal-departments.html" },
-          { id: "curriculum-subjects", label: "Curriculum Subjects", icon: "book", href: "pages/principal/principal-subjects.html" },
           { id: "academic-calendar", label: "Academic Calendar", icon: "calendar", href: "pages/principal/principal-calendar.html" },
           { id: "exams", label: "Exams & Results", icon: "exams", href: "pages/principal/principal-exams.html" },
           { id: "reports", label: "Report Approval", icon: "report", href: "pages/principal/principal-reports.html" },
@@ -1178,7 +1278,6 @@
 
       { id: "submissions", label: "Work", icon: "documents", href: "pages/teacher/teacher-submissions.html" },
 
-      { id: "reports", label: "Reports", icon: "grades", href: "pages/teacher/teacher-reports.html" },
 
       { id: "profile", label: "Profile", icon: "person", href: "pages/teacher/teacher-profile.html" },
 
@@ -2084,18 +2183,6 @@
 
           </a>
 
-          <button class="sidebar-collapse-btn" id="sidebarCollapseBtn" aria-label="Collapse sidebar" type="button" data-purpose="sidebar-collapse-button">
-
-            <svg class="side-collapse-svg" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-
-              <line x1="6" y1="5" x2="6" y2="19"></line>
-
-              <polyline points="16 7 10 12 16 17"></polyline>
-
-            </svg>
-
-          </button>
-
           <button class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close navigation" type="button">
 
             <span data-ngis-icon="close" data-icon-size="18" aria-hidden="true"></span>
@@ -2104,12 +2191,9 @@
 
         </div>
 
-        <div class="sb-search-wrap">
-          <div class="sb-search-box">
-            <span class="sb-search-icon" data-ngis-icon="search" data-icon-size="16" aria-hidden="true"></span>
-            <input type="search" class="sb-search-input" id="sidebarSearchInput" placeholder="Find a page…" aria-label="Filter navigation links" autocomplete="off">
-          </div>
-        </div>
+        <!-- Single global search lives in the topbar (#ngisGlobalNavbar); the
+             sidebar filter block and the "K"-looking collapse chevron were
+             duplicate shell chrome and are removed at their DOM source. -->
 
         <nav class="side-nav custom-scrollbar" aria-label="Main Navigation">
 
@@ -3657,33 +3741,12 @@
 
 
 
-    /* ── Sidebar collapse / expand (desktop) ── */
-
+    /* ── Sidebar collapse / expand (desktop) ──
+       The single functional toggle is the topbar hamburger
+       (#navSidebarCollapseBtn / [data-action="toggle-sidebar"]) plus the docked
+       boundary expand button (#sidebarExpandBtn). The old in-brand collapse
+       chevron (which read as a stray "K") is intentionally not re-created. */
     let collapseBtn = sidebar.querySelector('#sidebarCollapseBtn');
-
-    if (!collapseBtn) {
-
-      collapseBtn = el(`
-
-        <button class="sidebar-collapse-btn" id="sidebarCollapseBtn" aria-label="Collapse sidebar" type="button" data-purpose="sidebar-collapse-button">
-
-          <svg class="side-collapse-svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-
-            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
-
-            <path d="M9 4v16"></path>
-
-            <path d="M15 10l-2 2 2 2"></path>
-
-          </svg>
-
-        </button>`);
-
-      sidebar.querySelector('.side-brand').appendChild(collapseBtn);
-
-    }
-
-
 
     // Docked Open/Collapse Toggle Button directly on sidebar boundary
 
@@ -4784,7 +4847,7 @@
       const ptrCss = document.createElement("link");
       ptrCss.rel = "stylesheet";
       ptrCss.setAttribute("data-ngis-shell", "");
-      ptrCss.href = _P + "assets/css/mobile-refresh.css?v=1.1";
+      ptrCss.href = _P + "assets/css/mobile-refresh.css?v=1.3";
       document.head.appendChild(ptrCss);
     }
 
@@ -4801,8 +4864,8 @@
       "assets/js/upload-feedback.js",
       "assets/js/native-ui.js?v=2.1",
       "assets/js/ngis-select.js?v=2.0",
-      "assets/js/mobile-refresh.js?v=1.1",
-      "assets/js/ngis-teacher-data.js?v=1.0",
+      "assets/js/mobile-refresh.js?v=1.4",
+      "assets/js/ngis-teacher-data.js?v=1.1",
       "assets/js/student-classes.js?v=3.0",
       "assets/js/ngis-copy.js",
       "assets/js/error-messages.js",
@@ -5364,6 +5427,7 @@
 
       // 2. Normalize bare buttons (Rule 8: verb + noun, no bare 'Submit', 'OK', 'Yes', 'Next')
       document.querySelectorAll('button, a.btn, .btn').forEach(function(btn) {
+        if (btn.hasAttribute('data-ngis-label-keep')) return;
         var txt = btn.textContent.trim();
         if (txt === 'Submit') {
           var isSearch = btn.closest('form') && (btn.closest('form').id.indexOf('search') !== -1 || btn.closest('form').id.indexOf('filter') !== -1);

@@ -195,15 +195,6 @@
         timeLabel: shortDate(plusDaysISO(-2)),
         detail: 'Approved by the Principal Office. Room Hall B is reserved for the assessment window.',
         href: 'teacher-exams.html'
-      },
-      {
-        id: 'pu-4',
-        kind: 'published',
-        title: 'Reports published',
-        subtitle: '6 Grade 11B Term 2 transcripts released',
-        timeLabel: shortDate(plusDaysISO(-3)),
-        detail: 'Six verified Term 2 academic reports have been approved and released to student and parent portals.',
-        href: 'teacher-reports.html'
       }
     ];
 
@@ -472,19 +463,6 @@
       }
     });
 
-    (state.data.reports || []).forEach(function (rep) {
-      if (rep.workflow === 'needs_revision') {
-        actions.push({
-          prio: 0,
-          icon: 'report',
-          attention: true,
-          title: rep.studentName + ' — ' + rep.term,
-          sub: 'Academic report requires revision',
-          href: 'teacher-reports.html'
-        });
-      }
-    });
-
     actions.sort(function (a, b) { return a.prio - b.prio; });
     if (cntEl) cntEl.textContent = actions.length ? '(' + actions.length + ')' : '';
 
@@ -563,7 +541,7 @@
           meta: 'Principal Office · ' + (item.timeLabel || ''),
           body: item.detail,
           href: item.href,
-          cta: item.href === 'teacher-reports.html' ? 'Open Reports' : 'Open Examinations'
+          cta: 'Open Examinations'
         });
       });
     });

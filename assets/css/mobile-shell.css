@@ -253,3 +253,303 @@ html, body {
     background-image: none !important;
   }
 }
+
+/* ── 9. MOBILE SIDEBAR DRAWER — FIXED HEADER / SCROLLABLE NAV / FIXED FOOTER
+   PERMANENT global drawer contract for every portal at <=1024px.
+   The drawer is a three-zone flex column that fits the exact available
+   viewport (100dvh, border-box, safe-area padded):
+     • .side-brand — pinned header with the close button always reachable
+     • .side-nav   — the ONLY vertical scroller, with bottom breathing room
+     • .side-foot  — pinned bottom actions (Help & Support, Log out)
+   ID-anchored selectors outrank class-only auto-sheet / legacy rules at any
+   stylesheet load order, so a cached or stray `.ngis-auto-sheet` tag can
+   never tear `.side-nav` out of the flex column again.
+   ──────────────────────────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  :root {
+    --ngis-sb-drawer-w: min(300px, 86vw);
+    --ngis-sb-header-h: 60px;
+    --ngis-sb-row-h: 40px;
+    --ngis-sb-foot-row-h: 40px;
+    --ngis-sb-tap: 40px;
+    --ngis-sb-font: 13px;
+    --ngis-sb-group-font: 10.5px;
+    --ngis-sb-divider: #E8F3ED;
+  }
+  [data-theme="dark"] { --ngis-sb-divider: #26352C; }
+
+  /* 9a. Drawer shell — exact viewport height, safe-area inset, no centering. */
+  html body #sidebar.sidebar,
+  html body #sidebar.sidebar.ngis-auto-sheet,
+  html body #sidebar.sidebar.ngis-auto-sheet.ngis-auto-sheet--solo {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: auto !important;
+    inset: 0 auto 0 0 !important;
+    width: var(--ngis-sb-drawer-w) !important;
+    min-width: 0 !important;
+    max-width: 88vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: var(--ngis-sa-top) 0 var(--ngis-sa-bottom) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    align-content: flex-start !important;
+    justify-content: flex-start !important;
+    background: var(--ngis-sb-surface, #FFFFFF) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+    overscroll-behavior: contain !important;
+    animation: none !important;
+    z-index: 1000 !important;
+  }
+  html body.ngis-layout-ready #sidebar.sidebar:not(.open) {
+    transform: translateX(-100%) !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  html body #sidebar.sidebar.open,
+  html body #sidebar.sidebar.open.ngis-auto-sheet {
+    transform: translateX(0) !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+
+  /* 9b. Neutralize any auto-sheet artifacts injected by legacy/cached code. */
+  html body #sidebar.sidebar .ngis-auto-handle,
+  html body #sidebar.sidebar > .ngis-auto-handle {
+    display: none !important;
+  }
+  html body #sidebar.sidebar > .ngis-auto-sheet-card {
+    position: static !important;
+    inset: auto !important;
+    top: auto !important; bottom: auto !important; left: auto !important; right: auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  html body #sidebar.sidebar > .ngis-auto-sheet-card::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  /* 9c. Fixed header — brand + easy-to-tap close button. */
+  html body #sidebar.sidebar > .side-brand {
+    flex: 0 0 var(--ngis-sb-header-h) !important;
+    height: var(--ngis-sb-header-h) !important;
+    min-height: var(--ngis-sb-header-h) !important;
+    max-height: var(--ngis-sb-header-h) !important;
+    width: 100% !important;
+    align-self: stretch !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    position: relative !important;
+    z-index: 2 !important;
+    padding: 0 12px 0 16px !important;
+    gap: 8px !important;
+    background: var(--ngis-sb-surface, #FFFFFF) !important;
+    border-bottom: 1px solid var(--ngis-sb-divider) !important;
+  }
+  html body #sidebar.sidebar .side-brand-info {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+  html body #sidebar.sidebar .side-brand-titles {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  html body #sidebar.sidebar .sidebar-close-btn,
+  html body #sidebar.sidebar #sidebarCloseBtn {
+    display: inline-flex !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    position: static !important;
+    width: var(--ngis-sb-tap) !important;
+    height: var(--ngis-sb-tap) !important;
+    min-width: var(--ngis-sb-tap) !important;
+    min-height: var(--ngis-sb-tap) !important;
+    flex: 0 0 var(--ngis-sb-tap) !important;
+    margin-left: auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: 1px solid #E1E9E3 !important;
+    border-radius: 8px !important;
+    background: #FFFFFF !important;
+    color: #29352E !important;
+    cursor: pointer !important;
+    touch-action: manipulation !important;
+  }
+  html body #sidebar.sidebar .sidebar-close-btn svg { width: 18px !important; height: 18px !important; }
+
+  /* 9d. Independently scrollable navigation — bottom padding keeps the final
+         row clear of the pinned footer; no overlap is possible. */
+  html body #sidebar.sidebar > .side-nav {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    align-self: stretch !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    position: static !important;
+    inset: auto !important;
+    top: auto !important; bottom: auto !important; left: auto !important; right: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 10px 10px 24px !important;
+    scroll-padding-bottom: 24px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    background: transparent !important;
+  }
+
+  /* 9e. Pinned bottom actions — always visible, never overlapped by nav rows. */
+  html body #sidebar.sidebar > .side-foot {
+    flex: 0 0 auto !important;
+    position: relative !important;
+    z-index: 2 !important;
+    width: 100% !important;
+    align-self: stretch !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+    padding: 8px 10px 10px !important;
+    background: var(--ngis-sb-surface, #FFFFFF) !important;
+    border-top: 1px solid var(--ngis-sb-divider) !important;
+    box-shadow: none !important;
+  }
+  html body #sidebar.sidebar > .side-foot .nav-link {
+    width: 100% !important;
+    flex: 0 0 auto !important;
+    min-height: var(--ngis-sb-foot-row-h) !important;
+    height: var(--ngis-sb-foot-row-h) !important;
+    padding: 0 10px !important;
+  }
+
+  /* 9f. Rows, groups, labels — responsive sizing without horizontal overflow. */
+  html body #sidebar.sidebar .nav-link,
+  html body #sidebar.sidebar .nav-group-label,
+  html body #sidebar.sidebar .nav-subgroup-label,
+  html body #sidebar.sidebar .nav-nested-label {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+  html body #sidebar.sidebar .nav-link {
+    min-height: var(--ngis-sb-row-h) !important;
+    height: var(--ngis-sb-row-h) !important;
+    font-size: var(--ngis-sb-font) !important;
+  }
+  html body #sidebar.sidebar .nav-link-label {
+    min-width: 0 !important;
+    font-size: var(--ngis-sb-font) !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+  html body #sidebar.sidebar .nav-group-label {
+    min-width: 0 !important;
+    font-size: var(--ngis-sb-group-font) !important;
+  }
+  html body #sidebar.sidebar .nav-group,
+  html body #sidebar.sidebar .nav-group-links,
+  html body #sidebar.sidebar .nav-subgroup,
+  html body #sidebar.sidebar .nav-subgroup-links,
+  html body #sidebar.sidebar .nav-nested-group,
+  html body #sidebar.sidebar .nav-nested-links {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    flex-shrink: 0 !important;
+  }
+  html body #sidebar.sidebar .nav-subgroup {
+    overflow: visible !important;
+  }
+
+  /* 9g. Main page dimming + floating dock hidden while drawer is open. */
+  html body #scrim.scrim { z-index: 990 !important; }
+  html body #scrim.scrim.show {
+    z-index: 990 !important;
+    background: rgba(20, 35, 27, .36) !important;
+    pointer-events: auto !important;
+  }
+  body.sidebar-open #ngisChipDock,
+  body.sidebar-open .ngis-chip-dock,
+  body.sidebar-open .bottomnav,
+  body.sidebar-open .mob-bottomnav {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  /* 9h. Responsive widths / spacing / typography across phone sizes. */
+  @media (max-width: 359px) {
+    :root {
+      --ngis-sb-drawer-w: min(276px, 90vw);
+      --ngis-sb-header-h: 56px;
+      --ngis-sb-row-h: 38px;
+      --ngis-sb-foot-row-h: 38px;
+      --ngis-sb-tap: 38px;
+      --ngis-sb-font: 12.5px;
+      --ngis-sb-group-font: 10px;
+    }
+    html body #sidebar.sidebar > .side-brand { padding: 0 8px 0 12px !important; }
+    html body #sidebar.sidebar > .side-nav,
+    html body #sidebar.sidebar > .side-foot { padding-left: 8px !important; padding-right: 8px !important; }
+    html body #sidebar.sidebar .side-brand-crest {
+      width: 28px !important; height: 28px !important; flex: 0 0 28px !important;
+    }
+    html body #sidebar.sidebar .side-brand-name { font-size: 13.5px !important; }
+    html body #sidebar.sidebar .nav-link { gap: 8px !important; padding: 0 8px !important; }
+  }
+  @media (min-width: 431px) and (max-width: 1024px) {
+    :root {
+      --ngis-sb-drawer-w: min(320px, 82vw);
+      --ngis-sb-header-h: 64px;
+      --ngis-sb-row-h: 42px;
+      --ngis-sb-foot-row-h: 42px;
+      --ngis-sb-tap: 42px;
+      --ngis-sb-font: 13.5px;
+    }
+  }
+  @media (orientation: landscape) and (max-height: 560px) {
+    :root {
+      --ngis-sb-header-h: 52px;
+      --ngis-sb-row-h: 36px;
+      --ngis-sb-foot-row-h: 36px;
+      --ngis-sb-tap: 36px;
+    }
+    html body #sidebar.sidebar > .side-nav { padding-top: 6px !important; padding-bottom: 12px !important; }
+    html body #sidebar.sidebar > .side-foot { padding-top: 6px !important; padding-bottom: 6px !important; }
+  }
+}

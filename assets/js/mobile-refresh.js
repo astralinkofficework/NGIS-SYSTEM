@@ -20,17 +20,35 @@
     tsTickMs: 30000
   };
 
+  /* CSS custom properties in design-tokens.css are the single source of truth
+     for gesture thresholds; JS fallbacks keep the engine safe before CSS loads. */
+  function readTokenPx(name, fallback) {
+    try {
+      var cs = window.getComputedStyle(document.documentElement);
+      var n = parseFloat(cs.getPropertyValue(name));
+      return isFinite(n) && n > 0 ? n : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function syncConfigFromTokens() {
+    CONFIG.detectPx = readTokenPx('--ngis-ptr-detect', 10);
+    CONFIG.thresholdPx = readTokenPx('--ngis-ptr-threshold', 72);
+    CONFIG.maxPullPx = readTokenPx('--ngis-ptr-max-pull', 112);
+  }
+
   /* ── 1. Intelligent 3-Category Page Classifier ─────────────────────────── */
+  /* Category C — auth, error, onboarding, previews, document viewers, modals,
+     and full-page drag-and-drop builders that must never trigger a pull. */
   var PROTECTED_PATTERNS = [
     /(^|\/)(index|login|register|signup)\.html$/i,
     /admin-modal-/i,
-    /offline\.html$/i,
-    /transcript-viewer\.html$/i,
-    /motion-preview\.html$/i,
-    /design-system-preview\.html$/i,
-    /empty-states-demo\.html$/i
+    /(^|\/)(offline|404|error|access-denied|onboarding|transcript-viewer|motion-preview|design-system-preview|empty-states-demo|ux-demo|principal-timetable-builder)\.html$/i
   ];
 
+  /* Category B — context-aware academic/configuration views where refresh is
+     allowed only when no editing, unsaved change, or inner scroll is active. */
   var CONTEXT_AWARE_PATTERNS = [
     /profile/i,
     /timetable/i,
@@ -41,7 +59,18 @@
     /settings/i,
     /security/i,
     /assign/i,
-    /builder/i
+    /verify/i,
+    /school-information/i,
+    /roles-permissions/i,
+    /system-general-setting/i,
+    /system-exam-config/i,
+    /system-school-(week|year)/i,
+    /system-schedule/i,
+    /department-detail/i,
+    /campus\.html$/i,
+    /data-dictionary/i,
+    /dashboard-content/i,
+    /help-support/i
   ];
 
   function getPagePath() {
@@ -73,6 +102,7 @@
     runToken: 0,
     lastUpdatedAt: 0,
     registered: null,
+    shellRegistered: null,
     listenersBound: false,
     tickTimer: 0,
     resetTimer: 0,
@@ -95,8 +125,14 @@
   };
 
   /* ── 3. Timestamp Storage & Relative Formatting (Rule 2 — Say When) ────── */
+  function activeScope() {
+    if (state.registered && state.registered.scope) return state.registered.scope;
+    if (state.shellRegistered && state.shellRegistered.scope) return state.shellRegistered.scope;
+    return '';
+  }
+
   function tsStorageKey() {
-    var scope = (state.registered && state.registered.scope) ? ':' + state.registered.scope : '';
+    var scope = activeScope() ? ':' + activeScope() : '';
     return 'ngis_ptr_ts:' + getPagePath() + scope;
   }
 
@@ -134,6 +170,20 @@
   }
 
   /* ── 4. Protected Overlay, Form, Upload & Scroll Safety Checks ─────────── */
+  function isEffectivelyVisible(el) {
+    if (!el || el.nodeType !== 1) return false;
+    var cur = el;
+    while (cur && cur !== document.documentElement) {
+      var cs = window.getComputedStyle(cur);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) <= 0.05) {
+        return false;
+      }
+      cur = cur.parentElement;
+    }
+    var rects = el.getClientRects();
+    return Boolean(rects && rects.length && rects[0].width > 0 && rects[0].height > 0);
+  }
+
   function isProtectedState() {
     if (state.category === 'C') return true;
     var b = document.body;
@@ -153,13 +203,12 @@
       '[data-ngis-uploading="true"], .exam-dragging, [data-dragging="true"]'
     )) return true;
 
-    // Protect any visible modal dialog
+    // Protect any genuinely visible modal dialog. Dormant sheets/menus are kept
+    // in the DOM with opacity > 0 inside a display:none parent — check the full
+    // ancestor chain and client rects so idle pages are never falsely blocked.
     var dialogs = document.querySelectorAll('[role="dialog"]:not(.hidden):not([hidden])');
     for (var i = 0; i < dialogs.length; i++) {
-      var cs = window.getComputedStyle(dialogs[i]);
-      if (cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.05) {
-        return true;
-      }
+      if (isEffectivelyVisible(dialogs[i])) return true;
     }
 
     // Protect unsaved changes
@@ -175,8 +224,11 @@
     }
     if (ae && ae.isContentEditable) return true;
 
-    if (state.registered && typeof state.registered.canRefresh === 'function') {
-      try { if (state.registered.canRefresh() === false) return true; } catch (_) {}
+    var registrations = [state.registered, state.shellRegistered];
+    for (var r = 0; r < registrations.length; r++) {
+      if (registrations[r] && typeof registrations[r].canRefresh === 'function') {
+        try { if (registrations[r].canRefresh() === false) return true; } catch (_) {}
+      }
     }
 
     return false;
@@ -259,16 +311,22 @@
       return;
     }
 
-    // Mount subtly inside existing page heading without creating a second header or enlarging topbar
+    // Mount subtly inside the existing page heading without creating a second
+    // header or enlarging the topbar. Supports banner, hero, compact and
+    // workspace-dashboard header architectures across all portals.
+    var pageH1 = document.querySelector('main h1');
     var host =
       document.querySelector('.ngis-page-banner-text') ||
       document.querySelector('.tp-page-heading') ||
       document.querySelector('.sa-title-block') ||
       document.querySelector('.ngis-compact-header-main') ||
-      (document.querySelector('main h1') && document.querySelector('main h1').parentElement);
+      document.querySelector('.hero-text') ||
+      document.querySelector('.workspace-hero-text') ||
+      (pageH1 && pageH1.parentElement) ||
+      document.querySelector('.lf-header');
     if (!host) return;
-    // Never mount inside fixed topbar or hero banner chrome
-    if (host.closest('#heroBanner, .hero, .hero-main, .hero-body, .hero-text, .topbar, .htb-bar, #ngisChipDock')) return;
+    // Never mount inside fixed topbar / legacy hero-topbar chrome or bottom dock.
+    if (host.closest('.hero-topbar, .topbar, .htb-bar, #ngisGlobalNavbar, .ngis-navbar, #ngisChipDock, #htbDropdown')) return;
 
     var wrap = document.createElement('div');
     wrap.id = 'ngisPtrFreshness';
@@ -397,20 +455,56 @@
     announce('Refreshing content');
 
     var run = function () {
+      var ctx = { source: source || 'gesture', token: token };
+      var handlers = [];
       if (state.registered && typeof state.registered.onRefresh === 'function') {
-        return Promise.resolve().then(function () {
-          return state.registered.onRefresh({ source: source || 'gesture', token: token });
-        });
+        handlers.push(state.registered.onRefresh);
       }
-      // Safe frontend-only default refresh: re-hydrate icons, notify custom listeners, preserve all context
-      return new Promise(function (resolve) {
-        setTimeout(function () {
-          try {
-            var ev = new CustomEvent('ngis:refresh', { detail: { source: source || 'gesture', path: startPath } });
-            window.dispatchEvent(ev);
-          } catch (_) {}
-          resolve({ added: 0, updated: 0, removed: 0 });
-        }, prefersReducedMotion() ? 40 : 260);
+      if (state.shellRegistered && typeof state.shellRegistered.onRefresh === 'function') {
+        handlers.push(state.shellRegistered.onRefresh);
+      }
+      // Safe frontend-only default refresh: notify page listeners, re-hydrate
+      // icons, and preserve tabs/search/filters/sort/pagination and scroll.
+      var defaultRefresh = function () {
+        return new Promise(function (resolve) {
+          setTimeout(function () {
+            var totals = { added: 0, updated: 0, removed: 0 };
+            try {
+              var ev = new CustomEvent('ngis:refresh', {
+                detail: {
+                  source: source || 'gesture',
+                  path: startPath,
+                  report: function (delta) {
+                    delta = delta || {};
+                    totals.added += Number(delta.added) || 0;
+                    totals.updated += Number(delta.updated) || 0;
+                    totals.removed += Number(delta.removed) || 0;
+                  }
+                }
+              });
+              window.dispatchEvent(ev);
+            } catch (_) {}
+            if (window.NGIS && typeof window.NGIS.hydrate === 'function') {
+              try { window.NGIS.hydrate(getContentTarget()); } catch (_) {}
+            }
+            resolve(totals);
+          }, prefersReducedMotion() ? 40 : 260);
+        });
+      };
+      var jobs = handlers.length
+        ? handlers.map(function (fn) {
+            return Promise.resolve().then(function () { return fn(ctx); });
+          })
+        : [defaultRefresh()];
+      return Promise.all(jobs).then(function (results) {
+        var totals = { added: 0, updated: 0, removed: 0 };
+        results.forEach(function (r) {
+          r = r || {};
+          totals.added += Number(r.added) || 0;
+          totals.updated += Number(r.updated) || 0;
+          totals.removed += Number(r.removed) || 0;
+        });
+        return totals;
       });
     };
 
@@ -462,38 +556,73 @@
   }
 
   /* ── 8. Rule 3: Intelligent Content Reconciliation (Slide the New In) ──── */
+  function expireNewPill(el, ttlMs) {
+    var pill = el.querySelector('.ngis-ptr-new-pill');
+    if (!pill) return;
+    if (el.__ngisPtrPillTimer) window.clearTimeout(el.__ngisPtrPillTimer);
+    if (ttlMs <= 0) return;
+    el.__ngisPtrPillTimer = window.setTimeout(function () {
+      if (pill.parentNode) pill.parentNode.removeChild(pill);
+      el.__ngisPtrPillTimer = 0;
+    }, ttlMs);
+  }
+
+  function liveChildAt(container, index) {
+    var cursor = -1;
+    for (var i = 0; i < container.children.length; i++) {
+      var child = container.children[i];
+      if (child.hasAttribute('data-ptr-removing')) continue;
+      cursor++;
+      if (cursor === index) return child;
+    }
+    return null;
+  }
+
   function reconcileList(container, nextItems, opts) {
     opts = opts || {};
-    if (!container || !Array.isArray(nextItems)) return { added: 0, updated: 0, removed: 0 };
+    var zero = { added: 0, updated: 0, removed: 0, animated: 0 };
+    if (!container || !Array.isArray(nextItems)) return zero;
 
     var idKey = opts.idKey || 'id';
     var renderItem = opts.renderItem;
     var showNewBadge = Boolean(opts.showNewBadge);
     var animateCap = Number(opts.animateCap) || 12;
-    if (typeof renderItem !== 'function') return { added: 0, updated: 0, removed: 0 };
+    var newPillTtlMs = opts.newPillTtlMs == null ? 8000 : Number(opts.newPillTtlMs);
+    if (typeof renderItem !== 'function') return zero;
+
+    var wrapperTag = container.tagName === 'TBODY' ? 'tbody' : 'div';
+    function renderNode(item, isNew) {
+      var temp = document.createElement(wrapperTag);
+      temp.innerHTML = String(renderItem(item, { isNew: Boolean(isNew) }) || '').trim();
+      return temp.firstElementChild;
+    }
 
     var existingMap = new Map();
     Array.prototype.forEach.call(container.children, function (child) {
       var id = child.getAttribute('data-record-id') || child.getAttribute('data-flip-id') || child.getAttribute('data-id');
       if (id) existingMap.set(String(id), child);
-      // Clear expired temporary "New" pills from previous refresh cycle
+      // Clear expired temporary "New" pills and animations from previous cycle
+      if (child.__ngisPtrPillTimer) window.clearTimeout(child.__ngisPtrPillTimer);
+      child.__ngisPtrPillTimer = 0;
       var oldPill = child.querySelector('.ngis-ptr-new-pill');
       if (oldPill) oldPill.remove();
-      child.classList.remove('ngis-ptr-item-enter');
+      child.classList.remove('ngis-ptr-item-enter', 'ngis-ptr-item-update');
     });
 
     var nextIds = new Set();
+    nextItems.forEach(function (item) { nextIds.add(String(item[idKey])); });
+    var reduced = prefersReducedMotion();
     var added = 0;
     var updated = 0;
     var removed = 0;
-    var animatedCount = 0;
+    var animated = 0;
 
-    // Remove records no longer present
-    nextItems.forEach(function (item) { nextIds.add(String(item[idKey])); });
+    // Remove records no longer present (fade/collapse where motion is available)
     existingMap.forEach(function (el, id) {
       if (!nextIds.has(id)) {
         removed++;
-        if (window.NGIS_MOTION && typeof window.NGIS_MOTION.removeRecord === 'function' && !prefersReducedMotion()) {
+        el.setAttribute('data-ptr-removing', 'true');
+        if (window.NGIS_MOTION && typeof window.NGIS_MOTION.removeRecord === 'function' && !reduced) {
           window.NGIS_MOTION.removeRecord(el).then(function () { if (el.parentNode) el.parentNode.removeChild(el); });
         } else if (el.parentNode) {
           el.parentNode.removeChild(el);
@@ -501,61 +630,99 @@
       }
     });
 
-    // Insert new records in their exact sorted/filtered position; update changed records in-place
-    nextItems.forEach(function (item, idx) {
+    // Build the desired ordered node list; unchanged records are never re-animated
+    var desired = [];
+    nextItems.forEach(function (item) {
       var id = String(item[idKey]);
       var sig = typeof opts.signature === 'function' ? String(opts.signature(item)) : JSON.stringify(item);
       var existingEl = existingMap.get(id);
-      var refNode = container.children[idx] || null;
+      var node = null;
 
       if (!existingEl) {
         added++;
-        var temp = document.createElement(container.tagName === 'TBODY' ? 'tbody' : 'div');
-        temp.innerHTML = String(renderItem(item, { isNew: true }) || '').trim();
-        var newEl = temp.firstElementChild;
-        if (!newEl) return;
-        newEl.setAttribute('data-record-id', id);
-        newEl.setAttribute('data-ptr-sig', sig);
-        if (showNewBadge && !newEl.querySelector('.ngis-ptr-new-pill')) {
-          var badgeHost = newEl.querySelector('.ngis-ptr-badge-slot, .ngis-id-name, h3, h4') || newEl;
+        node = renderNode(item, true);
+        if (!node) return;
+        node.setAttribute('data-record-id', id);
+        node.setAttribute('data-ptr-sig', sig);
+        if (showNewBadge && !node.querySelector('.ngis-ptr-new-pill')) {
+          var badgeHost = node.querySelector('.ngis-ptr-badge-slot, .ngis-id-name, h3, h4') || node;
           var pill = document.createElement('span');
           pill.className = 'ngis-ptr-new-pill';
           pill.textContent = 'New';
           pill.style.marginLeft = '8px';
           badgeHost.appendChild(pill);
+          expireNewPill(node, newPillTtlMs);
         }
-        if (!prefersReducedMotion() && animatedCount < animateCap) {
-          newEl.classList.add('ngis-ptr-item-enter');
-          animatedCount++;
+        if (!reduced && animated < animateCap) {
+          node.classList.add('ngis-ptr-item-enter');
+          animated++;
         }
-        container.insertBefore(newEl, refNode);
       } else {
         var prevSig = existingEl.getAttribute('data-ptr-sig');
         if (prevSig !== null && prevSig !== sig) {
           updated++;
-          var tempUp = document.createElement(container.tagName === 'TBODY' ? 'tbody' : 'div');
-          tempUp.innerHTML = String(renderItem(item, { isNew: false }) || '').trim();
-          var upEl = tempUp.firstElementChild;
+          var upEl = renderNode(item, false);
           if (upEl) {
             upEl.setAttribute('data-record-id', id);
             upEl.setAttribute('data-ptr-sig', sig);
-            container.replaceChild(upEl, existingEl);
-            existingEl = upEl;
-            refNode = container.children[idx] || null;
+            if (existingEl.parentNode) existingEl.parentNode.replaceChild(upEl, existingEl);
+            node = upEl;
+            if (!reduced && animated < animateCap) {
+              node.classList.add('ngis-ptr-item-update');
+              animated++;
+            }
+          } else {
+            node = existingEl;
+            node.setAttribute('data-ptr-sig', sig);
           }
-        } else if (prevSig === null) {
-          existingEl.setAttribute('data-ptr-sig', sig);
-        }
-        if (refNode && refNode.parentNode === container && existingEl !== refNode) {
-          container.insertBefore(existingEl, refNode);
+        } else {
+          if (prevSig === null) existingEl.setAttribute('data-ptr-sig', sig);
+          node = existingEl; // unchanged — stable, no re-animation
         }
       }
+      if (node) desired.push(node);
     });
+
+    // Position every node in its exact sorted/filtered slot with minimal moves
+    for (var i = 0; i < desired.length; i++) {
+      var target = liveChildAt(container, i);
+      if (desired[i] !== target) {
+        container.insertBefore(desired[i], target || null);
+      }
+    }
 
     if (window.NGIS && typeof window.NGIS.hydrate === 'function') {
       window.NGIS.hydrate(container);
     }
-    return { added: added, updated: updated, removed: removed };
+    return { added: added, updated: updated, removed: removed, animated: animated };
+  }
+
+  /* Dashboard statistics: tween only when the value genuinely changes, always
+     from the previous value (never from zero) and never for reduced motion. */
+  function updateStat(el, nextValue, opts) {
+    opts = opts || {};
+    if (!el) return false;
+    var target = Number(nextValue);
+    if (!isFinite(target)) return false;
+    var prev = Number(String(el.getAttribute('data-ptr-stat') || el.textContent || '').replace(/[^0-9.-]/g, ''));
+    if (!isFinite(prev)) prev = target;
+    el.setAttribute('data-ptr-stat', String(target));
+    if (prev === target || prefersReducedMotion()) {
+      el.textContent = opts.format ? opts.format(target) : String(target);
+      return false;
+    }
+    var dur = Number(opts.duration) || 320;
+    var start = performance.now();
+    var fmt = opts.format || function (v) { return String(Math.round(v)); };
+    function frame(now) {
+      var t = Math.min(1, (now - start) / dur);
+      var eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = fmt(Math.round(prev + (target - prev) * eased));
+      if (t < 1 && el.isConnected) requestAnimationFrame(frame);
+      else el.textContent = fmt(target);
+    }
+    requestAnimationFrame(frame);
+    return true;
   }
 
   /* ── 9. Touch Gesture Lifecycle (Scoped, Safe, Non-Blocking) ───────────── */
@@ -671,19 +838,40 @@
         cancelGesture();
       }
     });
-    // SPA route cleanup: cancel stale refresh runs & re-classify new page
-    window.addEventListener('ngis:spa-navigated', function () {
+    // Canonical SPA router lifecycle (ngis-router.js dispatches on document).
+    // page-destroy fires before main replacement and destination script execution;
+    // page-ready fires after both, so syncPage() sees any new page registration.
+    document.addEventListener('ngis:page-destroy', function () {
       state.runToken++;
       state.registered = null;
+      cancelGesture();
       clearTimeout(state.resetTimer);
       resetToIdle('idle');
-      initForCurrentPage();
+    });
+    document.addEventListener('ngis:page-ready', function () {
+      syncPage();
+    });
+    document.addEventListener('ngis:navigated', function () {
+      syncPage();
     });
   }
 
-  function initForCurrentPage() {
-    state.category = classifyPage();
+  function syncPage() {
+    syncConfigFromTokens();
+    var explicit = (state.registered && /^[ABC]$/.test(state.registered.category || ''))
+      ? state.registered.category
+      : null;
+    state.category = explicit || classifyPage();
     document.documentElement.classList.toggle('ngis-ptr-eligible', state.category !== 'C');
+
+    // The freshness label lived inside the previous <main>; re-mount it cleanly
+    // so Rule 2 ("say when") stays intact after every SPA route change.
+    var stale = document.getElementById('ngisPtrFreshness');
+    if (stale && stale.parentNode) stale.parentNode.removeChild(stale);
+    state.freshnessEl = null;
+    state.freshnessTextEl = null;
+    state.freshnessBtnEl = null;
+
     state.lastUpdatedAt = readStoredTimestamp();
     if (state.category !== 'C') {
       ensureUI();
@@ -693,7 +881,14 @@
       }, CONFIG.tsTickMs);
     } else {
       clearInterval(state.tickTimer);
+      if (state.indicatorEl) {
+        state.indicatorEl.classList.remove('is-visible', 'is-refreshing', 'is-error');
+      }
     }
+  }
+
+  function initForCurrentPage() {
+    syncPage();
   }
 
   /* ── 10. Public API ────────────────────────────────────────────────────── */
@@ -712,11 +907,25 @@
       };
     },
     getRegistered: function () {
+      return state.registered || state.shellRegistered || null;
+    },
+    getPageRegistered: function () {
       return state.registered;
+    },
+    syncPage: function () {
+      syncPage();
+      return NGIS_REFRESH;
     },
     register: function (opts) {
       opts = opts || {};
-      state.registered = opts;
+      // Shell-level providers (e.g. NGIS_DATA) survive SPA routes; page-level
+      // registrations are scoped to one active page instance and cleared on
+      // ngis:page-destroy so stale handlers can never refresh the wrong page.
+      if (opts.persistent) {
+        state.shellRegistered = opts;
+      } else {
+        state.registered = opts;
+      }
       if (opts.category === 'A' || opts.category === 'B' || opts.category === 'C') {
         state.category = opts.category;
         document.documentElement.classList.toggle('ngis-ptr-eligible', state.category !== 'C');
@@ -729,6 +938,7 @@
       return triggerRefresh(source || 'api');
     },
     reconcileList: reconcileList,
+    updateStat: updateStat,
     /* Controlled gesture simulation helper for Playwright touch testing */
     simulatePull: function (rawDy, release) {
       if (!isEligibleViewport() || state.category === 'C' || isProtectedState() || !isAtTopBoundary()) {

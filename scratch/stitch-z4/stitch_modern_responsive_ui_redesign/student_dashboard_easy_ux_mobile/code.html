@@ -1,0 +1,651 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NGIS — Student Dashboard (Easy Mobile UX)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#A16207',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#713F12',
+        'light-primary': '#005230',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#146C43',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#476551',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E9F4E9',
+        'light-on-secondary-container': '#141E17',
+        'light-tertiary': '#782E35',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#96454B',
+        'light-on-tertiary-container': '#FFCCCD',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7FAF4',
+        'light-on-background': '#181D19',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#D7DBD5',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5EE',
+        'light-surface-container': '#EBEFE9',
+        'light-surface-container-high': '#E5E9E3',
+        'light-surface-container-highest': '#E0E4DE',
+        'light-on-surface': '#181D19',
+        'light-surface-variant': '#DBE5DB',
+        'light-on-surface-variant': '#4F5951',
+        'light-outline': '#6F7A71',
+        'light-outline-variant': '#E0E4DE',
+        'light-inverse-surface': '#2D312E',
+        'light-inverse-on-surface': '#EEF2EC',
+        'light-inverse-primary': '#86D8A5',
+        'dark-primary': '#86D8A5',
+        'dark-on-primary': '#00391F',
+        'dark-primary-container': '#146C43',
+        'dark-on-primary-container': '#98EAB7',
+        'dark-secondary': '#AECEB6',
+        'dark-on-secondary': '#193625',
+        'dark-secondary-container': '#324F3D',
+        'dark-on-secondary-container': '#A0C0A9',
+        'dark-tertiary': '#FFB3B5',
+        'dark-on-tertiary': '#5B1820',
+        'dark-tertiary-container': '#96454B',
+        'dark-on-tertiary-container': '#FFCCCD',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101411',
+        'dark-on-background': '#E0E4DE',
+        'dark-surface': '#181D19',
+        'dark-surface-dim': '#101411',
+        'dark-surface-bright': '#363A36',
+        'dark-surface-container-lowest': '#0B0F0C',
+        'dark-surface-container-low': '#181D19',
+        'dark-surface-container': '#1C211D',
+        'dark-surface-container-high': '#272B27',
+        'dark-surface-container-highest': '#313632',
+        'dark-on-surface': '#E0E4DE',
+        'dark-surface-variant': '#3F4941',
+        'dark-on-surface-variant': '#BFC9BF',
+        'dark-outline': '#89938A',
+        'dark-outline-variant': '#3F4941',
+        'dark-inverse-surface': '#E0E4DE',
+        'dark-inverse-on-surface': '#2D312E',
+        'dark-inverse-primary': '#146C43',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto flex flex-col relative pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Slide-over Menu Drawer -->
+    <div id="menu-backdrop" class="fixed inset-0 bg-light-on-surface/30 z-40 hidden" aria-hidden="true"></div>
+    <aside id="menu-drawer" class="fixed inset-y-0 left-0 z-50 w-72 bg-light-surface border-r border-light-outline-variant/40 flex flex-col justify-between transform -translate-x-full transition-transform duration-200">
+      <div class="p-gutter-md flex flex-col gap-gutter-md overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-headline text-label-md">NG</div>
+            <div>
+              <div class="font-headline text-title-md text-light-on-surface leading-tight">NGIS</div>
+              <div class="font-body text-body-xs text-light-on-surface-variant">Grade 10A · Khmer Studies</div>
+            </div>
+          </div>
+          <button id="close-menu-btn" type="button" class="p-1.5 text-light-on-surface-variant cursor-pointer" aria-label="Close menu">
+            <span class="material-symbols-outlined text-title-md">close</span>
+          </button>
+        </div>
+
+        <nav class="flex flex-col gap-1" aria-label="Full Menu">
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded bg-light-primary text-light-on-primary font-body text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>
+            <span>Home</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded text-light-on-surface-variant font-body text-body-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_today</span>
+            <span>Academic Calendar</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded text-light-on-surface-variant font-body text-body-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">schedule</span>
+            <span>Class Timetable</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded text-light-on-surface-variant font-body text-body-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu_book</span>
+            <span>Student Notebook</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded text-light-on-surface-variant font-body text-body-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">school</span>
+            <span>Academic Departments</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded text-light-on-surface-variant font-body text-body-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">support_agent</span>
+            <span>Student Services</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded text-light-on-surface-variant font-body text-body-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">campaign</span>
+            <span>Announcements</span>
+          </a>
+        </nav>
+      </div>
+      <div class="p-gutter-md border-t border-light-outline-variant/40 flex flex-col gap-1">
+        <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-light-on-surface-variant font-body text-body-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">help</span>
+          <span>Help &amp; Support</span>
+        </a>
+        <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-light-error font-body text-body-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span>Log out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Clean Sticky Header -->
+    <header class="h-14 bg-light-surface border-b border-light-outline-variant/40 px-gutter-md flex items-center justify-between sticky top-0 z-30">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-headline text-label-sm">NG</div>
+        <div class="leading-tight">
+          <div class="font-headline text-title-md text-light-on-surface">NGIS</div>
+          <div class="font-body text-body-xs text-light-on-surface-variant">Grade 10A</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-xs">
+        <button type="button" class="p-2 text-light-on-surface-variant cursor-pointer" aria-label="Search">
+          <span class="material-symbols-outlined text-title-md">search</span>
+        </button>
+        <button type="button" class="relative p-2 text-light-on-surface-variant cursor-pointer" aria-label="Notifications">
+          <span class="material-symbols-outlined text-title-md">notifications</span>
+          <span class="w-2 h-2 rounded-full bg-success absolute top-2 right-2" aria-hidden="true"></span>
+        </button>
+        <div class="w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center font-body text-label-sm font-semibold ml-1">NH</div>
+      </div>
+    </header>
+
+    <!-- Main Content Area (Tab Views) -->
+    <main class="p-gutter-md flex flex-col gap-gutter-md">
+      <!-- VIEW 1: HOME (Focused, Zero Clutter) -->
+      <div id="view-home" class="app-view flex flex-col gap-gutter-md">
+        <!-- Greeting + Live Status with Campus Image Overlay & Hover -->
+        <section class="group relative overflow-hidden rounded-xl bg-light-surface p-gutter-md flex items-center justify-between gap-gutter-sm">
+          <img src="images/image_1.png" alt aria-hidden="true" class="absolute inset-0 w-full h-full object-cover opacity-25 group-hover:opacity-45 group-hover:scale-105 transition-all duration-300 pointer-events-none">
+          <div class="absolute inset-0 bg-gradient-to-r from-light-surface via-light-surface/90 to-light-surface/40 pointer-events-none" aria-hidden="true"></div>
+          <div class="relative z-10">
+            <div class="font-body text-body-xs text-light-on-surface-variant tabular-nums">Saturday, Nov 21, 2026</div>
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Welcome, Seila!</h1>
+          </div>
+          
+        </section>
+
+        <!-- Primary Focus Card: Happening Now & Next Up -->
+        <section class="rounded-xl bg-light-primary text-light-on-primary p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-full bg-light-surface text-light-primary font-body text-label-sm font-semibold">Now</span>
+            <span class="font-mono text-body-xs text-light-on-primary/90 tabular-nums">07:00 – 07:50</span>
+          </div>
+          <div>
+            <div class="font-headline text-title-lg text-light-on-primary">Khmer Literature</div>
+            <div class="font-body text-body-sm text-light-on-primary/90">Room A302 · Mr. Chhem Sokha</div>
+          </div>
+          <div class="pt-2 mt-1 border-t border-light-on-primary/20 flex items-center justify-between gap-gutter-sm">
+            <div class="min-w-0">
+              <div class="font-body text-body-xs text-light-on-primary/80">Next at 07:50</div>
+              <div class="font-body text-label-md text-light-on-primary truncate">English Literature · Room A302</div>
+            </div>
+            <button type="button" data-jump-view="calendar" class="px-3 py-1.5 rounded-lg bg-light-on-primary/15 text-light-on-primary font-body text-label-sm shrink-0 cursor-pointer">Full Day</button>
+          </div>
+        </section>
+
+        <!-- One-Thumb Quick Actions Strip -->
+        <section aria-label="Quick Actions" class="flex items-center gap-gutter-sm overflow-x-auto no-scrollbar pb-1">
+          <a href="#" class="shrink-0 bg-light-surface border border-light-outline-variant/40 rounded-xl px-3.5 py-2.5 flex items-center gap-2">
+            <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">calendar_month</span>
+            <span class="font-body text-label-md text-light-on-surface whitespace-nowrap">Timetable</span>
+          </a>
+          <a href="#" class="shrink-0 bg-light-surface border border-light-outline-variant/40 rounded-xl px-3.5 py-2.5 flex items-center gap-2">
+            <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">menu_book</span>
+            <span class="font-body text-label-md text-light-on-surface whitespace-nowrap">Notebook</span>
+          </a>
+          <a href="#" class="shrink-0 bg-light-surface border border-light-outline-variant/40 rounded-xl px-3.5 py-2.5 flex items-center gap-2">
+            <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">assignment</span>
+            <span class="font-body text-label-md text-light-on-surface whitespace-nowrap">Assignments</span>
+          </a>
+          <a href="#" class="shrink-0 bg-light-surface border border-light-outline-variant/40 rounded-xl px-3.5 py-2.5 flex items-center gap-2">
+            <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">auto_stories</span>
+            <span class="font-body text-label-md text-light-on-surface whitespace-nowrap">Lessons</span>
+          </a>
+          <a href="#" class="shrink-0 bg-light-surface border border-light-outline-variant/40 rounded-xl px-3.5 py-2.5 flex items-center gap-2">
+            <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">emoji_events</span>
+            <span class="font-body text-label-md text-light-on-surface whitespace-nowrap">Grades</span>
+          </a>
+        </section>
+
+        <!-- Actionable Priority Tasks -->
+        <section class="bg-light-surface border border-light-outline-variant/40 rounded-xl p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-title-md text-light-on-surface">Due Soon</h2>
+            <button type="button" data-jump-view="tasks" class="font-body text-label-md text-light-primary cursor-pointer tabular-nums">See all (4)</button>
+          </div>
+
+          <div class="p-gutter-sm rounded-lg border border-light-error/30 bg-light-error/5 flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-light-error mt-0.5 shrink-0" aria-hidden="true">warning</span>
+              <div class="min-w-0">
+                <div class="font-body text-label-md text-light-on-surface truncate">Khmer Literature — Poetry</div>
+                <div class="font-body text-body-xs text-light-error tabular-nums">Overdue · Nov 18</div>
+              </div>
+            </div>
+            <button type="button" class="px-3 py-1.5 rounded-lg bg-light-error text-light-on-primary font-body text-label-sm shrink-0 cursor-pointer">Submit</button>
+          </div>
+
+          <div class="p-gutter-sm rounded-lg border border-light-outline-variant/40 flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-light-primary mt-0.5 shrink-0" aria-hidden="true">calculate</span>
+              <div class="min-w-0">
+                <div class="font-body text-label-md text-light-on-surface truncate">Calculus — Integration Set 3</div>
+                <div class="font-body text-body-xs text-light-on-surface-variant tabular-nums">Due Dec 14 · 15%</div>
+              </div>
+            </div>
+            <button type="button" class="px-3 py-1.5 rounded-lg bg-light-primary text-light-on-primary font-body text-label-sm shrink-0 cursor-pointer">Submit</button>
+          </div>
+        </section>
+
+        <!-- Latest Announcements (Compact) -->
+        <section class="bg-light-surface border border-light-outline-variant/40 rounded-xl p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-title-md text-light-on-surface">Announcements</h2>
+            <a href="#" class="font-body text-label-md text-light-primary">View All</a>
+          </div>
+
+          <a href="#" class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-lg border border-light-outline-variant/40">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-light-primary mt-0.5 shrink-0" aria-hidden="true">celebration</span>
+              <div class="min-w-0">
+                <div class="font-body text-label-md text-light-on-surface truncate">Graduation &amp; Prom 2026</div>
+                <div class="font-body text-body-xs text-light-on-surface-variant tabular-nums">Event · Nov 20, 2026</div>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+          </a>
+
+          <a href="#" class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-lg border border-light-outline-variant/40">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-light-primary mt-0.5 shrink-0" aria-hidden="true">school</span>
+              <div class="min-w-0">
+                <div class="font-body text-label-md text-light-on-surface truncate">University Application Workshop</div>
+                <div class="font-body text-body-xs text-light-on-surface-variant tabular-nums">Academic · Nov 18, 2026</div>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+          </a>
+        </section>
+      </div>
+
+      <!-- VIEW 2: TASKS -->
+      <div id="view-tasks" class="app-view flex flex-col gap-gutter-md" hidden>
+        <div>
+          <h1 class="font-headline text-headline-md text-light-on-surface">Tasks &amp; Deadlines</h1>
+          <p class="font-body text-body-xs text-light-on-surface-variant">Tap a filter to manage your assignments</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-light-surface-container-low border border-light-outline-variant/40" role="tablist">
+          <button type="button" data-task-filter="upcoming" class="task-filter-btn py-2 rounded-lg bg-light-surface text-light-primary font-body text-label-md cursor-pointer tabular-nums">Upcoming (3)</button>
+          <button type="button" data-task-filter="past" class="task-filter-btn py-2 rounded-lg text-light-on-surface-variant font-body text-label-md cursor-pointer tabular-nums">Past (7)</button>
+          <button type="button" data-task-filter="overdue" class="task-filter-btn py-2 rounded-lg text-light-on-surface-variant font-body text-label-md cursor-pointer tabular-nums">Overdue (1)</button>
+        </div>
+
+        <div id="tasks-upcoming" class="flex flex-col gap-gutter-sm">
+          <div class="bg-light-surface border border-light-outline-variant/40 rounded-xl p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-start gap-2.5">
+              <span class="material-symbols-outlined text-title-md text-light-primary mt-0.5 shrink-0" aria-hidden="true">calculate</span>
+              <div class="min-w-0">
+                <div class="font-body text-label-lg text-light-on-surface">Calculus — Integration Problems Set 3</div>
+                <div class="font-body text-body-xs text-light-on-surface-variant">Advanced Mathematics · Weight: 15%</div>
+                <div class="font-body text-body-xs text-light-on-surface-variant tabular-nums pt-1">Due Dec 14, 8:00 AM • To Do</div>
+              </div>
+            </div>
+            <button type="button" class="w-full py-2.5 rounded-lg bg-light-primary text-light-on-primary font-body text-label-md cursor-pointer">Submit Assignment</button>
+          </div>
+
+          <div class="bg-light-surface border border-light-outline-variant/40 rounded-xl p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-start gap-2.5">
+              <span class="material-symbols-outlined text-title-md text-light-primary mt-0.5 shrink-0" aria-hidden="true">science</span>
+              <div class="min-w-0">
+                <div class="font-body text-label-lg text-light-on-surface">Physics Lab Report — Wave Optics</div>
+                <div class="font-body text-body-xs text-light-on-surface-variant">Physics · Weight: 20%</div>
+                <div class="font-body text-body-xs text-light-on-surface-variant tabular-nums pt-1">Due Dec 16, 11:59 PM • To Do</div>
+              </div>
+            </div>
+            <button type="button" class="w-full py-2.5 rounded-lg bg-light-primary text-light-on-primary font-body text-label-md cursor-pointer">Submit Assignment</button>
+          </div>
+        </div>
+
+        <div id="tasks-past" class="flex flex-col gap-gutter-sm" hidden>
+          <div class="bg-light-surface border border-light-outline-variant/40 rounded-xl p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-start gap-2.5">
+              <span class="material-symbols-outlined text-title-md text-light-primary mt-0.5 shrink-0" aria-hidden="true">menu_book</span>
+              <div class="min-w-0">
+                <div class="font-body text-label-lg text-light-on-surface">English Essay — Comparative Literature</div>
+                <div class="font-body text-body-xs text-light-on-surface-variant">English Literature · Weight: 25%</div>
+                <div class="font-body text-body-xs text-light-on-surface-variant tabular-nums pt-1">Submitted Dec 14, 5:50 PM</div>
+              </div>
+            </div>
+            <button type="button" class="w-full py-2.5 rounded-lg bg-light-surface border border-light-outline-variant/40 text-light-on-surface font-body text-label-md cursor-pointer">View Submission</button>
+          </div>
+        </div>
+
+        <div id="tasks-overdue" class="flex flex-col gap-gutter-sm" hidden>
+          <div class="bg-light-surface border border-light-error/30 rounded-xl p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-start gap-2.5">
+              <span class="material-symbols-outlined text-title-md text-light-error mt-0.5 shrink-0" aria-hidden="true">warning</span>
+              <div class="min-w-0">
+                <div class="font-body text-label-lg text-light-on-surface">Khmer Literature — Poetry Analysis</div>
+                <div class="font-body text-body-xs text-light-on-surface-variant">Khmer Literature · Weight: 10%</div>
+                <div class="font-body text-body-xs text-light-error tabular-nums pt-1">Due Nov 18, 5:00 PM • Overdue</div>
+              </div>
+            </div>
+            <button type="button" class="w-full py-2.5 rounded-lg bg-light-error text-light-on-primary font-body text-label-md cursor-pointer">Submit Late</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 3: CALENDAR & TODAY'S SCHEDULE -->
+      <div id="view-calendar" class="app-view flex flex-col gap-gutter-md" hidden>
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="font-headline text-headline-md text-light-on-surface">Schedule</h1>
+            <p class="font-body text-body-xs text-light-on-surface-variant tabular-nums">Nov 16 – 22, 2026</p>
+          </div>
+          <button type="button" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-light-primary text-light-on-primary font-body text-label-md cursor-pointer">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
+            <span>Event</span>
+          </button>
+        </div>
+
+        <!-- Horizontal 7-Day Selector Strip -->
+        <div class="grid grid-cols-7 gap-1 bg-light-surface border border-light-outline-variant/40 rounded-xl p-1.5">
+          <button type="button" class="py-2 rounded-lg flex flex-col items-center gap-0.5 text-light-on-surface-variant cursor-pointer">
+            <span class="font-body text-body-xs">Mon</span>
+            <span class="font-mono text-label-md tabular-nums">16</span>
+          </button>
+          <button type="button" class="py-2 rounded-lg flex flex-col items-center gap-0.5 text-light-on-surface-variant cursor-pointer">
+            <span class="font-body text-body-xs">Tue</span>
+            <span class="font-mono text-label-md tabular-nums">17</span>
+          </button>
+          <button type="button" class="py-2 rounded-lg flex flex-col items-center gap-0.5 text-light-on-surface-variant cursor-pointer">
+            <span class="font-body text-body-xs">Wed</span>
+            <span class="font-mono text-label-md tabular-nums">18</span>
+          </button>
+          <button type="button" class="py-2 rounded-lg flex flex-col items-center gap-0.5 text-light-on-surface-variant cursor-pointer">
+            <span class="font-body text-body-xs">Thu</span>
+            <span class="font-mono text-label-md tabular-nums">19</span>
+          </button>
+          <button type="button" class="py-2 rounded-lg flex flex-col items-center gap-0.5 text-light-on-surface-variant cursor-pointer">
+            <span class="font-body text-body-xs">Fri</span>
+            <span class="font-mono text-label-md tabular-nums">20</span>
+          </button>
+          <button type="button" class="py-2 rounded-lg bg-light-primary text-light-on-primary flex flex-col items-center gap-0.5 cursor-pointer">
+            <span class="font-body text-body-xs">Sat</span>
+            <span class="font-mono text-label-md tabular-nums">21</span>
+          </button>
+          <button type="button" class="py-2 rounded-lg flex flex-col items-center gap-0.5 text-light-on-surface-variant cursor-pointer">
+            <span class="font-body text-body-xs">Sun</span>
+            <span class="font-mono text-label-md tabular-nums">22</span>
+          </button>
+        </div>
+
+        <section class="bg-light-surface border border-light-outline-variant/40 rounded-xl p-gutter-md flex flex-col gap-2">
+          <h2 class="font-headline text-title-md text-light-on-surface pb-1">Saturday, Nov 21</h2>
+          <div class="flex items-center justify-between p-gutter-sm rounded-lg bg-light-secondary-container/50">
+            <div>
+              <div class="font-mono text-body-xs text-light-on-surface-variant tabular-nums">07:00–07:50</div>
+              <div class="font-body text-label-lg text-light-on-surface">Khmer Literature</div>
+              <div class="font-body text-body-xs text-light-on-surface-variant">Room A302</div>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-sm">Now</span>
+          </div>
+          <div class="p-gutter-sm rounded-lg border border-light-outline-variant/40">
+            <div class="font-mono text-body-xs text-light-on-surface-variant tabular-nums">07:50–08:40</div>
+            <div class="font-body text-label-lg text-light-on-surface">English Literature</div>
+            <div class="font-body text-body-xs text-light-on-surface-variant">Room A302</div>
+          </div>
+          <div class="p-gutter-sm rounded-lg border border-light-outline-variant/40">
+            <div class="font-mono text-body-xs text-light-primary tabular-nums">09:00 · Personal</div>
+            <div class="font-body text-label-lg text-light-on-surface">Library Study</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- VIEW 4: CLASSES -->
+      <div id="view-classes" class="app-view flex flex-col gap-gutter-md" hidden>
+        <div>
+          <h1 class="font-headline text-headline-md text-light-on-surface tabular-nums">My Classes (6)</h1>
+          <p class="font-body text-body-xs text-light-on-surface-variant">Grade 10A · Academic Year 2026–2027</p>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <div class="bg-light-surface border border-light-outline-variant/40 rounded-xl p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-light-primary mt-0.5 shrink-0" aria-hidden="true">balance</span>
+              <div class="min-w-0">
+                <div class="font-body text-label-lg text-light-on-surface truncate">Law · LAW-1201</div>
+                <div class="font-body text-body-xs text-light-on-surface-variant truncate">Dr. Pichdara Pen · Room B101</div>
+              </div>
+            </div>
+            <button type="button" class="p-2 text-light-primary shrink-0 cursor-pointer" aria-label="Message Dr. Pichdara Pen">
+              <span class="material-symbols-outlined text-title-md">mail</span>
+            </button>
+          </div>
+
+          <div class="bg-light-surface border border-light-outline-variant/40 rounded-xl p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-light-primary mt-0.5 shrink-0" aria-hidden="true">policy</span>
+              <div class="min-w-0">
+                <div class="font-body text-label-lg text-light-on-surface truncate">Criminology · CRIM-1202</div>
+                <div class="font-body text-body-xs text-light-on-surface-variant truncate">Ms. Sreynich · Room B104</div>
+              </div>
+            </div>
+            <button type="button" class="p-2 text-light-primary shrink-0 cursor-pointer" aria-label="Message Ms. Sreynich">
+              <span class="material-symbols-outlined text-title-md">mail</span>
+            </button>
+          </div>
+
+          <div class="bg-light-surface border border-light-outline-variant/40 rounded-xl p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-light-primary mt-0.5 shrink-0" aria-hidden="true">menu_book</span>
+              <div class="min-w-0">
+                <div class="font-body text-label-lg text-light-on-surface truncate">English · ENG-1201</div>
+                <div class="font-body text-body-xs text-light-on-surface-variant truncate">Mr. James Miller · Room A302</div>
+              </div>
+            </div>
+            <button type="button" class="p-2 text-light-primary shrink-0 cursor-pointer" aria-label="Message Mr. James Miller">
+              <span class="material-symbols-outlined text-title-md">mail</span>
+            </button>
+          </div>
+
+          <div class="bg-light-surface border border-light-outline-variant/40 rounded-xl p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-light-primary mt-0.5 shrink-0" aria-hidden="true">calculate</span>
+              <div class="min-w-0">
+                <div class="font-body text-label-lg text-light-on-surface truncate">Mathematics · MATH-1201</div>
+                <div class="font-body text-body-xs text-light-on-surface-variant truncate">Mr. David Wilson · Room A203</div>
+              </div>
+            </div>
+            <button type="button" class="p-2 text-light-primary shrink-0 cursor-pointer" aria-label="Message Mr. David Wilson">
+              <span class="material-symbols-outlined text-title-md">mail</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Sticky Bottom Navigation Bar (Easy One-Thumb Access) -->
+    
+  </div>
+
+  <script>
+    (function () {
+      const drawer = document.getElementById('menu-drawer');
+      const backdrop = document.getElementById('menu-backdrop');
+      const openBtn = document.getElementById('open-menu-btn');
+      const closeBtn = document.getElementById('close-menu-btn');
+
+      function setMenu(open) {
+        if (!drawer || !backdrop) return;
+        drawer.classList.toggle('-translate-x-full', !open);
+        backdrop.classList.toggle('hidden', !open);
+      }
+
+      if (openBtn) openBtn.addEventListener('click', () => setMenu(true));
+      if (closeBtn) closeBtn.addEventListener('click', () => setMenu(false));
+      if (backdrop) backdrop.addEventListener('click', () => setMenu(false));
+
+      const navBtns = document.querySelectorAll('.bottom-nav-btn');
+      const views = {
+        home: document.getElementById('view-home'),
+        tasks: document.getElementById('view-tasks'),
+        calendar: document.getElementById('view-calendar'),
+        classes: document.getElementById('view-classes')
+      };
+
+      function switchView(target) {
+        Object.entries(views).forEach(([key, el]) => {
+          if (el) el.hidden = key !== target;
+        });
+        navBtns.forEach((btn) => {
+          const active = btn.getAttribute('data-nav') === target;
+          btn.classList.toggle('text-light-primary', active);
+          btn.classList.toggle('text-light-on-surface-variant', !active);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      navBtns.forEach((btn) => {
+        btn.addEventListener('click', () => switchView(btn.getAttribute('data-nav')));
+      });
+
+      document.querySelectorAll('[data-jump-view]').forEach((btn) => {
+        btn.addEventListener('click', () => switchView(btn.getAttribute('data-jump-view')));
+      });
+
+      const taskFilterBtns = document.querySelectorAll('.task-filter-btn');
+      const taskPanels = {
+        upcoming: document.getElementById('tasks-upcoming'),
+        past: document.getElementById('tasks-past'),
+        overdue: document.getElementById('tasks-overdue')
+      };
+
+      taskFilterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-task-filter');
+          taskFilterBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('bg-light-surface', active);
+            b.classList.toggle('text-light-primary', active);
+            b.classList.toggle('text-light-on-surface-variant', !active);
+          });
+          Object.entries(taskPanels).forEach(([key, panel]) => {
+            if (panel) panel.hidden = key !== target;
+          });
+        });
+      });
+
+      const syncBtn = document.getElementById('sync-btn');
+      const syncLabel = document.getElementById('sync-label');
+      if (syncBtn && syncLabel) {
+        syncBtn.addEventListener('click', () => {
+          syncLabel.textContent = 'Synced';
+        });
+      }
+    })();
+  </script>
+
+
+<iframe data-snapdom-internal aria-hidden="true" style="position: absolute; left: -9999px; top: 0px; width: 0px; height: 0px; border: 0px; visibility: hidden; pointer-events: none;"></iframe></body></html>

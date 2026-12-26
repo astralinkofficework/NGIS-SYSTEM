@@ -53,6 +53,7 @@
     // Only link modules that actually exist for the current role.
     if (m.id === 'viewer' && ROLE === 'principal') return false;
     if (m.id === 'builder' && ROLE === 'admin') return false;
+    if (m.id === 'subjects' && ROLE === 'principal') return false;
     return true;
   });
 
@@ -4431,6 +4432,25 @@
     if (!local.modal) return '';
     var m = local.modal;
 
+    if (m.type === 'zip-wizard-view') {
+      return '<div class="ks-backdrop" data-act="modal-backdrop"><div class="ks-modal" style="max-width:480px">' +
+        '<div class="ks-modal-head"><div class="ks-modal-title">Subject Assignment Details</div>' +
+        '<button class="ks-close" data-act="modal-close"><span class="material-symbols-outlined text-[16px]">close</span></button></div>' +
+        '<div class="ks-modal-body">' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px">' +
+            '<div class="ks-diff-stat"><div class="v" style="font-size:14px">' + esc(m.subject || 'Subject') + '</div><div class="l">Subject' + (m.kh ? ' (' + esc(m.kh) + ')' : '') + '</div></div>' +
+            '<div class="ks-diff-stat"><div class="v" style="font-size:14px">' + esc((m.code ? m.code + ' — ' : '') + (m.teacher || 'Unassigned')) + '</div><div class="l">Assigned Teacher</div></div>' +
+            '<div class="ks-diff-stat"><div class="v">' + esc(m.hours || 2) + ' hrs/wk</div><div class="l">Class Hours</div></div>' +
+            '<div class="ks-diff-stat"><div class="v">' + esc((m.used || 0) + ' / ' + (m.target || 17) + 'h') + '</div><div class="l">Teacher Workload</div></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ks-modal-footer" style="display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid #e2e8f0">' +
+          '<button type="button" class="ks-btn" data-act="modal-close">Close</button>' +
+          '<button type="button" class="ks-btn primary" data-act="prompt-change-instructor" data-cid="' + esc(m.cid) + '" data-sid="' + esc(m.sid) + '" data-tid="' + esc(m.tid) + '">Reassign</button>' +
+        '</div>' +
+      '</div></div>';
+    }
+
     // Quick Lesson Editor Popover (Section 10)
     if (m.type === 'quick-editor') {
       var k = m.key;
@@ -4908,6 +4928,108 @@
     if (act === 'modal-backdrop' && e.target !== target) return;
 
     switch (act) {
+      /* Principal ZIP 4 renderer interactions */
+      case 'zip-wizard-class':
+        local.selectedClass = id;
+        local.zipWizardPage = 1;
+        persistUI();
+        render();
+        break;
+      case 'zip-wizard-page':
+        local.zipWizardPage = parseInt(id, 10) || 1;
+        render();
+        break;
+      case 'zip-wizard-tab':
+        local.zipWizardTab = id;
+        render();
+        break;
+      case 'zip-wizard-view': {
+        var zSub = (ctx.state.subjects || []).filter(function (s) { return s.id === target.dataset.sid; })[0] || {};
+        var zAsg = (ctx.state.assignments || []).filter(function (a) { return a.class_id === target.dataset.cid && a.subject_id === target.dataset.sid; })[0] || {};
+        var zTchr = (ctx.state.teachers || []).filter(function (t) { return t.id === zAsg.teacher_id; })[0] || {};
+        local.modal = { type: 'zip-wizard-view', cid: target.dataset.cid, sid: target.dataset.sid, tid: zAsg.teacher_id,
+          subject: zSub.name_en || D.toEnSubject(zSub.name_kh), kh: zSub.name_kh || '',
+          teacher: zipTeacherName(zTchr), code: zTchr.code || '',
+          hours: zAsg.lessons || zSub.lessons_per_week || 2,
+          used: ((E.teacherLoad ? E.teacherLoad() : {})[zTchr.id]) || 0,
+          target: zTchr.target || 17 };
+        render();
+        break;
+      }
+      case 'zip-wizard-menu': {
+        var mCid = target.dataset.cid, mSid = target.dataset.sid;
+        var mA = (ctx.state.assignments || []).filter(function (a) { return a.class_id === mCid && a.subject_id === mSid; })[0] || {};
+        if (global.NGIS_MENU && typeof global.NGIS_MENU.open === 'function') {
+          global.NGIS_MENU.open({
+            trigger: target,
+            title: 'Subject Actions',
+            items: [
+              { value: 'view', label: 'View Details', icon: 'view', onClick: function () {
+                  local.modal = { type: 'zip-wizard-view', cid: mCid, sid: mSid, tid: mA.teacher_id,
+                    subject: ((ctx.state.subjects || []).filter(function (s) { return s.id === mSid; })[0] || {}).name_en || 'Subject',
+                    kh: ((ctx.state.subjects || []).filter(function (s) { return s.id === mSid; })[0] || {}).name_kh || '',
+                    teacher: zipTeacherName((ctx.state.teachers || []).filter(function (t) { return t.id === mA.teacher_id; })[0] || {}),
+                    code: ((ctx.state.teachers || []).filter(function (t) { return t.id === mA.teacher_id; })[0] || {}).code || '',
+                    hours: mA.lessons || 2,
+                    used: ((E.teacherLoad ? E.teacherLoad() : {})[mA.teacher_id]) || 0,
+                    target: ((ctx.state.teachers || []).filter(function (t) { return t.id === mA.teacher_id; })[0] || {}).target || 17 };
+                  render();
+                } },
+              { value: 'reassign', label: 'Reassign Teacher', icon: 'swapHorizontal', onClick: function () {
+                  local.modal = { type: 'change-instructor', classId: mCid, subjectId: mSid, currentTeacherId: mA.teacher_id };
+                  render();
+                } },
+              { divider: true },
+              { value: 'remove', label: 'Remove Subject', icon: 'delete', danger: true, onClick: function () { zipConfirmClear(mCid, mSid); } }
+            ]
+          });
+        }
+        break;
+      }
+      case 'zip-ov-filter':
+        local.zipOvFilter = id;
+        render();
+        break;
+      case 'zip-mob-filter':
+        local.zipMobSlotFilter = id;
+        render();
+        break;
+      case 'zip-cell-view': {
+        var cvCell = ctx.grid[key];
+        if (cvCell) {
+          local.modal = { type: 'quick-editor', key: key, cell: cvCell };
+          local.targetKey = key;
+          render();
+        } else {
+          openTeacherModal(key, 'sub_K', null);
+        }
+        break;
+      }
+      case 'zip-cell-menu': {
+        var cmCell = ctx.grid[key];
+        var cmTitle = cmCell ? (formatKhmerSubjectName(cmCell.subject_name || cmCell.short_name) + ' Actions') : 'Open Slot Actions';
+        if (global.NGIS_MENU && typeof global.NGIS_MENU.open === 'function') {
+          global.NGIS_MENU.open({
+            trigger: target,
+            title: cmTitle,
+            items: cmCell ? [
+              { value: 'view', label: 'View / Edit Lesson', icon: 'view', onClick: function () {
+                  local.modal = { type: 'quick-editor', key: key, cell: cmCell };
+                  local.targetKey = key;
+                  render();
+                } },
+              { divider: true },
+              { value: 'remove', label: 'Remove Period', icon: 'delete', danger: true, onClick: function () {
+                  E.clearCell(key);
+                  toast('Removed period from timetable. (Ctrl+Z to undo)', 'info');
+                } }
+            ] : [
+              { value: 'assign', label: 'Assign Lesson', icon: 'add', onClick: function () { openTeacherModal(key, 'sub_K', null); } }
+            ]
+          });
+        }
+        break;
+      }
       case 'undo': E.undo(); toast('↶ Undone'); break;
       case 'redo': E.redo(); toast('↷ Redone'); break;
       case 'history': local.modal = { type: 'history' }; render(); break;
@@ -5528,6 +5650,10 @@
       local.selectedClass = val; persistUI(); render();
     } else if (kind === 'class-select-legacy') {
       local.selectedClass = val; persistUI(); render();
+    } else if (kind === 'zip-wizard-pagesize') {
+      local.zipWizardPageSize = parseInt(val, 10) || 5;
+      local.zipWizardPage = 1;
+      render();
     } else if (kind === 'builder-teacher-select') {
       local.selectedTeacherId = val; render();
     } else if (kind === 'assign-filter-sub') {
@@ -5660,6 +5786,506 @@
 
   /* ── Main Render Dispatcher ───────────────────────────────────────────── */
 
+  /* ==========================================================================
+     PRINCIPAL ZIP 4 — Teacher Assignments (Soft Split View)
+     Exact ZIP structure with live khmer-suite state and engine data-act hooks.
+     ========================================================================== */
+  function zipEsc(s) { return esc(s); }
+  function zipTint(code) {
+    var c = String(code || '').toUpperCase();
+    if (c.indexOf('K') === 0) return 'var(--pe-warning-container)';
+    if (c.indexOf('M') === 0) return '#E8F1F8';
+    if (c.indexOf('EN') === 0 || c.indexOf('E') === 0) return 'var(--pe-primary-soft)';
+    if (c.indexOf('P') === 0 || c.indexOf('C') === 0) return '#F3EEF8';
+    if (c.indexOf('B') === 0 || c.indexOf('S') === 0) return 'var(--pe-surface-low)';
+    return 'var(--pe-primary-soft)';
+  }
+  function zipSubjectCode(sub) {
+    return String((sub && (sub.code || sub.short_name)) || 'SUB').replace(/^sub_/i, '').toUpperCase().slice(0, 2);
+  }
+  function zipTeacherName(t) {
+    return (t && (t.name_en || D.toEnTeacher(t.name_kh) || t.name_kh || t.code)) || 'Teacher';
+  }
+
+  function wizardZipHtml() {
+    var state = ctx.state;
+    var classes = state.classes || [];
+    var subjects = state.subjects || [];
+    var teachers = state.teachers || [];
+    var assignments = state.assignments || [];
+    var load = (E.teacherLoad ? E.teacherLoad() : {}) || {};
+    var curClass = classes.filter(function (c) { return c.id === local.selectedClass; })[0] || classes[0] || { id: 'class_7A', display: '7A' };
+    var classDisplay = D.toEnClass(curClass.display || curClass.id);
+    var gradeLabel = /^grade/i.test(classDisplay) ? classDisplay : ('Grade ' + classDisplay);
+    var isAfternoon = (curClass.shift === 'រសៀល' || String(classDisplay).slice(-1) === 'B');
+    var shiftName = isAfternoon ? 'Afternoon Shift' : 'Morning Shift';
+    var roomClean = curClass.room ? D.toEnRoom(curClass.room).replace(/^Room\s+/i, '') : classDisplay;
+    var roomName = 'Room ' + roomClean;
+    var schoolDays = curClass.days || 6;
+    var periodsPerDay = (state.settings && state.settings.periods || []).filter(function (p) { return p.shift === 'ព្រឹក'; }).length || 5;
+    var classAssignments = assignments.filter(function (a) { return a.class_id === curClass.id; });
+    var assignedHours = 0;
+    classAssignments.forEach(function (a) { assignedHours += (a.lessons || 2); });
+    var targetHours = 30;
+    var diffHours = assignedHours - targetHours;
+    var pct = Math.min(100, Math.round((assignedHours / targetHours) * 100));
+    var hoursText = assignedHours + ' / ' + targetHours + ' hrs';
+    var diffBadge = diffHours > 0 ? ('+' + diffHours + ' hrs') : (diffHours < 0 ? (diffHours + ' hrs') : 'Balanced');
+    var diffTone = diffHours > 0 ? 'pe-xs-pill--warn' : 'pe-xs-pill--ok';
+    var pageSize = parseInt(local.zipWizardPageSize, 10) || 5;
+    var totalPages = Math.max(1, Math.ceil(classAssignments.length / pageSize));
+    var page = Math.min(Math.max(1, parseInt(local.zipWizardPage, 10) || 1), totalPages);
+    local.zipWizardPage = page;
+    var start = (page - 1) * pageSize;
+    var visible = classAssignments.slice(start, start + pageSize);
+    var mobTab = local.zipWizardTab === 'workload' ? 'workload' : 'subjects';
+
+    // Class switcher tabs
+    var classTabs = classes.map(function (cls) {
+      var disp = D.toEnClass(cls.display || cls.id);
+      var active = cls.id === curClass.id;
+      return '<button type="button" class="pe-ks-tab' + (active ? ' is-active' : '') + '" data-act="zip-wizard-class" data-id="' + esc(cls.id) + '">' +
+        esc(/^grade/i.test(disp) ? disp : ('Grade ' + disp)) + '</button>';
+    }).join('');
+    var mobClassTabs = classes.map(function (cls) {
+      var disp = D.toEnClass(cls.display || cls.id);
+      var active = cls.id === curClass.id;
+      return '<button type="button" class="pe-ks-tab' + (active ? ' is-active' : '') + '" data-act="zip-wizard-class" data-id="' + esc(cls.id) + '">' +
+        esc(disp) + '</button>';
+    }).join('');
+
+    function zipLoadPill(used, target) {
+      var rem = Math.max(0, target - used);
+      var tone = rem <= 0 ? 'pe-xs-pill--warn' : 'pe-xs-pill--ok';
+      var label = rem <= 0 ? 'Full' : (used <= Math.round(target * 0.75) ? 'Optimal' : 'Near Max');
+      return '<span class="pe-xs-pill ' + tone + '">' + used + '/' + target + 'h · ' + label + '</span>';
+    }
+    function zipSubjectInfo(a) {
+      var sub = subjects.filter(function (s) { return s.id === a.subject_id; })[0] || { code: 'SUB', name_en: 'Subject', name_kh: '' };
+      var tchr = teachers.filter(function (t) { return t.id === a.teacher_id; })[0] || { code: '—', target: 17 };
+      var used = load[tchr.id] || 0;
+      var target = tchr.target || 17;
+      return {
+        sub: sub,
+        tchr: tchr,
+        used: used,
+        target: target,
+        code: zipSubjectCode(sub),
+        nameEn: sub.name_en || D.toEnSubject(sub.name_kh),
+        nameKh: sub.name_kh || '',
+        tName: zipTeacherName(tchr),
+        hrs: a.lessons || sub.lessons_per_week || 2
+      };
+    }
+
+    // Desktop subject rows
+    var deskRows = visible.map(function (a) {
+      var z = zipSubjectInfo(a);
+      return '<div class="pe-ks-subrow">' +
+        '<div class="pe-ks-subleft">' +
+          '<div class="pe-ks-code">' + esc(z.code) + '</div>' +
+          '<div class="min-w-0">' +
+            '<div class="pe-ks-subtitle">' + esc(z.nameEn) + (z.nameKh ? '<span>(' + esc(z.nameKh) + ')</span>' : '') + '</div>' +
+            '<div class="pe-ks-teacher">Teacher ' + esc(z.tchr.code) + ' (' + esc(z.tName) + ')</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="pe-ks-subright">' +
+          '<span class="pe-ks-hrs">' + z.hrs + ' hrs / wk</span>' +
+          zipLoadPill(z.used, z.target) +
+          '<button type="button" class="pe-xs-btn" data-act="prompt-change-instructor" data-cid="' + esc(curClass.id) + '" data-sid="' + esc(a.subject_id) + '" data-tid="' + esc(a.teacher_id) + '">Reassign</button>' +
+          '<button type="button" class="pe-xs-ico" data-act="clear-assignment" data-cid="' + esc(curClass.id) + '" data-sid="' + esc(a.subject_id) + '" title="Remove subject" aria-label="Remove ' + esc(z.nameEn) + '"><span data-ngis-icon="delete" aria-hidden="true"></span></button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    // Mobile subject cards
+    var mobRows = visible.map(function (a) {
+      var z = zipSubjectInfo(a);
+      return '<div class="pe-ks-mob-sub">' +
+        '<div class="pe-ks-mob-sub-top">' +
+          '<div class="pe-ks-subleft">' +
+            '<div class="pe-ks-code">' + esc(z.code) + '</div>' +
+            '<div class="min-w-0">' +
+              '<div class="pe-ks-subtitle">' + esc(z.nameEn) + (z.nameKh ? '<span>(' + esc(z.nameKh) + ')</span>' : '') + '</div>' +
+              '<div class="pe-ks-teacher">Teacher ' + esc(z.tchr.code) + ' (' + esc(z.tName) + ')</div>' +
+            '</div>' +
+          '</div>' +
+          '<span class="pe-xs-pill">' + z.hrs + ' hrs/wk</span>' +
+        '</div>' +
+        '<div class="pe-ks-mob-sub-foot">' + zipLoadPill(z.used, z.target) +
+          '<div style="display:flex;align-items:center;gap:2px;">' +
+            '<button type="button" class="pe-xs-ico" data-act="zip-wizard-view" data-cid="' + esc(curClass.id) + '" data-sid="' + esc(a.subject_id) + '" aria-label="View ' + esc(z.nameEn) + '"><span data-ngis-icon="view" aria-hidden="true"></span></button>' +
+            '<button type="button" class="pe-xs-ico" data-act="zip-wizard-menu" data-cid="' + esc(curClass.id) + '" data-sid="' + esc(a.subject_id) + '" aria-label="Actions for ' + esc(z.nameEn) + '"><span data-ngis-icon="more" aria-hidden="true"></span></button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    var pagerBtns = '';
+    for (var pi = 1; pi <= totalPages; pi++) {
+      pagerBtns += '<button type="button" class="pe-ks-pager-btn' + (pi === page ? ' is-active' : '') + '" data-act="zip-wizard-page" data-id="' + pi + '">' + pi + '</button>';
+    }
+    var pagerHtml = '<div class="pe-ks-pager">' +
+      '<div style="display:flex;align-items:center;gap:8px;"><span>Rows per page:</span>' +
+      '<select data-change="zip-wizard-pagesize" aria-label="Rows per page">' +
+        [5, 10, 25].map(function (n) { return '<option value="' + n + '"' + (n === pageSize ? ' selected' : '') + '>' + n + '</option>'; }).join('') +
+      '</select><span>' + (classAssignments.length ? (start + 1 + '–' + Math.min(start + pageSize, classAssignments.length) + ' of ' + classAssignments.length) : '0 of 0') + '</span></div>' +
+      '<div class="pe-ks-pager-ctrls"><button type="button" class="pe-ks-pager-btn" data-act="zip-wizard-page" data-id="' + Math.max(1, page - 1) + '"' + (page === 1 ? ' disabled' : '') + '>Prev</button>' +
+      pagerBtns +
+      '<button type="button" class="pe-ks-pager-btn" data-act="zip-wizard-page" data-id="' + Math.min(totalPages, page + 1) + '"' + (page === totalPages ? ' disabled' : '') + '>Next</button></div>' +
+    '</div>';
+
+    // Teacher workload list (desktop copy uses ZIP/faculty IDs so attachWizardInteractions works)
+    function workloadRowsHtml(sfx) {
+      return teachers.map(function (t) {
+        var used = load[t.id] || 0;
+        var target = t.target || 17;
+        var rem = Math.max(0, target - used);
+        var p = Math.min(100, Math.round((used / target) * 100));
+        var nm = (t.code || 'TR') + ' — ' + zipTeacherName(t);
+        return '<div class="pe-ks-loaditem faculty-card" data-name="' + esc((nm + ' ' + (t.code || '')).toLowerCase()) + '">' +
+          '<div class="pe-ks-loadtop"><span class="pe-ks-loadname">' + esc(nm) + '</span>' + zipLoadPill(used, target) + '</div>' +
+          '<div class="pe-ks-loadmeta"><span>Assigned: ' + used + 'h · Remaining: ' + rem + 'h</span><span class="pe-mono">' + used + '/' + target + 'h</span></div>' +
+          '<div class="pe-bar"><div class="pe-bar-fill" style="width:' + p + '%;background:' + (rem <= 0 ? 'var(--pe-on-warning-container)' : 'var(--pe-primary)') + ';"></div></div>' +
+        '</div>';
+      }).join('');
+    }
+    var workloadPanel = function (sfx, searchId, listId) {
+      return '<div class="pe-ks-side">' +
+        '<div class="pe-ks-side-head"><h3>Teacher Workload</h3><span>' + teachers.length + ' teachers</span></div>' +
+        '<div class="pe-ks-search-wrap"><span data-ngis-icon="search" aria-hidden="true"></span>' +
+        '<input id="' + searchId + '" type="search" placeholder="Search teacher or code..." aria-label="Search teacher workload"></div>' +
+        '<div id="' + listId + '" class="pe-ks-loadlist">' + workloadRowsHtml(sfx) + '</div>' +
+      '</div>';
+    };
+
+    // Available subjects
+    var taken = {};
+    classAssignments.forEach(function (a) { taken[a.subject_id] = true; });
+    var available = subjects.filter(function (s) { return !taken[s.id]; });
+    var availHtml = '<div class="pe-ks-side">' +
+      '<div class="pe-ks-side-head"><h3>Available Subjects</h3><span class="pe-xs-pill">' + available.length + ' available</span></div>' +
+      '<div class="pe-ks-chips">' + (available.length ? available.map(function (s) {
+        return '<button type="button" class="pe-ks-chip" data-act="open-assign-modal" data-cid="' + esc(curClass.id) + '">+ ' + esc(s.name_en || D.toEnSubject(s.name_kh)) + '</button>';
+      }).join('') : '<span style="font-size:12px;color:var(--pe-ink-variant)">All subjects assigned</span>') + '</div>' +
+    '</div>';
+
+    var actionProxies = '<button type="button" class="pe-hidden" data-act="wizard-save" aria-hidden="true" tabindex="-1"></button>';
+
+    return actionProxies +
+      /* Desktop segmented class switcher */
+      '<div class="pe-dsk-only">' +
+        '<div class="pe-ks-bar"><div class="pe-ks-tabs">' + classTabs + '</div>' +
+          '<div class="pe-ks-bar-meta"><span>' + esc(roomName + ' · ' + shiftName + ' · ' + schoolDays + ' days') + '</span>' +
+          '<span class="pe-meta-sep"></span><span class="pe-mono">' + esc(hoursText) + '</span></div>' +
+        '</div>' +
+        '<div class="pe-ks-split" style="margin-top:20px;">' +
+          '<div class="pe-ks-col">' +
+            '<div class="pe-ks-subhead"><h2>' + esc(gradeLabel + ' Subjects') + '</h2>' +
+              '<button type="button" class="pe-xs-btn--soft" data-act="open-assign-modal" data-cid="' + esc(curClass.id) + '"><span data-ngis-icon="add" aria-hidden="true"></span>Assign Subject</button></div>' +
+            (deskRows || '<div class="pe-ks-subrow" style="justify-content:center;color:var(--pe-ink-variant)">No subjects assigned yet.</div>') +
+            pagerHtml +
+          '</div>' +
+          '<div class="pe-ks-col">' + workloadPanel('d', 'facultySearchInput', 'facultyCardsList') + availHtml + '</div>' +
+        '</div>' +
+      '</div>' +
+      /* Mobile clean redesign */
+      '<div class="pe-mob-only">' +
+        '<div class="pe-ks-mob-strip">' + mobClassTabs + '</div>' +
+        '<div class="pe-ks-mob-sum">' +
+          '<div class="pe-ks-mob-sum-top"><div>' +
+            '<div class="pe-ks-mob-sum-title">' + esc(gradeLabel + ' · ' + roomName) + '</div>' +
+            '<div class="pe-ks-mob-sum-meta">' + esc(shiftName + ' · ' + schoolDays + ' days · ' + periodsPerDay + ' periods/day') + '</div>' +
+          '</div><span class="pe-xs-pill ' + diffTone + '">' + esc(diffBadge) + '</span></div>' +
+          '<div class="pe-bar"><div class="pe-bar-fill" style="width:' + pct + '%;"></div></div>' +
+          '<div class="pe-ks-mob-sum-foot"><span>' + classAssignments.length + ' subjects · ' + classAssignments.length + ' teachers</span><span class="pe-mono">' + esc(hoursText) + '</span></div>' +
+        '</div>' +
+        '<div class="pe-ks-viewswitch">' +
+          '<button type="button" class="' + (mobTab === 'subjects' ? 'is-active' : '') + '" data-act="zip-wizard-tab" data-id="subjects">Class Subjects</button>' +
+          '<button type="button" class="' + (mobTab === 'workload' ? 'is-active' : '') + '" data-act="zip-wizard-tab" data-id="workload">Teacher Workload</button>' +
+        '</div>' +
+        '<div class="pe-ks-col' + (mobTab === 'workload' ? ' pe-hidden' : '') + '">' +
+          '<div class="pe-ks-subhead"><h2>' + esc(gradeLabel + ' Subjects') + '</h2>' +
+            '<button type="button" class="pe-xs-btn--soft" data-act="open-assign-modal" data-cid="' + esc(curClass.id) + '"><span data-ngis-icon="add" aria-hidden="true"></span>Assign Subject</button></div>' +
+          (mobRows || '<div class="pe-ks-mob-sub" style="color:var(--pe-ink-variant)">No subjects assigned yet.</div>') +
+          pagerHtml + availHtml +
+        '</div>' +
+        '<div class="pe-ks-col' + (mobTab === 'subjects' ? ' pe-hidden' : '') + '">' +
+          workloadPanel('m', 'facultySearchInputMob', 'facultyCardsListMob') +
+        '</div>' +
+      '</div>';
+  }
+
+  /* ==========================================================================
+     PRINCIPAL ZIP 4 — Timetable Builder (Clean Redesign)
+     ========================================================================== */
+  function builderZipHtml() {
+    var state = ctx.state;
+    var stats = ctx.stats || E.statistics();
+    var days = (state.settings && state.settings.days) || D.DAYS.slice();
+    var periods = (state.settings && state.settings.periods) || [];
+    var morning = periods.filter(function (p) { return p.shift === 'ព្រឹក'; });
+    var afternoon = periods.filter(function (p) { return p.shift === 'រសៀល'; });
+    if (!morning.length) morning = periods.slice(0, 5);
+    if (!afternoon.length) afternoon = periods.slice(5, 10);
+    var curClass = state.classes.filter(function (c) { return c.id === local.selectedClass; })[0] || state.classes[0] || { id: 'class_7A', display: '7A' };
+    var curTeacher = state.teachers.filter(function (t) { return t.id === local.selectedTeacherId; })[0] || state.teachers[0] || { id: 't_K1', code: 'K1' };
+    var classDisplay = D.toEnClass(curClass.display || curClass.id);
+    var teacherName = zipTeacherName(curTeacher);
+    var isTeacherView = local.viewMode === 'teacher';
+    var isSchoolView = local.viewMode === 'school' || local.preview;
+    var conflicts = stats.conflicts || 0;
+    var conflictNote = conflicts ? (conflicts + ' conflicts') : 'Zero conflicts';
+    var stripChips = isTeacherView ? (E.chipsForTeacher ? E.chipsForTeacher(curTeacher.id) : []) : (E.chips ? E.chips(curClass.id) : []);
+    var remainingTotal = 0;
+    (stripChips || []).forEach(function (c) { remainingTotal += (c.count || 0); });
+    var pubState = (state.published && state.published.version) ? ('Published · v' + state.published.version) : 'Draft';
+    var lastSaved = local.lastSavedAt ? ('Saved ' + local.lastSavedAt) : '';
+
+    function zipGridCell(day, p, cellKey, cell) {
+      var key = cellKey || D.gridKey(day, p.shift, p.number, curClass.id);
+      if (cell) {
+        var subName = formatKhmerSubjectName(cell.subject_name || cell.short_name);
+        var tchrCode = cell.teacher_code || '';
+        var clDisp = D.toEnClass(cell.class_display || (state.classes.filter(function (c) { return c.id === cell.class_id; })[0] || {}).display || cell.class_id || classDisplay);
+        var tint = zipTint(cell.subject_id || cell.teacher_code);
+        return '<td class="pe-ks-drop" data-cell-drop="' + esc(key) + '">' +
+          '<button type="button" class="pe-ks-cell" style="background:' + tint + '" data-act="cell" data-key="' + esc(key) + '" draggable="true" data-drag-placed="' + esc(key) + '" title="' + esc(subName + ' · Click for Quick Editor') + '">' +
+          '<strong>' + esc(subName) + '</strong><span>' + esc(clDisp + ' · ' + tchrCode) + '</span></button></td>';
+      }
+      return '<td class="pe-ks-drop" data-cell-drop="' + esc(key) + '">' +
+        '<button type="button" class="pe-ks-cell pe-ks-cell--empty" data-act="cell" data-key="' + esc(key) + '">+ Assign</button></td>';
+    }
+
+    // Teacher-view slot lookup across all class grids
+    var teacherSlot = {};
+    if (isTeacherView) {
+      Object.keys(ctx.grid || {}).forEach(function (k) {
+        var c = ctx.grid[k];
+        if (c && c.teacher_id === curTeacher.id) {
+          var parts = D.parseGridKey(k);
+          teacherSlot[parts.day + '|' + parts.shift + '|' + parts.period] = { key: k, cell: c };
+        }
+      });
+    }
+    function zipLookup(day, p) {
+      if (isTeacherView) return teacherSlot[day + '|' + p.shift + '|' + p.number] || null;
+      var k = D.gridKey(day, p.shift, p.number, curClass.id);
+      return { key: k, cell: ctx.grid[k] || null };
+    }
+    function zipRowsHtml(list, isLastMorning) {
+      return list.map(function (p) {
+        var shiftLabel = D.toEnShift(p.shift);
+        var cells = days.map(function (day) {
+          var found = zipLookup(day, p);
+          return zipGridCell(day, p, found ? found.key : null, found ? found.cell : null);
+        }).join('');
+        return '<tr><td class="pe-ks-time"><strong>' + esc(shiftLabel + ' ' + p.number) + '</strong>' + esc(p.start + '–' + p.end) + '</td>' + cells + '</tr>';
+      }).join('');
+    }
+    var gridTable = '<div class="pe-ks-gridpanel"><div class="pe-ks-gridscroll"><table class="pe-ks-grid"><thead><tr><th>Time</th>' +
+      days.map(function (d) { return '<th>' + esc(D.toEnDay(d)) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      zipRowsHtml(morning, true) +
+      '<tr class="pe-ks-break"><td colspan="' + (days.length + 1) + '">11:10–13:00 · Lunch &amp; Midday Break</td></tr>' +
+      zipRowsHtml(afternoon, false) +
+      '</tbody></table></div></div>';
+
+    // Chips strip
+    var chipsHtml = (stripChips && stripChips.length)
+      ? stripChips.map(function (c) {
+          var sel = local.selectedChip === c.id;
+          var cl = D.toEnClass(c.class_display || (state.classes.filter(function (x) { return x.id === c.class_id; })[0] || {}).display || c.class_id || classDisplay);
+          var sub = formatKhmerSubjectName(c.short_name || D.toEnSubject(c.subject_name));
+          return '<button type="button" class="pe-ks-chip pe-ks-chip--warn' + (sel ? ' is-selected' : '') + '" data-act="chip" data-id="' + esc(c.id) + '" draggable="true" data-drag-chip="' + esc(c.id) + '">' +
+            esc(cl + ' · ' + sub + ' · ' + (c.teacher_code || '')) + ' (' + (c.count || 0) + ')</button>';
+        }).join('')
+      : '<span style="font-size:12px;color:var(--pe-primary);font-weight:500;">All lessons scheduled · Zero conflicts</span>';
+
+    // Overview (master matrix)
+    var ovFilter = local.zipOvFilter || 'all';
+    var ovRows = state.classes.map(function (cls) {
+      var placed = 0;
+      days.forEach(function (d) {
+        morning.concat(afternoon).forEach(function (p) {
+          var k = D.gridKey(d, p.shift, p.number, cls.id);
+          if (ctx.grid[k]) placed++;
+        });
+      });
+      return { cls: cls, disp: D.toEnClass(cls.display || cls.id), placed: placed };
+    }).filter(function (r) {
+      if (ovFilter === 'scheduled') return r.placed >= 20;
+      if (ovFilter === 'partial') return r.placed > 0 && r.placed < 20;
+      return true;
+    });
+    var overviewHtml = '<div class="pe-ks-rembox">' +
+      '<div class="pe-ks-remhead"><strong>School Master Preview Matrix</strong>' +
+      '<button type="button" class="pe-xs-btn--primary" data-act="open-submit-approval-modal">Publish to Teacher &amp; Student</button></div>' +
+      '<div class="pe-ks-chips">' +
+        ['all', 'scheduled', 'partial'].map(function (f) {
+          var lbl = { all: 'All', scheduled: 'Scheduled', partial: 'In Progress' }[f];
+          return '<button type="button" class="pe-ks-chip' + (ovFilter === f ? ' is-selected' : '') + '" data-act="zip-ov-filter" data-id="' + f + '">' + lbl + '</button>';
+        }).join('') +
+      '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">' + ovRows.slice(0, 24).map(function (r) {
+        return '<span class="pe-xs-pill">' + esc(r.disp) + ' · ' + r.placed + ' placed</span>';
+      }).join('') + '</div></div>';
+
+    // Desktop mode bar
+    var modebar = '<div class="pe-ks-modebar"><div class="pe-ks-modelist">' +
+      '<button type="button" class="pe-ks-modebtn' + (!isTeacherView && !isSchoolView ? ' is-active' : '') + '" data-act="set-view-mode" data-id="class">Class View</button>' +
+      '<button type="button" class="pe-ks-modebtn' + (isTeacherView ? ' is-active' : '') + '" data-act="set-view-mode" data-id="teacher">Teacher View</button>' +
+      '<button type="button" class="pe-ks-modebtn' + (isSchoolView ? ' is-active' : '') + '" data-act="set-view-mode" data-id="school">Overview</button>' +
+      '<span style="width:1px;height:18px;background:var(--pe-border);margin:0 4px;"></span>' +
+      (isTeacherView
+        ? '<label class="pe-ks-selectwrap">Faculty:<select data-change="builder-teacher-select" aria-label="Select Faculty">' +
+            state.teachers.map(function (t) {
+              return '<option value="' + esc(t.id) + '"' + (t.id === curTeacher.id ? ' selected' : '') + '>' + esc((t.code || '') + ' — ' + zipTeacherName(t)) + '</option>';
+            }).join('') + '</select></label>'
+        : '<label class="pe-ks-selectwrap">Class:<select data-change="builder-class-select" aria-label="Select Class">' +
+            state.classes.map(function (c) {
+              return '<option value="' + esc(c.id) + '"' + (c.id === curClass.id ? ' selected' : '') + '>Class ' + esc(D.toEnClass(c.display || c.id)) + '</option>';
+            }).join('') + '</select></label>') +
+      '</div><div style="display:flex;align-items:center;gap:12px;font-size:12px;color:var(--pe-ink-variant);">' +
+      '<span class="pe-xs-pill ' + (conflicts ? 'pe-xs-pill--warn' : 'pe-xs-pill--ok') + '">' + esc(conflictNote) + '</span>' +
+      '<span class="pe-mono">' + esc(pubState) + '</span>' + (lastSaved ? '<span>' + esc(lastSaved) + '</span>' : '') + '</div></div>';
+
+    // Mobile slots for selected day
+    var mobDay = local.selectedMobileDay || days[0];
+    if (days.indexOf(mobDay) === -1) mobDay = days[0];
+    var mobFilter = local.zipMobSlotFilter || 'all';
+    var mobQuery = (local.zipMobSlotQuery || '').toLowerCase();
+    var allSlots = morning.concat(afternoon).map(function (p) {
+      var found = zipLookup(mobDay, p);
+      return {
+        key: found ? found.key : D.gridKey(mobDay, p.shift, p.number, curClass.id),
+        cell: found ? found.cell : null,
+        label: D.toEnShift(p.shift) + ' ' + p.number,
+        time: p.start + '–' + p.end,
+        period: p.number
+      };
+    });
+    var filteredSlots = allSlots.filter(function (s) {
+      if (mobFilter === 'assigned' && !s.cell) return false;
+      if (mobFilter === 'open' && s.cell) return false;
+      if (mobQuery) {
+        var hay = (s.cell ? (s.cell.subject_name || '') + ' ' + (s.cell.teacher_code || '') : 'open slot').toLowerCase();
+        if (hay.indexOf(mobQuery) === -1 && s.time.indexOf(mobQuery) === -1) return false;
+      }
+      return true;
+    });
+    var mobSlotCards = filteredSlots.map(function (s) {
+      if (s.cell) {
+        var subName = formatKhmerSubjectName(s.cell.subject_name || s.cell.short_name);
+        var cl = D.toEnClass(s.cell.class_display || classDisplay);
+        return '<div class="pe-ks-slot"><div class="min-w-0">' +
+          '<div class="pe-ks-slot-time">' + esc(s.time + ' · ' + s.label) + '</div>' +
+          '<div class="pe-ks-slot-title">' + esc(subName) + '</div>' +
+          '<div class="pe-ks-slot-meta">' + esc(cl + ' · ' + (s.cell.teacher_code || '')) + '</div></div>' +
+          '<div style="display:flex;align-items:center;gap:2px;flex-shrink:0;">' +
+          '<button type="button" class="pe-xs-ico" data-act="zip-cell-view" data-key="' + esc(s.key) + '" aria-label="View ' + esc(subName) + '"><span data-ngis-icon="view" aria-hidden="true"></span></button>' +
+          '<button type="button" class="pe-xs-ico" data-act="zip-cell-menu" data-key="' + esc(s.key) + '" aria-label="Actions for ' + esc(subName) + '"><span data-ngis-icon="more" aria-hidden="true"></span></button>' +
+          '</div></div>';
+      }
+      return '<div class="pe-ks-slot pe-ks-slot--open"><div class="min-w-0">' +
+        '<div class="pe-ks-slot-time">' + esc(s.time + ' · ' + s.label) + '</div>' +
+        '<div class="pe-ks-slot-title" style="color:var(--pe-ink-variant)">Open Slot</div></div>' +
+        '<button type="button" class="pe-xs-btn--soft" data-act="cell" data-key="' + esc(s.key) + '">+ Assign</button></div>';
+    }).join('') || '<div class="pe-ks-slot"><span style="font-size:12px;color:var(--pe-ink-variant)">No timetable slots match your search or filter.</span></div>';
+
+    var actionProxies = '<button type="button" class="pe-hidden" data-act="save-draft" aria-hidden="true" tabindex="-1"></button>' +
+      '<button type="button" class="pe-hidden" data-act="open-submit-approval-modal" aria-hidden="true" tabindex="-1"></button>';
+
+    return actionProxies + '<div class="pe-ks">' +
+      /* Desktop */
+      '<div class="pe-dsk-only">' + modebar +
+        '<div class="pe-ks-rembox"><div class="pe-ks-remhead"><strong>Remaining Lessons (' + remainingTotal + ')</strong>' +
+        '<span style="font-size:12px;color:var(--pe-primary);font-weight:500;">' + esc(conflictNote) + '</span></div>' +
+        '<div class="pe-ks-chips">' + chipsHtml + '</div></div>' +
+        (isSchoolView ? overviewHtml : gridTable) +
+      '</div>' +
+      /* Mobile */
+      '<div class="pe-mob-only">' +
+        '<div class="pe-ks-modes3">' +
+          '<button type="button" class="' + (!isTeacherView && !isSchoolView ? 'is-active' : '') + '" data-act="set-view-mode" data-id="class">Class View</button>' +
+          '<button type="button" class="' + (isTeacherView ? 'is-active' : '') + '" data-act="set-view-mode" data-id="teacher">Teacher View</button>' +
+          '<button type="button" class="' + (isSchoolView ? 'is-active' : '') + '" data-act="set-view-mode" data-id="school">Overview</button>' +
+        '</div>' +
+        (!isSchoolView ? (
+          '<div class="pe-ks-days5" style="grid-template-columns:repeat(' + days.length + ',minmax(0,1fr));">' +
+            days.map(function (d) {
+              return '<button type="button" class="' + (d === mobDay ? 'is-active' : '') + '" data-act="set-mobile-day" data-day="' + esc(d) + '">' + esc(D.toEnDay(d, true) || D.toEnDay(d).slice(0, 3)) + '</button>';
+            }).join('') +
+          '</div>' +
+          '<div class="pe-ks-rembox"><div class="pe-ks-remhead"><strong>Remaining Lessons (Tap to Assign)</strong>' +
+            '<span style="font-size:12px;color:var(--pe-primary);font-weight:500;">' + esc(conflictNote) + '</span></div>' +
+            '<div class="pe-ks-chips">' + chipsHtml + '</div></div>' +
+          '<div class="pe-ks-col" style="gap:8px;">' +
+            '<div class="pe-ks-search-wrap"><span data-ngis-icon="search" aria-hidden="true"></span>' +
+            '<input id="zipMobSlotSearch" type="search" placeholder="Search subject or teacher..." aria-label="Search timetable slots" value="' + esc(local.zipMobSlotRaw || '') + '">' +
+            '</div>' +
+            '<div class="pe-ks-chips">' +
+              ['all', 'assigned', 'open'].map(function (f) {
+                var lbl = { all: 'All Slots', assigned: 'Assigned', open: 'Open' }[f];
+                return '<button type="button" class="pe-ks-chip' + (mobFilter === f ? ' is-selected' : '') + '" data-act="zip-mob-filter" data-id="' + f + '">' + lbl + '</button>';
+              }).join('') +
+            '</div>' +
+          '</div>' +
+          '<div class="pe-ks-col" style="gap:10px;">' + mobSlotCards + '</div>'
+        ) : (overviewHtml +
+          '<div class="pe-ks-col" style="gap:10px;">' + ovRows.slice(0, 12).map(function (r) {
+            return '<div class="pe-ks-slot"><div><div class="pe-ks-slot-title">' + esc(r.disp) + '</div><div class="pe-ks-slot-meta">' + r.placed + ' lessons placed</div></div>' +
+              '<span class="pe-xs-pill">' + esc(r.placed >= 20 ? 'Scheduled' : (r.placed ? 'In Progress' : 'Unscheduled')) + '</span></div>';
+          }).join('') + '</div>')) +
+      '</div>' +
+    '</div>';
+  }
+
+  function attachZipWizardInputs() {
+    var s = document.getElementById('facultySearchInputMob');
+    var l = document.getElementById('facultyCardsListMob');
+    if (s && l) {
+      s.oninput = function (e) {
+        var q = (e.target.value || '').trim().toLowerCase();
+        l.querySelectorAll('.faculty-card').forEach(function (card) {
+          card.style.display = (!q || (card.dataset.name || '').indexOf(q) !== -1) ? '' : 'none';
+        });
+      };
+    }
+  }
+  function attachZipBuilderInputs() {
+    var s = document.getElementById('zipMobSlotSearch');
+    if (s) {
+      s.oninput = function (e) {
+        var val = e.target.value || '';
+        local.zipMobSlotRaw = val;
+        local.zipMobSlotQuery = val.trim().toLowerCase();
+        render();
+        var again = document.getElementById('zipMobSlotSearch');
+        if (again) { again.focus(); try { again.setSelectionRange(val.length, val.length); } catch (err) {} }
+      };
+    }
+  }
+  function zipConfirmClear(cid, sid) {
+    confirmModal({
+      title: 'Clear subject assignment?',
+      description: 'Remove this subject assignment from the class schedule.',
+      consequence: 'Placed timetable periods for this subject in this class will also be removed.',
+      confirmLabel: 'Clear assignment',
+      isDestructive: true
+    }, function () {
+      E.commit('Clear assignment ' + cid + ' ' + sid, function (st) {
+        st.assignments = st.assignments.filter(function (a) {
+          return !(a.class_id === cid && a.subject_id === sid);
+        });
+        Object.keys(st.grid).forEach(function (k) {
+          var cell = st.grid[k];
+          if (cell && cell.class_id === cid && cell.subject_id === sid) delete st.grid[k];
+        });
+      });
+      toast('Subject assignment cleared', 'success');
+    });
+  }
+
   function render() {
     if (!root) return;
     ctx.state = (E.get ? E.get() : (E.state ? E.state() : {})) || {};
@@ -5675,12 +6301,14 @@
       root.innerHTML = recordsHtml() + modalHtml();
       return;
     } else if (MODULE === 'wizard') {
-      root.innerHTML = wizardHtml() + modalHtml();
+      root.innerHTML = (ROLE === 'principal' ? wizardZipHtml() : wizardHtml()) + modalHtml();
       attachWizardInteractions();
+      if (ROLE === 'principal') attachZipWizardInputs();
       return;
     } else if (MODULE === 'builder') {
-      root.innerHTML = builderHtml() + modalHtml();
+      root.innerHTML = (ROLE === 'principal' ? builderZipHtml() : builderHtml()) + modalHtml();
       attachBuilderInteractions();
+      if (ROLE === 'principal') attachZipBuilderInputs();
       return;
     } else if (MODULE === 'viewer') {
       root.innerHTML = viewerHtml() + modalHtml();

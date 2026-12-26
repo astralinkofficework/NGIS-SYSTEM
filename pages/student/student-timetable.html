@@ -602,25 +602,36 @@
   <div class="col-main mt4 anim-up">
     <div class="stack" style="width:100%">
 
-      <!-- Published weekly class timetable, reached from Academic Departments -->
-      <div class="card" id="wkttCard">
-        <div class="wktt-head">
-          <div class="wktt-head-left">
-            <div class="wktt-title-wrap">
-              <img src="../../assets/images/icons-3d/timetable.png" width="22" height="22" class="ngis-3d-icon" alt="" aria-hidden="true">
-              <h1 class="wktt-title text-xl sm:text-2xl font-medium text-[#29352E]">Class Timetable</h1>
-              <p class="ngis-page-purpose">View your weekly class schedule, including subjects, teachers and rooms.</p>
+      <!-- Stitch Template: Class Timetable -->
+      <div class="st-tt-page" id="wkttCard">
+        <div class="st-tt-head">
+          <div class="st-tt-head-text">
+            <h1 class="wktt-title">Class Timetable</h1>
+            <div class="st-tt-subline">
+              <span id="wkttSubtitle">Grade 10A · Academic Year 2026–2027</span>
+              <span class="st-tt-dot-sep" aria-hidden="true">·</span>
+              <span class="st-tt-sync"><span class="st-live-dot" aria-hidden="true"></span>Synced just now</span>
             </div>
-            <div class="wktt-sub" id="wkttSubtitle">Published weekly schedule · synced with the NGIS Timetable Registry</div>
-            <div class="wktt-meta-strip" id="wkttMetaStrip"></div>
           </div>
-          <div class="wktt-head-actions" id="wkttActions"></div>
+          <div class="wktt-head-actions st-tt-actions" id="wkttActions">
+            <button type="button" class="st-btn-secondary" id="wkttPrintBtn">
+              <span data-ngis-icon="exams" data-icon-size="18"></span><span>Print Schedule</span>
+            </button>
+          </div>
         </div>
-        <div class="wktt-toolbar">
-          <div class="wktt-days" id="wkttDays" role="group" aria-label="Filter by day"></div>
-          <div class="wktt-week" id="wkttWeek"></div>
+        <div class="wktt-meta-strip" id="wkttMetaStrip" hidden></div>
+        <div class="st-tt-filter-row">
+          <div class="wktt-days st-tt-tabs" id="wkttDays" role="tablist" aria-label="Filter by weekday"></div>
+          <div class="st-tt-legend" aria-label="Lesson status legend">
+            <span class="st-tt-leg-item"><i class="st-dot is-finished" aria-hidden="true"></i>Finished</span>
+            <span class="st-tt-leg-item st-text-primary"><i class="st-dot is-now" aria-hidden="true"></i>Now</span>
+            <span class="st-tt-leg-item st-text-warn"><i class="st-dot is-next" aria-hidden="true"></i>Next</span>
+            <span class="st-tt-sep" aria-hidden="true">·</span>
+            <span class="st-tt-homeroom" id="wkttHomeroom">Room —</span>
+          </div>
         </div>
-        <div class="wktt-body" id="wkttBody">
+        <div class="wktt-toolbar" hidden><span id="wkttWeek"></span></div>
+        <div class="wktt-body st-tt-body" id="wkttBody">
           <div class="wktt-state"><div class="wktt-spinner"></div><div class="wktt-state-sub" style="margin-top:10px">Loading timetable…</div></div>
         </div>
       </div>
@@ -712,12 +723,20 @@
     if (sid) return sid;
     try {
       var heroId = window.HERO_CONFIG && window.HERO_CONFIG.id;
-      if (heroId) {
-        var m = String(heroId).match(/(\d{4}-STD-\d+)/);
-        if (m) return m[1];
-      }
+      if (heroId) return String(heroId);
     } catch (e) {}
     return null;
+  }
+
+  /* Session-aware GET: /api/students requires the signed-in Bearer token. */
+  function authGet(url) {
+    var headers = {};
+    try {
+      var token = localStorage.getItem('ngis_token') ||
+        (window.NGISAuth && typeof window.NGISAuth.getToken === 'function' && window.NGISAuth.getToken()) || '';
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+    } catch (e) {}
+    return fetch(url, { headers: headers });
   }
 
   async function resolveEnrollment() {
@@ -740,20 +759,37 @@
     }
 
     var classDisplay = null;
-    if (sid) {
-      try {
-        var sRes = await fetch('/api/students');
-        if (sRes.ok) {
-          var sData = await sRes.json();
-          var list = Array.isArray(sData) ? sData : (sData.data || []);
-          var stu = list.find(function (s) { return s.id === sid; });
-          if (stu && stu.class) classDisplay = String(stu.class).trim();
-        }
-      } catch (e) {}
+    try {
+      var sRes = await authGet('/api/students');
+      if (sRes.ok) {
+        var sData = await sRes.json();
+        var list = Array.isArray(sData) ? sData : (sData.data || []);
+        /* /api/students is already scoped to the signed-in student, so the
+           first record is "me" when no explicit id is present. */
+        var stu = sid
+          ? list.find(function (s) { return s.id === sid || s.authId === sid || s.accountId === sid; })
+          : list[0];
+        if (!stu && list.length === 1) stu = list[0];
+        if (stu && stu.class) classDisplay = String(stu.class).trim();
+      }
+    } catch (e) {}
+
+    /* Preview fallback: when no student session is present (read-only catalog
+       preview), default to the published Grade 10A timetable so the weekly
+       matrix renders real published data instead of an empty state. */
+    if (!classDisplay && classes.length) {
+      var preview = classes.find(function (c) { return String(c.display) === '10A'; }) || classes[0];
+      if (preview) classDisplay = String(preview.display).trim();
     }
 
     var wanted = classDisplay ? [classDisplay] : [];
-    var enrolled = classes.filter(function (c) { return wanted.indexOf(String(c.display).trim()) !== -1; });
+    var enrolled = classes.filter(function (c) {
+      var disp = String(c.display == null ? '' : c.display).trim();
+      var cid = String(c.id == null ? '' : c.id).trim();
+      return wanted.indexOf(disp) !== -1 ||
+        wanted.indexOf(disp.replace(/\s+/g, '')) !== -1 ||
+        (classDisplay && cid === 'class_' + classDisplay);
+    });
     state.studentClassDisplay = classDisplay;
     return enrolled;
   }
@@ -880,70 +916,32 @@
   function renderMeta() {
     var metaStripEl = document.getElementById('wkttMetaStrip');
     var actionsEl = document.getElementById('wkttActions');
-    if (!metaStripEl || !actionsEl) return;
-
-    var items = [];
-    var published = state.entries.filter(function (e) { return e.published; });
-    if (published.length) {
-      var v = published[0].version;
-      items.push('<span class="wktt-meta-status"><span data-ngis-icon="checkCircle"></span><span>Published' + (v ? ' (v' + esc(v) + ')' : '') + '</span></span>');
-      if (published[0].effectiveFrom) {
-        items.push('<span class="wktt-meta-item">Effective ' + esc(published[0].effectiveFrom) + '</span>');
-      }
-    }
-    if (state.entries.length) {
-      var clsNames = state.entries.map(function (e) { return e.cls.display; }).join(', ');
-      items.push('<span class="wktt-meta-item">Class ' + esc(clsNames) + '</span>');
-      var depts = state.entries.map(function (e) { return e.dept; }).filter(Boolean);
-      if (depts.length) {
-        items.push('<span class="wktt-meta-item">' + esc(depts.join(' · ')) + '</span>');
-      }
-    }
-    if (state.entries.length) {
-      items.push('<span class="wktt-meta-item wktt-meta-live"><span data-ngis-icon="clock"></span><span>' + esc(liveSummary()) + '</span></span>');
-    }
-
-    // Join with clean subtle separator dot (no rounded pill containers)
-    metaStripEl.innerHTML = items.join('<span class="wktt-meta-sep" aria-hidden="true">·</span>');
-
-    // Right-side actions
-    var toggleBtnHtml = '';
-    var allLessonsList = allLessons();
-    var allDaysList = [];
-    allLessonsList.forEach(function (it) {
-      if (allDaysList.indexOf(it.lesson.day) === -1) allDaysList.push(it.lesson.day);
-    });
-
-    if (state.dayFilter === 'all' && allDaysList.length > 1) {
-      var topIcon = state.isExpanded ? 'chevronUp' : 'chevronDown';
-      var topText = state.isExpanded ? 'Show Less' : 'Show More';
-      toggleBtnHtml =
-        '<button type="button" class="wktt-btn-action" id="wkttTopToggleBtn" title="' + topText + ' weekly timetable">' +
-          '<span data-ngis-icon="' + topIcon + '"></span><span>' + topText + '</span>' +
+    if (metaStripEl) metaStripEl.innerHTML = '';
+    if (actionsEl) {
+      actionsEl.innerHTML =
+        '<button type="button" class="st-btn-secondary" id="wkttPrintBtn">' +
+          '<span data-ngis-icon="exams" data-icon-size="18"></span><span>Print Schedule</span>' +
         '</button>';
+      var pb = document.getElementById('wkttPrintBtn');
+      if (pb) pb.addEventListener('click', function () { window.print(); });
+      if (window.NGIS && typeof window.NGIS.hydrateIcons === 'function') {
+        window.NGIS.hydrateIcons(actionsEl);
+      }
     }
-
-    actionsEl.innerHTML =
-      toggleBtnHtml;
-
-    var topBtn = actionsEl.querySelector('#wkttTopToggleBtn');
-    if (topBtn) {
-      topBtn.addEventListener('click', toggleExpand);
-    }
-
-    if (window.NGIS && typeof window.NGIS.hydrateIcons === 'function') {
-      window.NGIS.hydrateIcons(metaStripEl);
-      window.NGIS.hydrateIcons(actionsEl);
+    var hrEl = document.getElementById('wkttHomeroom');
+    if (hrEl && state.entries.length && state.entries[0].cls.room) {
+      var rm = KS() ? KS().toEnRoom(state.entries[0].cls.room) : state.entries[0].cls.room;
+      hrEl.textContent = rm;
     }
   }
 
   function renderDayChips() {
     var wrap = document.getElementById('wkttDays');
     if (!wrap) return;
-    var todayKh = JS_DAY_TO_KHMER[new Date().getDay()];
-    var html = '<button type="button" class="wktt-day-btn" data-day="all" aria-pressed="' + (state.dayFilter === 'all') + '">All days</button>';
+    var html = '<button type="button" role="tab" class="wktt-day-btn' + (state.dayFilter === 'all' ? ' active' : '') + '" data-day="all" aria-selected="' + (state.dayFilter === 'all') + '" aria-pressed="' + (state.dayFilter === 'all') + '">All Days</button>';
     DAYS.forEach(function (d) {
-      html += '<button type="button" class="wktt-day-btn" data-day="' + esc(d) + '" aria-pressed="' + (state.dayFilter === d) + '" aria-label="' + esc(DAY_LABELS[d]) + '">' + DAY_SHORT[d] + (d === todayKh ? ' ·' : '') + '</button>';
+      var sel = state.dayFilter === d;
+      html += '<button type="button" role="tab" class="wktt-day-btn' + (sel ? ' active' : '') + '" data-day="' + esc(d) + '" aria-selected="' + sel + '" aria-pressed="' + sel + '" aria-label="' + esc(DAY_LABELS[d]) + '">' + DAY_SHORT[d] + '</button>';
     });
     wrap.innerHTML = html;
     wrap.querySelectorAll('.wktt-day-btn').forEach(function (btn) {
@@ -972,9 +970,10 @@
   function renderSubtitle() {
     var el = document.getElementById('wkttSubtitle');
     if (!el) return;
-    var dept = state.departmentLabel || state.deptFilter;
-    var label = dept && dept !== 'all' ? ' · Department: ' + dept : '';
-    el.textContent = 'Published weekly schedule' + label + ' · synced with the NGIS Timetable Registry';
+    var now = new Date();
+    var startY = now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1;
+    var cls = state.studentClassDisplay ? ('Grade ' + state.studentClassDisplay) : 'Weekly Schedule';
+    el.textContent = cls + ' · Academic Year ' + startY + '–' + (startY + 1);
   }
 
   function deptChipsNeeded() {
@@ -1016,137 +1015,158 @@
       return;
     }
 
-    var allFilteredLessons = allLessons().filter(function (it) { return state.dayFilter === 'all' || it.lesson.day === state.dayFilter; });
-    if (!allFilteredLessons.length) {
-      var iconHtml = window.NGIS3D ? NGIS3D.html('empty-box', {size:48, alt:''}) : '<span class="material-symbols-outlined">event_busy</span>';
-      el.innerHTML = '<div class="wktt-state">' + iconHtml +
-        '<div class="wktt-state-title">No classes scheduled</div>' +
-        '<div class="wktt-state-sub">There are no lessons for this selection in the published schedule.</div></div>';
-      return;
+    var allItems = allLessons();
+    var todayKh = JS_DAY_TO_KHMER[new Date().getDay()];
+
+    /* ── Reference status model (Finished / Now / Next) ── */
+    var nowMins = new Date().getHours() * 60 + new Date().getMinutes();
+    function slotRange(shift, period) {
+      var t = (PERIODS[shift] || {})[period] || '';
+      var b = String(t).split('–');
+      if (b.length !== 2) return null;
+      function m(s) { var p = s.trim().split(':'); return parseInt(p[0], 10) * 60 + parseInt(p[1], 10); }
+      return { start: m(b[0]), end: m(b[1]), label: t };
     }
-
-    var uniqueDays = [];
-    allFilteredLessons.forEach(function (it) {
-      if (uniqueDays.indexOf(it.lesson.day) === -1) uniqueDays.push(it.lesson.day);
-    });
-
-    // In 'All days' view, default to collapsed view showing today's day (or first day if today not in list)
-    var activeDay = null;
-    var isCollapsedView = (state.dayFilter === 'all' && !state.isExpanded && uniqueDays.length > 1);
-    if (isCollapsedView) {
-      var todayKh = JS_DAY_TO_KHMER[new Date().getDay()];
-      if (todayKh && uniqueDays.indexOf(todayKh) !== -1) {
-        activeDay = todayKh;
-      } else {
-        activeDay = uniqueDays[0];
-      }
-    }
-
-    var lessonsToRender = isCollapsedView
-      ? allFilteredLessons.filter(function (it) { return it.lesson.day === activeDay; })
-      : allFilteredLessons;
-
-    var html = '';
-    if (deptChipsNeeded()) {
-      html += '<div class="wktt-days" style="padding-bottom:12px;margin-bottom:8px;border-bottom:1px solid var(--border-subtle, #EEF4F0);">';
-      html += '<button type="button" class="wktt-day-btn" data-dept="all" aria-pressed="' + (state.deptFilter === 'all') + '">All enrolled departments</button>';
-      Object.keys(state.entries.reduce(function (m, e) { if (e.dept) m[e.dept] = 1; return m; }, {})).forEach(function (dp) {
-        html += '<button type="button" class="wktt-day-btn" data-dept="' + esc(dp) + '" aria-pressed="' + (state.deptFilter === dp) + '">' + esc(dp) + '</button>';
+    var nextKey = null;
+    (function findNext() {
+      var best = null;
+      allItems.forEach(function (it) {
+        if (it.lesson.day !== todayKh) return;
+        var r = slotRange(it.lesson.shift, it.lesson.period);
+        if (r && r.start > nowMins && (!best || r.start < best.start)) {
+          best = r;
+          nextKey = it.lesson.day + '|' + it.lesson.shift + '|' + it.lesson.period;
+        }
       });
-      html += '</div>';
+    })();
+    function statusFor(l) {
+      if (l.day !== todayKh) return '';
+      var r = slotRange(l.shift, l.period);
+      if (!r) return '';
+      if (nowMins >= r.start && nowMins < r.end) return 'now';
+      if (nowMins >= r.end) return 'finished';
+      if (nextKey === (l.day + '|' + l.shift + '|' + l.period)) return 'next';
+      return '';
+    }
+    function fmtRoom(raw, shortForm) {
+      var rm = raw ? (KS() ? KS().toEnRoom(raw) : raw) : '';
+      var dm = String(rm).match(/\d+/);
+      if (dm) return (shortForm ? 'Rm ' : 'Room ') + dm[0];
+      return rm;
+    }
+    function pillHtml(st, fallbackLabel) {
+      if (st === 'now') return '<span class="st-tt-pill is-now">Now</span>';
+      if (st === 'finished') return '<span class="st-tt-pill is-finished">Finished</span>';
+      if (st === 'next') return '<span class="st-tt-pill is-next">Next</span>';
+      return fallbackLabel ? '<span class="st-tt-pill is-plain">' + esc(fallbackLabel) + '</span>' : '';
     }
 
-    var currentDay = null;
-    var multiDept = deptChipsNeeded();
-    lessonsToRender.forEach(function (it) {
+    /* ── Desktop Weekly Matrix (Mon–Fri, +Sat when Saturday lessons exist) ── */
+    var desktopDays;
+    if (state.dayFilter !== 'all') {
+      desktopDays = [state.dayFilter];
+    } else {
+      desktopDays = DAYS.slice(0, 5);
+      if (allItems.some(function (it) { return it.lesson.day === DAYS[5]; })) desktopDays.push(DAYS[5]);
+    }
+
+    var slotKeys = {};
+    allItems.forEach(function (it) {
+      if (desktopDays.indexOf(it.lesson.day) === -1) return;
       var l = it.lesson;
-      if (l.day !== currentDay) {
-        if (currentDay !== null) html += '</div>';
-        currentDay = l.day;
-        var dayLessons = allFilteredLessons.filter(function (x) { return x.lesson.day === l.day; });
-        var dayLabel = esc(DAY_LABELS[l.day] || (KS() ? KS().toEnDay(l.day) : l.day));
-        var isTodayDay = isToday(l.day);
-        html += '<div class="wktt-day-group" data-day-group="' + esc(l.day) + '">' +
-          '<div class="wktt-day-head is-clickable' + (isTodayDay ? ' is-today' : '') + '" role="button" tabindex="0" aria-expanded="true" title="Click to collapse or expand ' + dayLabel + '">' +
-            '<div class="wktt-day-title">' +
-              '<span>' + dayLabel + '</span>' +
-              (isTodayDay ? '<span class="wktt-today-text">· Today</span>' : '') +
-            '</div>' +
-            '<div class="wktt-day-right">' +
-              '<span class="wktt-day-count">' + dayLessons.length + (dayLessons.length === 1 ? ' lesson' : ' lessons') + '</span>' +
-              '<span class="wktt-day-chevron" data-ngis-icon="chevronDown"></span>' +
-            '</div>' +
-          '</div>';
-      }
-      var time = to12h((PERIODS[l.shift] || {})[l.period] || '');
-      var subject = KS() ? KS().toEnSubject(l.subject_name) : l.subject_name;
-      var teacher = KS() ? KS().toEnTeacher(l.teacher_name) : l.teacher_name;
-      var room = l.room ? (KS() ? KS().toEnRoom(l.room) : l.room) : '';
-      html += '<div class="wktt-row">' +
-        '<div class="wktt-col-time">' + esc(time) + '</div>' +
-        '<div class="wktt-col-subject">' +
-          '<span class="wktt-subject-name">' + esc(subject || '—') + '</span>' +
-          (l.subject_code ? '<span class="wktt-code">(' + esc(l.subject_code) + ')</span>' : '') +
-        '</div>' +
-        '<div class="wktt-col-class">Class ' + esc(it.cls.display) + (multiDept && it.dept ? ' · ' + esc(it.dept) : '') + '</div>' +
-        '<div class="wktt-col-teacher">' + esc(teacher || '—') + (room ? ' · ' + esc(room) : '') + '</div>' +
-      '</div>';
+      slotKeys[l.shift + '|' + l.period] = { shift: l.shift, period: Number(l.period) };
     });
-    html += '</div>';
+    var slots = Object.keys(slotKeys).map(function (k) { return slotKeys[k]; }).sort(function (a, b) {
+      return ((SHIFT_ORDER[a.shift] || 0) - (SHIFT_ORDER[b.shift] || 0)) || (a.period - b.period);
+    });
 
-    // Show More / Show Less Footer Button
-    if (state.dayFilter === 'all' && uniqueDays.length > 1) {
-      if (!state.isExpanded) {
-        var hiddenDaysCount = uniqueDays.length - 1;
-        var hiddenLessonsCount = allFilteredLessons.filter(function (x) { return x.lesson.day !== activeDay; }).length;
-        html += '<div class="wktt-footer">' +
-          '<button type="button" class="wktt-btn-toggle" id="wkttToggleBtn" aria-expanded="false" title="Show all ' + uniqueDays.length + ' days">' +
-            '<span class="wktt-toggle-icon" data-ngis-icon="chevronDown"></span>' +
-            '<span class="wktt-toggle-text">Show More</span>' +
-            '<span class="wktt-toggle-badge">(' + hiddenDaysCount + (hiddenDaysCount === 1 ? ' more day · ' : ' more days · ') + hiddenLessonsCount + ' lessons)</span>' +
-          '</button>' +
-        '</div>';
-      } else {
-        html += '<div class="wktt-footer">' +
-          '<button type="button" class="wktt-btn-toggle" id="wkttToggleBtn" aria-expanded="true" title="Show only today\'s schedule">' +
-            '<span class="wktt-toggle-icon" data-ngis-icon="chevronUp"></span>' +
-            '<span class="wktt-toggle-text">Show Less</span>' +
-          '</button>' +
-        '</div>';
+    function cellCardHtml(it, compactRoom) {
+      if (!it) return '';
+      var l = it.lesson;
+      var st = statusFor(l);
+      var subj = KS() ? KS().toEnSubject(l.subject_name) : l.subject_name;
+      var teacher = KS() ? KS().toEnTeacher(l.teacher_name) : l.teacher_name;
+      var room = fmtRoom(l.room, compactRoom);
+      var meta = teacher + (room ? ' · ' + room : '');
+      var cls = 'st-tt-cell' + (st === 'now' ? ' is-now' : st === 'next' ? ' is-next' : '');
+      if (compactRoom) {
+        /* Mobile session card */
+        return '<article class="st-tt-mcard' + (st === 'now' ? ' is-now' : st === 'next' ? ' is-next' : '') + '">' +
+          '<div class="st-tt-mcard-text">' +
+            '<span class="st-tt-mtime">' + esc((slotRange(l.shift, l.period) || { label: '' }).label.replace('–', ' – ')) + '</span>' +
+            '<h2 class="st-tt-mtitle">' + esc(subj) + '</h2>' +
+            '<span class="st-tt-mmeta">' + esc(meta) + '</span>' +
+          '</div>' + pillHtml(st, 'Period ' + l.period) +
+        '</article>';
       }
+      return '<div class="' + cls + '">' +
+        '<div class="st-tt-cell-top"><span class="st-tt-cell-title">' + esc(subj || '—') + '</span>' + pillHtml(st, '') + '</div>' +
+        '<span class="st-tt-cell-meta">' + esc(meta) + '</span>' +
+      '</div>';
     }
+
+    function lookupCell(khDay, shift, period) {
+      var hit = null;
+      allItems.some(function (it) {
+        if (it.lesson.day === khDay && it.lesson.shift === shift && Number(it.lesson.period) === Number(period)) {
+          hit = it; return true;
+        }
+        return false;
+      });
+      return hit;
+    }
+
+    var matrixHtml = '';
+    if (slots.length) {
+      var thead = '<thead><tr><th class="st-tt-time-th" scope="col">Time</th>';
+      desktopDays.forEach(function (d) {
+        var isT = isToday(d);
+        thead += '<th scope="col"' + (isT ? ' class="is-today"' : '') + '><span class="st-tt-th-wrap">' + esc(DAY_LABELS[d]) +
+          (isT ? '<span class="st-tt-today-badge">Today</span>' : '') + '</span></th>';
+      });
+      thead += '</tr></thead>';
+      var tbody = '<tbody>';
+      slots.forEach(function (s) {
+        var r = slotRange(s.shift, s.period);
+        tbody += '<tr><td class="st-tt-time-td">' + esc((r && r.label) || '') + '</td>';
+        desktopDays.forEach(function (d) {
+          tbody += '<td>' + cellCardHtml(lookupCell(d, s.shift, s.period), false) + '</td>';
+        });
+        tbody += '</tr>';
+      });
+      tbody += '</tbody>';
+      matrixHtml = '<div class="st-tt-matrix-card"><div class="st-tt-matrix-scroll"><table class="st-tt-matrix">' + thead + tbody + '</table></div></div>';
+    } else {
+      matrixHtml = '<div class="wktt-state"><div class="wktt-state-title">No classes scheduled</div><div class="wktt-state-sub">There are no lessons for this selection in the published schedule.</div></div>';
+    }
+
+    /* ── Mobile Session Cards (6-day selector, defaults to today) ── */
+    var allWeekDays = DAYS.filter(function (d) { return true; });
+    var defaultMobileDay = (todayKh && allItems.some(function (it) { return it.lesson.day === todayKh; })) ? todayKh : (allItems[0] ? allItems[0].lesson.day : DAYS[0]);
+    var mDay = (state.mobileDay && DAYS.indexOf(state.mobileDay) !== -1) ? state.mobileDay : defaultMobileDay;
+    state.mobileDay = mDay;
+
+    var mTabs = '<div class="st-tt-mtabs" role="tablist" aria-label="Select weekday">';
+    allWeekDays.forEach(function (d) {
+      var sel = d === mDay;
+      mTabs += '<button type="button" role="tab" class="st-tt-mtab' + (sel ? ' active' : '') + '" data-mday="' + esc(d) + '" aria-selected="' + sel + '">' + DAY_SHORT[d] + '</button>';
+    });
+    mTabs += '</div>';
+
+    var mDayLessons = allItems.filter(function (it) { return it.lesson.day === mDay; });
+    var mCards = mDayLessons.map(function (it) { return cellCardHtml(it, true); }).join('');
+    if (!mCards) mCards = '<div class="st-tt-mempty">No classes scheduled on ' + esc(DAY_LABELS[mDay]) + '.</div>';
+    var mHeading = '<div class="st-tt-mday-head"><span class="st-tt-mday-name">' + esc(DAY_LABELS[mDay]) + (isToday(mDay) ? ' <span class="st-tt-today-badge">Today</span>' : '') + '</span>' +
+      '<span class="st-tt-mday-legend"><span><i class="st-dot is-finished"></i>Finished</span><span class="st-text-primary"><i class="st-dot is-now"></i>Now</span><span class="st-text-warn"><i class="st-dot is-next"></i>Next</span></span></div>';
+
+    var html = '<div class="st-tt-desktop-view">' + matrixHtml + '</div>' +
+      '<div class="st-tt-mobile-view">' + mTabs + mHeading + '<div class="st-tt-mcards">' + mCards + '</div></div>';
 
     el.innerHTML = html;
 
-    // Bind Day Head Click (accordion folding)
-    el.querySelectorAll('.wktt-day-head.is-clickable').forEach(function (head) {
-      function toggleDay(e) {
-        e.preventDefault();
-        var group = head.closest('.wktt-day-group');
-        if (group) {
-          var isCollapsed = group.classList.toggle('is-collapsed');
-          head.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
-        }
-      }
-      head.addEventListener('click', toggleDay);
-      head.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') {
-          toggleDay(e);
-        }
-      });
-    });
-
-    // Bind Toggle Button
-    var toggleBtn = el.querySelector('#wkttToggleBtn');
-    if (toggleBtn) {
-      toggleBtn.addEventListener('click', toggleExpand);
-    }
-
-    el.querySelectorAll('[data-dept]').forEach(function (btn) {
+    el.querySelectorAll('.st-tt-mtab').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        state.deptFilter = btn.getAttribute('data-dept');
-        state.departmentLabel = state.deptFilter;
-        renderSubtitle();
+        state.mobileDay = btn.getAttribute('data-mday');
         renderBody();
       });
     });

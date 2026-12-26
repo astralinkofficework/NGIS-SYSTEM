@@ -43,77 +43,55 @@
       <!-- Official NGIS Hero Strip (Rendered by js/hero.js with showHeroBody: false) -->
       <header id="heroBanner" role="banner"></header>
 
-      <!-- Overlapping Exam Calendar Workspace -->
-      <div class="student-exams-workspace" id="examsWorkspace">
-        <section class="exam-cal-card" aria-label="Student Exam Calendar">
+      <!-- Stitch Template: Examination Schedule -->
+      <div class="student-exams-workspace st-ex-page" id="examsWorkspace">
+        <div class="st-ex-head">
+          <h1 class="exam-cal-title">Examination Schedule</h1>
+          <select id="examDeptFilter" class="exam-filter-select st-ex-dept-select" aria-label="Filter by department">
+            <option value="all">All departments</option>
+          </select>
+        </div>
 
-          <!-- Header Bar: Heading + Department Selector + Search & Relevant Filters -->
-          <div class="exam-cal-header">
-            <div class="exam-cal-top-row">
-              <div class="exam-cal-heading-group">
-                <h1 class="exam-cal-title">Examination Schedule</h1>
-                <p class="ngis-page-purpose">Check your upcoming and past examinations, including dates, times and rooms.</p>
-                <select id="examDeptFilter" class="exam-filter-select" aria-label="Filter by department">
-                  <option value="all">All departments</option>
-                </select>
-              </div>
-
-              <div class="exam-cal-actions">
-                <div class="exam-search-box">
-                  <span class="exam-search-icon" aria-hidden="true">
-                    <span data-ngis-icon="search"></span>
-                  </span>
-                  <input type="text" id="examSearchInput" data-ngis-search-skip="true" autocomplete="off" class="exam-search-input" placeholder="Search exams…" aria-label="Search examinations">
-                  <button type="button" id="examSearchClearBtn" class="exam-search-clear" aria-label="Clear search">
-                    <span data-ngis-icon="close"></span>
-                  </button>
-                </div>
-
-                <select id="examSubjectFilter" class="exam-filter-select" aria-label="Filter by subject">
-                  <option value="all">All Subjects</option>
-                </select>
-
-                <select id="examTypeFilter" class="exam-filter-select" aria-label="Filter by examination type">
-                  <option value="all">All Types</option>
-                </select>
-
-                <select id="examStatusFilter" class="exam-filter-select" aria-label="Filter by examination status">
-                  <option value="all">All Statuses</option>
-                  <option value="upcoming">Upcoming</option>
-                  <option value="completed">Completed</option>
-                </select>
-              </div>
+        <section class="st-ex-filter-card" aria-label="Search and filter exams">
+          <div class="st-ex-filters-row">
+            <div class="exam-search-box st-ex-search">
+              <span class="exam-search-icon" aria-hidden="true"><span data-ngis-icon="search"></span></span>
+              <input type="text" id="examSearchInput" data-ngis-search-skip="true" autocomplete="off" class="exam-search-input" placeholder="Search exams..." aria-label="Search examinations">
+              <button type="button" id="examSearchClearBtn" class="exam-search-clear" aria-label="Clear search">
+                <span data-ngis-icon="close"></span>
+              </button>
             </div>
-
-            <!-- Month Navigation Row: < Month Year > + Today -->
-            <div class="exam-month-nav-row">
-              <div class="exam-month-switcher">
-                <button type="button" class="exam-nav-arrow" id="examPrevMonthBtn" aria-label="Previous month">
-                  <span data-ngis-icon="back"></span>
-                </button>
-                <div class="exam-month-year-display">
-                  <span id="examActiveMonthLabel">Nov</span>
-                  <select id="examYearSelect" class="exam-year-select" aria-label="Select academic year"></select>
-                </div>
-                <button type="button" class="exam-nav-arrow" id="examNextMonthBtn" aria-label="Next month">
-                  <span data-ngis-icon="chevronRight"></span>
-                </button>
-              </div>
-
-              <div class="exam-nav-right">
-                <button type="button" class="exam-today-btn" id="examTodayBtn">Today</button>
-              </div>
-            </div>
-
-            <!-- Horizontal 12-Month Strip -->
-            <nav class="exam-month-strip" aria-label="Month selection">
-              <div class="exam-month-scroll-track" id="examMonthScroll"></div>
-            </nav>
+            <select id="examSubjectFilter" class="exam-filter-select st-ex-filter-select" aria-label="Filter by subject">
+              <option value="all">All Subjects</option>
+            </select>
+            <select id="examTypeFilter" class="exam-filter-select st-ex-filter-select" aria-label="Filter by examination type">
+              <option value="all">All Types</option>
+            </select>
+            <select id="examStatusFilter" class="exam-filter-select st-ex-filter-select" aria-label="Filter by examination status">
+              <option value="all">All Statuses</option>
+              <option value="upcoming">Upcoming</option>
+              <option value="completed">Completed</option>
+            </select>
           </div>
 
-          <!-- Date-by-Date Schedule Container -->
-          <div id="examScheduleContainer" class="exam-schedule-container" aria-live="polite"></div>
+          <div class="st-ex-month-row">
+            <nav class="exam-month-strip st-ex-month-strip" aria-label="Month selection">
+              <div class="exam-month-scroll-track st-ex-month-grid" id="examMonthScroll"></div>
+            </nav>
+            <div class="st-ex-month-side">
+              <div class="exam-month-switcher st-ex-year-group">
+                <button type="button" class="exam-nav-arrow" id="examPrevMonthBtn" aria-label="Previous month"><span data-ngis-icon="back"></span></button>
+                <span class="st-ex-sr-only" id="examActiveMonthLabel">Dec</span>
+                <select id="examYearSelect" class="exam-year-select st-ex-year-select" aria-label="Select academic year"></select>
+                <button type="button" class="exam-nav-arrow" id="examNextMonthBtn" aria-label="Next month"><span data-ngis-icon="chevronRight"></span></button>
+              </div>
+              <button type="button" class="exam-today-btn st-ex-today-btn" id="examTodayBtn">Today</button>
+            </div>
+          </div>
+        </section>
 
+        <section class="st-ex-schedule-card" aria-label="Monthly exam schedule">
+          <div id="examScheduleContainer" class="exam-schedule-container" aria-live="polite"></div>
         </section>
       </div>
 
@@ -152,6 +130,6 @@
   <script src="js/hero.js"></script>
   <script src="../../assets/js/layout.js"></script>
   <script src="../../assets/js/ngis-exam-calendar.js?v=1.2"></script>
-  <script src="js/student-exams.js?v=4.0"></script>
+  <script src="js/student-exams.js?v=4.1"></script>
 </body>
 </html>

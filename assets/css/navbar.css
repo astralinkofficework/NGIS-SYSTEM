@@ -342,6 +342,27 @@ main.main:has(.hero) {
   display: none !important;
 }
 
+/* Canonical single-brand shell:
+   - Docked sidebar (>1024px, not collapsed): sidebar carries the brand; the
+     topbar brand is hidden so logo / school name never duplicate.
+   - Drawer mode (<=1024px) or collapsed sidebar (>1024px): the sidebar is
+     off-canvas, so the topbar becomes the single visible brand carrier.
+   - <=767px: the dedicated mobile row carries the single brand. */
+@media (min-width: 1025px) {
+  html body:not(.sidebar-collapsed):not(:has(#sidebar.collapsed)) .ngis-nav-desktop-row .ngis-nav-brand-wrap {
+    display: none !important;
+  }
+  html body.sidebar-collapsed .ngis-nav-desktop-row .ngis-nav-brand-wrap,
+  html body:has(#sidebar.collapsed) .ngis-nav-desktop-row .ngis-nav-brand-wrap {
+    display: inline-flex !important;
+  }
+}
+@media (min-width: 768px) and (max-width: 1024px) {
+  .ngis-nav-desktop-row .ngis-nav-brand-wrap {
+    display: inline-flex !important;
+  }
+}
+
 /* Sidebar Toggle Button (≡) - Accessible toggle across desktop, tablet, and mobile */
 .ngis-nav-btn.ngis-nav-collapse-btn {
   display: inline-flex !important;
