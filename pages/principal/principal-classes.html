@@ -12,16 +12,17 @@
 <link rel="stylesheet" href="../../assets/css/interactions.css">
 <link rel="stylesheet" href="../../assets/css/design-system.css">
 <link rel="stylesheet" href="../../assets/css/ui-states.css">
-<link rel="stylesheet" href="../../assets/css/action-icons.css?v=1.13.2">
+<link rel="stylesheet" href="../../assets/css/action-icons.css?v=2.0">
 <link rel="stylesheet" href="../../assets/css/ui-cleanup.css">
-<link rel="stylesheet" href="../../assets/css/principal-exec.css?v=1.8">
+<link rel="stylesheet" href="../../assets/css/principal-exec.css?v=2.1">
 <!-- Tailwind runtime retained for the page's existing modal markup (page layout uses principal-exec.css). -->
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script>try{localStorage.setItem('ngis-theme','light');document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 <script src="../../assets/js/auth.js"></script>
 <script src="../../assets/js/protect.js"></script>
 <script src="_auth-bootstrap.js"></script>
-<script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
+<script src="../../assets/js/action-icons.js?v=2.2" defer></script>
+    <link id="ngisGoogleFonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL@20..48,100..700,0..1&display=swap">
 </head>
 <body data-role="principal" data-portal="principal" data-page="classes">
 <main class="main pe-main">
@@ -30,7 +31,6 @@
     <section class="pe-page-head" aria-labelledby="peClassesTitle">
       <div class="pe-page-title"><h1 class="pe-h1" id="peClassesTitle">Classes &amp; Cohorts</h1></div>
       <div class="pe-page-actions">
-        <button type="button" class="pe-btn pe-btn--secondary pe-btn--icon" id="btnSyncClasses" onclick="loadClasses()" title="Sync Registry" aria-label="Sync Registry"><span data-ngis-icon="refresh" aria-hidden="true"></span></button>
         <button type="button" class="pe-btn" onclick="openAddClassModal()"><span data-ngis-icon="add" aria-hidden="true"></span><span class="pe-lbl-long">Add Class</span><span class="pe-lbl-short">Add</span></button>
       </div>
     </section>
@@ -59,15 +59,7 @@
             <tbody id="classesTableBody"></tbody>
           </table>
         </div>
-        <div class="pe-rec-list" id="clsCards"></div>
-        <div class="pe-pager-bar" data-ngis-pag-skip>
-          <div class="pe-pager-left">
-            <label class="pe-pager-ctl" for="rowsPerPage"><span class="pe-lbl-long">Rows per page:</span><span class="pe-lbl-short">Rows:</span>
-              <select id="rowsPerPage" class="pe-select"><option value="5" selected>5</option><option value="10">10</option><option value="25">25</option></select></label>
-            <span id="pagerInfo" class="pe-pager-info"></span>
-          </div>
-          <div class="pe-pager-ctrls" id="clsPagerControls"></div>
-        </div>
+        <div class="pe-rec-list" id="classMobileList"></div>
       </section>
     </div>
   </div>
@@ -195,91 +187,40 @@
     </div>
   </div>
 </div>
-<div id="classStudentsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-8 bg-slate-900/40 backdrop-blur-sm transition-opacity" role="dialog" aria-modal="true" aria-labelledby="classStudentsTitle">
-  <div class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden max-h-[88vh] flex flex-col relative animate-fade-in">
-    <!-- Header -->
-    <div class="px-6 sm:px-7 pt-6 pb-5 border-b border-slate-100 flex items-start justify-between bg-slate-50/50">
-      <div class="flex items-center gap-3">
-        <div class="ngis-icon-slot w-9 h-9 flex items-center justify-center shrink-0">
-          <span class="material-symbols-outlined text-[20px]">groups</span>
+<div id="classStudentsModal" class="hidden pe-zip-modal" role="dialog" aria-modal="true" aria-labelledby="classStudentsTitle">
+  <div class="pe-zip-dialog pe-zip-dialog--roster">
+    <header class="pe-zip-modal-head">
+      <div class="pe-zip-modal-head-copy">
+        <div class="pe-zip-modal-pills">
+          <span class="pe-tag pe-tag-ok" id="classStudentsStatusPill"><span class="pe-tag-dot"></span>Active Cohort</span>
+          <span class="pe-tag pe-tag-muted"><span data-ngis-icon="location" aria-hidden="true"></span><span id="infoCampus">Sensok Campus</span></span>
         </div>
-        <div>
-          <h3 id="classStudentsTitle" class="text-base font-medium text-slate-900" style="font-family: 'Manrope', sans-serif;">Assigned Students</h3>
-          <p id="classStudentsSubtitle" class="text-xs text-slate-500 mt-0.5">Enrolled students and academic standing</p>
-        </div>
+        <h2 id="classStudentsTitle" class="pe-zip-modal-title">Grade 10A — Enrolled Students</h2>
       </div>
-      <button type="button" onclick="closeStudentsModal()" class="text-slate-400 rounded-lg p-1.5 transition-colors cursor-pointer min-h-[36px] min-w-[36px] flex items-center justify-center" aria-label="Close modal">
-        <span data-ngis-icon="close" class="w-5 h-5"></span>
-      </button>
+      <button type="button" class="pe-zip-modal-close" onclick="closeStudentsModal()" aria-label="Close class detail"><span data-ngis-icon="close" aria-hidden="true"></span></button>
+    </header>
+
+    <section class="pe-zip-meta-strip" aria-label="Class overview">
+      <div class="pe-zip-meta-cell"><span class="pe-zip-meta-label"><span data-ngis-icon="user" aria-hidden="true"></span>Homeroom</span><p id="infoTeacher">—</p></div>
+      <div class="pe-zip-meta-cell"><span class="pe-zip-meta-label"><span data-ngis-icon="meetingRoom" aria-hidden="true"></span>Room</span><p id="infoRoom">—</p></div>
+      <div class="pe-zip-meta-cell"><span class="pe-zip-meta-label"><span data-ngis-icon="school" aria-hidden="true"></span>Grade / Section</span><p id="infoGradeSection">—</p></div>
+      <div class="pe-zip-meta-cell"><span class="pe-zip-meta-label"><span data-ngis-icon="groups" aria-hidden="true"></span>Enrollment</span><p id="infoEnrollment">—</p></div>
+    </section>
+
+    <div class="pe-zip-modal-filter">
+      <div class="pe-zip-modal-search">
+        <span data-ngis-icon="search" aria-hidden="true"></span>
+        <input id="classStudentSearch" type="search" autocomplete="off" placeholder="Search student by name..." aria-label="Search student by name" oninput="renderClassStudentRows()">
+      </div>
+      <div class="pe-zip-modal-pills" id="classGenderPills" role="group" aria-label="Filter by gender"></div>
     </div>
 
-    <!-- Class Info -->
-    <div id="classStudentsInfo" class="px-6 sm:px-7 py-3 border-b border-slate-100 bg-slate-50/50">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-        <div>
-          <p class="text-slate-500 text-[10px] uppercase font-medium mb-1">Class</p>
-          <p class="font-medium text-slate-900" id="infoClassName">—</p>
-        </div>
-        <div>
-          <p class="text-slate-500 text-[10px] uppercase font-medium mb-1">Homeroom Teacher</p>
-          <p class="font-medium text-slate-900" id="infoTeacher">—</p>
-        </div>
-        <div>
-          <p class="text-slate-500 text-[10px] uppercase font-medium mb-1">Room</p>
-          <p class="font-medium text-slate-900" id="infoRoom">—</p>
-        </div>
-        <div>
-          <p class="text-slate-500 text-[10px] uppercase font-medium mb-1">Campus</p>
-          <p class="font-medium text-slate-900" id="infoCampus">—</p>
-        </div>
-        <div>
-          <p class="text-slate-500 text-[10px] uppercase font-medium mb-1">Grade / Section</p>
-          <p class="font-medium text-slate-900" id="infoGradeSection">—</p>
-        </div>
-        <div>
-          <p class="text-slate-500 text-[10px] uppercase font-medium mb-1">Enrollment</p>
-          <p class="font-medium text-slate-900" id="infoEnrollment">—</p>
-        </div>
-      </div>
-    </div>
+    <div id="classStudentsList" class="pe-zip-modal-list"></div>
 
-    <!-- Student List -->
-    <div id="classStudentsList" class="flex-1 overflow-y-auto px-6 sm:px-7 py-5 space-y-2.5">
-      <div class="space-y-3" role="status" aria-busy="true" aria-label="Loading student roster">
-        <div class="flex items-center gap-3 p-3 bg-white border border-[#E1E9E3] rounded-xl">
-          <span class="ngis-sk-avatar-sm ngis-sk-shimmer"></span>
-          <div class="flex-1 flex flex-col gap-1.5">
-            <span class="ngis-sk-text ngis-sk-shimmer" style="width:60%;height:13px;"></span>
-            <span class="ngis-sk-text ngis-sk-shimmer" style="width:30%;height:10px;"></span>
-          </div>
-          <span class="ngis-sk-badge ngis-sk-shimmer w-16"></span>
-        </div>
-        <div class="flex items-center gap-3 p-3 bg-white border border-[#E1E9E3] rounded-xl">
-          <span class="ngis-sk-avatar-sm ngis-sk-shimmer"></span>
-          <div class="flex-1 flex flex-col gap-1.5">
-            <span class="ngis-sk-text ngis-sk-shimmer" style="width:70%;height:13px;"></span>
-            <span class="ngis-sk-text ngis-sk-shimmer" style="width:35%;height:10px;"></span>
-          </div>
-          <span class="ngis-sk-badge ngis-sk-shimmer w-16"></span>
-        </div>
-        <div class="flex items-center gap-3 p-3 bg-white border border-[#E1E9E3] rounded-xl">
-          <span class="ngis-sk-avatar-sm ngis-sk-shimmer"></span>
-          <div class="flex-1 flex flex-col gap-1.5">
-            <span class="ngis-sk-text ngis-sk-shimmer" style="width:50%;height:13px;"></span>
-            <span class="ngis-sk-text ngis-sk-shimmer" style="width:25%;height:10px;"></span>
-          </div>
-          <span class="ngis-sk-badge ngis-sk-shimmer w-16"></span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Footer -->
-    <div class="px-6 sm:px-7 py-4 border-t border-slate-100 bg-slate-50/40 flex items-center justify-between">
-      <span class="text-xs text-slate-500" id="classStudentsCountText">Class student roster</span>
-      <button type="button" onclick="closeStudentsModal()" class="px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg transition-all cursor-pointer min-h-[38px]">
-        Close Roster
-      </button>
-    </div>
+    <footer class="pe-zip-modal-foot">
+      <span class="pe-zip-modal-summary" id="classStudentsCountText">Class student roster</span>
+      <button type="button" class="pe-zip-modal-btn" onclick="closeStudentsModal()">Close Roster</button>
+    </footer>
   </div>
 </div>
 </main>
@@ -291,6 +232,7 @@ window.HERO_CONFIG = { role: 'principal', active: 'classes', showHeroBody: false
 <script src="../../assets/components/error-state.js"></script>
 <script src="../../assets/components/empty-state.js"></script>
 <script src="../../assets/components/primary-button.js"></script>
+<script src="../../assets/js/principal-avatars.js"></script>
 <script src="../../assets/js/hero.js"></script>
 <script src="../../assets/js/layout.js"></script>
 <script>
@@ -370,11 +312,9 @@ function updateKpis() {
   zone.innerHTML =
     '<div class="pe-bento pe-bento--2">' +
       '<article class="pe-bento-req pe-bento-req--green pe-bento-req--flat-foot">' +
-        '<div class="pe-bento-req-top"><div class="pe-bento-req-copy"><span class="pe-tag-ok"><span class="pe-tag-dot"></span>Active Cohorts</span><p class="pe-bento-sub">Confirmed homerooms across Sensok &amp; TK campuses</p></div><span class="pe-bento-ic pe-bento-ic--green" aria-hidden="true" data-ngis-icon="notebook"></span></div>' +
         '<div class="pe-bento-body"><div class="pe-bento-req-foot"><div class="pe-bento-num-wrap"><span class="pe-bento-num pe-bento-num--green">' + activeN + '</span><span class="pe-bento-foot-note">active classes · ' + seatPct + '% seat capacity</span></div><a class="pe-bento-link" href="#active" onclick="setClsStatus(\'active\');return false;">Filter active <span data-ngis-icon="arrowRight" aria-hidden="true"></span></a></div><div class="pe-bar"><div class="pe-bar-fill" style="width:' + seatPct + '%"></div></div></div>' +
       '</article>' +
       '<article class="pe-bento-req pe-bento-req--flat-foot">' +
-        '<div class="pe-bento-req-top"><div class="pe-bento-req-copy"><span class="pe-tag-warn"><span class="pe-tag-dot"></span>Pending Updates</span><p class="pe-bento-sub">Awaiting homeroom or room confirmation</p></div><span class="pe-bento-ic" aria-hidden="true" data-ngis-icon="clock"></span></div>' +
         '<div class="pe-bento-body"><div class="pe-bento-req-foot"><div class="pe-bento-num-wrap"><span class="pe-bento-num pe-bento-num--warn">' + pendingN + '</span><span class="pe-bento-foot-note">need review</span></div><a class="pe-bento-link" href="#pending" onclick="setClsStatus(\'pending\');return false;">Review pending <span data-ngis-icon="arrowRight" aria-hidden="true"></span></a></div></div>' +
       '</article>' +
     '</div>' +
@@ -432,21 +372,21 @@ function clsActions(c) {
   '</div>';
 }
 
+function clsAvatar(name, size) {
+  if (window.PEAvatar && typeof window.PEAvatar.img === 'function') return window.PEAvatar.img(name || '', 'pe-avatar-img', size || 32, getTeacherInitials(name));
+  return '<span class="pe-av">' + escHtml(getTeacherInitials(name)) + '</span>';
+}
+
 function renderClasses(list) {
   const tbody = document.getElementById('classesTableBody');
-  const cards = document.getElementById('clsCards');
+  const cards = document.getElementById('classMobileList');
   if (!list) list = clsFiltered;
-  const pages = Math.max(1, Math.ceil(list.length / clsPerPage));
-  if (clsPage > pages) clsPage = pages;
-  const start = (clsPage - 1) * clsPerPage;
-  const slice = list.slice(start, start + clsPerPage);
 
-  if (!slice.length) {
+  if (!list.length) {
     tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--pe-variant);">No classes match your current filter.</td></tr>';
     cards.innerHTML = '<div class="pe-rec" style="text-align:center;color:var(--pe-variant);">No classes match your current filter.</div>';
   } else {
-    tbody.innerHTML = slice.map(c => {
-      const initials = getTeacherInitials(c.homeroomTeacher);
+    tbody.innerHTML = list.map(c => {
       const cap = c.capacity || 35;
       const enrolled = Number(c.studentCount != null ? c.studentCount : 30);
       const pct = Math.min(100, Math.round((enrolled / cap) * 100));
@@ -454,39 +394,23 @@ function renderClasses(list) {
       const codeSub = `G${c.grade || ''}-Sec${c.section || ''} · ${c.campus || 'Sensok'}`;
       return '<tr data-id="' + escHtml(c.id) + '">' +
         '<td><button type="button" class="pe-name-btn" onclick="viewClassStudents(\'' + escHtml(c.id) + '\', \'' + escHtml(c.name).replace(/'/g, "\\'") + '\')">' + escHtml(c.name) + '</button><span class="pe-cell-sub">' + escHtml(codeSub) + '</span></td>' +
-        '<td><div class="pe-id-cell"><span class="pe-av">' + escHtml(initials) + '</span><div><span style="display:block;font-weight:500;">' + escHtml(c.homeroomTeacher || 'Unassigned') + '</span><span class="pe-cell-sub" style="display:block;margin-top:1px;">' + escHtml(teacherEmail) + '</span></div></div></td>' +
+        '<td><div class="pe-avatar-cell">' + clsAvatar(c.homeroomTeacher, 32) + '<div><span style="display:block;font-weight:500;">' + escHtml(c.homeroomTeacher || 'Unassigned') + '</span><span class="pe-cell-sub" style="display:block;margin-top:1px;">' + escHtml(teacherEmail) + '</span></div></div></td>' +
         '<td><span style="display:block;font-weight:500;">' + escHtml(c.room || 'TBD') + '</span><span class="pe-cell-sub" style="display:block;margin-top:2px;">' + escHtml(clsCampusLabel(c)) + '</span></td>' +
         '<td><div class="pe-enr"><span>' + enrolled + '/' + cap + '</span><div class="pe-bar"><span style="width:' + pct + '%"></span></div></div></td>' +
         '<td>' + clsStatusPill(c) + '</td>' +
         '<td class="pe-td-actions">' + clsActions(c) + '</td></tr>';
     }).join('');
-    cards.innerHTML = slice.map(c => {
+    cards.innerHTML = list.map(c => {
       const cap = c.capacity || 35;
       const enrolled = Number(c.studentCount != null ? c.studentCount : 30);
       return '<div class="pe-rec" data-id="' + escHtml(c.id) + '">' +
-        '<div class="pe-rec-top"><div class="pe-rec-copy"><button type="button" class="pe-name-btn" onclick="viewClassStudents(\'' + escHtml(c.id) + '\', \'' + escHtml(c.name).replace(/'/g, "\\'") + '\')">' + escHtml(c.name + (c.room ? ' · ' + c.room : '')) + '</button><div class="pe-cell-sub">Homeroom: ' + escHtml(c.homeroomTeacher || 'Unassigned') + '</div></div>' + clsStatusPill(c) + '</div>' +
+        '<div class="pe-rec-top"><div class="pe-rec-copy pe-avatar-cell">' + clsAvatar(c.homeroomTeacher, 32) +
+        '<button type="button" class="pe-name-btn" onclick="viewClassStudents(\'' + escHtml(c.id) + '\', \'' + escHtml(c.name).replace(/'/g, "\\'") + '\')">' + escHtml(c.name + (c.room ? ' · ' + c.room : '')) + '</button><div class="pe-cell-sub">Homeroom: ' + escHtml(c.homeroomTeacher || 'Unassigned') + '</div></div>' + clsStatusPill(c) + '</div>' +
         '<div class="pe-rec-foot"><span class="pe-rec-meta pe-rec-meta--plain">' + enrolled + ' / ' + cap + ' students</span>' + clsActions(c) + '</div></div>';
     }).join('');
   }
   hydrateCls(tbody); hydrateCls(cards);
-
-  const info = document.getElementById('pagerInfo');
-  const sTxt = list.length ? (start + 1) : 0;
-  const eTxt = list.length ? (start + slice.length) : 0;
-  info.innerHTML = '<span class="pe-info-long">Showing ' + sTxt + '–' + eTxt + ' of ' + list.length + '</span><span class="pe-info-short">' + sTxt + '–' + eTxt + ' of ' + list.length + '</span>';
-  let nums = '';
-  for (let p = 1; p <= pages; p++) {
-    if (pages > 7 && p > 2 && p < pages - 1 && Math.abs(p - clsPage) > 1) {
-      if (!nums.endsWith('…</span>')) nums += '<span class="pe-pg-ell">…</span>';
-      continue;
-    }
-    nums += '<button type="button" class="pe-pg-btn' + (p === clsPage ? ' is-active' : '') + '" data-ngis-label-keep ' + (p === clsPage ? 'aria-current="page"' : 'onclick="clsGoPage(' + p + ')"') + '>' + p + '</button>';
-  }
-  document.getElementById('clsPagerControls').innerHTML =
-    '<button type="button" class="pe-pg-btn" data-ngis-label-keep ' + (clsPage <= 1 ? 'disabled' : 'onclick="clsGoPage(' + (clsPage - 1) + ')"') + '>Prev</button>' + nums +
-    '<button type="button" class="pe-pg-btn" data-ngis-label-keep ' + (clsPage >= pages ? 'disabled' : 'onclick="clsGoPage(' + (clsPage + 1) + ')"') + '>Next</button>';
 }
-function clsGoPage(p) { clsPage = p; renderClasses(clsFiltered); }
 function bindSelectAll() {}
 
 function openClassRowMenu(classId, triggerBtn) {
@@ -552,33 +476,78 @@ async function saveClassChanges(e) {
   }
 }
 
+let clsRoster = [];
+let clsGender = 'all';
+
+function clsGenderLabel(g) {
+  const v = String(g || '').toLowerCase();
+  if (v === 'm' || v === 'male') return 'Male';
+  if (v === 'f' || v === 'female') return 'Female';
+  return 'N/A';
+}
+function clsGenderPills() {
+  const counts = {
+    all: clsRoster.length,
+    M: clsRoster.filter(s => ['m', 'male'].includes(String(s.gender || '').toLowerCase())).length,
+    F: clsRoster.filter(s => ['f', 'female'].includes(String(s.gender || '').toLowerCase())).length
+  };
+  const defs = [['all', 'All'], ['M', 'Male'], ['F', 'Female']];
+  document.getElementById('classGenderPills').innerHTML = defs.map(d =>
+    '<button type="button" class="pe-zip-pill' + (clsGender === d[0] ? ' is-active' : '') + '" data-gender="' + d[0] + '" onclick="setClsGender(\'' + d[0] + '\')">' + d[1] + ' (' + counts[d[0]] + ')</button>'
+  ).join('');
+}
+function setClsGender(g) { clsGender = g; clsGenderPills(); renderClassStudentRows(); }
+function renderClassStudentRows() {
+  const q = (document.getElementById('classStudentSearch').value || '').toLowerCase().trim();
+  const listEl = document.getElementById('classStudentsList');
+  const rows = clsRoster.filter(s => {
+    const matchQ = !q || String(s.name || '').toLowerCase().includes(q);
+    const g = String(s.gender || '').toLowerCase();
+    const matchG = clsGender === 'all' || (clsGender === 'M' && ['m', 'male'].includes(g)) || (clsGender === 'F' && ['f', 'female'].includes(g));
+    return matchQ && matchG;
+  });
+  if (!rows.length) {
+    listEl.innerHTML = '<div class="pe-zip-modal-empty">No students match the current filter.</div>';
+    document.getElementById('classStudentsCountText').textContent = 'Showing 0 of ' + clsRoster.length + ' enrolled students';
+    return;
+  }
+  const gpas = rows.map(s => Number(s.gpa)).filter(v => !isNaN(v) && v > 0);
+  const avg = gpas.length ? (gpas.reduce((a, b) => a + b, 0) / gpas.length).toFixed(2) : '—';
+  listEl.innerHTML = rows.map(s => {
+    const g = clsGenderLabel(s.gender);
+    return '<div class="pe-zip-roster-row">' +
+      '<div class="pe-avatar-cell">' + clsAvatar(s.name, 40) +
+        '<div><div class="pe-zip-roster-name">' + escHtml(s.name) + '</div><div class="pe-zip-roster-sub">Gender: ' + escHtml(g) + '</div></div></div>' +
+      '<div class="pe-zip-roster-right"><span class="pe-zip-roster-gpa">GPA ' + escHtml(s.gpa || '—') + '</span>' +
+      '<span class="pe-status pe-status--success">' + escHtml(s.status === 'Active' || s.status === 'active' ? 'Active' : (s.status || 'Active')) + '</span></div></div>';
+  }).join('');
+  document.getElementById('classStudentsCountText').textContent = 'Showing ' + rows.length + ' of ' + clsRoster.length + ' enrolled students · Avg GPA ' + avg;
+}
+
 async function viewClassStudents(classId, className) {
   document.getElementById('classStudentsTitle').textContent = `${className} — Enrolled Students`;
+  document.getElementById('classStudentSearch').value = '';
+  clsGender = 'all';
+  clsRoster = [];
   document.getElementById('classStudentsModal').classList.remove('hidden');
   const listEl = document.getElementById('classStudentsList');
-  listEl.innerHTML = window.NGIS_SKELETON ? window.NGIS_SKELETON.table({ rows: 4 }) : '<div class="space-y-3 p-4"></div>';
+  listEl.innerHTML = '<div class="pe-zip-modal-empty">Loading student roster…</div>';
   try {
     const res = await fetch(`/api/classes/${encodeURIComponent(classId)}`);
     const json = await res.json();
     const c = json.data || {};
-    const students = json.students || [];
-    document.getElementById('infoClassName').textContent = c.name || className;
+    clsRoster = json.students || [];
     document.getElementById('infoTeacher').textContent = c.homeroomTeacher || '—';
     document.getElementById('infoRoom').textContent = c.room || '—';
-    document.getElementById('infoCampus').textContent = c.campus || '—';
-    document.getElementById('infoGradeSection').textContent = (c.grade ? 'Grade ' + c.grade : '—') + ' · ' + (c.section || '—');
-    document.getElementById('infoEnrollment').textContent = (c.studentCount != null ? c.studentCount : students.length) + ' students';
-    if (!students.length) { listEl.innerHTML = '<div class="text-xs text-slate-500 py-6 text-center">No students currently enrolled in this section.</div>'; return; }
-    listEl.innerHTML = students.map((s) => `
-      <div class="flex items-center justify-between p-3 rounded-xl border border-[#E1E9E3] bg-white transition-colors">
-        <div class="flex items-center gap-3">
-          <div class="w-8 h-8 rounded-full bg-[#F7F9F7] text-[#29352E] flex items-center justify-center text-xs font-medium border border-[#E1E9E3]">${escHtml(s.name.split(' ').map(p => p[0]).slice(0, 2).join(''))}</div>
-          <div><div class="text-xs font-medium text-[#000000]">${escHtml(s.name)}</div><div class="text-[11px] text-[#64746A]">Gender: ${escHtml(s.gender || 'N/A')}</div></div>
-        </div>
-        <div class="text-right"><div class="text-xs font-medium text-[#29352E]">GPA: ${escHtml(s.gpa || '—')}</div><div class="text-[11px] text-[#64746A]">${escHtml(s.status || 'Enrolled')}</div></div>
-      </div>`).join('');
+    document.getElementById('infoCampus').textContent = clsCampusLabel(c);
+    document.getElementById('infoGradeSection').textContent = (c.grade ? 'Grade ' + c.grade : '—') + ' · ' + (c.section || '10A');
+    document.getElementById('infoEnrollment').textContent = (c.studentCount != null ? c.studentCount : clsRoster.length) + ' students';
+    const statusPill = document.getElementById('classStudentsStatusPill');
+    if (statusPill) statusPill.innerHTML = '<span class="pe-tag-dot"></span>' + (isClsActive(c) ? 'Active Cohort' : 'Pending Check');
+    clsGenderPills();
+    renderClassStudentRows();
   } catch (err) {
-    listEl.innerHTML = '<div class="text-xs text-rose-600 py-4 text-center">Unable to load students for this class.</div>';
+    listEl.innerHTML = '<div class="pe-zip-modal-empty">Unable to load students for this class.</div>';
   }
 }
 function closeStudentsModal() { document.getElementById('classStudentsModal').classList.add('hidden'); }
@@ -620,7 +589,6 @@ document.addEventListener('DOMContentLoaded', function () {
   document.getElementById('gradeFilter').addEventListener('change', () => { clsPage = 1; filterList(); });
   document.getElementById('campusFilter').addEventListener('change', () => { clsPage = 1; filterList(); });
   document.getElementById('statusFilter').addEventListener('change', () => { clsPage = 1; filterList(); });
-  document.getElementById('rowsPerPage').addEventListener('change', e => { clsPerPage = parseInt(e.target.value, 10) || 5; clsPage = 1; renderClasses(clsFiltered); });
   loadClasses();
 });
 

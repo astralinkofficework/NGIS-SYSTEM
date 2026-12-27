@@ -2,6 +2,22 @@
 
 # NGIS System Guidelines & Project Rules
 
+> **SUPERSEDING AUTHORITY (2026-12-27 — Owner-Approved Global Typography & Icon Master Prompt):**
+> **Plus Jakarta Sans (400/500/600/700/800)** is the single global UI font and
+> **Material Symbols Outlined** is the single global application icon font across
+> **100% of NGIS-SYSTEM** (Student, Teacher, Principal, Admin, Super Admin, shared
+> pages, dynamic components). This overrides every earlier font assignment, icon
+> engine, and font-weight cap in this document (including the 2026-12-24 font
+> lock, the outlined-SVG icon lock, and section-specific `<=500` weight caps).
+> `Kantumruy Pro` stays solely as a per-glyph Khmer fallback; `Cinzel` stays
+> solely for the institutional crest; Icons8 3D Fluency PNGs stay as
+> non-interface artwork in Student/Teacher portals. **No new Tailwind CDN script**
+> is added by this typography system (owner decision); pre-existing per-page
+> Tailwind CDN scripts are left untouched so layouts, spacing, colors and
+> functionality stay unchanged. Centralized sources: `assets/js/layout.js` (`#ngisGoogleFonts`),
+> `assets/css/global-typography.css?v=2.0`, `assets/js/action-icons.js?v=2.2`,
+> `assets/css/action-icons.css?v=2.0`; gate `tests/test_typography_system.py`.
+
 ## Mobile Responsive Navigation Requirements
 > **CRITICAL RULE**: All mobile responsive views and layouts MUST have a hamburger menu button to open the navigation sidebar.
 
@@ -18,7 +34,7 @@ To integrate seamlessly with `assets/js/layout.js`, always include:
 - `title="Open navigation"`
 
 ### 3. Iconography & Styling
-- **Preferred (system standard)**: Thin outlined 24×24 SVG list glyph (`stroke-width: 1.5`) via the shared engine: `<span data-ngis-icon="menu"></span>` (hydrated by `assets/js/action-icons.js`).
+- **Preferred (system standard)**: Material Symbols Outlined `menu` glyph via the shared engine: `<span data-ngis-icon="menu"></span>` (hydrated by `assets/js/action-icons.js`).
 - Equally acceptable (auto-normalized fallbacks): `<i class="ph ph-list text-xl"></i>` or `<span class="material-symbols-outlined">menu</span>`.
 - Ensure a minimum touch target size of 38-44px.
 - Use smooth interaction feedback (`active:scale-95` / transition) and ensure theme support (`[data-theme="dark"]`).
@@ -31,12 +47,12 @@ To integrate seamlessly with `assets/js/layout.js`, always include:
 - Enforces portal-scoped history tracking (never crosses portal boundaries), smart parent-route fallback, SPA navigation (`NGISRouter.navigate`), and unsaved-changes confirmation (`"Discard unsaved changes?"`).
 
 ## Icon System Requirements
-> **STANDARD**: All functional UI icons use **thin, lightweight outlined 24×24 SVG icons** (`viewBox="0 0 24 24"`, `fill="none"`, `stroke="currentColor"`, `stroke-width="1.5"`, `stroke-linecap="round"`, `stroke-linejoin="round"`) based on the MIT-licensed **Feather Icons / Tabler Icons** collections from [SVG Repo](https://www.svgrepo.com/collections/), centralized in `assets/js/action-icons.js` and `assets/css/action-icons.css`.
+> **STANDARD (2026-12-27 — Material Symbols Outlined)**: All functional UI icons use **Material Symbols Outlined** ligatures (`FILL 0`, `wght 400`, `opsz 24`) centralized in `assets/js/action-icons.js` (`MS_NAMES` canonical semantic map + `NGIS.icon()` / `msLigature()` / `normalizeIconFonts()` / `normalizeInlineSvgs()`) and `assets/css/action-icons.css`.
 
-- Render icons through the shared engine: `NGIS.icon(name)` in JS templates, or `<span data-ngis-icon="name"></span>` in HTML.
-- Legacy Material Symbols / Phosphor glyphs across sidebars, topbars, bottom navigation, cards, tables, modals, and buttons are auto-normalized to 24×24 thin outlined SVGs by `action-icons.js` (`normalizeIconFonts`).
-- Do not add solid/filled UI icons, bold strokes, duplicate icon assignments across unrelated features, extra icon fonts, or interface emojis (`🔔`, `⚠️`, `📎`, etc.). Preserve `fill` properties strictly on non-interface artwork (`data-icon-preserve-fill="true"`, school seals, QR codes).
-- **Selected/Hover/Focus Invariant**: Navigation and button icons MUST stay outlined (`fill="none"`, `stroke="currentColor"`, `stroke-width: 1.5`) across default, hover, active/pressed, keyboard-focus, disabled, and active/selected states (never switch to filled blobs when selected).
+- Render icons through the shared engine: `NGIS.icon(name)` in JS templates, or `<span data-ngis-icon="name"></span>` in HTML — both emit `<span class="material-symbols-outlined ngis-ms-icon" style="font-size:Npx">ligature</span>`.
+- Legacy Phosphor / bare Material Symbols glyphs AND inline 24×24 interface SVGs emitted by shared JS templates are auto-normalized to Material Symbols Outlined by `action-icons.js` (`normalizeIconFonts`, `normalizeInlineSvgs`). Non-interface artwork (illustrations, avatars, progress rings, animated check draws, `data-icon-preserve-fill`) is never converted.
+- Do not add solid/filled UI icons (`FILL 1`), duplicate icon assignments across unrelated features, extra icon fonts, or interface emojis (`🔔`, `⚠️`, `📎`, etc.). Preserve non-interface artwork strictly (`data-icon-preserve-fill="true"`, school seals, QR codes, Icons8 3D illustrations).
+- **Selected/Hover/Focus Invariant**: Navigation and button icons MUST stay outlined (`font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24`) across default, hover, active/pressed, keyboard-focus, disabled, and active/selected states (never switch to filled blobs when selected).
 - **Standard Sizing Scale**:
   - Sidebar section headings: `16px`
   - Sidebar navigation: `20px`
@@ -1109,7 +1125,7 @@ and dashboard supporting paragraphs (including the old `twHeroSub` requirement).
   3. **Native-style mobile bottom sheets (`window.NGIS_SHEET`, `NGIS_SHEET.openFilters` & `.ngis-mobile-sheet-backdrop/.ngis-mobile-sheet-card`)**: Pure white bottom sheets (`22px` rounded upper corners, subtle grab handle, circular soft-gray `×` close button, `320ms` slide-up / `240ms` slide-down, safe-area padding, swipe-down dismissal that never fights inner scroll and respects `onBeforeClose()` for unsaved changes) on mobile (`<= 640px`) for short item details, grouped filter sheets (`Apply Filters` CTA), and compact confirmations (`#studentDetailModal`, `#examRescheduleModal`). Keep long forms full-screen (`ngis-modal-panel--form`) and destructive alerts centered (`ngis-modal-panel--compact`).
   4. **Native-style contextual menus & compact mobile filter bar (`window.NGIS_MENU` + `.ngis-mob-filter-bar`)**: Pure white floating menu (`12px` radius, hairline border, `40–44px` items, green trailing checkmark on selected item, viewport-edge clamping, keyboard `ArrowUp`/`ArrowDown`/`Home`/`End`/`Escape`, focus return). On dense mobile filter pages (`teacher-roster.html`), replace stacked `<select>` walls with a 2-button `.ngis-mob-filter-bar` (`Filters` → `NGIS_SHEET.openFilters`, `Sort` → `NGIS_MENU.open`). Overlapping `select + .material-symbols-outlined.pointer-events-none` duplicate chevrons are globally suppressed.
   5. **Grouped list architecture (`.ngis-grouped-section > .ngis-grouped-list > .ngis-grouped-row`)**: Consolidate related settings/profile/account rows (`admin-settings.html`, `teacher-profile.html`, `student-profile.html`, `principal-profile.html`) into one clean white `12px`-radius container (`52px` min single-line / `64px` two-line, `16px` horizontal padding, `20px` leading icon on transparent surface, `12px` icon-to-text gap, `#EEF2EF` inset dividers, trailing `16px` chevron ONLY on navigable rows `.ngis-grouped-row--nav`). Preserve photo-first marketplace grids (Lost & Found), editorial news layouts, Icons8 3D Quick Access, and subject-colored timetables.
-  6. **Unified SVG icon system**: Functional UI icons exclusively use thin outlined 24×24 SVG icons (`action-icons.js`, `stroke-width: 1.5`, clean transparent icon surfaces). Zero raw UI emoji characters across `pages/` and `assets/js/`.
+  6. **Unified Material Symbols Outlined icon system**: Functional UI icons exclusively use Material Symbols Outlined ligatures (`action-icons.js`, `FILL 0`, `wght 400`, `opsz 24`, clean transparent icon surfaces). Zero raw UI emoji characters across `pages/` and `assets/js/`.
 - **Regression gates**: `python tests/test_global_native_ui_regression.py` (10 viewports + mobile landscape across all 5 portals + interactive Back/Sheet/Filter-Sheet/Menu/Grouped-List/Dock-Color/Profile/Icon-hygiene checks) and `python tools/check_statusbar.py` must pass before merging shared UI changes.
 
 ## Global Mobile Pull-to-Refresh & Content Reconciliation Standard (2026-12-13 — Permanent Lock)
@@ -1171,18 +1187,6 @@ and dashboard supporting paragraphs (including the old `twHeroSub` requirement).
 4. **Mobile Bottom Sheet (`< 640px`)**: Triggers maintain `>= 44px` touch targets; opening renders a smooth slide-up native bottom sheet (`22px` top corners, swipe-to-dismiss handle, header title, close button, `>= 48px` option rows, `env(safe-area-inset-bottom)` clearance, scroll lock, and `#ngisChipDock` hiding via `body.ngis-dd-sheet-open`).
 5. **Two-Way Sync, Accessibility & Single-Open Coordination**: Keeps native `<select>` synchronized for `FormData`, `change`/`input` events, form `reset`, programmatic `.value` / `.selectedIndex` updates, and dynamic `<option>` mutations; provides full ARIA combobox/listbox roles and keyboard navigation (`ArrowDown`/`ArrowUp`/`Home`/`End`/`Enter`/`Space`/`Escape`/type-to-select); coordinates single-open behavior with `NGIS_MENU`, `NGIS_SHEET`, and `NGISStudentClasses` and auto-closes on SPA navigation.
 6. **Regression Gate**: `python tests/test_ngis_select_regression.py` must stay green alongside `tests/test_student_classes_component.py` and `tests/test_global_native_ui_regression.py`.
-
-## Student Notebook Responsive Workspace Standard (v2.0 — Permanent)
-> **PERMANENT RULE**: The Student Notebook module ([`pages/student/student-notebook.html`](pages/student/student-notebook.html)) MUST preserve the modern file-management architecture documented in [`docs/design-system/student-notebook.md`](docs/design-system/student-notebook.md).
-
-1. **Standard Header & Clean Canvas**: Render the compact standard application page header (`.nb-page-head` with thin `24px` notebook icon, `<h1>Student Notebook</h1>`, subtle enrollment pill, and desktop `+ New` button) directly on the neutral canvas — NEVER re-introduce the outdated green `#heroBanner`, `overlap.css`, decorative background circles, or giant outer rounded wrapper card.
-2. **Adaptive Workspace Navigation**: Desktop `>= 1180px` uses the compact `196px` sticky rail (`.nb-rail`, hiding `0` counts). Below `1180px` the rail collapses into a compact workspace picker (`Home ⌄`) opening a `NGIS_MENU` (tablet) or native `NGIS_SHEET` bottom sheet (mobile `< 768px`). Mobile uses a floating `+` action button (`.nb-mobile-fab`) safely positioned above `#ngisChipDock` (`bottom: calc(82px + env(safe-area-inset-bottom, 0px))`) and NEVER adds a second fixed bottom navigation bar.
-3. **Compact Toolbar & Global Dropdowns**: Desktop keeps Search + 4 `NGISSelect` filters + Grid/List switch on one compact row. Mobile (`< 768px`) stacks full-width Search above one horizontal strip (`Home ⌄` + `Filters` bottom sheet button + Grid/List switch) — never stack 4 oversized dropdowns vertically.
-4. **Container-Aware Grids & Mobile Grouped List**: `.nb-main` uses `container-type: inline-size; container-name: nb-canvas;`. Subject Notebook cards use a compact top-row icon+kebab + full-width title/department/count layout (no redundant dates, no mid-word splits on 2-col mobile); File cards show real paper excerpts (or a calm blank icon, never repetitive placeholder text); List view uses the 5-rule compact table on desktop and zero-overflow grouped rows (`.nb-list-mobile`) on mobile.
-5. **Responsive Editor, Previewer, Context Menus & Modals**: Context menus reuse `NGIS_MENU` (desktop) and `NGIS_SHEET` (mobile); modals and previewer lock scroll via `body.nb-modal-open` and adapt to bottom sheets / full-screen viewers on mobile; the Document Editor mounts flush below the mobile topbar (`top: calc(var(--topbar-height, 60px) + env(safe-area-inset-top, 0px))`) with a horizontally scrollable single-row formatting toolbar and fluid full-width writing surface.
-6. **Frontend-Only Local Persistence**: All CRUD, uploads, previews, exports, revisions, and realistic Grade 10A demo seeds run locally via [`pages/student/js/notebook-store.js`](pages/student/js/notebook-store.js) (`localStorage` + `IndexedDB`) with zero backend dependencies while preserving user-created documents.
-7. **Regression Gate**: `python tests/test_student_notebook_regression.py` (11 viewports `320px–1920px` + mobile landscape + full E2E CRUD/editor/upload/preview checks) must stay green.
-
 ## Teacher Dashboard Responsive Architecture Standard (v2.0 — Permanent)
 > **PERMANENT RULE**: The Teacher Portal Dashboard ([`pages/teacher/teacher.html`](pages/teacher/teacher.html)) MUST remain a clean, compact daily teaching overview following [`docs/design-system/teacher-dashboard.md`](docs/design-system/teacher-dashboard.md).
 
@@ -1229,10 +1233,10 @@ and dashboard supporting paragraphs (including the old `twHeroSub` requirement).
 ## Design System (Global)
 > Central tokens live in [`assets/css/design-tokens.css`](assets/css/design-tokens.css). Never duplicate or hardcode competing palettes.
 
-- **Typography**: Existing approved application fonts (`Plus Jakarta Sans`, `Inter`, `Kantumruy Pro` for Khmer, `Cinzel` strictly for institutional crest/branding). Weights `400` (Regular) and `500` (Medium) only — **NO bold (`600`/`700`/`800`)**. Do NOT introduce a new font from any reference HTML.
+- **Typography**: `Plus Jakarta Sans` 400/500/600/700/800 global UI font with the owner-approved weight hierarchy in `global-typography.css?v=2.0`; `Kantumruy Pro` per-glyph Khmer fallback; `Cinzel` strictly for institutional crest/branding. Do NOT introduce a new font from any reference HTML.
 - **Primary Accent (NGIS School Green)**: `--color-primary: #176B45`, hover `--color-primary-hover: #125638`, pressed `--color-primary-pressed: #0D4029`, soft tint `--color-primary-soft: #E8F3ED` (`#ECFDF5` / `#E7F3ED` / `#D1FAE5` for active filter cues), focus ring `rgba(23, 107, 69, 0.12–0.14)`, active filter border `#A7F3D0`, active filter text `#065F46`.
 - **Surfaces & Borders**: Pure white `#FFFFFF` cards/surfaces (`--color-surface`), subtle neutral canvas `#F7F9F7` (`--color-background`), charcoal text `#29352E` (`--color-text`), muted secondary `#64746A` (`--color-text-secondary`), subtle dividers `#E1E9E3` (`--color-border`).
-- **Icons**: Thin outlined 24×24 SVGs (`stroke-width: 1.5`, `fill="none"`, `stroke="currentColor"`, transparent surface) via `assets/js/action-icons.js`. Zero emoji UI icons.
+- **Icons**: Material Symbols Outlined ligatures (`FILL 0`, `wght 400`, `opsz 24`, transparent surface) via `assets/js/action-icons.js`. Zero emoji UI icons.
 - **Banned Everywhere**: Gradients, glassmorphism (`backdrop-filter` on UI chrome), decorative illustrations (except the Student Dashboard school building illustration in Rule 5), colored hover overlays, heavy shadows, "AI-generated dashboard" look, random multi-color badges.
 - **Motion**: Reuse global animation utilities (`assets/css/interactions.css`, `assets/js/native-ui.js`). Always honor `prefers-reduced-motion: reduce`.
 
@@ -1249,13 +1253,6 @@ and dashboard supporting paragraphs (including the old `twHeroSub` requirement).
 - **ALWAYS render the full timetable structure** (time column, working days, periods, breaks, lunch break, empty cells) even when schedule data is empty, unpublished, or missing — leave unscheduled cells blank (never fill with `"Free"` / `"Available"`).
 - **Container-aware responsive switch**: `.tp-workspace` owns `container-type: inline-size; container-name: ts-shell;`. Above `720px` content width renders the weekly grid; `<= 720px` content width switches automatically to the native day-focused schedule (44px day chips, smooth fade transition, `prefers-reduced-motion` safe).
 - Never fabricate scheduled lessons to hide a missing teacher mapping.
-
-## Rule 3 — Student Notebook
-- Files: [`pages/student/student-notebook.html`](pages/student/student-notebook.html), `pages/student/css/notebook.css`, `pages/student/js/notebook-*.js`.
-- **Library View**: Compact header (`Student Notebook`, dynamic cohort scope pill, primary `+ New` button), desktop secondary rail (`Home` with `aria-current="page"`, `My Drive`, `Subject Notebooks`, `Recent`, `Starred`, `Trash`, live local storage bar), mobile/tablet slide-in drawer (`< 1180px`, backdrop/close/Esc dismiss, scroll-lock safe).
-- **Search & Filters**: All filters use `.ui-select-trigger` (`All Types`, `All Subjects`, `Any Time`, `Sort: Newest` — zero native `<select>`, zero truncation, soft emerald active state) + Grid/List segmented toggle (`aria-pressed`).
-- **Editor View**: Single-row horizontally scrollable formatting toolbar (`49px` tall on desktop, `1px × 18px` `#E5E7EB` group dividers); all 6 toolbar dropdowns (`Normal text`, `100%`, font family, alignment, line spacing, editing mode) use `.ui-select-trigger--ghost` (`data-select-variant="ghost"`). Left Outline panel collapses into a slide-in drawer on narrow screens.
-- Preserve all local CRUD, autosave, star, rename, upload, preview, and export commands via `notebook-store.js`. No new CDN dependencies.
 
 ## Rule 4 — Page Header Pattern (Icon + Title + Status)
 - **ALL** page headers using `Icon + Title + Subtitle/Status` MUST use the shared `.ngis-page-banner` component ([`assets/css/design-system.css`](assets/css/design-system.css)) paired with `.ngis-ptr-freshness` ([`assets/css/mobile-refresh.css`](assets/css/mobile-refresh.css)):
@@ -1692,7 +1689,11 @@ Every new page must follow this global navigation lifecycle and pass this gate.
   profile, update, archive/restore, audit, export, role-based access). Verified page returns HTTP 200
   and `/api/staff/context` returns admin scope.
 
-## Global Font System, Typography & Responsive UI Standard (2026-12-24 — Permanent Lock)
+## Global Font System, Typography & Responsive UI Standard (2026-12-24 — SUPERSEDED 2026-12-27)
+> **SUPERSEDED** by the 2026-12-27 Global Typography & Icon Master Prompt at the
+> top of this file: Plus Jakarta Sans 400–800 + Material Symbols Outlined +
+> `global-typography.css?v=2.0` weight hierarchy. Kept below for historical
+> context only; do not restore the Red Hat Text / Instrument Sans / SVG assignments.
 > **PERMANENT AUTHORITY**: This section supersedes all earlier Plus Jakarta Sans / Inter-only
 > font assignments and the `font-weight <= 500` typography cap. All other design rules
 > (colors, icons, spacing, motion, navigation, single shell, mobile refresh) remain intact.
@@ -2026,3 +2027,178 @@ Every new page must follow this global navigation lifecycle and pass this gate.
   `test_navigation_lifecycle.py` 74, `scratch/verify_student_all.py` 938,
   `scratch/profile-z4/probe_interactions.py` 15 (edit/photo/refresh flows),
   `scratch/profile-z4/verify.py` (ZIP 4 geometry at 1440/768/390/320).
+
+### Student Classwork Portal — ZIP Single Source of Truth (2026-12-27 — Permanent Lock)
+> **PERMANENT AUTHORITY**: `pages/student/student-assignments.html` +
+> `assets/css/classwork-zip.css` + `assets/js/classwork-zip-ui.js` +
+> `assets/js/student-assignments-store.js` reproduce the four screens of
+> `stitch_nexus_classwork_portal.zip` (`classwork_feed`, `classwork_feed_mobile`,
+> `assignment_details_desktop`, `assignment_details_mobile`) using NGIS fonts
+> (`Red Hat Text` / `Instrument Sans` / `Spline Sans Mono`) and NGIS palette.
+> This **replaces** the old `student-assignments.css` / `student-assignments-ui.js`
+> design and the v3.0 section above for this page only. Do NOT restore old
+> `.sa-*` cards/tables, old toolbar chrome, old 4-tab labels, or old radii here.
+- **Build pipeline**: edit `scratch/classwork-portal-zip/classwork-zip.base.css`
+  then regenerate `assets/css/classwork-zip.css` via
+  `py -3.14 scratch/classwork-portal-zip/build_css.py`. The generator adds six
+  chained `:not(#__cw_a__)...:not(#__cw_f__)` shields plus `!important` so the
+  ZIP layout beats managed tail sheets injected late by `layout.js`.
+- **Layout invariants**: single `<h1>Classwork</h1>` (mobile title is a styled
+  `<span>`); `.cw-mob-only.cw-mob-only` is hidden at `>=768px` (beats component
+  display rules); `[hidden][hidden][hidden]` beats component display rules;
+  `.cw-detail-appbar` is `position:fixed; top:var(--cw-nav-h)` on mobile with
+  `.cw-mobile-header-stack.cw-mob-only { display:block }`; mobile search row
+  icon wrappers `[data-ngis-icon]` must be pinned to 18/16px (global filter-bar
+  CSS otherwise inflates them to 36–52px and overflows 390px).
+- **Typography**: no `font-weight >= 700` (global typography gate); ZIP weights
+  are mapped to 600 while keeping ZIP sizes and spacing.
+- **Functionality preserved**: store-backed tabs/search/subject/teacher/status/
+  sort/pagination, `?dept=` and `?classId=` URL scope, checklist, accordions,
+  upload simulation, preview/download, submit + success modal, SPA lifecycle,
+  pull-to-refresh, and `window.NGIS_SA_UI` compatibility API.
+- **Intentional gate exemptions**: `test_global_filter_bar.py` skips the old
+  white/bordered container assertions for `student-assign` (ZIP toolbar is a flat
+  transparent strip); `test_global_layout_system.py` allows `24px` radius on
+  `student-assignments.html` (ZIP hero/card radius). All other global gates,
+  including `test_typography_system.py`, `test_global_empty_states.py`,
+  `test_mobile_refresh_regression.py`, and `test_navigation_lifecycle.py`,
+  remain in force.
+- **Verification**: `scratch/classwork-portal-zip/probe_visual.py`
+  (1440/768/390/320), `scratch/classwork-portal-zip/probe_interactions.py`
+  (28 checks), and the `tests/*.py` gates above.
+
+### Student Academic Results — ZIP Single Source of Truth (2026-12-27 — Permanent Lock)
+> **PERMANENT AUTHORITY**: `pages/student/student-grades.html` +
+> `assets/css/grades-zip.css` + `pages/student/js/student-reports.js?v=5.0`
+> reproduce the four screens of `stitch_nexus_classwork_portal (1).zip`
+> (`my_results_reports_desktop_redesigned`, `my_results_reports_mobile`,
+> `report_card_details_desktop`, `report_card_details_mobile`) using NGIS fonts
+> (`Plus Jakarta Sans`) and NGIS palette (`#176B45`, `#F7F9F7`, `#F0F4F6`,
+> `#E8F3ED`). This **replaces** the "Student Academic Reports & Records —
+> Document Library (v2.0)" section above and the v5.1 `.sr-*` table/segmented
+> presentation for this page only. Do NOT restore old report rows, sliding
+> tabs, or old `student-reports.css` styles here.
+- **Build pipeline**: edit `scratch/grades-zip/grades-zip.base.css` then
+  regenerate `assets/css/grades-zip.css` via `py -3.14 scratch/grades-zip/build_css.py`.
+  The generator adds eight chained `:not(#__gr_a__)...:not(#__gr_h__)` shields
+  plus `!important` to beat `layout.js` managed tail and `global-typography.css`
+  (which uses seven shields). Scope: `body[data-page="student-grades"]`.
+- **Layout invariants**: desktop sticky 300px filter aside (Search / vertical
+  Report Type tabs / Academic Year / Refresh + Download All) + 2-col report card
+  grid (3/page) + ZIP pagination bar; mobile search + year/refresh/download row
+  + horizontal pill tabs + single-column cards; details viewer = ZIP 8/4 desktop
+  split (Report Header, Teacher's Note & Feedback, Uploaded Document) and mobile
+  top app bar + stacked cards; fullscreen modal reparents `#srCanvasStage`.
+  Native selects carry `data-ngis-select-skip="true"` (ZIP chevron); pager and
+  grid carry `data-ngis-pag-skip`; `#srViewer > .ngis-auto-handle` is hidden so
+  the bottom-sheet adapter never shrinks the full-screen details view.
+- **Functionality preserved**: `/api/student/academic-reports` single fetch,
+  client-side category/year/search filtering with synced desktop+mobile
+  controls, `?dept=` URL scope, pagination, PDF.js canvas + real image blob
+  rendering, zoom/page nav/fit-width, download/print, fullscreen modal, scroll
+  lock (`NGIS_SCROLL_LOCK` owner `sr-viewer`), backdrop/Escape/Back dismiss,
+  and reopen-after-close guard.
+- **Intentional gate exemption**: `test_student_stitch_responsive.py` skips its
+  legacy sliding-pill active-tab assertion for `student-grades.html` (ZIP uses
+  vertical/pill filter tabs, not `[data-ngis-sliding-tabs]`).
+- **Verification**: `scratch/grades-zip/probe_visual.py` (1440/768/390/320),
+  `scratch/grades-zip/probe_interactions.py` (49 checks), and `tests/*.py` gates.
+
+### Global UI Master MVP+ — Compact Shell, Pill Toolbar & Icon-Font Lock (2026-12-27 — Permanent Lock)
+> **PERMANENT AUTHORITY**: two managed tail sheets standardise the whole system
+> (Student, Teacher, Principal, Admin, Super Admin) without redesigning any
+> page: `assets/css/global-ui-compact.css` and `assets/css/student-pill-ui.css`.
+> Both are appended by `assets/js/layout.js` `_orderTail()` AFTER
+> `global-layout-system.css` and BEFORE `global-empty-states.css`, and are listed
+> in `_isManaged`. Never link them per-page and never re-order them ahead of
+> `global-filter-bar.css`.
+- **Build pipeline**: edit `scratch/ui-opt/global-ui-compact.base.css` /
+  `scratch/ui-opt/student-pill-ui.base.css`, then regenerate with
+  `py -3.14 scratch/ui-opt/build_css.py` (adds eight chained
+  `:not(#__uo_a__)…:not(#__uo_h__)` / `:not(#__sp_a__)…:not(#__sp_h__)` shields
+  plus `!important`). Bump the `?v=` query in `layout.js` after every rebuild.
+- **Shell standards (desktop ≥1025px only — the mobile drawer keeps its locked
+  responsive width/row scaling)**: sidebar `240px` (`#sidebar`, `--sidebar-w`
+  stays 256px in `app.css` for the collapsed math), `.side-nav` padding
+  `8px 8px 16px`, nav rows `min-height:36px` / `padding:6px 8px`, nested indent
+  `8px/6px`, group label `26px`; `.shell > .main` offset `240px` +
+  `calc(100% - 240px)`. `.nav-link-label` wraps (`white-space:normal;
+  overflow-wrap:anywhere`) at every viewport so labels never clip mid-word
+  ("Academic Departme…").
+- **Topbar standards**: `.hero .htb-search-wrap { flex:1 1 240px; min-width:140px;
+  max-width:420px }` (mobile `flex:1 1 160px; min-width:120px`), right controls
+  and profile chip `flex-shrink:0`, `.htb-chip-text` max `160px`, `Ctrl K` hint
+  hidden `<=1279px`. Search must always be able to shrink before any action
+  icon or the profile chip collides.
+- **Compact rhythm**: `.ngis-card` / `.workspace-card` padding `18px`,
+  `.ngis-section` / `.workspace-section` margin-bottom `20px`, badges/pills
+  never shrink or wrap, page-head rows `flex-wrap:wrap; gap:12px;
+  align-items:flex-end`, and legacy `.main > .page.flex-col` shells are forced
+  to `flex-direction:column` (gap `20px` for `.gap-6`) because the Tailwind
+  utility layer is not present on every page.
+- **Student pill language** (`html body[data-role="student"]`): white borderless
+  `24px` toolbar surfaces with the low-opacity shadow; pill search fields and
+  selects `42px` / `9999px` radius / `#F0F4F6`; pill tabs
+  (`.cw-tab, .wktt-day-btn, .st-tt-mtab, .ngis-seg-tab, .workspace-tasks-tabs
+  button, .cal-view-pills button, .category-filter-btn, .lf-tab, .sr-tab`)
+  `38px` with `#F0F4F6` idle and solid `#176B45` + white text when active;
+  classwork keeps its green sliding indicator (tab fill stays transparent);
+  pager buttons `38px` pill. Card grids 3-up desktop / 2-up `<=1023px` / 1-up
+  `<=767px`.
+- **Icon-font invariant**: `.material-symbols-outlined` must ALWAYS compute
+  `font-family: "Material Symbols Outlined"`. `global-typography.css`'s
+  `button span`, `.btn span` and `[role="tab"] span` rules exclude
+  `:not(.material-symbols-outlined)` — without that exclusion they out-specify
+  the icon rule and the mobile chip dock renders raw ligature names
+  (`content_paste`, `home`) as text.
+- **Gate updates**: `test_typography_system.py` `gtLast` allows
+  `global-ui-compact.css` and `student-pill-ui.css`;
+  `test_global_filter_bar.py` checks the last **five** tail links (filter bar
+  now sits before the compact/pill/empty-state sheets);
+  `test_global_layout_system.py` adds `24px` to the canonical radius set (the
+  approved ZIP surface radius used by classwork/department/compact toolbars).
+- **Verification**: `scratch/ui-opt/probe_global_ui.py` (120 checks:
+  1920/1440/1366/1024/768/390/375 across 12 pages, sidebar width, main offset,
+  topbar collision, pill tabs, no horizontal overflow),
+  `scratch/ui-opt/audit_site.py` (34 pages x 1440/390 typography/overflow/
+  oversized audit), and the `tests/*.py` gates.
+
+### Academic Departments Listing — ZIP Single Source of Truth (2026-12-27 — Permanent Lock)
+> **PERMANENT AUTHORITY**: `pages/shared/departments.html` +
+> `assets/css/departments-zip.css` reproduce the "Lumina Academy — Academic
+> Departments" screen from `princple.zip` using NGIS fonts (Plus Jakarta Sans)
+> and palette (#176B45, #F7F9F7, #F0F4F6, #29352E, #8A4D04). Do NOT restore the
+> old `.st-ref-head` / `.dept-card` / student-stitch presentation, Tailwind
+> hero overlap, or border+lift cards on this page.
+- **Build pipeline**: edit `scratch/depts-zip/departments-zip.base.css`, then
+  regenerate `assets/css/departments-zip.css` via
+  `py -3.14 scratch/depts-zip/build_css.py`. The generator adds **nine** chained
+  `:not(#__dp_a__)…:not(#__dp_i__)` shields + `!important` — nine, not eight,
+  because the student pill sheet (`student-pill-ui.css`) reaches this page via
+  layout.js's `data-role="student"` and its `:is(…, .ngis-search, …)` rule is
+  (0,10,2); the extra shield keeps the ZIP search field (12px radius, 16px
+  input) winning the cascade. Scope: `body[data-page="departments"]`.
+- **Layout invariants**: 1280px canvas (20px gutters mobile / 40px ≥768px),
+  header = date line + 32px/40px/-0.02em/700 h1 + white Refresh button (icon
+  spins 500ms on click), white 16px search card wrapping a 12px `#F0F4F6`
+  field (16px input, focus ring `rgba(23,107,69,.2)`), grid 1 col → 3 cols at
+  ≥768px with 24px gap; cards = white 16px radius, 24px padding, 44px/12px
+  icon tile (3 tints: green-soft / neutral / amber-soft), 12px/600 uppercase
+  division label, 20px/600 title, 14px chair row, `mt-auto` `#F0F4F6` 12px
+  footer box (green uppercase label + 16px/600 course + 14px meta). Hover =
+  shadow lift + `scale(1.02)`, never border color changes.
+- **student-stitch-ref.js injection suppressed**: it appends a legacy
+  `#stDeptRefreshBtn` into page heads — `departments-zip.css` hides
+  `.st-dept-refresh-btn` (the ZIP refresh button replaces it).
+- **Functionality preserved**: live search filter over `.dp-card` (clear
+  button, Escape clears, empty state + Reset Filters), `data-category` /
+  `data-dept` hooks, card click/keyboard navigation to
+  `department.html?id=<dept>&portal=<role>`, role resolution + teacher
+  redirect, `HERO_CONFIG` with `showHeroBody: false`.
+- **Gate updates**: `test_global_layout_system.py` allows a 1280px canvas and
+  a 16px ad-hoc radius for `departments.html` (ZIP source of truth). All other
+  gates unchanged and green.
+- **Verification**: `scratch/depts-zip/probe_departments.py` — 135 checks
+  (1440/1024/768/390/320: header, search card, grid columns, card anatomy,
+  filter/clear/Escape/empty/reset, refresh spin, role navigation, overflow,
+  page errors) + `tests/*.py` gates.

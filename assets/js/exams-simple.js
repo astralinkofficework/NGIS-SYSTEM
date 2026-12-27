@@ -691,6 +691,22 @@
     return '';
   }
 
+  function principalTeacherAvatar(name, size) {
+    if (window.PEAvatar && typeof window.PEAvatar.img === 'function') {
+      return window.PEAvatar.img(name || '', 'pe-avatar-img', size || 32, 'T');
+    }
+    return '<span class="pe-avatar-fallback" style="width:' + (size || 32) + 'px;height:' + (size || 32) + 'px">T</span>';
+  }
+
+  function principalQuickActions(e, mobile) {
+    if (e.status !== 'submitted' || e.conflict) return '';
+    var pad = mobile ? '6px 10px' : '5px 10px';
+    return '<button type="button" class="pe-quick-btn pe-quick-btn--decline" data-action="quick-decline" data-id="' + esc(e.id) + '" title="Decline Schedule" style="padding:' + pad + '" aria-label="Decline ' + esc(e.subject) + '">' +
+        '<span data-ngis-icon="close" aria-hidden="true"></span><span>Decline</span></button>' +
+      '<button type="button" class="pe-quick-btn pe-quick-btn--approve" data-action="quick-approve" data-id="' + esc(e.id) + '" title="Approve Schedule" style="padding:' + pad + '" aria-label="Approve ' + esc(e.subject) + '">' +
+        '<span data-ngis-icon="check" aria-hidden="true"></span><span>Approve</span></button>';
+  }
+
   function principalShell() {
     root.innerHTML =
       '<div class="pe-ex">' +
@@ -720,22 +736,14 @@
                 '<span class="pe-sel-wrap"><select id="exwClass" class="pe-select pe-sel" aria-label="Filter by class"></select><span data-ngis-icon="chevronDown"></span></span>' +
               '</div>' +
             '</div>' +
-            '<div class="pe-tbl-wrap"><table class="pe-table pe-ex-table">' +
+            '<div class="pe-zip-mob-list" id="exwCards"></div>' +
+            '<div class="pe-tbl-wrap pe-zip-dsk-only"><table class="pe-table pe-ex-table">' +
               '<thead><tr>' +
                 '<th scope="col">Subject</th><th scope="col">Class</th><th scope="col">Type</th>' +
                 '<th scope="col">Date &amp; Time</th><th scope="col">Department &amp; Teacher</th>' +
                 '<th scope="col">Status</th><th scope="col" class="pe-th-right">Actions</th>' +
               '</tr></thead><tbody id="exwTableBody"></tbody>' +
             '</table></div>' +
-            '<div class="pe-rec-list pe-ex-rec-list" id="exwCards"></div>' +
-            '<div class="pe-pager-bar" data-ngis-pag-skip>' +
-              '<div class="pe-pager-left">' +
-                '<label class="pe-pager-ctl" for="exwRowsPerPage"><span class="pe-lbl-long">Rows per page:</span><span class="pe-lbl-short">Rows:</span>' +
-                '<select id="exwRowsPerPage" class="pe-select"><option value="5">5</option><option value="10" selected>10</option><option value="20">20</option></select></label>' +
-                '<span id="exwPageRange" class="pe-pager-info"></span>' +
-              '</div>' +
-              '<div class="pe-pager-ctrls" id="exwPagerControls"></div>' +
-            '</div>' +
           '</section>' +
         '</div>' +
       '</div>';
@@ -800,14 +808,12 @@
     var pubPct = items.length ? Math.round((published / items.length) * 100) : 0;
 
     box.innerHTML =
-      '<button type="button" class="pe-ex-kpi-warn" data-action="tab" data-tab="pending">' +
+      '<button type="button" class="pe-ex-kpi-warn pe-ex-kpi-warn--condensed" data-action="tab" data-tab="pending">' +
         '<div class="pe-ex-kpi-warn-top"><div>' +
           '<span class="pe-tag pe-tag-warn"><span class="pe-tag-dot"></span>Pending Review</span>' +
-          '<p class="pe-ex-sub">Schedules awaiting your sign-off</p>' +
+          '<p class="pe-ex-sub pe-ex-sub--note">' + pending + ' awaiting sign-off</p>' +
         '</div><span class="pe-ex-kpi-ic" data-ngis-icon="warning" aria-hidden="true"></span></div>' +
-        '<div class="pe-ex-kpi-warn-foot"><div class="pe-ex-kpi-baseline">' +
-          '<span class="pe-ex-kpi-warn-num">' + pending + '</span>' +
-          '<span class="pe-ex-sub">to approve or decline</span></div>' +
+        '<div class="pe-ex-kpi-warn-foot"><span class="pe-ex-sub--note">Action needed</span>' +
           '<span class="pe-ex-kpi-link">Review queue<span data-ngis-icon="arrowRight" aria-hidden="true"></span></span></div>' +
       '</button>' +
       '<div class="pe-ex-kpi-cluster">' +
@@ -864,11 +870,13 @@
       '<td data-label="Date & Time"><span class="pe-ex-strong pe-ex-tabular">' + esc(longDate(e.exam_date)) + '</span>' +
         '<span class="pe-ex-mono">' + esc(e.start_time) + ' – ' + esc(e.end_time) + '</span>' +
         (e.room ? '<span class="pe-ex-sub">' + esc(e.room) + '</span>' : '') + '</td>' +
-      '<td data-label="Department & Teacher"><span class="pe-ex-strong">' + esc(e.department) + '</span>' +
-        (teacher ? '<span class="pe-ex-sub">by ' + esc(teacher) + '</span>' : '') + '</td>' +
+      '<td data-label="Department & Teacher"><div class="pe-avatar-cell">' + principalTeacherAvatar(teacher, 32) +
+        '<div><span class="pe-ex-strong" style="display:block">' + esc(e.department) + '</span>' +
+        (teacher ? '<span class="pe-ex-sub">by ' + esc(teacher) + '</span>' : '') + '</div></div></td>' +
       '<td data-label="Status"><span class="pe-ex-status pe-ex-status--' + tone + '">' + esc(label) + '</span>' +
         (e.conflict && e.conflict_message ? '<span class="pe-ex-sub">' + esc(e.conflict_message) + '</span>' : '') + '</td>' +
       '<td data-label="Actions" class="pe-th-right"><div class="pe-ex-actions">' +
+        principalQuickActions(e, false) +
         '<button type="button" class="pe-act-btn" data-action="view" data-id="' + esc(e.id) + '" title="Review schedule" aria-label="Review ' + esc(e.subject) + '"><span data-ngis-icon="view" aria-hidden="true"></span></button>' +
         principalExamMenuButton(e) +
       '</div></td>' +
@@ -923,24 +931,22 @@
   function principalExamCard(e) {
     var tone = principalExamStatusTone(e);
     var teacher = principalExamTeacher(e);
-    return '<article class="pe-ex-rec">' +
-      '<div class="pe-ex-rec-top"><div class="min-w-0">' +
-        '<div class="pe-ex-subject">' + esc(e.subject) + '</div>' +
-        '<div class="pe-ex-sub">' + esc(e.exam_type_label) + '</div>' +
+    return '<div class="pe-zip-mob-row">' +
+      '<div class="pe-zip-mob-top"><div class="min-w-0">' +
+        '<div class="pe-zip-mob-title">' + esc(e.subject) + '</div>' +
+        '<div class="pe-zip-mob-sub">' + esc(e.exam_type_label) + ' · ' + esc(e.department) + '</div>' +
       '</div><span class="pe-ex-status pe-ex-status--' + tone + '">' + esc(principalExamStatusLabel(e)) + '</span></div>' +
-      '<div class="pe-ex-rec-meta">' +
-        '<div class="pe-ex-kv"><span class="pe-ex-kv-k">Classes</span><span>' + esc((e.classes || []).join(', ')) + '</span></div>' +
-        '<div class="pe-ex-kv"><span class="pe-ex-kv-k">Date</span><span class="pe-ex-tabular">' + esc(longDate(e.exam_date)) + '</span></div>' +
-        '<div class="pe-ex-kv"><span class="pe-ex-kv-k">Time</span><span class="pe-ex-mono">' + esc(e.start_time) + ' – ' + esc(e.end_time) + '</span></div>' +
-        '<div class="pe-ex-kv"><span class="pe-ex-kv-k">Department</span><span>' + esc(e.department) + (teacher ? ' · ' + esc(teacher) : '') + '</span></div>' +
-        (e.room ? '<div class="pe-ex-kv"><span class="pe-ex-kv-k">Room</span><span>' + esc(e.room) + '</span></div>' : '') +
+      '<div class="pe-zip-mob-mid"><div class="pe-avatar-cell" style="gap:8px">' + principalTeacherAvatar(teacher, 28) +
+        '<div><div class="pe-ex-strong">' + esc(e.department) + '</div>' +
+        '<div class="pe-ex-sub">' + (teacher ? 'by ' + esc(teacher) : 'TBA') + '</div></div></div>' +
+        '<div class="pe-zip-mob-right"><div class="pe-ex-strong pe-ex-tabular">' + esc(longDate(e.exam_date)) + '</div>' +
+        '<div class="pe-ex-mono">' + esc(e.start_time) + ' – ' + esc(e.end_time) + '</div></div></div>' +
+      '<div class="pe-zip-mob-sub">' + esc((e.classes || []).join(', ')) + '</div>' +
+      '<div class="pe-zip-mob-foot">' + principalQuickActions(e, true) +
+        '<button type="button" class="pe-act-btn" data-action="view" data-id="' + esc(e.id) + '" title="Review Schedule" aria-label="Review ' + esc(e.subject) + '"><span data-ngis-icon="view" aria-hidden="true"></span></button>' +
+        principalExamMenuButton(e) +
       '</div>' +
-      '<div class="pe-ex-rec-foot">' +
-        '<button type="button" class="pe-xs-btn" data-action="view" data-id="' + esc(e.id) + '">View details</button>' +
-        (e.status === 'submitted' ? '<button type="button" class="pe-xs-btn--primary" data-action="review" data-id="' + esc(e.id) + '">Review</button>' : '') +
-        (e.status === 'approved' ? '<button type="button" class="pe-xs-btn--primary" data-action="publish" data-id="' + esc(e.id) + '">Publish</button>' : '') +
-      '</div>' +
-    '</article>';
+    '</div>';
   }
 
   function renderPrincipalView() {
@@ -951,33 +957,15 @@
 
     var bodyBox = document.getElementById('exwTableBody');
     var cardBox = document.getElementById('exwCards');
-    var rangeBox = document.getElementById('exwPageRange');
-    var ctlBox = document.getElementById('exwPagerControls');
     if (!bodyBox) return;
 
-    var totalPages = Math.max(1, Math.ceil(items.length / state.pageSize));
-    if (state.page > totalPages) state.page = totalPages;
-    if (state.page < 1) state.page = 1;
-    var start = (state.page - 1) * state.pageSize;
-    var pageItems = items.slice(start, start + state.pageSize);
-
-    bodyBox.innerHTML = pageItems.map(principalExamRow).join('');
-    if (cardBox) cardBox.innerHTML = pageItems.map(principalExamCard).join('');
-
-    if (rangeBox) {
-      rangeBox.innerHTML = items.length
-        ? 'Showing ' + (start + 1) + '–' + Math.min(start + state.pageSize, items.length) + ' of ' + items.length
-        : 'Showing 0 of 0';
-    }
-    if (ctlBox) {
-      var buttons = '';
-      for (var p = 1; p <= totalPages; p++) {
-        buttons += '<button type="button" class="pe-pg-btn' + (p === state.page ? ' is-active' : '') + '" data-action="page" data-page="' + p + '" aria-label="Page ' + p + '">' + p + '</button>';
-      }
-      ctlBox.innerHTML =
-        '<button type="button" class="pe-pg-btn" data-action="page" data-page="' + Math.max(1, state.page - 1) + '"' + (state.page === 1 ? ' disabled' : '') + ' aria-label="Previous page">‹</button>' +
-        buttons +
-        '<button type="button" class="pe-pg-btn" data-action="page" data-page="' + Math.min(totalPages, state.page + 1) + '"' + (state.page === totalPages ? ' disabled' : '') + ' aria-label="Next page">›</button>';
+    bodyBox.innerHTML = items.length
+      ? items.map(principalExamRow).join('')
+      : '<tr><td colspan="7" class="pe-zip-mob-empty">No examination schedules match your current filters.</td></tr>';
+    if (cardBox) {
+      cardBox.innerHTML = items.length
+        ? items.map(principalExamCard).join('')
+        : '<div class="pe-zip-mob-empty">No examination schedules match your current filters.</div>';
     }
     if (window.NGIS && typeof window.NGIS.hydrate === 'function') window.NGIS.hydrate(root);
   }
@@ -1398,6 +1386,20 @@
     } catch (error) { toast(error.message, true); }
   }
 
+  async function quickDecision(id, decision) {
+    try {
+      await op(
+        decision === 'approve' ? 'Approving schedule…' : 'Declining schedule…',
+        api('/api/exams/simple/' + encodeURIComponent(id) + '/review', {
+          method: 'POST',
+          body: { decision: decision, reason: decision === 'approve' ? 'Approved by principal' : 'Declined by principal' }
+        }),
+        decision === 'approve' ? 'Schedule approved.' : 'Schedule declined.'
+      );
+      await reload();
+    } catch (error) { /* the real error is already rendered by the feedback row */ }
+  }
+
   async function simpleAction(action, id) {
     var endpoints = {
       submit: '/submit', publish: '/publish', unpublish: '/unpublish', cancel: '/cancel'
@@ -1435,6 +1437,8 @@
     if (action === 'view') { openView(findExam(id)); return; }
     if (action === 'activity') { openActivity(id || ''); return; }
     if (action === 'decision') { decide(target.getAttribute('data-decision')); return; }
+    if (action === 'quick-approve') { quickDecision(id, 'approve'); return; }
+    if (action === 'quick-decline') { quickDecision(id, 'reject'); return; }
     if (action === 'save') { saveForm(target.getAttribute('data-submit') === '1'); return; }
     if (action === 'submit' || action === 'publish' || action === 'unpublish' || action === 'cancel') {
       simpleAction(action, id); return;

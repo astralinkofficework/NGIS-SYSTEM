@@ -54,10 +54,10 @@
   --color-info-border:    #C3D7FE;
   --color-info-text:      #1D4ED8;
 
-  /* Surfaces */
-  --color-background:     #F7F9F7; /* workspace canvas */
+  /* Surfaces — flat white canvas across every portal (no tinted workspace) */
+  --color-background:     #FFFFFF; /* workspace canvas */
   --color-surface:        #FFFFFF;
-  --color-surface-hover:  #FAFDFB;
+  --color-surface-hover:  #FAFAFA;
   --color-surface-selected: #E8F3ED;
 
   /* Text */
@@ -107,13 +107,13 @@
   --state-neutral-bg:      var(--color-neutral-bg);
 
   /* ── 3. Typography (Unified Global Font System — see global-typography.css) ── */
-  --font-heading:        'Red Hat Text', 'Kantumruy Pro', sans-serif;
-  --font-body:           'Instrument Sans', 'Kantumruy Pro', sans-serif;
+  --font-heading:        'Plus Jakarta Sans', 'Kantumruy Pro', sans-serif;
+  --font-body:           'Plus Jakarta Sans', 'Kantumruy Pro', sans-serif;
   --font-primary:        var(--font-body);
   --font-data:           var(--font-body);
   --font-khmer:          'Kantumruy Pro', 'Noto Sans Khmer', 'Khmer OS', sans-serif;
   --font-institutional:  'Cinzel', Georgia, 'Times New Roman', serif;
-  --font-mono:           'Spline Sans Mono', 'Kantumruy Pro', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-mono:           'Plus Jakarta Sans', 'Kantumruy Pro', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* ── 4. Type scale ── */
   --text-page-title: clamp(22px, 0.9vw + 18px, 26px);
@@ -141,41 +141,50 @@
 
   --weight-regular: 400;
   --weight-medium: 500;
-  --weight-semibold: 600;
+  --weight-semibold: 500;
   --font-weight-normal: 400;
   --font-weight-medium: 500;
-  --font-weight-semibold: 600;
+  --font-weight-semibold: 500;
 
   --input-height: 42px;
   --button-height: 40px;
-  --control-radius: 8px;
+  --control-radius: 0px;
 
-  /* ── 5. Shape & motion ── */
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  /* ── 5. Shape & motion ──
+     Global directive: cards, panels, inputs, dropdowns and buttons use SQUARE
+     corners (0px). Rounded corners are reserved for pills / tabs / avatars /
+     status dots. Overlay shapes (xl / 2xl / container) keep their radius so
+     modals & bottom sheets stay recognisable. */
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
   --radius-xl: 16px;
   --radius-2xl: 20px;
   --radius-container: 24px;
   --radius-container-sm: 20px;
   --radius-pill: 9999px;
 
-  /* Concentric Nested Corner Radii (Inner = Outer - Inset) */
-  --radius-nested-24-8: 16px;  /* Outer 24px, Inset 8px -> Inner 16px */
-  --radius-nested-24-12: 12px; /* Outer 24px, Inset 12px -> Inner 12px */
-  --radius-nested-20-8: 12px;  /* Outer 20px, Inset 8px -> Inner 12px */
-  --radius-nested-16-8: 8px;   /* Outer 16px, Inset 8px -> Inner 8px */
-  --radius-nested-16-4: 12px;  /* Outer 16px, Inset 4px -> Inner 12px */
-  --radius-nested-12-4: 8px;   /* Outer 12px, Inset 4px -> Inner 8px */
-  --radius-nested-12-6: 6px;   /* Outer 12px, Inset 6px -> Inner 6px */
+  /* Concentric Nested Corner Radii (Inner = Outer - Inset) — square now */
+  --radius-nested-24-8: 0px;
+  --radius-nested-24-12: 0px;
+  --radius-nested-20-8: 0px;
+  --radius-nested-16-8: 0px;
+  --radius-nested-16-4: 0px;
+  --radius-nested-12-4: 0px;
+  --radius-nested-12-6: 0px;
 
-  /* Centralized Elevation Levels (Soft Shadows, Section 09) */
+  /* Centralized Elevation Levels — very low opacity, shadow-only separation.
+     Surfaces sit on a white canvas and are separated by a whisper of shadow
+     rather than a perceptible border. */
   --elevation-0: none;
-  --elevation-1: 0 2px 8px rgba(0, 0, 0, 0.04);
-  --elevation-2: 0 6px 18px rgba(0, 0, 0, 0.07);
-  --elevation-3: 0 12px 32px rgba(0, 0, 0, 0.10);
-  --elevation-4: 0 20px 48px rgba(0, 0, 0, 0.14);
+  --elevation-1: 0 1px 2px rgba(0, 0, 0, 0.03);
+  --elevation-2: 0 1px 3px rgba(0, 0, 0, 0.04);
+  --elevation-3: 0 2px 6px rgba(0, 0, 0, 0.05);
+  --elevation-4: 0 3px 10px rgba(0, 0, 0, 0.06);
+
+  /* Canonical surface separator (replaces 1px card borders) */
+  --surface-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 
   /* Universal Button Size System (Section 06) */
   --btn-h-sm: 36px;
@@ -498,9 +507,9 @@ html[data-theme="dark"] {
   --ngis-touch-min: 44px;
   --ngis-row-h: 52px;
   --ngis-row-h-tall: 64px;
-  --ngis-radius-control: 8px;
-  --ngis-radius-card: 12px;
-  --ngis-radius-menu: 12px;
+  --ngis-radius-control: 0px;
+  --ngis-radius-card: 0px;
+  --ngis-radius-menu: 0px;
   --ngis-radius-sheet: 22px;
 
   /* Centralized native motion timings */
@@ -544,19 +553,20 @@ html[data-theme="dark"] {
   --ngis-action-col-compact:  96px;
   --ngis-action-gap:          8px;
 
-  /* Canonical radius scale — 10–12px cards, 6–8px controls, round pills */
-  --ngis-radius-card:         12px;
-  --ngis-radius-card-compact: 10px;
-  --ngis-radius-control:      8px;
-  --ngis-radius-control-sm:   6px;
+  /* Canonical radius scale — SQUARE cards / controls (10–12px removed by the
+     global flat directive); pills stay fully round for tabs, filters & badges */
+  --ngis-radius-card:         0px;
+  --ngis-radius-card-compact: 0px;
+  --ngis-radius-control:      0px;
+  --ngis-radius-control-sm:   0px;
   --ngis-radius-pill:         9999px;
   --ngis-radius-none:         0px;
 
   /* Single structural dividers and subtle tints (replace nested borders) */
   --ngis-line:                var(--color-border);
   --ngis-line-subtle:         var(--color-border-subtle);
-  --ngis-tint-subtle:         #F1F5EE;
-  --ngis-tint-subtle-hover:   #E8F3ED;
+  --ngis-tint-subtle:         #FAFAFA;
+  --ngis-tint-subtle-hover:   #F4F4F4;
 }
 
 @media (max-width: 1023px) {

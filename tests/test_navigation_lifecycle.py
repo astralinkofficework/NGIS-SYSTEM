@@ -144,8 +144,8 @@ def run():
         check("7.profile_once", dest["profileChip"] == 1, str(dest["profileChip"]))
         check("8.skeleton_removed", not dest["skeleton"], "skeleton still present")
         check("8.previous_content_removed", pg.evaluate("()=>!document.getElementById('submissionsTable')"), "old submissions table still present")
-        check("16.css_applied", dest["bodyColor"] != "rgba(0, 0, 0, 0)" and any(
-            fam in dest["bodyFont"] for fam in ("Instrument Sans", "Jakarta", "Inter")), str(dest))
+        check("16.css_applied", dest["bodyColor"] != "rgba(0, 0, 0, 0)" and
+            "Plus Jakarta Sans" in dest["bodyFont"], str(dest))
         check("17.no_duplicate_panels", dest["htbDropdowns"] == 1 and dest["htbNotifPanels"] == 1, str(dest))
         check("17.no_duplicate_listeners", pg.evaluate("()=>window.__SPA_DOC_TOKEN==='alive-1'"), "shell recreated")
 

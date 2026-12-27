@@ -7,22 +7,22 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="NGIS">
-  <title>NGIS — Assignments &amp; Tasks</title>
+  <title>NGIS — Classwork</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500&family=Kantumruy+Pro:wght@400;500&display=swap" rel="stylesheet">
-
-  <!-- NGIS Shared Framework Styles -->
+<!-- NGIS Shared Framework Styles -->
   <link rel="stylesheet" href="../../assets/css/app.css?v=3.0">
   <link rel="stylesheet" href="../../assets/css/hero.css">
   <link rel="stylesheet" href="../../assets/css/design-tokens.css">
   <link rel="stylesheet" href="../../assets/css/design-system.css">
   <link rel="stylesheet" href="../../assets/css/interactions.css">
   <link rel="stylesheet" href="../../assets/css/ui-states.css">
-  <link rel="stylesheet" href="../../assets/css/action-icons.css?v=1.13.2">
+  <link rel="stylesheet" href="../../assets/css/action-icons.css?v=2.0">
   <link rel="stylesheet" href="../../assets/css/ui-cleanup.css">
-  <link rel="stylesheet" href="../../assets/css/student-assignments.css?v=3.0">
+
+  <!-- Classwork ZIP Design (single source of truth: stitch_nexus_classwork_portal.zip) -->
+  <link rel="stylesheet" href="../../assets/css/classwork-zip.css?v=1.0">
 
   <script>
     try {
@@ -30,56 +30,166 @@
       if (_t) document.documentElement.setAttribute('data-theme', _t);
     } catch (e) {}
   </script>
-  <script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
-  <script src="../../assets/js/icons-3d.js?v=1.0" defer></script>
+  <script src="../../assets/js/action-icons.js?v=2.2" defer></script>
+    <link id="ngisGoogleFonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL@20..48,100..700,0..1&display=swap">
 </head>
-<body data-page="student" data-role="student" class="student-dashboard">
+<body data-page="student-assignments" data-role="student" class="student-dashboard">
 <main class="main">
-  <div class="sa-page page subpage-container" id="saPageRoot">
+  <div class="cw-canvas" id="cwPageRoot">
 
-    <!-- 1. Page Header -->
-    <header class="sa-head">
-      <div class="sa-title-block">
-        <div class="sa-title-row">
-          <h1 class="sa-title">Assignments &amp; Tasks</h1>
-          <p class="ngis-page-purpose">See assignments from your classes, submit your work and check your grades.</p>
-          <span id="saScopePill" class="sa-scope-pill" hidden></span>
-        </div>
-      </div>
-    </header>
+    <!-- ========== CLASSWORK FEED (ZIP classwork_feed / classwork_feed_mobile) ========== -->
+    <div id="cwFeed">
 
-    <!-- 2. Unified Assignment Navigation & Search Toolbar -->
-    <div class="sa-toolbar">
-      <div class="sa-tabs-scroll">
-        <div class="sa-tabs" id="saMainTabs" role="tablist" aria-label="Assignment categories" data-ngis-sliding-tabs>
-          <button type="button" class="sa-tab-btn is-active" role="tab" aria-selected="true" data-sa-tab="all">
-            <span class="sa-tab-label">All</span><span class="sa-tab-count">(0)</span>
-          </button>
-          <button type="button" class="sa-tab-btn" role="tab" aria-selected="false" data-sa-tab="todo">
-            <span class="sa-tab-label">To Do</span><span class="sa-tab-count">(0)</span>
-          </button>
-          <button type="button" class="sa-tab-btn" role="tab" aria-selected="false" data-sa-tab="submitted">
-            <span class="sa-tab-label">Submitted</span><span class="sa-tab-count">(0)</span>
-          </button>
-          <button type="button" class="sa-tab-btn" role="tab" aria-selected="false" data-sa-tab="graded">
-            <span class="sa-tab-label">Graded</span><span class="sa-tab-count">(0)</span>
+      <!-- Hero: desktop full hero / mobile compact hero card -->
+      <section class="cw-hero" aria-label="Classwork summary">
+        <div class="cw-hero-copy cw-dsk-only">
+          <h1 class="cw-display-lg">Classwork</h1>
+          <p class="cw-hero-sub" id="cwHeroSub">All Classes • Term 2</p>
+          <button type="button" class="cw-continue-btn" id="cwContinueDesktop" data-action="continue-working">
+            <span>Continue Working</span>
+            <span aria-hidden="true" data-ngis-icon="arrowRight" data-icon-size="22"></span>
           </button>
         </div>
+
+        <div class="cw-hero-mobile-top cw-mob-only">
+          <div class="cw-hero-copy" style="flex:1;min-width:0;">
+            <span class="cw-display-lg">Classwork</span>
+            <p class="cw-hero-sub" id="cwHeroSubMobile">All Classes • Term 2</p>
+          </div>
+          <div class="cw-ring-sm" aria-hidden="true">
+            <svg viewBox="0 0 64 64">
+              <circle class="cw-ring-track" cx="32" cy="32" r="26" fill="none" stroke-width="6"></circle>
+              <circle class="cw-ring-fill" id="cwRingMobile" cx="32" cy="32" r="26" fill="none" stroke-width="6" stroke-dasharray="163.36" stroke-dashoffset="53.9"></circle>
+            </svg>
+            <div class="cw-ring-sm-center"><strong id="cwPctMobile">67%</strong><span>Done</span></div>
+          </div>
+        </div>
+
+        <div class="cw-hero-glass cw-dsk-only">
+          <div class="cw-ring-lg" aria-hidden="true">
+            <svg viewBox="0 0 128 128">
+              <circle class="cw-ring-track" cx="64" cy="64" r="58" fill="none" stroke-width="8"></circle>
+              <circle class="cw-ring-fill" id="cwRingDesktop" cx="64" cy="64" r="58" fill="none" stroke-width="8" stroke-dasharray="364.4" stroke-dashoffset="121.5"></circle>
+            </svg>
+            <div class="cw-ring-lg-center"><strong id="cwPctDesktop">67%</strong><span>Done</span></div>
+          </div>
+          <div class="cw-stats-lg">
+            <div><p class="cw-stat-val-lg cw-num" id="cwStatTotalD">12</p><p class="cw-stat-lbl">Total</p></div>
+            <div><p class="cw-stat-val-lg is-primary cw-num" id="cwStatDoneD">8</p><p class="cw-stat-lbl">Completed</p></div>
+            <div><p class="cw-stat-val-lg is-tertiary cw-num" id="cwStatPendingD">4</p><p class="cw-stat-lbl">Pending</p></div>
+          </div>
+        </div>
+
+        <div class="cw-stats-sm cw-mob-only">
+          <div class="cw-stat-sm"><strong class="cw-num" id="cwStatTotalM">12</strong><span>Total</span></div>
+          <div class="cw-stat-sm is-primary"><strong class="cw-num" id="cwStatDoneM">8</strong><span>Completed</span></div>
+          <div class="cw-stat-sm is-tertiary"><strong class="cw-num" id="cwStatPendingM">4</strong><span>Pending</span></div>
+        </div>
+
+        <button type="button" class="cw-continue-btn cw-mob-only" data-action="continue-working">
+          <span>Continue Working</span>
+          <span aria-hidden="true" data-ngis-icon="arrowRight" data-icon-size="18"></span>
+        </button>
+      </section>
+
+      <!-- Sticky search, filters and status tabs -->
+      <div class="sa-toolbar cw-bar">
+        <div class="cw-bar-row">
+
+          <!-- Desktop / tablet search + selects -->
+          <div class="cw-dsk-only" style="display:flex;flex-direction:column;gap:16px;">
+            <div style="display:flex;flex-direction:column;align-items:stretch;gap:16px;" class="cw-bar-row-lg">
+              <div class="cw-search-wrap">
+                <span class="cw-search-icon" aria-hidden="true" data-ngis-icon="search" data-icon-size="20"></span>
+                <input id="cwSearchDesktop" class="cw-search-input" type="search" placeholder="Search classwork..." aria-label="Search classwork" autocomplete="off">
+              </div>
+              <div class="cw-selects" id="cwSelects">
+                <select class="cw-select" id="cwSubjectSelect" aria-label="Filter by subject">
+                  <option value="all">Subject: All</option>
+                </select>
+                <select class="cw-select" id="cwTeacherSelect" aria-label="Filter by teacher">
+                  <option value="all">Teacher: All</option>
+                </select>
+                <select class="cw-select" id="cwStatusSelect" aria-label="Filter by status">
+                  <option value="all">Status: All</option>
+                  <option value="todo">In Progress</option>
+                  <option value="submitted">Submitted</option>
+                  <option value="overdue">Missing</option>
+                  <option value="graded">Graded</option>
+                </select>
+                <select class="cw-select" id="cwSortSelect" aria-label="Sort classwork">
+                  <option value="recent">Sort by: Recent</option>
+                  <option value="due">Due Date</option>
+                  <option value="complexity">Complexity</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mobile search + Filters + Subject button -->
+          <div class="cw-mob-only cw-mobile-search-row">
+            <div class="cw-search-wrap">
+              <span class="cw-search-icon" aria-hidden="true" data-ngis-icon="search" data-icon-size="20"></span>
+              <input id="cwSearchMobile" class="cw-search-input" type="search" placeholder="Search..." aria-label="Search classwork" autocomplete="off">
+            </div>
+            <button type="button" class="cw-mobile-filter-btn" id="cwFiltersToggle" data-action="toggle-filters">
+              <span aria-hidden="true" data-ngis-icon="sliders" data-icon-size="18"></span>
+              <span class="cw-filter-label">Filters</span>
+            </button>
+            <button type="button" class="cw-mobile-filter-btn" id="cwSubjectToggle" data-action="toggle-filters">
+              <span aria-hidden="true" data-ngis-icon="school" data-icon-size="18"></span>
+              <span class="cw-filter-label" id="cwMobileSubjectLabel">Subject: All</span>
+              <span class="cw-caret" aria-hidden="true" data-ngis-icon="chevronDown" data-icon-size="16"></span>
+            </button>
+          </div>
+
+          <!-- Mobile collapsible subject filter chips -->
+          <div class="cw-filter-panel cw-mob-only" id="cwFilterPanel">
+            <div class="cw-filter-panel-head">
+              <span>Subject</span>
+              <button type="button" class="cw-reset-btn" id="cwResetFilters" data-action="reset-filters">Reset</button>
+            </div>
+            <div class="cw-chip-row" id="cwSubjectChips"></div>
+          </div>
+
+          <!-- Status tabs -->
+          <div class="cw-tabs-wrap">
+            <div class="cw-tabs" id="cwMainTabs" role="tablist" aria-label="Assignment status" data-ngis-sliding-tabs>
+              <button type="button" class="cw-tab" role="tab" aria-selected="true" data-sa-tab="all">All</button>
+              <button type="button" class="cw-tab" role="tab" aria-selected="false" data-sa-tab="pending">Pending</button>
+              <button type="button" class="cw-tab" role="tab" aria-selected="false" data-sa-tab="missing">Missing</button>
+              <button type="button" class="cw-tab" role="tab" aria-selected="false" data-sa-tab="submitted">Submitted</button>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="sa-search-wrap ngis-search">
-        <span class="ngis-search-icon" aria-hidden="true"><span data-ngis-icon="search" data-icon-size="16"></span></span>
-        <input id="saSearchInput" type="search" class="ngis-search-input" placeholder="Search assignments…" aria-label="Search assignments" autocomplete="off">
-        <button type="button" id="saSearchClearBtn" class="sa-search-clear" aria-label="Clear search" hidden>
-          <span data-ngis-icon="close" data-icon-size="14" aria-hidden="true"></span>
+      <!-- Feed grid -->
+      <div id="cwFeedStage">
+        <div class="cw-feed" id="cwFeedGrid"></div>
+        <div class="cw-empty" id="cwEmpty" hidden>
+          <span aria-hidden="true" data-ngis-icon="documents" data-icon-size="36"></span>
+          <h2>No matching classwork</h2>
+          <p>Try adjusting your search or status filter.</p>
+        </div>
+      </div>
+
+      <!-- Pagination (desktop) -->
+      <div class="cw-pager cw-dsk-only" id="cwPager">
+        <button type="button" class="cw-pager-btn" id="cwPrevPage" data-action="prev-page" disabled>
+          <span aria-hidden="true" data-ngis-icon="back" data-icon-size="20"></span><span>Previous Page</span>
+        </button>
+        <span class="cw-pager-label cw-num" id="cwPageLabel">Page 1 of 1</span>
+        <button type="button" class="cw-pager-btn" id="cwNextPage" data-action="next-page">
+          <span data-ngis-label-keep="true">Next Page</span><span aria-hidden="true" data-ngis-icon="arrowRight" data-icon-size="20"></span>
         </button>
       </div>
     </div>
 
-    <!-- 3. Assignment Content Stage (Container-Aware Grid / Compact Tables / Mobile Grouped Lists) -->
-    <section id="saContentHost" class="sa-content-host" aria-live="polite"></section>
+    <!-- ========== ASSIGNMENT DETAILS (ZIP assignment_details_desktop / mobile) ========== -->
+    <div id="cwDetails" hidden></div>
 
-    <div id="saLiveAnnounce" class="sr-only" role="status" aria-live="polite"></div>
+    <div id="cwLiveAnnounce" class="sr-only" role="status" aria-live="polite"></div>
   </div>
 </main>
 
@@ -90,10 +200,10 @@
     role: "student",
     active: "assignments",
     isDashboard: false,
-    title: "Assignments & Tasks",
+    title: "Classwork",
     breadcrumbs: [
       { label: "Student", href: "student.html" },
-      { label: "Assignments & Tasks" }
+      { label: "Classwork" }
     ]
   };
   (function () {
@@ -105,6 +215,6 @@
 </script>
 <script src="../../assets/js/layout.js"></script>
 <script src="../../assets/js/student-assignments-store.js?v=3.0"></script>
-<script src="../../assets/js/student-assignments-ui.js?v=4.3"></script>
+<script src="../../assets/js/classwork-zip-ui.js?v=1.0"></script>
 </body>
 </html>

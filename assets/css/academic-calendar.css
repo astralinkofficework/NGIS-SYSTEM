@@ -1315,7 +1315,8 @@
     display: none;
   }
   .cal-details-panel {
-    width: 100vw;
+    left: 0;
+    width: 100%;
   }
 }
 
@@ -1339,4 +1340,130 @@
 .cal-empty-sub {
   font-size: 12.5px;
   color: var(--cal-text-muted);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   11. NGIS GLOBAL FLAT-SURFACE DIRECTIVE (v1.1)
+   - Borders removed → ultra-low-opacity hairlines + soft shadow only
+   - Cards / panels / fields / buttons are square (radius: 0)
+   - Tabs & filter pills stay pill-shaped by design
+   - Page canvas resolves to white
+   - Defensive responsive guards (320px → 1920px, no overflow)
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  --cal-bg: #FFFFFF;
+  --cal-surface: #F6F7F6;
+  --cal-surface-hover: #EFEFEF;
+  --cal-border: rgba(16, 24, 20, 0.06);
+  --cal-border-light: rgba(16, 24, 20, 0.035);
+  --cal-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+[data-theme="dark"] {
+  --cal-border: rgba(255, 255, 255, 0.08);
+  --cal-border-light: rgba(255, 255, 255, 0.05);
+}
+
+/* Square structural surfaces — no borders, shadow separates them */
+.cal-main-col,
+.cal-kpi-card,
+.cal-nav-btns,
+.cal-today-btn,
+.cal-btn-action,
+.cal-search-wrap input,
+.cal-details-panel,
+.cal-details-empty-icon,
+.cal-details-close-btn,
+.cal-day-quick-add {
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+
+.cal-main-col,
+.cal-kpi-card,
+.cal-details-panel {
+  box-shadow: var(--cal-shadow) !important;
+}
+
+/* Tabs & filter pills keep their rounded / pill shape */
+.cal-view-pills,
+.cal-filter-pill {
+  border: 0 !important;
+  border-radius: var(--radius-pill, 9999px) !important;
+}
+.cal-view-pill {
+  border-radius: var(--radius-pill, 9999px) !important;
+}
+.cal-view-pill.active {
+  background: var(--cal-primary) !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+.cal-filter-pill.active {
+  background: var(--cal-primary) !important;
+  border-color: transparent !important;
+  color: #FFFFFF !important;
+}
+.cal-today-btn:hover,
+.cal-btn-action:hover {
+  background: var(--cal-surface-hover) !important;
+}
+
+/* Grid separators become faint hairlines (no hard borders) */
+.cal-month-grid { gap: 1px !important; }
+.cal-day-cell,
+.cal-month-head { border: 0 !important; }
+
+/* ── Responsive guards ─────────────────────────────────────── */
+.cal-workspace,
+.cal-app-container,
+.cal-workspace-layout,
+.cal-main-col,
+#academicCalendarApp,
+.cal-month-container,
+.cal-week-container {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#academicCalendarApp { min-width: 0; }
+.cal-workspace-layout { flex-wrap: wrap; }
+
+@media (max-width: 1279px) {
+  .cal-workspace-layout {
+    flex-direction: column;
+    gap: 14px;
+  }
+  .cal-main-col { width: 100%; }
+}
+
+@media (max-width: 768px) {
+  .cal-toolbar {
+    padding: 10px 12px !important;
+    gap: 10px !important;
+  }
+  .cal-nav-group {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .cal-view-pills { flex: 1 1 auto; justify-content: center; }
+  .cal-period-heading { font-size: 15px; }
+  .cal-month-head {
+    font-size: 11px;
+    padding: 8px 2px;
+    letter-spacing: 0;
+  }
+  .cal-day-cell { min-height: 72px; }
+  .cal-event-chip { padding: 3px 4px; }
+  .cal-chip-title { font-size: 10px; white-space: normal; }
+}
+
+@media (max-width: 480px) {
+  .cal-workspace { padding: 10px 10px 32px; }
+  .cal-period-heading { font-size: 14px; }
+  .cal-day-cell { min-height: 62px; padding: 3px; }
+  .cal-day-num { width: 18px; height: 18px; font-size: 10px; }
+  .cal-month-head { font-size: 10px; padding: 6px 1px; }
+  .cal-event-chip { padding: 2px 3px; }
+  .cal-cal-chip-others, .cal-chip-others { display: none; }
 }

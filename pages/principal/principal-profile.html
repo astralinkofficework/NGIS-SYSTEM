@@ -10,19 +10,19 @@
 <title>NGIS — Profile &amp; Access | Principal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/css/app.css">
 <link rel="stylesheet" href="../../assets/css/hero.css">
 <link rel="stylesheet" href="../../assets/css/interactions.css">
 <link rel="stylesheet" href="../../assets/css/design-system.css">
-<link rel="stylesheet" href="../../assets/css/action-icons.css?v=1.13.2">
+<link rel="stylesheet" href="../../assets/css/action-icons.css?v=2.0">
 <link rel="stylesheet" href="../../assets/css/ui-cleanup.css">
-<link rel="stylesheet" href="../../assets/css/principal-exec.css?v=1.8">
+<link rel="stylesheet" href="../../assets/css/principal-exec.css?v=2.1">
 <script>try{document.documentElement.setAttribute('data-theme','light');localStorage.setItem('ngis-theme','light');}catch(e){}</script>
 <script src="../../assets/js/auth.js"></script>
 <script src="../../assets/js/protect.js"></script>
 <script src="_auth-bootstrap.js"></script>
-<script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
+<script src="../../assets/js/action-icons.js?v=2.2" defer></script>
+    <link id="ngisGoogleFonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL@20..48,100..700,0..1&display=swap">
 </head>
 <body data-role="principal" data-portal="principal" data-page="profile">
 <main class="main pe-main">
@@ -44,7 +44,7 @@
     <div class="pe-prof" id="peProfileRoot">
       <div class="pe-prof-identity">
         <div class="pe-prof-idleft">
-          <div class="pe-prof-avatar" id="peProfInitials" aria-hidden="true">LB</div>
+          <img class="pe-prof-avatar pe-avatar-img" id="peProfInitials" src="../../assets/images/pe-avatar-1.jpg" alt="Dr. Ly Bunheng" width="64" height="64">
           <div class="min-w-0">
             <h2 class="pe-prof-name" id="peProfName">Dr. Ly Bunheng<span class="pe-xs-pill" id="peProfRolePill">Campus Principal</span></h2>
             <p class="pe-prof-office">Office of the Principal · New Gateway International School</p>
@@ -130,8 +130,8 @@ window.HERO_CONFIG = {
   name: 'Dr. Ly Bunheng',
   id: 'PRN-2024-001',
   grade: 'Principal',
-  avatar: 'https://images.pexels.com/photos/3184339/pexels-photo-3184339.jpeg?auto=compress&cs=tinysrgb&w=160',
-  avatarSm: 'https://images.pexels.com/photos/3184339/pexels-photo-3184339.jpeg?auto=compress&cs=tinysrgb&w=80',
+  avatar: '../../assets/images/pe-avatar-1.jpg',
+  avatarSm: '../../assets/images/pe-avatar-1.jpg',
   homeLink: 'principal.html',
   signOutLink: '../../index.html',
   profileLink: 'principal-profile.html',
@@ -142,6 +142,7 @@ window.HERO_CONFIG = {
   ddRows: []
 };
 </script>
+<script src="../../assets/js/principal-avatars.js"></script>
 <script src="../../assets/js/hero.js"></script>
 <script src="../../assets/js/layout.js"></script>
 <script>
@@ -181,9 +182,11 @@ window.HERO_CONFIG = {
     } catch (e) { /* keep defaults */ }
 
     document.getElementById('peProfName').childNodes[0].nodeValue = name + ' ';
-    document.getElementById('peProfInitials').textContent = name
-      .replace(/^(Dr\.|Mr\.|Ms\.|Mrs\.)\s+/i, '')
-      .split(/\s+/).slice(0, 2).map(function (p) { return p.charAt(0).toUpperCase(); }).join('') || 'LB';
+    var avatarEl = document.getElementById('peProfInitials');
+    if (avatarEl && window.PEAvatar) {
+      avatarEl.src = window.PEAvatar.url(name);
+      avatarEl.alt = name;
+    }
     var emailEl = document.querySelector('#peProfDetails [data-user="email"]');
     if (emailEl) emailEl.textContent = email;
   }

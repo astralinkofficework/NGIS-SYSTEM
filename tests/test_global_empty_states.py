@@ -66,9 +66,13 @@ def main():
         last = pg.evaluate("[...document.head.querySelectorAll('link[rel=stylesheet]')].slice(-1)[0]?.href || ''")
         check("css.last_sheet", "global-empty-states.css" in last, last)
 
-        # 2. All variant presets via API
+        # 2. All variant presets via API (button labels exclude Material Symbols ligature text)
         variants = pg.evaluate(r"""()=>{
             const E = window.NGIS_EMPTY;
+            const label = e => { if(!e) return null;
+                const c=e.cloneNode(true); c.querySelectorAll('.material-symbols-outlined').forEach(n=>n.remove());
+                return c.textContent.trim(); };
+            const size = e => e ? (e.getAttribute('width') || e.style.fontSize || '?') : null;
             const out = {};
             for (const v of ['no-data','search','filter','error','restricted','not-yet']) {
                 const h = E.buildHtml({ variant: v, entity: 'students' });
@@ -76,8 +80,9 @@ def main():
                 out[v] = {
                     heading: d.querySelector('.ngis-empty-heading')?.textContent.trim(),
                     desc: d.querySelector('.ngis-empty-desc')?.textContent.trim(),
-                    btn: d.querySelector('.ngis-empty-btn')?.textContent.trim() || null,
-                    iconW: d.querySelector('.ngis-empty-icon')?.getAttribute('width'),
+                    btn: label(d.querySelector('.ngis-empty-btn')),
+                    iconW: size(d.querySelector('.ngis-empty-icon')),
+                    iconFont: d.querySelector('.ngis-empty-icon')?.className || '',
                     cls: d.querySelector('.ngis-empty-state-wrap')?.className
                 };
             }
@@ -90,22 +95,23 @@ def main():
         check("variants.restricted", variants["restricted"]["btn"] is None, str(variants["restricted"]))
         check("variants.not-yet", "Not available yet" in variants["not-yet"]["heading"], str(variants["not-yet"]))
         for v, d in variants.items():
-            check(f"icons.small_{v}", d["iconW"] in ("20", "17"), str(d["iconW"]))
+            check(f"icons.small_{v}", d["iconW"] in ("20px", "17px", "20", "17") and "material-symbols-outlined" in d["iconFont"], str(d))
         check("icons.no_120px_illustration", all("ngis-empty--" in d["cls"] for d in variants.values()))
 
         # 3. Compact widget & section builders
         compact = pg.evaluate(r"""()=>{
             const d=document.createElement('div'); d.innerHTML=window.NGIS_EMPTY.buildWidgetEmpty('notifications');
             const w=d.querySelector('.ngis-empty-state-wrap');
-            return {cls:w.className, icon:w.querySelector('.ngis-empty-icon')?.getAttribute('width'),
+            return {cls:w.className, icon:w.querySelector('.ngis-empty-icon')?.style.fontSize,
                     heading:w.querySelector('.ngis-empty-heading')?.textContent.trim()};
         }""")
         check("widget.compact", "ngis-empty--compact" in compact["cls"] and "ngis-empty--widget" in compact["cls"], str(compact))
-        check("widget.icon_17", compact["icon"] == "17", str(compact))
+        check("widget.icon_17", compact["icon"] == "17px", str(compact))
 
         # 4. Table colspan + permission gating + secondary action
         tbl = pg.evaluate(r"""()=>{
             const E=window.NGIS_EMPTY;
+            const label = e => { const c=e.cloneNode(true); c.querySelectorAll('.material-symbols-outlined').forEach(n=>n.remove()); return c.textContent.trim(); };
             const r1=E.buildTableRow(7, {key:'students'});
             const r2=E.buildTableRow({colspan:4, variant:'search', secondaryAction:{text:'Reset'}});
             const d1=document.createElement('tbody'); d1.innerHTML=r1;
@@ -114,7 +120,7 @@ def main():
                 c1:d1.querySelector('td')?.getAttribute('colspan'),
                 rowCls:d1.querySelector('tr')?.className,
                 c2:d2.querySelector('td')?.getAttribute('colspan'),
-                btns:[...d2.querySelectorAll('.ngis-empty-btn')].map(b=>b.textContent.trim())
+                btns:[...d2.querySelectorAll('.ngis-empty-btn')].map(label)
             };
         }""")
         check("table.colspan_7", tbl["c1"] == "7", str(tbl))
@@ -145,9 +151,12 @@ def main():
             const w=document.querySelector('.ngis-empty-state-wrap');
             const row=document.querySelector('.ngis-empty-row');
             const svg=w?.querySelector('.ngis-empty-icon');
+            const b=w?.querySelector('.ngis-empty-btn');
+            const bc=b?b.cloneNode(true):null;
+            bc?.querySelectorAll('.material-symbols-outlined').forEach(n=>n.remove());
             return {text:w?.textContent.trim(), cls:w?.className,
                     iconW:svg?parseFloat(getComputedStyle(svg).width):0, rowH:row?.getBoundingClientRect().height,
-                    btn:w?.querySelector('.ngis-empty-btn')?.textContent.trim()};
+                    btn:bc?bc.textContent.trim():null};
         }""")
         check("live.search_wording", "No records match your search" in (live["text"] or "") and live["btn"] == "Clear Search", str(live))
         check("live.icon_small", 0 < live["iconW"] <= 20, str(live["iconW"]))

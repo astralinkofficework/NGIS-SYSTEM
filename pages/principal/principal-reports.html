@@ -14,9 +14,7 @@
 <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600&family=Instrument+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@500&display=swap" rel="stylesheet">
-  <!-- Phosphor Icons for Mobile Hamburger Menu (AGENTS.md Critical Rule) -->
+<!-- Phosphor Icons for Mobile Hamburger Menu (AGENTS.md Critical Rule) -->
 <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
 <!-- NGIS Stylesheets -->
@@ -42,7 +40,7 @@ tailwind.config = {
           800: '#000000',
           900: '#000000',
         },
-        canvas: '#F7F9F7',
+        canvas: '#FFFFFF',
       },
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
@@ -69,7 +67,7 @@ tailwind.config = {
 
   html, body {
     overflow-x: hidden !important;
-    background-color: #F7F9F7;
+    background-color: #FFFFFF;
     color: #000000;
     font-family: 'Plus Jakarta Sans', sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -465,16 +463,85 @@ try {
 </script>
 
 <!-- NGIS global action-icon engine -->
-<link rel="stylesheet" href="../../assets/css/action-icons.css?v=1.13.2">
+<link rel="stylesheet" href="../../assets/css/action-icons.css?v=2.0">
 <link rel="stylesheet" href="../../assets/css/status-badges.css?v=1.1">
 <link rel="stylesheet" href="../../assets/css/ui-cleanup.css">
 <link rel="stylesheet" href="../../assets/css/undo-toast.css">
-<script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
+<script src="../../assets/js/action-icons.js?v=2.2" defer></script>
 <script src="../../assets/js/student-avatars.js"></script>
 <script src="../../assets/js/undo-toast.js" defer></script>
 <script src="../../assets/js/bulk-reports-wizard.js?v=2.0" defer></script>
 <link rel="stylesheet" href="../../assets/css/teacher-reference-design.css?v=1.0">
 <link rel="stylesheet" href="../../assets/css/stitch-design.css?v=1.0">
+    <link id="ngisGoogleFonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL@20..48,100..700,0..1&display=swap">
+
+<!-- Principal Reports — portal structural + responsive layer.
+     This page reuses the teacher "tp-*" structural classes, but the teacher
+     design sheets (teacher-reference-design.css / stitch-design.css) are scoped
+     to body[data-role="teacher"] and therefore do not apply to the principal
+     portal. These rules provide the equivalent structure and responsive
+     behaviour for this page only. -->
+<style id="principal-reports-structure">
+  body[data-role="principal"] .tp-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 4px;
+  }
+  body[data-role="principal"] .tp-page-heading,
+  body[data-role="principal"] .tp-title-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+  }
+  body[data-role="principal"] .tp-page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  body[data-role="principal"] .tp-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  body[data-role="principal"] .tp-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  /* Bulk-upload modal (lives outside .main, so global flat rules skip it):
+     square surfaces, hairline dividers, low-opacity shadow separation */
+  body[data-role="principal"] #bulkWizardOverlay .bw-card,
+  body[data-role="principal"] #bulkWizardOverlay .bw-file-card,
+  body[data-role="principal"] #bulkWizardOverlay #bwDropzone,
+  body[data-role="principal"] #bulkWizardOverlay .bw-btn,
+  body[data-role="principal"] #bulkWizardOverlay .bw-mini-btn,
+  body[data-role="principal"] #bulkWizardOverlay .bw-back-btn,
+  body[data-role="principal"] #bulkWizardOverlay .bw-close-btn,
+  body[data-role="principal"] #bulkWizardOverlay .bw-file-card-icon,
+  body[data-role="principal"] #bulkWizardOverlay .bw-error-line,
+  body[data-role="principal"] #bulkWizardOverlay .bw-step-pill .n {
+    border-radius: 0 !important;
+  }
+  body[data-role="principal"] #bulkWizardOverlay .bw-card {
+    border: 0 !important;
+    box-shadow: 0 24px 64px -28px rgba(15, 26, 20, 0.28) !important;
+  }
+  body[data-role="principal"] #bulkWizardOverlay .bw-header,
+  body[data-role="principal"] #bulkWizardOverlay .bw-step1-footer {
+    border-color: var(--ngis-line, rgba(16, 24, 20, 0.06)) !important;
+  }
+  @media (max-width: 560px) {
+    body[data-role="principal"] .tp-kpi-grid { grid-template-columns: 1fr; }
+    body[data-role="principal"] .tp-page-actions { width: 100%; }
+    body[data-role="principal"] .tp-page-actions > * { flex: 1 1 auto; justify-content: center; }
+  }
+</style>
 </head>
 
 <body data-role="principal" data-portal="principal" data-page="reports" class="bg-canvas text-slate-800 antialiased min-h-screen flex flex-col selection:bg-brand-100 selection:text-brand-900">

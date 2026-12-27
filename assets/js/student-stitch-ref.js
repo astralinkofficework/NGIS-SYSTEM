@@ -65,9 +65,12 @@
       if (!row.querySelector('.st-dept-arrow')) {
         var arrow = document.createElement('span');
         arrow.className = 'st-dept-arrow';
+        arrow.setAttribute('data-ngis-icon', 'arrowForward');
         arrow.setAttribute('aria-hidden', 'true');
-        arrow.textContent = '→';
         row.appendChild(arrow);
+        if (window.NGIS && typeof window.NGIS.hydrateIcons === 'function') {
+          window.NGIS.hydrateIcons(row);
+        }
       }
     });
 
@@ -96,7 +99,14 @@
     if (document.getElementById('hubCardsGrid')) {
       var h1 = document.querySelector('h1');
       if (h1 && h1.parentElement) {
-        var names = { english: 'English Language', khmer: 'Khmer Studies', chinese: 'Chinese Language', social: 'Social Studies' };
+        var names = {
+          english: 'English Language',
+          khmer: 'Khmer Studies',
+          chinese: 'Chinese Language',
+          science: 'Science & STEM',
+          math: 'Mathematics',
+          social: 'Social Studies & Humanities'
+        };
         var id = new URLSearchParams(window.location.search).get('id') || 'english';
         var eyebrow = document.getElementById('stHubEyebrow');
         if (!eyebrow) {

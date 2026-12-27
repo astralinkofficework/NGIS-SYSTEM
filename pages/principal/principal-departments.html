@@ -12,19 +12,20 @@
 <link rel="stylesheet" href="../../assets/css/interactions.css">
 <link rel="stylesheet" href="../../assets/css/design-system.css">
 <link rel="stylesheet" href="../../assets/css/ui-states.css">
-<link rel="stylesheet" href="../../assets/css/action-icons.css?v=1.13.2">
+<link rel="stylesheet" href="../../assets/css/action-icons.css?v=2.0">
 <link rel="stylesheet" href="../../assets/css/ui-cleanup.css">
-<link rel="stylesheet" href="../../assets/css/principal-exec.css?v=1.8">
+<link rel="stylesheet" href="../../assets/css/principal-exec.css?v=2.1">
 <!-- Tailwind runtime retained for the page's existing modal markup (page layout uses principal-exec.css). -->
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script>try{localStorage.setItem('ngis-theme','light');document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 <script src="../../assets/js/auth.js"></script>
 <script src="../../assets/js/protect.js"></script>
 <script src="_auth-bootstrap.js"></script>
-<script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
+<script src="../../assets/js/action-icons.js?v=2.2" defer></script>
 <style>
 
 </style>
+    <link id="ngisGoogleFonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL@20..48,100..700,0..1&display=swap">
 </head>
 <body data-role="principal" data-portal="principal" data-page="departments">
 <main class="main pe-main">
@@ -49,7 +50,10 @@
             <input id="deptSearchInput" type="search" autocomplete="off" placeholder="Search department, code, head, or location..." aria-label="Search department, code, head, or location">
             <button type="button" class="pe-search-clear hidden" id="clearDeptSearch" aria-label="Clear search"><span data-ngis-icon="close" aria-hidden="true"></span></button>
           </div>
-          <div class="pe-toolbar-right"><span class="pe-toolbar-count" id="deptFilterCount">7 departments</span></div>
+          <div class="pe-toolbar-right">
+            <label class="pe-pager-ctl pe-hide-mob" for="complianceFilter"><select id="complianceFilter" class="pe-select" aria-label="Filter by curriculum completion"><option value="all">Completion: All</option><option value="100">100%</option><option value="95">≥95%</option><option value="90">&lt;95%</option></select></label>
+            <span class="pe-toolbar-count" id="deptFilterCount">7 departments</span>
+          </div>
         </div>
         <div class="pe-tbl-wrap">
           <table class="pe-table">
@@ -61,15 +65,6 @@
         <div id="departmentsTableWrap" class="hidden" aria-hidden="true"></div>
         <div id="departmentsGrid" class="hidden" aria-hidden="true"></div>
         <select id="statusFilter" class="hidden" aria-hidden="true" tabindex="-1"><option value="all" selected>All Statuses</option><option value="active">Active</option><option value="review">Under Review</option></select>
-        <div class="pe-pager-bar" data-ngis-pag-skip>
-          <div class="pe-pager-left">
-            <label class="pe-pager-ctl" for="rowsPerPage"><span class="pe-lbl-long">Rows per page:</span><span class="pe-lbl-short">Rows:</span>
-              <select id="rowsPerPage" class="pe-select"><option value="5" selected>5</option><option value="10">10</option><option value="25">25</option></select></label>
-            <label class="pe-pager-ctl pe-hide-mob" for="complianceFilter"><select id="complianceFilter" class="pe-select" aria-label="Filter by curriculum completion"><option value="all">Completion: All</option><option value="100">100%</option><option value="95">≥95%</option><option value="90">&lt;95%</option></select></label>
-            <span id="pagerInfo" class="pe-pager-info"></span>
-          </div>
-          <div class="pe-pager-ctrls" id="deptPagerControls"></div>
-        </div>
       </section>
     </div>
   </div>
@@ -202,6 +197,7 @@
   </div>
 </div>
 </main>
+<script src="../../assets/js/principal-avatars.js"></script>
 <script src="../../assets/js/hero.js"></script>
 <script src="../../assets/js/layout.js"></script>
 <script>
@@ -340,48 +336,36 @@ function openDeptRowMenu(id, triggerBtn) {
   });
 }
 
+function deptAvatar(name, size) {
+  if (window.PEAvatar && typeof window.PEAvatar.img === 'function') return window.PEAvatar.img(name || '', 'pe-avatar-img', size || 32, 'H');
+  return '<span class="pe-avatar-fallback" style="width:' + (size || 32) + 'px;height:' + (size || 32) + 'px">H</span>';
+}
+
 function renderTable(list) {
   const tbody = document.getElementById('departmentsTableBody');
   const cards = document.getElementById('deptCards');
-  const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
-  if (currentPage > pages) currentPage = pages;
-  const start = (currentPage - 1) * PAGE_SIZE;
-  const pageRows = list.slice(start, start + PAGE_SIZE);
 
-  if (!pageRows.length) {
+  if (!list.length) {
     tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--pe-variant);">No departments match your current search or filter. <button type="button" class="pe-link-arrow" onclick="resetFilters()">Reset filters</button></td></tr>';
     cards.innerHTML = '<div class="pe-rec" style="text-align:center;color:var(--pe-variant);">No departments match your current search or filter.</div>';
   } else {
-    tbody.innerHTML = pageRows.map(d => {
+    tbody.innerHTML = list.map(d => {
       const isAct = String(d.status || 'active').toLowerCase() === 'active';
       return '<tr id="dept-row-' + escD(d.id) + '">' +
         '<td><a class="pe-name-btn" style="text-decoration:none;" href="' + escD(deptDetailUrl(d)) + '">' + escD(d.name) + '</a><span class="pe-cell-sub">' + escD(d.code || 'DEPT') + ' · ' + (isAct ? 'Active' : 'Under Review') + '</span></td>' +
-        '<td><span style="display:block;">' + escD(d.head || 'Assigned Lead') + '</span><span class="pe-cell-sub" style="display:block;margin-top:2px;">' + escD(d.email || '') + '</span></td>' +
+        '<td><div class="pe-avatar-cell">' + deptAvatar(d.head, 32) + '<div><span style="display:block;font-weight:500;">' + escD(d.head || 'Assigned Lead') + '</span><span class="pe-cell-sub" style="display:block;margin-top:2px;">' + escD(d.email || '') + '</span></div></div></td>' +
         '<td><span style="font-weight:400;">' + escD(d.room || 'Admin Bldg') + '</span></td>' +
         '<td><span style="font-variant-numeric:tabular-nums;font-size:13.5px;">' + Number(d.teachersCount || 0) + ' teachers · ' + Number(d.studentsCount || 0).toLocaleString() + ' students</span></td>' +
         '<td class="pe-td-actions">' + deptActions(d) + '</td></tr>';
     }).join('');
-    cards.innerHTML = pageRows.map(d => {
+    cards.innerHTML = list.map(d => {
       return '<div class="pe-rec" data-id="' + escD(d.id) + '">' +
-        '<div class="pe-rec-top"><div class="pe-rec-copy"><a class="pe-name-btn" style="text-decoration:none;" href="' + escD(deptDetailUrl(d)) + '">' + escD(d.name + (d.code ? ' (' + d.code + ')' : '')) + '</a><div class="pe-cell-sub">Head: ' + escD(d.head || 'Assigned Lead') + ' · ' + escD(d.room || '') + '</div></div></div>' +
+        '<div class="pe-rec-top"><div class="pe-rec-copy pe-avatar-cell">' + deptAvatar(d.head, 32) +
+        '<a class="pe-name-btn" style="text-decoration:none;" href="' + escD(deptDetailUrl(d)) + '">' + escD(d.name + (d.code ? ' (' + d.code + ')' : '')) + '</a><div class="pe-cell-sub">Head: ' + escD(d.head || 'Assigned Lead') + ' · ' + escD(d.room || '') + '</div></div></div>' +
         '<div class="pe-rec-foot"><span class="pe-rec-meta pe-rec-meta--plain">' + Number(d.teachersCount || 0) + ' teachers · ' + Number(d.studentsCount || 0).toLocaleString() + ' students</span>' + deptActions(d) + '</div></div>';
     }).join('');
   }
   hydrateD(tbody); hydrateD(cards);
-  renderPager(list.length, pages, start, pageRows.length);
-}
-
-function renderPager(total, pages, start, shown) {
-  const info = document.getElementById('pagerInfo');
-  const sTxt = total ? start + 1 : 0, eTxt = total ? start + shown : 0;
-  info.innerHTML = '<span class="pe-info-long">Showing ' + sTxt + '–' + eTxt + ' of ' + total + '</span><span class="pe-info-short">' + sTxt + '–' + eTxt + ' of ' + total + '</span>';
-  let nums = '';
-  for (let p = 1; p <= pages; p++) {
-    nums += '<button type="button" class="pe-pg-btn' + (p === currentPage ? ' is-active' : '') + '" data-ngis-label-keep ' + (p === currentPage ? 'aria-current="page"' : 'onclick="gotoPage(' + p + ')"') + '>' + p + '</button>';
-  }
-  document.getElementById('deptPagerControls').innerHTML =
-    '<button type="button" class="pe-pg-btn" data-ngis-label-keep ' + (currentPage <= 1 ? 'disabled' : 'onclick="gotoPage(' + (currentPage - 1) + ')"') + '>Prev</button>' + nums +
-    '<button type="button" class="pe-pg-btn" data-ngis-label-keep ' + (currentPage >= pages ? 'disabled' : 'onclick="gotoPage(' + (currentPage + 1) + ')"') + '>Next</button>';
 }
 
 function exportDepartmentsCSV() {
@@ -498,7 +482,6 @@ document.addEventListener('DOMContentLoaded', function () {
     deptGroup = b.getAttribute('data-g');
     filterDepartments();
   });
-  document.getElementById('rowsPerPage').addEventListener('change', e => { PAGE_SIZE = parseInt(e.target.value, 10) || 5; currentPage = 1; renderDepartments(filteredList); });
   document.getElementById('btnRefresh').addEventListener('click', loadDepartments);
   document.getElementById('btnExport').addEventListener('click', exportDepartmentsCSV);
   loadDepartments();

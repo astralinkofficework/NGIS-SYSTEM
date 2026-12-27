@@ -2,6 +2,7 @@
 
 **Date:** 2026-12-25 · **Scope:** All 120 HTML pages + 5 portals (Student, Teacher, Admin, Principal, Shared) + shared JS/CSS
 **Baseline captured:** `scratch/empty-state-baseline.png`
+**2026-12-27 update:** Implemented in `ngis-empty-state.js` v3.3 / `global-empty-states.css` v1.1 with **20px Material Symbols Outlined** icons (17px compact), superseding the outlined-SVG recommendation below under the owner-approved global typography & icon master prompt.
 
 ## 1. Discovery
 

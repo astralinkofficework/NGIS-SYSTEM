@@ -31,7 +31,10 @@
     zoomMode: 'fit-width',
     scale: 1.0,
     viewerOpen: false,
-    savedScrollY: 0
+    savedScrollY: 0,
+    page: 1,
+    pageSize: 3,
+    fsOpen: false
   };
 
   var els = {};
@@ -145,7 +148,6 @@
   }
 
   function renderYearOptions() {
-    if (!els.yearSelect) return;
     var years = {};
     state.allRecords.forEach(function (r) { if (r.academicYear) years[r.academicYear] = true; });
     var list = Object.keys(years).sort().reverse();
@@ -153,25 +155,47 @@
     list.forEach(function (y) {
       html += '<option value="' + esc(y) + '"' + (state.academicYear === y ? ' selected' : '') + '>' + esc(y) + '</option>';
     });
-    els.yearSelect.innerHTML = html;
+    [els.yearSelect, els.yearSelectM].forEach(function (sel) { if (sel) sel.innerHTML = html; });
+  }
+
+  function activePageSize() {
+    return window.innerWidth >= 1024 ? state.pageSize : 0;
+  }
+
+  function pageSlice() {
+    var size = activePageSize();
+    if (!size) return state.records;
+    var totalPages = Math.max(1, Math.ceil(state.records.length / size));
+    if (state.page > totalPages) state.page = totalPages;
+    var start = (state.page - 1) * size;
+    return state.records.slice(start, start + size);
   }
 
   function renderCountsAndTabs() {
-    if (els.countAll) els.countAll.textContent = '(' + state.counts.all + ')';
-    if (els.countMonthly) els.countMonthly.textContent = '(' + state.counts.monthly + ')';
-    if (els.countSemester) els.countSemester.textContent = '(' + state.counts.semester + ')';
-    if (els.countAnnual) els.countAnnual.textContent = '(' + state.counts.annual + ')';
+    Object.keys(state.counts).forEach(function (key) {
+      document.querySelectorAll('[data-count-for="' + key + '"]').forEach(function (el) {
+        el.textContent = String(state.counts[key]);
+      });
+    });
     if (els.countLabel) {
       els.countLabel.textContent = 'Showing ' + state.records.length + ' of ' +
         state.allRecords.length + ' records';
     }
-    if (els.tabs) {
-      Array.prototype.forEach.call(els.tabs.querySelectorAll('[data-category]'), function (btn) {
+    [els.tabsDesktop, els.tabsMobile].forEach(function (root) {
+      if (!root) return;
+      Array.prototype.forEach.call(root.querySelectorAll('[data-category]'), function (btn) {
         var active = btn.getAttribute('data-category') === state.category;
+        btn.classList.toggle('is-active', active);
         btn.classList.toggle('active', active);
         btn.setAttribute('aria-selected', active ? 'true' : 'false');
       });
-    }
+    });
+    var size = activePageSize();
+    var totalPages = size ? Math.max(1, Math.ceil(state.records.length / size)) : 1;
+    if (state.page > totalPages) state.page = totalPages;
+    if (els.pageInfo) els.pageInfo.textContent = 'Page ' + state.page + ' of ' + totalPages;
+    if (els.prevPage) els.prevPage.disabled = state.page <= 1;
+    if (els.nextPage) els.nextPage.disabled = state.page >= totalPages;
   }
 
   function groupByYear(records) {
@@ -214,9 +238,12 @@
     state.search = '';
     state.academicYear = 'all';
     state.category = 'all';
+    state.page = 1;
     if (els.searchInput) els.searchInput.value = '';
+    if (els.searchInputM) els.searchInputM.value = '';
     if (els.searchClear) els.searchClear.hidden = true;
     if (els.yearSelect) els.yearSelect.value = 'all';
+    if (els.yearSelectM) els.yearSelectM.value = 'all';
     applyFilters();
     renderEyebrow();
     renderCountsAndTabs();
@@ -228,14 +255,12 @@
 
     if (state.loadingList) {
       els.recordsList.innerHTML =
-        '<div class="sr-skeleton-card">' + [1, 2, 3, 4].map(function () {
-          return '<div class="sr-skeleton-row">' +
-            '<div class="sr-skeleton-line" style="width:38px;height:38px;flex:0 0 38px;border-radius:9px;"></div>' +
-            '<div style="flex:1;display:flex;flex-direction:column;gap:7px;">' +
-              '<div class="sr-skeleton-line" style="width:58%;height:14px;"></div>' +
-              '<div class="sr-skeleton-line" style="width:34%;height:11px;"></div>' +
-            '</div>' +
-            '<div class="sr-skeleton-line" style="width:104px;height:34px;flex:0 0 104px;border-radius:8px;"></div>' +
+        '<div class="gr-skeleton-card">' + [1, 2, 3].map(function () {
+          return '<div class="gr-skeleton-row">' +
+            '<div class="gr-skeleton-line" style="width:70%;height:20px;"></div>' +
+            '<div class="gr-skeleton-line" style="width:44%;height:14px;"></div>' +
+            '<div class="gr-skeleton-line" style="width:100%;height:60px;"></div>' +
+            '<div class="gr-skeleton-line" style="width:100%;height:42px;"></div>' +
           '</div>';
         }).join('') + '</div>';
       return;
@@ -243,11 +268,11 @@
 
     if (state.listError) {
       els.recordsList.innerHTML =
-        '<div class="sr-state-box">' +
-          '<div class="sr-state-icon">' + iconHtml('warning', 28) + '</div>' +
-          '<p class="sr-state-title">Unable to load academic records</p>' +
-          '<p class="sr-state-sub">' + esc(state.listError) + '</p>' +
-          '<button type="button" class="sr-state-action" id="srRetryList">' +
+        '<div class="gr-empty">' +
+          '<span aria-hidden="true">' + iconHtml('warning', 36) + '</span>' +
+          '<p class="gr-empty-title">Unable to load academic records</p>' +
+          '<p class="gr-empty-sub">' + esc(state.listError) + '</p>' +
+          '<button type="button" class="gr-empty-action" id="srRetryList">' +
             iconHtml('refresh', 16) + '<span>Try again</span>' +
           '</button>' +
         '</div>';
@@ -260,15 +285,15 @@
     if (!state.records.length) {
       var filtered = Boolean(state.search.trim()) || state.academicYear !== 'all' || state.category !== 'all';
       els.recordsList.innerHTML =
-        '<div class="sr-state-box" data-empty-state="reports">' +
-          '<div class="sr-state-icon">' + iconHtml('documents', 28) + '</div>' +
-          '<p class="sr-state-title">' + (filtered ? 'No matching reports.' : 'No reports published yet.') + '</p>' +
-          '<p class="sr-state-sub">' + (filtered
-            ? 'Try a different title, reporting period, year, or category.'
+        '<div class="gr-empty" data-empty-state="reports">' +
+          '<span aria-hidden="true">' + iconHtml('folder_open', 36) + '</span>' +
+          '<p class="gr-empty-title">' + (filtered ? 'No reports found' : 'No reports published yet.') + '</p>' +
+          '<p class="gr-empty-sub">' + (filtered
+            ? 'Try adjusting your search or filter selection.'
             : 'Report cards appear here once your teachers publish them for the selected program.') +
           '</p>' +
           (filtered
-            ? '<button type="button" class="sr-state-action" id="srResetFilters">' +
+            ? '<button type="button" class="gr-empty-action" id="srResetFilters">' +
                 iconHtml('refresh', 16) + '<span>Reset filters</span></button>'
             : '') +
         '</div>';
@@ -278,37 +303,31 @@
       return;
     }
 
-    var html = '<div class="st-sr-rows">';
-    state.records.forEach(function (r) {
-      var isPdf = fileExtLabel(r) === 'PDF';
-      var statusText = r.verified ? 'Verified & Uploaded' : (r.status || 'Published');
+    var html = '';
+    pageSlice().forEach(function (r) {
       var periodTitle = r.reportingPeriod || r.title;
       var periodSub = r.reportingPeriod && r.reportingPeriod !== r.title ? r.title : (r.term || r.academicYear || '');
       var note = r.notes || (r.uploadedBy ? 'Uploaded by ' + r.uploadedBy : 'Official school record');
       html +=
-        '<div class="sr-doc-row st-sr-row' + (state.selectedId === r.id ? ' is-open' : '') + '"' +
+        '<article class="gr-report-card"' +
           ' data-record-id="' + esc(r.id) + '" role="button" tabindex="0"' +
           ' aria-label="Open ' + esc(r.title) + '">' +
-          '<div class="st-sr-cell st-sr-cell-period">' +
-            '<span class="st-sr-doc-icon" aria-hidden="true">' + iconHtml(isPdf ? 'documents' : 'view', 20) + '</span>' +
-            '<div class="st-sr-period-text">' +
-              '<span class="st-sr-period-title">' + esc(periodTitle) + '</span>' +
-              '<span class="st-sr-period-sub">' + esc(periodSub) + '</span>' +
-            '</div>' +
+          '<div class="gr-card-top">' +
+            '<span class="gr-card-date">' + esc(fmtDate(r.publishedAt || r.uploadedAt)) + '</span>' +
           '</div>' +
-          '<div class="st-sr-cell st-sr-cell-status">' +
-            '<span class="st-sr-status-pill"><i class="st-sr-status-dot" aria-hidden="true"></i>' + esc(statusText) + '</span>' +
-            '<span class="st-sr-status-date">' + esc(fmtDate(r.publishedAt || r.uploadedAt)) + '</span>' +
+          '<div class="gr-card-titles">' +
+            '<h2 class="gr-card-title">' + esc(periodTitle) + '</h2>' +
+            '<p class="gr-card-sub">' + esc(periodSub) + '</p>' +
           '</div>' +
-          '<div class="st-sr-cell st-sr-cell-note">' + esc(note) + '</div>' +
-          '<div class="st-sr-cell st-sr-cell-action">' +
-            '<button type="button" class="st-sr-view-btn" data-record-id="' + esc(r.id) + '">' +
-              iconHtml('view', 16) + '<span>View Card</span>' +
-            '</button>' +
+          '<div class="gr-feedback">' +
+            '<span class="gr-feedback-label">Teacher Feedback</span>' +
+            '<p class="gr-feedback-text">' + esc(note) + '</p>' +
           '</div>' +
-        '</div>';
+          '<button type="button" class="gr-view-btn" data-record-id="' + esc(r.id) + '">' +
+            iconHtml('view', 18) + '<span>View Card</span>' +
+          '</button>' +
+        '</article>';
     });
-    html += '</div>';
     els.recordsList.innerHTML = html;
     hydrateIcons(els.recordsList);
   }
@@ -347,8 +366,28 @@
     });
   }
 
+  function openFullscreen() {
+    if (!els.fsModal || state.fsOpen || !state.viewerOpen) return;
+    state.fsOpen = true;
+    els.fsModal.hidden = false;
+    if (els.fsStage) els.fsStage.appendChild(els.canvasStage);
+    if (state.docType === 'pdf' && state.pdfDoc) renderPdfCurrentPage();
+    else if (state.docType === 'image') renderImageDocument();
+    if (els.fsClose) els.fsClose.focus();
+  }
+
+  function closeFullscreen() {
+    if (!els.fsModal || !state.fsOpen) return;
+    state.fsOpen = false;
+    els.fsModal.hidden = true;
+    if (els.previewFrame) els.previewFrame.insertBefore(els.canvasStage, els.previewFrame.firstChild);
+    if (state.docType === 'pdf' && state.pdfDoc) renderPdfCurrentPage();
+    else if (state.docType === 'image') renderImageDocument();
+  }
+
   function closeViewer() {
     if (!els.viewer || !state.viewerOpen) return;
+    closeFullscreen();
     state.viewerOpen = false;
     els.viewer.classList.remove('is-open');
     if (els.backdrop) els.backdrop.classList.remove('is-visible');
@@ -365,24 +404,36 @@
       if (els.backdrop) els.backdrop.hidden = true;
       unlockBackground();
       window.scrollTo(0, state.savedScrollY);
-      var row = els.recordsList && els.recordsList.querySelector('.sr-doc-row');
+      var row = els.recordsList && els.recordsList.querySelector('.gr-report-card');
       if (row) row.focus({ preventScroll: true });
     };
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) finish(); else setTimeout(finish, 220);
   }
 
+  function initialsOf(name) {
+    var words = String(name || '').replace(/^(Dr\.?|Ms\.?|Mr\.?|Mrs\.?|Prof\.?)\s+/i, '')
+      .trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return 'NG';
+    return (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase();
+  }
+
   function updateViewerHeader() {
     var rec = state.selectedRecord;
     if (!rec) return;
-    if (els.viewerTitle) els.viewerTitle.textContent = rec.title || rec.fileName;
-    if (els.viewerMeta) {
-      var bits = [rec.departmentLabel || 'Academic report',
-                  (rec.reportingPeriod || rec.academicYear || ''),
-                  'Published ' + fmtDate(rec.publishedAt || rec.uploadedAt),
-                  fileExtLabel(rec) + (rec.fileSize ? ' · ' + rec.fileSize : '')];
-      els.viewerMeta.textContent = bits.filter(Boolean).join(' · ');
-    }
+    var title = rec.title || rec.fileName;
+    var className = rec.classGrade || (state.activeEnrollment && state.activeEnrollment.class) || '';
+    var studentName = rec.studentName || (state.student && state.student.name) || '';
+    var sub = [rec.departmentLabel || 'Academic report', className, studentName].filter(Boolean).join(' • ');
+    if (els.viewerTitle) els.viewerTitle.textContent = title;
+    if (els.viewerMeta) els.viewerMeta.textContent = sub;
+    if (els.detNoteQuote) els.detNoteQuote.textContent = '"' + (rec.notes || 'Official school record.') + '"';
+    if (els.detNoteAvatar) els.detNoteAvatar.textContent = initialsOf(rec.uploadedBy);
+    if (els.detNoteName) els.detNoteName.textContent = rec.uploadedBy || 'Academic Office';
+    if (els.detNoteDept) els.detNoteDept.textContent = rec.departmentLabel || 'Academic Department';
+    if (els.docMeta) els.docMeta.textContent = fileExtLabel(rec) + ' • ' + (rec.fileSize || 'Document');
+    if (els.fsTitle) els.fsTitle.textContent = title;
+    if (els.fsMeta) els.fsMeta.textContent = fileExtLabel(rec) + (rec.fileSize ? ' • ' + rec.fileSize : '');
     if (els.viewerDownload) els.viewerDownload.disabled = false;
     if (els.viewerPrint) els.viewerPrint.disabled = false;
   }
@@ -395,15 +446,17 @@
       els.canvasStage.innerHTML =
         '<div class="sr-skeleton-page" aria-label="Loading academic report">' +
           '<div class="sr-skeleton-line" style="width:55%;height:18px;"></div>' +
-          '<div class="sr-skeleton-line" style="width:100%;height:420px;margin-top:12px;"></div>' +
+          '<div class="sr-skeleton-line" style="width:100%;height:320px;margin-top:12px;"></div>' +
         '</div>';
       return;
     }
     els.canvasStage.innerHTML =
-      '<div class="sr-state-box" data-viewer-state="' + esc(kind) + '">' +
-        '<div class="sr-state-icon">' + iconHtml(icon, 30) + '</div>' +
-        '<p class="sr-state-title">' + esc(title) + '</p>' +
-        (kind === 'error' ? '<button type="button" class="sr-tool-btn" id="srRetryDoc">Try again</button>' : '') +
+      '<div class="gr-empty" data-viewer-state="' + esc(kind) + '">' +
+        '<span aria-hidden="true">' + iconHtml(icon, 36) + '</span>' +
+        '<p class="gr-empty-title">' + esc(title) + '</p>' +
+        (kind === 'error'
+          ? '<button type="button" class="gr-empty-action" id="srRetryDoc"><span>Try again</span></button>'
+          : '') +
       '</div>';
     hydrateIcons(els.canvasStage);
     var btn = document.getElementById('srRetryDoc');
@@ -582,9 +635,6 @@
       renderRecordsList();
       renderEyebrow();
       if (els.syncBtn) els.syncBtn.disabled = false;
-      if (window.NGIS_MOTION && typeof window.NGIS_MOTION.initSlidingTabs === 'function' && els.tabs) {
-        window.NGIS_MOTION.initSlidingTabs(els.tabs);
-      }
     } catch (err) {
       state.loadingList = false;
       state.listError = err && err.message ? err.message : 'Network error loading records.';
@@ -595,78 +645,100 @@
   }
 
   /* ── events ─────────────────────────────────────────────────────────── */
+  function refreshList() {
+    state.page = 1;
+    applyFilters();
+    renderCountsAndTabs();
+    renderRecordsList();
+  }
+
   function wireEvents() {
-    if (els.tabs) {
-      els.tabs.addEventListener('click', function (e) {
+    [els.tabsDesktop, els.tabsMobile].forEach(function (root) {
+      if (!root) return;
+      root.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-category]');
         if (!btn) return;
         var next = btn.getAttribute('data-category') || 'all';
         if (next === state.category) return;
         state.category = next;
-        applyFilters();
-        renderCountsAndTabs();
-        renderRecordsList();
+        refreshList();
       });
-    }
+    });
 
-    if (els.syncBtn) {
-      els.syncBtn.addEventListener('click', function () {
+    [els.syncBtn, els.syncBtnM].forEach(function (btn) {
+      if (!btn) return;
+      btn.addEventListener('click', function () {
         if (state.loadingList) return;
         loadReports();
       });
-    }
-    if (els.downloadAllBtn) {
-      els.downloadAllBtn.addEventListener('click', function () {
+    });
+    [els.downloadAllBtn, els.downloadAllBtnM].forEach(function (btn) {
+      if (!btn) return;
+      btn.addEventListener('click', function () {
         if (state.loadingList) return;
         downloadAll();
       });
-    }
+    });
 
-    if (els.yearSelect) {
-      els.yearSelect.addEventListener('change', function () {
-        state.academicYear = els.yearSelect.value || 'all';
+    [els.yearSelect, els.yearSelectM].forEach(function (sel) {
+      if (!sel) return;
+      sel.addEventListener('change', function () {
+        state.academicYear = sel.value || 'all';
+        [els.yearSelect, els.yearSelectM].forEach(function (other) {
+          if (other && other !== sel) other.value = state.academicYear;
+        });
+        state.page = 1;
         applyFilters();
         renderEyebrow();
         renderCountsAndTabs();
         renderRecordsList();
       });
-    }
+    });
 
-    if (els.searchInput) {
-      var timer = null;
-      els.searchInput.addEventListener('input', function () {
-        if (els.searchClear) els.searchClear.hidden = !els.searchInput.value;
-        clearTimeout(timer);
-        timer = setTimeout(function () {
-          state.search = els.searchInput.value.trim();
-          applyFilters();
-          renderCountsAndTabs();
-          renderRecordsList();
+    var searchTimer = null;
+    [els.searchInput, els.searchInputM].forEach(function (input) {
+      if (!input) return;
+      input.addEventListener('input', function () {
+        [els.searchInput, els.searchInputM].forEach(function (other) {
+          if (other && other !== input) other.value = input.value;
+        });
+        if (els.searchClear) els.searchClear.hidden = !input.value;
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function () {
+          state.search = input.value.trim();
+          refreshList();
         }, 160);
       });
-    }
+    });
     if (els.searchClear) {
       els.searchClear.addEventListener('click', function () {
-        els.searchInput.value = '';
+        [els.searchInput, els.searchInputM].forEach(function (input) { if (input) input.value = ''; });
         els.searchClear.hidden = true;
         state.search = '';
-        applyFilters();
-        renderCountsAndTabs();
-        renderRecordsList();
-        els.searchInput.focus();
+        refreshList();
+        if (els.searchInput) els.searchInput.focus();
       });
     }
+
+    if (els.prevPage) els.prevPage.addEventListener('click', function () {
+      if (state.page > 1) { state.page--; renderCountsAndTabs(); renderRecordsList(); }
+    });
+    if (els.nextPage) els.nextPage.addEventListener('click', function () {
+      var size = activePageSize();
+      var total = size ? Math.max(1, Math.ceil(state.records.length / size)) : 1;
+      if (state.page < total) { state.page++; renderCountsAndTabs(); renderRecordsList(); }
+    });
 
     if (els.recordsList) {
       els.recordsList.addEventListener('click', function (e) {
-        var row = e.target.closest('.sr-doc-row');
+        var row = e.target.closest('.gr-report-card');
         if (!row) return;
         var rec = state.records.find(function (r) { return r.id === row.getAttribute('data-record-id'); });
         if (rec) loadDocument(rec);
       });
       els.recordsList.addEventListener('keydown', function (e) {
         if (e.key !== 'Enter' && e.key !== ' ') return;
-        var row = e.target.closest('.st-sr-row');
+        var row = e.target.closest('.gr-report-card');
         if (!row) return;
         e.preventDefault();
         row.click();
@@ -685,7 +757,13 @@
     if (els.viewerDownload) els.viewerDownload.addEventListener('click', function () {
       if (state.selectedRecord) downloadRecord(state.selectedRecord);
     });
+    if (els.appbarDownload) els.appbarDownload.addEventListener('click', function () {
+      if (state.selectedRecord) downloadRecord(state.selectedRecord);
+    });
     if (els.viewerPrint) els.viewerPrint.addEventListener('click', printDocument);
+    if (els.fsTriggerMobile) els.fsTriggerMobile.addEventListener('click', openFullscreen);
+    if (els.fsTriggerDesktop) els.fsTriggerDesktop.addEventListener('click', openFullscreen);
+    if (els.fsClose) els.fsClose.addEventListener('click', function (e) { e.stopPropagation(); closeFullscreen(); });
 
     if (els.prevPageBtn) els.prevPageBtn.addEventListener('click', function () {
       if (state.pdfDoc && state.pdfPage > 1) { state.pdfPage--; renderPdfCurrentPage(); }
@@ -714,13 +792,16 @@
     });
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && state.viewerOpen) { e.preventDefault(); closeViewer(); }
+      if (e.key === 'Escape' && state.fsOpen) { e.preventDefault(); closeFullscreen(); }
+      else if (e.key === 'Escape' && state.viewerOpen) { e.preventDefault(); closeViewer(); }
     });
 
     var resizeTimer = null;
     window.addEventListener('resize', function () {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(function () {
+        renderCountsAndTabs();
+        renderRecordsList();
         if (state.viewerOpen && state.docType === 'pdf' && state.pdfDoc && state.zoomMode !== 'custom') renderPdfCurrentPage();
       }, 180);
     });
@@ -734,25 +815,47 @@
       syncDot: document.getElementById('srSyncDot'),
       syncStatus: document.getElementById('srSyncStatus'),
       syncBtn: document.getElementById('srSyncBtn'),
+      syncBtnM: document.getElementById('srSyncBtnM'),
       downloadAllBtn: document.getElementById('srDownloadAllBtn'),
+      downloadAllBtnM: document.getElementById('srDownloadAllBtnM'),
       yearSelect: document.getElementById('srYearSelect'),
+      yearSelectM: document.getElementById('srYearSelectM'),
       searchInput: document.getElementById('srSearchInput'),
+      searchInputM: document.getElementById('srSearchInputM'),
       searchClear: document.getElementById('srSearchClear'),
-      tabs: document.getElementById('srTabs'),
+      tabsDesktop: document.getElementById('srTabsDesktop'),
+      tabsMobile: document.getElementById('srTabsMobile'),
       countLabel: document.getElementById('srCountLabel'),
       countAll: document.getElementById('countAll'),
       countMonthly: document.getElementById('countMonthly'),
       countSemester: document.getElementById('countSemester'),
       countAnnual: document.getElementById('countAnnual'),
       recordsList: document.getElementById('srRecordsList'),
+      prevPage: document.getElementById('srPrevPage'),
+      nextPage: document.getElementById('srNextPage'),
+      pageInfo: document.getElementById('srPageInfo'),
       viewer: document.getElementById('srViewer'),
       backdrop: document.getElementById('srViewerBackdrop'),
       viewerBack: document.getElementById('srViewerBack'),
       viewerClose: document.getElementById('srViewerClose'),
+      appbarDownload: document.getElementById('srAppbarDownload'),
       viewerDownload: document.getElementById('srViewerDownload'),
       viewerPrint: document.getElementById('srViewerPrint'),
       viewerTitle: document.getElementById('srViewerTitle'),
       viewerMeta: document.getElementById('srViewerMeta'),
+      detNoteQuote: document.getElementById('srDetNoteQuote'),
+      detNoteAvatar: document.getElementById('srDetNoteAvatar'),
+      detNoteName: document.getElementById('srDetNoteName'),
+      detNoteDept: document.getElementById('srDetNoteDept'),
+      docMeta: document.getElementById('srDocMeta'),
+      fsModal: document.getElementById('srFullscreenModal'),
+      fsStage: document.getElementById('srFullscreenStage'),
+      fsTitle: document.getElementById('srFsTitle'),
+      fsMeta: document.getElementById('srFsMeta'),
+      fsClose: document.getElementById('srFsClose'),
+      fsTriggerMobile: document.getElementById('srFsTriggerMobile'),
+      fsTriggerDesktop: document.getElementById('srFsTriggerDesktop'),
+      previewFrame: document.getElementById('srPreviewFrame'),
       viewerToolbar: document.getElementById('srViewerToolbar'),
       pdfPageControls: document.getElementById('srPdfPageControls'),
       prevPageBtn: document.getElementById('srPrevPageBtn'),

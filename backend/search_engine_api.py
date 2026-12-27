@@ -258,25 +258,6 @@ def execute_search(request, server_module):
                     'icon3d': 'notepad'
                 })
 
-        # Student Notebook & Academic Drive (private per-student search)
-        if matches("student notebook notes documents folders files drive editor"):
-            raw_results.append({
-                'id': 'stu-notebook-hub',
-                'title': 'Student Notebook & Academic Drive',
-                'meta': 'Student Notebook · Personal documents, folders & subject notebooks',
-                'category': 'Student Notebook',
-                'categoryId': 'notebook',
-                'url': '/pages/student/student-notebook.html',
-                'icon': 'fileEarmarkText',
-                'icon3d': 'notepad'
-            })
-        if query:
-            try:
-                import notebook_api
-                raw_results.extend(notebook_api.search_student_notebook(user, query))
-            except Exception:
-                pass
-
         # Announcements
         for n in DB.get('news', []):
             if n.get('published', True) and n.get('audience') in ('all', 'students'):

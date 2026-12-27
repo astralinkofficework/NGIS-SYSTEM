@@ -9,151 +9,261 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="NGIS">
-<title>Academic Reports &amp; Records | New Gateway International School</title>
+<title>My Results &amp; Reports | New Gateway International School</title>
 
 <!-- NGIS Master Design Tokens & Shared Styles -->
 <link rel="stylesheet" href="../../assets/css/design-system.css">
 <link rel="stylesheet" href="../../assets/css/app.css">
 <link rel="stylesheet" href="../../assets/css/hero.css">
 <link rel="stylesheet" href="../../assets/css/ui-states.css">
-<link rel="stylesheet" href="../../assets/css/action-icons.css?v=1.13.2">
+<link rel="stylesheet" href="../../assets/css/action-icons.css?v=2.0">
 <link rel="stylesheet" href="../../assets/css/ui-cleanup.css">
-<link rel="stylesheet" href="css/student-reports.css?v=3.1">
+
+<!-- Academic Results ZIP Design (single source of truth: provided ZIP template) -->
+<link rel="stylesheet" href="../../assets/css/grades-zip.css?v=1.0">
 
 <script src="../../assets/js/auth.js"></script>
 <script src="../../assets/js/protect.js"></script>
 <script src="_auth-bootstrap.js"></script>
-<script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
+<script src="../../assets/js/action-icons.js?v=2.2" defer></script>
 <script src="../../assets/js/icons-3d.js?v=1.0" defer></script>
 <script src="../../assets/js/ui-states.js" defer></script>
 <script src="../../assets/vendor/pdfjs/pdf.min.js" defer></script>
+    <link id="ngisGoogleFonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL@20..48,100..700,0..1&display=swap">
 </head>
 
-<body data-page="student" data-role="student" class="student-dashboard student-reports-page">
+<body data-page="student-grades" data-role="student" class="student-dashboard">
 <main class="main">
 
   <!-- Official NGIS topbar strip (hero body disabled: no banner, no date) -->
   <header id="heroBanner" role="banner"></header>
 
-  <div class="sr-page" id="srPage">
+  <div class="gr-page" id="srPage">
 
-    <!-- Stitch Template: My Results & Reports -->
-    <header class="sr-page-head st-sr-head">
-      <div class="sr-page-head-main">
-        <div class="sr-page-head-text">
-          <div class="st-sr-eyebrow"><span id="srDeptPill">All enrolled programs</span></div>
-          <h1 class="sr-page-title">My Results &amp; Reports</h1>
-          <p class="sr-page-context" id="srContextLine" data-ngis-header-context>Loading enrollment information…</p>
-        </div>
+    <!-- Header Row (ZIP my_results_reports_desktop_redesigned / _mobile) -->
+    <header class="gr-head">
+      <div class="gr-head-text">
+        <p class="gr-eyebrow" id="srDeptPill">All enrolled programs</p>
+        <h1 class="gr-title">My Results &amp; Reports</h1>
+        <p class="sr-page-context" id="srContextLine" data-ngis-header-context hidden>Loading enrollment information…</p>
       </div>
-      <span id="srYearPill" hidden></span>
-      <span id="srSyncDot" hidden></span>
-      <span id="srSyncStatus" hidden></span>
+      <div class="gr-head-pills">
+        <span id="srYearPill" hidden></span>
+        <span id="srSyncDot" hidden></span>
+        <span id="srSyncStatus" hidden></span>
+      </div>
     </header>
 
-    <section class="st-sr-main-card" aria-label="Academic reports">
-      <div class="st-sr-top-tools">
-        <div class="sr-toolbar">
-          <div class="sr-search-box">
-            <span class="sr-search-icon" aria-hidden="true"><span data-ngis-icon="search"></span></span>
-            <input type="text" id="srSearchInput" data-ngis-search-skip="true" autocomplete="off"
-                   class="sr-search-input" placeholder="Search reports or periods..."
-                   aria-label="Search published reports">
-            <button type="button" class="sr-search-clear" id="srSearchClear" aria-label="Clear search" hidden>
-              <span data-ngis-icon="close"></span>
-            </button>
-          </div>
-          <select id="srYearSelect" class="sr-year-select" aria-label="Filter by academic year">
+    <!-- Mobile Search & Filter (ZIP my_results_reports_mobile) -->
+    <div class="gr-mobile-bar gr-mob-only">
+      <div class="gr-m-search">
+        <span class="gr-m-search-icon" data-ngis-icon="search" aria-hidden="true"></span>
+        <input type="text" id="srSearchInputM" data-ngis-search-skip="true" autocomplete="off"
+               placeholder="Search reports or periods..." aria-label="Search published reports">
+      </div>
+      <div class="gr-m-filter-row">
+        <div class="gr-select-wrap">
+          <select id="srYearSelectM" class="gr-select" data-ngis-select-skip="true" aria-label="Filter by Year">
             <option value="all">All Years</option>
           </select>
+          <span class="gr-select-chevron" data-ngis-icon="chevronDown" aria-hidden="true"></span>
         </div>
-        <div class="st-sr-icon-tools">
-          <button type="button" class="st-btn-secondary st-sr-icon-btn" id="srSyncBtn" title="Sync Records" aria-label="Sync Records">
-            <span data-ngis-icon="refresh"></span>
+        <button type="button" class="gr-m-icon-btn" id="srSyncBtnM" title="Refresh reports" aria-label="Refresh reports">
+          <span data-ngis-icon="refresh" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="gr-m-icon-btn" id="srDownloadAllBtnM" title="Download all reports" aria-label="Download all reports">
+          <span data-ngis-icon="download" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Filter Tabs (ZIP my_results_reports_mobile) -->
+    <div class="gr-tabs-mobile gr-mob-only" id="srTabsMobile" role="tablist" aria-label="Report categories">
+      <button type="button" role="tab" class="gr-m-tab is-active" data-category="all" aria-selected="true">All (<span data-count-for="all" id="countAllM">0</span>)</button>
+      <button type="button" role="tab" class="gr-m-tab" data-category="monthly" aria-selected="false">Monthly (<span data-count-for="monthly" id="countMonthlyM">0</span>)</button>
+      <button type="button" role="tab" class="gr-m-tab" data-category="semester" aria-selected="false">Semester (<span data-count-for="semester" id="countSemesterM">0</span>)</button>
+      <button type="button" role="tab" class="gr-m-tab" data-category="annual" aria-selected="false">Annual (<span data-count-for="annual" id="countAnnualM">0</span>)</button>
+    </div>
+
+    <!-- Responsive 2-Column Workspace -->
+    <div class="gr-workspace">
+
+      <!-- Desktop Sticky Filter & Controls Panel -->
+      <aside class="gr-filter-panel gr-dsk-only" aria-label="Report filters">
+        <div class="gr-field">
+          <label class="gr-label-md" for="srSearchInput">Search</label>
+          <div class="gr-search-box">
+            <span data-ngis-icon="search" aria-hidden="true"></span>
+            <input type="text" id="srSearchInput" data-ngis-search-skip="true" autocomplete="off"
+                   placeholder="Search reports or periods..." aria-label="Search published reports">
+            <button type="button" class="gr-search-clear" id="srSearchClear" aria-label="Clear search" hidden>
+              <span data-ngis-icon="close" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+        <div class="gr-field">
+          <span class="gr-label-md">Report Type</span>
+          <div class="gr-tabs-desktop" id="srTabsDesktop" role="tablist" aria-label="Report categories">
+            <button type="button" role="tab" class="gr-tab is-active" data-category="all" aria-selected="true">
+              <span>All</span><span class="gr-tab-count" data-count-for="all" id="countAll">0</span>
+            </button>
+            <button type="button" role="tab" class="gr-tab" data-category="monthly" aria-selected="false">
+              <span>Monthly</span><span class="gr-tab-count" data-count-for="monthly" id="countMonthly">0</span>
+            </button>
+            <button type="button" role="tab" class="gr-tab" data-category="semester" aria-selected="false">
+              <span>Semester</span><span class="gr-tab-count" data-count-for="semester" id="countSemester">0</span>
+            </button>
+            <button type="button" role="tab" class="gr-tab" data-category="annual" aria-selected="false">
+              <span>Annual</span><span class="gr-tab-count" data-count-for="annual" id="countAnnual">0</span>
+            </button>
+          </div>
+        </div>
+        <div class="gr-field">
+          <label class="gr-label-md" for="srYearSelect">Academic Year</label>
+          <div class="gr-select-wrap">
+            <select id="srYearSelect" class="gr-select" data-ngis-select-skip="true" aria-label="Filter by academic year">
+              <option value="all">All Years</option>
+            </select>
+            <span class="gr-select-chevron" data-ngis-icon="chevronDown" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="gr-quick-actions">
+          <button type="button" class="gr-quick-btn" id="srSyncBtn" title="Refresh" aria-label="Refresh">
+            <span data-ngis-icon="refresh" aria-hidden="true"></span><span>Refresh</span>
           </button>
-          <button type="button" class="st-btn-secondary st-sr-icon-btn" id="srDownloadAllBtn" title="Download All" aria-label="Download All">
-            <span data-ngis-icon="download"></span>
+          <button type="button" class="gr-quick-btn" id="srDownloadAllBtn" title="Download All" aria-label="Download All">
+            <span data-ngis-icon="download" aria-hidden="true"></span><span>Download All</span>
           </button>
         </div>
-      </div>
+      </aside>
 
-      <div class="sr-tabs-row st-sr-tabs-row">
-        <div class="ngis-segmented sr-tabs" id="srTabs" role="tablist" aria-label="Report categories" data-ngis-sliding-tabs>
-          <button type="button" role="tab" id="srTabAll" data-category="all" class="active" aria-selected="true">
-            <span>All</span><span class="sr-tab-count" id="countAll">(0)</span>
-          </button>
-          <button type="button" role="tab" id="srTabMonthly" data-category="monthly" aria-selected="false">
-            <span>Monthly</span><span class="sr-tab-count" id="countMonthly">(0)</span>
-          </button>
-          <button type="button" role="tab" id="srTabSemester" data-category="semester" aria-selected="false">
-            <span>Semester</span><span class="sr-tab-count" id="countSemester">(0)</span>
-          </button>
-          <button type="button" role="tab" id="srTabAnnual" data-category="annual" aria-selected="false">
-            <span>Annual</span><span class="sr-tab-count" id="countAnnual">(0)</span>
-          </button>
+      <!-- Results Count & Report Cards Grid -->
+      <div class="gr-results">
+        <div class="gr-count-bar gr-dsk-only">
+          <span class="gr-count-text" id="srCountLabel">Showing 0 of 0 records</span>
         </div>
-        <span class="sr-count" id="srCountLabel">Showing 0 of 0 records</span>
+        <div class="gr-cards-grid" id="srRecordsList" aria-live="polite" data-ngis-pag-skip="true"></div>
+        <nav class="gr-pager gr-dsk-only" id="srPager" aria-label="Pagination" data-ngis-pag-skip="true">
+          <button type="button" class="gr-pager-btn gr-pager-prev" id="srPrevPage" disabled>
+            <span data-ngis-icon="chevronLeft" aria-hidden="true"></span><span>Previous Page</span>
+          </button>
+          <span class="gr-pager-info" id="srPageInfo">Page 1 of 1</span>
+          <button type="button" class="gr-pager-btn gr-pager-next" id="srNextPage">
+            <span>Next Page</span><span data-ngis-icon="chevronRight" aria-hidden="true"></span>
+          </button>
+        </nav>
       </div>
-
-      <div class="st-sr-col-head" aria-hidden="true">
-        <span>Grading Period &amp; Term</span>
-        <span>Status</span>
-        <span>Note or Feedback from Teacher</span>
-        <span>Actions</span>
-      </div>
-
-      <div class="sr-records st-sr-records" id="srRecordsList" aria-live="polite"></div>
-    </section>
+    </div>
   </div>
-
 </main>
 
-<!-- Document viewer: desktop centered popup / mobile full-screen view.
+<!-- Report Card Details Viewer (ZIP report_card_details_desktop / _mobile).
      Placed outside <main> so fixed positioning is never affected by page transforms. -->
 <div class="sr-viewer-backdrop" id="srViewerBackdrop" hidden></div>
 <section class="sr-viewer" id="srViewer" role="dialog" aria-modal="true"
          aria-labelledby="srViewerTitle" hidden>
-  <header class="sr-viewer-head">
-    <button type="button" class="sr-viewer-back" id="srViewerBack" aria-label="Back to reports">
-      <span data-ngis-icon="back"></span><span>Back</span>
-    </button>
-    <div class="sr-viewer-head-text">
-      <h2 class="sr-viewer-title" id="srViewerTitle">Document Preview</h2>
-      <p class="sr-viewer-meta" id="srViewerMeta"></p>
-    </div>
-    <div class="sr-viewer-head-actions">
-      <button type="button" class="sr-icon-btn" id="srViewerDownload" aria-label="Download document" title="Download">
-        <span data-ngis-icon="download"></span>
+  <div class="gr-det-shell">
+    <header class="gr-det-appbar">
+      <div class="gr-det-appbar-left">
+        <button type="button" class="gr-det-appbar-btn" id="srViewerBack" aria-label="Back to reports">
+          <span data-ngis-icon="back" aria-hidden="true"></span>
+        </button>
+        <span class="gr-det-appbar-title">Report Card Details</span>
+      </div>
+      <button type="button" class="gr-det-appbar-btn" id="srAppbarDownload" aria-label="Share or download">
+        <span data-ngis-icon="share" aria-hidden="true"></span>
       </button>
-      <button type="button" class="sr-icon-btn" id="srViewerPrint" aria-label="Print document" title="Print">
-        <span data-ngis-icon="print"></span>
-      </button>
-      <button type="button" class="sr-icon-btn sr-viewer-close" id="srViewerClose" aria-label="Close document" title="Close">
-        <span data-ngis-icon="close"></span>
-      </button>
-    </div>
-  </header>
+    </header>
 
-  <div class="sr-viewer-toolbar" id="srViewerToolbar" hidden>
-    <div class="sr-toolbar-group" id="srPdfPageControls">
-      <button type="button" class="sr-tool-btn" id="srPrevPageBtn" aria-label="Previous page">
-        <span data-ngis-icon="back"></span>
-      </button>
-      <span class="sr-page-indicator" id="srPageIndicator">Page 1 / 1</span>
-      <button type="button" class="sr-tool-btn" id="srNextPageBtn" aria-label="Next page">
-        <span data-ngis-icon="chevronRight"></span>
-      </button>
-    </div>
-    <div class="sr-toolbar-group">
-      <button type="button" class="sr-tool-btn" id="srZoomOutBtn" aria-label="Zoom out">&minus;</button>
-      <span class="sr-zoom-readout" id="srZoomReadout">100%</span>
-      <button type="button" class="sr-tool-btn" id="srZoomInBtn" aria-label="Zoom in">+</button>
-      <button type="button" class="sr-tool-btn" id="srFitWidthBtn" title="Fit to width">Fit width</button>
+    <div class="gr-det-main">
+      <div class="gr-det-left">
+        <!-- Report Header Card -->
+        <section class="gr-det-card">
+          <h2 class="gr-det-title" id="srViewerTitle">Document Preview</h2>
+          <p class="gr-det-sub" id="srViewerMeta"></p>
+          <div class="gr-det-actions">
+            <button type="button" class="gr-det-btn gr-det-btn-primary" id="srViewerDownload">
+              <span data-ngis-icon="download" aria-hidden="true"></span><span>Download PDF</span>
+            </button>
+            <button type="button" class="gr-det-btn gr-det-btn-secondary" id="srViewerPrint">
+              <span data-ngis-icon="print" aria-hidden="true"></span><span>Print</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Teacher's Note & Feedback Card -->
+        <section class="gr-det-card">
+          <div class="gr-note-head">
+            <span class="material-symbols-outlined ngis-ms-icon" style="font-size:20px" data-ngis-converted="format_quote" aria-hidden="true">format_quote</span>
+            <h3 class="gr-note-title">Teacher's Note &amp; Feedback</h3>
+          </div>
+          <blockquote class="gr-note-quote" id="srDetNoteQuote"></blockquote>
+          <div class="gr-note-author">
+            <div class="gr-note-avatar" id="srDetNoteAvatar" aria-hidden="true"></div>
+            <div>
+              <p class="gr-note-name" id="srDetNoteName"></p>
+              <p class="gr-note-dept" id="srDetNoteDept"></p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Uploaded Document Card -->
+      <div class="gr-det-right">
+        <section class="gr-det-card">
+          <div class="gr-doc-head">
+            <h3 class="gr-doc-title">Uploaded Document</h3>
+            <span class="gr-doc-meta" id="srDocMeta"></span>
+          </div>
+          <div class="gr-preview-frame" id="srPreviewFrame">
+            <div id="srCanvasStage"></div>
+            <div class="gr-preview-overlay">
+              <button type="button" class="gr-fs-trigger-mobile" id="srFsTriggerMobile">
+                <span data-ngis-icon="fullscreen" aria-hidden="true"></span><span>View Fullscreen</span>
+              </button>
+            </div>
+          </div>
+          <button type="button" class="gr-fs-trigger-desktop" id="srFsTriggerDesktop">
+            <span data-ngis-icon="fullscreen" aria-hidden="true"></span><span>View Fullscreen</span>
+          </button>
+        </section>
+      </div>
     </div>
   </div>
-
-  <div class="sr-viewer-body" id="srCanvasStage"></div>
 </section>
+
+<!-- Fullscreen Document Modal (ZIP fullscreen modal) -->
+<div id="srFullscreenModal" hidden>
+  <div class="gr-fs-panel">
+    <div class="gr-fs-head">
+      <div>
+        <h3 class="gr-fs-title" id="srFsTitle">Report Preview</h3>
+        <p class="gr-fs-meta" id="srFsMeta"></p>
+      </div>
+      <button type="button" class="gr-fs-close" id="srFsClose" aria-label="Close Fullscreen">
+        <span data-ngis-icon="close" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div id="srFullscreenStage"></div>
+    <div class="sr-viewer-toolbar" id="srViewerToolbar" hidden>
+      <div class="sr-toolbar-group" id="srPdfPageControls">
+        <button type="button" class="sr-tool-btn" id="srPrevPageBtn" aria-label="Previous page">
+          <span data-ngis-icon="chevronLeft" aria-hidden="true"></span>
+        </button>
+        <span class="sr-page-indicator" id="srPageIndicator">Page 1 / 1</span>
+        <button type="button" class="sr-tool-btn" id="srNextPageBtn" aria-label="Next page">
+          <span data-ngis-icon="chevronRight" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="sr-toolbar-group">
+        <button type="button" class="sr-tool-btn" id="srZoomOutBtn" aria-label="Zoom out">&minus;</button>
+        <span class="sr-zoom-readout" id="srZoomReadout">100%</span>
+        <button type="button" class="sr-tool-btn" id="srZoomInBtn" aria-label="Zoom in">+</button>
+        <button type="button" class="sr-tool-btn" id="srFitWidthBtn" title="Fit to width">Fit width</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script>
 window.PAGE = { role: 'student', active: 'grades' };
@@ -182,6 +292,6 @@ window.HERO_CONFIG = {
 </script>
 <script src="js/hero.js"></script>
 <script src="../../assets/js/layout.js"></script>
-<script src="js/student-reports.js?v=4.0"></script>
+<script src="js/student-reports.js?v=5.0"></script>
 </body>
 </html>

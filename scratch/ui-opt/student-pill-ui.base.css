@@ -1,0 +1,578 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   NGIS Student Portal — Pill Toolbar & Tab Standard
+   Reference: provided screenshot (pill search + pill selects + pill status
+   tabs with solid NGIS-green active state).
+   Applies across every student portal page:
+     - white rounded toolbar surface, borderless, very low-opacity shadow
+     - pill search field + pill dropdowns (no visible borders)
+     - status tabs as pills: active = #176B45 fill / white text,
+       inactive = #F0F4F6 fill / muted ink
+     - card surfaces: white, borderless, very low-opacity shadow
+     - header rows wrap cleanly; badges never shrink or wrap
+     - classwork toolbar sits in one row on desktop (search + selects + tabs)
+   Scope: html body[data-role="student"]
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. Toolbar surfaces: white, borderless, soft shadow ──────────────── */
+html body[data-role="student"] :is(
+  .sa-toolbar, .cw-bar, .st-ex-filter-card, .wktt-toolbar,
+  .ngis-filter-bar, .filter-toolbar, .lf-toolbar, .news-search-bar,
+  .sr-toolbar, .roster-filter-bar, .sub-filter-bar
+) {
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+  padding: 10px 12px !important;
+  gap: 10px !important;
+  min-height: 0 !important;
+}
+
+/* Classwork bar is sticky: keep the white surface opaque while stuck. */
+html body[data-role="student"] .sa-toolbar.cw-bar {
+  background: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 10px 12px !important;
+  margin-bottom: 24px !important;
+  top: 76px !important;
+}
+
+/* ── 2. Pill search fields ────────────────────────────────────────────── */
+html body[data-role="student"] :is(
+  .cw-search-wrap, .st-ex-search, .lf-search-wrap, .sr-search-box,
+  .sa-search-wrap, .ngis-search, .search-wrap, .wktt-search
+) {
+  background: #F0F4F6 !important;
+  background-color: #F0F4F6 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  height: 42px !important;
+  min-height: 42px !important;
+}
+
+html body[data-role="student"] :is(
+  .cw-search-input, .exam-search-input, .lf-search-input, .sr-search-input,
+  .sa-search-input, .ngis-search-input, .wktt-search-input
+) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  font-family: "Plus Jakarta Sans", "Kantumruy Pro", sans-serif !important;
+  font-size: 13.5px !important;
+  font-weight: 400 !important;
+  color: #29352E !important;
+  height: 40px !important;
+  min-height: 0 !important;
+}
+
+html body[data-role="student"] :is(
+  .cw-search-input, .exam-search-input, .lf-search-input, .sr-search-input,
+  .sa-search-input, .ngis-search-input, .wktt-search-input
+)::placeholder {
+  color: #7A8A80 !important;
+  opacity: 1 !important;
+}
+
+html body[data-role="student"] .cw-search-icon {
+  left: 14px !important;
+  color: #64746A !important;
+}
+
+html body[data-role="student"] .cw-search-icon [data-ngis-icon] {
+  font-size: 18px !important;
+}
+
+/* ── 3. Pill dropdowns (native selects + ngis-select wrappers) ────────── */
+html body[data-role="student"] :is(
+  .cw-select, .exam-filter-select, .st-ex-dept-select, .st-ex-filter-select,
+  .ngis-filter-bar select, .filter-toolbar select, .lf-toolbar select,
+  .wktt-toolbar select, .st-ex-filter-card select
+) {
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background-color: #F0F4F6 !important;
+  box-shadow: none !important;
+  padding: 0 34px 0 16px !important;
+  font-family: "Plus Jakarta Sans", "Kantumruy Pro", sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #29352E !important;
+  width: auto !important;
+  flex: 0 1 auto !important;
+  max-width: 100% !important;
+}
+
+html body[data-role="student"] :is(
+  .sa-toolbar, .cw-bar, .st-ex-filter-card, .wktt-toolbar,
+  .ngis-filter-bar, .filter-toolbar, .lf-toolbar, .news-search-bar,
+  .sr-toolbar
+) :is(.ngis-dd, .ui-select) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+}
+
+html body[data-role="student"] :is(
+  .sa-toolbar, .cw-bar, .st-ex-filter-card, .wktt-toolbar,
+  .ngis-filter-bar, .filter-toolbar, .lf-toolbar, .news-search-bar,
+  .sr-toolbar
+) :is(.ngis-dd-trigger, .ui-select-trigger) {
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #F0F4F6 !important;
+  background-color: #F0F4F6 !important;
+  box-shadow: none !important;
+  padding: 0 34px 0 16px !important;
+  font-family: "Plus Jakarta Sans", "Kantumruy Pro", sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #29352E !important;
+  width: auto !important;
+}
+
+html body[data-role="student"] :is(
+  .sa-toolbar, .cw-bar, .st-ex-filter-card, .wktt-toolbar,
+  .ngis-filter-bar, .filter-toolbar, .lf-toolbar, .news-search-bar,
+  .sr-toolbar
+) :is(.ngis-dd-menu, .ui-select-menu) {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* ── 3b. Page-wide pill selects (reference screenshot: pill language covers
+   EVERY select/dropdown in the student portal, not only toolbar ones) ──── */
+html body[data-role="student"] :is(.ngis-dd, .ui-select) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+html body[data-role="student"] :is(
+  .ngis-dd-trigger, .ui-select-trigger, .ngis-dd-native, .ui-select-native
+) {
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #F0F4F6 !important;
+  background-color: #F0F4F6 !important;
+  box-shadow: none !important;
+  padding: 0 34px 0 16px !important;
+  font-family: "Plus Jakarta Sans", "Kantumruy Pro", sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #29352E !important;
+}
+
+html body[data-role="student"] select:not([multiple]):not([data-ngis-select-skip]) {
+  height: 42px !important;
+  min-height: 42px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #F0F4F6 !important;
+  background-color: #F0F4F6 !important;
+  box-shadow: none !important;
+  padding: 0 34px 0 16px !important;
+  font-family: "Plus Jakarta Sans", "Kantumruy Pro", sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #29352E !important;
+}
+
+html body[data-role="student"] :is(.ngis-dd-menu, .ui-select-menu) {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* ── 4. Status tabs as pills (active solid NGIS green) ────────────────── */
+html body[data-role="student"] :is(
+  .cw-tab, .wktt-day-btn, .st-tt-mtab, .ngis-seg-tab,
+  .workspace-tasks-tabs button, .workspace-tasks-tabs [role="tab"],
+  .cal-view-pills button, .cal-view-pills [role="tab"],
+  .category-filter-btn, .lf-tab, .sr-tab
+) {
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 16px !important;
+  border: 0 !important;
+  border-radius: 9999px !important;
+  background: #F0F4F6 !important;
+  background-color: #F0F4F6 !important;
+  box-shadow: none !important;
+  color: #4B5A50 !important;
+  font-family: "Plus Jakarta Sans", "Kantumruy Pro", sans-serif !important;
+  font-size: 13px !important;
+  line-height: 18px !important;
+  font-weight: 500 !important;
+  white-space: nowrap !important;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+html body[data-role="student"] :is(
+  .cw-tab:hover, .wktt-day-btn:hover, .st-tt-mtab:hover, .ngis-seg-tab:hover,
+  .workspace-tasks-tabs button:hover, .cal-view-pills button:hover,
+  .category-filter-btn:hover, .lf-tab:hover, .sr-tab:hover
+) {
+  background: #E6EEEA !important;
+  color: #176B45 !important;
+}
+
+/* Solid active pills (non-sliding groups) */
+html body[data-role="student"] :is(
+  .wktt-day-btn.active, .wktt-day-btn[aria-selected="true"],
+  .st-tt-mtab.active, .st-tt-mtab[aria-selected="true"],
+  .ngis-seg-tab.active, .ngis-seg-tab[aria-selected="true"],
+  .workspace-tasks-tabs button.active, .workspace-tasks-tabs [role="tab"][aria-selected="true"],
+  .cal-view-pills button.active, .cal-view-pills [role="tab"][aria-selected="true"],
+  .category-filter-btn.active, .category-filter-btn.bg-primary,
+  .lf-tab.active, .lf-tab[aria-selected="true"],
+  .sr-tab.active, .sr-tab[aria-selected="true"]
+) {
+  background: #176B45 !important;
+  background-color: #176B45 !important;
+  color: #FFFFFF !important;
+}
+
+html body[data-role="student"] :is(
+  .wktt-day-btn.active, .st-tt-mtab.active, .ngis-seg-tab.active,
+  .workspace-tasks-tabs button.active, .cal-view-pills button.active,
+  .category-filter-btn.active, .lf-tab.active, .sr-tab.active
+) * {
+  color: #FFFFFF !important;
+}
+
+/* Sliding indicator groups (classwork): indicator is the green pill,
+   active label sits on top in white; inactive labels keep light pills. */
+html body[data-role="student"] .cw-tabs > .ngis-seg-indicator {
+  background: #176B45 !important;
+  border-radius: 9999px !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08) !important;
+}
+
+html body[data-role="student"] .cw-tab[aria-selected="true"],
+html body[data-role="student"] .cw-tab.is-active {
+  background: transparent !important;
+  color: #FFFFFF !important;
+}
+
+html body[data-role="student"] .cw-tab[aria-selected="true"]:hover,
+html body[data-role="student"] .cw-tab.is-active:hover {
+  background: transparent !important;
+  color: #FFFFFF !important;
+}
+
+/* ── 5. Classwork toolbar: single row on desktop (search + selects + tabs) */
+@media (min-width: 1024px) {
+  html body[data-role="student"] .cw-bar .cw-bar-row {
+    flex-direction: row !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+
+  html body[data-role="student"] .cw-bar .cw-dsk-only {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  html body[data-role="student"] .cw-bar .cw-bar-row-lg {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+
+  html body[data-role="student"] .cw-bar .cw-search-wrap {
+    flex: 1 1 200px !important;
+    max-width: none !important;
+    min-width: 140px !important;
+  }
+
+  html body[data-role="student"] .cw-bar .cw-selects {
+    flex: 0 0 auto !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+  }
+
+  html body[data-role="student"] .cw-bar .cw-tabs-wrap {
+    margin-top: 0 !important;
+    padding-bottom: 0 !important;
+    flex: 0 0 auto !important;
+    overflow: visible !important;
+  }
+
+  html body[data-role="student"] .cw-bar .cw-tabs {
+    gap: 6px !important;
+  }
+}
+
+/* Mobile search row pills */
+html body[data-role="student"] .cw-mobile-filter-btn {
+  height: 42px !important;
+  border: 0 !important;
+  border-radius: 9999px !important;
+  background: #F0F4F6 !important;
+  box-shadow: none !important;
+  padding: 0 12px !important;
+}
+
+/* ── 6. Classwork compaction (master prompt: compact hero + cards) ────── */
+html body[data-role="student"] .cw-hero {
+  padding: 28px 32px !important;
+  min-height: 0 !important;
+  margin-bottom: 24px !important;
+  gap: 24px !important;
+}
+
+html body[data-role="student"] .cw-hero-copy .cw-hero-sub {
+  font-size: 16px !important;
+  line-height: 22px !important;
+  margin: 4px 0 16px !important;
+}
+
+html body[data-role="student"] .cw-continue-btn {
+  padding: 11px 22px !important;
+  font-size: 14px !important;
+  line-height: 20px !important;
+  gap: 8px !important;
+  border-radius: 0 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06) !important;
+}
+
+html body[data-role="student"] .cw-continue-btn:hover {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08) !important;
+  transform: none !important;
+}
+
+html body[data-role="student"] .cw-hero-glass {
+  padding: 20px 24px !important;
+  gap: 20px !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+}
+
+html body[data-role="student"] .cw-ring-lg {
+  width: 92px !important;
+  height: 92px !important;
+  flex: 0 0 92px !important;
+}
+
+html body[data-role="student"] .cw-ring-lg svg {
+  width: 92px !important;
+  height: 92px !important;
+}
+
+html body[data-role="student"] .cw-stats-lg {
+  gap: 20px !important;
+}
+
+html body[data-role="student"] .cw-stat-val-lg {
+  font-size: 20px !important;
+  line-height: 26px !important;
+}
+
+html body[data-role="student"] .cw-feed {
+  gap: 20px !important;
+}
+
+html body[data-role="student"] .cw-tile {
+  padding: 20px !important;
+  border: 0 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+}
+
+html body[data-role="student"] .cw-tile:hover {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06) !important;
+  transform: translateY(-2px) !important;
+}
+
+html body[data-role="student"] .cw-tile-top {
+  margin-bottom: 12px !important;
+}
+
+/* Pager controls follow the 38px pill control standard. */
+html body[data-role="student"] :is(.cw-pager-btn, .ngis-pager-btn, .ngis-pagination button) {
+  height: 38px !important;
+  min-height: 38px !important;
+  border-radius: 9999px !important;
+  padding: 0 14px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+}
+
+@media (max-width: 767px) {
+  html body[data-role="student"] .cw-hero {
+    padding: 18px !important;
+    margin-bottom: 16px !important;
+    gap: 14px !important;
+  }
+
+  html body[data-role="student"] .cw-tile {
+    padding: 18px !important;
+  }
+
+  html body[data-role="student"] .cw-bar .cw-tabs-wrap {
+    margin-top: 0 !important;
+  }
+}
+
+/* ── 7. Header rows: wrap cleanly instead of squishing titles ─────────── */
+html body[data-role="student"] :is(
+  .st-ref-head, .st-ex-head, .st-tt-head, .st-srv-head, .st-cal-head,
+  .st-hub-head, .lf-head, .ngis-page-banner
+) {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: flex-end !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  min-width: 0 !important;
+}
+
+html body[data-role="student"] :is(
+  .st-ref-head, .st-ex-head, .st-tt-head, .st-srv-head, .st-cal-head,
+  .st-hub-head, .lf-head
+) > * {
+  min-width: 0 !important;
+}
+
+html body[data-role="student"] :is(
+  .st-ref-h1, .st-ex-head h1, .st-tt-head h1, .st-srv-head h1, .st-hub-head h1
+) {
+  overflow-wrap: anywhere !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+/* ── 8. Card surfaces: white, borderless, very low-opacity shadow ─────── */
+html body[data-role="student"] :is(
+  .st-ex-card, .exam-card, .st-ex-schedule-card, .st-tt-card, .lf-card,
+  .st-cal-card, .st-srv-card, .st-srv-stat, .st-ex-stat, .st-tt-stat
+) {
+  background: #FFFFFF !important;
+  border: 0 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+}
+
+html body[data-role="student"] :is(
+  .st-ex-card, .exam-card, .st-ex-schedule-card, .st-tt-card, .lf-card,
+  .st-cal-card, .st-srv-card
+) :is(.st-ex-badge, .badge, .st-tt-pill, .status-badge, .st-srv-pill, .pill) {
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* ── 9. Card grids: 3 / 2 / 1 columns with minmax(0, 1fr) ─────────────── */
+html body[data-role="student"] :is(
+  .st-ex-grid, .st-srv-grid, .lf-grid, .st-cal-grid, .st-tt-grid, .st-tt-mcards
+) {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+@media (max-width: 1023px) {
+  html body[data-role="student"] :is(
+    .st-ex-grid, .st-srv-grid, .lf-grid, .st-cal-grid, .st-tt-grid, .st-tt-mcards
+  ) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 767px) {
+  html body[data-role="student"] :is(
+    .st-ex-grid, .st-srv-grid, .lf-grid, .st-cal-grid, .st-tt-grid, .st-tt-mcards
+  ) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* Badges stay intact and never push chevrons against card edges */
+html body[data-role="student"] :is(.st-ex-card, .exam-card, .st-srv-card, .lf-card, .st-tt-card) :is(.badge, .pill, .st-ex-badge, .st-tt-pill, .st-srv-pill) {
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+  max-width: 100% !important;
+}
+
+/* ── 10. Toolbar chip pills: exam month tabs, calendar nav arrows, Today ── */
+html body[data-role="student"] .exam-month-pill {
+  height: 38px !important;
+  min-height: 38px !important;
+  min-width: 52px !important;
+  padding: 0 16px !important;
+  border: 0 !important;
+  border-radius: 9999px !important;
+  background: #F0F4F6 !important;
+  background-color: #F0F4F6 !important;
+  box-shadow: none !important;
+  color: #4B5A50 !important;
+  font-family: "Plus Jakarta Sans", "Kantumruy Pro", sans-serif !important;
+  font-size: 13px !important;
+  line-height: 18px !important;
+  font-weight: 500 !important;
+  white-space: nowrap !important;
+}
+
+html body[data-role="student"] .exam-month-pill:hover {
+  background: #E6EEEA !important;
+  color: #176B45 !important;
+}
+
+html body[data-role="student"] .exam-month-pill.active {
+  background: #176B45 !important;
+  background-color: #176B45 !important;
+  color: #FFFFFF !important;
+}
+
+html body[data-role="student"] .cal-nav-btn {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  border: 0 !important;
+  border-radius: 9999px !important;
+  background: #F0F4F6 !important;
+  background-color: #F0F4F6 !important;
+  color: #29352E !important;
+}
+
+html body[data-role="student"] .cal-nav-btn:hover {
+  background: #E6EEEA !important;
+  color: #176B45 !important;
+}
+
+html body[data-role="student"] .cal-today-btn {
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 16px !important;
+  border: 0 !important;
+  border-radius: 9999px !important;
+  background: #F0F4F6 !important;
+  background-color: #F0F4F6 !important;
+  box-shadow: none !important;
+  color: #4B5A50 !important;
+  font-family: "Plus Jakarta Sans", "Kantumruy Pro", sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+}
+
+html body[data-role="student"] .cal-today-btn:hover {
+  background: #E6EEEA !important;
+  color: #176B45 !important;
+}

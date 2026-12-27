@@ -95,6 +95,13 @@
     if (window.NGIS && typeof window.NGIS.hydrate === 'function') window.NGIS.hydrate(el || document);
   }
 
+  function peAvatarImg(name, size) {
+    if (window.PEAvatar && typeof window.PEAvatar.img === 'function') {
+      return window.PEAvatar.img(name || '', 'pe-avatar-img', size || 32, initialsOf(name));
+    }
+    return '<span class="pe-avatar-fallback" style="width:' + (size || 32) + 'px;height:' + (size || 32) + 'px">' + esc(initialsOf(name)) + '</span>';
+  }
+
   function icon(name, size) {
     if (window.NGIS && typeof window.NGIS.icon === 'function') return window.NGIS.icon(name, size || 16);
     return '<span data-ngis-icon="' + esc(name) + '"></span>';
@@ -295,8 +302,8 @@
         '<span class="pe-op-code pe-op-sub">' + esc(r.reference_code || r.id) + '</span>' +
         '<span class="pe-op-sub">' + esc(r.category_label || titleCase(r.category)) + '</span></td>' +
       '<td><span class="pe-op-title">' + esc(r.involved_subject || '—') + '</span></td>' +
-      '<td><span class="pe-op-title">' + esc(r.teacher_name || '—') + '</span>' +
-        '<span class="pe-op-sub">' + esc(r.department ? r.department + (r.campus ? ' · ' + r.campus : '') : (r.campus || '')) + '</span></td>' +
+      '<td><div class="pe-avatar-cell">' + peAvatarImg(r.teacher_name, 32) + '<div><span class="pe-op-title" style="display:block">' + esc(r.teacher_name || '—') + '</span>' +
+        '<span class="pe-op-sub">' + esc(r.department ? r.department + (r.campus ? ' · ' + r.campus : '') : (r.campus || '')) + '</span></div></div></td>' +
       '<td><span class="pe-op-prio pe-op-prio--' + esc(pri) + '">' + esc(r.priority_label || titleCase(pri)) + '</span></td>' +
       '<td><span class="pe-op-badge pe-op-badge--' + incTone(r.status) + '">' + esc(incStatusLabel(r.status)) + '</span>' +
         '<span class="pe-op-prog" style="margin-top:6px"><span class="pe-op-prog-track">' + steps + '</span></span>' +
@@ -355,11 +362,7 @@
     var campusKeys = Object.keys(campuses).sort();
 
     var items = incFilter();
-    var totalPages = Math.max(1, Math.ceil(items.length / state.incPageSize));
-    if (state.incPage > totalPages) state.incPage = totalPages;
-    if (state.incPage < 1) state.incPage = 1;
-    var start = (state.incPage - 1) * state.incPageSize;
-    var pageItems = items.slice(start, start + state.incPageSize);
+    var pageItems = items;
 
     var tabsHtml = INC_TABS.map(function (t) {
       var numCls = t.key === 'submitted' ? ' pe-op-tabnum--warn' : (t.key === 'resolved' ? ' pe-op-tabnum--ok' : '');
@@ -449,7 +452,6 @@
           '<div class="pe-rec-list pe-op-rec-list" id="peIncCards">' +
             (pageItems.length ? pageItems.map(incCard).join('') : '') +
           '</div>' +
-          pagerHtml({ total: items.length, page: state.incPage, pageSize: state.incPageSize }) +
         '</section>' +
       '</div>';
     hydrate(root);
@@ -554,7 +556,7 @@
         '<aside class="pe-op-detail-side">' +
           '<section class="pe-op-card">' +
             '<div class="pe-op-card-head"><h2>Submitted By</h2></div>' +
-            '<div class="pe-op-person"><span class="pe-op-avatar">' + esc(initialsOf(r.teacher_name)) + '</span>' +
+            '<div class="pe-op-person">' + peAvatarImg(r.teacher_name, 44) +
               '<span class="min-w-0"><span class="pe-op-person-name">' + esc(r.teacher_name || '—') + '</span>' +
               '<span class="pe-op-person-sub">' + esc(r.department || '—') + (r.campus ? ' · ' + esc(r.campus) + ' Campus' : '') + '</span></span></div>' +
             '<div class="pe-op-kv-list">' +
@@ -658,8 +660,8 @@
         (r.priority && pri !== 'normal' ? '<span class="pe-op-prio pe-op-prio--' + esc(pri) + '" style="margin-top:6px">High Priority</span>' : '') +
         '<span class="pe-op-sub">' + esc(r.description || r.type || '') + '</span></td>' +
       '<td><span class="pe-op-title">' + esc(srCategoryLabel(r)) + '</span></td>' +
-      '<td><span class="pe-op-title">' + esc(r.studentName || '—') + '</span>' +
-        '<span class="pe-op-sub">' + esc(sub) + '</span></td>' +
+      '<td><div class="pe-avatar-cell">' + peAvatarImg(r.studentName, 32) + '<div><span class="pe-op-title" style="display:block">' + esc(r.studentName || '—') + '</span>' +
+        '<span class="pe-op-sub">' + esc(sub) + '</span></div></div></td>' +
       '<td><span class="pe-op-title pe-ex-tabular">' + esc(fmtDate(r.date)) + '</span>' +
         '<span class="pe-op-sub">' + esc(fmtTime(r.submissionTime || r.time)) + '</span></td>' +
       '<td><span class="pe-op-badge pe-op-badge--' + srTone(st) + '">' + esc(srStatusLabel(st)) + '</span></td>' +
@@ -702,11 +704,7 @@
     });
 
     var items = srFilter();
-    var totalPages = Math.max(1, Math.ceil(items.length / state.srPageSize));
-    if (state.srPage > totalPages) state.srPage = totalPages;
-    if (state.srPage < 1) state.srPage = 1;
-    var start = (state.srPage - 1) * state.srPageSize;
-    var pageItems = items.slice(start, start + state.srPageSize);
+    var pageItems = items;
 
     var tabsHtml = SR_TABS.map(function (t) {
       var numCls = t.key === 'pending' ? ' pe-op-tabnum--warn' : (t.key === 'approved' ? ' pe-op-tabnum--ok' : '');
@@ -794,7 +792,6 @@
           '<div class="pe-rec-list pe-op-rec-list" id="peSrCards">' +
             (pageItems.length ? pageItems.map(srCard).join('') : '') +
           '</div>' +
-          pagerHtml({ total: items.length, page: state.srPage, pageSize: state.srPageSize }) +
         '</section>' +
       '</div>';
     hydrate(root);
@@ -861,7 +858,7 @@
         '<aside class="pe-op-detail-side">' +
           '<section class="pe-op-card">' +
             '<div class="pe-op-card-head"><h2>Requested By</h2></div>' +
-            '<div class="pe-op-person"><span class="pe-op-avatar">' + esc(initialsOf(r.studentName)) + '</span>' +
+            '<div class="pe-op-person">' + peAvatarImg(r.studentName, 44) +
               '<span class="min-w-0"><span class="pe-op-person-name">' + esc(r.studentName || '—') + '</span>' +
               '<span class="pe-op-person-sub">' + esc(r.campus || '') + '</span></span></div>' +
             '<div class="pe-op-kv-list">' +
@@ -1346,10 +1343,17 @@
       var r2 = readRoute(view);
       if (r2.detail) {
         if (state.srRequest && String(state.srRequest.id) === String(r2.id) && o.fromHash === false) { renderServiceDetail(); return; }
-        api('/api/service-requests/' + encodeURIComponent(r2.id)).then(function (j) {
-          state.srRequest = (j && (j.data || j.request)) || j;
-          renderServiceDetail();
-        }).catch(function () { state.srRequest = null; renderServiceDetail(); });
+        // Principal service requests live in the principal list feed, not the
+        // student /api/service-requests store — resolve from the list first so
+        // deep links and page refreshes on #detail/<id> work.
+        ensureServices(true).then(function () {
+          var rec = findById(state.srRequests || [], r2.id);
+          if (rec) { state.srRequest = rec; renderServiceDetail(); return; }
+          return api('/api/service-requests/' + encodeURIComponent(r2.id)).then(function (j) {
+            state.srRequest = (j && (j.data || j.request)) || j;
+            renderServiceDetail();
+          }).catch(function () { state.srRequest = null; renderServiceDetail(); });
+        });
         return;
       }
       ensureServices().then(function () {

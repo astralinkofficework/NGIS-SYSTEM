@@ -131,7 +131,7 @@ PROBE = r"""() => {
     navRowCount: navRows.length,
     overlapFooter,
     activeBg: active ? getComputedStyle(active).backgroundColor : null,
-    iconCount: sb ? sb.querySelectorAll('svg').length : 0
+    iconCount: sb ? sb.querySelectorAll('svg, .material-symbols-outlined, [data-ngis-icon]').length : 0
   };
 }"""
 
@@ -239,8 +239,7 @@ def main():
 
                     # 10. Preserve NGIS visual design (font, green active fill, outlined icons)
                     check(f"{tag}.ngis_font",
-                          ("Instrument Sans" in d["shellCS"]["fontFamily"] or
-                           "Plus Jakarta Sans" in d["shellCS"]["fontFamily"]),
+                          "Plus Jakarta Sans" in d["shellCS"]["fontFamily"],
                           d["shellCS"]["fontFamily"])
                     check(f"{tag}.ngis_icons", d["iconCount"] >= 8, d["iconCount"])
                     # Student/Admin/Principal use NGIS green #176B45; Teacher

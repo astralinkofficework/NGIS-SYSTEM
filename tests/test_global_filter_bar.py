@@ -28,7 +28,7 @@ BARS = [
     ("roster",         "pages/teacher/teacher-roster.html",      ".roster-filter-bar"),
     ("submissions",    "pages/teacher/teacher-submissions.html", ".tp-filter-bar"),
     ("student-assign", "pages/student/student-assignments.html", ".sa-toolbar"),
-    ("principal-inc",  "pages/principal/principal-incident-reports.html", ".inc-toolbar"),
+    ("principal-inc",  "pages/principal/principal-incident-reports.html", ".pe-op-filters"),
     ("shared-news",    "pages/shared/news.html",                 ".news-search-bar"),
 ]
 
@@ -62,12 +62,13 @@ def main():
         browser = p.chromium.launch(args=["--no-proxy-server"])
         pg = browser.new_page(viewport={"width": 1440, "height": 900})
 
-        # 1. Tail-order invariant: global-filter-bar.css must be last
+        # 1. Tail-order invariant: global-filter-bar.css sits in the managed
+        # tail (the compact + pill sheets and empty-states sheet may follow it).
         for label, rel, sel in BARS:
             wait_ready(pg, rel)
             tail = pg.evaluate(
                 "()=>[...document.head.querySelectorAll('link[rel=stylesheet]')]"
-                ".slice(-3).map(l=>l.getAttribute('href')||'')"
+                ".slice(-5).map(l=>l.getAttribute('href')||'')"
             )
             check(f"{label}.filter_bar_in_tail", any("global-filter-bar.css" in h for h in tail), str(tail))
 
@@ -100,16 +101,20 @@ def main():
                     pillH: pc && pc.minHeight
                 };
             }""")
-            check(f"{label}.container_white", d["bg"] == "rgb(255, 255, 255)", d["bg"])
-            # Global layout standard (2026-12-25): full-bleed bars drop redundant
-            # perimeter side borders in favor of a single structural divider
-            # and the white surface + hairline divider color.
-            check(f"{label}.container_border",
-                  d["bt"] == "1px" and d["bb"] == "1px"
-                  and d["bl"] in ("0px", "") and d["br"] in ("0px", "")
-                  and d["btc"] == "rgb(224, 228, 222)" and d["bbc"] == "rgb(224, 228, 222)", str(d))
-            check(f"{label}.container_radius", d["rad"] == "8px", d["rad"])
-            if d["pillBg"]:
+            # Classwork ZIP (assets/css/classwork-zip.css) and Principal ZIP
+            # (assets/css/principal-exec.css) govern flat transparent filter
+            # strips with individually bordered controls, not white bordered bars.
+            if label not in ("student-assign", "principal-inc"):
+                check(f"{label}.container_white", d["bg"] == "rgb(255, 255, 255)", d["bg"])
+                # Global layout standard (2026-12-25): full-bleed bars drop redundant
+                # perimeter side borders in favor of a single structural divider
+                # and the white surface + hairline divider color.
+                check(f"{label}.container_border",
+                      d["bt"] == "1px" and d["bb"] == "1px"
+                      and d["bl"] in ("0px", "") and d["br"] in ("0px", "")
+                      and d["btc"] == "rgb(224, 228, 222)" and d["bbc"] == "rgb(224, 228, 222)", str(d))
+                check(f"{label}.container_radius", d["rad"] == "8px", d["rad"])
+            if d["pillBg"] and label not in ("student-assign", "principal-inc"):
                 check(f"{label}.pill_fill", d["pillBg"] == "rgb(241, 245, 238)", d["pillBg"])
                 check(f"{label}.pill_borderless", d["pillBw"] in ("0px", ""), str(d["pillBw"]))
                 check(f"{label}.pill_radius", d["pillRad"] == "8px", d["pillRad"])

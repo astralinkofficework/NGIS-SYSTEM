@@ -1,0 +1,51 @@
+--- 
++++ 
+@@ -553 +553 @@
+-                <input id="overviewSearch" type="search" oninput="overviewPage=1; renderOverview()" placeholder="Search class or teacher code..." class="w-full h-9 pl-9 pr-3 rounded-lg bg-light-surface-container-low/70 border border-light-outline-variant/50 text-xs text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:ring-2 focus:ring-light-primary/25 focus:border-light-primary">
++                <input id="overviewSearch" type="search" oninput="renderOverview()" placeholder="Search class or teacher code..." class="w-full h-9 pl-9 pr-3 rounded-lg bg-light-surface-container-low/70 border border-light-outline-variant/50 text-xs text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:ring-2 focus:ring-light-primary/25 focus:border-light-primary">
+@@ -576,12 +575,0 @@
+-          </div>
+-          <div class="px-5 py-3.5 border-t border-light-outline-variant/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-light-on-surface-variant bg-light-surface-container-low/30">
+-            <div class="flex items-center gap-2">
+-              <span>Rows per page:</span>
+-              <select id="overviewRowsPerPage" onchange="changeOverviewPageSize(this.value)" class="h-8 px-2 rounded-lg bg-light-surface border border-light-outline-variant/60 text-xs font-medium text-light-on-surface">
+-                <option value="5">5</option>
+-                <option value="10" selected>10</option>
+-                <option value="25">25</option>
+-              </select>
+-              <span id="overviewPageRange" class="tabular-nums ml-2">Showing 1–10 of 12</span>
+-            </div>
+-            <div id="overviewPaginationControls" class="flex items-center gap-1.5"></div>
+@@ -1117,8 +1104,0 @@
+-    function changeOverviewPageSize(val) { overviewPageSize = parseInt(val, 10) || 10; overviewPage = 1; renderOverview(); }
+-    function goToOverviewPage(p) {
+-      const filtered = getFilteredMasterClasses();
+-      const totalPages = Math.max(1, Math.ceil(filtered.length / overviewPageSize));
+-      if (p < 1 || p > totalPages) return;
+-      overviewPage = p; renderOverview();
+-    }
+-
+@@ -1127,18 +1107,2 @@
+-      const total = filtered.length;
+-      const totalPages = Math.max(1, Math.ceil(total / overviewPageSize));
+-      if (overviewPage > totalPages) overviewPage = totalPages;
+-      const start = (overviewPage - 1) * overviewPageSize;
+-      const end = start + overviewPageSize;
+-
+-      document.getElementById('overviewPageRange').textContent = total === 0
+-        ? 'Showing 0 of 0'
+-        : `Showing ${start + 1}–${Math.min(end, total)} of ${total}`;
+-      const ctrl = document.getElementById('overviewPaginationControls');
+-      let pHtml = `<button type="button" onclick="goToOverviewPage(${overviewPage - 1})" ${overviewPage === 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-light-outline-variant/60 text-xs font-medium text-light-on-surface hover:bg-light-surface-container-low disabled:opacity-40">Prev</button>`;
+-      for (let p = 1; p <= totalPages; p++) {
+-        pHtml += `<button type="button" onclick="goToOverviewPage(${p})" class="px-2.5 py-1 rounded-lg text-xs font-medium tabular-nums ${p === overviewPage ? 'bg-light-primary text-light-on-primary' : 'border border-light-outline-variant/60 text-light-on-surface'}">${p}</button>`;
+-      }
+-      pHtml += `<button type="button" onclick="goToOverviewPage(${overviewPage + 1})" ${overviewPage === totalPages ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-light-outline-variant/60 text-xs font-medium text-light-on-surface hover:bg-light-surface-container-low disabled:opacity-40">Next</button>`;
+-      ctrl.innerHTML = pHtml;
+-
+-      if (total === 0) {
++
++      if (filtered.length === 0) {
+@@ -1149 +1113 @@
+-      document.getElementById('overviewMatrixBody').innerHTML = filtered.slice(start, end).map(row => {
++      document.getElementById('overviewMatrixBody').innerHTML = filtered.map(row => {

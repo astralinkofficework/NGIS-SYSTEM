@@ -334,6 +334,11 @@
       '      <button type="button" class="pe-search-clear hidden" id="clearSearch" aria-label="Clear search"><span data-ngis-icon="close" aria-hidden="true"></span></button>',
       '    </div>',
       '  </div>',
+      '    <div class="pe-toolbar-right">',
+      '      <label class="pe-pager-ctl" for="sortSelect"><select id="sortSelect" class="pe-select" aria-label="Sort directory">' + sortOpts + '</select></label>',
+      (IS_TEACHER ? '' : '      <label class="pe-pager-ctl" for="statusFilter"><select id="statusFilter" class="pe-select" aria-label="Filter by status"></select></label>'),
+      '    </div>',
+      '  </div>',
       '  <div class="pe-tbl-wrap">',
       '    <table class="pe-table">',
       '      <thead><tr id="dirHead"></tr></thead>',
@@ -341,16 +346,6 @@
       '    </table>',
       '  </div>',
       '  <div class="pe-rec-list" id="dirCards"></div>',
-      '  <div class="pe-pager-bar" data-ngis-pag-skip>',
-      '    <div class="pe-pager-left">',
-      '      <label class="pe-pager-ctl" for="rowsPerPage"><span class="pe-lbl-long">Rows per page:</span><span class="pe-lbl-short">Rows:</span>',
-      '        <select id="rowsPerPage" class="pe-select"><option value="5">5</option><option value="10" selected>10</option><option value="25">25</option></select></label>',
-      '      <label class="pe-pager-ctl" for="sortSelect"><select id="sortSelect" class="pe-select" aria-label="Sort directory">' + sortOpts + '</select></label>',
-      (IS_TEACHER ? '' : '      <label class="pe-pager-ctl" for="statusFilter"><select id="statusFilter" class="pe-select" aria-label="Filter by status"></select></label>'),
-      '      <span id="pagerInfo" class="pe-pager-info"></span>',
-      '    </div>',
-      '    <div class="pe-pager-ctrls" id="pagerControls"></div>',
-      '  </div>',
       '</section>'
     ].join('\n');
     $id('dirHead').innerHTML = IS_TEACHER
@@ -552,8 +547,7 @@
       var er = $id('emptyReset'); if (er) er.addEventListener('click', resetAllFilters);
       renderPager(); return;
     }
-    var start = (state.page - 1) * perPageVal();
-    var pageRows = state.filtered.slice(start, start + perPageVal());
+    var pageRows = state.filtered;
     var rowsHtml = '', cardsHtml = '';
     pageRows.forEach(function (r) {
       var actions = peRowActionsHtml(r);
@@ -562,13 +556,13 @@
         var clsText = peTeacherClassesText(r);
         var pill = peStatusPill(r.status);
         rowsHtml += '<tr data-id="' + esc(r.id) + '">' +
-          '<td><button type="button" class="pe-name-btn" data-act="view" data-id="' + esc(r.id) + '">' + esc(r.name) + '</button><span class="pe-cell-sub">' + esc(r.email || '') + '</span></td>' +
+          '<td><div class="pe-avatar-cell">' + pePersonAvatar(r.name, 32) + '<div><button type="button" class="pe-name-btn" data-act="view" data-id="' + esc(r.id) + '">' + esc(r.name) + '</button><span class="pe-cell-sub" style="display:block">' + esc(r.email || '') + '</span></div></div></td>' +
           '<td>' + esc(dept) + '</td>' +
           '<td class="pe-td-muted pe-tabular">' + esc(clsText) + '</td>' +
           '<td>' + pill + '</td>' +
           '<td class="pe-td-actions">' + actions + '</td></tr>';
         cardsHtml += '<div class="pe-rec" data-id="' + esc(r.id) + '">' +
-          '<div class="pe-rec-top"><div class="pe-rec-copy"><button type="button" class="pe-name-btn" data-act="view" data-id="' + esc(r.id) + '">' + esc(r.name) + '</button><div class="pe-cell-sub">' + esc(dept) + '</div></div>' + pill + '</div>' +
+          '<div class="pe-rec-top"><div class="pe-rec-copy pe-avatar-cell">' + pePersonAvatar(r.name, 32) + '<div><button type="button" class="pe-name-btn" data-act="view" data-id="' + esc(r.id) + '">' + esc(r.name) + '</button><div class="pe-cell-sub">' + esc(dept) + '</div></div></div>' + pill + '</div>' +
           '<div class="pe-rec-foot"><span class="pe-rec-meta pe-rec-meta--plain">' + esc(clsText) + '</span>' + actions + '</div></div>';
       } else {
         var reqN = Number(r.openRequests || 0);
@@ -583,14 +577,14 @@
         var othersN = (r.additionalClasses || []).length;
         var mobSub = peClassLabel(r) + (mcDept ? ' · ' + mcDept : '') + (othersN ? ' (+' + othersN + ')' : '');
         rowsHtml += '<tr data-id="' + esc(r.id) + '">' +
-          '<td><button type="button" class="pe-name-btn" data-act="view" data-id="' + esc(r.id) + '">' + esc(r.name) + '</button><span class="pe-cell-sub">' + esc(subName) + '</span></td>' +
+          '<td><div class="pe-avatar-cell">' + pePersonAvatar(r.name, 32) + '<div><button type="button" class="pe-name-btn" data-act="view" data-id="' + esc(r.id) + '">' + esc(r.name) + '</button><span class="pe-cell-sub" style="display:block">' + esc(subName) + '</span></div></div></td>' +
           '<td>' + (window.NGISStudentClasses ? NGISStudentClasses.html(r, { variant: 'table' }) : esc(peClassLabel(r))) + '</td>' +
           '<td>' + dash(r.advisor) + '</td>' +
           '<td><span class="pe-gpa-val">' + esc(gpaStr) + '</span></td>' +
           '<td><div class="pe-status-wrap">' + stOrReq + '</div></td>' +
           '<td class="pe-td-actions">' + actions + '</td></tr>';
         cardsHtml += '<div class="pe-rec" data-id="' + esc(r.id) + '">' +
-          '<div class="pe-rec-top"><div class="pe-rec-copy"><button type="button" class="pe-name-btn" data-act="view" data-id="' + esc(r.id) + '">' + esc(r.name) + '</button><div class="pe-cell-sub">' + esc(mobSub) + '</div></div><div class="pe-status-wrap">' + stOrReq + '</div></div>' +
+          '<div class="pe-rec-top"><div class="pe-rec-copy pe-avatar-cell">' + pePersonAvatar(r.name, 32) + '<div><button type="button" class="pe-name-btn" data-act="view" data-id="' + esc(r.id) + '">' + esc(r.name) + '</button><div class="pe-cell-sub">' + esc(mobSub) + '</div></div></div><div class="pe-status-wrap">' + stOrReq + '</div></div>' +
           '<div class="pe-rec-foot"><span class="pe-rec-meta">' + esc('GPA ' + gpaStr + ' · ' + (r.advisor || '—')) + '</span>' + actions + '</div></div>';
       }
     });
@@ -602,6 +596,17 @@
   }
 
   function renderPrincipalPager() {
+    return;
+  }
+
+  function pePersonAvatar(name, size) {
+    if (window.PEAvatar && typeof window.PEAvatar.img === 'function') {
+      return window.PEAvatar.img(name || '', 'pe-avatar-img', size || 32, initials(name));
+    }
+    return '<span class="pe-avatar-fallback" style="width:' + (size || 32) + 'px;height:' + (size || 32) + 'px">' + esc(initials(name)) + '</span>';
+  }
+
+  function renderPrincipalPagerLegacy() {
     var info = $id('pagerInfo'), ctr = $id('pagerControls');
     if (!info || !ctr) return;
     var pp = perPageVal();
@@ -923,7 +928,8 @@
       });
     }
 
-    $id('pagerControls').addEventListener('click', function (e) {
+    var pgCtr = $id('pagerControls');
+    if (pgCtr) pgCtr.addEventListener('click', function (e) {
       var b = e.target.closest('[data-page]');
       if (!b) return;
       state.page = parseInt(b.getAttribute('data-page'), 10) || 1;

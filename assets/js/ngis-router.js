@@ -624,12 +624,6 @@
         if (res) return typeof res === "string" ? res : "You have unsaved changes. Leave this page without saving?";
       } catch (_) {}
     }
-    // 2. Active Student Notebook editor dirty state
-    try {
-      if (window.NGISNotebookEditor && typeof window.NGISNotebookEditor.isDirty === "function" && window.NGISNotebookEditor.isDirty()) {
-        return "Your notebook document still has unsaved changes. Leave without finishing the save?";
-      }
-    } catch (_) {}
     // 3. Generic dirty flags on forms/elements
     if (window.srvIsDirty === true || (window.NGIS_UX && window.NGIS_UX.dirty && window.NGIS_UX.dirty.isDirty()) || document.querySelector("[data-ngis-dirty='true'], form[data-dirty='true']")) {
       return "Your unsaved changes will be lost.";

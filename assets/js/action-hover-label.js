@@ -58,13 +58,18 @@
     return raw;
   }
 
+  var ICON_NODE_SELECTOR = [
+    ".material-symbols-outlined", ".ngis-ms-icon", ".material-icons", ".mi",
+    "[data-ngis-icon]", ".ngis-icon-inline", ".ph", "svg", ".sr-only"
+  ].join(", ");
+
   function isIconOnly(btn) {
-    /* Skip buttons that already render a visible text label. */
-    if (btn.querySelector("span:not([data-ngis-icon]):not(.ngis-icon-inline):not([class*='sr-only'])")) {
-      var txt = btn.textContent.trim();
-      if (txt.length > 1) return false;
-    }
-    return btn.textContent.trim().length <= 1;
+    /* Material Symbols render ligature text ("edit", "visibility", ...);
+       strip icon nodes before measuring whether a visible text label exists. */
+    var clone = btn.cloneNode(true);
+    var icons = clone.querySelectorAll(ICON_NODE_SELECTOR);
+    for (var i = 0; i < icons.length; i++) icons[i].parentNode.removeChild(icons[i]);
+    return (clone.textContent || "").trim().length === 0;
   }
 
   function qualify(target) {

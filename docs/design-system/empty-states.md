@@ -48,9 +48,9 @@ Legacy aliases (`no-results`, `search-empty`, `filter-empty`, `error`, `restrict
 
 ## Visual standard
 
-- **Small 20px** thin outlined SVG icon (`stroke-width:1.5`, `fill:none`) inside a 36px soft circle
+- **Small 20px** Material Symbols Outlined icon (`FILL 0`, `wght 400`, `opsz 24`) inside a 36px soft circle
   (17px icon / 30px circle in compact mode). Never the retired 120px filing-cabinet illustration.
-- **Heading** 14px Red Hat Text 600 (`--es-title` `#29352E`); **description** 12.5px Instrument Sans
+- **Heading** 14px Plus Jakarta Sans 700 (`--es-title` `#29352E`); **description** 12.5px Plus Jakarta Sans
   400 (`--es-desc` `#64746A`); compact mode 13px/12px.
 - **Filled buttons** 36px (32px compact), 8px radius, `#176B45` primary / `#F1F5EE` secondary,
   shade-only hover/active states (no lift/scale), `:focus-visible` 2px `#176B45` outline.

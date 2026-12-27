@@ -1,23 +1,24 @@
 /* ============================================================================
-   NGIS-SYSTEM — Student Assignments & Tasks UI Controller (v3.0)
+   NGIS-SYSTEM — Student Assignments & Tasks UI Controller (v4.0 ZIP Redesign)
    SPA-safe, idempotent, responsive coursework architecture:
-     - 4-tab segmented control: All (default) | To Do | Submitted | Graded
-     - Scoped counts & records respecting ?dept=... and ?classId=... parameters
-     - Centralized openAssignment(id): To Do/Overdue -> Assignment Details,
-       Submitted -> Submission Details (Submission tab), Graded -> Submission
-       Details (Feedback tab)
-     - Programmatic body-mounted modal (#saModalBackdrop) immune to SPA swaps
-     - Directional exit -> swap -> enter tab transitions with rapid-click guard
-     - Local DEMO submission workflow (Uploading -> Success/Error) + Preview
+      - 4-tab segmented control: All (default) | To Do | Submitted | Graded
+      - ZIP-inspired task cards at every width (desktop grid, mobile stack)
+      - Scoped counts & records respecting ?dept=... and ?classId=... parameters
+      - Centralized openAssignment(id): To Do/Overdue -> Assignment Details,
+        Submitted -> Submission Details (Submission tab), Graded -> Submission
+        Details (Feedback tab)
+      - Programmatic body-mounted modal (#saModalBackdrop) immune to SPA swaps
+      - Directional exit -> swap -> enter tab transitions with rapid-click guard
+      - Local DEMO submission workflow (Uploading -> Success/Error) + Preview
+      - NGIS palette (#176B45), Plus Jakarta Sans 400/500 only, data-ngis-icon
    ============================================================================ */
 (function (window, document) {
   'use strict';
 
   var TAB_ORDER = ['all', 'todo', 'submitted', 'graded'];
-  var ICON_BASE = '../../assets/images/icons-3d/';
 
   var state = {
-    activeTab: 'all',          // all (default) | todo | submitted | graded
+    activeTab: 'all',
     search: '',
     deptFilter: 'all',
     classFilter: '',
@@ -59,10 +60,6 @@
     if (!el || !window.NGIS) return;
     if (typeof window.NGIS.hydrate === 'function') window.NGIS.hydrate(el);
     else if (typeof window.NGIS.hydrateIcons === 'function') window.NGIS.hydrateIcons(el);
-  }
-
-  function icon3d(file, alt) {
-    return '<span class="sa-subj-icon" aria-hidden="true"><img src="' + ICON_BASE + esc(file || 'documents.png') + '" width="30" height="30" class="ngis-3d-icon" alt="' + esc(alt || '') + '" loading="lazy"></span>';
   }
 
   function iconHtml(name, size) {
@@ -187,72 +184,20 @@
       );
     }
 
-    /* Stitch design: unified task-card list at every width (template structure),
-       preserving all data-action / data-id / data-ngis-row-* hooks. */
-    var listId = tabKey === 'all' ? 'saAllList'
-      : (tabKey === 'todo' ? 'saTodoGrid'
-        : (tabKey === 'submitted' ? 'saSubmittedList' : 'saGradedList'));
+    /* ZIP design: unified task-card list at every width */
     var sectionLabel = tabKey === 'all'
       ? '<h2 class="sa-section-caption">Active &amp; Pending Tasks</h2>'
       : '';
-    return sectionLabel + '<div class="sa-task-list" id="' + listId + '" data-ngis-row-limit="10"'
-      + ' data-ngis-row-search="#saSearchInput" data-ngis-row-label="assignments">'
-      + items.map(function (it) { return renderStitchTaskCard(it, Store); }).join('')
+    return sectionLabel + '<div class="sa-task-grid" data-ngis-row-limit="10"'
+      + ' data-ngis-row-label="assignments">'
+      + items.map(function (it) { return renderTaskCard(it, Store); }).join('')
       + '</div>';
   }
 
-  function renderMain(opts) {
-    if (!isOnPage()) return;
-    opts = opts || {};
-    syncTabBar(opts.immediate);
-    syncSearchClear();
-
-    var host = document.getElementById('saContentHost');
-    if (!host) return;
-
-    var token = ++state.tabRenderToken;
-    var tabKey = state.activeTab;
-    var animateDir = opts.direction || 0; // -1 left, +1 right, 0 instant
-
-    function paint(dir) {
-      if (token !== state.tabRenderToken) return;
-      var html = buildContentHtml(tabKey);
-      var enterClass = (!dir || reducedMotion())
-        ? ''
-        : (dir > 0 ? ' is-entering-from-right' : ' is-entering-from-left');
-
-      host.innerHTML = '<div class="sa-stage' + enterClass + '">' + html + '</div>';
-      hydrate(host);
-      state.newlySubmittedId = null;
-
-      if (enterClass) {
-        var stage = host.querySelector('.sa-stage');
-        if (stage) {
-          void stage.offsetWidth;
-          requestAnimationFrame(function () {
-            if (token !== state.tabRenderToken) return;
-            stage.classList.remove('is-entering-from-right', 'is-entering-from-left');
-            stage.classList.add('is-entered');
-          });
-        }
-      }
-    }
-
-    if (animateDir && !reducedMotion() && host.firstElementChild) {
-      var prevStage = host.querySelector('.sa-stage');
-      if (prevStage) {
-        prevStage.classList.remove('is-entered');
-        prevStage.classList.add(animateDir > 0 ? 'is-exiting-left' : 'is-exiting-right');
-        setTimeout(function () { paint(animateDir); }, 125);
-        return;
-      }
-    }
-    paint(0);
-  }
-
-  /* Stitch task card — exact template structure at every breakpoint.
-     Presentation only: preserves every data-action / data-id hook. */
-  function renderStitchTaskCard(item, Store) {
+  /* ZIP task card — matches the Stitch reference assignments_tasks_desktop
+     structure: subject icon left, status/subject chips, title, meta row,
+     action buttons, primary upload/submit action. Presentation only. */
+  function renderTaskCard(item, Store) {
     var st = Store.resolveStatus(item);
     var g = item.grade && item.grade.published ? item.grade : null;
     var overdue = st.key === 'overdue';
@@ -265,216 +210,44 @@
         : (/hrs remaining/i.test(hint) ? hint.toUpperCase()
           : (/days remaining/i.test(hint) ? hint.toUpperCase() : (todo ? 'UPCOMING' : ''))));
     var badgeHtml = duePillText
-      ? '<span class="st-due-pill' + duePillClass + '">' + esc(duePillText) + '</span>'
+      ? '<span class="sa-due-pill' + duePillClass + '">' + esc(duePillText) + '</span>'
       : '';
-    var subjectHtml = '<span class="st-subject-pill">' + esc(item.subject || '') + '</span>';
+    var subjectChip = '<span class="sa-subject-chip">' + esc(item.subject || '') + '</span>';
     var metaParts = [];
     if (item.dueLabel) metaParts.push('Due ' + esc(item.dueLabel));
     if (item.description) metaParts.push(esc(item.description));
     if (item.weight) metaParts.push('Weight: ' + esc(item.weight));
     if (g) metaParts.push(esc(g.score) + '/' + esc(g.maxScore || 100) + (g.letter ? ' (Grade ' + esc(g.letter) + ')' : ''));
-    var rightBadge = todo
-      ? (item.weight ? '<span class="st-weight-meta">Weight: ' + esc(item.weight) + '</span>' : '')
-      : statusPill(st);
     var resources = '<div class="sa-task-resources">'
-      + '<button type="button" class="st-secondary-btn sa-resource-btn" data-action="open-assignment" data-id="' + esc(item.id) + '"><span data-ngis-icon="view" data-icon-size="16" aria-hidden="true"></span>View Instructions</button>'
-      + '<button type="button" class="st-secondary-btn sa-resource-btn" data-action="open-assignment" data-id="' + esc(item.id) + '"><span data-ngis-icon="download" data-icon-size="16" aria-hidden="true"></span>Problem Set (PDF)</button>'
+      + '<button type="button" class="sa-resource-btn" data-action="open-assignment" data-id="' + esc(item.id) + '"><span data-ngis-icon="view" data-icon-size="16" aria-hidden="true"></span>View Instructions</button>'
+      + '<button type="button" class="sa-resource-btn" data-action="open-assignment" data-id="' + esc(item.id) + '"><span data-ngis-icon="download" data-icon-size="16" aria-hidden="true"></span>Problem Set (PDF)</button>'
       + '</div>';
     var primaryBtn = overdue
       ? ''
       : (todo
-        ? '<button type="button" class="st-primary-btn" data-action="open-submit" data-id="' + esc(item.id) + '" data-ngis-label-keep="true"><span data-ngis-icon="upload" data-icon-size="16" aria-hidden="true"></span>Upload Submission</button>'
-        : '<button type="button" class="st-primary-btn" data-action="open-assignment" data-id="' + esc(item.id) + '"><span data-ngis-icon="view" data-icon-size="16" aria-hidden="true"></span>'
+        ? '<button type="button" class="sa-btn-submit" data-action="open-submit" data-id="' + esc(item.id) + '" data-ngis-label-keep="true"><span data-ngis-icon="upload" data-icon-size="16" aria-hidden="true"></span>Upload Submission</button>'
+        : '<button type="button" class="sa-btn-submit" data-action="open-assignment" data-id="' + esc(item.id) + '"><span data-ngis-icon="view" data-icon-size="16" aria-hidden="true"></span>'
           + (g ? 'View Feedback' : 'View Submission') + '</button>');
     var alertHtml = overdue
       ? '<div class="sa-task-alert"><span data-ngis-icon="warning" data-icon-size="16" aria-hidden="true"></span>'
         + '<span>Portal remains open for late uploads with faculty approval</span>'
-        + '<button type="button" class="st-danger-btn" data-action="open-submit" data-id="' + esc(item.id) + '" data-ngis-label-keep="true">Late Submission</button></div>'
+        + '<button type="button" class="sa-btn-late" data-action="open-submit" data-id="' + esc(item.id) + '" data-ngis-label-keep="true">Late Submission</button></div>'
       : '';
     return '<article class="sa-task-card' + (overdue ? ' is-overdue' : '') + '" tabindex="0" role="button"'
       + ' data-action="open-assignment" data-id="' + esc(item.id) + '"'
       + ' aria-label="View details for ' + esc(item.title) + '">'
-      + '<div class="sa-task-top"><span class="sa-subj-icon" aria-hidden="true">' + iconHtml('book', 20) + '</span>'
-      + '<div class="sa-task-head"><div class="sa-task-badges">' + badgeHtml + subjectHtml + '</div>'
+      + '<div class="sa-task-top"><span class="sa-subject-icon" aria-hidden="true">' + iconHtml('book', 20) + '</span>'
+      + '<div class="sa-task-body"><div class="sa-task-badges">' + badgeHtml + subjectChip + '</div>'
       + '<h2 class="sa-task-title">' + esc(item.title) + '</h2>'
       + '<div class="sa-task-meta"><span data-ngis-icon="clock" data-icon-size="14" aria-hidden="true"></span>' + metaParts.join(' · ') + '</div></div>'
-      + rightBadge + '</div>'
+      + rightBadge(st, todo) + '</div>'
       + '<div class="sa-task-foot">' + resources + primaryBtn + '</div>'
       + alertHtml + '</article>';
   }
 
-  /* Tab 1: All (Unified Desktop Table + Mobile Grouped List) */
-  function renderAllDesktop(items, Store) {
-    var rows = items.map(function (item) {
-      var st = Store.resolveStatus(item);
-      var g = item.grade && item.grade.published ? item.grade : null;
-      var scoreCell = g
-        ? '<div class="sa-score-stack"><span class="sa-score-val">' + esc(g.score) + '/' + esc(g.maxScore || 100) + '</span>' + (g.letter ? '<span class="sa-score-letter">Grade ' + esc(g.letter) + '</span>' : '') + '</div>'
-        : '<span class="sa-score-dash">—</span>';
-      var isFresh = state.newlySubmittedId === item.id;
-      var subMeta = esc(item.subject) + (item.weight ? ' · Weight: ' + esc(item.weight) : '');
-      return (
-        '<tr tabindex="0" role="button" class="' + (isFresh ? 'ngis-ptr-item-enter' : '') + '" data-action="open-assignment" data-id="' + esc(item.id) + '" aria-label="Open ' + esc(item.title) + ' (' + esc(st.label) + ')">' +
-          '<td><div class="ngis-id-cell">' + icon3d(item.icon3d, item.subject) + '<div class="ngis-id-meta"><span class="ngis-id-name">' + esc(item.title) + '</span><span class="ngis-id-sub">' + subMeta + '</span></div></div></td>' +
-          '<td class="ngis-col-date">' + esc(item.dueLabel) + '</td>' +
-          '<td class="ngis-col-status">' + statusPill(st) + '</td>' +
-          '<td class="ngis-col-num">' + scoreCell + '</td>' +
-          '<td class="ngis-col-actions"><span class="sa-row-chev" data-ngis-icon="chevronRight" data-icon-size="18" aria-hidden="true"></span></td>' +
-        '</tr>'
-      );
-    }).join('');
-    return (
-      '<div class="sa-desktop-table-wrap">' +
-        '<table id="saAllTable" data-ngis-row-limit="10" data-ngis-row-search="#saSearchInput" data-ngis-row-label="assignments">' +
-          '<thead><tr><th>Assignment</th><th>Due date</th><th class="ngis-col-status">Status</th><th class="ngis-col-num">Score</th><th class="ngis-col-actions">Action</th></tr></thead>' +
-          '<tbody>' + rows + '</tbody>' +
-        '</table>' +
-      '</div>'
-    );
-  }
-
-  function renderAllMobile(items, Store) {
-    return '<div class="sa-mobile-list" id="saAllList" data-ngis-row-limit="10" data-ngis-row-search="#saSearchInput" data-ngis-row-label="assignments">' + items.map(function (item) {
-      var st = Store.resolveStatus(item);
-      var g = item.grade && item.grade.published ? item.grade : null;
-      var dateHint = st.tab === 'todo'
-        ? ('Due ' + (item.dueShort || item.dueLabel))
-        : (item.submission ? item.submission.submittedLabel : item.dueShort);
-      var isFresh = state.newlySubmittedId === item.id;
-      return (
-        '<button type="button" class="sa-row-btn' + (isFresh ? ' ngis-ptr-item-enter' : '') + '" data-action="open-assignment" data-id="' + esc(item.id) + '">' +
-          icon3d(item.icon3d, item.subject) +
-          '<span class="sa-row-main">' +
-            '<span class="sa-row-title">' + esc(item.title) + '</span>' +
-            '<span class="sa-row-sub">' + esc(item.subject) + ' · ' + esc(dateHint) + '</span>' +
-            '<span class="sa-row-meta-line">' +
-              (g ? '<span class="sa-row-score">' + esc(g.score) + '/' + esc(g.maxScore || 100) + (g.letter ? ' (' + esc(g.letter) + ')' : '') + '</span>' : '') +
-              statusPill(st) +
-            '</span>' +
-          '</span>' +
-          '<span class="sa-row-end"><span class="sa-row-chev" data-ngis-icon="chevronRight" data-icon-size="18" aria-hidden="true"></span></span>' +
-        '</button>'
-      );
-    }).join('') + '</div>';
-  }
-
-  /* Tab 2: To Do (Compact Clickable Cards — Single Green Primary Submit Assignment Action) */
-  function renderTodoCard(item, Store) {
-    var st = Store.resolveStatus(item);
-    var overdue = st.key === 'overdue';
-    return (
-      '<article class="sa-todo-card" tabindex="0" role="button" data-action="open-assignment" data-id="' + esc(item.id) + '" data-assignment-id="' + esc(item.id) + '" aria-label="View details for ' + esc(item.title) + '">' +
-        '<div class="sa-todo-top">' +
-          icon3d(item.icon3d, item.subject) +
-          '<div class="sa-todo-body">' +
-            '<h2 class="sa-todo-title">' + esc(item.title) + '</h2>' +
-            '<div class="sa-todo-meta">' + esc(item.subject) + (item.weight ? ' · Weight: ' + esc(item.weight) : '') + '</div>' +
-          '</div>' +
-          (overdue ? statusPill(st) : '') +
-        '</div>' +
-        '<div class="sa-todo-foot">' +
-          '<div class="sa-due-info">' +
-            '<span class="sa-due-date">Due ' + esc(item.dueLabel) + '</span>' +
-            '<span class="sa-due-hint' + (overdue ? ' is-overdue' : '') + '">' + esc(item.timingHint) + '</span>' +
-          '</div>' +
-          '<button type="button" class="sa-btn-submit" data-action="open-submit" data-id="' + esc(item.id) + '" data-ngis-label-keep="true">' + (overdue ? 'Submit Late Work' : 'Submit Assignment') + '</button>' +
-        '</div>' +
-      '</article>'
-    );
-  }
-
-  /* Tab 3: Submitted (Desktop 4-Column Compact Table + Mobile Grouped List) */
-  function renderSubmittedDesktop(items, Store) {
-    var rows = items.map(function (item) {
-      var st = Store.resolveStatus(item);
-      var subTime = item.submission ? item.submission.submittedLabel : '—';
-      var isFresh = state.newlySubmittedId === item.id;
-      return (
-        '<tr tabindex="0" role="button" class="' + (isFresh ? 'ngis-ptr-item-enter' : '') + '" data-action="open-assignment" data-id="' + esc(item.id) + '" aria-label="View submission for ' + esc(item.title) + '">' +
-          '<td><div class="ngis-id-cell">' + icon3d(item.icon3d, item.subject) + '<div class="ngis-id-meta"><span class="ngis-id-name">' + esc(item.title) + '</span><span class="ngis-id-sub">' + esc(item.subject) + '</span></div></div></td>' +
-          '<td class="ngis-col-date">' + esc(subTime) + '</td>' +
-          '<td class="ngis-col-status">' + statusPill(st) + '</td>' +
-          '<td class="ngis-col-actions"><span class="sa-row-chev" data-ngis-icon="chevronRight" data-icon-size="18" aria-hidden="true"></span></td>' +
-        '</tr>'
-      );
-    }).join('');
-    return (
-      '<div class="sa-desktop-table-wrap">' +
-        '<table id="saSubmittedTable">' +
-          '<thead><tr><th>Assignment</th><th>Submitted on</th><th class="ngis-col-status">Status</th><th class="ngis-col-actions">Action</th></tr></thead>' +
-          '<tbody>' + rows + '</tbody>' +
-        '</table>' +
-      '</div>'
-    );
-  }
-
-  function renderSubmittedMobile(items, Store) {
-    return '<div class="sa-mobile-list" id="saSubmittedList">' + items.map(function (item) {
-      var st = Store.resolveStatus(item);
-      var subTime = item.submission ? item.submission.submittedLabel : '—';
-      var isFresh = state.newlySubmittedId === item.id;
-      return (
-        '<button type="button" class="sa-row-btn' + (isFresh ? ' ngis-ptr-item-enter' : '') + '" data-action="open-assignment" data-id="' + esc(item.id) + '">' +
-          icon3d(item.icon3d, item.subject) +
-          '<span class="sa-row-main">' +
-            '<span class="sa-row-title">' + esc(item.title) + '</span>' +
-            '<span class="sa-row-sub">' + esc(item.subject) + ' · ' + esc(subTime) + '</span>' +
-            '<span class="sa-row-meta-line">' + statusPill(st) + '</span>' +
-          '</span>' +
-          '<span class="sa-row-end"><span class="sa-row-chev" data-ngis-icon="chevronRight" data-icon-size="18" aria-hidden="true"></span></span>' +
-        '</button>'
-      );
-    }).join('') + '</div>';
-  }
-
-  /* Tab 4: Graded (Desktop 5-Column Compact Table + Mobile Grouped List) */
-  function renderGradedDesktop(items, Store) {
-    var rows = items.map(function (item) {
-      var st = Store.resolveStatus(item);
-      var subTime = item.submission ? item.submission.submittedLabel : '—';
-      var g = item.grade || {};
-      var scoreText = (g.score != null ? g.score : '—') + '/' + (g.maxScore || 100);
-      return (
-        '<tr tabindex="0" role="button" data-action="open-assignment" data-id="' + esc(item.id) + '" aria-label="View graded submission for ' + esc(item.title) + '">' +
-          '<td><div class="ngis-id-cell">' + icon3d(item.icon3d, item.subject) + '<div class="ngis-id-meta"><span class="ngis-id-name">' + esc(item.title) + '</span><span class="ngis-id-sub">' + esc(item.subject) + '</span></div></div></td>' +
-          '<td class="ngis-col-date">' + esc(subTime) + '</td>' +
-          '<td class="ngis-col-num"><div class="sa-score-stack"><span class="sa-score-val">' + esc(scoreText) + '</span>' + (g.letter ? '<span class="sa-score-letter">Grade ' + esc(g.letter) + '</span>' : '') + '</div></td>' +
-          '<td class="ngis-col-status">' + statusPill(st) + '</td>' +
-          '<td class="ngis-col-actions"><span class="sa-row-chev" data-ngis-icon="chevronRight" data-icon-size="18" aria-hidden="true"></span></td>' +
-        '</tr>'
-      );
-    }).join('');
-    return (
-      '<div class="sa-desktop-table-wrap">' +
-        '<table id="saGradedTable">' +
-          '<thead><tr><th>Assignment</th><th>Submitted on</th><th class="ngis-col-num">Score</th><th class="ngis-col-status">Status</th><th class="ngis-col-actions">Action</th></tr></thead>' +
-          '<tbody>' + rows + '</tbody>' +
-        '</table>' +
-      '</div>'
-    );
-  }
-
-  function renderGradedMobile(items, Store) {
-    return '<div class="sa-mobile-list" id="saGradedList">' + items.map(function (item) {
-      var st = Store.resolveStatus(item);
-      var subTime = item.submission ? item.submission.submittedLabel : '—';
-      var g = item.grade || {};
-      var scoreText = (g.score != null ? g.score : '—') + '/' + (g.maxScore || 100);
-      return (
-        '<button type="button" class="sa-row-btn" data-action="open-assignment" data-id="' + esc(item.id) + '">' +
-          icon3d(item.icon3d, item.subject) +
-          '<span class="sa-row-main">' +
-            '<span class="sa-row-title">' + esc(item.title) + '</span>' +
-            '<span class="sa-row-sub">' + esc(item.subject) + ' · ' + esc(subTime) + '</span>' +
-            '<span class="sa-row-meta-line">' +
-              '<span class="sa-row-score">' + esc(scoreText) + (g.letter ? ' · Grade ' + esc(g.letter) : '') + '</span>' +
-              statusPill(st) +
-            '</span>' +
-          '</span>' +
-          '<span class="sa-row-end"><span class="sa-row-chev" data-ngis-icon="chevronRight" data-icon-size="18" aria-hidden="true"></span></span>' +
-        '</button>'
-      );
-    }).join('') + '</div>';
+  function rightBadge(st, todo) {
+    if (todo) return '';
+    return statusPill(st);
   }
 
   /* ── 4. Centralized Contextual Assignment Opener (Requirement 15) ──────── */
@@ -672,7 +445,7 @@
       '<div class="sa-sheet-handle" aria-hidden="true"><span></span></div>' +
       '<div class="sa-modal-head">' +
         '<div class="sa-modal-head-info">' +
-          icon3d(item.icon3d, item.subject) +
+          '<span class="sa-subject-icon" aria-hidden="true">' + iconHtml('book', 20) + '</span>' +
           '<div style="min-width:0;flex:1;">' +
             '<h2 class="sa-modal-title">' + esc(item.title) + '</h2>' +
             '<div class="sa-modal-meta-row">' +
@@ -725,7 +498,7 @@
       '<div class="sa-sheet-handle" aria-hidden="true"><span></span></div>' +
       '<div class="sa-modal-head">' +
         '<div class="sa-modal-head-info">' +
-          icon3d(item.icon3d, item.subject) +
+          '<span class="sa-subject-icon" aria-hidden="true">' + iconHtml('book', 20) + '</span>' +
           '<div style="min-width:0;flex:1;">' +
             '<h2 class="sa-modal-title">' + esc(item.title) + '</h2>' +
             '<div class="sa-modal-meta-row"><span>' + esc(item.subject) + ' · Due ' + esc(item.dueLabel) + '</span></div>' +
@@ -918,7 +691,7 @@
         '<div class="ngis-grouped-list">' +
           '<div class="ngis-grouped-row"><span class="ngis-grouped-body"><span class="ngis-grouped-sub">Submission date</span></span><span class="ngis-grouped-trailing"><span class="ngis-grouped-value">' + esc(sub.submittedDate || sub.submittedLabel || '—') + '</span></span></div>' +
           (sub.submittedTime ? '<div class="ngis-grouped-row"><span class="ngis-grouped-body"><span class="ngis-grouped-sub">Submission time</span></span><span class="ngis-grouped-trailing"><span class="ngis-grouped-value">' + esc(sub.submittedTime) + '</span></span></div>' : '') +
-          '<div class="ngis-grouped-row"><span class="ngis-grouped-body"><span class="ngis-grouped-sub">Status</span></span><span class="ngis-grouped-trailing">' + statusPill(st) + '</span></div>' +
+          '<div class="ngis-grouped-row"><span class="ngis-grouped-body"><span class="ngis-grouped-sub">Status</span></span><span class="ngis-grouped-trailing">' + statusPill(st) + '</span></span></div>' +
           (sub.timing ? '<div class="ngis-grouped-row"><span class="ngis-grouped-body"><span class="ngis-grouped-sub">Submission timing</span></span><span class="ngis-grouped-trailing"><span class="ngis-grouped-value">' + esc(sub.timing) + '</span></span></div>' : '') +
         '</div>' +
         commentHtml +
@@ -963,7 +736,7 @@
       '<div class="sa-sheet-handle" aria-hidden="true"><span></span></div>' +
       '<div class="sa-modal-head">' +
         '<div class="sa-modal-head-info">' +
-          icon3d(item.icon3d, item.subject) +
+          '<span class="sa-subject-icon" aria-hidden="true">' + iconHtml('book', 20) + '</span>' +
           '<div style="min-width:0;flex:1;">' +
             '<h2 class="sa-modal-title">' + esc(item.title) + '</h2>' +
             '<div class="sa-modal-meta-row">' +
@@ -1160,7 +933,57 @@
     }
   }
 
-  /* ── 8. SPA-Safe Mount & Destroy Lifecycle ─────────────────────────────── */
+  /* ── 8. Render Main (Directional Tab Transition) ───────────────────────── */
+  function renderMain(opts) {
+    if (!isOnPage()) return;
+    opts = opts || {};
+    syncTabBar(opts.immediate);
+    syncSearchClear();
+
+    var host = document.getElementById('saContentHost');
+    if (!host) return;
+
+    var token = ++state.tabRenderToken;
+    var tabKey = state.activeTab;
+    var animateDir = opts.direction || 0; // -1 left, +1 right, 0 instant
+
+    function paint(dir) {
+      if (token !== state.tabRenderToken) return;
+      var html = buildContentHtml(tabKey);
+      var enterClass = (!dir || reducedMotion())
+        ? ''
+        : (dir > 0 ? ' is-entering-from-right' : ' is-entering-from-left');
+
+      host.innerHTML = '<div class="sa-stage' + enterClass + '">' + html + '</div>';
+      hydrate(host);
+      state.newlySubmittedId = null;
+
+      if (enterClass) {
+        var stage = host.querySelector('.sa-stage');
+        if (stage) {
+          void stage.offsetWidth;
+          requestAnimationFrame(function () {
+            if (token !== state.tabRenderToken) return;
+            stage.classList.remove('is-entering-from-right', 'is-entering-from-left');
+            stage.classList.add('is-entered');
+          });
+        }
+      }
+    }
+
+    if (animateDir && !reducedMotion() && host.firstElementChild) {
+      var prevStage = host.querySelector('.sa-stage');
+      if (prevStage) {
+        prevStage.classList.remove('is-entered');
+        prevStage.classList.add(animateDir > 0 ? 'is-exiting-left' : 'is-exiting-right');
+        setTimeout(function () { paint(animateDir); }, 125);
+        return;
+      }
+    }
+    paint(0);
+  }
+
+  /* ── 9. SPA-Safe Mount & Destroy Lifecycle ─────────────────────────────── */
   function bindGlobalOnce() {
     if (window.__NGIS_SA_LISTENER_BOUND) return;
     window.__NGIS_SA_LISTENER_BOUND = true;
@@ -1213,7 +1036,6 @@
       window.addEventListener('load', registerPullToRefresh, { once: true });
     }
 
-    // Re-sync indicator after webfont load or initial layout settle
     requestAnimationFrame(function () { syncTabBar(true); });
     setTimeout(function () { syncTabBar(true); }, 180);
   }
@@ -1223,7 +1045,7 @@
     mountPage();
 
     window.NGIS_SA_UI = {
-      version: '3.0',
+      version: '4.0',
       mount: mountPage,
       render: function () { renderMain({ immediate: true }); },
       setTab: function (t) { switchTab(t); },

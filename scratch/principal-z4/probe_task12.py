@@ -11,6 +11,7 @@ import asyncio
 import json
 import os
 import re
+import sqlite3
 import sys
 
 from playwright.async_api import async_playwright
@@ -30,14 +31,24 @@ MUTATIONS = []
 # affected data files and restore them after the run so the demo data stays
 # exactly as it was found.
 DATA_SNAPSHOTS = {}
+DB_SNAPSHOT = {}
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 def snapshot_data():
     for rel in ('data/news.json', 'data/service_requests.json'):
-        path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), rel)
+        path = os.path.join(ROOT_DIR, rel)
         if os.path.exists(path):
             with open(path, 'rb') as f:
                 DATA_SNAPSHOTS[path] = f.read()
+    db = os.path.join(ROOT_DIR, '.data', 'academic.sqlite3')
+    if os.path.exists(db):
+        conn = sqlite3.connect(db, timeout=15)
+        try:
+            for table in ('incident_reports', 'incident_events'):
+                DB_SNAPSHOT[table] = conn.execute('SELECT * FROM ' + table).fetchall()
+        finally:
+            conn.close()
 
 
 def restore_data():
@@ -48,6 +59,21 @@ def restore_data():
             print('restored ' + os.path.relpath(path, os.getcwd()))
         except Exception as e:
             print('RESTORE FAILED ' + path + ': ' + str(e))
+    if DB_SNAPSHOT:
+        db = os.path.join(ROOT_DIR, '.data', 'academic.sqlite3')
+        conn = sqlite3.connect(db, timeout=15)
+        try:
+            for table, rows in DB_SNAPSHOT.items():
+                conn.execute('DELETE FROM ' + table)
+                cols = [r[1] for r in conn.execute('PRAGMA table_info(' + table + ')')]
+                placeholders = ','.join('?' for _ in cols)
+                conn.executemany('INSERT INTO ' + table + ' (' + ','.join(cols) + ') VALUES (' + placeholders + ')', rows)
+            conn.commit()
+            print('restored incident_reports / incident_events tables')
+        except Exception as e:
+            print('RESTORE DB FAILED: ' + str(e))
+        finally:
+            conn.close()
 
 
 def check(name, ok, detail=''):
@@ -70,7 +96,7 @@ async def make_ctx(b, w=1440, h=900, role='principal'):
     return ctx
 
 
-def intercept_mutations(page):
+async def intercept_mutations(page):
     """Record every non-GET /api/** call WITHOUT blocking it.
 
     Real server responses are preserved so legitimate guards (e.g. 409 on an
@@ -85,7 +111,7 @@ def intercept_mutations(page):
                 body = None
             MUTATIONS.append({'method': req.method, 'url': req.url, 'body': body})
         await route.continue_()
-    page.route('**/api/**', handler)
+    await page.route('**/api/**', handler)
 
 
 async def goto(pg, slug, hash_=''):
@@ -117,7 +143,7 @@ async def probe_incidents(b):
     pg = await ctx.new_page()
     errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
-    intercept_mutations(pg)
+    await intercept_mutations(pg)
     await goto(pg, PAGES['inc'])
 
     check('inc: single h1', await pg.evaluate("()=>document.querySelectorAll('main h1').length") == 1)
@@ -199,10 +225,16 @@ async def probe_incidents(b):
     await goto(pg, PAGES['inc'])
     before = len(MUTATIONS)
     has_ack_all = await pg.evaluate("()=>!!document.querySelector('[data-pe-inc-ack-all]')")
+    pending_submitted = await pg.evaluate(
+        "()=>((window.PEZip&&window.PEZip.state&&window.PEZip.state.incidents)||[]).filter(r=>r.status==='submitted').length")
     if has_ack_all:
         await click_sel(pg, '[data-pe-inc-ack-all]')
         await pg.wait_for_timeout(1200)
-        check('inc: acknowledge-all mutation fired', len(MUTATIONS) > before)
+        if pending_submitted:
+            check('inc: acknowledge-all mutation fired', len(MUTATIONS) > before)
+        else:
+            toast_txt = await pg.evaluate("()=>{const t=document.querySelector('.ngis-toast,.pe-toast,[class*=toast]');return t?(t.innerText||''):'';}")
+            check('inc: acknowledge-all guard when nothing submitted', len(MUTATIONS) == before, toast_txt[:80])
 
     # refresh feed
     before = len(MUTATIONS)
@@ -222,7 +254,7 @@ async def probe_services(b):
     pg = await ctx.new_page()
     errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
-    intercept_mutations(pg)
+    await intercept_mutations(pg)
     await goto(pg, PAGES['svc'])
 
     check('svc: single h1', await pg.evaluate("()=>document.querySelectorAll('main h1').length") == 1)
@@ -253,12 +285,18 @@ async def probe_services(b):
     await pg.wait_for_timeout(1200)
     check('svc: export csv triggered', len(dl) >= 1, dl)
 
-    # batch authorize
+    # batch authorize (only fires when the feed holds pending requests)
     before = len(MUTATIONS)
+    pending_sr = await pg.evaluate(
+        "()=>((window.PEZip&&window.PEZip.state&&window.PEZip.state.srRequests)||[]).filter(r=>{const s=String(r.status||'').toLowerCase();return s==='pending'||s==='open'||s==='submitted';}).length")
     await click_sel(pg, '[data-pe-sr-batch]')
     await pg.wait_for_timeout(1500)
-    check('svc: batch authorize mutation fired', len(MUTATIONS) > before,
-          MUTATIONS[-1]['url'] if MUTATIONS else '')
+    if pending_sr:
+        check('svc: batch authorize mutation fired', len(MUTATIONS) > before,
+              MUTATIONS[-1]['url'] if MUTATIONS else '')
+    else:
+        check('svc: batch authorize guard when nothing pending', len(MUTATIONS) == before,
+              'all feed rows already completed')
 
     # detail
     sr_id = await pg.evaluate("()=>document.querySelector('[data-pe-sr-view]').getAttribute('data-pe-sr-view')")
@@ -280,6 +318,8 @@ async def probe_services(b):
     before = len(MUTATIONS)
     has_note = await pg.evaluate("()=>!!document.querySelector('[data-pe-sr-note]')")
     if has_note:
+        await pg.fill('#peSrNote', 'Probe decision note — documents verified.')
+        await pg.wait_for_timeout(200)
         await click_sel(pg, '[data-pe-sr-note]')
         await pg.wait_for_timeout(900)
         check('svc: note mutation fired', len(MUTATIONS) > before)
@@ -298,7 +338,7 @@ async def probe_announcements(b):
     pg = await ctx.new_page()
     errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
-    intercept_mutations(pg)
+    await intercept_mutations(pg)
     await goto(pg, PAGES['ann'])
 
     check('ann: single h1', await pg.evaluate("()=>document.querySelectorAll('main h1').length") == 1)
@@ -355,11 +395,11 @@ async def probe_announcements(b):
     check('ann: detail has share', await pg.evaluate("()=>!!document.querySelector('[data-pe-ann-share]')"))
     check('ann: detail has delete', await pg.evaluate("()=>!!document.querySelector('[data-pe-ann-del]')"))
 
-    # delete
+    # delete (native confirm dialog must be accepted explicitly)
+    pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
     before = len(MUTATIONS)
     await click_sel(pg, '[data-pe-ann-del]')
     await pg.wait_for_timeout(1500)
-    # confirm dialog (native confirm is auto-accepted by Playwright by default)
     if len(MUTATIONS) == before:
         # maybe a custom confirm — try clicking a confirm button
         ok = await pg.evaluate(

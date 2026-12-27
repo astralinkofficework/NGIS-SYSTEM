@@ -6,7 +6,7 @@
  *
  * Design standard (AGENTS.md "Global Empty State System",
  * docs/design-system/empty-states.md):
- *   - Small 20px thin outlined SVG icons (never oversized illustrations)
+ *   - Small 20px Material Symbols Outlined icons (never oversized illustrations)
  *   - Compact / regular sizes; table / widget / section layouts
  *   - Short contextual title + one brief sentence + optional permission-gated action
  *   - Filled buttons (shade-only states), no hover lift/scale
@@ -59,24 +59,24 @@
     });
   }
 
-  /* ── 2. SMALL OUTLINED SVG ICONS (20px, stroke-width 1.5) ── */
-  var ICON_PATHS = {
-    "no-data": '<path d="M4 7h16v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7Z"/><path d="M3 7l1.6-3.2A1 1 0 0 1 5.5 3h13a1 1 0 0 1 .9.8L21 7"/><path d="M9 12h6"/>',
-    "search": '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/><path d="M8.5 11h5"/>',
-    "filter": '<path d="M4 5h16l-6.2 7.4V18l-3.6 2v-5.6L4 5Z"/>',
-    "error": '<circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.2h.01"/>',
-    "restricted": '<path d="M12 3l8 3.5v5c0 4.6-3.2 8.1-8 9.5-4.8-1.4-8-4.9-8-9.5v-5L12 3Z"/><rect x="9.5" y="11" width="5" height="4" rx="1"/><path d="M10.5 11V9.8a1.5 1.5 0 0 1 3 0V11"/>',
-    "not-yet": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-    "widget": '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12h8"/>',
-    "inbox": '<path d="M4 13h4l1.5 2.5h5L16 13h4"/><path d="M5.2 6h13.6l1.7 7v4a1 1 0 0 1-1 1H4.5a1 1 0 0 1-1-1v-4l1.7-7Z"/>'
+  /* ── 2. SMALL MATERIAL SYMBOLS OUTLINED ICONS (20px, FILL 0) ── */
+  var ICON_LIGATURES = {
+    "no-data": "inventory_2",
+    "search": "search",
+    "filter": "filter_list",
+    "error": "error_outline",
+    "restricted": "lock",
+    "not-yet": "schedule",
+    "widget": "grid_view",
+    "inbox": "inbox"
   };
 
+  /* Backward-compatible name: returns a Material Symbols Outlined span. */
   function iconSvg(name, size) {
     var s = size || 20;
-    var path = ICON_PATHS[name] || ICON_PATHS["no-data"];
-    return '<svg class="ngis-empty-icon" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" ' +
-      'fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" ' +
-      'stroke-linejoin="round" aria-hidden="true">' + path + "</svg>";
+    var lig = ICON_LIGATURES[name] || ICON_LIGATURES["no-data"];
+    return '<span class="material-symbols-outlined ngis-empty-icon" style="font-size:' + s +
+      'px;" aria-hidden="true" focusable="false">' + lig + "</span>";
   }
 
   /* ── 3. CONTEXTUAL REGISTRY (context -> title/description/action) ── */

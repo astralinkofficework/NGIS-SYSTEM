@@ -30,7 +30,6 @@ from dashboard_cms_api import cms_bp
 from sidebar_nav_api import nav_bp
 import exam_management_api
 from exam_management_api import exam_bp, init_exam_schema
-from notebook_api import notebook_bp, init_notebook_schema
 from bulk_reports_api import bulk_reports_bp
 from incident_reports_api import incident_bp, init_incident_schema
 
@@ -105,11 +104,9 @@ app.register_blueprint(admin_operations_bp)
 app.register_blueprint(cms_bp)
 app.register_blueprint(nav_bp)
 app.register_blueprint(exam_bp)
-app.register_blueprint(notebook_bp)
 app.register_blueprint(bulk_reports_bp)
 app.register_blueprint(incident_bp)
 init_exam_schema()
-init_notebook_schema()
 init_incident_schema()
 
 # Security & Access Control Center: /api/security blueprint + app-wide hooks

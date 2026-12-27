@@ -33,7 +33,7 @@ rows as `"Preview report — Student Name"`), only the leading action phrase is 
   per-button listeners, works for JS-rendered rows and SPA navigation.
 - **Dismiss**: pointer leave, focus out, `pointerdown`, `Escape`, `resize`, `ngis:page-destroy`,
   `ngis:before-navigate`. Scrolling repositions a visible label but never cancels a pending show.
-- **Styling**: `#29352E` surface, `#FFFFFF` 12px/500 Instrument Sans text, 6px radius, subtle
+- **Styling**: `#29352E` surface, `#FFFFFF` 12px/600 Plus Jakarta Sans text, 6px radius, subtle
   shadow, 8px caret; dark theme inverts to `#E8F3ED` / `#18231D`. `pointer-events: none`,
   `aria-hidden="true"` (accessible name comes from `aria-label`).
 - **Touch / reduced motion**: suppressed on touch pointers and `@media (hover: none)`;

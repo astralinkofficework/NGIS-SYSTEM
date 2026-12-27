@@ -27,8 +27,7 @@
       { id: 'timetable', label: 'Timetable', icon: 'calendar', icon3d: 'timetable' },
       { id: 'grades', label: 'Grades', icon: 'award', icon3d: 'graduation-cap' },
       { id: 'exams', label: 'Exams', icon: 'clipboard', icon3d: 'notepad' },
-      { id: 'departments', label: 'Departments', icon: 'building', icon3d: 'school' },
-      { id: 'notebook', label: 'Student Notebook', icon: 'documents', icon3d: 'notepad' }
+      { id: 'departments', label: 'Departments', icon: 'building', icon3d: 'school' }
     ],
     teacher: [
       { id: 'all', label: 'All Results', icon: 'grid' },

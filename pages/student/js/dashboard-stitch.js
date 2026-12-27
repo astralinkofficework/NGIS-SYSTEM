@@ -19,7 +19,7 @@
 
   /* ── Desktop: swap decorative 3D PNGs for reference green outlined icons ── */
   function polishDesktop() {
-    var navIcons = ['timetable', 'notebook', 'documents', 'book', 'grades'];
+    var navIcons = ['timetable', 'documents', 'book', 'grades'];
     document.querySelectorAll('.workspace-quick-nav .workspace-nav-card').forEach(function (card, i) {
       var slot = card.querySelector('.workspace-nav-card-icon, .workspace-nav-icon, [class*="nav-icon"]');
       if (slot && !slot.querySelector('[data-ngis-icon]')) {
@@ -145,7 +145,6 @@
     var quickHtml =
       '<nav class="st-dash-quick" aria-label="Quick links">' +
         '<a href="student-timetable.html">' + icon('timetable', 18) + '<span>Timetable</span></a>' +
-        '<a href="student-notebook.html">' + icon('notebook', 18) + '<span>Notebook</span></a>' +
         '<a href="student-assignments.html">' + icon('documents', 18) + '<span>Assignments</span></a>' +
       '</nav>';
 

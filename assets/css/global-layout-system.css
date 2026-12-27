@@ -240,9 +240,10 @@ html body .main :is(
 }
 
 /* ── 5. Canonical radius scale & redundant-border cleanup ─────────────────
-   Cards = 10–12px, controls = 6–8px, pills = 9999px. Nested items and
-   full-bleed bars drop perimeter borders in favor of spacing, subtle tints
-   and a single structural divider. */
+   Cards = SQUARE (0px), controls = SQUARE (0px), pills = 9999px. Surfaces sit
+   on a flat white canvas and are separated by a whisper of shadow instead of
+   a 1px perimeter border. Nested items and full-bleed bars drop borders in
+   favour of spacing, subtle tints and a single structural divider. */
 html body .main :is(
   .card, .ngis-card, .tw-card, .ov-card, .mp-card, .hub-card,
   .dept-card, .dna-card, .demo-card, .telemetry-card, .profile-card,
@@ -251,6 +252,19 @@ html body .main :is(
   .student-gov-card, [class$="-card"], [class^="card "]
 ):not([class*="-dot"]):not([class*="-head"]):not([class*="-title"]):not([class*="-body"]):not([class*="-foot"]):not([class*="-action"]):not([class*="-link"]):not([class*="-desc"]):not([class*="-icon"]):not([class*="-badge"]):not([class*="-count"]):not(#__layout_never__) {
   border-radius: var(--ngis-radius-card) !important;
+}
+/* Borderless, shadow-only separation for the same card family. Nested cards
+   (handled below) stay flat with a subtle tint and no shadow. */
+html body .main :is(
+  .card, .ngis-card, .tw-card, .ov-card, .mp-card, .hub-card,
+  .dept-card, .dna-card, .demo-card, .telemetry-card, .profile-card,
+  .workspace-card, .tp-table-card, .tp-kpi-card, .ngis-sk-card,
+  .ngis-notification-card, .filter-stat-card, .ops-kpi-card, .ld-info-card,
+  .student-gov-card, .ngis-dash-card, .ngis-dash-kpi, .ngis-dash-shortcut,
+  .ngis-dash-dir-row, .ngis-page-banner, [class$="-card"], [class^="card "]
+):not([class*="-dot"]):not([class*="-head"]):not([class*="-title"]):not([class*="-body"]):not([class*="-foot"]):not([class*="-action"]):not([class*="-link"]):not([class*="-desc"]):not([class*="-icon"]):not([class*="-badge"]):not([class*="-count"]):not(:disabled):not(#__layout_never__) {
+  border: 0 !important;
+  box-shadow: var(--surface-shadow, 0 1px 2px rgba(0, 0, 0, 0.04)) !important;
 }
 html body .main :is(
   .card, .ngis-card, .tw-card, .mp-card, .hub-card,
@@ -414,4 +428,32 @@ html body .main :is(
     -webkit-line-clamp: 1 !important;
     line-clamp: 1 !important;
   }
+}
+
+/* ── 7. Flat-white canvas directive (global) ──────────────────────────────
+   The workspace canvas is flat white in light theme (dark theme keeps its own
+   surface). Every portal, page and shared shell inherits the same canvas so
+   surfaces read as shadow-separated planes rather than tinted/boxed areas. */
+html body:not(#__layout_never__) {
+  background-color: var(--color-background) !important;
+}
+html body[data-role="teacher"]:not(#__layout_never__),
+html body[data-portal="teacher"]:not(#__layout_never__),
+html body[data-role="principal"]:not(#__layout_never__),
+html body[data-portal="principal"]:not(#__layout_never__),
+html body[data-role="admin"]:not(#__layout_never__),
+html body[data-portal="admin"]:not(#__layout_never__),
+html body[data-role="student"]:not(#__layout_never__),
+html body[data-portal="student"]:not(#__layout_never__) {
+  background-color: var(--color-background) !important;
+}
+
+/* Nested surfaces stay flat — only top-level cards lift off the canvas.
+   Higher specificity than the borderless/shadow rule in §5. */
+html body .main :is(
+  .card, .ngis-card, [class$="-card"], [class^="card "]
+):not([class*="-dot"]):not([class*="-head"]):not([class*="-title"]):not([class*="-body"]):not([class*="-foot"]):not([class*="-action"]):not([class*="-link"]):not([class*="-desc"]):not([class*="-icon"]):not([class*="-badge"]):not([class*="-count"]):not(#__layout_never__)
+  > :is(.card, .ngis-card, [class$="-card"], [class^="card "]):not([class*="-head"]):not([class*="-title"]):not([class*="-body"]):not([class*="-foot"]) {
+  box-shadow: none !important;
+  border: 0 !important;
 }

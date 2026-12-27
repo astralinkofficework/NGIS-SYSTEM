@@ -15,12 +15,11 @@
   "use strict";
 
   /* ── Master Universal Typography Loader (idempotent) ──────────
-     Injects the official Google Fonts configuration if not already present:
-     - Plus Jakarta Sans (Primary application font)
-     - Cinzel (Formal institutional branding)
-     - Inter (Dense data interfaces & numerical information)
-     - Kantumruy Pro (Khmer text & multilingual support)
-     - Material Symbols Outlined (Icon font only)
+     Single canonical Google Fonts configuration for 100% of NGIS-SYSTEM:
+     - Plus Jakarta Sans 400/500/600/700/800 (all UI text & headings)
+     - Kantumruy Pro (per-glyph Khmer fallback only)
+     - Material Symbols Outlined (all application icons)
+     - Cinzel (institutional crest only, Cinzel-only link preserved)
   ────────────────────────────────────────────────────────────── */
   try {
     if (!window.__NGIS_MASTER_TYPOGRAPHY_LOADED__) {
@@ -41,7 +40,7 @@
       /* Canonical global Google Fonts link (single source of truth across all
          portals). Remove duplicate/conflicting per-page Google Fonts links;
          preserve a Cinzel-only link for the institutional school crest. */
-      const _canonicalFonts = "https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600&family=Instrument+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;500&family=Inter:wght@400;500&family=Kantumruy+Pro:wght@400;500&family=Material+Symbols+Outlined:wght@100..700&display=swap";
+      const _canonicalFonts = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL@20..48,100..700,0..1&display=swap";
       Array.prototype.forEach.call(
         document.querySelectorAll('link[rel="stylesheet"][href*="fonts.googleapis.com/css2"]'),
         function (l) {
@@ -315,7 +314,7 @@
           const _l = document.createElement("link");
           _l.rel = "stylesheet";
           _l.setAttribute("data-ngis-shell", "");
-          _l.href = _root + "assets/css/action-icons.css?v=1.13.2";
+          _l.href = _root + "assets/css/action-icons.css?v=2.0";
           document.head.appendChild(_l);
         }
         const _s = document.createElement("script");
@@ -345,7 +344,7 @@
       }
       if (!window.__NGIS_ACTION_HOVER_LABEL__ && !document.querySelector('script[src*="action-hover-label.js"]')) {
         const _ahlScript = document.createElement("script");
-        _ahlScript.src = _root + "assets/js/action-hover-label.js?v=1.0";
+        _ahlScript.src = _root + "assets/js/action-hover-label.js?v=1.1";
         _ahlScript.defer = true;
         document.head.appendChild(_ahlScript);
       }
@@ -372,7 +371,7 @@
       }
       if (!window.NGIS_EMPTY && !document.querySelector('script[src*="ngis-empty-state.js"]')) {
         const _esScript = document.createElement("script");
-        _esScript.src = _root + "assets/js/ngis-empty-state.js?v=3.2";
+        _esScript.src = _root + "assets/js/ngis-empty-state.js?v=3.3";
         _esScript.defer = true;
         document.head.appendChild(_esScript);
       }
@@ -498,7 +497,7 @@
         _flatLink = document.createElement("link");
         _flatLink.rel = "stylesheet";
         _flatLink.setAttribute("data-ngis-shell", "");
-        _flatLink.href = _root + "assets/css/flat-surfaces.css?v=1.1";
+        _flatLink.href = _root + "assets/css/flat-surfaces.css?v=1.2";
       }
       /* Student Portal Stitch redesign — exact Stitch layout/geometry mapped
          to the app's own font & color tokens. Loaded before global-typography
@@ -524,7 +523,7 @@
         _gtLink = document.createElement("link");
         _gtLink.rel = "stylesheet";
         _gtLink.setAttribute("data-ngis-shell", "");
-        _gtLink.href = _root + "assets/css/global-typography.css?v=1.0";
+        _gtLink.href = _root + "assets/css/global-typography.css?v=2.1";
       }
       /* Global filter-bar design standard is the LAST managed stylesheet so
          the white container + borderless #F1F5EE pill pattern wins globally. */
@@ -533,7 +532,7 @@
         _fbLink = document.createElement("link");
         _fbLink.rel = "stylesheet";
         _fbLink.setAttribute("data-ngis-shell", "");
-        _fbLink.href = _root + "assets/css/global-filter-bar.css?v=1.4";
+        _fbLink.href = _root + "assets/css/global-filter-bar.css?v=1.5";
       }
       /* Table row action hover labels (single floating tip, scoped to row actions). */
       let _ahlLink = document.querySelector('link[href*="action-hover-label.css"]');
@@ -550,7 +549,7 @@
         _esLink = document.createElement("link");
         _esLink.rel = "stylesheet";
         _esLink.setAttribute("data-ngis-shell", "");
-        _esLink.href = _root + "assets/css/global-empty-states.css?v=1.0";
+        _esLink.href = _root + "assets/css/global-empty-states.css?v=1.1";
       }
       /* Global layout / alignment / border system — managed tail after
          global-filter-bar.css (before action-hover-label & empty-state tail
@@ -562,7 +561,26 @@
         _glLink = document.createElement("link");
         _glLink.rel = "stylesheet";
         _glLink.setAttribute("data-ngis-shell", "");
-        _glLink.href = _root + "assets/css/global-layout-system.css?v=1.6";
+        _glLink.href = _root + "assets/css/global-layout-system.css?v=2.0";
+      }
+      /* Global UI Master MVP+ — compact spacing / component sizing / sidebar
+         width / topbar shrink standard. Wins the cascade after the layout
+         system so every portal inherits the same rhythm. */
+      let _ucLink = document.querySelector('link[href*="global-ui-compact.css"]');
+      if (!_ucLink) {
+        _ucLink = document.createElement("link");
+        _ucLink.rel = "stylesheet";
+        _ucLink.setAttribute("data-ngis-shell", "");
+        _ucLink.href = _root + "assets/css/global-ui-compact.css?v=1.3";
+      }
+      /* Student portal pill toolbar + pill tab standard (single pill language
+         for search fields, selects and tabs across all student pages). */
+      let _spLink = document.querySelector('link[href*="student-pill-ui.css"]');
+      if (!_spLink) {
+        _spLink = document.createElement("link");
+        _spLink.rel = "stylesheet";
+        _spLink.setAttribute("data-ngis-shell", "");
+        _spLink.href = _root + "assets/css/student-pill-ui.css?v=1.6";
       }
       const _orderTail = function () {
         if (_sdLink) { document.head.appendChild(_sdLink); }
@@ -573,12 +591,14 @@
         document.head.appendChild(_ahlLink);
         document.head.appendChild(_fbLink);
         document.head.appendChild(_glLink);
+        document.head.appendChild(_ucLink);
+        document.head.appendChild(_spLink);
         document.head.appendChild(_esLink);
       };
       const _isManaged = function (n) {
         return n === _sdLink || n === _flatLink || n === _tsLink || n === _ssLink
           || n === _gtLink || n === _fbLink || n === _ahlLink || n === _esLink
-          || n === _glLink;
+          || n === _glLink || n === _ucLink || n === _spLink;
       };
       _orderTail();
       if (!window.__NGIS_TAIL_ORDER__) {
@@ -992,7 +1012,7 @@
 
           { id:"timetable", label:"Class Timetable", icon:"timetable", href:"pages/student/student-timetable.html" },
 
-          { id:"notebook", label:"Student Notebook", icon:"notebook", href:"pages/student/student-notebook.html" },
+
 
           {
             id: "departments-drop",
@@ -1250,7 +1270,7 @@
 
      since these modules now live inside each department. */
 
-  const DEPT_CHILD = ["notebook","assignments","grades","exams","timetable","lessons","department"];
+  const DEPT_CHILD = ["assignments","grades","exams","timetable","lessons","department"];
 
 
 
@@ -1287,7 +1307,7 @@
 
       { id:"dashboard",    label:"Home",        icon:"home",           href:"pages/student/student.html" },
 
-      { id:"notebook",     label:"Notebook",    icon:"documents",      href:"pages/student/student-notebook.html" },
+
 
       { id:"departments",  label:"Department",  icon:"apartment",      href:"pages/shared/departments.html" },
 
@@ -2299,7 +2319,7 @@
 
       { id: "grades", label: "Reports", icon: "documents", href: "pages/student/student-grades.html" },
 
-      { id: "notebook", label: "Notebook", icon: "notebook", href: "pages/student/student-notebook.html" },
+
 
       { id: "timetable", label: "Schedule", icon: "timetable", href: "pages/student/student-timetable.html" },
 

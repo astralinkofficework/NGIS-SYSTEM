@@ -238,14 +238,14 @@ School Information → Announcements → Incidents → Services → Lost & Found
 - **Navigation items:** 44px height, 16px padding, 14px text
 - **Active state:** Green background (#176B45), white text, right border
 - **Hover state:** Subtle gray highlight
-- **Icons:** 24px thin outlined SVGs via NGIS.icon()
+- **Icons:** 24px Material Symbols Outlined via `NGIS.icon()`
 
 ### Mobile Navigation
 
 - **Bottom navigation bar:** 64px height
 - **Active state:** Green accent color
 - **Labels:** Max 10 characters for clarity
-- **Icons:** 24px thin outlined SVGs
+- **Icons:** 24px Material Symbols Outlined
 
 ### Keyboard Navigation
 

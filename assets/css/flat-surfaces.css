@@ -29,6 +29,16 @@
   --flat-active-color:       var(--color-primary, #176B45);
   --flat-focus-ring:         2px solid var(--color-primary, #176B45);
   --flat-focus-offset:       2px;
+  /* Pill tab / filter system (Master MVP spec §2) */
+  --flat-tab-radius:         9999px;
+  --flat-tab-bg:             #F4F5F4;   /* soft light-grey inactive */
+  --flat-tab-bg-hover:       #ECEEEB;
+  --flat-tab-fg:             #55635A;   /* muted inactive text */
+  --flat-tab-active-bg:      var(--color-primary, #176B45); /* dark green */
+  --flat-tab-active-fg:      #FFFFFF;
+  /* Field system: search / dropdown / select triggers (Master MVP spec §2) */
+  --flat-field-bg:           #F4F5F4;   /* soft light-grey fill */
+  --flat-field-bg-hover:     #ECEEEB;
 }
 [data-theme="dark"] {
   --flat-input-bg:           #18231D;
@@ -37,6 +47,13 @@
   --flat-hover-bg:           rgba(233, 244, 233, 0.08);
   --flat-active-color:       #7FC9A2;
   --flat-focus-ring:         2px solid #7FC9A2;
+  --flat-tab-bg:             #1F2E26;
+  --flat-tab-bg-hover:       #27392F;
+  --flat-tab-fg:             #A9B7AD;
+  --flat-tab-active-bg:      #7FC9A2;
+  --flat-tab-active-fg:      #0E1A14;
+  --flat-field-bg:           #1F2E26;
+  --flat-field-bg-hover:     #27392F;
 }
 /* Teacher Stitch palette: same minimal geometry, Stitch brand accent */
 html body[data-role="teacher"],
@@ -44,11 +61,15 @@ html body[data-portal="teacher"] {
   --flat-active-color:       var(--st-primary, #005230);
   --flat-hairline:           var(--st-outline-variant, #E0E4DE);
   --flat-muted:              var(--st-on-surface-variant, #4F5951);
+  --flat-tab-active-bg:      var(--st-primary, #005230);
 }
 
 /* ── 1. Filter / category / queue tabs ────────────────────────────────────
-   Inactive items: no tint, no box border, no rounding. Plain text with a
-   hover-only color change. Active item: brand text + bottom underline. */
+   Master MVP spec §2 — compact pill tabs:
+     Inactive: soft light-grey pill, muted text, no border.
+     Active:   dark-green pill with white text.
+   Tab strips drop the filled trough and the baseline hairline; pills sit
+   evenly spaced on the white canvas. */
 html body :is(
   .ann-cat-tab, .filter-tab, .lib-tab, .lib-sidebar-filter-btn,
   .lf-tab-btn, .lf-cat-chip, .lf-filter-btn,
@@ -61,17 +82,20 @@ html body :is(
   #submissionTabs > [role="tab"], #reportTabs > [role="tab"],
   .ngis-segmented > button
 ):not(#__stitch_never__) {
-  background: var(--flat-bg) !important;
-  background-color: var(--flat-bg) !important;
+  background: var(--flat-tab-bg) !important;
+  background-color: var(--flat-tab-bg) !important;
   background-image: none !important;
   border: 0 !important;
-  border-bottom: 2px solid transparent !important;
-  border-radius: 0 !important;
+  border-radius: var(--flat-tab-radius) !important;
   box-shadow: none !important;
-  color: var(--flat-muted) !important;
+  color: var(--flat-tab-fg) !important;
   transform: none !important;
   translate: none !important;
   scale: 1 !important;
+  padding: 6px 14px !important;
+  min-height: 34px !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
 }
 html body :is(
   .ann-cat-tab, .filter-tab, .lib-tab, .lib-sidebar-filter-btn,
@@ -85,9 +109,8 @@ html body :is(
   #submissionTabs > [role="tab"], #reportTabs > [role="tab"],
   .ngis-segmented > button
 ):not(.active):not(.is-active):not([aria-selected="true"]):not([aria-current="page"]):not(:disabled):not([disabled]):hover:not(#__stitch_never__) {
-  background: var(--flat-bg) !important;
-  background-color: var(--flat-bg) !important;
-  border-color: transparent transparent var(--flat-hairline) transparent !important;
+  background: var(--flat-tab-bg-hover) !important;
+  background-color: var(--flat-tab-bg-hover) !important;
   color: var(--flat-active-color) !important;
 }
 html body :is(
@@ -102,31 +125,30 @@ html body :is(
   #submissionTabs > [role="tab"], #reportTabs > [role="tab"],
   .ngis-segmented > button
 ):is(.active, .is-active, [aria-selected="true"], [aria-current="page"]):not(#__stitch_never__) {
-  background: var(--flat-bg) !important;
-  background-color: var(--flat-bg) !important;
+  background: var(--flat-tab-active-bg) !important;
+  background-color: var(--flat-tab-active-bg) !important;
   border: 0 !important;
-  border-bottom: 2px solid var(--flat-active-color) !important;
-  border-radius: 0 !important;
+  border-radius: var(--flat-tab-radius) !important;
   box-shadow: none !important;
-  color: var(--flat-active-color) !important;
+  color: var(--flat-tab-active-fg) !important;
   font-weight: 500 !important;
 }
-/* Tab strip containers: drop the filled trough, keep a single hairline baseline */
+/* Tab strip containers: transparent trough, no baseline — pills float on canvas */
 html body :is(
   .ngis-segmented, .ann-cat-tabs, .filter-tabs, .sa-tabs, .lf-tabs,
   .cal-view-pills, .sk-nav-tabs, .rpv-tabs-card, .pf2-tabs, .ac-tabs,
   .nrg-segmented, #submissionTabs, #reportTabs
 ):not(#__stitch_never__) {
-  background: var(--flat-bg) !important;
-  background-color: var(--flat-bg) !important;
+  background: transparent !important;
+  background-color: transparent !important;
   border: 0 !important;
-  border-bottom: 1px solid var(--flat-hairline) !important;
+  border-bottom: 0 !important;
   border-radius: 0 !important;
   padding: 0 !important;
-  gap: 4px !important;
+  gap: 6px !important;
   box-shadow: none !important;
 }
-/* Hide the JS-positioned filled active pill slider (underline replaces it) */
+/* Hide the JS-positioned filled active pill slider (each pill carries its own state) */
 html body .ngis-seg-slider:not(#__stitch_never__) {
   display: none !important;
   background: transparent !important;
@@ -212,11 +234,10 @@ html body :is(
   .roster-filter-select, .inc-search-input,
   #searchStudent, #searchReportInput, #cohort-select, #term-select
 ):not(#__stitch_never__) {
-  background: var(--flat-input-bg) !important;
-  background-color: var(--flat-input-bg) !important;
+  background: var(--flat-field-bg) !important;
+  background-color: var(--flat-field-bg) !important;
   background-image: none !important;
   border: 0 !important;
-  border-bottom: 1px solid var(--flat-hairline) !important;
   border-radius: 0 !important;
   box-shadow: none !important;
 }
@@ -224,9 +245,8 @@ html body :is(
   .htb-search-wrap, .ngis-nav-search-wrap, .ngis-search,
   .search, .inc-search-wrap, .workspace-search-wrap
 ):focus-within:not(#__stitch_never__) {
-  background: var(--flat-input-bg) !important;
-  border-bottom: 1px solid var(--flat-active-color) !important;
-  box-shadow: none !important;
+  background: var(--flat-field-bg) !important;
+  box-shadow: inset 0 0 0 1.5px var(--flat-active-color) !important;
 }
 html body :is(
   .sb-search-input, .lf-search-input, .exam-search-input,
@@ -236,10 +256,9 @@ html body :is(
 ):focus-visible:not(#__stitch_never__) {
   outline: var(--flat-focus-ring) !important;
   outline-offset: var(--flat-focus-offset) !important;
-  border-bottom-color: var(--flat-active-color) !important;
   box-shadow: none !important;
 }
-/* Filter-bar controls (teacher / shared) become flat hairline-underlined controls */
+/* Filter-bar controls (teacher / shared) use the shared soft-grey field fill */
 html body :is(
   .tp-filter-bar, .roster-filter-bar, .sub-filter-bar,
   .reports-filter-bar, .exw-filter-bar, .inc-toolbar
@@ -249,10 +268,9 @@ html body :is(
   .ui-select-trigger, .tp-select, .tp-input, .tp-search-box,
   .inc-search-wrap, .inc-filter-select
 ):not(#__stitch_never__) {
-  background: var(--flat-input-bg) !important;
-  background-color: var(--flat-input-bg) !important;
+  background: var(--flat-field-bg) !important;
+  background-color: var(--flat-field-bg) !important;
   border: 0 !important;
-  border-bottom: 1px solid var(--flat-hairline) !important;
   border-radius: 0 !important;
   box-shadow: none !important;
 }
@@ -327,10 +345,9 @@ html body[data-role="teacher"] #searchReportInput:not(#__stitch_never__),
 html body[data-portal="teacher"] #searchReportInput:not(#__stitch_never__),
 html body[data-role="teacher"] :is(#cohort-select, #term-select):not(#__stitch_never__),
 html body[data-portal="teacher"] :is(#cohort-select, #term-select):not(#__stitch_never__) {
-  background: var(--flat-input-bg) !important;
-  background-color: var(--flat-input-bg) !important;
+  background: var(--flat-field-bg) !important;
+  background-color: var(--flat-field-bg) !important;
   border: 0 !important;
-  border-bottom: 1px solid var(--flat-hairline) !important;
   border-radius: 0 !important;
   box-shadow: none !important;
   color: var(--st-on-surface, #181D19) !important;
@@ -341,12 +358,11 @@ html body[data-portal="teacher"] :is(#submissionTabs, #reportTabs) > [role="tab"
 }
 html body[data-role="teacher"] :is(#submissionTabs, #reportTabs) > [role="tab"]:is(.active, [aria-selected="true"]):not(#__stitch_never__),
 html body[data-portal="teacher"] :is(#submissionTabs, #reportTabs) > [role="tab"]:is(.active, [aria-selected="true"]):not(#__stitch_never__) {
-  background: transparent !important;
-  background-color: transparent !important;
+  background: var(--flat-tab-active-bg) !important;
+  background-color: var(--flat-tab-active-bg) !important;
   border: 0 !important;
-  border-bottom: 2px solid var(--flat-active-color) !important;
-  border-radius: 0 !important;
-  color: var(--flat-active-color) !important;
+  border-radius: var(--flat-tab-radius) !important;
+  color: var(--flat-tab-active-fg) !important;
   font-weight: 500 !important;
 }
 html body[data-role="teacher"] :is(#submissionTabs, #reportTabs):not(#__stitch_never__),
@@ -356,7 +372,7 @@ html body[data-portal="teacher"] :is(.tp-filter-bar, .roster-filter-bar, .sub-fi
   background: transparent !important;
   background-color: transparent !important;
   border: 0 !important;
-  border-bottom: 1px solid var(--flat-hairline) !important;
+  border-bottom: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
   padding-left: 0 !important;
@@ -381,20 +397,18 @@ html body :is(
   box-shadow: none !important;
 }
 
-/* ── 7. Table-area filled rounded border boxes (4 teacher table pages) ────
-   Owner requested the filled rounded border box treatment back specifically
-   for the table control families on: roster, submissions, reports, lessons.
-   Scope is strictly the table workspace (filter pills, search inputs, compact
-   queue tabs) — the global topbar and all other portals stay flat. Reproduces
-   the pre-flat Stitch geometry: #F1F5EE fill + 1px #E0E4DE border + 8px radius,
-   with the #146C43 active slider pill restored on queue tabs. */
+/* ── 7. Table-area controls (4 teacher table pages) ───────────────────────
+   Now follows the global "shadow-only, no rounded border box" directive:
+   the teacher table filter controls use the same soft-grey square field
+   treatment as every other portal, and the inline queue tabs use the same
+   pill system. No border boxes, no slider. */
 :root {
-  --box-bg:             #F1F5EE;
-  --box-border:         1px solid #E0E4DE;
-  --box-radius:         8px;
-  --box-active:         #146C43;
-  --box-active-text:    #FFFFFF;
-  --box-muted:          #4F5951;
+  --box-bg:             var(--flat-field-bg);
+  --box-border:         0;
+  --box-radius:         0;
+  --box-active:         var(--flat-tab-active-bg);
+  --box-active-text:    var(--flat-tab-active-fg);
+  --box-muted:          var(--flat-tab-fg);
 }
 
 /* 7a. Filter-bar controls (selects, custom dropdown triggers, search inputs) */
@@ -404,20 +418,20 @@ html body[data-role="teacher"][data-page="reports"] :is(#searchReportInput, #coh
 html body[data-role="teacher"][data-page="lessons"] :is(.tp-filter-bar) :is(select, input[type="search"], input[type="text"], .ngis-dd-trigger, .ui-select-trigger):not(#__stitch_never__):not(#__flat_never__) {
   background: var(--box-bg) !important;
   background-color: var(--box-bg) !important;
-  border: var(--box-border) !important;
-  border-radius: var(--box-radius) !important;
-  min-height: 36px !important;
-  height: 36px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  min-height: 34px !important;
+  height: 34px !important;
   box-shadow: none !important;
   color: var(--st-on-surface, #181D19) !important;
 }
 /* Reports search wrapper (holds #searchReportInput + left icon) */
 html body[data-role="teacher"][data-page="reports"] :is(.reports-filter-bar, .tp-filter-bar) .relative.flex-1:has(> #searchReportInput):not(#__stitch_never__):not(#__flat_never__) {
   background: var(--box-bg) !important;
-  border: var(--box-border) !important;
-  border-radius: var(--box-radius) !important;
-  height: 36px !important;
-  min-height: 36px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  height: 34px !important;
+  min-height: 34px !important;
   display: flex !important;
   align-items: center !important;
   position: relative !important;
@@ -432,10 +446,10 @@ html body[data-role="teacher"][data-page="submissions"] #submissionsTableCard .r
 html body[data-role="teacher"][data-page="submissions"] #searchStudent:not(#__stitch_never__):not(#__flat_never__) {
   background: var(--box-bg) !important;
   background-color: var(--box-bg) !important;
-  border: var(--box-border) !important;
-  border-radius: var(--box-radius) !important;
-  min-height: 36px !important;
-  height: 36px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  min-height: 34px !important;
+  height: 34px !important;
   box-shadow: none !important;
 }
 html body[data-role="teacher"][data-page="submissions"] #searchStudent:not(#__stitch_never__):not(#__flat_never__) {
@@ -451,38 +465,40 @@ html body[data-role="teacher"][data-page="reports"] #reportTabs:not(#__stitch_ne
   display: inline-flex !important;
   width: auto !important;
   flex: 0 0 auto !important;
-  background: var(--box-bg) !important;
-  background-color: var(--box-bg) !important;
-  border: var(--box-border) !important;
-  border-radius: var(--box-radius) !important;
-  padding: 4px !important;
-  gap: 4px !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  gap: 6px !important;
   box-shadow: none !important;
 }
 html body[data-role="teacher"][data-page="submissions"] #submissionTabs > [role="tab"]:not(#__stitch_never__):not(#__flat_never__),
 html body[data-role="teacher"][data-page="reports"] #reportTabs > [role="tab"]:not(#__stitch_never__):not(#__flat_never__) {
   flex: 0 0 auto !important;
   width: auto !important;
-  height: 28px !important;
-  min-height: 28px !important;
-  padding: 0 var(--st-gutter-md, 16px) !important;
-  background: transparent !important;
+  height: auto !important;
+  min-height: 34px !important;
+  padding: 6px 14px !important;
+  background: var(--flat-tab-bg) !important;
+  background-color: var(--flat-tab-bg) !important;
   border: 0 !important;
-  border-radius: var(--box-radius) !important;
-  color: var(--box-muted) !important;
+  border-radius: var(--flat-tab-radius) !important;
+  color: var(--flat-tab-fg) !important;
   font-weight: 500 !important;
 }
 html body[data-role="teacher"][data-page="submissions"] #submissionTabs > [role="tab"]:is(.active, [aria-selected="true"]):not(#__stitch_never__):not(#__flat_never__),
 html body[data-role="teacher"][data-page="reports"] #reportTabs > [role="tab"]:is(.active, [aria-selected="true"]):not(#__stitch_never__):not(#__flat_never__) {
-  background: transparent !important;
+  background: var(--flat-tab-active-bg) !important;
+  background-color: var(--flat-tab-active-bg) !important;
   border-bottom: 0 !important;
-  color: var(--box-active-text) !important;
+  color: var(--flat-tab-active-fg) !important;
 }
 html body[data-role="teacher"][data-page="submissions"] #submissionTabs > .ngis-seg-slider:not(#__stitch_never__):not(#__flat_never__),
 html body[data-role="teacher"][data-page="reports"] #reportTabs > .ngis-seg-slider:not(#__stitch_never__):not(#__flat_never__) {
-  display: block !important;
-  background: var(--box-active) !important;
-  border-radius: var(--box-radius) !important;
+  display: none !important;
+  background: transparent !important;
+  border-radius: 0 !important;
   box-shadow: none !important;
 }
 /* Keep the filter bar containers borderless/flat (only inner pills are boxed) */

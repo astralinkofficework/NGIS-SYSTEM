@@ -17,7 +17,6 @@
       { label: "My Profile", href: "../teacher/teacher-profile.html" }
     ],
     student: [
-      { label: "Student Notebook", href: "../student/student-notebook.html" },
       { label: "Assignments & Tasks", href: "../student/student-assignments.html" },
       { label: "Academic Reports & Records", href: "../student/student-grades.html" },
       { label: "Class Timetable", href: "../student/student-timetable.html" },

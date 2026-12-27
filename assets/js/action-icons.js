@@ -386,6 +386,51 @@
     'clipboard': 'notebook', 'clipboard2': 'notebook', 'alarm-clock': 'clock', 'alarmclock': 'clock'
   };
 
+  /* ── 1b. Material Symbols Outlined ligature catalogue ──────────
+     Single semantic mapping from NGIS canonical icon keys to the
+     Material Symbols Outlined font (FILL 0, outlined appearance).
+     All interface icons across every portal render through this map. */
+  var MS_NAMES = {
+    circle: 'circle', menu: 'menu', home: 'home', dashboard: 'dashboard',
+    grades: 'grade', timetable: 'calendar_clock', notebook: 'book',
+    classes: 'meeting_room', documents: 'description', message: 'chat_bubble_outline',
+    view: 'visibility', edit: 'edit', delete: 'delete', more: 'more_vert',
+    download: 'download', upload: 'upload', add: 'add', minus: 'remove',
+    search: 'search', filter: 'filter_list', sort: 'swap_vert', refresh: 'refresh',
+    check: 'check', checkCircle: 'check_circle', close: 'close', print: 'print',
+    copy: 'content_copy', open: 'open_in_new', play: 'play_arrow', settings: 'settings',
+    back: 'arrow_back', arrowRight: 'arrow_forward', chevronDown: 'expand_more',
+    chevronUp: 'expand_less', chevronLeft: 'chevron_left', chevronRight: 'chevron_right',
+    user: 'person', users: 'group', lock: 'lock', unlock: 'lock_open', key: 'key',
+    block: 'block', shield: 'shield', mail: 'mail', bell: 'notifications',
+    calendar: 'calendar_month', clock: 'schedule', folder: 'folder', file: 'article',
+    book: 'menu_book', school: 'school', archive: 'archive', restore: 'restore',
+    star: 'star', bookmark: 'bookmark_border', bookmarkAdded: 'bookmark', flag: 'flag',
+    link: 'link', send: 'send', share: 'share', tag: 'sell', info: 'info',
+    warning: 'warning', eyeOff: 'visibility_off', grid: 'grid_view', list: 'list',
+    phone: 'phone', mapPin: 'location_on', power: 'power_settings_new', logout: 'logout',
+    save: 'save', image: 'image', award: 'workspace_premium', report: 'report',
+    comment: 'comment', zoomIn: 'zoom_in', fullscreen: 'fullscreen', qr: 'qr_code',
+    teachers: 'school', departments: 'apartment', lostFound: 'inventory_2',
+    megaphone: 'campaign', help: 'help', sidebarToggle: 'menu',
+    carousel: 'view_carousel', uiChecks: 'fact_check', exams: 'assignment',
+    building: 'apartment', activity: 'monitoring', inventory: 'inventory_2',
+    personCheckFill: 'person_check', swap: 'swap_horiz', newspaper: 'newspaper',
+    dashboardCustom: 'dashboard_customize', calendarWeek: 'calendar_view_week',
+    bank: 'account_balance', translate: 'translate', globe: 'language',
+    microscope2: 'biotech', lightbulb: 'lightbulb', richtext: 'format_text',
+    health: 'health_and_safety', food: 'restaurant', sports: 'sports_soccer',
+    music: 'music_note', palette: 'palette', computer: 'computer', code: 'code',
+    calculator: 'calculate', arrowUp: 'arrow_upward', stars: 'auto_awesome',
+    shieldExclamation: 'gpp_maybe', wifiOff: 'wifi_off', zoomOut: 'zoom_out',
+    database: 'database', sliders: 'tune', bolt: 'bolt', cloudOff: 'cloud_off',
+    pause: 'pause', headphones: 'headphones', camera: 'photo_camera', video: 'videocam',
+    smartphone: 'smartphone', tablet: 'tablet', grip: 'drag_indicator',
+    heart: 'favorite_border', alertOctagon: 'error', alertCircle: 'error_outline',
+    swapHorizontal: 'swap_horiz', wrench: 'build', briefcase: 'work',
+    paperclip: 'attach_file', incident: 'report_problem'
+  };
+
   function resolve(name) {
     if (!name) return null;
     var k = String(name).trim();
@@ -403,15 +448,22 @@
     return null;
   }
 
-  function svgMarkup(name, size) {
+  function msLigature(name) {
+    if (!name) return null;
     var key = resolve(name);
-    if (!key) return '';
+    if (key && MS_NAMES[key]) return MS_NAMES[key];
+    var raw = String(name).trim();
+    if (/^[a-z][a-z0-9_]*$/.test(raw)) return raw; /* native Material Symbols ligature */
+    return null;
+  }
+
+  function msMarkup(name, size) {
+    var lig = msLigature(name);
+    if (!lig) return '';
     size = size || 18;
-    /* Thin outlined 24x24 SVG standard (stroke-width 1.5, currentColor). */
-    return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size +
-      '" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ' +
-      'role="img" aria-hidden="true" focusable="false" ' +
-      'class="bi ngis-svg-icon">' + PATHS[key] + '</svg>';
+    /* Material Symbols Outlined, FILL 0 (outlined), consistent 24px optical grid. */
+    return '<span class="material-symbols-outlined ngis-ms-icon" style="font-size:' + size +
+      'px;" aria-hidden="true" focusable="false" data-ngis-ms="' + lig + '">' + lig + '</span>';
   }
 
   /* ── 2. Hydration ─────────────────────────────────────────── */
@@ -427,43 +479,22 @@
       var name = el.getAttribute('data-ngis-icon');
       if (name === 'self') continue;
       var size = el.getAttribute('data-icon-size') || 18;
-      var key = resolve(name);
-      if (!key) continue;
-      var stamp = key + ':' + size;
+      var lig = msLigature(name);
+      if (!lig) continue;
+      var stamp = 'ms:' + lig + ':' + size;
       if (el.__ngisIconStamp === stamp) continue;
-      var markup = svgMarkup(key, size);
-      if (!markup) continue;
-      el.innerHTML = markup;
+      el.innerHTML = msMarkup(lig, size);
       el.__ngisIconStamp = stamp;
     }
   }
 
-  /* ── 2b. Icon-font → SVG normaliser (scoped to action controls) ──
-     Converts leftover Material Symbols / Phosphor font glyphs that
-     live inside genuine action controls into the shared outline SVG,
-     so every row / button action uses one consistent icon system.
-     Deliberately skips the sidebar, nav, hamburger and JS-managed
-     (id'd) glyph so layout-critical icons are never touched.       */
+  /* ── 2b. Legacy glyph normaliser → Material Symbols Outlined ──
+     Converts leftover Phosphor / bare Material Symbols font glyphs into
+     consistent Material Symbols Outlined ligatures so every interface
+     icon uses one font. Non-interface artwork is never touched. */
   var GLYPH_SEL = 'span.material-symbols-outlined, span.material-symbols, i.ph, i.ph-bold, i.ph-fill, i.ph-light, i.ph-thin, i.ph-duotone';
   var EXCLUDE_CLOSEST = '.ngis-3d-icon, .brand-logo, [data-icon-preserve-fill]';
   var EXCLUDE_SELF = '[data-icon-preserve-fill], .ngis-3d-icon';
-  var ACTION_CLASS_RE = /action-icon|icon-btn|kebab|row-action|table-action|dropdown-toggle/i;
-  var VERB_RE = /view|edit|delet|remove|close|download|upload|print|copy|approv|reject|refresh|reload|export|\bqr\b|zoom|fullscreen|full ?screen|previous|next|more|option|setting|\badd\b|\bnew\b|search|filter|\bsort\b|\bopen\b|\bback\b|expand|collapse|notif|bell|share|send|launch|\bnote|comment|feedback|preview|override|publish|restore|archiv|block|suspend|reset|password|override/i;
-
-  function interactiveAncestor(el) {
-    return el.closest ? el.closest('button, a[href], [role="button"], td, th, .action-group') : null;
-  }
-
-  function isActionContext(glyph, host) {
-    if (!host) return false;
-    var hay = (host.getAttribute('title') || '') + ' ' +
-      (host.getAttribute('aria-label') || '') + ' ' +
-      (host.getAttribute('onclick') || '') + ' ' +
-      (host.className || '') + ' ' +
-      ((host.textContent || '').slice(0, 40));
-    if (ACTION_CLASS_RE.test(host.className || '')) return true;
-    return VERB_RE.test(hay);
-  }
 
   function normalizeIconFonts(root) {
     root = root || document;
@@ -471,8 +502,8 @@
     var glyphs = root.querySelectorAll(GLYPH_SEL);
     for (var i = 0; i < glyphs.length; i++) {
       var g = glyphs[i];
-      if (g.hasAttribute('data-ngis-icon')) continue;          /* already a slot   */
-      if (g.getAttribute('data-ngis-converted')) continue;     /* already done     */
+      if (g.hasAttribute('data-ngis-icon')) continue;          /* hydrated slot */
+      if (g.getAttribute('data-ngis-converted')) continue;     /* already done  */
       if (g.matches && g.matches(EXCLUDE_SELF)) continue;
       if (g.closest && g.closest(EXCLUDE_CLOSEST)) continue;
       var name = (g.textContent || '').trim();
@@ -481,29 +512,115 @@
         if (pm) name = pm[1];
       }
       if (!name) continue;
-      var key = resolve(name);
-      if (!key) {
-        if (/shield|security|lock|protect|gpp/i.test(name)) key = 'shield';
-        else if (/check|verif|ok/i.test(name)) key = 'checkCircle';
-        else if (/warn|alert|error/i.test(name)) key = 'warning';
-        else if (/star|fav/i.test(name)) key = 'star';
-        else if (/user|person|profile/i.test(name)) key = 'user';
-        else if (/file|doc|page/i.test(name)) key = 'documents';
-        else if (/folder|dir/i.test(name)) key = 'folder';
-        else if (/arrow.?up|north/i.test(name)) key = 'arrowUp';
-        else if (/spark|magic|gemini/i.test(name)) key = 'stars';
+      var lig = msLigature(name);
+      if (!lig) {
+        if (/shield|security|lock|protect|gpp/i.test(name)) lig = 'shield';
+        else if (/check|verif|ok/i.test(name)) lig = 'check_circle';
+        else if (/warn|alert|error/i.test(name)) lig = 'warning';
+        else if (/star|fav/i.test(name)) lig = 'star';
+        else if (/user|person|profile/i.test(name)) lig = 'person';
+        else if (/file|doc|page/i.test(name)) lig = 'description';
+        else if (/folder|dir/i.test(name)) lig = 'folder';
+        else if (/arrow.?up|north/i.test(name)) lig = 'arrow_upward';
+        else if (/spark|magic|gemini/i.test(name)) lig = 'auto_awesome';
       }
-      if (!key) continue;
-      var svg = svgMarkup(key);
-      if (!svg) continue;
-      g.setAttribute('data-ngis-converted', key);
-      /* Drop the font classes so the ligature font stops applying,
-         keep any sizing/colour utility classes and inherit via 1em. */
-      g.classList.remove('material-symbols-outlined', 'material-symbols', 'ph', 'ph-bold', 'ph-fill', 'ph-light', 'ph-thin', 'ph-duotone');
-      g.classList.add('ngis-icon-inline');
+      if (!lig) continue;
+      g.setAttribute('data-ngis-converted', lig);
+      g.classList.remove('ph', 'ph-bold', 'ph-fill', 'ph-light', 'ph-thin', 'ph-duotone', 'material-symbols');
+      g.classList.add('material-symbols-outlined', 'ngis-ms-icon');
       g.setAttribute('aria-hidden', 'true');
-      g.textContent = '';
-      g.insertAdjacentHTML('afterbegin', svg);
+      g.textContent = lig;
+    }
+  }
+
+  /* ── 2c. Legacy inline interface SVG → Material Symbols Outlined ──
+     Shared JS modules still emit hardcoded 24×24 stroke-current SVGs.
+     This centralized normalizer converts those interface glyphs on hydration
+     so 100% of application icons use the single Material Symbols Outlined font.
+     Non-interface artwork (160×120 illustrations, 80×80 avatars, animated
+     progress rings / checkmark draws, data-icon-preserve-fill) is never touched. */
+  var SVG_RULES = [
+    [/<circle cx="12" cy="12" r="10" \/>|<path d="M12 6v6m4 6v-6/, 'dashboard'],
+    [/x1="18" y1="6" x2="6" y2="18"|M6 18L18 6M6 6l12 12/, 'close'],
+    [/cx="11" cy="11" r="[78]"|M21 21l-6-6/, 'search'],
+    [/M18 8a6 6 0 0 0-12 0/, 'notifications'],
+    [/M19 9l-7 7-7-7|points="6 9 12 15 18 9"/, 'expand_more'],
+    [/x2="12\.01" y2="8"/, 'info'],
+    [/M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4.*(?:points="7 10 12 15 17 10"|M7 10l5 5 5-5M12 15V3)/, 'download'],
+    [/M4 16v1a3 3 0|M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5/, 'upload'],
+    [/M4 4v5h\.582|points="23 4 23 10 17 10"|M3 12a9 9 0 1 0 3-6\.7L3 8/, 'refresh'],
+    [/cx="12" cy="5" r="1"/, 'more_vert'],
+    [/cx="5" cy="12" r="1"/, 'more_horiz'],
+    [/M20 6L9 17l-5-5|M5 13l4 4L19 7|points="20 6 9 17 4 12"|uf-design-check/, 'check'],
+    [/M22 11\.08V12a10 10 0 1 1-5\.93-9\.14/, 'check_circle'],
+    [/x1="4" y1="6" x2="20" y2="6".*x1="4" y1="18" x2="20" y2="18"/, 'menu'],
+    [/x1="12" y1="5" x2="12" y2="19"|M12 5v14M5 12h14/, 'add'],
+    [/rect x="3" y="4" width="18" height="18"|cx="9" cy="6" r="0\.8"/, 'calendar_month'],
+    [/rect x="3" y="5" width="18" height="14"/, 'mail'],
+    [/cx="12" cy="8" r="4"/, 'person'],
+    [/M9 21H5a2 2 0/, 'logout'],
+    [/cx="12" cy="12" r="9" \/><polyline points="12 7 12 12 15 14"/, 'schedule'],
+    [/cx="12" cy="12" r="9" \/><ellipse/, 'language'],
+    [/points="3 6 5 6 21 6"/, 'delete'],
+    [/points="9 18 15 12 9 6"|M9 18l6-6-6-6/, 'chevron_right'],
+    [/M15 18l-6-6 6-6|points="15 18 9 12 15 6"/, 'chevron_left'],
+    [/M1 12s4-8 11-8|M2 12s3\.5-7/, 'visibility'],
+    [/M11 4H4a2 2 0 0 0-2 2v14/, 'edit'],
+    [/polygon points="22 3 2 3 10 12\.46/, 'filter_list'],
+    [/rect x="9" y="9" width="13" height="13"/, 'content_copy'],
+    [/M4 21v-7M4 10V3M12 21v-9/, 'tune'],
+    [/M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z/, 'shield'],
+    [/M18 13v6a2 2 0 0 1-2 2H5/, 'open_in_new'],
+    [/(?:M22 10v6M2 10l10-5 10 5-10 5z|M22 10v6.*M2 10l10-5)/, 'school'],
+    [/M3 9\.5L12 3l9 6\.5V20/, 'home'],
+    [/cx="9" cy="8" r="3\.5"/, 'group'],
+    [/M2 5a2 2 0 0 1 2-2h16/, 'desktop_windows'],
+    [/x1="18" y1="20" x2="18" y2="10"/, 'bar_chart'],
+    [/M19\.4 15a1\.65 1\.65 0/, 'settings'],
+    [/M9 5H7a2 2 0 0 0-2 2v12/, 'content_paste'],
+    [/M14 2H6a2 2 0 0 0-2 2v16/, 'description']
+  ];
+  var SVG_EXCLUDE = /animate-spin|ngis-ptr-arc|ngis-check-path|ngis-check-mark|ngis-check-ring|ngis-undo-ring|uf-design-ring|nrg-check-mark|nrg-check-circle/;
+
+  function normalizeInlineSvgs(root) {
+    root = root || document;
+    if (!root.querySelectorAll) return;
+    var svgs = root.querySelectorAll('svg');
+    for (var i = 0; i < svgs.length; i++) {
+      var s = svgs[i];
+      if (s.getAttribute('data-ngis-converted')) continue;
+      if (s.hasAttribute('data-icon-preserve-fill')) continue;
+      if (s.closest && s.closest('[data-icon-preserve-fill], .brand-logo, .ngis-3d-icon')) continue;
+      var vb = s.getAttribute('viewBox') || '';
+      if (vb && vb !== '0 0 24 24') continue;
+      var inner = (s.innerHTML || '')
+        .replace(/<\/(?:path|polyline|line|circle|rect|polygon|ellipse)>/gi, ' />')
+        .replace(/\s*\/>/g, ' />')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!inner || inner.indexOf('+') >= 0) continue;
+      var cls = String(s.getAttribute('class') || '');
+      if (SVG_EXCLUDE.test(cls + ' ' + inner)) continue;
+      var rawW = s.getAttribute('width') || '';
+      var w = parseFloat(rawW);
+      if (!isFinite(w) || w <= 0) {
+        try { w = parseFloat(getComputedStyle(s).width); } catch (e) { w = 0; }
+      }
+      if (!isFinite(w) || w <= 0 || w > 28) continue;
+      var lig = null;
+      for (var r = 0; r < SVG_RULES.length; r++) {
+        if (SVG_RULES[r][0].test(inner)) { lig = SVG_RULES[r][1]; break; }
+      }
+      if (!lig) continue;
+      var span = document.createElement('span');
+      span.className = (cls.replace(/\bngis-svg-icon\b/g, '').trim() +
+        ' material-symbols-outlined ngis-ms-icon').trim();
+      span.style.fontSize = Math.round(w) + 'px';
+      span.setAttribute('aria-hidden', 'true');
+      span.setAttribute('focusable', 'false');
+      span.setAttribute('data-ngis-converted', lig);
+      span.textContent = lig;
+      s.parentNode.replaceChild(span, s);
     }
   }
 
@@ -692,7 +809,7 @@
   }
 
   /* ── 6. Mutation observer: hydrate dynamically added rows ─── */
-  function refresh(root) { hydrate(root); normalizeIconFonts(root); }
+  function refresh(root) { hydrate(root); normalizeIconFonts(root); normalizeInlineSvgs(root); }
 
   function observe() {
     if (!window.MutationObserver || observe._done) return;
@@ -726,11 +843,13 @@
 
   /* ── 8. Public API ────────────────────────────────────────── */
   var api = {
-    icon: svgMarkup,
+    icon: msMarkup,
     iconNames: Object.keys(PATHS),
+    materialNames: MS_NAMES,
     hydrate: hydrate,
     hydrateAll: function () { refresh(document); },
     normalize: normalizeIconFonts,
+    normalizeInlineSvgs: normalizeInlineSvgs,
     /* ActionDropdown */
     ActionDropdown: {
       open: function (target, trigger) { var m = dropMenuEl(target); if (m) openMenu(m, trigger || target); },
@@ -741,8 +860,10 @@
   };
 
   window.NGIS = window.NGIS || {};
-  window.NGIS.icon = svgMarkup;
+  window.NGIS.icon = msMarkup;
+  window.NGIS.materialNames = MS_NAMES;
   window.NGIS.hydrate = hydrate;
+  window.NGIS.normalizeInlineSvgs = normalizeInlineSvgs;
   /* Canonical alias — 7+ shared modules (ux-system dialogs, pagination,
      exam calendars, search, academic calendar) call NGIS.hydrateIcons.
      It never existed, so every dynamically injected icon silently

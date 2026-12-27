@@ -10,7 +10,7 @@ Run (dev server on http://127.0.0.1:3000):
 Covers Student pages + student-accessed shared department pages at
 320 / 360 / 375 / 390 / 430 / 768 / 1024 / 1280 / 1440px:
   - centralized student-stitch.css loaded in managed tail
-  - app font system (Red Hat Text / Instrument Sans / Spline Sans Mono) preserved
+  - app font system (Plus Jakarta Sans + Material Symbols Outlined) preserved
   - app color tokens (NGIS green #176B45, canvas #F7F9F7) preserved
   - no horizontal document/body overflow
   - no clipped page header / title
@@ -27,7 +27,6 @@ PAGES = [
     "pages/student/student.html",
     "pages/student/student-calendar.html",
     "pages/student/student-timetable.html",
-    "pages/student/student-notebook.html",
     "pages/student/student-assignments.html",
     "pages/student/student-exams.html",
     "pages/student/student-grades.html",
@@ -127,7 +126,8 @@ CAL_PROBE = r"""() => {
 
 with sync_playwright() as p:
     browser = p.chromium.launch(args=["--no-proxy-server"])
-    for rel in ("pages/student/student-assignments.html", "pages/student/student-profile.html", "pages/student/student-grades.html"):
+    # Student Grades ZIP redesign uses vertical/pill filter tabs, not [data-ngis-sliding-tabs].
+    for rel in ("pages/student/student-assignments.html", "pages/student/student-profile.html"):
         ctx = browser.new_context(viewport={"width": 1440, "height": 900})
         pg = ctx.new_page()
         tag = rel.split('/')[-1].replace('.html', '')
@@ -169,12 +169,12 @@ with sync_playwright() as p:
                 check(f"{tag}.no_h_scroll", d["docScrollW"] <= d["vw"] + 1 and d["bodyScrollW"] <= d["vw"] + 1,
                       f"doc={d['docScrollW']} body={d['bodyScrollW']} vw={d['vw']}")
                 check(f"{tag}.stitch_loaded", d["hasStitch"] and d["stitchBeforeTypo"])
-                check(f"{tag}.app_font", "Red Hat Text" in d["bodyFont"] or "Instrument Sans" in d["bodyFont"], str(d["bodyFont"]))
+                check(f"{tag}.app_font", "Plus Jakarta Sans" in d["bodyFont"], str(d["bodyFont"]))
                 check(f"{tag}.app_canvas", d["bodyBg"] in ("rgb(247, 249, 247)",), str(d["bodyBg"]))
                 if d["h1Rect"]:
                     check(f"{tag}.h1_not_clipped", d["h1Rect"]["left"] >= -1 and d["h1Rect"]["right"] <= d["vw"] + 1,
                           str(d["h1Rect"]))
-                    check(f"{tag}.h1_font", "Red Hat Text" in (d["h1Font"] or ""), str(d["h1Font"]))
+                    check(f"{tag}.h1_font", "Plus Jakarta Sans" in (d["h1Font"] or ""), str(d["h1Font"]))
                 if w <= 1024:
                     check(f"{tag}.hamburger", d["hamburgerVisible"])
                 if w <= 430:

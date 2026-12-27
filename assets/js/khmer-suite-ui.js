@@ -4410,20 +4410,34 @@
 
   /* ── Modals & Dialogs ─────────────────────────────────────────────────── */
 
-  function candidateListHtml(m) {
+  function zipTeacherCandidates(m) {
     var cands = E.candidates({ key: m.key, subjectId: m.subjectId, q: m.q });
-    if (!cands.length) return '<div class="ks-empty">No available teachers for this period</div>';
+    return (m.zipFilter === 'capacity' ? cands.filter(function (c) { return c.remaining >= 5 || c.assigned === 0; }) : cands);
+  }
 
+  function zipTeacherAvatar(name) {
+    if (window.PEAvatar && typeof window.PEAvatar.img === 'function') {
+      return window.PEAvatar.img(name, 'pe-avatar-img', 40, 'T');
+    }
+    return '<span class="pe-avatar-fallback" style="width:40px;height:40px">T</span>';
+  }
+
+  function candidateListHtml(m) {
+    var cands = zipTeacherCandidates(m);
+    if (!cands.length) return '<div class="pe-zip-modal-empty">No matching teachers</div>';
     return cands.map(function (c) {
       var cName = c.name_en || D.toEnTeacher(c.name_kh) || c.name_kh;
-      var statusText = c.available ? 'Available' : 'Busy';
-      return '<button class="ks-candidate ' + (c.available ? '' : 'busy') + '" data-act="candidate-pick" data-id="' + esc(c.id) + '" ' + (c.available ? '' : 'disabled') + '>' +
-        '<span class="mark" style="background:' + esc(c.color) + '">' + esc(c.code) + '</span>' +
-        '<div class="inf">' +
-          '<div style="font-weight:500">' + esc(cName) + '</div>' +
-          '<small>' + esc(c.code) + ' · Workload ' + kh(c.assigned) + '/' + kh(c.target) + ' hrs · Remaining ' + kh(c.remaining) + ' hrs</small>' +
-        '</div>' +
-        '<span class="ks-badge ' + (c.available ? 'ok' : 'bad') + '">' + esc(statusText) + '</span>' +
+      var pct = Math.min(100, Math.round(((c.assigned || 0) / (c.target || 17)) * 100));
+      var selected = m.selectedTeacherId === c.id;
+      return '<button type="button" class="pe-zip-tchr-row' + (selected ? ' is-selected' : '') + '"' +
+        ' data-act="zip-select-teacher" data-id="' + esc(c.id) + '"' + (c.available ? '' : ' disabled') +
+        ' aria-pressed="' + (selected ? 'true' : 'false') + '">' +
+        '<div class="pe-zip-tchr-left">' + zipTeacherAvatar(cName) +
+          '<div class="pe-zip-tchr-info"><div class="pe-zip-tchr-name">' + esc(cName) + ' <span class="pe-zip-tchr-code">' + esc(c.code) + '</span></div>' +
+          '<div class="pe-zip-tchr-load"><span class="pe-zip-load-bar"><span style="width:' + pct + '%"></span></span>' +
+          '<span class="pe-zip-load-txt">' + kh(c.assigned) + '/' + kh(c.target) + ' hrs · ' + kh(c.remaining) + ' hrs left</span></div></div></div>' +
+        '<div class="pe-zip-tchr-right"><span class="pe-status pe-status--' + (c.available ? 'success' : 'warning') + '">' + (c.available ? 'Available' : 'Busy') + '</span>' +
+        '<span class="material-symbols-outlined ngis-ms-icon pe-zip-radio" aria-hidden="true">' + (selected ? 'check_circle' : 'radio_button_unchecked') + '</span></div>' +
       '</button>';
     }).join('');
   }
@@ -4637,22 +4651,54 @@
       '</div></div>';
     }
 
-    // 1. Searchable Teacher Candidate Picker
+    // 1. Searchable Teacher Candidate Picker (ZIP v2 — Select Teacher modal)
     if (m.type === 'teacher') {
       var p = D.parseGridKey(m.key);
       var sub = (E.index().subjects || {})[m.subjectId] || {};
       var subName = sub.name_en || D.toEnSubject(sub.name_kh);
       var clName = D.toEnClass(clsMap(ctx.state)[p.class_id]);
-      return '<div class="ks-backdrop" data-act="modal-backdrop"><div class="ks-modal">' +
-        '<div class="ks-modal-head">' +
-          '<div><div class="ks-modal-title">Select Teacher · Class ' + esc(clName) + '</div>' +
-          '<div class="ks-sub">' + esc(D.toEnDay(p.day)) + ' · ' + esc(D.toEnShift(p.shift)) + ' Period ' + kh(p.period) + ' · ' + esc(subName) + '</div></div>' +
-          '<button class="ks-close" data-act="modal-close"><span class="material-symbols-outlined text-[14px]">close</span></button>' +
-        '</div>' +
-        '<div class="ks-modal-body">' +
-          '<input id="ks-candidate-search" class="ks-input" placeholder="Search teacher by name or code..." value="' + esc(m.q || '') + '" style="width:100%;margin-bottom:10px">' +
-          '<div class="ks-candidate-list" id="ks-candidate-list">' + candidateListHtml(m) + '</div>' +
-        '</div></div></div>';
+      var tchrCount = zipTeacherCandidates(m).length;
+      var tchrSelected = (ctx.state.teachers || []).filter(function (t) { return t.id === m.selectedTeacherId; })[0];
+      var tchrSelName = tchrSelected ? (tchrSelected.name_en || D.toEnTeacher(tchrSelected.name_kh) || tchrSelected.name_kh) : '';
+      return '<div class="pe-zip-modal" data-act="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="peZipTeacherTitle">' +
+        '<div class="pe-zip-dialog pe-zip-dialog--teacher">' +
+          '<header class="pe-zip-modal-head">' +
+            '<div class="pe-zip-modal-head-copy">' +
+              '<div class="pe-zip-modal-pills">' +
+                '<span class="pe-tag pe-tag-muted"><span data-ngis-icon="schedule" aria-hidden="true"></span>' + esc(clName) + ' · ' + esc(D.toEnDay(p.day)) + ' · ' + esc(D.toEnShift(p.shift)) + ' Period ' + kh(p.period) + '</span>' +
+                '<span class="pe-tag pe-tag-warn">' + esc(subName) + '</span>' +
+              '</div>' +
+              '<h2 id="peZipTeacherTitle" class="pe-zip-modal-title">Select Teacher</h2>' +
+            '</div>' +
+            '<button type="button" class="pe-zip-modal-close" data-act="modal-close" aria-label="Close teacher selector"><span data-ngis-icon="close" aria-hidden="true"></span></button>' +
+          '</header>' +
+          '<div class="pe-zip-conflict-banner" id="peZipConflictBanner">' +
+            '<span data-ngis-icon="error" aria-hidden="true"></span>' +
+            '<p>Teacher is already teaching another class this period. Choose an available teacher below.</p>' +
+            '<button type="button" aria-label="Dismiss alert" onclick="var b=document.getElementById(\'peZipConflictBanner\'); if(b) b.hidden=true;"><span data-ngis-icon="close" aria-hidden="true"></span></button>' +
+          '</div>' +
+          '<div class="pe-zip-modal-filter pe-zip-modal-filter--stack">' +
+            '<div class="pe-zip-modal-search">' +
+              '<span data-ngis-icon="search" aria-hidden="true"></span>' +
+              '<input id="ks-candidate-search" type="search" autocomplete="off" placeholder="Search teacher by name or code..." aria-label="Search teacher by name or code" value="' + esc(m.q || '') + '">' +
+            '</div>' +
+            '<div class="pe-zip-filter-row">' +
+              '<div class="pe-zip-modal-pills">' +
+                '<button type="button" class="pe-zip-pill' + (m.zipFilter !== 'capacity' ? ' is-active' : '') + '" data-act="zip-teacher-filter" data-filter="all">All Available (' + E.candidates({ key: m.key, subjectId: m.subjectId }).length + ')</button>' +
+                '<button type="button" class="pe-zip-pill' + (m.zipFilter === 'capacity' ? ' is-active' : '') + '" data-act="zip-teacher-filter" data-filter="capacity">Most Capacity</button>' +
+              '</div>' +
+              '<span class="pe-zip-result-count" id="peZipTeacherCount">' + tchrCount + ' ' + (tchrCount === 1 ? 'teacher' : 'teachers') + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="pe-zip-modal-list" id="ks-candidate-list">' + candidateListHtml(m) + '</div>' +
+          '<footer class="pe-zip-modal-foot">' +
+            '<span class="pe-zip-modal-summary" id="peZipTeacherSummary">' + (tchrSelected ? ('Selected: ' + esc(tchrSelName) + ' (' + esc(tchrSelected.code) + ')') : ('Select a teacher to assign to ' + esc(D.toEnShift(p.shift)) + ' Period ' + kh(p.period) + '.')) + '</span>' +
+            '<div class="pe-zip-foot-btns">' +
+              '<button type="button" class="pe-zip-modal-btn" data-act="modal-close">Cancel</button>' +
+              '<button type="button" class="pe-zip-modal-btn pe-zip-modal-btn--primary" data-act="candidate-pick" data-id="' + esc(m.selectedTeacherId || '') + '"' + (m.selectedTeacherId ? '' : ' disabled') + '>Assign Teacher</button>' +
+            '</div>' +
+          '</footer>' +
+        '</div></div>';
     }
 
     // 2. Section 8 Teacher Replacement Confirmation Modal
@@ -4942,6 +4988,18 @@
       case 'zip-wizard-tab':
         local.zipWizardTab = id;
         render();
+        break;
+      case 'zip-teacher-filter':
+        if (local.modal && local.modal.type === 'teacher') {
+          local.modal.zipFilter = target.dataset.filter || 'all';
+          render();
+        }
+        break;
+      case 'zip-select-teacher':
+        if (local.modal && local.modal.type === 'teacher') {
+          local.modal.selectedTeacherId = id;
+          render();
+        }
         break;
       case 'zip-wizard-view': {
         var zSub = (ctx.state.subjects || []).filter(function (s) { return s.id === target.dataset.sid; })[0] || {};
@@ -5674,6 +5732,11 @@
       local.modal.q = e.target.value;
       var list = document.getElementById('ks-candidate-list');
       if (list) list.innerHTML = candidateListHtml(local.modal);
+      var cnt = document.getElementById('peZipTeacherCount');
+      if (cnt) {
+        var n = zipTeacherCandidates(local.modal).length;
+        cnt.textContent = n + ' ' + (n === 1 ? 'teacher' : 'teachers');
+      }
     } else if (e.target.dataset && e.target.dataset.change === 'assign-search-q') {
       local.teacherSearchQ = e.target.value;
       render();
@@ -5684,7 +5747,7 @@
   }
 
   function openTeacherModal(key, subjectId, teacherId) {
-    local.modal = { type: 'teacher', key: key, subjectId: subjectId, teacherId: teacherId, q: '' };
+    local.modal = { type: 'teacher', key: key, subjectId: subjectId, teacherId: teacherId, q: '', zipFilter: 'all', selectedTeacherId: null };
     local.targetKey = key;
     render();
     setTimeout(function () {
@@ -5832,12 +5895,7 @@
     var hoursText = assignedHours + ' / ' + targetHours + ' hrs';
     var diffBadge = diffHours > 0 ? ('+' + diffHours + ' hrs') : (diffHours < 0 ? (diffHours + ' hrs') : 'Balanced');
     var diffTone = diffHours > 0 ? 'pe-xs-pill--warn' : 'pe-xs-pill--ok';
-    var pageSize = parseInt(local.zipWizardPageSize, 10) || 5;
-    var totalPages = Math.max(1, Math.ceil(classAssignments.length / pageSize));
-    var page = Math.min(Math.max(1, parseInt(local.zipWizardPage, 10) || 1), totalPages);
-    local.zipWizardPage = page;
-    var start = (page - 1) * pageSize;
-    var visible = classAssignments.slice(start, start + pageSize);
+    var visible = classAssignments;
     var mobTab = local.zipWizardTab === 'workload' ? 'workload' : 'subjects';
 
     // Class switcher tabs
@@ -5886,7 +5944,7 @@
           '<div class="pe-ks-code">' + esc(z.code) + '</div>' +
           '<div class="min-w-0">' +
             '<div class="pe-ks-subtitle">' + esc(z.nameEn) + (z.nameKh ? '<span>(' + esc(z.nameKh) + ')</span>' : '') + '</div>' +
-            '<div class="pe-ks-teacher">Teacher ' + esc(z.tchr.code) + ' (' + esc(z.tName) + ')</div>' +
+            '<div class="pe-ks-teacher pe-avatar-cell" style="gap:6px">' + zipTeacherAvatar(z.tName).replace('width="40" height="40"', 'width="16" height="16"').replace('pe-avatar-img', 'pe-avatar-img pe-avatar-img--xs') + '<span>Teacher ' + esc(z.tchr.code) + ' (' + esc(z.tName) + ')</span></div>' +
           '</div>' +
         '</div>' +
         '<div class="pe-ks-subright">' +
@@ -5907,7 +5965,7 @@
             '<div class="pe-ks-code">' + esc(z.code) + '</div>' +
             '<div class="min-w-0">' +
               '<div class="pe-ks-subtitle">' + esc(z.nameEn) + (z.nameKh ? '<span>(' + esc(z.nameKh) + ')</span>' : '') + '</div>' +
-              '<div class="pe-ks-teacher">Teacher ' + esc(z.tchr.code) + ' (' + esc(z.tName) + ')</div>' +
+              '<div class="pe-ks-teacher pe-avatar-cell" style="gap:6px">' + zipTeacherAvatar(z.tName).replace('width="40" height="40"', 'width="16" height="16"').replace('pe-avatar-img', 'pe-avatar-img pe-avatar-img--xs') + '<span>Teacher ' + esc(z.tchr.code) + ' (' + esc(z.tName) + ')</span></div>' +
             '</div>' +
           '</div>' +
           '<span class="pe-xs-pill">' + z.hrs + ' hrs/wk</span>' +
@@ -5921,19 +5979,7 @@
       '</div>';
     }).join('');
 
-    var pagerBtns = '';
-    for (var pi = 1; pi <= totalPages; pi++) {
-      pagerBtns += '<button type="button" class="pe-ks-pager-btn' + (pi === page ? ' is-active' : '') + '" data-act="zip-wizard-page" data-id="' + pi + '">' + pi + '</button>';
-    }
-    var pagerHtml = '<div class="pe-ks-pager">' +
-      '<div style="display:flex;align-items:center;gap:8px;"><span>Rows per page:</span>' +
-      '<select data-change="zip-wizard-pagesize" aria-label="Rows per page">' +
-        [5, 10, 25].map(function (n) { return '<option value="' + n + '"' + (n === pageSize ? ' selected' : '') + '>' + n + '</option>'; }).join('') +
-      '</select><span>' + (classAssignments.length ? (start + 1 + '–' + Math.min(start + pageSize, classAssignments.length) + ' of ' + classAssignments.length) : '0 of 0') + '</span></div>' +
-      '<div class="pe-ks-pager-ctrls"><button type="button" class="pe-ks-pager-btn" data-act="zip-wizard-page" data-id="' + Math.max(1, page - 1) + '"' + (page === 1 ? ' disabled' : '') + '>Prev</button>' +
-      pagerBtns +
-      '<button type="button" class="pe-ks-pager-btn" data-act="zip-wizard-page" data-id="' + Math.min(totalPages, page + 1) + '"' + (page === totalPages ? ' disabled' : '') + '>Next</button></div>' +
-    '</div>';
+    var pagerHtml = '';
 
     // Teacher workload list (desktop copy uses ZIP/faculty IDs so attachWizardInteractions works)
     function workloadRowsHtml(sfx) {
@@ -5944,7 +5990,7 @@
         var p = Math.min(100, Math.round((used / target) * 100));
         var nm = (t.code || 'TR') + ' — ' + zipTeacherName(t);
         return '<div class="pe-ks-loaditem faculty-card" data-name="' + esc((nm + ' ' + (t.code || '')).toLowerCase()) + '">' +
-          '<div class="pe-ks-loadtop"><span class="pe-ks-loadname">' + esc(nm) + '</span>' + zipLoadPill(used, target) + '</div>' +
+          '<div class="pe-ks-loadtop"><span class="pe-ks-loadname pe-avatar-cell" style="gap:8px">' + zipTeacherAvatar(zipTeacherName(t)).replace('width="40" height="40"', 'width="24" height="24"').replace('pe-avatar-img', 'pe-avatar-img pe-avatar-img--sm') + '<span>' + esc(nm) + '</span></span>' + zipLoadPill(used, target) + '</div>' +
           '<div class="pe-ks-loadmeta"><span>Assigned: ' + used + 'h · Remaining: ' + rem + 'h</span><span class="pe-mono">' + used + '/' + target + 'h</span></div>' +
           '<div class="pe-bar"><div class="pe-bar-fill" style="width:' + p + '%;background:' + (rem <= 0 ? 'var(--pe-on-warning-container)' : 'var(--pe-primary)') + ';"></div></div>' +
         '</div>';

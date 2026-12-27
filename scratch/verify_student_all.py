@@ -10,7 +10,6 @@ PAGES = [
     "pages/student/student.html",
     "pages/student/student-calendar.html",
     "pages/student/student-timetable.html",
-    "pages/student/student-notebook.html",
     "pages/student/student-assignments.html",
     "pages/student/student-exams.html",
     "pages/student/student-grades.html",

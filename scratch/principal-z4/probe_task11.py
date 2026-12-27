@@ -58,7 +58,7 @@ async def layout_checks(pg, tag):
     h1s = await pg.evaluate("()=>Array.from(document.querySelectorAll('main h1, .main h1')).map(e=>e.textContent.trim())")
     check(f'{tag} exactly one main h1', len(h1s) == 1, h1s)
     font = await pg.evaluate("()=>{const h=document.querySelector('main h1'); if(!h) return ''; return getComputedStyle(h).fontFamily;}")
-    check(f'{tag} h1 uses Red Hat Text', 'Red Hat Text' in font, font)
+    check(f'{tag} h1 uses Plus Jakarta Sans (NGIS global lock)', 'Plus Jakarta Sans' in font, font)
     burger = await pg.evaluate("()=>!!document.querySelector('[data-action=\"toggle-sidebar\"], .hamburger-btn, .mobile-hamburger-btn')")
     check(f'{tag} hamburger present', burger)
 
@@ -98,7 +98,7 @@ async def run():
             check('assign: class tab switch updates active tab', active and active != first_txt, f'{first_txt} -> {active}')
 
         pager = await pg.query_selector_all('#ks-root .pe-ks-pager .pe-pg-btn, #ks-root .pe-ks-pager button')
-        check('assign: pager present', len(pager) >= 2, f'{len(pager)} pager controls')
+        check('assign: ZIP v2 has no pager footer', len(pager) == 0, f'{len(pager)} pager controls')
 
         reassign = await pg.query_selector('#ks-root [data-act="prompt-change-instructor"]')
         check('assign: Reassign button present', reassign is not None)
@@ -278,21 +278,12 @@ async def run():
             await pg.wait_for_timeout(400)
 
         rpp = await pg.query_selector('#exwRowsPerPage')
-        check('exams: rows-per-page select present', rpp is not None)
-        if rpp:
-            await rpp.select_option('5')
-            await pg.wait_for_timeout(800)
-            n = await pg.query_selector_all('#exwTableBody tr')
-            check('exams: rows-per-page changes row count', len(n) == 5, f'{len(n)} rows')
+        check('exams: ZIP v2 has no rows-per-page select', rpp is None)
 
         pager = await pg.query_selector_all('#exwPagerControls .pe-pg-btn')
-        check('exams: pager buttons render', len(pager) >= 3, f'{len(pager)}')
-        if len(pager) >= 3:
-            await pg.evaluate("()=>{const b=document.querySelectorAll('#exwPagerControls .pe-pg-btn[data-page=\"2\"]'); if(b.length) b[0].click();}")
-            await pg.wait_for_timeout(800)
-            active = await pg.evaluate("()=>{const b=document.querySelector('#exwPagerControls .pe-pg-btn.is-active'); return b?b.textContent.trim():''}")
-            rng = await pg.evaluate("()=>(document.getElementById('exwPageRange')||{}).textContent")
-            check('exams: pager changes page', active == '2', f'active={active} range={rng}')
+        check('exams: ZIP v2 has no pager footer', len(pager) == 0, f'{len(pager)}')
+        rows = await pg.query_selector_all('#exwTableBody tr')
+        check('exams: all filtered rows render without pagination', len(rows) >= 3, f'{len(rows)} rows')
 
         pa = await pg.query_selector('[data-action="publish-approved"]')
         check('exams: Publish Approved button present', pa is not None)
@@ -317,7 +308,7 @@ async def run():
         pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(f'{BASE}/pages/principal/{PAGES["exams"]}', wait_until='networkidle', timeout=45000)
         await pg.wait_for_timeout(1500)
-        cards = await pg.query_selector_all('#exwCards .pe-ex-rec')
+        cards = await pg.query_selector_all('#exwCards .pe-zip-mob-row')
         check('exams mobile: record cards render', len(cards) >= 3, f'{len(cards)} cards')
         table_hidden = await pg.evaluate("()=>{const t=document.querySelector('.pe-ex-table'); return t?getComputedStyle(t).display:'none'}")
         check('exams mobile: table hidden', table_hidden == 'none', table_hidden)
@@ -349,8 +340,8 @@ async def run():
         check('profile: 4 role permission cards', len(perms) == 4, f'{len(perms)}')
         log = await pg.query_selector_all('#peProfLog li')
         check('profile: activity log populated from audit trail', len(log) >= 1, f'{len(log)} entries')
-        initials = await pg.evaluate("()=>(document.getElementById('peProfInitials')||{}).textContent")
-        check('profile: initials rendered from name', initials == 'LB', initials)
+        avatar = await pg.evaluate("()=>{const e=document.getElementById('peProfInitials'); return e?(e.tagName+':'+(e.getAttribute('src')||'')):''}")
+        check('profile: ZIP v2 portrait avatar rendered', avatar.startswith('IMG:') and 'pe-avatar-1.jpg' in avatar, avatar)
 
         so = await pg.query_selector('#peSignOutBtn')
         check('profile: Sign Out button present', so is not None)

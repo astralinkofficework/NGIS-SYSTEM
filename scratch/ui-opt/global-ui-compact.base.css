@@ -1,0 +1,180 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   NGIS-SYSTEM — Global Compact Shell & Responsive Standards
+   Implements the global UI optimization spec across all portals:
+     - Sidebar 240px (spec 220–240px), labels wrap instead of clipping
+       mid-word, nested indentation tightened, min-width guards
+     - Topbar search shrinks (flex 1 1 240px; min-width 140px) while action
+       icons + profile chip stay flex-shrink: 0 and never collide
+     - Shared card/section rhythm kept compact
+   Scope: html body (all portals). Typography hierarchy remains owned by
+   global-typography.css (h1 26px/700, body 14px/400, th 13px/700 ...).
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. Sidebar: 240px, clip-free labels ──────────────────────────────── */
+/* Labels wrap instead of clipping mid-word on every viewport (desktop and
+   the mobile drawer). Geometry below is desktop-only so the mobile drawer
+   keeps its locked responsive width / row scaling. */
+html body #sidebar.sidebar .nav-link-label {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: anywhere !important;
+  line-height: 1.25 !important;
+  min-width: 0 !important;
+}
+
+@media (min-width: 1025px) {
+  html body #sidebar.sidebar {
+    width: 240px !important;
+    min-width: 240px !important;
+    max-width: 240px !important;
+  }
+
+  html body #sidebar.sidebar > .side-nav {
+    padding: 8px 8px 16px !important;
+    gap: 6px !important;
+  }
+
+  html body #sidebar.sidebar .nav-group-links > div,
+  html body #sidebar.sidebar .nav-subgroup-links > div,
+  html body #sidebar.sidebar .nav-nested-links > div {
+    min-width: 0 !important;
+  }
+
+  html body #sidebar.sidebar :is(.nav-link, .nav-subgroup-label, .nav-nested-label) {
+    height: auto !important;
+    min-height: 36px !important;
+    padding: 6px 8px !important;
+    gap: 8px !important;
+    white-space: normal !important;
+    min-width: 0 !important;
+  }
+
+  html body #sidebar.sidebar .nav-subgroup-links {
+    padding-left: 8px !important;
+    margin-left: 6px !important;
+  }
+
+  html body #sidebar.sidebar .nav-nested-links {
+    padding-left: 8px !important;
+    margin-left: 6px !important;
+  }
+
+  html body #sidebar.sidebar .nav-sub-link,
+  html body #sidebar.sidebar .nav-nested-link {
+    min-height: 34px !important;
+    height: auto !important;
+  }
+
+  html body #sidebar.sidebar .nav-group-label {
+    min-height: 26px !important;
+    padding: 4px 8px 2px !important;
+  }
+}
+
+/* Desktop geometry follows the 240px sidebar (collapsed state untouched). */
+@media (min-width: 1025px) {
+  html body .shell > .main:not(.sidebar-collapsed) {
+    margin-left: 240px !important;
+    width: calc(100% - 240px) !important;
+  }
+}
+
+/* ── 2. Topbar: shrinkable search, pinned actions & profile ───────────── */
+html body .hero .hero-topbar {
+  min-width: 0 !important;
+  flex-wrap: nowrap !important;
+  gap: 12px !important;
+}
+
+html body .hero .htb-search-wrap {
+  flex: 1 1 240px !important;
+  min-width: 140px !important;
+  max-width: 420px !important;
+  width: auto !important;
+}
+
+html body .hero .htb-search-wrap:focus-within {
+  flex: 1 1 240px !important;
+  min-width: 140px !important;
+  max-width: 420px !important;
+  width: auto !important;
+}
+
+html body .hero .htb-search-input,
+html body .hero .htb-search-wrap input {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+
+html body .hero .htb-right-controls {
+  flex: 0 0 auto !important;
+  flex-shrink: 0 !important;
+  min-width: 0 !important;
+  gap: 6px !important;
+}
+
+html body .hero :is(.htb-ctrl-btn, .htb-profile-chip, .htb-hamburger) {
+  flex: 0 0 auto !important;
+  flex-shrink: 0 !important;
+}
+
+html body .hero .htb-brand-wrap {
+  flex: 0 0 auto !important;
+  min-width: 0 !important;
+}
+
+html body .hero .htb-chip-text {
+  min-width: 0 !important;
+  max-width: 160px !important;
+}
+
+@media (max-width: 1279px) {
+  html body .hero .htb-search-kbd {
+    display: none !important;
+  }
+}
+
+@media (max-width: 1024px) {
+  html body .hero .htb-search-wrap {
+    flex: 1 1 160px !important;
+    min-width: 120px !important;
+  }
+}
+
+/* ── 3. Shared compact rhythm ─────────────────────────────────────────── */
+html body .main :is(.ngis-card, .workspace-card) {
+  padding: 18px !important;
+}
+
+html body .main :is(.ngis-section, .workspace-section) {
+  margin-bottom: 20px !important;
+}
+
+/* Badges never shrink or wrap awkwardly inside cards */
+html body .main :is(.ngis-card, .workspace-card) :is(.badge, .pill, .ngis-badge, .status-badge) {
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Long headings never clip against metadata pills */
+html body .main :is(.ngis-page-head, .page-header, .workspace-head, .st-ref-head) {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 12px !important;
+  align-items: flex-end !important;
+}
+
+html body .main :is(.ngis-page-head, .page-header, .workspace-head, .st-ref-head) > * {
+  min-width: 0 !important;
+}
+
+/* Legacy page shells that declare `flex flex-col` on .page rely on a utility
+   layer that is not always present — keep the shell stacked vertically. */
+html body .main > .page.flex-col {
+  flex-direction: column !important;
+}
+
+html body .main > .page.flex-col.gap-6 {
+  gap: 20px !important;
+}

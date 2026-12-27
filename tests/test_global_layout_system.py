@@ -91,7 +91,9 @@ PROBE = r"""() => {
 
   // Ad-hoc radius census on visible main elements
   const adHoc = {};
-  const allowed = new Set(['0px', '6px', '8px', '10px', '12px', '50%', '9999px', '999px']);
+  // 24px is the approved ZIP surface radius (classwork / department / global
+  // compact toolbars). Everything else stays on the canonical scale.
+  const allowed = new Set(['0px', '6px', '8px', '10px', '12px', '24px', '50%', '9999px', '999px']);
   for (const e of document.querySelectorAll('main *')) {
     if (!vis(e)) continue;
     const r = getComputedStyle(e).borderRadius;
@@ -178,9 +180,11 @@ with sync_playwright() as p:
                       f"doc={d['docScrollW']} body={d['bodyScrollW']} vw={d['vw']}")
                 if w >= 1024 and d["rootX"] is not None:
                     # Centered container: symmetric insets within 24px tolerance
+                    # ZIP canvases use 1280px container-max (grades + departments).
+                    max_canvas = 1280 if ("student-grades.html" in rel or "departments.html" in rel) else 1168
                     leftInset = d["rootX"] - (d["mainX"] or 0)
                     rightInset = (d["mainX"] or 0) + (d["mainW"] or 0) - d["rootRight"]
-                    check(f"{tag}.centered_container", d["rootW"] <= 1168 and abs(leftInset - rightInset) <= 24,
+                    check(f"{tag}.centered_container", d["rootW"] <= max_canvas and abs(leftInset - rightInset) <= 24,
                           f"root={d['rootX']}..{d['rootRight']} main={d['mainX']}..{(d['mainX'] or 0)+(d['mainW'] or 0)}")
                 if d["h1X"] is not None:
                     check(f"{tag}.h1_not_clipped", d["h1X"] >= -1 and d["h1Right"] <= d["vw"] + 1,
@@ -190,7 +194,16 @@ with sync_playwright() as p:
                 if d["numTotal"]:
                     check(f"{tag}.tabular_numerals", d["numTabular"] >= d["numTotal"] * 0.9,
                           f"{d['numTabular']}/{d['numTotal']}")
-                check(f"{tag}.canonical_radii", not d["adHoc"], str(d["adHoc"]))
+                # ZIP redesigns keep their source-of-truth surface radii:
+                # classwork ZIP = 24px hero/cards, departments ZIP = 16px cards.
+                if "student-assignments.html" in rel:
+                    allowed_adhoc = {"24px"}
+                elif "departments.html" in rel:
+                    allowed_adhoc = {"16px"}
+                else:
+                    allowed_adhoc = set()
+                ad_hoc = {k: v for k, v in d["adHoc"].items() if k not in allowed_adhoc}
+                check(f"{tag}.canonical_radii", not ad_hoc, str(d["adHoc"]))
                 check(f"{tag}.no_bar_side_borders", d["barSideBorders"] == 0, str(d["barSideBorders"]))
                 check(f"{tag}.truncation_primitives", d["truncOk"])
                 if w <= 1024:

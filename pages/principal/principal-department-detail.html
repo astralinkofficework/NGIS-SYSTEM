@@ -11,15 +11,16 @@
 <link rel="stylesheet" href="../../assets/css/interactions.css">
 <link rel="stylesheet" href="../../assets/css/design-system.css">
 <link rel="stylesheet" href="../../assets/css/ui-states.css">
-<link rel="stylesheet" href="../../assets/css/action-icons.css?v=1.13.2">
+<link rel="stylesheet" href="../../assets/css/action-icons.css?v=2.0">
 <link rel="stylesheet" href="../../assets/css/ui-cleanup.css">
-<link rel="stylesheet" href="../../assets/css/principal-exec.css?v=1.8">
+<link rel="stylesheet" href="../../assets/css/principal-exec.css?v=2.1">
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script>try{localStorage.setItem('ngis-theme','light');document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 <script src="../../assets/js/auth.js"></script>
 <script src="../../assets/js/protect.js"></script>
 <script src="_auth-bootstrap.js"></script>
-<script src="../../assets/js/action-icons.js?v=1.13.2" defer></script>
+<script src="../../assets/js/action-icons.js?v=2.2" defer></script>
+    <link id="ngisGoogleFonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL@20..48,100..700,0..1&display=swap">
 </head>
 
 <body data-role="principal" data-portal="principal" data-page="departments">
@@ -103,6 +104,7 @@
 window.PAGE = { role: 'principal', active: 'departments' };
 window.HERO_CONFIG = { role: 'principal', active: 'departments', showHeroBody: false, isDashboard: false, title: 'Department Detail', homeLink: 'principal.html', profileLink: 'principal-profile.html' };
 </script>
+<script src="../../assets/js/principal-avatars.js"></script>
 <script src="../../assets/js/hero.js"></script>
 <script src="../../assets/js/layout.js"></script>
 <script>
@@ -136,6 +138,10 @@ function shortDeptLabel(d) {
 function statusPill(st) {
   const a = String(st || 'active').toLowerCase() === 'active';
   return a ? '<span class="pe-status pe-status--success">Active</span>' : '<span class="pe-status pe-status--warning">' + escH(st || 'Review') + '</span>';
+}
+function personAvatar(name, size) {
+  if (window.PEAvatar && typeof window.PEAvatar.img === 'function') return window.PEAvatar.img(name || '', 'pe-avatar-img', size || 32, 'N');
+  return '<span class="pe-avatar-fallback" style="width:' + (size || 32) + 'px;height:' + (size || 32) + 'px">N</span>';
 }
 
 async function boot() {
@@ -252,15 +258,15 @@ function renderTabBody() {
     const rows = deptTeachers.slice(0, 40);
     body.innerHTML = rows.length
       ? '<div class="pe-tbl-wrap"><table class="pe-table"><thead><tr><th>Teacher</th><th>Subject</th><th>Assigned Classes</th><th>Status</th></tr></thead><tbody>' +
-        rows.map(t => '<tr><td><span style="font-weight:600;">' + escH(t.name) + '</span><span class="pe-cell-sub">' + escH(t.email || '') + '</span></td><td>' + escH(t.subject || '—') + '</td><td>' + escH((t.classes || []).join(', ') || '—') + '</td><td>' + statusPill(t.status) + '</td></tr>').join('') +
-        '</tbody></table></div><div class="pe-rec-list" style="padding:12px;">' + rows.map(t => '<div class="pe-rec"><div class="pe-rec-top"><div class="pe-rec-copy"><span style="font-weight:600;font-size:14px;">' + escH(t.name) + '</span><div class="pe-cell-sub">' + escH(t.subject || '—') + '</div></div>' + statusPill(t.status) + '</div></div>').join('') + '</div>'
+        rows.map(t => '<tr><td><div class="pe-avatar-cell">' + personAvatar(t.name, 32) + '<div><span style="display:block;font-weight:500;">' + escH(t.name) + '</span><span class="pe-cell-sub">' + escH(t.email || '') + '</span></div></div></td><td>' + escH(t.subject || '—') + '</td><td>' + escH((t.classes || []).join(', ') || '—') + '</td><td>' + statusPill(t.status) + '</td></tr>').join('') +
+        '</tbody></table></div><div class="pe-rec-list" style="padding:12px;">' + rows.map(t => '<div class="pe-rec"><div class="pe-rec-top"><div class="pe-rec-copy pe-avatar-cell">' + personAvatar(t.name, 32) + '<div><span style="font-weight:500;font-size:14px;">' + escH(t.name) + '</span><div class="pe-cell-sub">' + escH(t.subject || '—') + '</div></div></div>' + statusPill(t.status) + '</div></div>').join('') + '</div>'
       : '<div style="padding:28px;text-align:center;color:var(--pe-ink-variant);font-size:13px;">No faculty roster records matched for this department yet.</div>';
   } else if (activeTab === 'students') {
     const rows = deptStudents.slice(0, 50);
     body.innerHTML = rows.length
       ? '<div class="pe-tbl-wrap"><table class="pe-table"><thead><tr><th>Student</th><th>Class</th><th>Advisor</th><th>Status</th></tr></thead><tbody>' +
-        rows.map(s => '<tr><td><span style="font-weight:600;">' + escH(s.name) + '</span></td><td>' + escH(s.mainClass && s.mainClass.className ? s.mainClass.className : (s.class ? 'Grade ' + s.class : '—')) + '</td><td>' + escH(s.advisor || '—') + '</td><td>' + statusPill(s.status) + '</td></tr>').join('') +
-        '</tbody></table></div><div class="pe-rec-list" style="padding:12px;">' + rows.map(s => '<div class="pe-rec"><div class="pe-rec-top"><div class="pe-rec-copy"><span style="font-weight:600;font-size:14px;">' + escH(s.name) + '</span><div class="pe-cell-sub">' + escH(s.class ? 'Grade ' + s.class : '') + ' · Advisor: ' + escH(s.advisor || '—') + '</div></div>' + statusPill(s.status) + '</div></div>').join('') + '</div>'
+        rows.map(s => '<tr><td><div class="pe-avatar-cell">' + personAvatar(s.name, 32) + '<span style="font-weight:500;">' + escH(s.name) + '</span></div></td><td>' + escH(s.mainClass && s.mainClass.className ? s.mainClass.className : (s.class ? 'Grade ' + s.class : '—')) + '</td><td>' + escH(s.advisor || '—') + '</td><td>' + statusPill(s.status) + '</td></tr>').join('') +
+        '</tbody></table></div><div class="pe-rec-list" style="padding:12px;">' + rows.map(s => '<div class="pe-rec"><div class="pe-rec-top"><div class="pe-rec-copy pe-avatar-cell">' + personAvatar(s.name, 32) + '<div><span style="font-weight:500;font-size:14px;">' + escH(s.name) + '</span><div class="pe-cell-sub">' + escH(s.class ? 'Grade ' + s.class : '') + ' · Advisor: ' + escH(s.advisor || '—') + '</div></div></div>' + statusPill(s.status) + '</div></div>').join('') + '</div>'
       : '<div style="padding:28px;text-align:center;color:var(--pe-ink-variant);font-size:13px;">No student enrollment records matched for this department yet.</div>';
   } else if (activeTab === 'subjects') {
     body.innerHTML = '<div style="padding:22px 24px;"><div class="pe-chips">' + subjects.map(s => '<span class="pe-chip" style="font-size:13px;padding:7px 14px;">' + escH(s) + '</span>').join('') + '</div>' +
@@ -268,8 +274,8 @@ function renderTabBody() {
   } else if (activeTab === 'classes') {
     body.innerHTML = deptClasses.length
       ? '<div class="pe-tbl-wrap"><table class="pe-table"><thead><tr><th>Class</th><th>Homeroom Teacher</th><th>Room</th><th>Enrollment</th></tr></thead><tbody>' +
-        deptClasses.map(c => { const en = Number(c.studentCount || 0), cap = c.capacity || 35, pct = Math.min(100, Math.round(en / cap * 100)); return '<tr><td><span style="font-weight:600;">' + escH(c.name) + '</span></td><td>' + escH(c.homeroomTeacher || 'Unassigned') + '</td><td>' + escH(c.room || 'TBD') + '</td><td><div class="pe-enr"><span>' + en + '/' + cap + '</span><div class="pe-bar"><div class="pe-bar-fill" style="width:' + pct + '%"></div></div></div></td></tr>'; }).join('') +
-        '</tbody></table></div><div class="pe-rec-list" style="padding:12px;">' + deptClasses.map(c => '<div class="pe-rec"><div class="pe-rec-top"><div class="pe-rec-copy"><span style="font-weight:600;font-size:14px;">' + escH(c.name) + '</span><div class="pe-cell-sub">Homeroom: ' + escH(c.homeroomTeacher || 'Unassigned') + '</div></div></div><div class="pe-rec-foot"><span class="pe-rec-meta pe-rec-meta--plain">' + Number(c.studentCount || 0) + ' students</span></div></div>').join('') + '</div>'
+        deptClasses.map(c => { const en = Number(c.studentCount || 0), cap = c.capacity || 35, pct = Math.min(100, Math.round(en / cap * 100)); return '<tr><td><span style="font-weight:500;">' + escH(c.name) + '</span></td><td>' + escH(c.homeroomTeacher || 'Unassigned') + '</td><td>' + escH(c.room || 'TBD') + '</td><td><div class="pe-enr"><span>' + en + '/' + cap + '</span><div class="pe-bar"><div class="pe-bar-fill" style="width:' + pct + '%"></div></div></div></td></tr>'; }).join('') +
+        '</tbody></table></div><div class="pe-rec-list" style="padding:12px;">' + deptClasses.map(c => '<div class="pe-rec"><div class="pe-rec-top"><div class="pe-rec-copy"><span style="font-weight:500;font-size:14px;">' + escH(c.name) + '</span><div class="pe-cell-sub">Homeroom: ' + escH(c.homeroomTeacher || 'Unassigned') + '</div></div></div><div class="pe-rec-foot"><span class="pe-rec-meta pe-rec-meta--plain">' + Number(c.studentCount || 0) + ' students</span></div></div>').join('') + '</div>'
       : '<div style="padding:28px;text-align:center;color:var(--pe-ink-variant);font-size:13px;">No classes assigned to this department.</div>';
   }
   hyd(body);

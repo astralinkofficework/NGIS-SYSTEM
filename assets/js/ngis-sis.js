@@ -359,18 +359,28 @@
     var selectedClass = directory.filters.class_id;
     var classList = classOptions();
 
-    root.innerHTML =
-      '<div class="sis-page-head">' +
-      '<div class="sis-page-head__title">' +
-      '<span class="sis-page-head__icon">' + icon('school') + '</span>' +
-      '<div class="sis-page-head__titles"><h1>Student Information Management</h1>' +
-      '<p>Directory of student records, enrollment and account status. Search and filter within your authorized scope.</p></div>' +
-      '</div>' +
+    // When the host page already renders the unified NGIS page header
+    // (.ngis-page-header with the single <h1> + primary action), only the
+    // export action belongs here — never a second title/heading.
+    var hostHasHeader = !!document.querySelector('.ngis-page-header');
+    var headActions =
       '<div class="sis-page-head__actions">' +
       '<button type="button" class="sis-btn" data-sis-export>' + icon('download') + 'Export CSV</button>' +
-      (config.portal === 'admin' ? '<button type="button" class="sis-btn sis-btn--primary" data-sis-create>' + icon('add') + 'Add Student</button>' : '') +
-      '</div>' +
-      '</div>' +
+      (config.portal === 'admin' && !hostHasHeader ? '<button type="button" class="sis-btn sis-btn--primary" data-sis-create>' + icon('add') + 'Add Student</button>' : '') +
+      '</div>';
+    var headHtml = hostHasHeader
+      ? '<div class="sis-page-head sis-page-head--actions-only">' + headActions + '</div>'
+      : '<div class="sis-page-head">' +
+        '<div class="sis-page-head__title">' +
+        '<span class="sis-page-head__icon">' + icon('school') + '</span>' +
+        '<div class="sis-page-head__titles"><h1>Student Information Management</h1>' +
+        '<p>Directory of student records, enrollment and account status. Search and filter within your authorized scope.</p></div>' +
+        '</div>' +
+        headActions +
+        '</div>';
+
+    root.innerHTML =
+      headHtml +
 
       '<div class="sis-toolbar">' +
       '<div class="sis-search" data-sis-search-wrap>' +
