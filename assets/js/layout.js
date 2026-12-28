@@ -507,7 +507,7 @@
         _ssLink = document.createElement("link");
         _ssLink.rel = "stylesheet";
         _ssLink.setAttribute("data-ngis-shell", "");
-        _ssLink.href = _root + "assets/css/student-stitch.css?v=5.4";
+        _ssLink.href = _root + "assets/css/student-stitch.css?v=5.6";
       }
       /* Student exact-reference DOM refinements (icon/header polish only). */
       if (!document.querySelector('script[src*="student-stitch-ref.js"]')) {
@@ -523,7 +523,7 @@
         _gtLink = document.createElement("link");
         _gtLink.rel = "stylesheet";
         _gtLink.setAttribute("data-ngis-shell", "");
-        _gtLink.href = _root + "assets/css/global-typography.css?v=2.1";
+        _gtLink.href = _root + "assets/css/global-typography.css?v=2.3";
       }
       /* Global filter-bar design standard is the LAST managed stylesheet so
          the white container + borderless #F1F5EE pill pattern wins globally. */
@@ -561,7 +561,7 @@
         _glLink = document.createElement("link");
         _glLink.rel = "stylesheet";
         _glLink.setAttribute("data-ngis-shell", "");
-        _glLink.href = _root + "assets/css/global-layout-system.css?v=2.0";
+        _glLink.href = _root + "assets/css/global-layout-system.css?v=2.2";
       }
       /* Global UI Master MVP+ — compact spacing / component sizing / sidebar
          width / topbar shrink standard. Wins the cascade after the layout

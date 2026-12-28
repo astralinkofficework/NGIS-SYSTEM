@@ -1499,38 +1499,139 @@ html body[data-role="student"] .card:has(> .card-pad > .ngis-notification-card) 
   }
 }
 
-/* ── 24. STUDENT DASHBOARD — fewer, low-opacity border lines ───────────────
-   Only the outer card outlines remain, at ~9% green opacity. All nested
-   dividers (nav cards, row separators, calendar cells, avatars, toolbars)
-   are removed so the dashboard reads by whitespace and subtle surface tint
-   instead of stacked hairlines. Scoped to student.html only. */
-html body[data-role="student"].student-workspace-page {
-  --st-hairline: rgba(23, 107, 69, 0.09);
+/* ── 24. BORDERLESS STUDENT PORTAL UI REFACTOR ────────────────────────────
+   Removes all visible borders, strokes, outlines, and box-heavy dividers
+   across the Student Portal dashboard, replacing them with a soft tinted
+   neutral canvas (#f6f8f7), pure white cards (#ffffff), layered low-opacity
+   elevation shadows, and ultra-faint row dividers. */
+html body[data-role="student"].student-workspace-page:not(#__st_s1):not(#__st_s2) {
+  --st-background: #FFFFFF;
+  --st-hairline: rgba(15, 23, 42, 0.05);
+  --st-elevation: 0 1px 3px rgba(15, 23, 42, 0.05), 0 6px 18px rgba(15, 23, 42, 0.035);
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+}
+html body[data-role="student"].student-workspace-page .main,
+html body[data-role="student"].student-workspace-page .workspace-shell {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+/* Welcome Banner: borderless rounded card (18px), soft shadow, faint NGIS art */
+html body[data-role="student"].student-workspace-page
+  .workspace-hero-body:not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__):not(#__typo_never__) {
+  background: #ffffff !important;
+  border: 0 !important;
+  outline: none !important;
+  border-radius: 18px !important;
+  box-shadow: var(--st-elevation) !important;
 }
 html body[data-role="student"].student-workspace-page
-  :is(.workspace-card, .workspace-quick-nav):not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__):not(#__typo_never__) {
-  border: 1px solid var(--st-hairline) !important;
+  .workspace-hero-sub .ngis-class-pill:not(#__typo_never__),
+html body[data-role="student"].student-workspace-page
+  .workspace-hero-sub [class*="pill"]:not(#__typo_never__) {
+  border: 0 !important;
+  background: rgba(23, 107, 69, 0.08) !important;
+  color: #176B45 !important;
+  border-radius: 9999px !important;
   box-shadow: none !important;
 }
+/* Quick Actions Bar: single borderless surface container with hover-only tint */
 html body[data-role="student"].student-workspace-page
-  :is(.workspace-nav-card, .workspace-card-head, .workspace-row,
-      .workspace-news-row, .workspace-class-row,
-      .workspace-task-meta-action-row, .workspace-cal-nav,
-      .workspace-day-col, .workspace-teacher-avatar,
-      .workspace-task-tab:not(.active), .workspace-cal-nav-btn):not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__):not(#__typo_never__) {
+  .workspace-quick-nav:not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__):not(#__typo_never__) {
+  background: #ffffff !important;
   border: 0 !important;
+  outline: none !important;
+  border-radius: 16px !important;
+  padding: 6px !important;
+  box-shadow: var(--st-elevation) !important;
+}
+html body[data-role="student"].student-workspace-page
+  .workspace-nav-card:not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__):not(#__typo_never__) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 12px !important;
 }
 html body[data-role="student"].student-workspace-page
   .workspace-nav-card:hover:not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__):not(#__typo_never__) {
   border: 0 !important;
-  background: var(--st-surface-low) !important;
+  background: rgba(15, 23, 42, 0.035) !important;
+}
+/* 3-Column Main Grid & Weekly/Classes Cards: borderless with soft elevation */
+html body[data-role="student"].student-workspace-page
+  .workspace-card:not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__):not(#__typo_never__) {
+  background: #ffffff !important;
+  border: 0 !important;
+  outline: none !important;
+  border-radius: 16px !important;
+  box-shadow: var(--st-elevation) !important;
 }
 html body[data-role="student"].student-workspace-page
-  .workspace-day-col.is-today:not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__):not(#__typo_never__) {
+  :is(.workspace-card-head, .workspace-tasks-head, .workspace-cal-nav,
+      .workspace-day-col, .workspace-teacher-avatar,
+      .workspace-cal-nav-btn, .workspace-event-block):not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__):not(#__typo_never__) {
   border: 0 !important;
+  box-shadow: none !important;
+}
+html body[data-role="student"].student-workspace-page
+  :is(.workspace-row, .workspace-news-row, .workspace-class-row,
+      .workspace-task-card-row):not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__):not(#__typo_never__) {
+  border-top: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.05) !important;
+  box-shadow: none !important;
+}
+html body[data-role="student"].student-workspace-page
+  :is(.workspace-row, .workspace-news-row, .workspace-class-row,
+      .workspace-task-card-row):last-child:not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__):not(#__typo_never__) {
+  border-bottom: 0 !important;
+}
+/* Filter / Status Tabs (Upcoming / Past / Overdue): low-opacity inactive fill, green glow active */
+html body[data-role="student"].student-workspace-page
+  .workspace-tasks-tabs:not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__):not(#__typo_never__) {
+  background: transparent !important;
+  border: 0 !important;
+  gap: 6px !important;
+}
+html body[data-role="student"].student-workspace-page
+  .workspace-tasks-tabs .workspace-task-tab:not(.active):not([aria-selected="true"]):not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__):not(#__typo_never__) {
+  background: rgba(15, 23, 42, 0.04) !important;
+  border: 0 !important;
+  color: #4F5951 !important;
+  box-shadow: none !important;
+}
+html body[data-role="student"].student-workspace-page
+  .workspace-tasks-tabs :is(.workspace-task-tab.active, .workspace-task-tab[aria-selected="true"]):not(#__filter_never__):not(#__stitch_never__):not(#__flat_never__):not(#__typo_never__) {
+  background: #176B45 !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  box-shadow: 0 2px 8px rgba(23, 107, 69, 0.22) !important;
+}
+/* Action Buttons (Submit Assignment): clean elevated green CTA */
+html body[data-role="student"].student-workspace-page
+  #upcomingAssignmentsList .workspace-task-card-row :is(button, .btn-primary, .ws-task-submit-btn):not(#__st_s1):not(#__st_s2) {
+  background: #176B45 !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 3px rgba(23, 107, 69, 0.2) !important;
+}
+/* Mobile Dashboard Cards: borderless with soft elevation */
+html body[data-role="student"].student-workspace-page
+  :is(.st-dash-card, .st-dash-due-row, .st-dash-quick-btn):not(#__st_s1):not(#__st_s2) {
+  border: 0 !important;
+  box-shadow: var(--st-elevation) !important;
+}
+html body[data-role="student"].student-workspace-page
+  .st-dash-due-row.is-overdue:not(#__st_s1):not(#__st_s2) {
+  background: #FEF2F2 !important;
+  box-shadow: none !important;
 }
 [data-theme="dark"] body[data-role="student"].student-workspace-page {
+  --st-background: #101411;
   --st-hairline: rgba(134, 216, 165, 0.12);
+  background: #101411 !important;
 }
 
 /* ── 25. Shared Stitch primitives + hidden-element guard ────────────────── */
@@ -3994,11 +4095,14 @@ html body.student-lf-page .lf-cat-chip.is-active span:not(#__st_s1) {
     align-items: center !important;
     gap: 8px !important;
     width: 100% !important;
+    max-width: 100% !important;
     min-width: 0 !important;
+    overflow: hidden !important;
   }
   html body[data-role="student"] .oak-tabs-group:not(#__st_s1):not(#__st_s2) {
     flex: 1 1 0% !important;
     min-width: 0 !important;
+    max-width: 100% !important;
     overflow-x: auto !important;
     scrollbar-width: none !important;
     display: flex !important;
@@ -5148,5 +5252,58 @@ html body.student-account-page .stp-spinner:not(#__stp_a):not(#__stp_b) {
   html body.student-account-page .stp-skel:not(#__stp_a):not(#__stp_b),
   html body.student-account-page .stp-spinner:not(#__stp_a):not(#__stp_b) {
     animation: none !important;
+  }
+}
+
+/* L. Academic Calendar (student-calendar.html) Mobile & Tablet Responsive Fix */
+@media (max-width: 1024px) {
+  html body[data-role="student"] .cal-workspace:not(#__st_s1):not(#__st_s2) {
+    overflow-x: hidden !important;
+  }
+  html body[data-role="student"] .cal-layout:not(#__st_s1):not(#__st_s2),
+  html body[data-role="student"] .cal-grid-wrap:not(#__st_s1):not(#__st_s2) {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  html body[data-role="student"] .cal-details-panel:not(#__st_s1):not(#__st_s2) {
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    transform: none !important;
+    margin-top: 12px !important;
+  }
+}
+@media (max-width: 767px) {
+  html body[data-role="student"] .cal-day-cell:not(#__st_s1):not(#__st_s2) {
+    min-height: 54px !important;
+    padding: 4px 2px !important;
+    gap: 3px !important;
+    align-items: center !important;
+  }
+  html body[data-role="student"] .cal-day-num:not(#__st_s1):not(#__st_s2) {
+    font-size: 11.5px !important;
+    width: 22px !important;
+    height: 22px !important;
+  }
+  html body[data-role="student"] .cal-event-chip:not(#__st_s1):not(#__st_s2) {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 2px 3px !important;
+    min-height: 8px !important;
+    height: 8px !important;
+    border-radius: 9999px !important;
+    overflow: hidden !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
+  }
+  html body[data-role="student"] .cal-event-chip > *:not(#__st_s1):not(#__st_s2) {
+    display: none !important;
+  }
+  html body[data-role="student"] .cal-event-chip::after {
+    content: none !important;
   }
 }

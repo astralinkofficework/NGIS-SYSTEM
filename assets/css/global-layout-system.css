@@ -228,14 +228,18 @@ html body .main :is(
   min-width: 0 !important;
 }
 html body .main :is(
-  [class*="row-actions"], [class*="action-col"], [class*="actions-cell"],
-  td:last-child:has(> [class*="action"]), th:last-child:has(> [class*="action"])
-):not(#__layout_never__) {
-  display: flex !important;
+  [class*="row-actions"], [class*="action-col"], [class*="actions-cell"]
+):not(td):not(th):not(#__layout_never__) {
+  display: inline-flex !important;
   align-items: center !important;
   justify-content: flex-end !important;
   gap: var(--ngis-action-gap) !important;
-  min-width: var(--ngis-action-col-compact) !important;
+  white-space: nowrap !important;
+}
+html body .main :is(td, th):is(.ngis-col-actions, .table-actions, [class*="actions-cell"]):not(#__layout_never__) {
+  display: table-cell !important;
+  text-align: right !important;
+  vertical-align: middle !important;
   white-space: nowrap !important;
 }
 
@@ -255,6 +259,10 @@ html body .main :is(
 }
 /* Borderless, shadow-only separation for the same card family. Nested cards
    (handled below) stay flat with a subtle tint and no shadow. */
+html body:not(#__layout_never__) {
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+}
 html body .main :is(
   .card, .ngis-card, .tw-card, .ov-card, .mp-card, .hub-card,
   .dept-card, .dna-card, .demo-card, .telemetry-card, .profile-card,
@@ -264,7 +272,7 @@ html body .main :is(
   .ngis-dash-dir-row, .ngis-page-banner, [class$="-card"], [class^="card "]
 ):not([class*="-dot"]):not([class*="-head"]):not([class*="-title"]):not([class*="-body"]):not([class*="-foot"]):not([class*="-action"]):not([class*="-link"]):not([class*="-desc"]):not([class*="-icon"]):not([class*="-badge"]):not([class*="-count"]):not(:disabled):not(#__layout_never__) {
   border: 0 !important;
-  box-shadow: var(--surface-shadow, 0 1px 2px rgba(0, 0, 0, 0.04)) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 6px 18px rgba(15, 23, 42, 0.035) !important;
 }
 html body .main :is(
   .card, .ngis-card, .tw-card, .mp-card, .hub-card,
@@ -456,4 +464,56 @@ html body .main :is(
   > :is(.card, .ngis-card, [class$="-card"], [class^="card "]):not([class*="-head"]):not([class*="-title"]):not([class*="-body"]):not([class*="-foot"]) {
   box-shadow: none !important;
   border: 0 !important;
+}
+
+
+/* ── 7. Global Vertical & Section Spacing Normalization (2026-12-28) ───────
+   Eliminates double-stacked gaps (flex/grid gap + section + section 32px
+   margin-top from design-system.css) across all 5 portals. */
+:root {
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --section-gap: 16px;
+}
+@media (min-width: 1024px) {
+  :root {
+    --section-gap: 20px;
+  }
+}
+
+html body .main > :is(
+  .subpage-container, .page, .workspace-shell, .tp-workspace,
+  .principal-desktop-view, .admin-dashboard-shell, .smx-users-root,
+  .cal-workspace, .sa-page, .sr-page, .ac-root, .wktt-body,
+  .timetable-workspace, .nb-drive-shell, .student-exams-workspace,
+  .lf-shell, .ann-page, .sh-unified-view
+):not(#__layout_never__) {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: var(--section-gap, 20px) !important;
+}
+
+/* Cancel legacy section + section 32px margin-top and one-off section margins
+   inside flex/grid page wrappers so `gap` is the single spacing authority. */
+html body .main :is(
+  .subpage-container, .page, .workspace-shell, .tp-workspace,
+  .principal-desktop-view, .admin-dashboard-shell, .smx-users-root,
+  .cal-workspace, .sa-page, .sr-page, .ac-root, .wktt-body,
+  .timetable-workspace, .nb-drive-shell, .student-exams-workspace,
+  .lf-shell, .ann-page, .sh-unified-view
+) > :is(section, .section, .page-section, .dash-section, .content-section, [data-section], .dp-head, .workspace-section-full, .smx-stat-strip, .smx-filter-card, .smx-table-card, .ov-card, .pe-kpi-grid, .pe-prof-sec, .ann-sec, .help-section, .st-ex-schedule-card):not(#__layout_never__) {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+html body .main :is(.ngis-page-banner, .tp-page-header, .ov-head, .dp-head, .oak-subject-bar, .oak-toolbar):not(#__layout_never__) {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+html body .main > .hero.hero-subpage-strip:not(#__layout_never__) {
+  min-height: 0 !important;
+  margin-bottom: 0 !important;
 }
